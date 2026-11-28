@@ -371,6 +371,7 @@ func main() {
 ### Account Settings
 | Method | Description |
 |--------|-------------|
+| `client.AccountSettingsAPI.ListFacebookAlbums(ctx)` | List a Facebook Page's photo albums |
 | `client.AccountSettingsAPI.ListFacebookBlockedUsers(ctx)` | List the people blocked on a Facebook Page |
 | `client.AccountSettingsAPI.GetFacebookPageInfo(ctx)` | Get a Facebook Page's public info |
 | `client.AccountSettingsAPI.GetInstagramIceBreakers(ctx)` | Get IG ice breakers |
