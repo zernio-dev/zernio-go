@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.878.1
+API version: 1.879.0
 Contact: support@zernio.com
 */
 
@@ -31,7 +31,7 @@ type AnalyticsDeltaEntryMetrics struct {
 	Sends       int32 `json:"sends"`
 	Clicks      int32 `json:"clicks"`
 	Views       int32 `json:"views"`
-	// Follows attributed to this post (Instagram feed and stories, Facebook Reels, TikTok business lane)
+	// Follows attributed to this post (Instagram feed and stories, Facebook Reels, TikTok business lane, LinkedIn personal posts; 0 on LinkedIn organization posts)
 	Follows int32 `json:"follows"`
 	// Average watch time per play, in milliseconds (Instagram Reels, Facebook Reels, TikTok business videos)
 	IgReelsAvgWatchTime int32 `json:"igReelsAvgWatchTime"`
@@ -42,7 +42,7 @@ type AnalyticsDeltaEntryMetrics struct {
 	ReelsSkipRate float32 `json:"reelsSkipRate"`
 	// TikTok business lane: share of viewers who watched to the end, 0 to 1
 	CompletionRate float32 `json:"completionRate"`
-	// Instagram feed posts (images and carousels; 0 on Reels and Stories) and TikTok business lane: profile views attributed to the post
+	// Instagram feed posts (images and carousels; 0 on Reels and Stories), TikTok business lane and LinkedIn personal posts: profile views attributed to the post
 	ProfileViews int32 `json:"profileViews"`
 	// TikTok business lane: website-link clicks attributed to the post (also inside clicks)
 	WebsiteClicks int32 `json:"websiteClicks"`

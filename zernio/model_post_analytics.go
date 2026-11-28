@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.878.1
+API version: 1.879.0
 Contact: support@zernio.com
 */
 
@@ -31,7 +31,7 @@ type PostAnalytics struct {
 	// Link clicks where the platform reports them. Always 0 on Facebook Page stories: Meta exposes no link-click metric for stories.
 	Clicks *int32 `json:"clicks,omitempty"`
 	Views  *int32 `json:"views,omitempty"`
-	// Accounts that started following from this post.  - Reported for Instagram feed posts and stories (organic follows), Facebook Reels (Meta post_video_followers) and the TikTok business lane. - Null on Instagram Reels and non-Reels video, and on Facebook posts that are not Reels, where Meta does not expose this metric for the media. - 0 for other platforms.
+	// Accounts that started following from this post.  - Reported for Instagram feed posts and stories (organic follows), Facebook Reels (Meta post_video_followers), the TikTok business lane and LinkedIn personal posts. - Null on Instagram Reels and non-Reels video, and on Facebook posts that are not Reels, where Meta does not expose this metric for the media. - 0 for other platforms.
 	Follows NullableInt32 `json:"follows,omitempty"`
 	// Average watch time per play, in milliseconds, for Instagram Reels, Facebook Reels and TikTok videos (business accounts). On Facebook it includes replays within a play, so it can exceed the Reel length. 0 for other media and platforms, including regular Facebook videos.
 	IgReelsAvgWatchTime *int32 `json:"igReelsAvgWatchTime,omitempty"`
@@ -41,7 +41,7 @@ type PostAnalytics struct {
 	ReelsSkipRate *float32 `json:"reelsSkipRate,omitempty"`
 	// Share of viewers who watched the video to the end, 0 to 1, as TikTok reports it. Only for TikTok accounts connected through the TikTok for Business app.  - Delayed T+24-48h, and only for posts active in the last 7 days. - 0 for other platforms. - For a post published to several accounts, the aggregate is weighted by views.
 	CompletionRate *float32 `json:"completionRate,omitempty"`
-	// Instagram feed posts (images and carousels; 0 on Reels and Stories) and TikTok accounts connected through the TikTok for Business app: profile views from users who reached the profile through this post (TikTok T+24-48h). 0 for other platforms.
+	// Profile views from users who reached the profile through this post.  - Instagram feed posts (images and carousels; 0 on Reels and Stories). - TikTok accounts connected through the TikTok for Business app (T+24-48h). - LinkedIn personal posts (0 on organization posts). - 0 for other platforms.
 	ProfileViews *int32 `json:"profileViews,omitempty"`
 	// TikTok accounts connected through the TikTok for Business app only: clicks on the profile website link attributed to this post (T+24-48h). Also counted inside `clicks`, which sums every profile-link type (website, phone, email, address, app download). 0 for other platforms.
 	WebsiteClicks *int32 `json:"websiteClicks,omitempty"`
