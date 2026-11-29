@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.880.0
+API version: 1.881.0
 Contact: support@zernio.com
 */
 
@@ -29,7 +29,9 @@ type FacebookPlatformData struct {
 	// When true, Facebook shows its AI-disclosure label on the post. Forwarded as is_ai_generated on Reels (contentType=reel) and video Stories (contentType=story with a video). Meta documents no such parameter for feed posts, feed videos or photo Stories, so the flag is accepted with a warning and no label there.
 	IsAiGenerated *bool `json:"isAiGenerated,omitempty"`
 	// Target Facebook Page ID for multi-page posting. If omitted, uses the default page. Use GET /v1/accounts/{id}/facebook-page to list pages.
-	PageId         *string         `json:"pageId,omitempty"`
+	PageId *string `json:"pageId,omitempty"`
+	// Numeric ID of the Facebook album to add the photo to. Use GET /v1/accounts/{accountId}/facebook-albums to list the albums of the default Page. The album must belong to the Page the post goes to.  Only for feed posts with exactly one photo: a text, video, multi-photo, carousel, story or reel post returns 400, and so does facebookSettings.draft.  Zernio drafts (isDraft) are stored without this check, which runs at the latest when they are published.
+	AlbumId        *string         `json:"albumId,omitempty" validate:"regexp=^\\\\d+$"`
 	GeoRestriction *GeoRestriction `json:"geoRestriction,omitempty"`
 	// Facebook Page IDs (numeric, up to 10 unique) to invite as collaborators. Reels only (contentType=reel), sent after the Reel is published, never for drafts. Each Page must accept. Meta allows 10 invites per Page per 24 hours; rejected invites are listed in failedCollaborators. Other values are ignored with a warning.
 	Collaborators []string `json:"collaborators,omitempty"`
@@ -219,6 +221,38 @@ func (o *FacebookPlatformData) SetPageId(v string) {
 	o.PageId = &v
 }
 
+// GetAlbumId returns the AlbumId field value if set, zero value otherwise.
+func (o *FacebookPlatformData) GetAlbumId() string {
+	if o == nil || IsNil(o.AlbumId) {
+		var ret string
+		return ret
+	}
+	return *o.AlbumId
+}
+
+// GetAlbumIdOk returns a tuple with the AlbumId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FacebookPlatformData) GetAlbumIdOk() (*string, bool) {
+	if o == nil || IsNil(o.AlbumId) {
+		return nil, false
+	}
+	return o.AlbumId, true
+}
+
+// HasAlbumId returns a boolean if a field has been set.
+func (o *FacebookPlatformData) HasAlbumId() bool {
+	if o != nil && !IsNil(o.AlbumId) {
+		return true
+	}
+
+	return false
+}
+
+// SetAlbumId gets a reference to the given string and assigns it to the AlbumId field.
+func (o *FacebookPlatformData) SetAlbumId(v string) {
+	o.AlbumId = &v
+}
+
 // GetGeoRestriction returns the GeoRestriction field value if set, zero value otherwise.
 func (o *FacebookPlatformData) GetGeoRestriction() GeoRestriction {
 	if o == nil || IsNil(o.GeoRestriction) {
@@ -371,6 +405,9 @@ func (o FacebookPlatformData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PageId) {
 		toSerialize["pageId"] = o.PageId
+	}
+	if !IsNil(o.AlbumId) {
+		toSerialize["albumId"] = o.AlbumId
 	}
 	if !IsNil(o.GeoRestriction) {
 		toSerialize["geoRestriction"] = o.GeoRestriction
