@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.3
+API version: 1.882.1
 Contact: support@zernio.com
 */
 
@@ -1515,6 +1515,17 @@ posts can be verified. Only the campaign's platforms are accepted.
 
 The creator comes back to their participant page, or to the connect window's result screen
 when `windowUrl` is sent.
+
+With `returnUrl` the creator ends on your site instead, once the account is saved. We add
+`zernio_status` (`connected` or `failed`), `zernio_platform` and, on a failure,
+`zernio_error` (a short code such as `access_denied` or `connect_expired`).
+
+Treat them as a hint for what to show: read the portal (`GET /public/creator-campaigns/{token}`)
+for the connected accounts. The origin is checked again at that moment, so a `returnUrl`
+whose origin you removed from the campaign ends on our participant page.
+
+While the campaign's `hostedJoinPage` is false, a connect without `returnUrl` ends on the
+campaign's `creatorPortalUrl` with the same parameters.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param token A participant token or an open invite token. A malformed token answers 404 like an unknown one.

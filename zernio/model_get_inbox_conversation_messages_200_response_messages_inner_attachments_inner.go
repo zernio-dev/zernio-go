@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.3
+API version: 1.882.1
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,7 @@ var _ MappedNullable = &GetInboxConversationMessages200ResponseMessagesInnerAtta
 // GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner struct for GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner
 type GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner struct {
 	Id *string `json:"id,omitempty"`
-	// On Instagram and Facebook a shared reel, post or ad reaches Zernio with no type of its own (Meta's `unsupported_type`) and is resolved from the media's Content-Type at ingest into `image`, `video`, `audio` or `file` with `originalType: \"unsupported_type\"`. `unsupported_type` is returned only when the CDN could not be classified in time.
+	// Usually one of `image`, `video`, `audio`, `file`, `sticker`, `share`, `template` or `unsupported_type`, but treat it as an open string: on Instagram and Facebook a Meta attachment type Zernio does not map is returned verbatim, such as `ephemeral` (view-once media) or `fallback`.  On Instagram and Facebook a shared reel, post or ad reaches Zernio with no type of its own (Meta's `unsupported_type`) and is resolved from the media's Content-Type at ingest into `image`, `video`, `audio` or `file` with `originalType: \"unsupported_type\"`. `unsupported_type` is returned only when the CDN could not be classified in time.
 	Type *string `json:"type,omitempty"`
 	// Instagram and Facebook only, and present only when it differs from `type`. Meta's own type before normalization:  - `ig_reel` and `reel` become `video`. - `ig_post`, `post`, `ig_story` and `story_mention` become `share`.  A story mention is `type: \"share\"` with `originalType: \"story_mention\"`. Render on this field, since `share` alone is ambiguous.  `originalType: \"unsupported_type\"` marks a share Meta did not classify, resolved by content type. `refreshUrl` cannot re-mint it (Meta answers `is_unsupported` with no attachments for the message node), so download it when the `message.received` webhook arrives.
 	OriginalType *string `json:"originalType,omitempty"`

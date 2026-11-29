@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.3
+API version: 1.882.1
 Contact: support@zernio.com
 */
 
@@ -68,9 +68,15 @@ type CreatorCampaign struct {
 	// Products creators can ask a free sample of.
 	SampleProducts []CreatorCampaignSampleProduct `json:"sampleProducts"`
 	// Days after a sample is approved before a creator with no post since shows as owing content (`contentOwed`).
-	SampleContentDueDays int32     `json:"sampleContentDueDays"`
-	CreatedAt            time.Time `json:"createdAt"`
-	UpdatedAt            time.Time `json:"updatedAt"`
+	SampleContentDueDays int32 `json:"sampleContentDueDays"`
+	// Origins (`https://brand.com`) the creator portal endpoints may send a creator back to with `returnUrl`.
+	CreatorReturnOrigins []string `json:"creatorReturnOrigins"`
+	// False when you run your own creator area: our join pages then only point creators to `creatorPortalUrl`.
+	HostedJoinPage bool `json:"hostedJoinPage"`
+	// Your creator area, linked from our join pages while `hostedJoinPage` is false.
+	CreatorPortalUrl NullableString `json:"creatorPortalUrl"`
+	CreatedAt        time.Time      `json:"createdAt"`
+	UpdatedAt        time.Time      `json:"updatedAt"`
 	// True once an open invite link was created. The link itself is returned only when it is created.
 	HasOpenInvite bool `json:"hasOpenInvite"`
 	// Budget used so far: earnings accrued, approved or adjusted against the campaign.
@@ -96,7 +102,7 @@ type _CreatorCampaign CreatorCampaign
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreatorCampaign(id string, userId string, profileId string, kind string, name string, brandName string, status string, type_ string, currency string, platforms []string, contentRules NullableString, startsAt NullableTime, endsAt NullableTime, trackingDays int32, holdDays int32, maxPostAgeMinutes NullableInt32, activatedAt NullableTime, settlement string, economics CreatorCampaignEconomics, caps CreatorCampaignCaps, branding NullableCreatorCampaignBranding, budgetExhaustedAt NullableTime, closedAt NullableTime, payableScannedAt NullableTime, joinApproval string, requireDraftApproval bool, storeAccountId NullableString, sampleProducts []CreatorCampaignSampleProduct, sampleContentDueDays int32, createdAt time.Time, updatedAt time.Time, hasOpenInvite bool, consumedCents int32, participantCount int32, submissionCounts CampaignSubmissionCounts, payableCents int32, pendingParticipantCount int32, draftCounts CampaignDraftCounts, sampleCounts CampaignSampleCounts) *CreatorCampaign {
+func NewCreatorCampaign(id string, userId string, profileId string, kind string, name string, brandName string, status string, type_ string, currency string, platforms []string, contentRules NullableString, startsAt NullableTime, endsAt NullableTime, trackingDays int32, holdDays int32, maxPostAgeMinutes NullableInt32, activatedAt NullableTime, settlement string, economics CreatorCampaignEconomics, caps CreatorCampaignCaps, branding NullableCreatorCampaignBranding, budgetExhaustedAt NullableTime, closedAt NullableTime, payableScannedAt NullableTime, joinApproval string, requireDraftApproval bool, storeAccountId NullableString, sampleProducts []CreatorCampaignSampleProduct, sampleContentDueDays int32, creatorReturnOrigins []string, hostedJoinPage bool, creatorPortalUrl NullableString, createdAt time.Time, updatedAt time.Time, hasOpenInvite bool, consumedCents int32, participantCount int32, submissionCounts CampaignSubmissionCounts, payableCents int32, pendingParticipantCount int32, draftCounts CampaignDraftCounts, sampleCounts CampaignSampleCounts) *CreatorCampaign {
 	this := CreatorCampaign{}
 	this.Id = id
 	this.UserId = userId
@@ -127,6 +133,9 @@ func NewCreatorCampaign(id string, userId string, profileId string, kind string,
 	this.StoreAccountId = storeAccountId
 	this.SampleProducts = sampleProducts
 	this.SampleContentDueDays = sampleContentDueDays
+	this.CreatorReturnOrigins = creatorReturnOrigins
+	this.HostedJoinPage = hostedJoinPage
+	this.CreatorPortalUrl = creatorPortalUrl
 	this.CreatedAt = createdAt
 	this.UpdatedAt = updatedAt
 	this.HasOpenInvite = hasOpenInvite
@@ -864,6 +873,80 @@ func (o *CreatorCampaign) SetSampleContentDueDays(v int32) {
 	o.SampleContentDueDays = v
 }
 
+// GetCreatorReturnOrigins returns the CreatorReturnOrigins field value
+func (o *CreatorCampaign) GetCreatorReturnOrigins() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+
+	return o.CreatorReturnOrigins
+}
+
+// GetCreatorReturnOriginsOk returns a tuple with the CreatorReturnOrigins field value
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaign) GetCreatorReturnOriginsOk() ([]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CreatorReturnOrigins, true
+}
+
+// SetCreatorReturnOrigins sets field value
+func (o *CreatorCampaign) SetCreatorReturnOrigins(v []string) {
+	o.CreatorReturnOrigins = v
+}
+
+// GetHostedJoinPage returns the HostedJoinPage field value
+func (o *CreatorCampaign) GetHostedJoinPage() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.HostedJoinPage
+}
+
+// GetHostedJoinPageOk returns a tuple with the HostedJoinPage field value
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaign) GetHostedJoinPageOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.HostedJoinPage, true
+}
+
+// SetHostedJoinPage sets field value
+func (o *CreatorCampaign) SetHostedJoinPage(v bool) {
+	o.HostedJoinPage = v
+}
+
+// GetCreatorPortalUrl returns the CreatorPortalUrl field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *CreatorCampaign) GetCreatorPortalUrl() string {
+	if o == nil || o.CreatorPortalUrl.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.CreatorPortalUrl.Get()
+}
+
+// GetCreatorPortalUrlOk returns a tuple with the CreatorPortalUrl field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreatorCampaign) GetCreatorPortalUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CreatorPortalUrl.Get(), o.CreatorPortalUrl.IsSet()
+}
+
+// SetCreatorPortalUrl sets field value
+func (o *CreatorCampaign) SetCreatorPortalUrl(v string) {
+	o.CreatorPortalUrl.Set(&v)
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *CreatorCampaign) GetCreatedAt() time.Time {
 	if o == nil {
@@ -1272,6 +1355,9 @@ func (o CreatorCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["storeAccountId"] = o.StoreAccountId.Get()
 	toSerialize["sampleProducts"] = o.SampleProducts
 	toSerialize["sampleContentDueDays"] = o.SampleContentDueDays
+	toSerialize["creatorReturnOrigins"] = o.CreatorReturnOrigins
+	toSerialize["hostedJoinPage"] = o.HostedJoinPage
+	toSerialize["creatorPortalUrl"] = o.CreatorPortalUrl.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["updatedAt"] = o.UpdatedAt
 	toSerialize["hasOpenInvite"] = o.HasOpenInvite
@@ -1328,6 +1414,9 @@ func (o *CreatorCampaign) UnmarshalJSON(data []byte) (err error) {
 		"storeAccountId",
 		"sampleProducts",
 		"sampleContentDueDays",
+		"creatorReturnOrigins",
+		"hostedJoinPage",
+		"creatorPortalUrl",
 		"createdAt",
 		"updatedAt",
 		"hasOpenInvite",

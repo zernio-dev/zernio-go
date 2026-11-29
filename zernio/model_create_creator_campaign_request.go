@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.3
+API version: 1.882.1
 Contact: support@zernio.com
 */
 
@@ -57,6 +57,12 @@ type CreateCreatorCampaignRequest struct {
 	SampleProductIds []string `json:"sampleProductIds,omitempty"`
 	// Days after a sample is approved before a creator with no post since shows as owing content.
 	SampleContentDueDays *int32 `json:"sampleContentDueDays,omitempty"`
+	// Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).  Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
+	CreatorReturnOrigins []string `json:"creatorReturnOrigins,omitempty"`
+	// Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.
+	HostedJoinPage *bool `json:"hostedJoinPage,omitempty"`
+	// Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).
+	CreatorPortalUrl NullableString `json:"creatorPortalUrl,omitempty"`
 }
 
 type _CreateCreatorCampaignRequest CreateCreatorCampaignRequest
@@ -83,6 +89,8 @@ func NewCreateCreatorCampaignRequest(profileId string, name string, brandName st
 	this.RequireDraftApproval = &requireDraftApproval
 	var sampleContentDueDays int32 = 14
 	this.SampleContentDueDays = &sampleContentDueDays
+	var hostedJoinPage bool = true
+	this.HostedJoinPage = &hostedJoinPage
 	return &this
 }
 
@@ -103,6 +111,8 @@ func NewCreateCreatorCampaignRequestWithDefaults() *CreateCreatorCampaignRequest
 	this.RequireDraftApproval = &requireDraftApproval
 	var sampleContentDueDays int32 = 14
 	this.SampleContentDueDays = &sampleContentDueDays
+	var hostedJoinPage bool = true
+	this.HostedJoinPage = &hostedJoinPage
 	return &this
 }
 
@@ -877,6 +887,113 @@ func (o *CreateCreatorCampaignRequest) SetSampleContentDueDays(v int32) {
 	o.SampleContentDueDays = &v
 }
 
+// GetCreatorReturnOrigins returns the CreatorReturnOrigins field value if set, zero value otherwise.
+func (o *CreateCreatorCampaignRequest) GetCreatorReturnOrigins() []string {
+	if o == nil || IsNil(o.CreatorReturnOrigins) {
+		var ret []string
+		return ret
+	}
+	return o.CreatorReturnOrigins
+}
+
+// GetCreatorReturnOriginsOk returns a tuple with the CreatorReturnOrigins field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateCreatorCampaignRequest) GetCreatorReturnOriginsOk() ([]string, bool) {
+	if o == nil || IsNil(o.CreatorReturnOrigins) {
+		return nil, false
+	}
+	return o.CreatorReturnOrigins, true
+}
+
+// HasCreatorReturnOrigins returns a boolean if a field has been set.
+func (o *CreateCreatorCampaignRequest) HasCreatorReturnOrigins() bool {
+	if o != nil && !IsNil(o.CreatorReturnOrigins) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatorReturnOrigins gets a reference to the given []string and assigns it to the CreatorReturnOrigins field.
+func (o *CreateCreatorCampaignRequest) SetCreatorReturnOrigins(v []string) {
+	o.CreatorReturnOrigins = v
+}
+
+// GetHostedJoinPage returns the HostedJoinPage field value if set, zero value otherwise.
+func (o *CreateCreatorCampaignRequest) GetHostedJoinPage() bool {
+	if o == nil || IsNil(o.HostedJoinPage) {
+		var ret bool
+		return ret
+	}
+	return *o.HostedJoinPage
+}
+
+// GetHostedJoinPageOk returns a tuple with the HostedJoinPage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateCreatorCampaignRequest) GetHostedJoinPageOk() (*bool, bool) {
+	if o == nil || IsNil(o.HostedJoinPage) {
+		return nil, false
+	}
+	return o.HostedJoinPage, true
+}
+
+// HasHostedJoinPage returns a boolean if a field has been set.
+func (o *CreateCreatorCampaignRequest) HasHostedJoinPage() bool {
+	if o != nil && !IsNil(o.HostedJoinPage) {
+		return true
+	}
+
+	return false
+}
+
+// SetHostedJoinPage gets a reference to the given bool and assigns it to the HostedJoinPage field.
+func (o *CreateCreatorCampaignRequest) SetHostedJoinPage(v bool) {
+	o.HostedJoinPage = &v
+}
+
+// GetCreatorPortalUrl returns the CreatorPortalUrl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateCreatorCampaignRequest) GetCreatorPortalUrl() string {
+	if o == nil || IsNil(o.CreatorPortalUrl.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CreatorPortalUrl.Get()
+}
+
+// GetCreatorPortalUrlOk returns a tuple with the CreatorPortalUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateCreatorCampaignRequest) GetCreatorPortalUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CreatorPortalUrl.Get(), o.CreatorPortalUrl.IsSet()
+}
+
+// HasCreatorPortalUrl returns a boolean if a field has been set.
+func (o *CreateCreatorCampaignRequest) HasCreatorPortalUrl() bool {
+	if o != nil && o.CreatorPortalUrl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatorPortalUrl gets a reference to the given NullableString and assigns it to the CreatorPortalUrl field.
+func (o *CreateCreatorCampaignRequest) SetCreatorPortalUrl(v string) {
+	o.CreatorPortalUrl.Set(&v)
+}
+
+// SetCreatorPortalUrlNil sets the value for CreatorPortalUrl to be an explicit nil
+func (o *CreateCreatorCampaignRequest) SetCreatorPortalUrlNil() {
+	o.CreatorPortalUrl.Set(nil)
+}
+
+// UnsetCreatorPortalUrl ensures that no value is present for CreatorPortalUrl, not even an explicit nil
+func (o *CreateCreatorCampaignRequest) UnsetCreatorPortalUrl() {
+	o.CreatorPortalUrl.Unset()
+}
+
 func (o CreateCreatorCampaignRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -944,6 +1061,15 @@ func (o CreateCreatorCampaignRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.SampleContentDueDays) {
 		toSerialize["sampleContentDueDays"] = o.SampleContentDueDays
+	}
+	if !IsNil(o.CreatorReturnOrigins) {
+		toSerialize["creatorReturnOrigins"] = o.CreatorReturnOrigins
+	}
+	if !IsNil(o.HostedJoinPage) {
+		toSerialize["hostedJoinPage"] = o.HostedJoinPage
+	}
+	if o.CreatorPortalUrl.IsSet() {
+		toSerialize["creatorPortalUrl"] = o.CreatorPortalUrl.Get()
 	}
 	return toSerialize, nil
 }

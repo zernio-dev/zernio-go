@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.3
+API version: 1.882.1
 Contact: support@zernio.com
 */
 
@@ -26,6 +26,8 @@ type StartCreatorConnectRequest struct {
 	Platform string `json:"platform"`
 	// The Zernio connect window the participant page opened (`/connect/complete` with its `window` id). Any other URL answers 400 `invalid_field_value`.
 	WindowUrl *string `json:"windowUrl,omitempty"`
+	// Where to send the creator when the connect is done: a URL on one of the campaign's `creatorReturnOrigins`. Any other URL, or both `returnUrl` and `windowUrl`, answers 400 `invalid_field_value` (`param: returnUrl`).
+	ReturnUrl *string `json:"returnUrl,omitempty"`
 }
 
 type _StartCreatorConnectRequest StartCreatorConnectRequest
@@ -104,6 +106,38 @@ func (o *StartCreatorConnectRequest) SetWindowUrl(v string) {
 	o.WindowUrl = &v
 }
 
+// GetReturnUrl returns the ReturnUrl field value if set, zero value otherwise.
+func (o *StartCreatorConnectRequest) GetReturnUrl() string {
+	if o == nil || IsNil(o.ReturnUrl) {
+		var ret string
+		return ret
+	}
+	return *o.ReturnUrl
+}
+
+// GetReturnUrlOk returns a tuple with the ReturnUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *StartCreatorConnectRequest) GetReturnUrlOk() (*string, bool) {
+	if o == nil || IsNil(o.ReturnUrl) {
+		return nil, false
+	}
+	return o.ReturnUrl, true
+}
+
+// HasReturnUrl returns a boolean if a field has been set.
+func (o *StartCreatorConnectRequest) HasReturnUrl() bool {
+	if o != nil && !IsNil(o.ReturnUrl) {
+		return true
+	}
+
+	return false
+}
+
+// SetReturnUrl gets a reference to the given string and assigns it to the ReturnUrl field.
+func (o *StartCreatorConnectRequest) SetReturnUrl(v string) {
+	o.ReturnUrl = &v
+}
+
 func (o StartCreatorConnectRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -117,6 +151,9 @@ func (o StartCreatorConnectRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["platform"] = o.Platform
 	if !IsNil(o.WindowUrl) {
 		toSerialize["windowUrl"] = o.WindowUrl
+	}
+	if !IsNil(o.ReturnUrl) {
+		toSerialize["returnUrl"] = o.ReturnUrl
 	}
 	return toSerialize, nil
 }

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.3
+API version: 1.882.1
 Contact: support@zernio.com
 */
 
@@ -22,7 +22,7 @@ var _ MappedNullable = &StartCreatorPayouts200Response{}
 
 // StartCreatorPayouts200Response struct for StartCreatorPayouts200Response
 type StartCreatorPayouts200Response struct {
-	// Stripe-hosted onboarding page. Send the creator here; Stripe returns them to their Zernio creator page when done. Expires after a few minutes, so request it when the creator clicks.
+	// Stripe-hosted onboarding page. Send the creator here; when done they come back to `returnUrl`, or to their Zernio creator page without one. Expires after a few minutes, so request it when the creator clicks.
 	Url string `json:"url"`
 	// Account session secret for Stripe's embedded onboarding component. Only usable on Zernio's own creator page; integrations use `url`.
 	ClientSecret string `json:"clientSecret"`
