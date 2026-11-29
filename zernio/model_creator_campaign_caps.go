@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.881.1
+API version: 1.881.2
 Contact: support@zernio.com
 */
 
@@ -30,7 +30,7 @@ type CreatorCampaignCaps struct {
 	MaxAccountsPerParticipant *int32 `json:"maxAccountsPerParticipant,omitempty"`
 	// X campaigns only: what tracking X posts may cost in X reads, in cents. Unset means 5000 ($50).  X bills one read per tracked post per UTC day, and you pay it at cost through usage-based billing.  When it is spent, open X posts stop counting views and are flagged `x_read_cap`, and new X posts answer 409.
 	MaxXReadSpendCents *int32 `json:"maxXReadSpendCents,omitempty"`
-	// A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create.
+	// A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create, whether `caps` is left out or sent without it.
 	AuthenticityThreshold float32 `json:"authenticityThreshold"`
 }
 
