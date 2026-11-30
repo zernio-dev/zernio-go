@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.888.1
+API version: 1.889.0
 Contact: support@zernio.com
 */
 
@@ -35,7 +35,7 @@ type GohighlevelSettings struct {
 	RelayConversions bool `json:"relayConversions"`
 	// Relayed conversions are written back onto the HighLevel contact. Default true.
 	WriteBackAttribution bool `json:"writeBackAttribution"`
-	// Relayed conversions are forwarded to the profile's ad platforms. A new connection starts with this on when its profile already sends events to an ad account, else off; reconnecting keeps the value.
+	// Relayed conversions are forwarded to the profile's ad platforms. A new connection starts with this on when its profile already sends events to an ad account, else off; reconnecting keeps the value. Saving a forwarding rule that takes HighLevel events turns it on, unless it was set through this endpoint.
 	ReportToAds bool `json:"reportToAds"`
 	// Inbox contacts are matched to HighLevel contacts by phone, then email, and created there when none matches. Default true.
 	SyncContacts bool `json:"syncContacts"`
@@ -46,7 +46,8 @@ type GohighlevelSettings struct {
 	// Leads from the profile's ad network lead forms become HighLevel contacts, deduplicated by email, then phone. Default true.
 	SyncAdLeads bool `json:"syncAdLeads"`
 	// Telegram, LINE, WeChat, iMessage and RCS messages go into the contact's Conversations thread under the Zernio channel (answerable from HighLevel) instead of a note. Default true.
-	MirrorConversations bool `json:"mirrorConversations"`
+	MirrorConversations bool                        `json:"mirrorConversations"`
+	AdsSetup            GohighlevelSettingsAdsSetup `json:"adsSetup"`
 }
 
 type _GohighlevelSettings GohighlevelSettings
@@ -55,7 +56,7 @@ type _GohighlevelSettings GohighlevelSettings
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGohighlevelSettings(id string, platform string, locationId string, companyId NullableString, locationName NullableString, installedBy NullableString, relayConversions bool, writeBackAttribution bool, reportToAds bool, syncContacts bool, logMessages bool, logDeliveryStatus bool, syncAdLeads bool, mirrorConversations bool) *GohighlevelSettings {
+func NewGohighlevelSettings(id string, platform string, locationId string, companyId NullableString, locationName NullableString, installedBy NullableString, relayConversions bool, writeBackAttribution bool, reportToAds bool, syncContacts bool, logMessages bool, logDeliveryStatus bool, syncAdLeads bool, mirrorConversations bool, adsSetup GohighlevelSettingsAdsSetup) *GohighlevelSettings {
 	this := GohighlevelSettings{}
 	this.Id = id
 	this.Platform = platform
@@ -71,6 +72,7 @@ func NewGohighlevelSettings(id string, platform string, locationId string, compa
 	this.LogDeliveryStatus = logDeliveryStatus
 	this.SyncAdLeads = syncAdLeads
 	this.MirrorConversations = mirrorConversations
+	this.AdsSetup = adsSetup
 	return &this
 }
 
@@ -424,6 +426,30 @@ func (o *GohighlevelSettings) SetMirrorConversations(v bool) {
 	o.MirrorConversations = v
 }
 
+// GetAdsSetup returns the AdsSetup field value
+func (o *GohighlevelSettings) GetAdsSetup() GohighlevelSettingsAdsSetup {
+	if o == nil {
+		var ret GohighlevelSettingsAdsSetup
+		return ret
+	}
+
+	return o.AdsSetup
+}
+
+// GetAdsSetupOk returns a tuple with the AdsSetup field value
+// and a boolean to check if the value has been set.
+func (o *GohighlevelSettings) GetAdsSetupOk() (*GohighlevelSettingsAdsSetup, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.AdsSetup, true
+}
+
+// SetAdsSetup sets field value
+func (o *GohighlevelSettings) SetAdsSetup(v GohighlevelSettingsAdsSetup) {
+	o.AdsSetup = v
+}
+
 func (o GohighlevelSettings) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -448,6 +474,7 @@ func (o GohighlevelSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize["logDeliveryStatus"] = o.LogDeliveryStatus
 	toSerialize["syncAdLeads"] = o.SyncAdLeads
 	toSerialize["mirrorConversations"] = o.MirrorConversations
+	toSerialize["adsSetup"] = o.AdsSetup
 	return toSerialize, nil
 }
 
@@ -470,6 +497,7 @@ func (o *GohighlevelSettings) UnmarshalJSON(data []byte) (err error) {
 		"logDeliveryStatus",
 		"syncAdLeads",
 		"mirrorConversations",
+		"adsSetup",
 	}
 
 	allProperties := make(map[string]interface{})
