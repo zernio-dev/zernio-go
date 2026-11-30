@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.887.1
+API version: 1.888.0
 Contact: support@zernio.com
 */
 
@@ -40,6 +40,8 @@ type GetLinkedInPostAnalytics200ResponseAnalytics struct {
 	ProfileViews *int32 `json:"profileViews,omitempty"`
 	// Follows gained from the post (personal accounts only; 0 for organization accounts)
 	Follows *int32 `json:"follows,omitempty"`
+	// Clicks on the author's LinkedIn Premium custom button from this post (personal accounts only; 0 for organization accounts)
+	PremiumCtaClicks *int32 `json:"premiumCtaClicks,omitempty"`
 	// Video views (video posts only)
 	Views *int32 `json:"views,omitempty"`
 	// Engagement rate, as a percentage rounded to 2 decimals: (likes + comments + shares + clicks + saves + sends) / impressions * 100.  Unlike PostAnalytics.engagementRate on GET /v1/analytics, this one DOES count clicks and has no fallback denominator, so it is 0 whenever impressions is 0.  For organization accounts the value is the rate LinkedIn returns, not one computed here.
@@ -383,6 +385,38 @@ func (o *GetLinkedInPostAnalytics200ResponseAnalytics) SetFollows(v int32) {
 	o.Follows = &v
 }
 
+// GetPremiumCtaClicks returns the PremiumCtaClicks field value if set, zero value otherwise.
+func (o *GetLinkedInPostAnalytics200ResponseAnalytics) GetPremiumCtaClicks() int32 {
+	if o == nil || IsNil(o.PremiumCtaClicks) {
+		var ret int32
+		return ret
+	}
+	return *o.PremiumCtaClicks
+}
+
+// GetPremiumCtaClicksOk returns a tuple with the PremiumCtaClicks field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetLinkedInPostAnalytics200ResponseAnalytics) GetPremiumCtaClicksOk() (*int32, bool) {
+	if o == nil || IsNil(o.PremiumCtaClicks) {
+		return nil, false
+	}
+	return o.PremiumCtaClicks, true
+}
+
+// HasPremiumCtaClicks returns a boolean if a field has been set.
+func (o *GetLinkedInPostAnalytics200ResponseAnalytics) HasPremiumCtaClicks() bool {
+	if o != nil && !IsNil(o.PremiumCtaClicks) {
+		return true
+	}
+
+	return false
+}
+
+// SetPremiumCtaClicks gets a reference to the given int32 and assigns it to the PremiumCtaClicks field.
+func (o *GetLinkedInPostAnalytics200ResponseAnalytics) SetPremiumCtaClicks(v int32) {
+	o.PremiumCtaClicks = &v
+}
+
 // GetViews returns the Views field value if set, zero value otherwise.
 func (o *GetLinkedInPostAnalytics200ResponseAnalytics) GetViews() int32 {
 	if o == nil || IsNil(o.Views) {
@@ -486,6 +520,9 @@ func (o GetLinkedInPostAnalytics200ResponseAnalytics) ToMap() (map[string]interf
 	}
 	if !IsNil(o.Follows) {
 		toSerialize["follows"] = o.Follows
+	}
+	if !IsNil(o.PremiumCtaClicks) {
+		toSerialize["premiumCtaClicks"] = o.PremiumCtaClicks
 	}
 	if !IsNil(o.Views) {
 		toSerialize["views"] = o.Views
