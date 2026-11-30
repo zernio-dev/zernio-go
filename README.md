@@ -86,6 +86,7 @@ func main() {
 | `client.AccountsAPI.GetHubSpotSettings(ctx)` | Get HubSpot account settings |
 | `client.AccountsAPI.GetInstagramFollowStatus(ctx)` | Check whether an Instagram user follows the account |
 | `client.LinkedInMentionsAPI.GetLinkedInMentions(ctx)` | Resolve LinkedIn mention |
+| `client.AccountsAPI.GetPaddleSettings(ctx)` | Get Paddle sales settings |
 | `client.AccountsAPI.GetSalesforceSettings(ctx)` | Get Salesforce account settings |
 | `client.AccountsAPI.GetSlackSettings(ctx)` | Get Slack account settings |
 | `client.AccountsAPI.GetStoreSettings(ctx)` | Get Shopify or WooCommerce store settings |
@@ -95,6 +96,7 @@ func main() {
 | `client.AccountsAPI.UpdateBlueskySettings(ctx)` | Update Bluesky account settings |
 | `client.AccountsAPI.UpdateGohighlevelSettings(ctx)` | Update HighLevel account settings |
 | `client.AccountsAPI.UpdateHubSpotSettings(ctx)` | Update HubSpot account settings |
+| `client.AccountsAPI.UpdatePaddleSettings(ctx)` | Update Paddle sales settings |
 | `client.AccountsAPI.UpdateSalesforceSettings(ctx)` | Update Salesforce account settings |
 | `client.AccountsAPI.UpdateSlackSettings(ctx)` | Update Slack account settings |
 | `client.AccountsAPI.UpdateStoreSettings(ctx)` | Update Shopify or WooCommerce store settings |
@@ -329,6 +331,7 @@ func main() {
 | `client.ConnectAPI.ConnectMailchimpCredentials(ctx)` | Connect a Mailchimp account |
 | `client.ConnectAPI.ConnectOpenAIAdsCredentials(ctx)` | Connect an OpenAI Ads account |
 | `client.ConnectAPI.ConnectOutbrainAdsCredentials(ctx)` | Connect an Outbrain marketer |
+| `client.ConnectAPI.ConnectPaddleCredentials(ctx)` | Connect a Paddle account |
 | `client.ConnectAPI.ConnectShopifyWithToken(ctx)` | Connect a Shopify store with a custom-app Admin token |
 | `client.ConnectAPI.ConnectSlackChannel(ctx)` | Connect a Slack channel |
 | `client.ConnectAPI.ConnectSnapchatAdsCredentials(ctx)` | Connect a Snapchat Ads pixel |

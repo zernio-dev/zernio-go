@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.885.1
+API version: 1.886.0
 Contact: support@zernio.com
 */
 
@@ -36,7 +36,8 @@ type WebhookPayloadAccountDisconnectedAccount struct {
 	// IMAP mailboxes: why polling stopped, or replaced when a Google or Microsoft account took over the mailbox. Shopify stores: app_uninstalled when the merchant uninstalled the Zernio app.
 	ReasonCode *string `json:"reasonCode,omitempty"`
 	// IMAP mailboxes only: a hosted link, valid seven days, that reconnects the same account in place. Send it to the user.
-	ReconnectUrl *string `json:"reconnectUrl,omitempty"`
+	ReconnectUrl  *string            `json:"reconnectUrl,omitempty"`
+	ProviderError *AuthProviderError `json:"providerError,omitempty"`
 }
 
 type _WebhookPayloadAccountDisconnectedAccount WebhookPayloadAccountDisconnectedAccount
@@ -304,6 +305,38 @@ func (o *WebhookPayloadAccountDisconnectedAccount) SetReconnectUrl(v string) {
 	o.ReconnectUrl = &v
 }
 
+// GetProviderError returns the ProviderError field value if set, zero value otherwise.
+func (o *WebhookPayloadAccountDisconnectedAccount) GetProviderError() AuthProviderError {
+	if o == nil || IsNil(o.ProviderError) {
+		var ret AuthProviderError
+		return ret
+	}
+	return *o.ProviderError
+}
+
+// GetProviderErrorOk returns a tuple with the ProviderError field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadAccountDisconnectedAccount) GetProviderErrorOk() (*AuthProviderError, bool) {
+	if o == nil || IsNil(o.ProviderError) {
+		return nil, false
+	}
+	return o.ProviderError, true
+}
+
+// HasProviderError returns a boolean if a field has been set.
+func (o *WebhookPayloadAccountDisconnectedAccount) HasProviderError() bool {
+	if o != nil && !IsNil(o.ProviderError) {
+		return true
+	}
+
+	return false
+}
+
+// SetProviderError gets a reference to the given AuthProviderError and assigns it to the ProviderError field.
+func (o *WebhookPayloadAccountDisconnectedAccount) SetProviderError(v AuthProviderError) {
+	o.ProviderError = &v
+}
+
 func (o WebhookPayloadAccountDisconnectedAccount) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -328,6 +361,9 @@ func (o WebhookPayloadAccountDisconnectedAccount) ToMap() (map[string]interface{
 	}
 	if !IsNil(o.ReconnectUrl) {
 		toSerialize["reconnectUrl"] = o.ReconnectUrl
+	}
+	if !IsNil(o.ProviderError) {
+		toSerialize["providerError"] = o.ProviderError
 	}
 	return toSerialize, nil
 }
