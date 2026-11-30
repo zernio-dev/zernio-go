@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.889.2
+API version: 1.891.0
 Contact: support@zernio.com
 */
 
@@ -38,9 +38,11 @@ type OAuthApp struct {
 	LastError     NullableString `json:"lastError,omitempty"`
 	// Connected accounts currently running on this app.
 	AccountCount int32 `json:"accountCount"`
-	// The OAuth redirect URI to allow in your app's settings on the platform.
-	RedirectUri string           `json:"redirectUri"`
-	Webhook     *OAuthAppWebhook `json:"webhook,omitempty"`
+	// The OAuth redirect URI to allow in your app's settings on the platform. On your connect domain when `callbackOnConnectDomain` is true and the domain is active, otherwise on zernio.com.
+	RedirectUri string `json:"redirectUri"`
+	// Whether the OAuth callback runs on your active connect domain, so the platform can verify your brand. False by default: set it to true to move the callback.
+	CallbackOnConnectDomain *bool            `json:"callbackOnConnectDomain,omitempty"`
+	Webhook                 *OAuthAppWebhook `json:"webhook,omitempty"`
 	// TikTok only: set this as the webhook callback URL in your TikTok developer app. TikTok uses it to report when a video finishes publishing; Zernio also checks the publish status itself, so posting works without it. Null on other platforms.
 	SharedWebhookUrl NullableString `json:"sharedWebhookUrl,omitempty"`
 	// Slack only: whether the signing secret of your Slack app is saved. Without it Zernio refuses every event sent to `slackEvents.requestUrl`.
@@ -355,6 +357,38 @@ func (o *OAuthApp) SetRedirectUri(v string) {
 	o.RedirectUri = v
 }
 
+// GetCallbackOnConnectDomain returns the CallbackOnConnectDomain field value if set, zero value otherwise.
+func (o *OAuthApp) GetCallbackOnConnectDomain() bool {
+	if o == nil || IsNil(o.CallbackOnConnectDomain) {
+		var ret bool
+		return ret
+	}
+	return *o.CallbackOnConnectDomain
+}
+
+// GetCallbackOnConnectDomainOk returns a tuple with the CallbackOnConnectDomain field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OAuthApp) GetCallbackOnConnectDomainOk() (*bool, bool) {
+	if o == nil || IsNil(o.CallbackOnConnectDomain) {
+		return nil, false
+	}
+	return o.CallbackOnConnectDomain, true
+}
+
+// HasCallbackOnConnectDomain returns a boolean if a field has been set.
+func (o *OAuthApp) HasCallbackOnConnectDomain() bool {
+	if o != nil && !IsNil(o.CallbackOnConnectDomain) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallbackOnConnectDomain gets a reference to the given bool and assigns it to the CallbackOnConnectDomain field.
+func (o *OAuthApp) SetCallbackOnConnectDomain(v bool) {
+	o.CallbackOnConnectDomain = &v
+}
+
 // GetWebhook returns the Webhook field value if set, zero value otherwise.
 func (o *OAuthApp) GetWebhook() OAuthAppWebhook {
 	if o == nil || IsNil(o.Webhook) {
@@ -542,6 +576,9 @@ func (o OAuthApp) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["accountCount"] = o.AccountCount
 	toSerialize["redirectUri"] = o.RedirectUri
+	if !IsNil(o.CallbackOnConnectDomain) {
+		toSerialize["callbackOnConnectDomain"] = o.CallbackOnConnectDomain
+	}
 	if !IsNil(o.Webhook) {
 		toSerialize["webhook"] = o.Webhook
 	}

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.889.2
+API version: 1.891.0
 Contact: support@zernio.com
 */
 
@@ -29,8 +29,10 @@ type UpdateOAuthAppRequest struct {
 	// Slack only: saves or replaces the signing secret from the app's Basic Information page; any other platform is a 400.
 	SlackSigningSecret *string `json:"slackSigningSecret,omitempty"`
 	// Replaces the areas new connects request. Accounts already connected keep what they were granted until they reconnect.
-	ScopeAreas           []string `json:"scopeAreas,omitempty"`
-	AdditionalProperties map[string]interface{}
+	ScopeAreas []string `json:"scopeAreas,omitempty"`
+	// Move the OAuth callback to your active connect domain (true) or back to zernio.com (false). Allow the new `redirectUri` in your app's settings first, or connects fail.
+	CallbackOnConnectDomain *bool `json:"callbackOnConnectDomain,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _UpdateOAuthAppRequest UpdateOAuthAppRequest
@@ -244,6 +246,38 @@ func (o *UpdateOAuthAppRequest) SetScopeAreas(v []string) {
 	o.ScopeAreas = v
 }
 
+// GetCallbackOnConnectDomain returns the CallbackOnConnectDomain field value if set, zero value otherwise.
+func (o *UpdateOAuthAppRequest) GetCallbackOnConnectDomain() bool {
+	if o == nil || IsNil(o.CallbackOnConnectDomain) {
+		var ret bool
+		return ret
+	}
+	return *o.CallbackOnConnectDomain
+}
+
+// GetCallbackOnConnectDomainOk returns a tuple with the CallbackOnConnectDomain field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateOAuthAppRequest) GetCallbackOnConnectDomainOk() (*bool, bool) {
+	if o == nil || IsNil(o.CallbackOnConnectDomain) {
+		return nil, false
+	}
+	return o.CallbackOnConnectDomain, true
+}
+
+// HasCallbackOnConnectDomain returns a boolean if a field has been set.
+func (o *UpdateOAuthAppRequest) HasCallbackOnConnectDomain() bool {
+	if o != nil && !IsNil(o.CallbackOnConnectDomain) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallbackOnConnectDomain gets a reference to the given bool and assigns it to the CallbackOnConnectDomain field.
+func (o *UpdateOAuthAppRequest) SetCallbackOnConnectDomain(v bool) {
+	o.CallbackOnConnectDomain = &v
+}
+
 func (o UpdateOAuthAppRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -271,6 +305,9 @@ func (o UpdateOAuthAppRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ScopeAreas) {
 		toSerialize["scopeAreas"] = o.ScopeAreas
+	}
+	if !IsNil(o.CallbackOnConnectDomain) {
+		toSerialize["callbackOnConnectDomain"] = o.CallbackOnConnectDomain
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -300,6 +337,7 @@ func (o *UpdateOAuthAppRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "metaAppSecret")
 		delete(additionalProperties, "slackSigningSecret")
 		delete(additionalProperties, "scopeAreas")
+		delete(additionalProperties, "callbackOnConnectDomain")
 		o.AdditionalProperties = additionalProperties
 	}
 
