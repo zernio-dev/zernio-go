@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.891.0
+API version: 1.892.0
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,10 @@ var _ MappedNullable = &GetAdComments200ResponseMeta{}
 type GetAdComments200ResponseMeta struct {
 	// Platform of the comments.
 	Platform string `json:"platform"`
+	// LinkedIn-only. The post the ad promotes, whose comments these are.
+	PostUrn *string `json:"postUrn,omitempty"`
+	// LinkedIn-only. The connected LinkedIn account (Company Page or personal profile) these comments were read through. Pass it as `accountId` (with `postUrn` as the postId) to /v1/inbox/comments to reply or delete.
+	LinkedinAccountId *string `json:"linkedinAccountId,omitempty"`
 	// The placement these comments are for, useful when you didn't pass ?placement= and want to know which one you got.
 	Placement *string `json:"placement,omitempty"`
 	// Internal Zernio ad ID.
@@ -97,6 +101,70 @@ func (o *GetAdComments200ResponseMeta) GetPlatformOk() (*string, bool) {
 // SetPlatform sets field value
 func (o *GetAdComments200ResponseMeta) SetPlatform(v string) {
 	o.Platform = v
+}
+
+// GetPostUrn returns the PostUrn field value if set, zero value otherwise.
+func (o *GetAdComments200ResponseMeta) GetPostUrn() string {
+	if o == nil || IsNil(o.PostUrn) {
+		var ret string
+		return ret
+	}
+	return *o.PostUrn
+}
+
+// GetPostUrnOk returns a tuple with the PostUrn field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdComments200ResponseMeta) GetPostUrnOk() (*string, bool) {
+	if o == nil || IsNil(o.PostUrn) {
+		return nil, false
+	}
+	return o.PostUrn, true
+}
+
+// HasPostUrn returns a boolean if a field has been set.
+func (o *GetAdComments200ResponseMeta) HasPostUrn() bool {
+	if o != nil && !IsNil(o.PostUrn) {
+		return true
+	}
+
+	return false
+}
+
+// SetPostUrn gets a reference to the given string and assigns it to the PostUrn field.
+func (o *GetAdComments200ResponseMeta) SetPostUrn(v string) {
+	o.PostUrn = &v
+}
+
+// GetLinkedinAccountId returns the LinkedinAccountId field value if set, zero value otherwise.
+func (o *GetAdComments200ResponseMeta) GetLinkedinAccountId() string {
+	if o == nil || IsNil(o.LinkedinAccountId) {
+		var ret string
+		return ret
+	}
+	return *o.LinkedinAccountId
+}
+
+// GetLinkedinAccountIdOk returns a tuple with the LinkedinAccountId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdComments200ResponseMeta) GetLinkedinAccountIdOk() (*string, bool) {
+	if o == nil || IsNil(o.LinkedinAccountId) {
+		return nil, false
+	}
+	return o.LinkedinAccountId, true
+}
+
+// HasLinkedinAccountId returns a boolean if a field has been set.
+func (o *GetAdComments200ResponseMeta) HasLinkedinAccountId() bool {
+	if o != nil && !IsNil(o.LinkedinAccountId) {
+		return true
+	}
+
+	return false
+}
+
+// SetLinkedinAccountId gets a reference to the given string and assigns it to the LinkedinAccountId field.
+func (o *GetAdComments200ResponseMeta) SetLinkedinAccountId(v string) {
+	o.LinkedinAccountId = &v
 }
 
 // GetPlacement returns the Placement field value if set, zero value otherwise.
@@ -524,6 +592,12 @@ func (o GetAdComments200ResponseMeta) MarshalJSON() ([]byte, error) {
 func (o GetAdComments200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["platform"] = o.Platform
+	if !IsNil(o.PostUrn) {
+		toSerialize["postUrn"] = o.PostUrn
+	}
+	if !IsNil(o.LinkedinAccountId) {
+		toSerialize["linkedinAccountId"] = o.LinkedinAccountId
+	}
 	if !IsNil(o.Placement) {
 		toSerialize["placement"] = o.Placement
 	}

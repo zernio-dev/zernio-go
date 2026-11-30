@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.891.0
+API version: 1.892.0
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,10 @@ type GetInboxPostComments200ResponseCommentsInnerFrom struct {
 	Username *string        `json:"username,omitempty"`
 	Picture  NullableString `json:"picture,omitempty"`
 	IsOwner  *bool          `json:"isOwner,omitempty"`
+	// LinkedIn only: the commenter's headline. Absent when LinkedIn does not return it.
+	Headline *string `json:"headline,omitempty"`
+	// LinkedIn only: the commenter's public profile URL. Absent when LinkedIn does not return it.
+	ProfileUrl *string `json:"profileUrl,omitempty"`
 	// X verified badge type. Only present for X comments.
 	VerifiedType NullableString `json:"verifiedType,omitempty"`
 }
@@ -217,6 +221,70 @@ func (o *GetInboxPostComments200ResponseCommentsInnerFrom) SetIsOwner(v bool) {
 	o.IsOwner = &v
 }
 
+// GetHeadline returns the Headline field value if set, zero value otherwise.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) GetHeadline() string {
+	if o == nil || IsNil(o.Headline) {
+		var ret string
+		return ret
+	}
+	return *o.Headline
+}
+
+// GetHeadlineOk returns a tuple with the Headline field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) GetHeadlineOk() (*string, bool) {
+	if o == nil || IsNil(o.Headline) {
+		return nil, false
+	}
+	return o.Headline, true
+}
+
+// HasHeadline returns a boolean if a field has been set.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) HasHeadline() bool {
+	if o != nil && !IsNil(o.Headline) {
+		return true
+	}
+
+	return false
+}
+
+// SetHeadline gets a reference to the given string and assigns it to the Headline field.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) SetHeadline(v string) {
+	o.Headline = &v
+}
+
+// GetProfileUrl returns the ProfileUrl field value if set, zero value otherwise.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) GetProfileUrl() string {
+	if o == nil || IsNil(o.ProfileUrl) {
+		var ret string
+		return ret
+	}
+	return *o.ProfileUrl
+}
+
+// GetProfileUrlOk returns a tuple with the ProfileUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) GetProfileUrlOk() (*string, bool) {
+	if o == nil || IsNil(o.ProfileUrl) {
+		return nil, false
+	}
+	return o.ProfileUrl, true
+}
+
+// HasProfileUrl returns a boolean if a field has been set.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) HasProfileUrl() bool {
+	if o != nil && !IsNil(o.ProfileUrl) {
+		return true
+	}
+
+	return false
+}
+
+// SetProfileUrl gets a reference to the given string and assigns it to the ProfileUrl field.
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) SetProfileUrl(v string) {
+	o.ProfileUrl = &v
+}
+
 // GetVerifiedType returns the VerifiedType field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *GetInboxPostComments200ResponseCommentsInnerFrom) GetVerifiedType() string {
 	if o == nil || IsNil(o.VerifiedType.Get()) {
@@ -284,6 +352,12 @@ func (o GetInboxPostComments200ResponseCommentsInnerFrom) ToMap() (map[string]in
 	}
 	if !IsNil(o.IsOwner) {
 		toSerialize["isOwner"] = o.IsOwner
+	}
+	if !IsNil(o.Headline) {
+		toSerialize["headline"] = o.Headline
+	}
+	if !IsNil(o.ProfileUrl) {
+		toSerialize["profileUrl"] = o.ProfileUrl
 	}
 	if o.VerifiedType.IsSet() {
 		toSerialize["verifiedType"] = o.VerifiedType.Get()
