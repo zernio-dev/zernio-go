@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.886.0
+API version: 1.887.0
 Contact: support@zernio.com
 */
 
@@ -25,7 +25,9 @@ type ConnectWhopAdsCredentials200Response struct {
 	// The Whop account id (`biz_...`), which is also the tracking tag id.
 	WhopAccountId *string `json:"whopAccountId,omitempty"`
 	AccountName   *string `json:"accountName,omitempty"`
-	RedirectUrl   *string `json:"redirectUrl,omitempty"`
+	// Whether Zernio registered its sales webhook on the account. False when the key lacks the developer:manage_webhook permission: the pixel works and sales are not counted.
+	SalesWebhookRegistered *bool   `json:"salesWebhookRegistered,omitempty"`
+	RedirectUrl            *string `json:"redirectUrl,omitempty"`
 }
 
 // NewConnectWhopAdsCredentials200Response instantiates a new ConnectWhopAdsCredentials200Response object
@@ -141,6 +143,38 @@ func (o *ConnectWhopAdsCredentials200Response) SetAccountName(v string) {
 	o.AccountName = &v
 }
 
+// GetSalesWebhookRegistered returns the SalesWebhookRegistered field value if set, zero value otherwise.
+func (o *ConnectWhopAdsCredentials200Response) GetSalesWebhookRegistered() bool {
+	if o == nil || IsNil(o.SalesWebhookRegistered) {
+		var ret bool
+		return ret
+	}
+	return *o.SalesWebhookRegistered
+}
+
+// GetSalesWebhookRegisteredOk returns a tuple with the SalesWebhookRegistered field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectWhopAdsCredentials200Response) GetSalesWebhookRegisteredOk() (*bool, bool) {
+	if o == nil || IsNil(o.SalesWebhookRegistered) {
+		return nil, false
+	}
+	return o.SalesWebhookRegistered, true
+}
+
+// HasSalesWebhookRegistered returns a boolean if a field has been set.
+func (o *ConnectWhopAdsCredentials200Response) HasSalesWebhookRegistered() bool {
+	if o != nil && !IsNil(o.SalesWebhookRegistered) {
+		return true
+	}
+
+	return false
+}
+
+// SetSalesWebhookRegistered gets a reference to the given bool and assigns it to the SalesWebhookRegistered field.
+func (o *ConnectWhopAdsCredentials200Response) SetSalesWebhookRegistered(v bool) {
+	o.SalesWebhookRegistered = &v
+}
+
 // GetRedirectUrl returns the RedirectUrl field value if set, zero value otherwise.
 func (o *ConnectWhopAdsCredentials200Response) GetRedirectUrl() string {
 	if o == nil || IsNil(o.RedirectUrl) {
@@ -191,6 +225,9 @@ func (o ConnectWhopAdsCredentials200Response) ToMap() (map[string]interface{}, e
 	}
 	if !IsNil(o.AccountName) {
 		toSerialize["accountName"] = o.AccountName
+	}
+	if !IsNil(o.SalesWebhookRegistered) {
+		toSerialize["salesWebhookRegistered"] = o.SalesWebhookRegistered
 	}
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl

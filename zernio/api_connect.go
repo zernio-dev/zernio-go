@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.886.0
+API version: 1.887.0
 Contact: support@zernio.com
 */
 
@@ -1940,6 +1940,145 @@ func (a *ConnectAPIService) ConnectBlueskyCredentialsExecute(r ConnectAPIConnect
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ConnectAPIConnectChargebeeCredentialsRequest struct {
+	ctx                                context.Context
+	ApiService                         *ConnectAPIService
+	connectChargebeeCredentialsRequest *ConnectChargebeeCredentialsRequest
+}
+
+func (r ConnectAPIConnectChargebeeCredentialsRequest) ConnectChargebeeCredentialsRequest(connectChargebeeCredentialsRequest ConnectChargebeeCredentialsRequest) ConnectAPIConnectChargebeeCredentialsRequest {
+	r.connectChargebeeCredentialsRequest = &connectChargebeeCredentialsRequest
+	return r
+}
+
+func (r ConnectAPIConnectChargebeeCredentialsRequest) Execute() (*ConnectPaddleCredentials200Response, *http.Response, error) {
+	return r.ApiService.ConnectChargebeeCredentialsExecute(r)
+}
+
+/*
+ConnectChargebeeCredentials Connect a Chargebee site
+
+Connect a Chargebee site with its name (the part of its URL before `.chargebee.com`) and a Full-Access API key (Settings, Configure Chargebee, API Keys). A test site (`<name>-test`) connects the same way.
+
+Zernio checks the key, then registers its own webhook endpoint on the site (`payment_succeeded`, `payment_refunded`, `credit_note_created`). A site holds at most five webhook endpoints.
+
+Chargebee signs no webhook, so the endpoint is protected with basic auth: Zernio generates the password and keeps it and the key encrypted. Disconnecting removes the endpoint; connecting the same profile again replaces both.
+
+Paid invoices and refunds are stored as `Purchase` events (source `chargebee`) and counted in campaign results. They go to the ad platforms only once forwarding is turned on (`PATCH /v1/accounts/{accountId}/chargebee-settings`).
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ConnectAPIConnectChargebeeCredentialsRequest
+*/
+func (a *ConnectAPIService) ConnectChargebeeCredentials(ctx context.Context) ConnectAPIConnectChargebeeCredentialsRequest {
+	return ConnectAPIConnectChargebeeCredentialsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ConnectPaddleCredentials200Response
+func (a *ConnectAPIService) ConnectChargebeeCredentialsExecute(r ConnectAPIConnectChargebeeCredentialsRequest) (*ConnectPaddleCredentials200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ConnectPaddleCredentials200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ConnectAPIService.ConnectChargebeeCredentials")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/connect/chargebee/credentials"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.connectChargebeeCredentialsRequest == nil {
+		return localVarReturnValue, nil, reportError("connectChargebeeCredentialsRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.connectChargebeeCredentialsRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 402 {
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -4578,10 +4717,18 @@ Connect a Whop account with an Account API key from the Whop dashboard (Develope
 API keys). The key only has to be able to read its own account: Zernio calls
 `GET /accounts/me` once to learn the account id (`biz_...`) and name, then stores the key.
 
-What the connection unlocks today is the Whop Pixel through the tracking-tags API: the
-account id is the pixel, so `GET /v1/accounts/{accountId}/tracking-tags` lists it and
+The connection unlocks the Whop Pixel through the tracking-tags API: the account id is the
+pixel, so `GET /v1/accounts/{accountId}/tracking-tags` lists it and
 `POST .../tracking-tags/{biz_...}/install` puts it on a Shopify store or WordPress site.
 Whop campaigns are not managed through Zernio. One Whop account per profile.
+
+It also counts Whop sales: when the key has the `developer:manage_webhook` permission, Zernio
+registers its own webhook on the account (`payment.succeeded`, `refund.created`, `refund.updated`)
+and keeps its signing secret encrypted. Disconnecting removes the webhook.
+
+Payments and refunds are stored as `Purchase` events (source `whop`) and go to the ad platforms
+once forwarding is turned on (`PATCH /v1/accounts/{accountId}/whop-settings`). A key without the
+permission still connects, with `salesWebhookRegistered: false`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectWhopAdsCredentialsRequest

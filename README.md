@@ -78,6 +78,7 @@ func main() {
 | `client.AccountsAPI.GetAccountHealth(ctx)` | Check account health |
 | `client.AccountsAPI.GetAccountPosts(ctx)` | List posts published on the platform |
 | `client.AccountsAPI.GetBlueskySettings(ctx)` | Get Bluesky account settings |
+| `client.AccountsAPI.GetChargebeeSettings(ctx)` | Get Chargebee sales settings |
 | `client.AccountsAPI.GetFollowerStats(ctx)` | Get follower stats |
 | `client.AccountsAPI.GetGohighlevelFunnelTracking(ctx)` | Get HighLevel funnel tracking |
 | `client.AccountsAPI.GetGohighlevelSettings(ctx)` | Get HighLevel account settings |
@@ -92,8 +93,10 @@ func main() {
 | `client.AccountsAPI.GetStoreSettings(ctx)` | Get Shopify or WooCommerce store settings |
 | `client.AccountsAPI.GetStripeSettings(ctx)` | Get Stripe account settings |
 | `client.AccountsAPI.GetTikTokCreatorInfo(ctx)` | Get TikTok creator info |
+| `client.AccountsAPI.GetWhopSettings(ctx)` | Get Whop sales settings |
 | `client.AccountsAPI.UpdateAccount(ctx)` | Update account |
 | `client.AccountsAPI.UpdateBlueskySettings(ctx)` | Update Bluesky account settings |
+| `client.AccountsAPI.UpdateChargebeeSettings(ctx)` | Update Chargebee sales settings |
 | `client.AccountsAPI.UpdateGohighlevelSettings(ctx)` | Update HighLevel account settings |
 | `client.AccountsAPI.UpdateHubSpotSettings(ctx)` | Update HubSpot account settings |
 | `client.AccountsAPI.UpdatePaddleSettings(ctx)` | Update Paddle sales settings |
@@ -101,6 +104,7 @@ func main() {
 | `client.AccountsAPI.UpdateSlackSettings(ctx)` | Update Slack account settings |
 | `client.AccountsAPI.UpdateStoreSettings(ctx)` | Update Shopify or WooCommerce store settings |
 | `client.AccountsAPI.UpdateStripeSettings(ctx)` | Update Stripe account settings |
+| `client.AccountsAPI.UpdateWhopSettings(ctx)` | Update Whop sales settings |
 | `client.AccountsAPI.DeleteAccount(ctx)` | Disconnect account |
 | `client.GMBReviewsAPI.DeleteGoogleBusinessReviewReply(ctx)` | Delete a review reply |
 | `client.GMBReviewsAPI.BatchGetGoogleBusinessReviews(ctx)` | Batch get reviews |
@@ -324,6 +328,7 @@ func main() {
 | `client.ConnectAPI.ConnectAttentiveCredentials(ctx)` | Connect an Attentive company |
 | `client.ConnectAPI.ConnectAwinCredentials(ctx)` | Connect an Awin advertiser |
 | `client.ConnectAPI.ConnectBlueskyCredentials(ctx)` | Connect Bluesky account |
+| `client.ConnectAPI.ConnectChargebeeCredentials(ctx)` | Connect a Chargebee site |
 | `client.ConnectAPI.ConnectDiscordChannel(ctx)` | Connect a Discord channel |
 | `client.ConnectAPI.ConnectImpactCredentials(ctx)` | Connect an Impact program |
 | `client.ConnectAPI.ConnectKlaviyoCredentials(ctx)` | Connect a Klaviyo account |
