@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.884.0
+API version: 1.885.0
 Contact: support@zernio.com
 */
 
@@ -38,7 +38,11 @@ type ImessageSenderLifecycle struct {
 	FailureReason NullableString `json:"failureReason,omitempty"`
 	// The messaging account created at activation
 	AccountId NullableString `json:"accountId,omitempty"`
-	CreatedAt *time.Time     `json:"createdAt,omitempty"`
+	// Whether callForwardingNumber can be set: true on phone senders ordered through Zernio, false on email senders and senders registered from your own provider account.
+	CallForwardingAvailable *bool `json:"callForwardingAvailable,omitempty"`
+	// E.164 number that calls to this sender are forwarded to; null when forwarding is off.
+	CallForwardingNumber NullableString `json:"callForwardingNumber,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
 }
 
 // NewImessageSenderLifecycle instantiates a new ImessageSenderLifecycle object
@@ -508,6 +512,81 @@ func (o *ImessageSenderLifecycle) UnsetAccountId() {
 	o.AccountId.Unset()
 }
 
+// GetCallForwardingAvailable returns the CallForwardingAvailable field value if set, zero value otherwise.
+func (o *ImessageSenderLifecycle) GetCallForwardingAvailable() bool {
+	if o == nil || IsNil(o.CallForwardingAvailable) {
+		var ret bool
+		return ret
+	}
+	return *o.CallForwardingAvailable
+}
+
+// GetCallForwardingAvailableOk returns a tuple with the CallForwardingAvailable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ImessageSenderLifecycle) GetCallForwardingAvailableOk() (*bool, bool) {
+	if o == nil || IsNil(o.CallForwardingAvailable) {
+		return nil, false
+	}
+	return o.CallForwardingAvailable, true
+}
+
+// HasCallForwardingAvailable returns a boolean if a field has been set.
+func (o *ImessageSenderLifecycle) HasCallForwardingAvailable() bool {
+	if o != nil && !IsNil(o.CallForwardingAvailable) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallForwardingAvailable gets a reference to the given bool and assigns it to the CallForwardingAvailable field.
+func (o *ImessageSenderLifecycle) SetCallForwardingAvailable(v bool) {
+	o.CallForwardingAvailable = &v
+}
+
+// GetCallForwardingNumber returns the CallForwardingNumber field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ImessageSenderLifecycle) GetCallForwardingNumber() string {
+	if o == nil || IsNil(o.CallForwardingNumber.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CallForwardingNumber.Get()
+}
+
+// GetCallForwardingNumberOk returns a tuple with the CallForwardingNumber field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ImessageSenderLifecycle) GetCallForwardingNumberOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CallForwardingNumber.Get(), o.CallForwardingNumber.IsSet()
+}
+
+// HasCallForwardingNumber returns a boolean if a field has been set.
+func (o *ImessageSenderLifecycle) HasCallForwardingNumber() bool {
+	if o != nil && o.CallForwardingNumber.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCallForwardingNumber gets a reference to the given NullableString and assigns it to the CallForwardingNumber field.
+func (o *ImessageSenderLifecycle) SetCallForwardingNumber(v string) {
+	o.CallForwardingNumber.Set(&v)
+}
+
+// SetCallForwardingNumberNil sets the value for CallForwardingNumber to be an explicit nil
+func (o *ImessageSenderLifecycle) SetCallForwardingNumberNil() {
+	o.CallForwardingNumber.Set(nil)
+}
+
+// UnsetCallForwardingNumber ensures that no value is present for CallForwardingNumber, not even an explicit nil
+func (o *ImessageSenderLifecycle) UnsetCallForwardingNumber() {
+	o.CallForwardingNumber.Unset()
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
 func (o *ImessageSenderLifecycle) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt) {
@@ -585,6 +664,12 @@ func (o ImessageSenderLifecycle) ToMap() (map[string]interface{}, error) {
 	}
 	if o.AccountId.IsSet() {
 		toSerialize["accountId"] = o.AccountId.Get()
+	}
+	if !IsNil(o.CallForwardingAvailable) {
+		toSerialize["callForwardingAvailable"] = o.CallForwardingAvailable
+	}
+	if o.CallForwardingNumber.IsSet() {
+		toSerialize["callForwardingNumber"] = o.CallForwardingNumber.Get()
 	}
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
