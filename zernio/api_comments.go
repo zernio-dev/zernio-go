@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.892.0
+API version: 1.893.0
 Contact: support@zernio.com
 */
 
@@ -710,7 +710,7 @@ func (r CommentsAPILikeInboxCommentRequest) Execute() (*LikeInboxComment200Respo
 /*
 LikeInboxComment Like comment
 
-Like or upvote a comment on a post. Supported platforms: Facebook, X, Bluesky, Reddit, LinkedIn, TikTok, and Instagram in limited release (see below).
+Like or upvote a comment on a post. Supported platforms: Facebook, X, Bluesky, Reddit, LinkedIn, TikTok, and Instagram (see below).
 
 ### Platform notes
 
@@ -719,11 +719,7 @@ Like or upvote a comment on a post. Supported platforms: Facebook, X, Bluesky, R
 - LinkedIn: accounts connected before the social-feed scopes were requested get a 403 with code `linkedin_reconnect_required`.
 - TikTok: works only on accounts connected through the TikTok Business (Accounts API) connection. An account on the older developer-app connection gets a 400 with code `PLATFORM_LIMITATION`.
 
-### Instagram (limited release)
-
-Instagram is in LIMITED RELEASE and not generally available. The call needs `instagram_manage_engagement`, which Meta has so far granted this app only under Standard Access.
-
-It works for app admins, developers and testers of our Meta app, and returns a 403 with code `PLATFORM_BETA_RESTRICTED` for every other account. That restriction lifts when Meta App Review grants Advanced Access; the constraints below apply once it does.
+### Instagram
 
 Instagram covers comments and replies on feed posts, reels and carousels. Only an account connected through Facebook Login can be granted `instagram_manage_engagement`.
 
@@ -864,7 +860,7 @@ Like (or react to) a post as a connected account.
 
 ### Platform support
 
-- Supported: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram in limited release (see below).
+- Supported: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram (see below).
 - Threads, TikTok and Pinterest expose no like endpoint in their APIs and return 400.
 - Reddit returns 400 too, pointing at `POST /v1/accounts/{accountId}/reddit-vote`, which covers upvote, downvote and clear on both posts and comments.
 
@@ -880,11 +876,7 @@ LinkedIn requires the `w_member_social_feed` / `w_organization_social_feed` scop
 
 YouTube spends 50 quota units per call.
 
-### Instagram (limited release)
-
-Instagram is in LIMITED RELEASE and not generally available. The call needs `instagram_manage_engagement`, which Meta has so far granted this app only under Standard Access.
-
-So it works for app admins, developers and testers of our Meta app, and returns a 403 with code `PLATFORM_BETA_RESTRICTED` for every other account. That restriction lifts when Meta App Review grants Advanced Access; the constraints below apply once it does.
+### Instagram
 
 - Instagram covers feed images, reels and carousels (stories and private-account media are not likeable).
 - Only an account connected through Facebook Login can be granted `instagram_manage_engagement`. An Instagram Login connection returns a 400 with code `instagram_likes_require_facebook_login`.
@@ -2085,11 +2077,11 @@ func (r CommentsAPIUnlikeInboxCommentRequest) Execute() (*UnlikeInboxComment200R
 UnlikeInboxComment Unlike comment
 
 Remove a like from a comment. Supported platforms: Facebook, X, Bluesky,
-Reddit, LinkedIn, TikTok, and Instagram in limited release.
+Reddit, LinkedIn, TikTok, and Instagram.
 
 - Bluesky: the likeUri query parameter is required.
 - TikTok: works only on accounts connected through the TikTok Business (Accounts API) connection. An account on the older developer-app connection gets a 400 with code `PLATFORM_LIMITATION`.
-- Instagram: the same limited release, Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
+- Instagram: the same Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param postId
@@ -2229,10 +2221,10 @@ UnlikePost Unlike post
 
 Remove this account's like from a post.
 
-Supported platforms: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram in limited release.
+Supported platforms: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram.
 
 - YouTube: this clears the rating.
-- Instagram: has the same limited release, Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
+- Instagram: has the same Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
 - Bluesky: `likeUri` (returned when the post was liked) is required.
 - Reddit: uses `POST /v1/accounts/{accountId}/reddit-vote` with `direction: 0`.
 
