@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.887.0
+API version: 1.887.1
 Contact: support@zernio.com
 */
 
@@ -41,7 +41,7 @@ type GetInboxConversationMessages200ResponseMessagesInner struct {
 	StoryReply *GetInboxConversationMessages200ResponseMessagesInnerStoryReply `json:"storyReply,omitempty"`
 	// Instagram only. True when the message is the user mentioning the account in their own story. The story itself is the `share` attachment with `originalType: \"story_mention\"`. Also set on imported history, read off Meta's `story.mention`.
 	IsStoryMention *bool `json:"isStoryMention,omitempty"`
-	// Instagram and Facebook Messenger only; absent on other platforms. True when Meta withholds the content of this message from the API (its `is_unsupported` flag): `message` is empty, `attachments` is empty, and there is nothing to fetch, now or later.  Distinguishes such a message from an ordinary empty one, such as a story reply with no text.
+	// Instagram and Facebook Messenger only; absent on other platforms. True when Meta withholds the content of this message from the API (its `is_unsupported` flag): `message` is empty, `attachments` is empty, and there is nothing to fetch, now or later.  Also set on an Instagram story reply delivered by webhook with neither text nor attachments, since Meta strips its media without setting `is_unsupported`.
 	NoRenderableContent *bool `json:"noRenderableContent,omitempty"`
 	// True if the sender has edited this message at least once.
 	IsEdited *bool `json:"isEdited,omitempty"`

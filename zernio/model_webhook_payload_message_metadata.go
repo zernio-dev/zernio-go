@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.887.0
+API version: 1.887.1
 Contact: support@zernio.com
 */
 
@@ -63,7 +63,7 @@ type WebhookPayloadMessageMetadata struct {
 	// The click enriched from your synced ads: the ad name, campaign, ad set and ad account Zernio holds for this ad ID.  **Present with `referral`** whenever the referral is attributable:  - Instagram and Facebook: every forwarded referral (an `ad_id` or a `ref`). - WhatsApp: a referral carrying `ctwa_clid`, `source_id`, `source_url` or `headline`.  Built from this message's referral, so it follows a returning click, while the conversation's `adAttribution` keeps the first one.
 	Ad          *ConversationAdAttribution                `json:"ad,omitempty"`
 	Unsupported *WebhookPayloadMessageMetadataUnsupported `json:"unsupported,omitempty"`
-	// Instagram / Facebook Messenger only. Set when the message carries nothing an integrator can render: a `template` attachment with no text and no parseable content, or Meta's own `is_unsupported` flag.  Sibling of `unsupported` above (WhatsApp only, carries Meta's error code/title/details and unsupported type); this field has no error envelope, only the boolean.  Absence means \"not flagged\", never \"checked and renderable\".
+	// Instagram / Facebook Messenger only. Set when the message carries nothing an integrator can render: a `template` attachment with no text and no parseable content, an Instagram story reply that arrives with neither text nor attachments (Meta strips its media without setting `is_unsupported`), or Meta's own `is_unsupported` flag.  Sibling of `unsupported` above (WhatsApp only, carries Meta's error code/title/details and unsupported type); this field has no error envelope, only the boolean.  Absence means \"not flagged\", never \"checked and renderable\".
 	NoRenderableContent *bool `json:"noRenderableContent,omitempty"`
 	// TikTok only. The message type as TikTok reports it, forwarded verbatim (for example image, video, sticker, share_post, emoji, reaction, template).  Present on every TikTok DM that is not plain text. Those arrive with text empty and, for image, video, share_post, sticker and emoji, an attachment:  - share_post: type share, with the embed url and payload.videoId. - sticker/emoji: type sticker, url signed and expiring.
 	TiktokMessageType *string `json:"tiktokMessageType,omitempty"`
