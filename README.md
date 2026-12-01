@@ -498,6 +498,7 @@ func main() {
 ### Ad Campaign Results
 | Method | Description |
 |--------|-------------|
+| `client.AdCampaignResultsAPI.ListCampaignResultConversionActions(ctx)` | List Google conversion actions for formulas |
 | `client.AdCampaignResultsAPI.ListCampaignResultMetrics(ctx)` | List your result metrics |
 | `client.AdCampaignResultsAPI.ListCampaignResults(ctx)` | List your results per campaign |
 | `client.AdCampaignResultsAPI.GetCampaignResultEvents(ctx)` | List the events that count as campaign results |

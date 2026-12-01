@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.919.1
+API version: 1.920.0
 Contact: support@zernio.com
 */
 
@@ -28,12 +28,12 @@ type WebhookPayloadCampaignDraft struct {
 	// The profiles this event belongs to, each with the externalId you set on it (null when none is set). Use it to route the event to your tenant without storing Zernio profile ids.  Present on every event tied to a profile, absent on events that belong to none. Events spanning several profiles (a post published to accounts of different profiles) list each once.
 	Profiles []WebhookProfilesInner `json:"profiles,omitempty"`
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
-	Test        *bool                                       `json:"test,omitempty"`
-	Event       string                                      `json:"event"`
-	Campaign    BoostPostRequestTargetingInterestsInner     `json:"campaign"`
-	Participant WebhookPayloadCampaignSubmissionParticipant `json:"participant"`
-	Creator     WebhookPayloadCampaignSubmissionCreator     `json:"creator"`
-	Draft       WebhookPayloadCampaignDraftDraft            `json:"draft"`
+	Test        *bool                                                                `json:"test,omitempty"`
+	Event       string                                                               `json:"event"`
+	Campaign    ListCampaignResultConversionActions200ResponseConversionActionsInner `json:"campaign"`
+	Participant WebhookPayloadCampaignSubmissionParticipant                          `json:"participant"`
+	Creator     WebhookPayloadCampaignSubmissionCreator                              `json:"creator"`
+	Draft       WebhookPayloadCampaignDraftDraft                                     `json:"draft"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
 	Timestamp time.Time `json:"timestamp"`
 }
@@ -44,7 +44,7 @@ type _WebhookPayloadCampaignDraft WebhookPayloadCampaignDraft
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWebhookPayloadCampaignDraft(id string, event string, campaign BoostPostRequestTargetingInterestsInner, participant WebhookPayloadCampaignSubmissionParticipant, creator WebhookPayloadCampaignSubmissionCreator, draft WebhookPayloadCampaignDraftDraft, timestamp time.Time) *WebhookPayloadCampaignDraft {
+func NewWebhookPayloadCampaignDraft(id string, event string, campaign ListCampaignResultConversionActions200ResponseConversionActionsInner, participant WebhookPayloadCampaignSubmissionParticipant, creator WebhookPayloadCampaignSubmissionCreator, draft WebhookPayloadCampaignDraftDraft, timestamp time.Time) *WebhookPayloadCampaignDraft {
 	this := WebhookPayloadCampaignDraft{}
 	this.Id = id
 	this.Event = event
@@ -177,9 +177,9 @@ func (o *WebhookPayloadCampaignDraft) SetEvent(v string) {
 }
 
 // GetCampaign returns the Campaign field value
-func (o *WebhookPayloadCampaignDraft) GetCampaign() BoostPostRequestTargetingInterestsInner {
+func (o *WebhookPayloadCampaignDraft) GetCampaign() ListCampaignResultConversionActions200ResponseConversionActionsInner {
 	if o == nil {
-		var ret BoostPostRequestTargetingInterestsInner
+		var ret ListCampaignResultConversionActions200ResponseConversionActionsInner
 		return ret
 	}
 
@@ -188,7 +188,7 @@ func (o *WebhookPayloadCampaignDraft) GetCampaign() BoostPostRequestTargetingInt
 
 // GetCampaignOk returns a tuple with the Campaign field value
 // and a boolean to check if the value has been set.
-func (o *WebhookPayloadCampaignDraft) GetCampaignOk() (*BoostPostRequestTargetingInterestsInner, bool) {
+func (o *WebhookPayloadCampaignDraft) GetCampaignOk() (*ListCampaignResultConversionActions200ResponseConversionActionsInner, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -196,7 +196,7 @@ func (o *WebhookPayloadCampaignDraft) GetCampaignOk() (*BoostPostRequestTargetin
 }
 
 // SetCampaign sets field value
-func (o *WebhookPayloadCampaignDraft) SetCampaign(v BoostPostRequestTargetingInterestsInner) {
+func (o *WebhookPayloadCampaignDraft) SetCampaign(v ListCampaignResultConversionActions200ResponseConversionActionsInner) {
 	o.Campaign = v
 }
 

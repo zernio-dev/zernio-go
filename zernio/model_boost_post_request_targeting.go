@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.919.1
+API version: 1.920.0
 Contact: support@zernio.com
 */
 
@@ -39,8 +39,8 @@ type BoostPostRequestTargeting struct {
 	// Point-radius (lat/lng) targeting (Meta custom_locations). No geo `key` lookup needed.
 	CustomLocations []BoostPostRequestTargetingCustomLocationsInner `json:"customLocations,omitempty"`
 	// Interest objects from /v1/ads/interests. Each must include id and name.
-	Interests         []BoostPostRequestTargetingInterestsInner  `json:"interests,omitempty"`
-	AdvantageAudience *UpdateAdRequestTargetingAdvantageAudience `json:"advantage_audience,omitempty"`
+	Interests         []ListCampaignResultConversionActions200ResponseConversionActionsInner `json:"interests,omitempty"`
+	AdvantageAudience *UpdateAdRequestTargetingAdvantageAudience                             `json:"advantage_audience,omitempty"`
 }
 
 // NewBoostPostRequestTargeting instantiates a new BoostPostRequestTargeting object
@@ -381,9 +381,9 @@ func (o *BoostPostRequestTargeting) SetCustomLocations(v []BoostPostRequestTarge
 }
 
 // GetInterests returns the Interests field value if set, zero value otherwise.
-func (o *BoostPostRequestTargeting) GetInterests() []BoostPostRequestTargetingInterestsInner {
+func (o *BoostPostRequestTargeting) GetInterests() []ListCampaignResultConversionActions200ResponseConversionActionsInner {
 	if o == nil || IsNil(o.Interests) {
-		var ret []BoostPostRequestTargetingInterestsInner
+		var ret []ListCampaignResultConversionActions200ResponseConversionActionsInner
 		return ret
 	}
 	return o.Interests
@@ -391,7 +391,7 @@ func (o *BoostPostRequestTargeting) GetInterests() []BoostPostRequestTargetingIn
 
 // GetInterestsOk returns a tuple with the Interests field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *BoostPostRequestTargeting) GetInterestsOk() ([]BoostPostRequestTargetingInterestsInner, bool) {
+func (o *BoostPostRequestTargeting) GetInterestsOk() ([]ListCampaignResultConversionActions200ResponseConversionActionsInner, bool) {
 	if o == nil || IsNil(o.Interests) {
 		return nil, false
 	}
@@ -407,8 +407,8 @@ func (o *BoostPostRequestTargeting) HasInterests() bool {
 	return false
 }
 
-// SetInterests gets a reference to the given []BoostPostRequestTargetingInterestsInner and assigns it to the Interests field.
-func (o *BoostPostRequestTargeting) SetInterests(v []BoostPostRequestTargetingInterestsInner) {
+// SetInterests gets a reference to the given []ListCampaignResultConversionActions200ResponseConversionActionsInner and assigns it to the Interests field.
+func (o *BoostPostRequestTargeting) SetInterests(v []ListCampaignResultConversionActions200ResponseConversionActionsInner) {
 	o.Interests = v
 }
 
