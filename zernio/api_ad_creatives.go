@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.902.0
+API version: 1.903.0
 Contact: support@zernio.com
 */
 
@@ -1726,11 +1726,12 @@ func (a *AdCreativesAPIService) GetAdMediaExecute(r AdCreativesAPIGetAdMediaRequ
 }
 
 type AdCreativesAPIGetAdPreviewsRequest struct {
-	ctx        context.Context
-	ApiService *AdCreativesAPIService
-	adId       string
-	accountId  *string
-	formats    *string
+	ctx            context.Context
+	ApiService     *AdCreativesAPIService
+	adId           string
+	accountId      *string
+	formats        *string
+	productItemIds *string
 }
 
 // Meta only. A Zernio connection id (Meta Ads or Facebook connection) used when &#x60;{adId}&#x60; is a Meta ad not in Zernio&#39;s synced store, e.g. an Ads Manager ad on an ad account reached only through a Facebook connection.  The ad is then read live from Meta through that connection, and the response carries &#x60;synced: false&#x60;. Ads Meta reports as DELETED are returned too, with their status.  Same rules as GET /v1/ads/campaigns/{campaignId}:  - Connection on a profile the API key cannot access: 404. - Ad on an ad account outside the connection&#39;s selected ad accounts: 403 &#x60;ad_account_not_selected&#x60;. - Id Meta cannot read through the connection, or not an ad (e.g. a campaign or ad set id): 404 &#x60;ad_not_found&#x60;. - Connection that is not Meta: 501.  Ignored when the ad is in the store (its own connection is used). Without it, an unsynced ad answers 404 &#x60;ad_not_found&#x60;. Writes (PUT, DELETE, status) still need the ad in the store.
@@ -1742,6 +1743,12 @@ func (r AdCreativesAPIGetAdPreviewsRequest) AccountId(accountId string) AdCreati
 // Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD.
 func (r AdCreativesAPIGetAdPreviewsRequest) Formats(formats string) AdCreativesAPIGetAdPreviewsRequest {
 	r.formats = &formats
+	return r
+}
+
+// Comma-separated Meta catalog product item ids or &#x60;catalog_id:base64url(retailer_id)&#x60; values (max 50) to render in a catalog ad, forwarded as Meta&#39;s &#x60;product_item_ids&#x60;. Without it Meta picks products from the ad&#39;s product set.
+func (r AdCreativesAPIGetAdPreviewsRequest) ProductItemIds(productItemIds string) AdCreativesAPIGetAdPreviewsRequest {
+	r.productItemIds = &productItemIds
 	return r
 }
 
@@ -1800,6 +1807,9 @@ func (a *AdCreativesAPIService) GetAdPreviewsExecute(r AdCreativesAPIGetAdPrevie
 	}
 	if r.formats != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "formats", r.formats, "form", "")
+	}
+	if r.productItemIds != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "productItemIds", r.productItemIds, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

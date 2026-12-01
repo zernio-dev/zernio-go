@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.902.0
+API version: 1.903.0
 Contact: support@zernio.com
 */
 
@@ -32,6 +32,8 @@ type GenerateAdPreviewsRequest struct {
 	ExistingCreativeId *string `json:"existingCreativeId,omitempty"`
 	// Raw Meta creative spec forwarded to /generatepreviews. Mutually exclusive with existingCreativeId. An `object_story_spec` without `page_id` or `instagram_user_id`, and a `source_instagram_media_id` spec without `instagram_user_id`, get the connection's Facebook Page and Instagram account, as a create would.
 	CreativeSpec map[string]interface{} `json:"creativeSpec,omitempty"`
+	// Meta catalog product item ids (or `catalog_id:base64url(retailer_id)`) to render in a catalog (Advantage+ catalog) creative, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the creative's product set.
+	ProductItemIds []string `json:"productItemIds,omitempty"`
 }
 
 type _GenerateAdPreviewsRequest GenerateAdPreviewsRequest
@@ -199,6 +201,38 @@ func (o *GenerateAdPreviewsRequest) SetCreativeSpec(v map[string]interface{}) {
 	o.CreativeSpec = v
 }
 
+// GetProductItemIds returns the ProductItemIds field value if set, zero value otherwise.
+func (o *GenerateAdPreviewsRequest) GetProductItemIds() []string {
+	if o == nil || IsNil(o.ProductItemIds) {
+		var ret []string
+		return ret
+	}
+	return o.ProductItemIds
+}
+
+// GetProductItemIdsOk returns a tuple with the ProductItemIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GenerateAdPreviewsRequest) GetProductItemIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.ProductItemIds) {
+		return nil, false
+	}
+	return o.ProductItemIds, true
+}
+
+// HasProductItemIds returns a boolean if a field has been set.
+func (o *GenerateAdPreviewsRequest) HasProductItemIds() bool {
+	if o != nil && !IsNil(o.ProductItemIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductItemIds gets a reference to the given []string and assigns it to the ProductItemIds field.
+func (o *GenerateAdPreviewsRequest) SetProductItemIds(v []string) {
+	o.ProductItemIds = v
+}
+
 func (o GenerateAdPreviewsRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -219,6 +253,9 @@ func (o GenerateAdPreviewsRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CreativeSpec) {
 		toSerialize["creativeSpec"] = o.CreativeSpec
+	}
+	if !IsNil(o.ProductItemIds) {
+		toSerialize["productItemIds"] = o.ProductItemIds
 	}
 	return toSerialize, nil
 }
