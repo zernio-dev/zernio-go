@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.906.0
+API version: 1.908.0
 Contact: support@zernio.com
 */
 
@@ -24,7 +24,7 @@ type LinkedInAdsPlatformData struct {
 	CostType *string `json:"costType,omitempty"`
 	// Manual bid in WHOLE account-currency units (e.g. 2.5 = $2.50). Requires `costType`. Omit for LinkedIn's automated (max delivery) bidding. LinkedIn enforces its own per-audience min/max bid bounds.
 	UnitCost *float32 `json:"unitCost,omitempty"`
-	// Campaign `optimizationTargetType` (e.g. `MAX_CLICK`, `TARGET_COST_PER_CLICK`, `MAX_IMPRESSION`). Forwarded verbatim; LinkedIn validates compatibility with the objective and `costType`.  **Default** when omitted, derived from the objective:  - `awareness`: `MAX_IMPRESSION`. - `video_views`: `MAX_VIDEO_VIEW`. - Every other goal: `MAX_CLICK`. That includes `lead_generation` and `conversions`, because `MAX_LEAD` and `MAX_CONVERSION` need a lead gen form or a conversion rule that neither creation flow attaches.  The default applies only to `SPONSORED_UPDATES` campaigns (every boost, and the image, video and carousel standalone ads), never to the `TEXT_AD`, `DYNAMIC` and `SPONSORED_INMAILS` campaigns the other creative formats produce.  It is also skipped when `unitCost` or a non-`CPM` `costType` is set, since those select manual bidding and the bid is then yours to choose.
+	// Campaign `optimizationTargetType` (e.g. `MAX_CLICK`, `TARGET_COST_PER_CLICK`, `MAX_IMPRESSION`). Forwarded verbatim; LinkedIn validates compatibility with the objective and `costType`.  **Default** when omitted, derived from the objective:  - `awareness`: `MAX_IMPRESSION`. - `video_views`: `MAX_VIDEO_VIEW`. - `lead_generation`: `MAX_LEAD`. - Every other goal: `MAX_CLICK`. That includes `conversions`, because `MAX_CONVERSION` needs a conversion rule on the campaign and `conversionRuleIds` are linked only after the campaign is created.  The default applies only to `SPONSORED_UPDATES` campaigns (every boost, and the image, video and carousel standalone ads), never to the `TEXT_AD`, `DYNAMIC` and `SPONSORED_INMAILS` campaigns the other creative formats produce.  It is also skipped when `unitCost` or a non-`CPM` `costType` is set, since those select manual bidding and the bid is then yours to choose.
 	OptimizationTargetType *string `json:"optimizationTargetType,omitempty"`
 	// How LinkedIn rotates creatives within the campaign. Defaults to `OPTIMIZED`.
 	CreativeSelection *string `json:"creativeSelection,omitempty"`
@@ -34,6 +34,8 @@ type LinkedInAdsPlatformData struct {
 	OffsiteDeliveryEnabled *bool `json:"offsiteDeliveryEnabled,omitempty"`
 	// Restrict delivery to Connected TV inventory.
 	ConnectedTelevisionOnly *bool `json:"connectedTelevisionOnly,omitempty"`
+	// LinkedIn conversion rules (ids or `urn:lla:llaPartnerConversion:N` URNs, as listed by GET /v1/ads/conversions/destinations) linked to the Campaign that POST /v1/ads/create makes for `goal: \"conversions\"`. Optional: without it the campaign is created with no conversion, as LinkedIn allows.  If LinkedIn refuses a rule, nothing is created and the 400 names it. Returns 400 on another goal, when attaching to an existing Campaign (`adSetId`) and on boost.
+	ConversionRuleIds []string `json:"conversionRuleIds,omitempty"`
 	// LinkedIn shape of an `imageUrl` with `linkUrl` ad on POST /v1/ads/create.  - `article` (default): an article link ad (`content.article`, image as the thumbnail). - `single_image`: a Single Image Ad (the image as the post media, `linkUrl` as the landing page, `callToAction` as the button).  `single_image` works only with `imageUrl`, returns 400 with `longHeadline` (LinkedIn does not show it on this format), and is rejected on boost.
 	ImageLinkFormat      *string                               `json:"imageLinkFormat,omitempty"`
 	Carousel             *LinkedInAdsPlatformDataCarousel      `json:"carousel,omitempty"`
@@ -293,6 +295,38 @@ func (o *LinkedInAdsPlatformData) HasConnectedTelevisionOnly() bool {
 // SetConnectedTelevisionOnly gets a reference to the given bool and assigns it to the ConnectedTelevisionOnly field.
 func (o *LinkedInAdsPlatformData) SetConnectedTelevisionOnly(v bool) {
 	o.ConnectedTelevisionOnly = &v
+}
+
+// GetConversionRuleIds returns the ConversionRuleIds field value if set, zero value otherwise.
+func (o *LinkedInAdsPlatformData) GetConversionRuleIds() []string {
+	if o == nil || IsNil(o.ConversionRuleIds) {
+		var ret []string
+		return ret
+	}
+	return o.ConversionRuleIds
+}
+
+// GetConversionRuleIdsOk returns a tuple with the ConversionRuleIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LinkedInAdsPlatformData) GetConversionRuleIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.ConversionRuleIds) {
+		return nil, false
+	}
+	return o.ConversionRuleIds, true
+}
+
+// HasConversionRuleIds returns a boolean if a field has been set.
+func (o *LinkedInAdsPlatformData) HasConversionRuleIds() bool {
+	if o != nil && !IsNil(o.ConversionRuleIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetConversionRuleIds gets a reference to the given []string and assigns it to the ConversionRuleIds field.
+func (o *LinkedInAdsPlatformData) SetConversionRuleIds(v []string) {
+	o.ConversionRuleIds = v
 }
 
 // GetImageLinkFormat returns the ImageLinkFormat field value if set, zero value otherwise.
@@ -646,6 +680,9 @@ func (o LinkedInAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConnectedTelevisionOnly) {
 		toSerialize["connectedTelevisionOnly"] = o.ConnectedTelevisionOnly
 	}
+	if !IsNil(o.ConversionRuleIds) {
+		toSerialize["conversionRuleIds"] = o.ConversionRuleIds
+	}
 	if !IsNil(o.ImageLinkFormat) {
 		toSerialize["imageLinkFormat"] = o.ImageLinkFormat
 	}
@@ -705,6 +742,7 @@ func (o *LinkedInAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "audienceExpansionEnabled")
 		delete(additionalProperties, "offsiteDeliveryEnabled")
 		delete(additionalProperties, "connectedTelevisionOnly")
+		delete(additionalProperties, "conversionRuleIds")
 		delete(additionalProperties, "imageLinkFormat")
 		delete(additionalProperties, "carousel")
 		delete(additionalProperties, "document")

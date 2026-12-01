@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.906.0
+API version: 1.908.0
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,10 @@ type GetAdSetTargeting200Response struct {
 	// The ad group's start_time, null when it has none.
 	StartDate NullableString `json:"startDate,omitempty"`
 	// The ad group's end_time, null when it runs continuously.
-	EndDate NullableString `json:"endDate,omitempty"`
+	EndDate           NullableString                                 `json:"endDate,omitempty"`
+	UnmappedTargeting *GetAdSetTargeting200ResponseUnmappedTargeting `json:"unmappedTargeting,omitempty"`
+	// LinkedIn only. The ad set's ads, read live.
+	Creatives []GetAdSetTargeting200ResponseCreativesInner `json:"creatives,omitempty"`
 }
 
 // NewGetAdSetTargeting200Response instantiates a new GetAdSetTargeting200Response object
@@ -207,6 +210,70 @@ func (o *GetAdSetTargeting200Response) UnsetEndDate() {
 	o.EndDate.Unset()
 }
 
+// GetUnmappedTargeting returns the UnmappedTargeting field value if set, zero value otherwise.
+func (o *GetAdSetTargeting200Response) GetUnmappedTargeting() GetAdSetTargeting200ResponseUnmappedTargeting {
+	if o == nil || IsNil(o.UnmappedTargeting) {
+		var ret GetAdSetTargeting200ResponseUnmappedTargeting
+		return ret
+	}
+	return *o.UnmappedTargeting
+}
+
+// GetUnmappedTargetingOk returns a tuple with the UnmappedTargeting field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSetTargeting200Response) GetUnmappedTargetingOk() (*GetAdSetTargeting200ResponseUnmappedTargeting, bool) {
+	if o == nil || IsNil(o.UnmappedTargeting) {
+		return nil, false
+	}
+	return o.UnmappedTargeting, true
+}
+
+// HasUnmappedTargeting returns a boolean if a field has been set.
+func (o *GetAdSetTargeting200Response) HasUnmappedTargeting() bool {
+	if o != nil && !IsNil(o.UnmappedTargeting) {
+		return true
+	}
+
+	return false
+}
+
+// SetUnmappedTargeting gets a reference to the given GetAdSetTargeting200ResponseUnmappedTargeting and assigns it to the UnmappedTargeting field.
+func (o *GetAdSetTargeting200Response) SetUnmappedTargeting(v GetAdSetTargeting200ResponseUnmappedTargeting) {
+	o.UnmappedTargeting = &v
+}
+
+// GetCreatives returns the Creatives field value if set, zero value otherwise.
+func (o *GetAdSetTargeting200Response) GetCreatives() []GetAdSetTargeting200ResponseCreativesInner {
+	if o == nil || IsNil(o.Creatives) {
+		var ret []GetAdSetTargeting200ResponseCreativesInner
+		return ret
+	}
+	return o.Creatives
+}
+
+// GetCreativesOk returns a tuple with the Creatives field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSetTargeting200Response) GetCreativesOk() ([]GetAdSetTargeting200ResponseCreativesInner, bool) {
+	if o == nil || IsNil(o.Creatives) {
+		return nil, false
+	}
+	return o.Creatives, true
+}
+
+// HasCreatives returns a boolean if a field has been set.
+func (o *GetAdSetTargeting200Response) HasCreatives() bool {
+	if o != nil && !IsNil(o.Creatives) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatives gets a reference to the given []GetAdSetTargeting200ResponseCreativesInner and assigns it to the Creatives field.
+func (o *GetAdSetTargeting200Response) SetCreatives(v []GetAdSetTargeting200ResponseCreativesInner) {
+	o.Creatives = v
+}
+
 func (o GetAdSetTargeting200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -228,6 +295,12 @@ func (o GetAdSetTargeting200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EndDate.IsSet() {
 		toSerialize["endDate"] = o.EndDate.Get()
+	}
+	if !IsNil(o.UnmappedTargeting) {
+		toSerialize["unmappedTargeting"] = o.UnmappedTargeting
+	}
+	if !IsNil(o.Creatives) {
+		toSerialize["creatives"] = o.Creatives
 	}
 	return toSerialize, nil
 }
