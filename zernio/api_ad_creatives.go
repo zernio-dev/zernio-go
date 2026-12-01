@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.894.0
+API version: 1.895.0
 Contact: support@zernio.com
 */
 
@@ -2268,7 +2268,7 @@ func (r AdCreativesAPIListPartnershipAdContentRequest) PostUrl(postUrl string) A
 	return r
 }
 
-// Return only creators with account-level permission.
+// With creatorUsername, return only posts that are ready to run as ads. Ignored with postUrl.
 func (r AdCreativesAPIListPartnershipAdContentRequest) OnlyAllowlisted(onlyAllowlisted bool) AdCreativesAPIListPartnershipAdContentRequest {
 	r.onlyAllowlisted = &onlyAllowlisted
 	return r
@@ -2283,7 +2283,7 @@ ListPartnershipAdContent List partnership ad content
 
 Lists a creator's Instagram posts you can run as Partnership Ads, looked up by creator or post link (private beta).
 
-Lists creator Instagram posts available to the advertiser for Partnership Ads. Supply creatorUsername or postUrl. Requires instagram_branded_content_ads_brand permission and an advertiser Instagram Business Account.
+Lists creator Instagram posts available to the advertiser for Partnership Ads. Supply creatorUsername or postUrl. Requires instagram_branded_content_ads_brand permission and an advertiser Instagram Business Account whose Facebook Page belongs to a Meta business portfolio. Returns up to 50 posts.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdCreativesAPIListPartnershipAdContentRequest

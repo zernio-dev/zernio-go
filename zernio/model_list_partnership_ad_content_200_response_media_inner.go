@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.894.0
+API version: 1.895.0
 Contact: support@zernio.com
 */
 
@@ -20,13 +20,19 @@ var _ MappedNullable = &ListPartnershipAdContent200ResponseMediaInner{}
 
 // ListPartnershipAdContent200ResponseMediaInner struct for ListPartnershipAdContent200ResponseMediaInner
 type ListPartnershipAdContent200ResponseMediaInner struct {
-	Id                            *string  `json:"id,omitempty"`
-	Permalink                     *string  `json:"permalink,omitempty"`
-	OwnerId                       *string  `json:"ownerId,omitempty"`
-	HasPermissionForPartnershipAd *bool    `json:"hasPermissionForPartnershipAd,omitempty"`
-	IsCreatorAllowlisted          *bool    `json:"isCreatorAllowlisted,omitempty"`
-	EligibilityErrors             []string `json:"eligibilityErrors,omitempty"`
-	RecommendedCampaignObjectives []string `json:"recommendedCampaignObjectives,omitempty"`
+	Id        *string `json:"id,omitempty"`
+	Permalink *string `json:"permalink,omitempty"`
+	OwnerId   *string `json:"ownerId,omitempty"`
+	// True when Meta reports the post as AD_READY or NEEDS_ATTENTION.
+	HasPermissionForPartnershipAd *bool `json:"hasPermissionForPartnershipAd,omitempty"`
+	// Meta's eligibility for the post: AD_READY, NEEDS_ATTENTION, INELIGIBLE or EXCLUDED.
+	AdEligibility *string `json:"adEligibility,omitempty"`
+	// Meta's permission type for the post, passed through.
+	PermissionType *string `json:"permissionType,omitempty"`
+	// Meta's permission status for the post, passed through.
+	PermissionStatus *string `json:"permissionStatus,omitempty"`
+	// Why Meta will not run the post, or what needs attention.
+	EligibilityErrors []string `json:"eligibilityErrors,omitempty"`
 }
 
 // NewListPartnershipAdContent200ResponseMediaInner instantiates a new ListPartnershipAdContent200ResponseMediaInner object
@@ -174,36 +180,100 @@ func (o *ListPartnershipAdContent200ResponseMediaInner) SetHasPermissionForPartn
 	o.HasPermissionForPartnershipAd = &v
 }
 
-// GetIsCreatorAllowlisted returns the IsCreatorAllowlisted field value if set, zero value otherwise.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetIsCreatorAllowlisted() bool {
-	if o == nil || IsNil(o.IsCreatorAllowlisted) {
-		var ret bool
+// GetAdEligibility returns the AdEligibility field value if set, zero value otherwise.
+func (o *ListPartnershipAdContent200ResponseMediaInner) GetAdEligibility() string {
+	if o == nil || IsNil(o.AdEligibility) {
+		var ret string
 		return ret
 	}
-	return *o.IsCreatorAllowlisted
+	return *o.AdEligibility
 }
 
-// GetIsCreatorAllowlistedOk returns a tuple with the IsCreatorAllowlisted field value if set, nil otherwise
+// GetAdEligibilityOk returns a tuple with the AdEligibility field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetIsCreatorAllowlistedOk() (*bool, bool) {
-	if o == nil || IsNil(o.IsCreatorAllowlisted) {
+func (o *ListPartnershipAdContent200ResponseMediaInner) GetAdEligibilityOk() (*string, bool) {
+	if o == nil || IsNil(o.AdEligibility) {
 		return nil, false
 	}
-	return o.IsCreatorAllowlisted, true
+	return o.AdEligibility, true
 }
 
-// HasIsCreatorAllowlisted returns a boolean if a field has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) HasIsCreatorAllowlisted() bool {
-	if o != nil && !IsNil(o.IsCreatorAllowlisted) {
+// HasAdEligibility returns a boolean if a field has been set.
+func (o *ListPartnershipAdContent200ResponseMediaInner) HasAdEligibility() bool {
+	if o != nil && !IsNil(o.AdEligibility) {
 		return true
 	}
 
 	return false
 }
 
-// SetIsCreatorAllowlisted gets a reference to the given bool and assigns it to the IsCreatorAllowlisted field.
-func (o *ListPartnershipAdContent200ResponseMediaInner) SetIsCreatorAllowlisted(v bool) {
-	o.IsCreatorAllowlisted = &v
+// SetAdEligibility gets a reference to the given string and assigns it to the AdEligibility field.
+func (o *ListPartnershipAdContent200ResponseMediaInner) SetAdEligibility(v string) {
+	o.AdEligibility = &v
+}
+
+// GetPermissionType returns the PermissionType field value if set, zero value otherwise.
+func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionType() string {
+	if o == nil || IsNil(o.PermissionType) {
+		var ret string
+		return ret
+	}
+	return *o.PermissionType
+}
+
+// GetPermissionTypeOk returns a tuple with the PermissionType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.PermissionType) {
+		return nil, false
+	}
+	return o.PermissionType, true
+}
+
+// HasPermissionType returns a boolean if a field has been set.
+func (o *ListPartnershipAdContent200ResponseMediaInner) HasPermissionType() bool {
+	if o != nil && !IsNil(o.PermissionType) {
+		return true
+	}
+
+	return false
+}
+
+// SetPermissionType gets a reference to the given string and assigns it to the PermissionType field.
+func (o *ListPartnershipAdContent200ResponseMediaInner) SetPermissionType(v string) {
+	o.PermissionType = &v
+}
+
+// GetPermissionStatus returns the PermissionStatus field value if set, zero value otherwise.
+func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionStatus() string {
+	if o == nil || IsNil(o.PermissionStatus) {
+		var ret string
+		return ret
+	}
+	return *o.PermissionStatus
+}
+
+// GetPermissionStatusOk returns a tuple with the PermissionStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.PermissionStatus) {
+		return nil, false
+	}
+	return o.PermissionStatus, true
+}
+
+// HasPermissionStatus returns a boolean if a field has been set.
+func (o *ListPartnershipAdContent200ResponseMediaInner) HasPermissionStatus() bool {
+	if o != nil && !IsNil(o.PermissionStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetPermissionStatus gets a reference to the given string and assigns it to the PermissionStatus field.
+func (o *ListPartnershipAdContent200ResponseMediaInner) SetPermissionStatus(v string) {
+	o.PermissionStatus = &v
 }
 
 // GetEligibilityErrors returns the EligibilityErrors field value if set, zero value otherwise.
@@ -238,38 +308,6 @@ func (o *ListPartnershipAdContent200ResponseMediaInner) SetEligibilityErrors(v [
 	o.EligibilityErrors = v
 }
 
-// GetRecommendedCampaignObjectives returns the RecommendedCampaignObjectives field value if set, zero value otherwise.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetRecommendedCampaignObjectives() []string {
-	if o == nil || IsNil(o.RecommendedCampaignObjectives) {
-		var ret []string
-		return ret
-	}
-	return o.RecommendedCampaignObjectives
-}
-
-// GetRecommendedCampaignObjectivesOk returns a tuple with the RecommendedCampaignObjectives field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetRecommendedCampaignObjectivesOk() ([]string, bool) {
-	if o == nil || IsNil(o.RecommendedCampaignObjectives) {
-		return nil, false
-	}
-	return o.RecommendedCampaignObjectives, true
-}
-
-// HasRecommendedCampaignObjectives returns a boolean if a field has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) HasRecommendedCampaignObjectives() bool {
-	if o != nil && !IsNil(o.RecommendedCampaignObjectives) {
-		return true
-	}
-
-	return false
-}
-
-// SetRecommendedCampaignObjectives gets a reference to the given []string and assigns it to the RecommendedCampaignObjectives field.
-func (o *ListPartnershipAdContent200ResponseMediaInner) SetRecommendedCampaignObjectives(v []string) {
-	o.RecommendedCampaignObjectives = v
-}
-
 func (o ListPartnershipAdContent200ResponseMediaInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -292,14 +330,17 @@ func (o ListPartnershipAdContent200ResponseMediaInner) ToMap() (map[string]inter
 	if !IsNil(o.HasPermissionForPartnershipAd) {
 		toSerialize["hasPermissionForPartnershipAd"] = o.HasPermissionForPartnershipAd
 	}
-	if !IsNil(o.IsCreatorAllowlisted) {
-		toSerialize["isCreatorAllowlisted"] = o.IsCreatorAllowlisted
+	if !IsNil(o.AdEligibility) {
+		toSerialize["adEligibility"] = o.AdEligibility
+	}
+	if !IsNil(o.PermissionType) {
+		toSerialize["permissionType"] = o.PermissionType
+	}
+	if !IsNil(o.PermissionStatus) {
+		toSerialize["permissionStatus"] = o.PermissionStatus
 	}
 	if !IsNil(o.EligibilityErrors) {
 		toSerialize["eligibilityErrors"] = o.EligibilityErrors
-	}
-	if !IsNil(o.RecommendedCampaignObjectives) {
-		toSerialize["recommendedCampaignObjectives"] = o.RecommendedCampaignObjectives
 	}
 	return toSerialize, nil
 }
