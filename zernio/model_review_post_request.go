@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.913.0
+API version: 1.915.0
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,8 @@ var _ MappedNullable = &ReviewPostRequest{}
 type ReviewPostRequest struct {
 	// approve schedules the post; reject returns it to draft.
 	Decision string `json:"decision"`
+	// Optional note for the post author, for example what to change. Stored as metadata.review.comment.
+	Comment *string `json:"comment,omitempty"`
 }
 
 type _ReviewPostRequest ReviewPostRequest
@@ -70,6 +72,38 @@ func (o *ReviewPostRequest) SetDecision(v string) {
 	o.Decision = v
 }
 
+// GetComment returns the Comment field value if set, zero value otherwise.
+func (o *ReviewPostRequest) GetComment() string {
+	if o == nil || IsNil(o.Comment) {
+		var ret string
+		return ret
+	}
+	return *o.Comment
+}
+
+// GetCommentOk returns a tuple with the Comment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ReviewPostRequest) GetCommentOk() (*string, bool) {
+	if o == nil || IsNil(o.Comment) {
+		return nil, false
+	}
+	return o.Comment, true
+}
+
+// HasComment returns a boolean if a field has been set.
+func (o *ReviewPostRequest) HasComment() bool {
+	if o != nil && !IsNil(o.Comment) {
+		return true
+	}
+
+	return false
+}
+
+// SetComment gets a reference to the given string and assigns it to the Comment field.
+func (o *ReviewPostRequest) SetComment(v string) {
+	o.Comment = &v
+}
+
 func (o ReviewPostRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -81,6 +115,9 @@ func (o ReviewPostRequest) MarshalJSON() ([]byte, error) {
 func (o ReviewPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["decision"] = o.Decision
+	if !IsNil(o.Comment) {
+		toSerialize["comment"] = o.Comment
+	}
 	return toSerialize, nil
 }
 

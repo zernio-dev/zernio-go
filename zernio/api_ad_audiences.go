@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.913.0
+API version: 1.915.0
 Contact: support@zernio.com
 */
 
@@ -46,7 +46,7 @@ Uploads people to a customer list audience. Send each match key in plaintext or 
 
 ### Hashing it yourself
 
-Hash the normalized value, or it will not match: email trimmed and lowercased; first and last name lowercased without punctuation; `birthYear` as `YYYY`, `birthMonth` and `birthDay` as two digits; `gender` as `m` or `f`; `country` as a lowercase ISO 3166-1 alpha-2 code.
+Hash the normalized value, or it will not match: email trimmed and lowercased; first and last name lowercased without punctuation; `birthYear` as `YYYY`, `birthMonth` and `birthDay` as two digits; `gender` as `m` or `f`; `country` as a lowercase ISO 3166-1 alpha-2 code; `xHandle` lowercased without the `@`.
 
 Phone is the one key the platforms disagree on: Meta hashes the digits with the country code and no `+` (`14155551234`), Google wants E.164 with the `+` (`+14155551234`). Send phones in plaintext to match on both; a hashed phone is sent unchanged to each platform.
 
@@ -54,9 +54,10 @@ Phone is the one key the platforms disagree on: Meta hashes the digits with the 
 
 | Platform | Keys used |
 |---|---|
-| Meta | every key |
+| Meta | every key except `xHandle` |
 | Google | `email`, `phone`, and the address (`firstName`, `lastName`, `country`, `zip`) when all four are present with `country` and `zip` in plaintext |
-| TikTok, LinkedIn, Pinterest, X, Reddit | `email` |
+| X | `email`, `xHandle` |
+| TikTok, LinkedIn, Pinterest, Reddit | `email` |
 
 Keys a platform does not use are ignored. A row with none of the keys that platform uses counts in `numInvalid`.
 

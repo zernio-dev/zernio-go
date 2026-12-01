@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.913.0
+API version: 1.915.0
 Contact: support@zernio.com
 */
 
@@ -43,6 +43,8 @@ type AudienceUploadUser struct {
 	Country *string `json:"country,omitempty"`
 	// Your own id for the person. Meta only.
 	ExternalId *string `json:"externalId,omitempty"`
+	// The person's X @handle (with or without the @), or SHA-256 of it without the @ and lowercased. X only.
+	XHandle *string `json:"xHandle,omitempty"`
 	// Where the person is (ISO country, or US-CA). With no granted consent, EEA, UK and CH people are dropped before upload.
 	Region  *string                    `json:"region,omitempty"`
 	Consent *AudienceUploadUserConsent `json:"consent,omitempty"`
@@ -481,6 +483,38 @@ func (o *AudienceUploadUser) SetExternalId(v string) {
 	o.ExternalId = &v
 }
 
+// GetXHandle returns the XHandle field value if set, zero value otherwise.
+func (o *AudienceUploadUser) GetXHandle() string {
+	if o == nil || IsNil(o.XHandle) {
+		var ret string
+		return ret
+	}
+	return *o.XHandle
+}
+
+// GetXHandleOk returns a tuple with the XHandle field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AudienceUploadUser) GetXHandleOk() (*string, bool) {
+	if o == nil || IsNil(o.XHandle) {
+		return nil, false
+	}
+	return o.XHandle, true
+}
+
+// HasXHandle returns a boolean if a field has been set.
+func (o *AudienceUploadUser) HasXHandle() bool {
+	if o != nil && !IsNil(o.XHandle) {
+		return true
+	}
+
+	return false
+}
+
+// SetXHandle gets a reference to the given string and assigns it to the XHandle field.
+func (o *AudienceUploadUser) SetXHandle(v string) {
+	o.XHandle = &v
+}
+
 // GetRegion returns the Region field value if set, zero value otherwise.
 func (o *AudienceUploadUser) GetRegion() string {
 	if o == nil || IsNil(o.Region) {
@@ -593,6 +627,9 @@ func (o AudienceUploadUser) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ExternalId) {
 		toSerialize["externalId"] = o.ExternalId
+	}
+	if !IsNil(o.XHandle) {
+		toSerialize["xHandle"] = o.XHandle
 	}
 	if !IsNil(o.Region) {
 		toSerialize["region"] = o.Region
