@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261201.210229
+API version: 1.20261201.222907
 Contact: support@zernio.com
 */
 
@@ -18,7 +18,7 @@ import (
 // checks if the WebhookPayloadMessageSentMetadata type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &WebhookPayloadMessageSentMetadata{}
 
-// WebhookPayloadMessageSentMetadata Platform-specific context for the sent message: a quote-reply reference, a WhatsApp location pin, WhatsApp contact cards, WhatsApp template name, language, header, footer and buttons, Meta's reason a WhatsApp Business app echo has no renderable body, the TikTok message type, or outgoing Instagram/Facebook buttons, quick replies and template.  The key is present only when the send carried some context: it is never null and never an empty object. Read it to tell a location or contact-card message from a text one without a GET on the message.
+// WebhookPayloadMessageSentMetadata Platform-specific context for the sent message: a quote-reply reference, a WhatsApp location pin, WhatsApp contact cards, WhatsApp template name, language, header, footer and buttons, Meta's reason a WhatsApp Business app echo has no renderable body, the TikTok message type, or outgoing Instagram/Facebook buttons, quick replies, template and no-renderable-content flag.  The key is present only when the send carried some context: it is never null and never an empty object. Read it to tell a location or contact-card message from a text one without a GET on the message.
 type WebhookPayloadMessageSentMetadata struct {
 	// WhatsApp template sends only. Name of the approved template that was sent.
 	TemplateName *string `json:"templateName,omitempty"`
@@ -30,6 +30,8 @@ type WebhookPayloadMessageSentMetadata struct {
 	// WhatsApp template sends only. The approved buttons as the recipient saw them, with a dynamic URL filled with the value the send gave. Never carries a coupon code, OTP or flow value.  Absent when the template has no top-level buttons (carousel card buttons are not included), and on bulk, broadcast and automation sends.
 	TemplateButtons []WebhookPayloadMessageSentMetadataTemplateButtonsInner `json:"templateButtons,omitempty"`
 	Unsupported     *WebhookPayloadMessageMetadataUnsupported               `json:"unsupported,omitempty"`
+	// Instagram and Facebook Messenger only. Set when the sent message carries nothing an integrator can render: a `template` attachment with no text and no parseable content, a story reply with neither text nor attachments, or Meta's `is_unsupported` flag. Absence means not flagged, never checked and renderable.
+	NoRenderableContent *bool `json:"noRenderableContent,omitempty"`
 	// Instagram/Facebook only. The buttons, quickReplies and/or template this outgoing message carried, as sent (tracked urls included when link tracking wrapped a button). Absent when the send carried none.
 	MetaInteractive map[string]interface{}                 `json:"metaInteractive,omitempty"`
 	Location        *WebhookPayloadMessageMetadataLocation `json:"location,omitempty"`
@@ -252,6 +254,38 @@ func (o *WebhookPayloadMessageSentMetadata) SetUnsupported(v WebhookPayloadMessa
 	o.Unsupported = &v
 }
 
+// GetNoRenderableContent returns the NoRenderableContent field value if set, zero value otherwise.
+func (o *WebhookPayloadMessageSentMetadata) GetNoRenderableContent() bool {
+	if o == nil || IsNil(o.NoRenderableContent) {
+		var ret bool
+		return ret
+	}
+	return *o.NoRenderableContent
+}
+
+// GetNoRenderableContentOk returns a tuple with the NoRenderableContent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadMessageSentMetadata) GetNoRenderableContentOk() (*bool, bool) {
+	if o == nil || IsNil(o.NoRenderableContent) {
+		return nil, false
+	}
+	return o.NoRenderableContent, true
+}
+
+// HasNoRenderableContent returns a boolean if a field has been set.
+func (o *WebhookPayloadMessageSentMetadata) HasNoRenderableContent() bool {
+	if o != nil && !IsNil(o.NoRenderableContent) {
+		return true
+	}
+
+	return false
+}
+
+// SetNoRenderableContent gets a reference to the given bool and assigns it to the NoRenderableContent field.
+func (o *WebhookPayloadMessageSentMetadata) SetNoRenderableContent(v bool) {
+	o.NoRenderableContent = &v
+}
+
 // GetMetaInteractive returns the MetaInteractive field value if set, zero value otherwise.
 func (o *WebhookPayloadMessageSentMetadata) GetMetaInteractive() map[string]interface{} {
 	if o == nil || IsNil(o.MetaInteractive) {
@@ -471,6 +505,9 @@ func (o WebhookPayloadMessageSentMetadata) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.Unsupported) {
 		toSerialize["unsupported"] = o.Unsupported
+	}
+	if !IsNil(o.NoRenderableContent) {
+		toSerialize["noRenderableContent"] = o.NoRenderableContent
 	}
 	if !IsNil(o.MetaInteractive) {
 		toSerialize["metaInteractive"] = o.MetaInteractive
