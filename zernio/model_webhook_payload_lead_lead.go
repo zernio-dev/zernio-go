@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -25,15 +25,15 @@ var _ MappedNullable = &WebhookPayloadLeadLead{}
 type WebhookPayloadLeadLead struct {
 	// Zernio lead ID (AdLead document ID)
 	Id string `json:"id"`
-	// The ad network the lead came from.
+	// The ad network the lead came from, or `web` for a tracked website form or a lead sent to POST /v1/leads.
 	Platform NullableString `json:"platform,omitempty"`
-	// The network's lead id: Meta's leadgen_id, or the Google lead form submission id
+	// The source's lead id: Meta's leadgen_id, the Google, LinkedIn or TikTok form submission id, or for a web lead the tracking hit id or the leadId sent to POST /v1/leads
 	LeadgenId string `json:"leadgenId"`
-	// Lead Gen form ID the lead was submitted against
+	// ID of the form the lead was submitted against: the network's lead form ID, or for a web lead the website form's id (`form` when it has none) or the formId sent to POST /v1/leads (`api` when omitted)
 	FormId string `json:"formId"`
 	// Human-readable form name (best-effort; may be null)
 	FormName NullableString `json:"formName,omitempty"`
-	// Meta ad ID that drove the lead (null for organic/test leads)
+	// The network's ad ID that drove the lead (null for organic, test and web leads)
 	AdId       NullableString `json:"adId,omitempty"`
 	AdsetId    NullableString `json:"adsetId,omitempty"`
 	CampaignId NullableString `json:"campaignId,omitempty"`
@@ -43,7 +43,7 @@ type WebhookPayloadLeadLead struct {
 	Consents []AdLeadConsent `json:"consents,omitempty"`
 	// True when the lead came from an organic post rather than a paid ad
 	IsOrganic bool `json:"isOrganic"`
-	// Meta's lead creation time (ISO 8601)
+	// When the lead was submitted, as the source reports it (ISO 8601). For POST /v1/leads, the submittedAt sent, or when Zernio received the lead.
 	CreatedAt time.Time `json:"createdAt"`
 }
 

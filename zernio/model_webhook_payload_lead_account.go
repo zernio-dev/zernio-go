@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -22,11 +22,12 @@ var _ MappedNullable = &WebhookPayloadLeadAccount{}
 
 // WebhookPayloadLeadAccount struct for WebhookPayloadLeadAccount
 type WebhookPayloadLeadAccount struct {
-	// Account ID (the facebook account owning the Page)
+	// Zernio id of what received the lead: the connected account (the Facebook account owning the Page, or the Google Ads, LinkedIn Ads or TikTok Ads connection), or for a web lead the tracking site, or the profile for POST /v1/leads.
 	Id string `json:"id"`
 	// Account ID (same as id); canonical field for account filtering.
 	AccountId *string `json:"accountId,omitempty"`
-	Platform  string  `json:"platform"`
+	// The connection platform behind `account.id`: `facebook` (Meta), `googleads`, `linkedinads`, `tiktokads`, or `web` for a tracked website form or POST /v1/leads.
+	Platform string `json:"platform"`
 	// Profile ID of the account that received the lead. Null when the lead has no profile on record.
 	ProfileId NullableString `json:"profileId"`
 }

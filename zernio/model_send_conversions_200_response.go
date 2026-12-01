@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -23,12 +23,16 @@ type SendConversions200Response struct {
 	Platform *string `json:"platform,omitempty"`
 	// Events accepted by the platform.
 	EventsReceived *int32 `json:"eventsReceived,omitempty"`
-	// Events rejected (see failures).
+	// Events rejected (see failures). Events the platform refused only for now are queued instead (see `queued`).
 	EventsFailed *int32 `json:"eventsFailed,omitempty"`
 	// Events not sent because the visitor did not consent (see `consent`).
-	EventsDropped *int32                                    `json:"eventsDropped,omitempty"`
-	Drops         []ConsentDrop                             `json:"drops,omitempty"`
-	Failures      []SendConversions200ResponseFailuresInner `json:"failures,omitempty"`
+	EventsDropped *int32 `json:"eventsDropped,omitempty"`
+	// Events the platform refused only for now (rate limit, quota, an outage), which Zernio queued and sends again on its own. Do not resend them: a resend is not sent twice.
+	EventsQueued *int32 `json:"eventsQueued,omitempty"`
+	// The queued events, with the reason the platform gave for now. Their final outcome shows on `GET /v1/events/{id}`.
+	Queued   []SendConversions200ResponseQueuedInner   `json:"queued,omitempty"`
+	Drops    []ConsentDrop                             `json:"drops,omitempty"`
+	Failures []SendConversions200ResponseFailuresInner `json:"failures,omitempty"`
 	// Platform trace ID for debugging. fbtrace_id for Meta, requestId for Google, request_id for TikTok. Absent for LinkedIn (LinkedIn's conversionEvents endpoint does not surface a trace ID), OpenAI Ads and Reddit (no trace ID surfaced).
 	TraceId *string `json:"traceId,omitempty"`
 	// Meta only. Meta's `messages` (warnings about the events it accepted), each distinct one once, at most 20. Absent when Meta sent none.
@@ -180,6 +184,70 @@ func (o *SendConversions200Response) HasEventsDropped() bool {
 // SetEventsDropped gets a reference to the given int32 and assigns it to the EventsDropped field.
 func (o *SendConversions200Response) SetEventsDropped(v int32) {
 	o.EventsDropped = &v
+}
+
+// GetEventsQueued returns the EventsQueued field value if set, zero value otherwise.
+func (o *SendConversions200Response) GetEventsQueued() int32 {
+	if o == nil || IsNil(o.EventsQueued) {
+		var ret int32
+		return ret
+	}
+	return *o.EventsQueued
+}
+
+// GetEventsQueuedOk returns a tuple with the EventsQueued field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendConversions200Response) GetEventsQueuedOk() (*int32, bool) {
+	if o == nil || IsNil(o.EventsQueued) {
+		return nil, false
+	}
+	return o.EventsQueued, true
+}
+
+// HasEventsQueued returns a boolean if a field has been set.
+func (o *SendConversions200Response) HasEventsQueued() bool {
+	if o != nil && !IsNil(o.EventsQueued) {
+		return true
+	}
+
+	return false
+}
+
+// SetEventsQueued gets a reference to the given int32 and assigns it to the EventsQueued field.
+func (o *SendConversions200Response) SetEventsQueued(v int32) {
+	o.EventsQueued = &v
+}
+
+// GetQueued returns the Queued field value if set, zero value otherwise.
+func (o *SendConversions200Response) GetQueued() []SendConversions200ResponseQueuedInner {
+	if o == nil || IsNil(o.Queued) {
+		var ret []SendConversions200ResponseQueuedInner
+		return ret
+	}
+	return o.Queued
+}
+
+// GetQueuedOk returns a tuple with the Queued field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendConversions200Response) GetQueuedOk() ([]SendConversions200ResponseQueuedInner, bool) {
+	if o == nil || IsNil(o.Queued) {
+		return nil, false
+	}
+	return o.Queued, true
+}
+
+// HasQueued returns a boolean if a field has been set.
+func (o *SendConversions200Response) HasQueued() bool {
+	if o != nil && !IsNil(o.Queued) {
+		return true
+	}
+
+	return false
+}
+
+// SetQueued gets a reference to the given []SendConversions200ResponseQueuedInner and assigns it to the Queued field.
+func (o *SendConversions200Response) SetQueued(v []SendConversions200ResponseQueuedInner) {
+	o.Queued = v
 }
 
 // GetDrops returns the Drops field value if set, zero value otherwise.
@@ -374,6 +442,12 @@ func (o SendConversions200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.EventsDropped) {
 		toSerialize["eventsDropped"] = o.EventsDropped
+	}
+	if !IsNil(o.EventsQueued) {
+		toSerialize["eventsQueued"] = o.EventsQueued
+	}
+	if !IsNil(o.Queued) {
+		toSerialize["queued"] = o.Queued
 	}
 	if !IsNil(o.Drops) {
 		toSerialize["drops"] = o.Drops

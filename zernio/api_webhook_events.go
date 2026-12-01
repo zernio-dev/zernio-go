@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -10943,9 +10943,15 @@ func (r WebhookEventsAPIOnLeadReceivedRequest) Execute() (*http.Response, error)
 /*
 OnLeadReceived Lead received event
 
-A new lead was submitted against a Meta Lead Gen (Instant) form or a TikTok Instant Form (both pushed by the network), or a Google Ads or LinkedIn lead form (read every 15 minutes). `lead.platform` names the network.
+A new lead arrived from one of these sources:
 
-Leads older than 7 days when Zernio first reads them are stored without this event.
+- a Meta Lead Gen (Instant) form or a TikTok Instant Form, pushed by the network
+- a Google Ads or LinkedIn lead form, read every 15 minutes
+- a tracked website form with lead capture on, or `POST /v1/leads` (both `web`)
+
+`lead.platform` names the source and `account.platform` the connection that received it.
+
+Network leads older than 7 days when Zernio first reads them are stored without this event. Web leads always fire it.
 
 ### Payload notes
 
@@ -10953,7 +10959,7 @@ Leads older than 7 days when Zernio first reads them are stored without this eve
 
 ### Provenance
 
-`lead.formId`, `lead.adId` and `lead.campaignId` give provenance. `lead.adId` is null for organic or test leads.
+`lead.formId`, `lead.adId` and `lead.campaignId` give provenance. `lead.adId` is null for organic, test and web leads.
 
 ### Consents
 
@@ -10965,15 +10971,15 @@ When no key was set on the checkbox, Meta derives `checkboxKey` from its text, s
 
 ### Deduplication
 
-Deduplicate on `lead.leadgenId` (Meta's lead id) or the event `id`.
+Deduplicate on the event `id`, or on `lead.leadgenId` together with `account.id`. `lead.leadgenId` alone is unique only per receiver: for `POST /v1/leads` it is the `leadId` you sent, unique per profile.
 
 ### Routing
 
-`account.profileId` names the Zernio profile of the Facebook account that received the lead, for multi-tenant routing. Always present, `null` only when no profile is on record.
+`account.profileId` names the Zernio profile that received the lead, for multi-tenant routing. Always present, `null` only when no profile is on record.
 
 ### Requires ads enabled
 
-Needs ads enabled on the team. Zernio asks for `leads_retrieval` at Facebook consent only then; without it Meta refuses the Page's `leadgen` subscription. Accounts connected earlier need a reconnect.
+Ad network leads and `POST /v1/leads` need ads enabled on the team; tracked website forms do not. Zernio asks for `leads_retrieval` at Facebook consent only then; without it Meta refuses the Page's `leadgen` subscription. Accounts connected earlier need a reconnect.
 
 ### Lost subscription
 

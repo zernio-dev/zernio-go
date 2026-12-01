@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -23,9 +23,9 @@ type SendWhatsAppConversion200ResponseFailuresInner struct {
 	// Index into the submitted events array.
 	EventIndex *int32 `json:"eventIndex,omitempty"`
 	// Echoes back the eventId of the failed event.
-	EventId *string                                      `json:"eventId,omitempty"`
-	Message *string                                      `json:"message,omitempty"`
-	Code    *SendConversions200ResponseFailuresInnerCode `json:"code,omitempty"`
+	EventId *string                                    `json:"eventId,omitempty"`
+	Message *string                                    `json:"message,omitempty"`
+	Code    *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
 	// Meta's own error for the rejected event, with credentials redacted: `message`, `type`, `code`, `error_subcode`, `error_user_title`, `error_user_msg` and `fbtrace_id` when Meta sends them. `message` above already ends with `error_user_msg`. Absent when Meta returned no error body.
 	PlatformError map[string]interface{} `json:"platformError,omitempty"`
 }
@@ -144,9 +144,9 @@ func (o *SendWhatsAppConversion200ResponseFailuresInner) SetMessage(v string) {
 }
 
 // GetCode returns the Code field value if set, zero value otherwise.
-func (o *SendWhatsAppConversion200ResponseFailuresInner) GetCode() SendConversions200ResponseFailuresInnerCode {
+func (o *SendWhatsAppConversion200ResponseFailuresInner) GetCode() SendConversions200ResponseQueuedInnerCode {
 	if o == nil || IsNil(o.Code) {
-		var ret SendConversions200ResponseFailuresInnerCode
+		var ret SendConversions200ResponseQueuedInnerCode
 		return ret
 	}
 	return *o.Code
@@ -154,7 +154,7 @@ func (o *SendWhatsAppConversion200ResponseFailuresInner) GetCode() SendConversio
 
 // GetCodeOk returns a tuple with the Code field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *SendWhatsAppConversion200ResponseFailuresInner) GetCodeOk() (*SendConversions200ResponseFailuresInnerCode, bool) {
+func (o *SendWhatsAppConversion200ResponseFailuresInner) GetCodeOk() (*SendConversions200ResponseQueuedInnerCode, bool) {
 	if o == nil || IsNil(o.Code) {
 		return nil, false
 	}
@@ -170,8 +170,8 @@ func (o *SendWhatsAppConversion200ResponseFailuresInner) HasCode() bool {
 	return false
 }
 
-// SetCode gets a reference to the given SendConversions200ResponseFailuresInnerCode and assigns it to the Code field.
-func (o *SendWhatsAppConversion200ResponseFailuresInner) SetCode(v SendConversions200ResponseFailuresInnerCode) {
+// SetCode gets a reference to the given SendConversions200ResponseQueuedInnerCode and assigns it to the Code field.
+func (o *SendWhatsAppConversion200ResponseFailuresInner) SetCode(v SendConversions200ResponseQueuedInnerCode) {
 	o.Code = &v
 }
 

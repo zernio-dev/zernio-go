@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -1740,13 +1740,13 @@ func (r AdCreativesAPIGetAdPreviewsRequest) AccountId(accountId string) AdCreati
 	return r
 }
 
-// Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD.
+// Meta only. Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD.
 func (r AdCreativesAPIGetAdPreviewsRequest) Formats(formats string) AdCreativesAPIGetAdPreviewsRequest {
 	r.formats = &formats
 	return r
 }
 
-// Comma-separated Meta catalog product item ids or &#x60;catalog_id:base64url(retailer_id)&#x60; values (max 50) to render in a catalog ad, forwarded as Meta&#39;s &#x60;product_item_ids&#x60;. Without it Meta picks products from the ad&#39;s product set.
+// Meta only. Comma-separated Meta catalog product item ids or &#x60;catalog_id:base64url(retailer_id)&#x60; values (max 50) to render in a catalog ad, forwarded as Meta&#39;s &#x60;product_item_ids&#x60;. Without it Meta picks products from the ad&#39;s product set.
 func (r AdCreativesAPIGetAdPreviewsRequest) ProductItemIds(productItemIds string) AdCreativesAPIGetAdPreviewsRequest {
 	r.productItemIds = &productItemIds
 	return r
@@ -1759,16 +1759,25 @@ func (r AdCreativesAPIGetAdPreviewsRequest) Execute() (*GetAdPreviews200Response
 /*
 GetAdPreviews Render previews of an existing ad
 
-Shows how an existing Meta ad looks in each placement, as embeddable previews.
+Shows how an existing Meta, LinkedIn, Pinterest or X ad looks, as embeddable previews.
 
-Renders an EXISTING ad per placement via Meta's `/{ad_id}/previews`. Each preview is an HTML
-`<iframe>` snippet embeddable directly. Unknown `formats` values return Meta's 400 verbatim.
+Each preview's `html` is an `<iframe>` snippet you can embed directly. Each network renders it with its own preview API:
+
+| Network | Platform API | `format` values | Notes |
+|---|---|---|---|
+| Meta | `/{ad_id}/previews` | the `formats` you ask for (Meta `ad_format`) | Unknown `formats` values return Meta's 400 verbatim. |
+| LinkedIn | `/rest/adPreviews` (`q=creative`) | `{placementName}_{contentPresentationType}`, e.g. `FEED_DESKTOP_WEBSITE`, `FEED_MOBILE_WEBSITE` | One preview per placement. The iframes expire after 3 hours. |
+| Pinterest | `/ad_accounts/{id}/ad_previews`, from the ad's Pin | `PIN` | `url` carries the preview page, which expires after 7 days. |
+| X | `/accounts/{id}/tweet_previews`, from the promoted post | `TWEET` | |
+
+`formats` applies to Meta only; LinkedIn, Pinterest and X ignore it. Other ad networks (Google, TikTok, ...) answer 501.
 
 **Meta ads that are not synced yet.** Pass `accountId` with a Meta platform ad id that is not in
 Zernio's store to render it live through that connection; the response carries `synced: false`.
+LinkedIn, Pinterest and X ads must be in Zernio's store.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param adId Zernio ad id (24-char hex) or Meta platform ad id.
+	@param adId Zernio ad id (24-char hex), or a numeric Meta, LinkedIn or Pinterest platform ad id. X ads take the Zernio id.
 	@return AdCreativesAPIGetAdPreviewsRequest
 */
 func (a *AdCreativesAPIService) GetAdPreviews(ctx context.Context, adId string) AdCreativesAPIGetAdPreviewsRequest {

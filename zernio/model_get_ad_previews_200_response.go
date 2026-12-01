@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -21,9 +21,12 @@ var _ MappedNullable = &GetAdPreviews200Response{}
 // GetAdPreviews200Response struct for GetAdPreviews200Response
 type GetAdPreviews200Response struct {
 	AdId *string `json:"adId,omitempty"`
+	// The ad's platform: facebook, instagram, linkedin, pinterest or twitter (X).
+	Platform *string `json:"platform,omitempty"`
 	// False when the ad was read live from Meta because it is not in Zernio's store (request made with `accountId`).
-	Synced   *bool                                        `json:"synced,omitempty"`
-	Previews []GenerateAdPreviews200ResponsePreviewsInner `json:"previews,omitempty"`
+	Synced *bool `json:"synced,omitempty"`
+	// One entry per Meta format or LinkedIn placement, one entry on Pinterest and X. Empty when the ad has no Pin or post to preview.
+	Previews []GetAdPreviews200ResponsePreviewsInner `json:"previews,omitempty"`
 }
 
 // NewGetAdPreviews200Response instantiates a new GetAdPreviews200Response object
@@ -75,6 +78,38 @@ func (o *GetAdPreviews200Response) SetAdId(v string) {
 	o.AdId = &v
 }
 
+// GetPlatform returns the Platform field value if set, zero value otherwise.
+func (o *GetAdPreviews200Response) GetPlatform() string {
+	if o == nil || IsNil(o.Platform) {
+		var ret string
+		return ret
+	}
+	return *o.Platform
+}
+
+// GetPlatformOk returns a tuple with the Platform field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdPreviews200Response) GetPlatformOk() (*string, bool) {
+	if o == nil || IsNil(o.Platform) {
+		return nil, false
+	}
+	return o.Platform, true
+}
+
+// HasPlatform returns a boolean if a field has been set.
+func (o *GetAdPreviews200Response) HasPlatform() bool {
+	if o != nil && !IsNil(o.Platform) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatform gets a reference to the given string and assigns it to the Platform field.
+func (o *GetAdPreviews200Response) SetPlatform(v string) {
+	o.Platform = &v
+}
+
 // GetSynced returns the Synced field value if set, zero value otherwise.
 func (o *GetAdPreviews200Response) GetSynced() bool {
 	if o == nil || IsNil(o.Synced) {
@@ -108,9 +143,9 @@ func (o *GetAdPreviews200Response) SetSynced(v bool) {
 }
 
 // GetPreviews returns the Previews field value if set, zero value otherwise.
-func (o *GetAdPreviews200Response) GetPreviews() []GenerateAdPreviews200ResponsePreviewsInner {
+func (o *GetAdPreviews200Response) GetPreviews() []GetAdPreviews200ResponsePreviewsInner {
 	if o == nil || IsNil(o.Previews) {
-		var ret []GenerateAdPreviews200ResponsePreviewsInner
+		var ret []GetAdPreviews200ResponsePreviewsInner
 		return ret
 	}
 	return o.Previews
@@ -118,7 +153,7 @@ func (o *GetAdPreviews200Response) GetPreviews() []GenerateAdPreviews200Response
 
 // GetPreviewsOk returns a tuple with the Previews field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *GetAdPreviews200Response) GetPreviewsOk() ([]GenerateAdPreviews200ResponsePreviewsInner, bool) {
+func (o *GetAdPreviews200Response) GetPreviewsOk() ([]GetAdPreviews200ResponsePreviewsInner, bool) {
 	if o == nil || IsNil(o.Previews) {
 		return nil, false
 	}
@@ -134,8 +169,8 @@ func (o *GetAdPreviews200Response) HasPreviews() bool {
 	return false
 }
 
-// SetPreviews gets a reference to the given []GenerateAdPreviews200ResponsePreviewsInner and assigns it to the Previews field.
-func (o *GetAdPreviews200Response) SetPreviews(v []GenerateAdPreviews200ResponsePreviewsInner) {
+// SetPreviews gets a reference to the given []GetAdPreviews200ResponsePreviewsInner and assigns it to the Previews field.
+func (o *GetAdPreviews200Response) SetPreviews(v []GetAdPreviews200ResponsePreviewsInner) {
 	o.Previews = v
 }
 
@@ -151,6 +186,9 @@ func (o GetAdPreviews200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.AdId) {
 		toSerialize["adId"] = o.AdId
+	}
+	if !IsNil(o.Platform) {
+		toSerialize["platform"] = o.Platform
 	}
 	if !IsNil(o.Synced) {
 		toSerialize["synced"] = o.Synced

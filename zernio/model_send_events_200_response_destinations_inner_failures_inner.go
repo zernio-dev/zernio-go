@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.0
+API version: 1.905.1
 Contact: support@zernio.com
 */
 
@@ -21,10 +21,10 @@ var _ MappedNullable = &SendEvents200ResponseDestinationsInnerFailuresInner{}
 // SendEvents200ResponseDestinationsInnerFailuresInner struct for SendEvents200ResponseDestinationsInnerFailuresInner
 type SendEvents200ResponseDestinationsInnerFailuresInner struct {
 	// Position of the event in the request's `events` array, counted from 0, also when repeats or events this destination does not take were left out.
-	EventIndex *int32                                       `json:"eventIndex,omitempty"`
-	EventId    *string                                      `json:"eventId,omitempty"`
-	Message    *string                                      `json:"message,omitempty"`
-	Code       *SendConversions200ResponseFailuresInnerCode `json:"code,omitempty"`
+	EventIndex *int32                                     `json:"eventIndex,omitempty"`
+	EventId    *string                                    `json:"eventId,omitempty"`
+	Message    *string                                    `json:"message,omitempty"`
+	Code       *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
 	// Google Ads and Campaign Manager 360 only: the event field Google refused (`event_timestamp`, `currency`...), without the `events.events[N].` prefix. Absent when Google named the event but no field.
 	Field *string `json:"field,omitempty"`
 	// Google Ads and Campaign Manager 360 only, when Google refused the request. Absent for other platforms.  - `event`: Google named this event, and `message` is its own violation. - `batch`: the refusal is about the whole request (destination, account, an outage) and is copied to every event of it. - `batch_rejected`: Google did not name this event, but its resend without the named events failed too. `message` is that resend's error.
@@ -145,9 +145,9 @@ func (o *SendEvents200ResponseDestinationsInnerFailuresInner) SetMessage(v strin
 }
 
 // GetCode returns the Code field value if set, zero value otherwise.
-func (o *SendEvents200ResponseDestinationsInnerFailuresInner) GetCode() SendConversions200ResponseFailuresInnerCode {
+func (o *SendEvents200ResponseDestinationsInnerFailuresInner) GetCode() SendConversions200ResponseQueuedInnerCode {
 	if o == nil || IsNil(o.Code) {
-		var ret SendConversions200ResponseFailuresInnerCode
+		var ret SendConversions200ResponseQueuedInnerCode
 		return ret
 	}
 	return *o.Code
@@ -155,7 +155,7 @@ func (o *SendEvents200ResponseDestinationsInnerFailuresInner) GetCode() SendConv
 
 // GetCodeOk returns a tuple with the Code field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *SendEvents200ResponseDestinationsInnerFailuresInner) GetCodeOk() (*SendConversions200ResponseFailuresInnerCode, bool) {
+func (o *SendEvents200ResponseDestinationsInnerFailuresInner) GetCodeOk() (*SendConversions200ResponseQueuedInnerCode, bool) {
 	if o == nil || IsNil(o.Code) {
 		return nil, false
 	}
@@ -171,8 +171,8 @@ func (o *SendEvents200ResponseDestinationsInnerFailuresInner) HasCode() bool {
 	return false
 }
 
-// SetCode gets a reference to the given SendConversions200ResponseFailuresInnerCode and assigns it to the Code field.
-func (o *SendEvents200ResponseDestinationsInnerFailuresInner) SetCode(v SendConversions200ResponseFailuresInnerCode) {
+// SetCode gets a reference to the given SendConversions200ResponseQueuedInnerCode and assigns it to the Code field.
+func (o *SendEvents200ResponseDestinationsInnerFailuresInner) SetCode(v SendConversions200ResponseQueuedInnerCode) {
 	o.Code = &v
 }
 
