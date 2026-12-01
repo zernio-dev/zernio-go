@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.901.1
+API version: 1.902.0
 Contact: support@zernio.com
 */
 
@@ -41,7 +41,9 @@ type MetaLeadFormPlatformData struct {
 	// Set true for a higher-intent form (adds a review step before submit).
 	IsOptimizedForQuality *bool `json:"isOptimizedForQuality,omitempty"`
 	// Requires the lead to verify their phone number over SMS before the form submits (Meta is_phone_sms_verify_enabled). Only meaningful on a form with a PHONE question.  Meta can restrict this parameter to apps holding a capability. When it does, the create fails with a 422 naming platformSpecificData.isPhoneSmsVerifyEnabled, and the toggle must then be set in Meta's form builder.
-	IsPhoneSmsVerifyEnabled          *bool                                     `json:"isPhoneSmsVerifyEnabled,omitempty"`
+	IsPhoneSmsVerifyEnabled *bool `json:"isPhoneSmsVerifyEnabled,omitempty"`
+	// Requires a business-domain address on the form's email answer, so Meta rejects personal addresses such as Gmail before submit (Meta should_enforce_work_email). Pair it with a WORK_EMAIL question. Accepted only inside platformSpecificData: a top-level shouldEnforceWorkEmail is a 400.  Meta exposes no API setting to turn off autofill of email answers, so there is no field for it here.
+	ShouldEnforceWorkEmail           *bool                                     `json:"shouldEnforceWorkEmail,omitempty"`
 	BlockDisplayForNonTargetedViewer *bool                                     `json:"blockDisplayForNonTargetedViewer,omitempty"`
 	QuestionPageCustomHeadline       *string                                   `json:"questionPageCustomHeadline,omitempty"`
 	ContextCard                      *MetaLeadFormPlatformDataContextCard      `json:"contextCard,omitempty"`
@@ -61,6 +63,8 @@ func NewMetaLeadFormPlatformData(questions []CreateLeadFormRequestQuestionsInner
 	this.ThankYouEnableMessenger = &thankYouEnableMessenger
 	var isPhoneSmsVerifyEnabled bool = false
 	this.IsPhoneSmsVerifyEnabled = &isPhoneSmsVerifyEnabled
+	var shouldEnforceWorkEmail bool = false
+	this.ShouldEnforceWorkEmail = &shouldEnforceWorkEmail
 	return &this
 }
 
@@ -73,6 +77,8 @@ func NewMetaLeadFormPlatformDataWithDefaults() *MetaLeadFormPlatformData {
 	this.ThankYouEnableMessenger = &thankYouEnableMessenger
 	var isPhoneSmsVerifyEnabled bool = false
 	this.IsPhoneSmsVerifyEnabled = &isPhoneSmsVerifyEnabled
+	var shouldEnforceWorkEmail bool = false
+	this.ShouldEnforceWorkEmail = &shouldEnforceWorkEmail
 	return &this
 }
 
@@ -516,6 +522,38 @@ func (o *MetaLeadFormPlatformData) SetIsPhoneSmsVerifyEnabled(v bool) {
 	o.IsPhoneSmsVerifyEnabled = &v
 }
 
+// GetShouldEnforceWorkEmail returns the ShouldEnforceWorkEmail field value if set, zero value otherwise.
+func (o *MetaLeadFormPlatformData) GetShouldEnforceWorkEmail() bool {
+	if o == nil || IsNil(o.ShouldEnforceWorkEmail) {
+		var ret bool
+		return ret
+	}
+	return *o.ShouldEnforceWorkEmail
+}
+
+// GetShouldEnforceWorkEmailOk returns a tuple with the ShouldEnforceWorkEmail field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MetaLeadFormPlatformData) GetShouldEnforceWorkEmailOk() (*bool, bool) {
+	if o == nil || IsNil(o.ShouldEnforceWorkEmail) {
+		return nil, false
+	}
+	return o.ShouldEnforceWorkEmail, true
+}
+
+// HasShouldEnforceWorkEmail returns a boolean if a field has been set.
+func (o *MetaLeadFormPlatformData) HasShouldEnforceWorkEmail() bool {
+	if o != nil && !IsNil(o.ShouldEnforceWorkEmail) {
+		return true
+	}
+
+	return false
+}
+
+// SetShouldEnforceWorkEmail gets a reference to the given bool and assigns it to the ShouldEnforceWorkEmail field.
+func (o *MetaLeadFormPlatformData) SetShouldEnforceWorkEmail(v bool) {
+	o.ShouldEnforceWorkEmail = &v
+}
+
 // GetBlockDisplayForNonTargetedViewer returns the BlockDisplayForNonTargetedViewer field value if set, zero value otherwise.
 func (o *MetaLeadFormPlatformData) GetBlockDisplayForNonTargetedViewer() bool {
 	if o == nil || IsNil(o.BlockDisplayForNonTargetedViewer) {
@@ -693,6 +731,9 @@ func (o MetaLeadFormPlatformData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.IsPhoneSmsVerifyEnabled) {
 		toSerialize["isPhoneSmsVerifyEnabled"] = o.IsPhoneSmsVerifyEnabled
+	}
+	if !IsNil(o.ShouldEnforceWorkEmail) {
+		toSerialize["shouldEnforceWorkEmail"] = o.ShouldEnforceWorkEmail
 	}
 	if !IsNil(o.BlockDisplayForNonTargetedViewer) {
 		toSerialize["blockDisplayForNonTargetedViewer"] = o.BlockDisplayForNonTargetedViewer
