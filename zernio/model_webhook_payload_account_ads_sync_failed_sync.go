@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.898.0
+API version: 1.899.0
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,7 @@ type WebhookPayloadAccountAdsSyncFailedSync struct {
 	LastSuccessfulSyncAt time.Time `json:"lastSuccessfulSyncAt"`
 	// Consecutive failed sync attempts on the ad account's ads.
 	FailureCount int32 `json:"failureCount"`
-	// ad_account_not_listed = the platform no longer returns the ad account to this connection (access removed, or a platform-side change); sync_error = the platform returned an error, see `error`; stale = no sync succeeded and no error was recorded. New values may be added.
+	// Why the ad account stopped syncing. New values may be added.  - `ad_account_not_listed`: the platform no longer returns the ad account to this connection (access removed, or a platform-side change). - `ad_account_inactive`: the platform still returns the ad account but reports it disabled, closed or restricted. Resolve it with the platform; a reconnect does not help. - `sync_error`: the platform returned an error, see `error`. - `stale`: no sync succeeded and no error was recorded.
 	ErrorCategory string `json:"errorCategory"`
 	// Human-readable detail, for display and debugging. Branch on errorCategory.
 	Error string `json:"error"`
