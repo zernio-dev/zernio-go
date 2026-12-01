@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -37,10 +37,11 @@ type GetAdAccountLiveEntities200ResponseCampaignsInner struct {
 	BudgetMode NullableString `json:"budgetMode,omitempty"`
 	// Meta `budget_remaining` in whole units of `currency`. Null when the campaign has no budget of its own, and always on TikTok.
 	BudgetRemaining NullableFloat32 `json:"budgetRemaining,omitempty"`
-	// Campaign spending limit (Meta `spend_cap`) in whole units of `currency`. Null when none is set, and always on TikTok.
+	// Campaign spending limit in whole units of `currency` (Meta `spend_cap`; Pinterest's spend cap on a campaign without campaign budget optimization). Null when none is set, and always on TikTok.
 	SpendCap NullableFloat32 `json:"spendCap,omitempty"`
-	// Meta `bid_strategy`, set on campaigns with a campaign budget. Null on TikTok.
-	BidStrategy NullableString `json:"bidStrategy,omitempty"`
+	// Meta `bid_strategy`, set on campaigns with a campaign budget. Null on TikTok and Pinterest.
+	BidStrategy NullableString                            `json:"bidStrategy,omitempty"`
+	Schedule    *ListAdSets200ResponseAdSetsInnerSchedule `json:"schedule,omitempty"`
 }
 
 // NewGetAdAccountLiveEntities200ResponseCampaignsInner instantiates a new GetAdAccountLiveEntities200ResponseCampaignsInner object
@@ -543,6 +544,38 @@ func (o *GetAdAccountLiveEntities200ResponseCampaignsInner) UnsetBidStrategy() {
 	o.BidStrategy.Unset()
 }
 
+// GetSchedule returns the Schedule field value if set, zero value otherwise.
+func (o *GetAdAccountLiveEntities200ResponseCampaignsInner) GetSchedule() ListAdSets200ResponseAdSetsInnerSchedule {
+	if o == nil || IsNil(o.Schedule) {
+		var ret ListAdSets200ResponseAdSetsInnerSchedule
+		return ret
+	}
+	return *o.Schedule
+}
+
+// GetScheduleOk returns a tuple with the Schedule field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdAccountLiveEntities200ResponseCampaignsInner) GetScheduleOk() (*ListAdSets200ResponseAdSetsInnerSchedule, bool) {
+	if o == nil || IsNil(o.Schedule) {
+		return nil, false
+	}
+	return o.Schedule, true
+}
+
+// HasSchedule returns a boolean if a field has been set.
+func (o *GetAdAccountLiveEntities200ResponseCampaignsInner) HasSchedule() bool {
+	if o != nil && !IsNil(o.Schedule) {
+		return true
+	}
+
+	return false
+}
+
+// SetSchedule gets a reference to the given ListAdSets200ResponseAdSetsInnerSchedule and assigns it to the Schedule field.
+func (o *GetAdAccountLiveEntities200ResponseCampaignsInner) SetSchedule(v ListAdSets200ResponseAdSetsInnerSchedule) {
+	o.Schedule = &v
+}
+
 func (o GetAdAccountLiveEntities200ResponseCampaignsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -588,6 +621,9 @@ func (o GetAdAccountLiveEntities200ResponseCampaignsInner) ToMap() (map[string]i
 	}
 	if o.BidStrategy.IsSet() {
 		toSerialize["bidStrategy"] = o.BidStrategy.Get()
+	}
+	if !IsNil(o.Schedule) {
+		toSerialize["schedule"] = o.Schedule
 	}
 	return toSerialize, nil
 }

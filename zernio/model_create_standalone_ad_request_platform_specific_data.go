@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -17,12 +17,13 @@ import (
 	"gopkg.in/validator.v2"
 )
 
-// CreateStandaloneAdRequestPlatformSpecificData - Platform-specific options. The platform is derived from `accountId`; options for a different platform return a 400. LinkedIn (campaign bidding and delivery controls), Meta (the bid trio) Amazon Ads (required: the ad product, products, creative and targeting) and AppLovin (the campaign and creative set) have options today.  **Amazon Ads**: see `AmazonAdsPlatformData`. Amazon has no dry run, so `validateOnly` returns a 501.  **AppLovin**  - Not available yet: AppLovin has not given Zernio access to its Campaign Management API, so an AppLovin create or change answers 403 `platform_not_available_yet`. - A new campaign needs `campaignType` (`APP` or `WEB`), the goal and, for an app, `os`, `packageName` and `tracking`. With `existingCampaignId`, only the creative set fields (`assets`, `languages`, `brandInfo`) apply. - Zernio checks every documented AppLovin rule (goal value limits, ROAS day targets, US-only regions and metros, the asset combination, brand info lengths) before calling AppLovin, because 100 refused calls in five minutes lock the AppLovin account for a day. `validateOnly` runs those checks and calls nothing.  **Meta**  - `bidStrategy`, `bidAmount` and `roasAverageFloor` may be sent here instead of at the root (the preferred home going forward). Sending them in BOTH places returns a 400 (`mutually_exclusive_fields`). - Sending any bid field in `adSetId` attach mode is a 400 (the ad set already has its bid). - `dailyMinSpendTarget` / `lifetimeMinSpendTarget` set the new ad set's minimum spend and live here only; also rejected in `adSetId` attach mode.
+// CreateStandaloneAdRequestPlatformSpecificData - Platform-specific options. The platform is derived from `accountId`; options for a different platform return a 400. LinkedIn (campaign bidding and delivery controls), Meta (the bid trio), Amazon Ads (required: the ad product, products, creative and targeting), AppLovin (the campaign and creative set) and TikTok (`placements`, see `TikTokAdsPlatformData`) have options today.  **Amazon Ads**: see `AmazonAdsPlatformData`. Amazon has no dry run, so `validateOnly` returns a 501.  **AppLovin**  - Not available yet: AppLovin has not given Zernio access to its Campaign Management API, so an AppLovin create or change answers 403 `platform_not_available_yet`. - A new campaign needs `campaignType` (`APP` or `WEB`), the goal and, for an app, `os`, `packageName` and `tracking`. With `existingCampaignId`, only the creative set fields (`assets`, `languages`, `brandInfo`) apply. - Zernio checks every documented AppLovin rule (goal value limits, ROAS day targets, US-only regions and metros, the asset combination, brand info lengths) before calling AppLovin, because 100 refused calls in five minutes lock the AppLovin account for a day. `validateOnly` runs those checks and calls nothing.  **Meta**  - `bidStrategy`, `bidAmount` and `roasAverageFloor` may be sent here instead of at the root (the preferred home going forward). Sending them in BOTH places returns a 400 (`mutually_exclusive_fields`). - Sending any bid field in `adSetId` attach mode is a 400 (the ad set already has its bid). - `dailyMinSpendTarget` / `lifetimeMinSpendTarget` set the new ad set's minimum spend and live here only; also rejected in `adSetId` attach mode.
 type CreateStandaloneAdRequestPlatformSpecificData struct {
 	AmazonAdsPlatformData   *AmazonAdsPlatformData
 	AppLovinAdsPlatformData *AppLovinAdsPlatformData
 	LinkedInAdsPlatformData *LinkedInAdsPlatformData
 	MetaAdsPlatformData     *MetaAdsPlatformData
+	TikTokAdsPlatformData   *TikTokAdsPlatformData
 }
 
 // AmazonAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData is a convenience function that returns AmazonAdsPlatformData wrapped in CreateStandaloneAdRequestPlatformSpecificData
@@ -50,6 +51,13 @@ func LinkedInAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *L
 func MetaAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *MetaAdsPlatformData) CreateStandaloneAdRequestPlatformSpecificData {
 	return CreateStandaloneAdRequestPlatformSpecificData{
 		MetaAdsPlatformData: v,
+	}
+}
+
+// TikTokAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData is a convenience function that returns TikTokAdsPlatformData wrapped in CreateStandaloneAdRequestPlatformSpecificData
+func TikTokAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *TikTokAdsPlatformData) CreateStandaloneAdRequestPlatformSpecificData {
+	return CreateStandaloneAdRequestPlatformSpecificData{
+		TikTokAdsPlatformData: v,
 	}
 }
 
@@ -125,12 +133,30 @@ func (dst *CreateStandaloneAdRequestPlatformSpecificData) UnmarshalJSON(data []b
 		dst.MetaAdsPlatformData = nil
 	}
 
+	// try to unmarshal data into TikTokAdsPlatformData
+	err = newStrictDecoder(data).Decode(&dst.TikTokAdsPlatformData)
+	if err == nil {
+		jsonTikTokAdsPlatformData, _ := json.Marshal(dst.TikTokAdsPlatformData)
+		if string(jsonTikTokAdsPlatformData) == "{}" { // empty struct
+			dst.TikTokAdsPlatformData = nil
+		} else {
+			if err = validator.Validate(dst.TikTokAdsPlatformData); err != nil {
+				dst.TikTokAdsPlatformData = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.TikTokAdsPlatformData = nil
+	}
+
 	if match > 1 { // more than 1 match
 		// reset to nil
 		dst.AmazonAdsPlatformData = nil
 		dst.AppLovinAdsPlatformData = nil
 		dst.LinkedInAdsPlatformData = nil
 		dst.MetaAdsPlatformData = nil
+		dst.TikTokAdsPlatformData = nil
 
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateStandaloneAdRequestPlatformSpecificData)")
 	} else if match == 1 {
@@ -158,6 +184,10 @@ func (src CreateStandaloneAdRequestPlatformSpecificData) MarshalJSON() ([]byte, 
 		return json.Marshal(&src.MetaAdsPlatformData)
 	}
 
+	if src.TikTokAdsPlatformData != nil {
+		return json.Marshal(&src.TikTokAdsPlatformData)
+	}
+
 	return nil, nil // no data in oneOf schemas
 }
 
@@ -182,6 +212,10 @@ func (obj *CreateStandaloneAdRequestPlatformSpecificData) GetActualInstance() in
 		return obj.MetaAdsPlatformData
 	}
 
+	if obj.TikTokAdsPlatformData != nil {
+		return obj.TikTokAdsPlatformData
+	}
+
 	// all schemas are nil
 	return nil
 }
@@ -202,6 +236,10 @@ func (obj CreateStandaloneAdRequestPlatformSpecificData) GetActualInstanceValue(
 
 	if obj.MetaAdsPlatformData != nil {
 		return *obj.MetaAdsPlatformData
+	}
+
+	if obj.TikTokAdsPlatformData != nil {
+		return *obj.TikTokAdsPlatformData
 	}
 
 	// all schemas are nil

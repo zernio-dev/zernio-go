@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,8 @@ type UpdateAdRequestCreative struct {
 	Promotion map[string]interface{} `json:"promotion,omitempty"`
 	// Meta Advantage+ creative enhancements. Map snake_case feature names to OPT_IN or OPT_OUT; Meta validates supported keys. On creation Zernio sends only the keys you name, so Meta's default applies to the rest; on PUT /v1/ads/{adId} omitted keys keep the creative's current value. Send OPT_OUT to switch an enhancement off.  auto_promotion_tag is an Advantage+ enhancement, not the Ads Manager Promotion setting. The deprecated standard_enhancements bundle (subcode 3858504) is a 400 before any Meta call.
 	CreativeFeatures map[string]string `json:"creativeFeatures,omitempty"`
+	// Meta only. Rebuilds the creative with this messaging add-on and repoints the ad at it. A rebuild that does not send it keeps the add-on the creative already has. Returns 400 with `existingCreativeId` or on another network.
+	MessageExtensions []MetaMessageExtensionsInner `json:"messageExtensions,omitempty"`
 	// Meta catalog template ads only. Rebuilds the creative with this `template_data.format_option` (same mapping as on create) and repoints the ad at the new creative.  Returns 400 on any other network, on a Meta ad without a catalog template creative, or with `existingCreativeId`. Copy or media fields return 422 on a catalog creative.
 	CatalogFormat *string `json:"catalogFormat,omitempty"`
 	// Meta and LinkedIn (TikTok has no headline slot)
@@ -140,6 +142,38 @@ func (o *UpdateAdRequestCreative) HasCreativeFeatures() bool {
 // SetCreativeFeatures gets a reference to the given map[string]string and assigns it to the CreativeFeatures field.
 func (o *UpdateAdRequestCreative) SetCreativeFeatures(v map[string]string) {
 	o.CreativeFeatures = v
+}
+
+// GetMessageExtensions returns the MessageExtensions field value if set, zero value otherwise.
+func (o *UpdateAdRequestCreative) GetMessageExtensions() []MetaMessageExtensionsInner {
+	if o == nil || IsNil(o.MessageExtensions) {
+		var ret []MetaMessageExtensionsInner
+		return ret
+	}
+	return o.MessageExtensions
+}
+
+// GetMessageExtensionsOk returns a tuple with the MessageExtensions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdRequestCreative) GetMessageExtensionsOk() ([]MetaMessageExtensionsInner, bool) {
+	if o == nil || IsNil(o.MessageExtensions) {
+		return nil, false
+	}
+	return o.MessageExtensions, true
+}
+
+// HasMessageExtensions returns a boolean if a field has been set.
+func (o *UpdateAdRequestCreative) HasMessageExtensions() bool {
+	if o != nil && !IsNil(o.MessageExtensions) {
+		return true
+	}
+
+	return false
+}
+
+// SetMessageExtensions gets a reference to the given []MetaMessageExtensionsInner and assigns it to the MessageExtensions field.
+func (o *UpdateAdRequestCreative) SetMessageExtensions(v []MetaMessageExtensionsInner) {
+	o.MessageExtensions = v
 }
 
 // GetCatalogFormat returns the CatalogFormat field value if set, zero value otherwise.
@@ -765,6 +799,9 @@ func (o UpdateAdRequestCreative) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CreativeFeatures) {
 		toSerialize["creativeFeatures"] = o.CreativeFeatures
+	}
+	if !IsNil(o.MessageExtensions) {
+		toSerialize["messageExtensions"] = o.MessageExtensions
 	}
 	if !IsNil(o.CatalogFormat) {
 		toSerialize["catalogFormat"] = o.CatalogFormat

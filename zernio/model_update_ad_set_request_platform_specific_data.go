@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -18,8 +18,10 @@ import (
 // checks if the UpdateAdSetRequestPlatformSpecificData type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateAdSetRequestPlatformSpecificData{}
 
-// UpdateAdSetRequestPlatformSpecificData Platform-specific post-launch delivery settings. The platform is implied by the `platform` body param. Meta only; other platforms return 400. Unknown keys are rejected.
+// UpdateAdSetRequestPlatformSpecificData Platform-specific post-launch delivery settings. The platform is implied by the `platform` body param. Meta and TikTok (`placements` only); other platforms return 400. Unknown keys are rejected.
 type UpdateAdSetRequestPlatformSpecificData struct {
+	// TikTok only. Changes the ad group's placements with TikTok's `/adgroup/update/`.  - **A list:** the ad group delivers only on those apps (`placement_type: PLACEMENT_TYPE_NORMAL`). Send `[\"PLACEMENT_TIKTOK\", \"PLACEMENT_GLOBAL_APP_BUNDLE\"]` to drop TikTok Ad Network (Pangle). - **`null`:** returns the ad group to automatic placements. - **Omitted:** placements are left as they are.  A 400 on a Smart+ ad group, which picks its own placements. The response echoes it as `placements`. TikTok refuses placements other than TikTok alone on an ad group with behavior targeting; its error is returned as is. Read the current value from `nativeSettings` on `GET /v1/ads/ad-sets?live=true`.
+	Placements []string `json:"placements,omitempty"`
 	// Meta ad-set optimization_goal (e.g. OFFSITE_CONVERSIONS, LANDING_PAGE_VIEWS).  Meta fixes an ad set's attribution window (`attribution_spec`) at creation. A goal that needs another window cannot be set here:  - OFFSITE_CONVERSIONS to LANDING_PAGE_VIEWS needs a 1-day click window. - Meta answers subcode 1885560, and this returns 400 with `param: platformSpecificData.optimizationGoal`. - Instead, create a new ad set with POST /v1/ads/create, sending the new `optimizationGoal` and its `attributionSpec`, and pause this one.  `attributionSpec` is not accepted here for the same reason (400 with `param: platformSpecificData.attributionSpec`).
 	OptimizationGoal *string `json:"optimizationGoal,omitempty"`
 	// Meta ad-set billing_event (e.g. IMPRESSIONS, LINK_CLICKS, THRUPLAY).
@@ -53,6 +55,39 @@ func NewUpdateAdSetRequestPlatformSpecificData() *UpdateAdSetRequestPlatformSpec
 func NewUpdateAdSetRequestPlatformSpecificDataWithDefaults() *UpdateAdSetRequestPlatformSpecificData {
 	this := UpdateAdSetRequestPlatformSpecificData{}
 	return &this
+}
+
+// GetPlacements returns the Placements field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateAdSetRequestPlatformSpecificData) GetPlacements() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.Placements
+}
+
+// GetPlacementsOk returns a tuple with the Placements field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateAdSetRequestPlatformSpecificData) GetPlacementsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Placements) {
+		return nil, false
+	}
+	return o.Placements, true
+}
+
+// HasPlacements returns a boolean if a field has been set.
+func (o *UpdateAdSetRequestPlatformSpecificData) HasPlacements() bool {
+	if o != nil && !IsNil(o.Placements) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlacements gets a reference to the given []string and assigns it to the Placements field.
+func (o *UpdateAdSetRequestPlatformSpecificData) SetPlacements(v []string) {
+	o.Placements = v
 }
 
 // GetOptimizationGoal returns the OptimizationGoal field value if set, zero value otherwise.
@@ -353,6 +388,9 @@ func (o UpdateAdSetRequestPlatformSpecificData) MarshalJSON() ([]byte, error) {
 
 func (o UpdateAdSetRequestPlatformSpecificData) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.Placements != nil {
+		toSerialize["placements"] = o.Placements
+	}
 	if !IsNil(o.OptimizationGoal) {
 		toSerialize["optimizationGoal"] = o.OptimizationGoal
 	}

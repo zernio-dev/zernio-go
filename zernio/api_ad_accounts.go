@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -3795,13 +3795,13 @@ func (r AdAccountsAPIGetAdAccountLiveEntitiesRequest) AccountId(accountId string
 	return r
 }
 
-// Meta ad account id (act_&lt;n&gt;) or TikTok advertiser id (digits).
+// Meta ad account id (act_&lt;n&gt;), TikTok advertiser id (digits) or Pinterest ad account id (digits).
 func (r AdAccountsAPIGetAdAccountLiveEntitiesRequest) AdAccountId(adAccountId string) AdAccountsAPIGetAdAccountLiveEntitiesRequest {
 	r.adAccountId = &adAccountId
 	return r
 }
 
-// Comma-separated Meta &#x60;effective_status&#x60; values to keep: ACTIVE, PAUSED, IN_PROCESS, WITH_ISSUES, DELETED, ARCHIVED, and CAMPAIGN_PAUSED (ad sets only; the campaigns level ignores it). Defaults to every status except DELETED and ARCHIVED. An unknown value is a 400. TikTok takes a single value: ACTIVE, PAUSED or DELETED (see the description).
+// Comma-separated Meta &#x60;effective_status&#x60; values to keep: ACTIVE, PAUSED, IN_PROCESS, WITH_ISSUES, DELETED, ARCHIVED, and CAMPAIGN_PAUSED (ad sets only; the campaigns level ignores it). Defaults to every status except DELETED and ARCHIVED. An unknown value is a 400.  TikTok takes a single value: ACTIVE, PAUSED or DELETED. Pinterest takes ACTIVE, PAUSED and ARCHIVED (see the description).
 func (r AdAccountsAPIGetAdAccountLiveEntitiesRequest) Status(status string) AdAccountsAPIGetAdAccountLiveEntitiesRequest {
 	r.status = &status
 	return r
@@ -3832,12 +3832,13 @@ func (r AdAccountsAPIGetAdAccountLiveEntitiesRequest) Execute() (*GetAdAccountLi
 /*
 GetAdAccountLiveEntities Read an ad account's campaigns and ad sets live
 
-Reads an ad account's campaigns and ad sets straight from Meta or TikTok, so checks like budget limits see current values.
+Reads an ad account's campaigns and ad sets straight from Meta, TikTok or Pinterest, so checks like budget limits see current values.
 
-It reads one Meta ad account or TikTok advertiser **live from the platform**, so it is cheap enough to run before every write. For example, a per-ad-account spend ceiling that must see the current daily / lifetime budget rather than the synced copy.
+It reads one Meta ad account, TikTok advertiser or Pinterest ad account **live from the platform**, so it is cheap enough to run before every write. For example, a per-ad-account spend ceiling that must see the current daily / lifetime budget rather than the synced copy.
 
 - Meta: a single Graph call per request (the account's `/campaigns` and `/adsets` edges, filtered by `effective_status`).
 - TikTok: one `campaign/get` and one `adgroup/get` page (TikTok ad groups are returned as `adSets`).
+- Pinterest: one page of the ad account's `/campaigns` and `/ad_groups` (Pinterest ad groups are returned as `adSets`), plus the ad account for its currency.
 
 Other platforms answer 501 rather than serving synced data.
 
@@ -3849,15 +3850,17 @@ This endpoint returns what Meta reports at `readAt`, for every matching campaign
 
 ### Budgets
 
-Budgets and bid amounts are in whole units of `currency`, the same units as the synced rows (Meta's minor units are converted; TikTok already reports whole units).
+Budgets and bid amounts are in whole units of `currency`, the same units as the synced rows (Meta's minor units and Pinterest's micro-currency units are converted; TikTok already reports whole units).
 
-A campaign with a campaign budget (Meta Advantage+ campaign budget, TikTok campaign budget optimization) carries `budget`; otherwise each ad set carries its own.
+A campaign with a campaign budget (Meta Advantage+ campaign budget, TikTok or Pinterest campaign budget optimization) carries `budget`; otherwise each ad set carries its own.
 
 ### Paging
 
 Each level returns at most `limit` rows. When more match, `paging.<level>.after` is a cursor: pass it back as `after` together with `level` to read the next page of that level only.
 
 TikTok pages by number, so a TikTok cursor must be sent with the same `limit` that produced it (another `limit` is a 400).
+
+Pinterest returns at most 250 rows per page, so a `limit` above 250 returns 250 and a cursor for the rest.
 
 ### TikTok specifics
 
@@ -3877,6 +3880,23 @@ Response fields on TikTok:
 - Ad set `bidStrategy` is normalized to the Meta vocabulary like GET /v1/ads.
 - `promotedObject` is `{ pixelId, customEventType, applicationId, customConversionId }` (the keys TikTok has set, as POST /v1/ads/create takes them).
 - `targeting` holds TikTok's targeting fields verbatim.
+
+### Pinterest specifics
+
+`status` maps to Pinterest's `entity_statuses` filter: ACTIVE, PAUSED and ARCHIVED, several allowed. Omitted, it reads ACTIVE and PAUSED. IN_PROCESS, WITH_ISSUES, CAMPAIGN_PAUSED and DELETED are a 400.
+
+Response fields on Pinterest:
+
+- `platformCampaignStatus` / `platformAdSetStatus` are Pinterest's `summary_status` (RUNNING, PAUSED, NOT_STARTED, COMPLETED, ADVERTISER_DISABLED, ARCHIVED...); `configuredStatus` is its `status` (ACTIVE, PAUSED, ARCHIVED).
+- `status` (Zernio) follows `summary_status` when the entity no longer delivers: COMPLETED = completed, ADVERTISER_DISABLED = paused, ARCHIVED = cancelled; otherwise it follows `configuredStatus`.
+- Campaign `budget` is set only under campaign budget optimization (`daily_spend_cap`, else `lifetime_spend_cap`). Without it, that cap is a spending limit returned as `spendCap`, and each ad set carries its own `budget` (`budget_in_micro_currency` with `budget_type`).
+- Campaign `schedule` holds the campaign's own start and end dates.
+- `budgetRemaining`, campaign `bidStrategy` and `promotedObject` are always null.
+- Ad set `bidStrategy` is `bid_strategy_type` normalized to the Meta vocabulary (AUTOMATIC_BID = LOWEST_COST_WITHOUT_CAP, MAX_BID = LOWEST_COST_WITH_BID_CAP, TARGET_AVG = COST_CAP); `optimizationGoal` is the conversion event the ad group optimizes for; `targeting` is `targeting_spec` verbatim.
+
+### Errors
+
+A failed platform read is an error, never an empty list: 401 `reconnect_required` when the platform rejects the connection's token, 429 on its rate limit, and `platform_api_error` with the platform's own message and payload otherwise (its 4xx status, or 502).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIGetAdAccountLiveEntitiesRequest

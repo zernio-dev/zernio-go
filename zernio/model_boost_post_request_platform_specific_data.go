@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -17,10 +17,11 @@ import (
 	"gopkg.in/validator.v2"
 )
 
-// BoostPostRequestPlatformSpecificData - Platform-specific options. The platform is derived from `accountId`; sending options for a different platform returns a 400. LinkedIn (campaign bidding and delivery controls) and Meta (the bid trio) have options today.  **Meta**: `bidStrategy`, `bidAmount` and `roasAverageFloor` may be sent here instead of at the root, which is the preferred home going forward. Sending the bid fields in BOTH places returns a 400 (`mutually_exclusive_fields`).
+// BoostPostRequestPlatformSpecificData - Platform-specific options. The platform is derived from `accountId`; sending options for a different platform returns a 400. LinkedIn (campaign bidding and delivery controls), Meta (the bid trio) and TikTok (`placements`) have options today.  **Meta**: `bidStrategy`, `bidAmount` and `roasAverageFloor` may be sent here instead of at the root, which is the preferred home going forward. Sending the bid fields in BOTH places returns a 400 (`mutually_exclusive_fields`).
 type BoostPostRequestPlatformSpecificData struct {
 	LinkedInAdsPlatformData *LinkedInAdsPlatformData
 	MetaAdsPlatformData     *MetaAdsPlatformData
+	TikTokAdsPlatformData   *TikTokAdsPlatformData
 }
 
 // LinkedInAdsPlatformDataAsBoostPostRequestPlatformSpecificData is a convenience function that returns LinkedInAdsPlatformData wrapped in BoostPostRequestPlatformSpecificData
@@ -34,6 +35,13 @@ func LinkedInAdsPlatformDataAsBoostPostRequestPlatformSpecificData(v *LinkedInAd
 func MetaAdsPlatformDataAsBoostPostRequestPlatformSpecificData(v *MetaAdsPlatformData) BoostPostRequestPlatformSpecificData {
 	return BoostPostRequestPlatformSpecificData{
 		MetaAdsPlatformData: v,
+	}
+}
+
+// TikTokAdsPlatformDataAsBoostPostRequestPlatformSpecificData is a convenience function that returns TikTokAdsPlatformData wrapped in BoostPostRequestPlatformSpecificData
+func TikTokAdsPlatformDataAsBoostPostRequestPlatformSpecificData(v *TikTokAdsPlatformData) BoostPostRequestPlatformSpecificData {
+	return BoostPostRequestPlatformSpecificData{
+		TikTokAdsPlatformData: v,
 	}
 }
 
@@ -75,10 +83,28 @@ func (dst *BoostPostRequestPlatformSpecificData) UnmarshalJSON(data []byte) erro
 		dst.MetaAdsPlatformData = nil
 	}
 
+	// try to unmarshal data into TikTokAdsPlatformData
+	err = newStrictDecoder(data).Decode(&dst.TikTokAdsPlatformData)
+	if err == nil {
+		jsonTikTokAdsPlatformData, _ := json.Marshal(dst.TikTokAdsPlatformData)
+		if string(jsonTikTokAdsPlatformData) == "{}" { // empty struct
+			dst.TikTokAdsPlatformData = nil
+		} else {
+			if err = validator.Validate(dst.TikTokAdsPlatformData); err != nil {
+				dst.TikTokAdsPlatformData = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.TikTokAdsPlatformData = nil
+	}
+
 	if match > 1 { // more than 1 match
 		// reset to nil
 		dst.LinkedInAdsPlatformData = nil
 		dst.MetaAdsPlatformData = nil
+		dst.TikTokAdsPlatformData = nil
 
 		return fmt.Errorf("data matches more than one schema in oneOf(BoostPostRequestPlatformSpecificData)")
 	} else if match == 1 {
@@ -98,6 +124,10 @@ func (src BoostPostRequestPlatformSpecificData) MarshalJSON() ([]byte, error) {
 		return json.Marshal(&src.MetaAdsPlatformData)
 	}
 
+	if src.TikTokAdsPlatformData != nil {
+		return json.Marshal(&src.TikTokAdsPlatformData)
+	}
+
 	return nil, nil // no data in oneOf schemas
 }
 
@@ -114,6 +144,10 @@ func (obj *BoostPostRequestPlatformSpecificData) GetActualInstance() interface{}
 		return obj.MetaAdsPlatformData
 	}
 
+	if obj.TikTokAdsPlatformData != nil {
+		return obj.TikTokAdsPlatformData
+	}
+
 	// all schemas are nil
 	return nil
 }
@@ -126,6 +160,10 @@ func (obj BoostPostRequestPlatformSpecificData) GetActualInstanceValue() interfa
 
 	if obj.MetaAdsPlatformData != nil {
 		return *obj.MetaAdsPlatformData
+	}
+
+	if obj.TikTokAdsPlatformData != nil {
+		return *obj.TikTokAdsPlatformData
 	}
 
 	// all schemas are nil

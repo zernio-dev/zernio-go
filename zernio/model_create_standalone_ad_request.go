@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.905.1
+API version: 1.906.0
 Contact: support@zernio.com
 */
 
@@ -55,6 +55,8 @@ type CreateStandaloneAdRequest struct {
 	CatalogFormat *string `json:"catalogFormat,omitempty"`
 	// Meta only. Static cards shown before the catalog products in a catalog carousel, for example a brand or offer slide. Valid only with goal `catalog_sales` and `catalogFormat` omitted or `carousel_images_multi_items`; a 400 otherwise.  Sent in order as `object_story_spec.template_data.child_attachments` with `static_card: true`, followed by one catalog card built from the top-level `headline`, `description` and `callToAction`.
 	CatalogIntroCards []CreateStandaloneAdRequestCatalogIntroCardsInner `json:"catalogIntroCards,omitempty"`
+	// Meta only. Adds a messaging add-on to each new creative, for example a WhatsApp button on a website or traffic ad (Meta's `asset_feed_spec.message_extensions`). The Page must have a WhatsApp number connected. Returns 400 with `existingCreativeId` or on another network.
+	MessageExtensions []MetaMessageExtensionsInner `json:"messageExtensions,omitempty"`
 	// Meta only. Multi-advertiser ads: whether Meta may show this ad alongside other advertisers' in one unit. Meta auto-enrols since Aug 2024, so send OPT_OUT to leave. It is a top-level creative field, NOT a `creativeFeatures` key, and Meta rejects it there.
 	MultiAdvertiser *string `json:"multiAdvertiser,omitempty"`
 	// Meta only. Meta's \"Ad includes media created or edited with AI\" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`.  - OPT_IN: checks it. - OPT_OUT: explicitly declares no AI media. - Omitted: leaves Meta's default.  Applied to each new creative (standalone, creatives[] and attach shapes) and preserved when a creative is rebuilt. This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
@@ -850,6 +852,38 @@ func (o *CreateStandaloneAdRequest) HasCatalogIntroCards() bool {
 // SetCatalogIntroCards gets a reference to the given []CreateStandaloneAdRequestCatalogIntroCardsInner and assigns it to the CatalogIntroCards field.
 func (o *CreateStandaloneAdRequest) SetCatalogIntroCards(v []CreateStandaloneAdRequestCatalogIntroCardsInner) {
 	o.CatalogIntroCards = v
+}
+
+// GetMessageExtensions returns the MessageExtensions field value if set, zero value otherwise.
+func (o *CreateStandaloneAdRequest) GetMessageExtensions() []MetaMessageExtensionsInner {
+	if o == nil || IsNil(o.MessageExtensions) {
+		var ret []MetaMessageExtensionsInner
+		return ret
+	}
+	return o.MessageExtensions
+}
+
+// GetMessageExtensionsOk returns a tuple with the MessageExtensions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateStandaloneAdRequest) GetMessageExtensionsOk() ([]MetaMessageExtensionsInner, bool) {
+	if o == nil || IsNil(o.MessageExtensions) {
+		return nil, false
+	}
+	return o.MessageExtensions, true
+}
+
+// HasMessageExtensions returns a boolean if a field has been set.
+func (o *CreateStandaloneAdRequest) HasMessageExtensions() bool {
+	if o != nil && !IsNil(o.MessageExtensions) {
+		return true
+	}
+
+	return false
+}
+
+// SetMessageExtensions gets a reference to the given []MetaMessageExtensionsInner and assigns it to the MessageExtensions field.
+func (o *CreateStandaloneAdRequest) SetMessageExtensions(v []MetaMessageExtensionsInner) {
+	o.MessageExtensions = v
 }
 
 // GetMultiAdvertiser returns the MultiAdvertiser field value if set, zero value otherwise.
@@ -4387,6 +4421,9 @@ func (o CreateStandaloneAdRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CatalogIntroCards) {
 		toSerialize["catalogIntroCards"] = o.CatalogIntroCards
+	}
+	if !IsNil(o.MessageExtensions) {
+		toSerialize["messageExtensions"] = o.MessageExtensions
 	}
 	if !IsNil(o.MultiAdvertiser) {
 		toSerialize["multiAdvertiser"] = o.MultiAdvertiser
