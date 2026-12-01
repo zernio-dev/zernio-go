@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -18,7 +18,7 @@ import (
 // checks if the UpdateAdRequestTargeting type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateAdRequestTargeting{}
 
-// UpdateAdRequestTargeting Targeting update.  - Meta + TikTok: demographics/interests. - Google: keyword and device bid adjustment edits only. - LinkedIn: locations, B2B facets, audiences. - Pinterest / X: return 501.  **Partial update** on Meta, TikTok and LinkedIn: every targeting setting you do not send is preserved.  - Meta: Advantage+ audience, placements, custom audiences, exclusions, interests, languages. - TikTok: languages, interest keywords, devices, behaviours. - LinkedIn: skills, member traits, interface locales, and any facet set in Campaign Manager.  A field you send replaces its platform counterpart, and an empty or null value (for example `audienceInclude: []`, `industries: []` or `gender: \"all\"`) clears only that field.  Any location field (countries, regions, cities, zips, ...) replaces the whole included location set; an update with no location keeps the current locations.
+// UpdateAdRequestTargeting Targeting update.  - Meta + TikTok: demographics/interests. - Google: keyword and device bid adjustment edits only. - LinkedIn: locations, B2B facets, interests, behaviors, age, gender, languages, audiences. `interests` and `behaviors` take `{ id }` or a bare id; a malformed entry is a 400. - Pinterest / X: return 501.  **Partial update** on Meta, TikTok and LinkedIn: every targeting setting you do not send is preserved.  - Meta: Advantage+ audience, placements, custom audiences, exclusions, interests, languages. - TikTok: languages, interest keywords, devices, behaviours. - LinkedIn: skills, member traits, interface locales, and any facet set in Campaign Manager.  A field you send replaces its platform counterpart, and an empty or null value (for example `audienceInclude: []`, `industries: []` or `gender: \"all\"`) clears only that field.  Any location field (countries, regions, cities, zips, ...) replaces the whole included location set; an update with no location keeps the current locations.
 type UpdateAdRequestTargeting struct {
 	// Google only. The FULL desired set of positive keywords for the entire ad group. Omit to leave positives unchanged; [] removes all positives. Negatives are independent.  - Entries are strings (BROAD) or { text, matchType } with matchType exact | phrase | broad. An omitted matchType also defaults to BROAD. - Matching case-insensitive text AND match type keeps the existing criterion ID, status, bid overrides, labels and history, with no mutation. - A changed text or match type uses remove/create, without carrying over the old criterion's attributes or history.  See Google keyword replacement above for an EXACT-to-BROAD example. Mirrored to GET /v1/ads/keywords immediately.
 	Keywords []UpdateAdRequestTargetingKeywordsInner `json:"keywords,omitempty"`
@@ -33,8 +33,10 @@ type UpdateAdRequestTargeting struct {
 	Locations *UpdateAdRequestTargetingLocations `json:"locations,omitempty"`
 	// Google only. The FULL new language set for the campaign, as Google language codes (ISO 639-1, plus variants such as `zh_CN`). An unknown code returns 400.
 	Languages []string `json:"languages,omitempty"`
-	// Interest objects from /v1/ads/interests. Each must include id and name.
-	Interests         []UpdateAdRequestTargetingInterestsInner   `json:"interests,omitempty"`
+	// Interests from GET /v1/ads/targeting/search, as `{ id, name? }` or a bare id. Empty or null clears them. A malformed entry returns 400.
+	Interests []UpdateAdRequestTargetingInterestsInner `json:"interests,omitempty"`
+	// Behaviors from GET /v1/ads/targeting/search, as `{ id, name? }` or a bare id. Empty or null clears them. A malformed entry returns 400.
+	Behaviors         []UpdateAdRequestTargetingInterestsInner   `json:"behaviors,omitempty"`
 	AdvantageAudience *UpdateAdRequestTargetingAdvantageAudience `json:"advantage_audience,omitempty"`
 }
 
@@ -311,9 +313,9 @@ func (o *UpdateAdRequestTargeting) SetLanguages(v []string) {
 	o.Languages = v
 }
 
-// GetInterests returns the Interests field value if set, zero value otherwise.
+// GetInterests returns the Interests field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *UpdateAdRequestTargeting) GetInterests() []UpdateAdRequestTargetingInterestsInner {
-	if o == nil || IsNil(o.Interests) {
+	if o == nil {
 		var ret []UpdateAdRequestTargetingInterestsInner
 		return ret
 	}
@@ -322,6 +324,7 @@ func (o *UpdateAdRequestTargeting) GetInterests() []UpdateAdRequestTargetingInte
 
 // GetInterestsOk returns a tuple with the Interests field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *UpdateAdRequestTargeting) GetInterestsOk() ([]UpdateAdRequestTargetingInterestsInner, bool) {
 	if o == nil || IsNil(o.Interests) {
 		return nil, false
@@ -341,6 +344,39 @@ func (o *UpdateAdRequestTargeting) HasInterests() bool {
 // SetInterests gets a reference to the given []UpdateAdRequestTargetingInterestsInner and assigns it to the Interests field.
 func (o *UpdateAdRequestTargeting) SetInterests(v []UpdateAdRequestTargetingInterestsInner) {
 	o.Interests = v
+}
+
+// GetBehaviors returns the Behaviors field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateAdRequestTargeting) GetBehaviors() []UpdateAdRequestTargetingInterestsInner {
+	if o == nil {
+		var ret []UpdateAdRequestTargetingInterestsInner
+		return ret
+	}
+	return o.Behaviors
+}
+
+// GetBehaviorsOk returns a tuple with the Behaviors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateAdRequestTargeting) GetBehaviorsOk() ([]UpdateAdRequestTargetingInterestsInner, bool) {
+	if o == nil || IsNil(o.Behaviors) {
+		return nil, false
+	}
+	return o.Behaviors, true
+}
+
+// HasBehaviors returns a boolean if a field has been set.
+func (o *UpdateAdRequestTargeting) HasBehaviors() bool {
+	if o != nil && !IsNil(o.Behaviors) {
+		return true
+	}
+
+	return false
+}
+
+// SetBehaviors gets a reference to the given []UpdateAdRequestTargetingInterestsInner and assigns it to the Behaviors field.
+func (o *UpdateAdRequestTargeting) SetBehaviors(v []UpdateAdRequestTargetingInterestsInner) {
+	o.Behaviors = v
 }
 
 // GetAdvantageAudience returns the AdvantageAudience field value if set, zero value otherwise.
@@ -409,8 +445,11 @@ func (o UpdateAdRequestTargeting) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Languages) {
 		toSerialize["languages"] = o.Languages
 	}
-	if !IsNil(o.Interests) {
+	if o.Interests != nil {
 		toSerialize["interests"] = o.Interests
+	}
+	if o.Behaviors != nil {
+		toSerialize["behaviors"] = o.Behaviors
 	}
 	if !IsNil(o.AdvantageAudience) {
 		toSerialize["advantage_audience"] = o.AdvantageAudience

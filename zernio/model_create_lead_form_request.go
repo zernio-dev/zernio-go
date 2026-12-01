@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -25,7 +25,9 @@ type CreateLeadFormRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
 	Stage     *bool  `json:"stage,omitempty"`
 	AccountId string `json:"accountId"`
-	Name      string `json:"name"`
+	// Meta only. Acts on this Facebook Page instead of the connection's default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages (a 400 otherwise). Omit it to use the default Page.
+	PageId *string `json:"pageId,omitempty" validate:"regexp=^[0-9]+$"`
+	Name   string  `json:"name"`
 	// Deprecated (Meta legacy shape): use platformSpecificData.questions.
 	// Deprecated
 	Questions        []CreateLeadFormRequestQuestionsInner `json:"questions,omitempty"`
@@ -136,6 +138,38 @@ func (o *CreateLeadFormRequest) GetAccountIdOk() (*string, bool) {
 // SetAccountId sets field value
 func (o *CreateLeadFormRequest) SetAccountId(v string) {
 	o.AccountId = v
+}
+
+// GetPageId returns the PageId field value if set, zero value otherwise.
+func (o *CreateLeadFormRequest) GetPageId() string {
+	if o == nil || IsNil(o.PageId) {
+		var ret string
+		return ret
+	}
+	return *o.PageId
+}
+
+// GetPageIdOk returns a tuple with the PageId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateLeadFormRequest) GetPageIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PageId) {
+		return nil, false
+	}
+	return o.PageId, true
+}
+
+// HasPageId returns a boolean if a field has been set.
+func (o *CreateLeadFormRequest) HasPageId() bool {
+	if o != nil && !IsNil(o.PageId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPageId gets a reference to the given string and assigns it to the PageId field.
+func (o *CreateLeadFormRequest) SetPageId(v string) {
+	o.PageId = &v
 }
 
 // GetName returns the Name field value
@@ -582,6 +616,9 @@ func (o CreateLeadFormRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["stage"] = o.Stage
 	}
 	toSerialize["accountId"] = o.AccountId
+	if !IsNil(o.PageId) {
+		toSerialize["pageId"] = o.PageId
+	}
 	toSerialize["name"] = o.Name
 	if !IsNil(o.Questions) {
 		toSerialize["questions"] = o.Questions

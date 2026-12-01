@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -30,7 +30,7 @@ type WebhookPayloadCampaignParticipant struct {
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
 	Test        *bool                                        `json:"test,omitempty"`
 	Event       string                                       `json:"event"`
-	Campaign    UpdateAdRequestTargetingInterestsInner       `json:"campaign"`
+	Campaign    BoostPostRequestTargetingInterestsInner      `json:"campaign"`
 	Participant WebhookPayloadCampaignParticipantParticipant `json:"participant"`
 	Creator     WebhookPayloadCampaignSubmissionCreator      `json:"creator"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
@@ -43,7 +43,7 @@ type _WebhookPayloadCampaignParticipant WebhookPayloadCampaignParticipant
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWebhookPayloadCampaignParticipant(id string, event string, campaign UpdateAdRequestTargetingInterestsInner, participant WebhookPayloadCampaignParticipantParticipant, creator WebhookPayloadCampaignSubmissionCreator, timestamp time.Time) *WebhookPayloadCampaignParticipant {
+func NewWebhookPayloadCampaignParticipant(id string, event string, campaign BoostPostRequestTargetingInterestsInner, participant WebhookPayloadCampaignParticipantParticipant, creator WebhookPayloadCampaignSubmissionCreator, timestamp time.Time) *WebhookPayloadCampaignParticipant {
 	this := WebhookPayloadCampaignParticipant{}
 	this.Id = id
 	this.Event = event
@@ -175,9 +175,9 @@ func (o *WebhookPayloadCampaignParticipant) SetEvent(v string) {
 }
 
 // GetCampaign returns the Campaign field value
-func (o *WebhookPayloadCampaignParticipant) GetCampaign() UpdateAdRequestTargetingInterestsInner {
+func (o *WebhookPayloadCampaignParticipant) GetCampaign() BoostPostRequestTargetingInterestsInner {
 	if o == nil {
-		var ret UpdateAdRequestTargetingInterestsInner
+		var ret BoostPostRequestTargetingInterestsInner
 		return ret
 	}
 
@@ -186,7 +186,7 @@ func (o *WebhookPayloadCampaignParticipant) GetCampaign() UpdateAdRequestTargeti
 
 // GetCampaignOk returns a tuple with the Campaign field value
 // and a boolean to check if the value has been set.
-func (o *WebhookPayloadCampaignParticipant) GetCampaignOk() (*UpdateAdRequestTargetingInterestsInner, bool) {
+func (o *WebhookPayloadCampaignParticipant) GetCampaignOk() (*BoostPostRequestTargetingInterestsInner, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -194,7 +194,7 @@ func (o *WebhookPayloadCampaignParticipant) GetCampaignOk() (*UpdateAdRequestTar
 }
 
 // SetCampaign sets field value
-func (o *WebhookPayloadCampaignParticipant) SetCampaign(v UpdateAdRequestTargetingInterestsInner) {
+func (o *WebhookPayloadCampaignParticipant) SetCampaign(v BoostPostRequestTargetingInterestsInner) {
 	o.Campaign = v
 }
 

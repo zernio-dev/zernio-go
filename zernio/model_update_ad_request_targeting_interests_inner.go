@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -12,140 +12,124 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
+	"gopkg.in/validator.v2"
 )
 
-// checks if the UpdateAdRequestTargetingInterestsInner type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &UpdateAdRequestTargetingInterestsInner{}
-
-// UpdateAdRequestTargetingInterestsInner struct for UpdateAdRequestTargetingInterestsInner
+// UpdateAdRequestTargetingInterestsInner - struct for UpdateAdRequestTargetingInterestsInner
 type UpdateAdRequestTargetingInterestsInner struct {
-	Id   string `json:"id"`
-	Name string `json:"name"`
+	UpdateAdRequestTargetingInterestsInnerOneOf *UpdateAdRequestTargetingInterestsInnerOneOf
+	String                                      *string
 }
 
-type _UpdateAdRequestTargetingInterestsInner UpdateAdRequestTargetingInterestsInner
-
-// NewUpdateAdRequestTargetingInterestsInner instantiates a new UpdateAdRequestTargetingInterestsInner object
-// This constructor will assign default values to properties that have it defined,
-// and makes sure properties required by API are set, but the set of arguments
-// will change when the set of required properties is changed
-func NewUpdateAdRequestTargetingInterestsInner(id string, name string) *UpdateAdRequestTargetingInterestsInner {
-	this := UpdateAdRequestTargetingInterestsInner{}
-	this.Id = id
-	this.Name = name
-	return &this
-}
-
-// NewUpdateAdRequestTargetingInterestsInnerWithDefaults instantiates a new UpdateAdRequestTargetingInterestsInner object
-// This constructor will only assign default values to properties that have it defined,
-// but it doesn't guarantee that properties required by API are set
-func NewUpdateAdRequestTargetingInterestsInnerWithDefaults() *UpdateAdRequestTargetingInterestsInner {
-	this := UpdateAdRequestTargetingInterestsInner{}
-	return &this
-}
-
-// GetId returns the Id field value
-func (o *UpdateAdRequestTargetingInterestsInner) GetId() string {
-	if o == nil {
-		var ret string
-		return ret
+// UpdateAdRequestTargetingInterestsInnerOneOfAsUpdateAdRequestTargetingInterestsInner is a convenience function that returns UpdateAdRequestTargetingInterestsInnerOneOf wrapped in UpdateAdRequestTargetingInterestsInner
+func UpdateAdRequestTargetingInterestsInnerOneOfAsUpdateAdRequestTargetingInterestsInner(v *UpdateAdRequestTargetingInterestsInnerOneOf) UpdateAdRequestTargetingInterestsInner {
+	return UpdateAdRequestTargetingInterestsInner{
+		UpdateAdRequestTargetingInterestsInnerOneOf: v,
 	}
-
-	return o.Id
 }
 
-// GetIdOk returns a tuple with the Id field value
-// and a boolean to check if the value has been set.
-func (o *UpdateAdRequestTargetingInterestsInner) GetIdOk() (*string, bool) {
-	if o == nil {
-		return nil, false
+// stringAsUpdateAdRequestTargetingInterestsInner is a convenience function that returns string wrapped in UpdateAdRequestTargetingInterestsInner
+func StringAsUpdateAdRequestTargetingInterestsInner(v *string) UpdateAdRequestTargetingInterestsInner {
+	return UpdateAdRequestTargetingInterestsInner{
+		String: v,
 	}
-	return &o.Id, true
 }
 
-// SetId sets field value
-func (o *UpdateAdRequestTargetingInterestsInner) SetId(v string) {
-	o.Id = v
-}
-
-// GetName returns the Name field value
-func (o *UpdateAdRequestTargetingInterestsInner) GetName() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.Name
-}
-
-// GetNameOk returns a tuple with the Name field value
-// and a boolean to check if the value has been set.
-func (o *UpdateAdRequestTargetingInterestsInner) GetNameOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Name, true
-}
-
-// SetName sets field value
-func (o *UpdateAdRequestTargetingInterestsInner) SetName(v string) {
-	o.Name = v
-}
-
-func (o UpdateAdRequestTargetingInterestsInner) MarshalJSON() ([]byte, error) {
-	toSerialize, err := o.ToMap()
-	if err != nil {
-		return []byte{}, err
-	}
-	return json.Marshal(toSerialize)
-}
-
-func (o UpdateAdRequestTargetingInterestsInner) ToMap() (map[string]interface{}, error) {
-	toSerialize := map[string]interface{}{}
-	toSerialize["id"] = o.Id
-	toSerialize["name"] = o.Name
-	return toSerialize, nil
-}
-
-func (o *UpdateAdRequestTargetingInterestsInner) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"id",
-		"name",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err
-	}
-
-	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
+// Unmarshal JSON data into one of the pointers in the struct
+func (dst *UpdateAdRequestTargetingInterestsInner) UnmarshalJSON(data []byte) error {
+	var err error
+	match := 0
+	// try to unmarshal data into UpdateAdRequestTargetingInterestsInnerOneOf
+	err = newStrictDecoder(data).Decode(&dst.UpdateAdRequestTargetingInterestsInnerOneOf)
+	if err == nil {
+		jsonUpdateAdRequestTargetingInterestsInnerOneOf, _ := json.Marshal(dst.UpdateAdRequestTargetingInterestsInnerOneOf)
+		if string(jsonUpdateAdRequestTargetingInterestsInnerOneOf) == "{}" { // empty struct
+			dst.UpdateAdRequestTargetingInterestsInnerOneOf = nil
+		} else {
+			if err = validator.Validate(dst.UpdateAdRequestTargetingInterestsInnerOneOf); err != nil {
+				dst.UpdateAdRequestTargetingInterestsInnerOneOf = nil
+			} else {
+				match++
+			}
 		}
+	} else {
+		dst.UpdateAdRequestTargetingInterestsInnerOneOf = nil
 	}
 
-	varUpdateAdRequestTargetingInterestsInner := _UpdateAdRequestTargetingInterestsInner{}
-
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdRequestTargetingInterestsInner)
-
-	if err != nil {
-		return err
+	// try to unmarshal data into String
+	err = newStrictDecoder(data).Decode(&dst.String)
+	if err == nil {
+		jsonString, _ := json.Marshal(dst.String)
+		if string(jsonString) == "{}" { // empty struct
+			dst.String = nil
+		} else {
+			if err = validator.Validate(dst.String); err != nil {
+				dst.String = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.String = nil
 	}
 
-	*o = UpdateAdRequestTargetingInterestsInner(varUpdateAdRequestTargetingInterestsInner)
+	if match > 1 { // more than 1 match
+		// reset to nil
+		dst.UpdateAdRequestTargetingInterestsInnerOneOf = nil
+		dst.String = nil
 
-	return err
+		return fmt.Errorf("data matches more than one schema in oneOf(UpdateAdRequestTargetingInterestsInner)")
+	} else if match == 1 {
+		return nil // exactly one match
+	} else { // no match
+		return fmt.Errorf("data failed to match schemas in oneOf(UpdateAdRequestTargetingInterestsInner)")
+	}
+}
+
+// Marshal data from the first non-nil pointers in the struct to JSON
+func (src UpdateAdRequestTargetingInterestsInner) MarshalJSON() ([]byte, error) {
+	if src.UpdateAdRequestTargetingInterestsInnerOneOf != nil {
+		return json.Marshal(&src.UpdateAdRequestTargetingInterestsInnerOneOf)
+	}
+
+	if src.String != nil {
+		return json.Marshal(&src.String)
+	}
+
+	return nil, nil // no data in oneOf schemas
+}
+
+// Get the actual instance
+func (obj *UpdateAdRequestTargetingInterestsInner) GetActualInstance() interface{} {
+	if obj == nil {
+		return nil
+	}
+	if obj.UpdateAdRequestTargetingInterestsInnerOneOf != nil {
+		return obj.UpdateAdRequestTargetingInterestsInnerOneOf
+	}
+
+	if obj.String != nil {
+		return obj.String
+	}
+
+	// all schemas are nil
+	return nil
+}
+
+// Get the actual instance value
+func (obj UpdateAdRequestTargetingInterestsInner) GetActualInstanceValue() interface{} {
+	if obj.UpdateAdRequestTargetingInterestsInnerOneOf != nil {
+		return *obj.UpdateAdRequestTargetingInterestsInnerOneOf
+	}
+
+	if obj.String != nil {
+		return *obj.String
+	}
+
+	// all schemas are nil
+	return nil
 }
 
 type NullableUpdateAdRequestTargetingInterestsInner struct {

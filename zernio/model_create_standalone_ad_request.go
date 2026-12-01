@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -138,7 +138,7 @@ type CreateStandaloneAdRequest struct {
 	AgeMin  *int32                                  `json:"ageMin,omitempty"`
 	AgeMax  *int32                                  `json:"ageMax,omitempty"`
 	// Interest objects from /v1/ads/targeting/search?dimension=interest (or dimension=interestKeyword on TikTok). Each must include id and name.  **TikTok:**  - Bare numeric ids are interest categories (`interest_category_ids`). - Ids like `keyword:123456` from `dimension=interestKeyword` are additional interests (`interest_keyword_ids`). - Any other id returns 422 naming `targeting.interests`. - TikTok matches people who fit ANY selected interest, additional interest or behavior (one OR'd group). That group is ANDed with location, age, gender and the other dimensions.
-	Interests []UpdateAdRequestTargetingInterestsInner `json:"interests,omitempty"`
+	Interests []BoostPostRequestTargetingInterestsInner `json:"interests,omitempty"`
 	// Postal/ZIP geo targeting. `key` is the platform's postal location ID from /v1/ads/targeting/search?dimension=geo&geoType=zip. Supported on Meta, Google, TikTok, Pinterest, X.
 	Zips []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"zips,omitempty"`
 	// DMA / metro-area geo targeting (Meta and TikTok). `key` is the platform's metro ID from /v1/ads/targeting/search?dimension=geo&geoType=metro (TikTok metros appear as type `metro`, e.g. the New York DMA).
@@ -2242,9 +2242,9 @@ func (o *CreateStandaloneAdRequest) SetAgeMax(v int32) {
 }
 
 // GetInterests returns the Interests field value if set, zero value otherwise.
-func (o *CreateStandaloneAdRequest) GetInterests() []UpdateAdRequestTargetingInterestsInner {
+func (o *CreateStandaloneAdRequest) GetInterests() []BoostPostRequestTargetingInterestsInner {
 	if o == nil || IsNil(o.Interests) {
-		var ret []UpdateAdRequestTargetingInterestsInner
+		var ret []BoostPostRequestTargetingInterestsInner
 		return ret
 	}
 	return o.Interests
@@ -2252,7 +2252,7 @@ func (o *CreateStandaloneAdRequest) GetInterests() []UpdateAdRequestTargetingInt
 
 // GetInterestsOk returns a tuple with the Interests field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateStandaloneAdRequest) GetInterestsOk() ([]UpdateAdRequestTargetingInterestsInner, bool) {
+func (o *CreateStandaloneAdRequest) GetInterestsOk() ([]BoostPostRequestTargetingInterestsInner, bool) {
 	if o == nil || IsNil(o.Interests) {
 		return nil, false
 	}
@@ -2268,8 +2268,8 @@ func (o *CreateStandaloneAdRequest) HasInterests() bool {
 	return false
 }
 
-// SetInterests gets a reference to the given []UpdateAdRequestTargetingInterestsInner and assigns it to the Interests field.
-func (o *CreateStandaloneAdRequest) SetInterests(v []UpdateAdRequestTargetingInterestsInner) {
+// SetInterests gets a reference to the given []BoostPostRequestTargetingInterestsInner and assigns it to the Interests field.
+func (o *CreateStandaloneAdRequest) SetInterests(v []BoostPostRequestTargetingInterestsInner) {
 	o.Interests = v
 }
 

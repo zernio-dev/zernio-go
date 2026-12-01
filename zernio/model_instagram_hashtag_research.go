@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -22,7 +22,7 @@ var _ MappedNullable = &InstagramHashtagResearch{}
 
 // InstagramHashtagResearch struct for InstagramHashtagResearch
 type InstagramHashtagResearch struct {
-	Hashtag UpdateAdRequestTargetingInterestsInner `json:"hashtag"`
+	Hashtag BoostPostRequestTargetingInterestsInner `json:"hashtag"`
 	// The most popular public media carrying the hashtag (Meta's top_media edge).
 	TopMedia []InstagramHashtagMedia `json:"topMedia"`
 	// Public media carrying the hashtag published in the last 24 hours, newest first (Meta's recent_media edge).
@@ -39,7 +39,7 @@ type _InstagramHashtagResearch InstagramHashtagResearch
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewInstagramHashtagResearch(hashtag UpdateAdRequestTargetingInterestsInner, topMedia []InstagramHashtagMedia, recentMedia []InstagramHashtagMedia, recentlySearchedCount NullableInt32, weeklySearchLimit int32) *InstagramHashtagResearch {
+func NewInstagramHashtagResearch(hashtag BoostPostRequestTargetingInterestsInner, topMedia []InstagramHashtagMedia, recentMedia []InstagramHashtagMedia, recentlySearchedCount NullableInt32, weeklySearchLimit int32) *InstagramHashtagResearch {
 	this := InstagramHashtagResearch{}
 	this.Hashtag = hashtag
 	this.TopMedia = topMedia
@@ -58,9 +58,9 @@ func NewInstagramHashtagResearchWithDefaults() *InstagramHashtagResearch {
 }
 
 // GetHashtag returns the Hashtag field value
-func (o *InstagramHashtagResearch) GetHashtag() UpdateAdRequestTargetingInterestsInner {
+func (o *InstagramHashtagResearch) GetHashtag() BoostPostRequestTargetingInterestsInner {
 	if o == nil {
-		var ret UpdateAdRequestTargetingInterestsInner
+		var ret BoostPostRequestTargetingInterestsInner
 		return ret
 	}
 
@@ -69,7 +69,7 @@ func (o *InstagramHashtagResearch) GetHashtag() UpdateAdRequestTargetingInterest
 
 // GetHashtagOk returns a tuple with the Hashtag field value
 // and a boolean to check if the value has been set.
-func (o *InstagramHashtagResearch) GetHashtagOk() (*UpdateAdRequestTargetingInterestsInner, bool) {
+func (o *InstagramHashtagResearch) GetHashtagOk() (*BoostPostRequestTargetingInterestsInner, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -77,7 +77,7 @@ func (o *InstagramHashtagResearch) GetHashtagOk() (*UpdateAdRequestTargetingInte
 }
 
 // SetHashtag sets field value
-func (o *InstagramHashtagResearch) SetHashtag(v UpdateAdRequestTargetingInterestsInner) {
+func (o *InstagramHashtagResearch) SetHashtag(v BoostPostRequestTargetingInterestsInner) {
 	o.Hashtag = v
 }
 

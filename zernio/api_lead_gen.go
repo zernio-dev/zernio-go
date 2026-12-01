@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.908.0
+API version: 1.910.0
 Contact: support@zernio.com
 */
 
@@ -29,6 +29,7 @@ type LeadGenAPIArchiveLeadFormRequest struct {
 	formId     string
 	accountId  *string
 	stage      *bool
+	pageId     *string
 }
 
 // Connected Meta ads, facebook, instagram or linkedin ads account id (selects the platform).  - A Meta ads connection resolves its Page through the Facebook account linked to the same profile. - An Instagram account uses the Page its ads run under: its own linked Page, else the Facebook or business-login Meta ads account on the same profile.
@@ -40,6 +41,12 @@ func (r LeadGenAPIArchiveLeadFormRequest) AccountId(accountId string) LeadGenAPI
 // Send true to store this write as a staged change instead of applying it. The response is &#x60;202&#x60; with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.
 func (r LeadGenAPIArchiveLeadFormRequest) Stage(stage bool) LeadGenAPIArchiveLeadFormRequest {
 	r.stage = &stage
+	return r
+}
+
+// Meta only. Acts on this Facebook Page instead of the connection&#39;s default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page.
+func (r LeadGenAPIArchiveLeadFormRequest) PageId(pageId string) LeadGenAPIArchiveLeadFormRequest {
+	r.pageId = &pageId
 	return r
 }
 
@@ -96,6 +103,9 @@ func (a *LeadGenAPIService) ArchiveLeadFormExecute(r LeadGenAPIArchiveLeadFormRe
 		parameterAddToHeaderOrQuery(localVarQueryParams, "stage", r.stage, "form", "")
 	}
 	parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	if r.pageId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pageId", r.pageId, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -1106,12 +1116,19 @@ type LeadGenAPIGetLeadFormRequest struct {
 	ApiService *LeadGenAPIService
 	formId     string
 	accountId  *string
+	pageId     *string
 	fields     *string
 }
 
 // Connected Meta ads, facebook, instagram or linkedin ads account id (selects the platform).  - Meta ads connection: resolves its Page through the Facebook account linked to the same profile. - Instagram account: uses the Page its ads run under (its own linked Page, else the Facebook or business-login Meta ads account on the same profile).
 func (r LeadGenAPIGetLeadFormRequest) AccountId(accountId string) LeadGenAPIGetLeadFormRequest {
 	r.accountId = &accountId
+	return r
+}
+
+// Meta only. Acts on this Facebook Page instead of the connection&#39;s default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page.
+func (r LeadGenAPIGetLeadFormRequest) PageId(pageId string) LeadGenAPIGetLeadFormRequest {
+	r.pageId = &pageId
 	return r
 }
 
@@ -1171,6 +1188,9 @@ func (a *LeadGenAPIService) GetLeadFormExecute(r LeadGenAPIGetLeadFormRequest) (
 	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	if r.pageId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pageId", r.pageId, "form", "")
+	}
 	if r.fields != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "fields", r.fields, "form", "")
 	}
@@ -1265,6 +1285,7 @@ type LeadGenAPIListFormLeadsRequest struct {
 	ApiService *LeadGenAPIService
 	formId     string
 	accountId  *string
+	pageId     *string
 	limit      *int32
 	cursor     *string
 	since      *int32
@@ -1272,6 +1293,12 @@ type LeadGenAPIListFormLeadsRequest struct {
 
 func (r LeadGenAPIListFormLeadsRequest) AccountId(accountId string) LeadGenAPIListFormLeadsRequest {
 	r.accountId = &accountId
+	return r
+}
+
+// Meta only. Reads a form on this Facebook Page instead of the connection&#39;s default one, with that Page&#39;s token. Must be a Page the connection manages, else a 400, and the form must belong to it, else a 404.
+func (r LeadGenAPIListFormLeadsRequest) PageId(pageId string) LeadGenAPIListFormLeadsRequest {
+	r.pageId = &pageId
 	return r
 }
 
@@ -1397,6 +1424,9 @@ func (a *LeadGenAPIService) ListFormLeadsExecute(r LeadGenAPIListFormLeadsReques
 	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	if r.pageId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pageId", r.pageId, "form", "")
+	}
 	if r.limit != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
 	} else {
@@ -1512,6 +1542,7 @@ type LeadGenAPIListLeadFormsRequest struct {
 	ApiService  *LeadGenAPIService
 	accountId   *string
 	adAccountId *string
+	pageId      *string
 	limit       *int32
 	cursor      *string
 }
@@ -1525,6 +1556,12 @@ func (r LeadGenAPIListLeadFormsRequest) AccountId(accountId string) LeadGenAPILi
 // LinkedIn only: the LinkedIn ad account id (used to resolve the owning organization). Required for LinkedIn.
 func (r LeadGenAPIListLeadFormsRequest) AdAccountId(adAccountId string) LeadGenAPIListLeadFormsRequest {
 	r.adAccountId = &adAccountId
+	return r
+}
+
+// Meta only. Acts on this Facebook Page instead of the connection&#39;s default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page.
+func (r LeadGenAPIListLeadFormsRequest) PageId(pageId string) LeadGenAPIListLeadFormsRequest {
+	r.pageId = &pageId
 	return r
 }
 
@@ -1587,6 +1624,9 @@ func (a *LeadGenAPIService) ListLeadFormsExecute(r LeadGenAPIListLeadFormsReques
 	parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
 	if r.adAccountId != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "adAccountId", r.adAccountId, "form", "")
+	}
+	if r.pageId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pageId", r.pageId, "form", "")
 	}
 	if r.limit != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
