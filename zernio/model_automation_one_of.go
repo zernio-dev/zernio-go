@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.921.0
+API version: 1.20261201.193852
 Contact: support@zernio.com
 */
 
@@ -44,6 +44,10 @@ type AutomationOneOf struct {
 	UpdatedAt   time.Time                 `json:"updatedAt"`
 	Template    *AutomationRecordTemplate `json:"template,omitempty"`
 	Graph       *AutomationGraph          `json:"graph,omitempty"`
+	// The IANA timezone `trigger.times` and `trigger.quietHours` run in. `UTC` when the ad account has no stored timezone. Null when the trigger has neither (an interval alone).
+	Timezone NullableString `json:"timezone"`
+	// `ad_account` when `timezone` is the ad account's own timezone, `default_utc` when the ad account has none stored so the schedule runs in UTC. Null with a null `timezone`.
+	TimezoneSource NullableString `json:"timezoneSource"`
 }
 
 type _AutomationOneOf AutomationOneOf
@@ -52,7 +56,7 @@ type _AutomationOneOf AutomationOneOf
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAutomationOneOf(name string, status string, trigger AutomationScheduleTrigger, subjects AutomationSubjects, conditions AdRuleConditions, steps []AutomationStep, id string, kind string, version string, lastCheckAt time.Time, nextCheckAt time.Time, createdAt time.Time, updatedAt time.Time) *AutomationOneOf {
+func NewAutomationOneOf(name string, status string, trigger AutomationScheduleTrigger, subjects AutomationSubjects, conditions AdRuleConditions, steps []AutomationStep, id string, kind string, version string, lastCheckAt time.Time, nextCheckAt time.Time, createdAt time.Time, updatedAt time.Time, timezone NullableString, timezoneSource NullableString) *AutomationOneOf {
 	this := AutomationOneOf{}
 	this.Name = name
 	this.Status = status
@@ -67,6 +71,8 @@ func NewAutomationOneOf(name string, status string, trigger AutomationScheduleTr
 	this.NextCheckAt = nextCheckAt
 	this.CreatedAt = createdAt
 	this.UpdatedAt = updatedAt
+	this.Timezone = timezone
+	this.TimezoneSource = timezoneSource
 	return &this
 }
 
@@ -518,6 +524,58 @@ func (o *AutomationOneOf) SetGraph(v AutomationGraph) {
 	o.Graph = &v
 }
 
+// GetTimezone returns the Timezone field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *AutomationOneOf) GetTimezone() string {
+	if o == nil || o.Timezone.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.Timezone.Get()
+}
+
+// GetTimezoneOk returns a tuple with the Timezone field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AutomationOneOf) GetTimezoneOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Timezone.Get(), o.Timezone.IsSet()
+}
+
+// SetTimezone sets field value
+func (o *AutomationOneOf) SetTimezone(v string) {
+	o.Timezone.Set(&v)
+}
+
+// GetTimezoneSource returns the TimezoneSource field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *AutomationOneOf) GetTimezoneSource() string {
+	if o == nil || o.TimezoneSource.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.TimezoneSource.Get()
+}
+
+// GetTimezoneSourceOk returns a tuple with the TimezoneSource field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AutomationOneOf) GetTimezoneSourceOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TimezoneSource.Get(), o.TimezoneSource.IsSet()
+}
+
+// SetTimezoneSource sets field value
+func (o *AutomationOneOf) SetTimezoneSource(v string) {
+	o.TimezoneSource.Set(&v)
+}
+
 func (o AutomationOneOf) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -553,6 +611,8 @@ func (o AutomationOneOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Graph) {
 		toSerialize["graph"] = o.Graph
 	}
+	toSerialize["timezone"] = o.Timezone.Get()
+	toSerialize["timezoneSource"] = o.TimezoneSource.Get()
 	return toSerialize, nil
 }
 
@@ -574,6 +634,8 @@ func (o *AutomationOneOf) UnmarshalJSON(data []byte) (err error) {
 		"nextCheckAt",
 		"createdAt",
 		"updatedAt",
+		"timezone",
+		"timezoneSource",
 	}
 
 	allProperties := make(map[string]interface{})
