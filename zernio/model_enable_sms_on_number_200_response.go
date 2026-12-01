@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.893.1
+API version: 1.893.2
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,7 @@ var _ MappedNullable = &EnableSmsOnNumber200Response{}
 // EnableSmsOnNumber200Response struct for EnableSmsOnNumber200Response
 type EnableSmsOnNumber200Response struct {
 	Enabled *bool `json:"enabled,omitempty"`
-	// The SMS account ID (present when enabled).
+	// The SMS account ID (present when enabled or pending).
 	Id          *string `json:"id,omitempty"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	// False for US numbers until their registration is approved.
@@ -33,6 +33,8 @@ type EnableSmsOnNumber200Response struct {
 	DomesticOnly *bool        `json:"domesticOnly,omitempty"`
 	// Number is still provisioning at the carrier; retry shortly.
 	NotReady *bool `json:"notReady,omitempty"`
+	// The carrier refused to enable messaging on the number for now. SMS turns on automatically once it allows it.
+	Pending *bool `json:"pending,omitempty"`
 	// US only; a carrier registration is required before delivery.
 	NeedsRegistration *bool `json:"needsRegistration,omitempty"`
 	// A prior non-rejected registration already covers this number; no re-submit needed.
@@ -359,6 +361,38 @@ func (o *EnableSmsOnNumber200Response) SetNotReady(v bool) {
 	o.NotReady = &v
 }
 
+// GetPending returns the Pending field value if set, zero value otherwise.
+func (o *EnableSmsOnNumber200Response) GetPending() bool {
+	if o == nil || IsNil(o.Pending) {
+		var ret bool
+		return ret
+	}
+	return *o.Pending
+}
+
+// GetPendingOk returns a tuple with the Pending field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnableSmsOnNumber200Response) GetPendingOk() (*bool, bool) {
+	if o == nil || IsNil(o.Pending) {
+		return nil, false
+	}
+	return o.Pending, true
+}
+
+// HasPending returns a boolean if a field has been set.
+func (o *EnableSmsOnNumber200Response) HasPending() bool {
+	if o != nil && !IsNil(o.Pending) {
+		return true
+	}
+
+	return false
+}
+
+// SetPending gets a reference to the given bool and assigns it to the Pending field.
+func (o *EnableSmsOnNumber200Response) SetPending(v bool) {
+	o.Pending = &v
+}
+
 // GetNeedsRegistration returns the NeedsRegistration field value if set, zero value otherwise.
 func (o *EnableSmsOnNumber200Response) GetNeedsRegistration() bool {
 	if o == nil || IsNil(o.NeedsRegistration) {
@@ -566,6 +600,9 @@ func (o EnableSmsOnNumber200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.NotReady) {
 		toSerialize["notReady"] = o.NotReady
+	}
+	if !IsNil(o.Pending) {
+		toSerialize["pending"] = o.Pending
 	}
 	if !IsNil(o.NeedsRegistration) {
 		toSerialize["needsRegistration"] = o.NeedsRegistration
