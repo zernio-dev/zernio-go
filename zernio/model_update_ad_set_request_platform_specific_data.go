@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261201.205351
+API version: 1.20261201.210229
 Contact: support@zernio.com
 */
 
@@ -35,7 +35,7 @@ type UpdateAdSetRequestPlatformSpecificData struct {
 	// Meta `lifetime_min_spend_target`: the lifetime-budget flavour of `dailyMinSpendTarget`, in whole currency units. Send this one when the campaign budget is a lifetime budget. Same rules and same rejections.
 	LifetimeMinSpendTarget *float32               `json:"lifetimeMinSpendTarget,omitempty"`
 	CustomerLifecycle      *MetaCustomerLifecycle `json:"customerLifecycle,omitempty"`
-	// Replaces the ad set's dayparting (Meta `adset_schedule`, `pacing_type: [\"day_parting\"]`). An empty array removes the schedule (`pacing_type: [\"standard\"]`).  Meta runs a schedule only on a lifetime budget. Before writing anything, Zernio takes `budget.type` from the same request or reads the ad set's budget (or its campaign's under Advantage campaign budget). A daily one is a 400 with `param: platformSpecificData.adSchedule`.  Read it back with `GET /v1/ads/ad-sets/{adSetId}` (`adset_schedule`, `pacing_type`) or as `adSchedule` on `GET /v1/ads/accounts/live`.
+	// Replaces the ad set's dayparting (Meta `adset_schedule`, `pacing_type: [\"day_parting\"]`). An empty array removes the schedule (`pacing_type: [\"standard\"]`).  Meta runs a schedule only on a lifetime budget. Before writing anything, Zernio takes `budget.type` from the same request or reads the ad set's budget (or its campaign's under Advantage campaign budget). A daily one is a 400 with `param: platformSpecificData.adSchedule`.  After the write, Zernio reads `adset_schedule` back:  - Meta can answer success yet keep the previous schedule on some ad sets (seen on delivering ad sets built in Ads Manager). - That is a 502 `platform_error` with `param: platformSpecificData.adSchedule` naming the schedule Meta kept, not a silent 200. - Other fields in the same request are already saved. - Change the schedule in Ads Manager, or create a new ad set with it.  Read it back with `GET /v1/ads/ad-sets/{adSetId}` (`adset_schedule`, `pacing_type`) or as `adSchedule` on `GET /v1/ads/accounts/live`.
 	AdSchedule     []MetaAdScheduleInner                                 `json:"adSchedule,omitempty"`
 	PromotedObject *UpdateAdSetRequestPlatformSpecificDataPromotedObject `json:"promotedObject,omitempty"`
 }
