@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261201.222907
+API version: 1.20261201.225828
 Contact: support@zernio.com
 */
 
@@ -31,7 +31,8 @@ type WebhookPayloadMessageSentMetadata struct {
 	TemplateButtons []WebhookPayloadMessageSentMetadataTemplateButtonsInner `json:"templateButtons,omitempty"`
 	Unsupported     *WebhookPayloadMessageMetadataUnsupported               `json:"unsupported,omitempty"`
 	// Instagram and Facebook Messenger only. Set when the sent message carries nothing an integrator can render: a `template` attachment with no text and no parseable content, a story reply with neither text nor attachments, or Meta's `is_unsupported` flag. Absence means not flagged, never checked and renderable.
-	NoRenderableContent *bool `json:"noRenderableContent,omitempty"`
+	NoRenderableContent *bool                                    `json:"noRenderableContent,omitempty"`
+	StoryReply          *WebhookPayloadMessageMetadataStoryReply `json:"storyReply,omitempty"`
 	// Instagram/Facebook only. The buttons, quickReplies and/or template this outgoing message carried, as sent (tracked urls included when link tracking wrapped a button). Absent when the send carried none.
 	MetaInteractive map[string]interface{}                 `json:"metaInteractive,omitempty"`
 	Location        *WebhookPayloadMessageMetadataLocation `json:"location,omitempty"`
@@ -286,6 +287,38 @@ func (o *WebhookPayloadMessageSentMetadata) SetNoRenderableContent(v bool) {
 	o.NoRenderableContent = &v
 }
 
+// GetStoryReply returns the StoryReply field value if set, zero value otherwise.
+func (o *WebhookPayloadMessageSentMetadata) GetStoryReply() WebhookPayloadMessageMetadataStoryReply {
+	if o == nil || IsNil(o.StoryReply) {
+		var ret WebhookPayloadMessageMetadataStoryReply
+		return ret
+	}
+	return *o.StoryReply
+}
+
+// GetStoryReplyOk returns a tuple with the StoryReply field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadMessageSentMetadata) GetStoryReplyOk() (*WebhookPayloadMessageMetadataStoryReply, bool) {
+	if o == nil || IsNil(o.StoryReply) {
+		return nil, false
+	}
+	return o.StoryReply, true
+}
+
+// HasStoryReply returns a boolean if a field has been set.
+func (o *WebhookPayloadMessageSentMetadata) HasStoryReply() bool {
+	if o != nil && !IsNil(o.StoryReply) {
+		return true
+	}
+
+	return false
+}
+
+// SetStoryReply gets a reference to the given WebhookPayloadMessageMetadataStoryReply and assigns it to the StoryReply field.
+func (o *WebhookPayloadMessageSentMetadata) SetStoryReply(v WebhookPayloadMessageMetadataStoryReply) {
+	o.StoryReply = &v
+}
+
 // GetMetaInteractive returns the MetaInteractive field value if set, zero value otherwise.
 func (o *WebhookPayloadMessageSentMetadata) GetMetaInteractive() map[string]interface{} {
 	if o == nil || IsNil(o.MetaInteractive) {
@@ -508,6 +541,9 @@ func (o WebhookPayloadMessageSentMetadata) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.NoRenderableContent) {
 		toSerialize["noRenderableContent"] = o.NoRenderableContent
+	}
+	if !IsNil(o.StoryReply) {
+		toSerialize["storyReply"] = o.StoryReply
 	}
 	if !IsNil(o.MetaInteractive) {
 		toSerialize["metaInteractive"] = o.MetaInteractive
