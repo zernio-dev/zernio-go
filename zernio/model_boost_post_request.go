@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.903.0
+API version: 1.905.0
 Contact: support@zernio.com
 */
 
@@ -31,16 +31,16 @@ type BoostPostRequest struct {
 	PostId *string `json:"postId,omitempty"`
 	// Platform post ID (alternative to postId).  - Reddit: the post id, with or without the `t3_` prefix. - Meta: a Page post id (`<pageId>_<postId>` or the bare post id) or an Instagram media id. - Meta Ads business-login connection (platform metaads): the id is resolved live. An Instagram media id is boosted as that media, running as the Instagram account that owns it.
 	PlatformPostId *string `json:"platformPostId,omitempty"`
-	// Zernio account id. Normally the connected posting account (facebook, instagram, tiktok, linkedin, pinterest, twitter), a googleads account or a redditads account.  TikTok: the TikTok Ads connection (platform tiktokads) is also accepted when the post brings its own authorization (sparkAuthCode or sparkPosts), so Spark ads need no organic TikTok account connected. Such a call cannot use a Zernio postId: send the TikTok item id (as platformPostId, or in postId).
+	// Zernio account id. Normally the connected posting account (facebook, instagram, tiktok, linkedin, pinterest, twitter) or a redditads account. A Google Ads account (googleads) is a 400: a Google ad needs its own images and copy, so create it with POST /v1/ads/create.  TikTok: the TikTok Ads connection (platform tiktokads) is also accepted when the post brings its own authorization (sparkAuthCode or sparkPosts), so Spark ads need no organic TikTok account connected. Such a call cannot use a Zernio postId: send the TikTok item id (as platformPostId, or in postId).
 	AccountId string `json:"accountId"`
 	// Platform ad account ID
 	AdAccountId string `json:"adAccountId"`
 	Name        string `json:"name"`
 	// Exact name for the campaign this boost provisions. Omitted keeps the default `<name> - Campaign`. Every platform: on LinkedIn it names the campaign group. Ignored on the Meta attach shape (`adSetId`), which creates no campaign.
 	CampaignName *string `json:"campaignName,omitempty"`
-	// Exact name for the ad-group level this boost provisions. Omitted keeps the default `<name> - Ad Group`. Meta: ad set; TikTok, Pinterest, Google: ad group; X: line item; LinkedIn: the campaign under the campaign group. Ignored on the Meta attach shape.
+	// Exact name for the ad-group level this boost provisions. Omitted keeps the default `<name> - Ad Group`. Meta: ad set; TikTok, Pinterest: ad group; X: line item; LinkedIn: the campaign under the campaign group. Ignored on the Meta attach shape.
 	AdSetName *string `json:"adSetName,omitempty"`
-	// Available goals vary by platform. Meta (Facebook/Instagram) and TikTok support all 7. LinkedIn supports all except app_promotion. X supports engagement, traffic, awareness, video_views, app_promotion. Pinterest and Google Ads support only engagement, traffic, awareness, video_views. Reddit supports traffic, awareness, video_views, lead_generation and conversions.
+	// Available goals vary by platform. Meta (Facebook/Instagram) and TikTok support all 7. LinkedIn supports all except app_promotion. X supports engagement, traffic, awareness, video_views, app_promotion. Pinterest supports only engagement, traffic, awareness, video_views. Reddit supports traffic, awareness, video_views, lead_generation and conversions.
 	Goal string `json:"goal"`
 	// Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.  - Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400. - TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates. Goal and budget are inherited from the Smart+ campaign; a regular ad group is rejected with a 400.
 	AdSetId *string `json:"adSetId,omitempty"`
@@ -75,8 +75,6 @@ type BoostPostRequest struct {
 	// Deprecated
 	Schedule  *BoostPostRequestSchedule  `json:"schedule,omitempty"`
 	Targeting *BoostPostRequestTargeting `json:"targeting,omitempty"`
-	// Google only (400 elsewhere). Written on the campaign the boost creates.
-	LocationTargetingType *GoogleLocationTargetingType `json:"locationTargetingType,omitempty"`
 	// Meta only. A Meta-native targeting spec (e.g. `{ \"geo_locations\": { \"cities\": [{ \"key\": \"...\", \"radius\": 15, \"distance_unit\": \"kilometer\" }] } }`). Sent alone, it is forwarded unchanged. Use it for advanced fields the structured object does not expose (flexible_spec, excluded audiences, business places, user_os, wireless_carrier).  **With `targeting`:** rawTargeting is the BASE layer and the built camelCase spec is merged on top, key by key (camelCase wins on collision).  - The merge goes one level deep inside `geo_locations` and `excluded_geo_locations` (built sub-keys win; raw-only sub-keys such as `location_types` survive). - Array values (`flexible_spec`, ...) are replaced as a whole key, never element-merged.  **`targeting_automation`.** When `rawTargeting` is present, Zernio no longer emits its usual `advantage_audience: 0` default, so it cannot clobber a `targeting_automation` in the raw spec. Meta requires `targeting_automation` on ad set creation: include it in the raw spec, or send `targeting.advantage_audience` (0/1 or false/true), merged over raw as `targeting_automation`.
 	RawTargeting map[string]interface{} `json:"rawTargeting,omitempty"`
 	// Meta only. The id of a Meta saved audience on `adAccountId` (made in Ads Manager, listed by `GET /v1/ads/saved-audiences`).  Its targeting is read live from Meta and used as `rawTargeting` for the ad set the boost creates, so `targeting` merges on top of it exactly as it does on `rawTargeting`. Also applied with `validateOnly`.  Returns 404 when the id is not on the ad account, 400 `mutually_exclusive_fields` with `rawTargeting`, and 400 with `adSetId` (an existing ad set keeps its targeting) or on another network. Meta requires `targeting_automation` on create: send `targeting.advantage_audience` when the saved audience does not carry it.
@@ -100,7 +98,7 @@ type BoostPostRequest struct {
 	RegionalRegulatedCategories []string `json:"regionalRegulatedCategories,omitempty"`
 	// Meta only. Verified identity IDs of the beneficiary and payer for each declared regionalRegulatedCategories value. Ignored when adSetId adds the ad to an existing ad set.  Meta may require them on ad sets created through the API even when Ads Manager advertising settings have a default beneficiary and payer (seen on AUSTRALIA_FINSERV), so sending them explicitly is the reliable path.  The value is the Verified identity ID (Meta Business Settings > Verified identities), not a Page or Business ID. Beneficiary and payer may be the same ID. The IDs reach Meta unchanged.  Send each ID as a string of digits: Verified identity IDs can have 17 digits, more than a JSON number holds exactly, and a number that arrives rounded is rejected. Numbers up to 9007199254740991 are still accepted.  Keys by category:  - AUSTRALIA_FINSERV: australia_finserv_beneficiary / australia_finserv_payer - TAIWAN_FINSERV: taiwan_finserv_beneficiary / taiwan_finserv_payer - INDIA_FINSERV: india_finserv_beneficiary / india_finserv_payer - TAIWAN_UNIVERSAL: taiwan_universal_beneficiary / taiwan_universal_payer - SINGAPORE_UNIVERSAL: singapore_universal_beneficiary / singapore_universal_payer - AUSTRALIA_UNIVERSAL, BRAZIL_REGULATION, MALAYSIA_UNIVERSAL, THAILAND_UNIVERSAL and US_SECURITIES_LICENSING: universal_beneficiary / universal_payer  When Meta rejects the ad set for a missing verified advertiser, the error carries param regionalRegulationIdentities, details.expectedIdentityKeys (the keys the declared categories expect), details.suggestedCategories (the markets Meta ties to that subcode) and Meta's metaCode, metaSubcode and fbtraceId.
 	RegionalRegulationIdentities map[string]UpdateAdSetRequestRegionalRegulationIdentitiesValue `json:"regionalRegulationIdentities,omitempty"`
-	// Website URL for non-messaging CTA buttons. Send it with `callToAction`. Omit for messaging boosts.  **Meta**: adds a top-level `call_to_action` to the post-reference creative. This is what gives a `traffic` boost a clickable destination without replacing the creative and losing the post's social proof. Ignored when `leadGenFormId` is set, which supplies its own destination. Live-verified against a Page-post creative.  **TikTok**: maps to `landing_page_url` on the Spark Ad creative (`AdcreateCreatives.landing_page_url`); Spark Ads have no clickable destination without it.  **Reddit**: the ad's `click_url`, where a click on the promoted post lands.  Ignored on LinkedIn / Pinterest / X / Google, which infer the destination from the boosted post.
+	// Website URL for non-messaging CTA buttons. Send it with `callToAction`. Omit for messaging boosts.  **Meta**: adds a top-level `call_to_action` to the post-reference creative. This is what gives a `traffic` boost a clickable destination without replacing the creative and losing the post's social proof. Ignored when `leadGenFormId` is set, which supplies its own destination. Live-verified against a Page-post creative.  **TikTok**: maps to `landing_page_url` on the Spark Ad creative (`AdcreateCreatives.landing_page_url`); Spark Ads have no clickable destination without it.  **Reddit**: the ad's `click_url`, where a click on the promoted post lands.  Ignored on LinkedIn / Pinterest / X, which infer the destination from the boosted post.
 	LinkUrl *string `json:"linkUrl,omitempty"`
 	// CTA button label. Non-messaging CTAs require `linkUrl`. WHATSAPP_MESSAGE, MESSAGE_PAGE, and INSTAGRAM_MESSAGE do not require a URL and reject linkUrl.  **Meta**: the CTA enum of POST /v1/ads/create plus `VIEW_INSTAGRAM_PROFILE`, `WHATSAPP_MESSAGE`, `MESSAGE_PAGE`, and `INSTAGRAM_MESSAGE`. VIEW_INSTAGRAM_PROFILE requires linkUrl; the messaging CTAs select their destination automatically.  **Meta** `GET_DIRECTIONS` is a 400: Meta opens that button on a map location, and a boost's only button link is `linkUrl`, a website. Create the ad with POST /v1/ads/create and `callToActionLink` instead.  **TikTok**: pass-through to `call_to_action` on the Spark Ad creative; the platform validates the value. See TikTok's \"Enumeration - Call-to-Action\".
 	CallToAction *string `json:"callToAction,omitempty"`
@@ -123,7 +121,7 @@ type BoostPostRequest struct {
 	Status *string `json:"status,omitempty"`
 	// Every platform, same semantics as POST /v1/ads/create. Sets the switch of the new campaign alone (LinkedIn: the campaign group) and overrides `status` for it. When omitted, it follows `status`.  `ACTIVE` with `status: PAUSED` switches the campaign on and holds the new ad set paused (its ad on).  Rejected with a 400 alongside `adSetId` or `existingCampaignId`, where no campaign is created (change an existing one with PUT /v1/ads/campaigns/{campaignId}/status).
 	CampaignStatus *string `json:"campaignStatus,omitempty"`
-	// Every platform, same semantics as POST /v1/ads/create. Sets the switch of the new ad set alone and overrides `status` for it. Omitted, it follows `status`.  The ad set is the ad group on Google, TikTok and Pinterest; the campaign on LinkedIn (it stays DRAFT when held); the line item on X.  **Precedence.** A level status (`campaignStatus`, `adSetStatus`, `adStatus`) always wins for its level. `status: PAUSED` then holds the top-most new object without a level status, only when no level status is PAUSED; every other new object is switched on.  So `campaignStatus: ACTIVE` + `adSetStatus: PAUSED` + `adStatus: PAUSED` keeps the campaign on with the new ad set and ad off, and all three PAUSED create the whole tree paused.  Rejected with a 400 alongside `adSetId` (that ad set already exists; change it with PUT /v1/ads/ad-sets/{adSetId}/status).
+	// Every platform, same semantics as POST /v1/ads/create. Sets the switch of the new ad set alone and overrides `status` for it. Omitted, it follows `status`.  The ad set is the ad group on TikTok and Pinterest; the campaign on LinkedIn (it stays DRAFT when held); the line item on X.  **Precedence.** A level status (`campaignStatus`, `adSetStatus`, `adStatus`) always wins for its level. `status: PAUSED` then holds the top-most new object without a level status, only when no level status is PAUSED; every other new object is switched on.  So `campaignStatus: ACTIVE` + `adSetStatus: PAUSED` + `adStatus: PAUSED` keeps the campaign on with the new ad set and ad off, and all three PAUSED create the whole tree paused.  Rejected with a 400 alongside `adSetId` (that ad set already exists; change it with PUT /v1/ads/ad-sets/{adSetId}/status).
 	AdSetStatus *string `json:"adSetStatus,omitempty"`
 	// Sets the switch of the new ad alone, also when attaching to an existing ad set with `adSetId` (Meta, TikTok Smart+), and overrides `status` for it. Same precedence as `adSetStatus`. Omitted, it follows `status`.  - LinkedIn: a creative held off is created DRAFT, because LinkedIn refuses PAUSED on a creative until its review is APPROVED. A DRAFT creative is not submitted for review and cannot serve; it reads `paused`. Resuming the ad (PUT /v1/ads/{adId}/status `active`) switches it ACTIVE, which starts the review. - X: returns a 400. A promoted post has no switch of its own, so hold the line item with `adSetStatus`.
 	AdStatus *AdActivationStatus `json:"adStatus,omitempty"`
@@ -1005,38 +1003,6 @@ func (o *BoostPostRequest) HasTargeting() bool {
 // SetTargeting gets a reference to the given BoostPostRequestTargeting and assigns it to the Targeting field.
 func (o *BoostPostRequest) SetTargeting(v BoostPostRequestTargeting) {
 	o.Targeting = &v
-}
-
-// GetLocationTargetingType returns the LocationTargetingType field value if set, zero value otherwise.
-func (o *BoostPostRequest) GetLocationTargetingType() GoogleLocationTargetingType {
-	if o == nil || IsNil(o.LocationTargetingType) {
-		var ret GoogleLocationTargetingType
-		return ret
-	}
-	return *o.LocationTargetingType
-}
-
-// GetLocationTargetingTypeOk returns a tuple with the LocationTargetingType field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *BoostPostRequest) GetLocationTargetingTypeOk() (*GoogleLocationTargetingType, bool) {
-	if o == nil || IsNil(o.LocationTargetingType) {
-		return nil, false
-	}
-	return o.LocationTargetingType, true
-}
-
-// HasLocationTargetingType returns a boolean if a field has been set.
-func (o *BoostPostRequest) HasLocationTargetingType() bool {
-	if o != nil && !IsNil(o.LocationTargetingType) {
-		return true
-	}
-
-	return false
-}
-
-// SetLocationTargetingType gets a reference to the given GoogleLocationTargetingType and assigns it to the LocationTargetingType field.
-func (o *BoostPostRequest) SetLocationTargetingType(v GoogleLocationTargetingType) {
-	o.LocationTargetingType = &v
 }
 
 // GetRawTargeting returns the RawTargeting field value if set, zero value otherwise.
@@ -2218,9 +2184,6 @@ func (o BoostPostRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Targeting) {
 		toSerialize["targeting"] = o.Targeting
-	}
-	if !IsNil(o.LocationTargetingType) {
-		toSerialize["locationTargetingType"] = o.LocationTargetingType
 	}
 	if !IsNil(o.RawTargeting) {
 		toSerialize["rawTargeting"] = o.RawTargeting
