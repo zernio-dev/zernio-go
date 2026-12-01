@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.915.0
+API version: 1.917.0
 Contact: support@zernio.com
 */
 
@@ -197,7 +197,7 @@ func (r AnalyticsAPIGetAnalyticsRequest) PostId(postId string) AnalyticsAPIGetAn
 	return r
 }
 
-// Filter by platform (default \&quot;all\&quot;)
+// Filter by platform (default \&quot;all\&quot;). Send one platform or a comma-separated list, such as instagram,twitter,linkedin.
 func (r AnalyticsAPIGetAnalyticsRequest) Platform(platform string) AnalyticsAPIGetAnalyticsRequest {
 	r.platform = &platform
 	return r
