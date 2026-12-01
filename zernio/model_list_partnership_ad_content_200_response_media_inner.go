@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.895.0
+API version: 1.896.0
 Contact: support@zernio.com
 */
 
@@ -23,14 +23,10 @@ type ListPartnershipAdContent200ResponseMediaInner struct {
 	Id        *string `json:"id,omitempty"`
 	Permalink *string `json:"permalink,omitempty"`
 	OwnerId   *string `json:"ownerId,omitempty"`
-	// True when Meta reports the post as AD_READY or NEEDS_ATTENTION.
+	// True when Meta reports the post as AD_READY or NEEDS_ATTENTION, false for INELIGIBLE or EXCLUDED. Absent when Meta reports no eligibility for the post.
 	HasPermissionForPartnershipAd *bool `json:"hasPermissionForPartnershipAd,omitempty"`
 	// Meta's eligibility for the post: AD_READY, NEEDS_ATTENTION, INELIGIBLE or EXCLUDED.
 	AdEligibility *string `json:"adEligibility,omitempty"`
-	// Meta's permission type for the post, passed through.
-	PermissionType *string `json:"permissionType,omitempty"`
-	// Meta's permission status for the post, passed through.
-	PermissionStatus *string `json:"permissionStatus,omitempty"`
 	// Why Meta will not run the post, or what needs attention.
 	EligibilityErrors []string `json:"eligibilityErrors,omitempty"`
 }
@@ -212,70 +208,6 @@ func (o *ListPartnershipAdContent200ResponseMediaInner) SetAdEligibility(v strin
 	o.AdEligibility = &v
 }
 
-// GetPermissionType returns the PermissionType field value if set, zero value otherwise.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionType() string {
-	if o == nil || IsNil(o.PermissionType) {
-		var ret string
-		return ret
-	}
-	return *o.PermissionType
-}
-
-// GetPermissionTypeOk returns a tuple with the PermissionType field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionTypeOk() (*string, bool) {
-	if o == nil || IsNil(o.PermissionType) {
-		return nil, false
-	}
-	return o.PermissionType, true
-}
-
-// HasPermissionType returns a boolean if a field has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) HasPermissionType() bool {
-	if o != nil && !IsNil(o.PermissionType) {
-		return true
-	}
-
-	return false
-}
-
-// SetPermissionType gets a reference to the given string and assigns it to the PermissionType field.
-func (o *ListPartnershipAdContent200ResponseMediaInner) SetPermissionType(v string) {
-	o.PermissionType = &v
-}
-
-// GetPermissionStatus returns the PermissionStatus field value if set, zero value otherwise.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionStatus() string {
-	if o == nil || IsNil(o.PermissionStatus) {
-		var ret string
-		return ret
-	}
-	return *o.PermissionStatus
-}
-
-// GetPermissionStatusOk returns a tuple with the PermissionStatus field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) GetPermissionStatusOk() (*string, bool) {
-	if o == nil || IsNil(o.PermissionStatus) {
-		return nil, false
-	}
-	return o.PermissionStatus, true
-}
-
-// HasPermissionStatus returns a boolean if a field has been set.
-func (o *ListPartnershipAdContent200ResponseMediaInner) HasPermissionStatus() bool {
-	if o != nil && !IsNil(o.PermissionStatus) {
-		return true
-	}
-
-	return false
-}
-
-// SetPermissionStatus gets a reference to the given string and assigns it to the PermissionStatus field.
-func (o *ListPartnershipAdContent200ResponseMediaInner) SetPermissionStatus(v string) {
-	o.PermissionStatus = &v
-}
-
 // GetEligibilityErrors returns the EligibilityErrors field value if set, zero value otherwise.
 func (o *ListPartnershipAdContent200ResponseMediaInner) GetEligibilityErrors() []string {
 	if o == nil || IsNil(o.EligibilityErrors) {
@@ -332,12 +264,6 @@ func (o ListPartnershipAdContent200ResponseMediaInner) ToMap() (map[string]inter
 	}
 	if !IsNil(o.AdEligibility) {
 		toSerialize["adEligibility"] = o.AdEligibility
-	}
-	if !IsNil(o.PermissionType) {
-		toSerialize["permissionType"] = o.PermissionType
-	}
-	if !IsNil(o.PermissionStatus) {
-		toSerialize["permissionStatus"] = o.PermissionStatus
 	}
 	if !IsNil(o.EligibilityErrors) {
 		toSerialize["eligibilityErrors"] = o.EligibilityErrors
