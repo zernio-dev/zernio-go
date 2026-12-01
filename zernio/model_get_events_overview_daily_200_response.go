@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.899.0
+API version: 1.901.0
 Contact: support@zernio.com
 */
 
@@ -29,9 +29,10 @@ type GetEventsOverviewDaily200Response struct {
 	// Each platform events were sent to in the period, most sends first.
 	Platforms []GetEventsOverviewDaily200ResponsePlatformsInner `json:"platforms,omitempty"`
 	// For each platform sent to in the period, the website conversions of people who allowed ad cookies (bots left out) and how many its browser pixel missed, which Zernio sent from its server. Most missed first; `null` without a tracked website in scope.
-	PixelMissed []GetEventsOverviewDaily200ResponsePixelMissedInner `json:"pixelMissed,omitempty"`
-	Breakdown   *GetEventsOverviewDaily200ResponseBreakdown         `json:"breakdown,omitempty"`
-	Previous    *GetEventsOverviewDaily200ResponsePrevious          `json:"previous,omitempty"`
+	PixelMissed       []GetEventsOverviewDaily200ResponsePixelMissedInner `json:"pixelMissed,omitempty"`
+	Breakdown         *GetEventsOverviewDaily200ResponseBreakdown         `json:"breakdown,omitempty"`
+	Previous          *GetEventsOverviewDaily200ResponsePrevious          `json:"previous,omitempty"`
+	DuplicatesRemoved *GetEventsOverviewDaily200ResponseDuplicatesRemoved `json:"duplicatesRemoved,omitempty"`
 }
 
 // NewGetEventsOverviewDaily200Response instantiates a new GetEventsOverviewDaily200Response object
@@ -308,6 +309,38 @@ func (o *GetEventsOverviewDaily200Response) SetPrevious(v GetEventsOverviewDaily
 	o.Previous = &v
 }
 
+// GetDuplicatesRemoved returns the DuplicatesRemoved field value if set, zero value otherwise.
+func (o *GetEventsOverviewDaily200Response) GetDuplicatesRemoved() GetEventsOverviewDaily200ResponseDuplicatesRemoved {
+	if o == nil || IsNil(o.DuplicatesRemoved) {
+		var ret GetEventsOverviewDaily200ResponseDuplicatesRemoved
+		return ret
+	}
+	return *o.DuplicatesRemoved
+}
+
+// GetDuplicatesRemovedOk returns a tuple with the DuplicatesRemoved field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEventsOverviewDaily200Response) GetDuplicatesRemovedOk() (*GetEventsOverviewDaily200ResponseDuplicatesRemoved, bool) {
+	if o == nil || IsNil(o.DuplicatesRemoved) {
+		return nil, false
+	}
+	return o.DuplicatesRemoved, true
+}
+
+// HasDuplicatesRemoved returns a boolean if a field has been set.
+func (o *GetEventsOverviewDaily200Response) HasDuplicatesRemoved() bool {
+	if o != nil && !IsNil(o.DuplicatesRemoved) {
+		return true
+	}
+
+	return false
+}
+
+// SetDuplicatesRemoved gets a reference to the given GetEventsOverviewDaily200ResponseDuplicatesRemoved and assigns it to the DuplicatesRemoved field.
+func (o *GetEventsOverviewDaily200Response) SetDuplicatesRemoved(v GetEventsOverviewDaily200ResponseDuplicatesRemoved) {
+	o.DuplicatesRemoved = &v
+}
+
 func (o GetEventsOverviewDaily200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -341,6 +374,9 @@ func (o GetEventsOverviewDaily200Response) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.Previous) {
 		toSerialize["previous"] = o.Previous
+	}
+	if !IsNil(o.DuplicatesRemoved) {
+		toSerialize["duplicatesRemoved"] = o.DuplicatesRemoved
 	}
 	return toSerialize, nil
 }

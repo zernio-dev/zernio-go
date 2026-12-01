@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.899.0
+API version: 1.901.0
 Contact: support@zernio.com
 */
 
@@ -2061,7 +2061,7 @@ Supported bidding:
 - Omitted or LOWEST_COST_WITHOUT_CAP: Maximize Conversions.
 - COST_CAP plus bidAmount: target CPA.
 - LOWEST_COST_WITH_MIN_ROAS plus roasAverageFloor: target ROAS.
-- LOWEST_COST_WITH_BID_CAP plus bidAmount: target CPC.
+- LOWEST_COST_WITH_BID_CAP plus bidAmount: target CPC. Without bidAmount: Maximize clicks with no target CPC.
 
 The created ad carries the native `platformCampaignId`, `platformAdSetId` (ad group) and `platformAdId`. After creation:
 
@@ -6075,6 +6075,7 @@ Maps Google's bidding strategy onto the same triplet PUT accepts:
 - `COST_CAP` + `bidAmount`: Target CPA
 - `LOWEST_COST_WITH_MIN_ROAS` + `roasAverageFloor`: Target ROAS
 - `LOWEST_COST_WITH_BID_CAP` + `bidAmount`: Maximize Clicks with a CPC ceiling
+- `LOWEST_COST_WITH_BID_CAP` without `bidAmount`: Maximize Clicks with no CPC ceiling
 
 A campaign on a portfolio strategy returns `portfolio` (id + name) and `bidSpec.portfolioBidStrategyId` instead of the triplet.
 
@@ -11848,6 +11849,7 @@ Meta budget edits check the live campaign budget, so an older local ABO stamp ca
 - `COST_CAP` + `bidAmount` = Target CPA
 - `LOWEST_COST_WITH_MIN_ROAS` + `roasAverageFloor` = Target ROAS
 - `LOWEST_COST_WITH_BID_CAP` + `bidAmount` = Maximize Clicks with a CPC ceiling
+- `LOWEST_COST_WITH_BID_CAP` without `bidAmount` = Maximize Clicks with no CPC ceiling (on a campaign that had one, the ceiling is removed)
 - `portfolioBidStrategyId` attaches a portfolio strategy instead (exclusive with `bidStrategy`)
 - `targetImpressionShare` switches the campaign to Target impression share
 - `manualCpc: { maxCpc }` switches to Manual CPC: every ad group of the campaign gets `maxCpc` as its bid, in the same mutate
