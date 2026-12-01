@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.893.2
+API version: 1.894.0
 Contact: support@zernio.com
 */
 
@@ -22,7 +22,7 @@ var _ MappedNullable = &EnableVoiceOnNumberRequest{}
 type EnableVoiceOnNumberRequest struct {
 	// tel:+E164, sip:..., or wss://... destination for inbound calls. Empty string clears the forward (outbound-only); omitted preserves the current one.
 	ForwardTo *string `json:"forwardTo,omitempty"`
-	// Ring the owner's open Zernio dashboard tabs first (registered via POST /v1/voice/calls/web/inbound). Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR.
+	// Ring the browsers registered via POST /v1/voice/calls/web/inbound first: the number's own (registered with its phoneNumberId) and the owner's open Zernio dashboard tabs. Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR.
 	RingInBrowser         *bool   `json:"ringInBrowser,omitempty"`
 	RecordingEnabled      *bool   `json:"recordingEnabled,omitempty"`
 	TranscriptionEnabled  *bool   `json:"transcriptionEnabled,omitempty"`

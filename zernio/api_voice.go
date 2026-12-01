@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.893.2
+API version: 1.894.0
 Contact: support@zernio.com
 */
 
@@ -505,8 +505,14 @@ func (a *VoiceAPIService) CreateVoiceCallExecute(r VoiceAPICreateVoiceCallReques
 }
 
 type VoiceAPICreateVoiceWebInboundSessionRequest struct {
-	ctx        context.Context
-	ApiService *VoiceAPIService
+	ctx                                 context.Context
+	ApiService                          *VoiceAPIService
+	createVoiceWebInboundSessionRequest *CreateVoiceWebInboundSessionRequest
+}
+
+func (r VoiceAPICreateVoiceWebInboundSessionRequest) CreateVoiceWebInboundSessionRequest(createVoiceWebInboundSessionRequest CreateVoiceWebInboundSessionRequest) VoiceAPICreateVoiceWebInboundSessionRequest {
+	r.createVoiceWebInboundSessionRequest = &createVoiceWebInboundSessionRequest
+	return r
 }
 
 func (r VoiceAPICreateVoiceWebInboundSessionRequest) Execute() (*CreateVoiceWebInboundSession200Response, *http.Response, error) {
@@ -518,9 +524,13 @@ CreateVoiceWebInboundSession Register a browser to receive calls
 
 Mints a login token for the `@telnyx/webrtc` SDK so a browser can receive inbound calls to numbers with `ringInBrowser` on.
 
-The token belongs to one long-lived credential per number owner, so every registered tab (including teammates' with calls access) rings together. Tokens last about 24 hours; request a new one to re-register.
+With an API key or OAuth token, `phoneNumberId` is required. The token then rings only for that number, so each of your users can take calls for their own number. Only the most recently registered tab of a number rings.
 
-Dashboard sessions only: API keys and connector tokens get `403`. Returns `{ enabled: false }` when none of the owner's numbers ring in the browser.
+Recording and transcription follow the number's settings. An unanswered or unregistered browser falls back to the number's forward destination, then voicemail.
+
+From a dashboard session without `phoneNumberId`, the token rings for every number of the owner that the member can take calls for. Tokens last about 24 hours; request a new one to register again. Connector tokens get `403`.
+
+Returns `{ enabled: false }` when the number (or, owner-wide, every number) has Calls or `ringInBrowser` off.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return VoiceAPICreateVoiceWebInboundSessionRequest
@@ -555,7 +565,7 @@ func (a *VoiceAPIService) CreateVoiceWebInboundSessionExecute(r VoiceAPICreateVo
 	localVarFormParams := url.Values{}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/json"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -571,6 +581,8 @@ func (a *VoiceAPIService) CreateVoiceWebInboundSessionExecute(r VoiceAPICreateVo
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
+	// body params
+	localVarPostBody = r.createVoiceWebInboundSessionRequest
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -593,8 +605,30 @@ func (a *VoiceAPIService) CreateVoiceWebInboundSessionExecute(r VoiceAPICreateVo
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v GetYouTubeDailyViews400Response
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

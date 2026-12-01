@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.893.2
+API version: 1.894.0
 Contact: support@zernio.com
 */
 
@@ -12,7 +12,9 @@ Contact: support@zernio.com
 package zernio
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the CreateVoiceWebInboundSession200Response type satisfies the MappedNullable interface at compile time
@@ -20,18 +22,21 @@ var _ MappedNullable = &CreateVoiceWebInboundSession200Response{}
 
 // CreateVoiceWebInboundSession200Response struct for CreateVoiceWebInboundSession200Response
 type CreateVoiceWebInboundSession200Response struct {
-	Enabled *bool `json:"enabled,omitempty"`
+	Enabled bool `json:"enabled"`
 	// Login token for the browser WebRTC SDK. Present when enabled.
 	Token *string `json:"token,omitempty"`
 	Sdk   *string `json:"sdk,omitempty"`
 }
 
+type _CreateVoiceWebInboundSession200Response CreateVoiceWebInboundSession200Response
+
 // NewCreateVoiceWebInboundSession200Response instantiates a new CreateVoiceWebInboundSession200Response object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateVoiceWebInboundSession200Response() *CreateVoiceWebInboundSession200Response {
+func NewCreateVoiceWebInboundSession200Response(enabled bool) *CreateVoiceWebInboundSession200Response {
 	this := CreateVoiceWebInboundSession200Response{}
+	this.Enabled = enabled
 	return &this
 }
 
@@ -43,36 +48,28 @@ func NewCreateVoiceWebInboundSession200ResponseWithDefaults() *CreateVoiceWebInb
 	return &this
 }
 
-// GetEnabled returns the Enabled field value if set, zero value otherwise.
+// GetEnabled returns the Enabled field value
 func (o *CreateVoiceWebInboundSession200Response) GetEnabled() bool {
-	if o == nil || IsNil(o.Enabled) {
+	if o == nil {
 		var ret bool
 		return ret
 	}
-	return *o.Enabled
+
+	return o.Enabled
 }
 
-// GetEnabledOk returns a tuple with the Enabled field value if set, nil otherwise
+// GetEnabledOk returns a tuple with the Enabled field value
 // and a boolean to check if the value has been set.
 func (o *CreateVoiceWebInboundSession200Response) GetEnabledOk() (*bool, bool) {
-	if o == nil || IsNil(o.Enabled) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Enabled, true
+	return &o.Enabled, true
 }
 
-// HasEnabled returns a boolean if a field has been set.
-func (o *CreateVoiceWebInboundSession200Response) HasEnabled() bool {
-	if o != nil && !IsNil(o.Enabled) {
-		return true
-	}
-
-	return false
-}
-
-// SetEnabled gets a reference to the given bool and assigns it to the Enabled field.
+// SetEnabled sets field value
 func (o *CreateVoiceWebInboundSession200Response) SetEnabled(v bool) {
-	o.Enabled = &v
+	o.Enabled = v
 }
 
 // GetToken returns the Token field value if set, zero value otherwise.
@@ -149,9 +146,7 @@ func (o CreateVoiceWebInboundSession200Response) MarshalJSON() ([]byte, error) {
 
 func (o CreateVoiceWebInboundSession200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Enabled) {
-		toSerialize["enabled"] = o.Enabled
-	}
+	toSerialize["enabled"] = o.Enabled
 	if !IsNil(o.Token) {
 		toSerialize["token"] = o.Token
 	}
@@ -159,6 +154,43 @@ func (o CreateVoiceWebInboundSession200Response) ToMap() (map[string]interface{}
 		toSerialize["sdk"] = o.Sdk
 	}
 	return toSerialize, nil
+}
+
+func (o *CreateVoiceWebInboundSession200Response) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"enabled",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateVoiceWebInboundSession200Response := _CreateVoiceWebInboundSession200Response{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateVoiceWebInboundSession200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateVoiceWebInboundSession200Response(varCreateVoiceWebInboundSession200Response)
+
+	return err
 }
 
 type NullableCreateVoiceWebInboundSession200Response struct {
