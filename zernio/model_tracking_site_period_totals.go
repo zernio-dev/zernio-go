@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.911.0
+API version: 1.912.0
 Contact: support@zernio.com
 */
 
@@ -20,19 +20,21 @@ var _ MappedNullable = &TrackingSitePeriodTotals{}
 
 // TrackingSitePeriodTotals A tracking site's page views over a period, as approximate distinct counts.
 type TrackingSitePeriodTotals struct {
-	// Page views without bots.
+	// Page views without bots or hits held as suspicious.
 	Visits *int32 `json:"visits,omitempty"`
 	// Page views from bots.
 	Bots *int32 `json:"bots,omitempty"`
+	// Hits of any event held as suspicious (an automated browser, or a form bot that filled a hidden field), bots aside: stored, never sent to ad platforms and never counted in `visits`, `purchases`, `leads` or `checkouts`.
+	Held *int32 `json:"held,omitempty"`
 	// Page views with ad storage consent, at most `visits`.
 	Consented *int32 `json:"consented,omitempty"`
-	// Purchases recorded on the site.
+	// Purchases recorded on the site without hits held as suspicious.
 	Purchases *int32 `json:"purchases,omitempty"`
 	// Purchases with ad consent for which no browser pixel fired, so only the server reported them.
 	Recovered *int32 `json:"recovered,omitempty"`
-	// Leads recorded on the site without bots.
+	// Leads recorded on the site without bots or hits held as suspicious.
 	Leads *int32 `json:"leads,omitempty"`
-	// Checkouts started on the site without bots.
+	// Checkouts started on the site without bots or hits held as suspicious.
 	Checkouts *int32 `json:"checkouts,omitempty"`
 }
 
@@ -115,6 +117,38 @@ func (o *TrackingSitePeriodTotals) HasBots() bool {
 // SetBots gets a reference to the given int32 and assigns it to the Bots field.
 func (o *TrackingSitePeriodTotals) SetBots(v int32) {
 	o.Bots = &v
+}
+
+// GetHeld returns the Held field value if set, zero value otherwise.
+func (o *TrackingSitePeriodTotals) GetHeld() int32 {
+	if o == nil || IsNil(o.Held) {
+		var ret int32
+		return ret
+	}
+	return *o.Held
+}
+
+// GetHeldOk returns a tuple with the Held field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSitePeriodTotals) GetHeldOk() (*int32, bool) {
+	if o == nil || IsNil(o.Held) {
+		return nil, false
+	}
+	return o.Held, true
+}
+
+// HasHeld returns a boolean if a field has been set.
+func (o *TrackingSitePeriodTotals) HasHeld() bool {
+	if o != nil && !IsNil(o.Held) {
+		return true
+	}
+
+	return false
+}
+
+// SetHeld gets a reference to the given int32 and assigns it to the Held field.
+func (o *TrackingSitePeriodTotals) SetHeld(v int32) {
+	o.Held = &v
 }
 
 // GetConsented returns the Consented field value if set, zero value otherwise.
@@ -292,6 +326,9 @@ func (o TrackingSitePeriodTotals) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Bots) {
 		toSerialize["bots"] = o.Bots
+	}
+	if !IsNil(o.Held) {
+		toSerialize["held"] = o.Held
 	}
 	if !IsNil(o.Consented) {
 		toSerialize["consented"] = o.Consented
