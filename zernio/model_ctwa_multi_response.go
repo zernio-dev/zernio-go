@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.920.0
+API version: 1.921.0
 Contact: support@zernio.com
 */
 
@@ -30,8 +30,10 @@ type CtwaMultiResponse struct {
 	Message            string                   `json:"message"`
 	// Meta only, present only when needed. Every object this request did not get confirmed by its first POST: found by name after Meta lost or failed its answer (`adopted`), or created by a second POST after a Meta 5xx (`repostedAfter`).  A re-POSTed object may have a twin from the first POST that Meta wrote late: check its parent for a duplicate name. Send `retryOnServerError: false` to never re-POST.
 	RecoveredWrites []MetaRecoveredWritesInner `json:"recoveredWrites,omitempty"`
-	// Present when Meta created the ad set differently from the request:  - A multi-destination ad set (`destinations` including whatsapp) that Meta kept without the requested `whatsappPhoneNumber` in its promoted_object, which an existing ad set cannot change. A WhatsApp-only ad set returns no such warning, because every ad routes conversations by the number on its WhatsApp button. - The ad set joined a CBO campaign (`existingCampaignId`) whose own bid strategy applies, so a different `bidStrategy`, or a `roasAverageFloor` that strategy cannot take, was not applied. - An entry starting with `activation_failed:` when Meta refused the final switch to ACTIVE. Nothing was deleted; the entry names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
+	// Present when Meta created the ad set differently from the request:  - A multi-destination ad set (`destinations` including whatsapp) that Meta kept without the requested `whatsappPhoneNumber` in its promoted_object, which an existing ad set cannot change. A WhatsApp-only ad set returns no such warning, because every ad routes conversations by the number on its WhatsApp button. - The ad set joined a CBO campaign (`existingCampaignId`) whose own bid strategy applies, so a different `bidStrategy`, or a `roasAverageFloor` that strategy cannot take, was not applied. - An entry starting with `activation_failed:` when Meta refused the final switch to ACTIVE. Nothing was deleted; the entry names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later. - An entry starting with `Ignored fields` (POST /v1/ads/messaging): the request carried fields this endpoint does not accept, listed in `ignoredFields`.
 	Warnings []string `json:"warnings,omitempty"`
+	// POST /v1/ads/messaging only. Request fields this endpoint does not accept, so nothing was applied from them, top level or per creative (as `creatives[1].bodies`). A matching entry is added to `warnings`. The request still succeeds.
+	IgnoredFields []string `json:"ignoredFields,omitempty"`
 }
 
 type _CtwaMultiResponse CtwaMultiResponse
@@ -242,6 +244,38 @@ func (o *CtwaMultiResponse) SetWarnings(v []string) {
 	o.Warnings = v
 }
 
+// GetIgnoredFields returns the IgnoredFields field value if set, zero value otherwise.
+func (o *CtwaMultiResponse) GetIgnoredFields() []string {
+	if o == nil || IsNil(o.IgnoredFields) {
+		var ret []string
+		return ret
+	}
+	return o.IgnoredFields
+}
+
+// GetIgnoredFieldsOk returns a tuple with the IgnoredFields field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CtwaMultiResponse) GetIgnoredFieldsOk() ([]string, bool) {
+	if o == nil || IsNil(o.IgnoredFields) {
+		return nil, false
+	}
+	return o.IgnoredFields, true
+}
+
+// HasIgnoredFields returns a boolean if a field has been set.
+func (o *CtwaMultiResponse) HasIgnoredFields() bool {
+	if o != nil && !IsNil(o.IgnoredFields) {
+		return true
+	}
+
+	return false
+}
+
+// SetIgnoredFields gets a reference to the given []string and assigns it to the IgnoredFields field.
+func (o *CtwaMultiResponse) SetIgnoredFields(v []string) {
+	o.IgnoredFields = v
+}
+
 func (o CtwaMultiResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -262,6 +296,9 @@ func (o CtwaMultiResponse) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
+	}
+	if !IsNil(o.IgnoredFields) {
+		toSerialize["ignoredFields"] = o.IgnoredFields
 	}
 	return toSerialize, nil
 }

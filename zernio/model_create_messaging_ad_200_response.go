@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.920.0
+API version: 1.921.0
 Contact: support@zernio.com
 */
 
@@ -26,6 +26,10 @@ type CreateMessagingAd200Response struct {
 	ValidateOnly bool                                       `json:"validateOnly"`
 	Results      []CreateMessagingAd200ResponseResultsInner `json:"results"`
 	Message      string                                     `json:"message"`
+	// Request fields this endpoint does not accept, top level or per creative (as `creatives[1].bodies`). Nothing is applied from them.
+	IgnoredFields []string `json:"ignoredFields,omitempty"`
+	// Present with `ignoredFields` and names the ignored fields.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 type _CreateMessagingAd200Response CreateMessagingAd200Response
@@ -122,6 +126,70 @@ func (o *CreateMessagingAd200Response) SetMessage(v string) {
 	o.Message = v
 }
 
+// GetIgnoredFields returns the IgnoredFields field value if set, zero value otherwise.
+func (o *CreateMessagingAd200Response) GetIgnoredFields() []string {
+	if o == nil || IsNil(o.IgnoredFields) {
+		var ret []string
+		return ret
+	}
+	return o.IgnoredFields
+}
+
+// GetIgnoredFieldsOk returns a tuple with the IgnoredFields field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateMessagingAd200Response) GetIgnoredFieldsOk() ([]string, bool) {
+	if o == nil || IsNil(o.IgnoredFields) {
+		return nil, false
+	}
+	return o.IgnoredFields, true
+}
+
+// HasIgnoredFields returns a boolean if a field has been set.
+func (o *CreateMessagingAd200Response) HasIgnoredFields() bool {
+	if o != nil && !IsNil(o.IgnoredFields) {
+		return true
+	}
+
+	return false
+}
+
+// SetIgnoredFields gets a reference to the given []string and assigns it to the IgnoredFields field.
+func (o *CreateMessagingAd200Response) SetIgnoredFields(v []string) {
+	o.IgnoredFields = v
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *CreateMessagingAd200Response) GetWarnings() []string {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []string
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateMessagingAd200Response) GetWarningsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *CreateMessagingAd200Response) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []string and assigns it to the Warnings field.
+func (o *CreateMessagingAd200Response) SetWarnings(v []string) {
+	o.Warnings = v
+}
+
 func (o CreateMessagingAd200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -135,6 +203,12 @@ func (o CreateMessagingAd200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["validateOnly"] = o.ValidateOnly
 	toSerialize["results"] = o.Results
 	toSerialize["message"] = o.Message
+	if !IsNil(o.IgnoredFields) {
+		toSerialize["ignoredFields"] = o.IgnoredFields
+	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	return toSerialize, nil
 }
 
