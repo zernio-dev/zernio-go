@@ -606,7 +606,10 @@ func main() {
 | `client.AdCreativesAPI.ListAdsTikTokIdentities(ctx)` | List TikTok ad identities |
 | `client.AdCreativesAPI.ListPartnershipAdContent(ctx)` | List partnership ad content |
 | `client.AdCreativesAPI.ListPartnershipAdPermissions(ctx)` | List partnership permissions |
+| `client.AdCreativesAPI.ListPartnershipBoostAccess(ctx)` | List brands allowed to boost a post |
+| `client.AdCreativesAPI.ListPartnershipCreatorPosts(ctx)` | List creator posts |
 | `client.AdCreativesAPI.CreateAdCreative(ctx)` | Create a standalone creative |
+| `client.AdCreativesAPI.CreatePartnershipAdCode(ctx)` | Create a partnership ad code |
 | `client.AdCreativesAPI.GetAdCreative(ctx)` | Creative details |
 | `client.AdCreativesAPI.GetAdMedia(ctx)` | Direct video and image URLs for an ad |
 | `client.AdCreativesAPI.GetAdPreviews(ctx)` | Render previews of an existing ad |
@@ -614,11 +617,13 @@ func main() {
 | `client.AdCreativesAPI.UpdateAdCreative(ctx)` | Rename a creative |
 | `client.AdCreativesAPI.DeleteAdCreative(ctx)` | Delete a creative |
 | `client.AdCreativesAPI.DeleteAdVideo(ctx)` | Delete an ad video |
+| `client.AdCreativesAPI.DeletePartnershipAdCode(ctx)` | Delete a partnership ad code |
 | `client.AdCreativesAPI.ApprovePartnershipCreator(ctx)` | Approve a creator |
 | `client.AdCreativesAPI.CheckPartnershipApprovedCreators(ctx)` | Check approved creators |
 | `client.AdCreativesAPI.GenerateAdPreviews(ctx)` | Render pre-create ad previews |
 | `client.AdCreativesAPI.RemovePartnershipApprovedCreator(ctx)` | Remove an approved creator |
 | `client.AdCreativesAPI.SetPartnershipAdPermission(ctx)` | Set partnership permission |
+| `client.AdCreativesAPI.SetPartnershipBoostAccess(ctx)` | Allow or stop a brand boosting a post |
 | `client.AdCreativesAPI.UploadAdImage(ctx)` | Upload an ad image from base64 |
 | `client.AdCreativesAPI.UploadAdVideo(ctx)` | Upload an ad video |
 
