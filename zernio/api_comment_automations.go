@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.195857
+API version: 1.20261202.204052
 Contact: support@zernio.com
 */
 
@@ -86,7 +86,7 @@ The initial comment DM alone does not start the workflow: the recipient must tap
 
 Comments on Instagram and Facebook arrive by webhook. Every 10 minutes Zernio also reads the latest comments and replies back and runs any comment the webhook did not deliver, so a dropped webhook still fires.
 
-That read covers the bound post, or for an account-wide automation the 5 newest posts plus up to 5 older Instagram posts whose comment count grew, up to 20 Graph reads per account per run.
+That read covers the bound post, or for an account-wide automation the 5 newest posts plus up to 5 older Instagram or Facebook posts whose comment count grew, up to 20 Graph reads per account per run.
 
 A post not fully read is picked up again on the next run. A comment is answered at most once, whichever path sees it first.
 
