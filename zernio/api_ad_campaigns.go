@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.103348
+API version: 1.20261202.104254
 Contact: support@zernio.com
 */
 
@@ -13808,13 +13808,13 @@ func (r AdCampaignsAPIUpdateCampaignTargetingRequest) Execute() (*UpdateCampaign
 }
 
 /*
-UpdateCampaignTargeting Edit a Google campaign's device, location, excluded location, or language targeting
+UpdateCampaignTargeting Edit a Google campaign's device, location, excluded location, language, or user list targeting
 
-Changes a Google campaign's device, location, excluded location or language targeting after it was created. Google only; every other platform returns 501.
+Changes a Google campaign's device, location, excluded location, language or user list targeting after it was created. Google only; every other platform returns 501.
 
 Google Ads compliance row M.10: geo and language targeting set at creation must stay editable afterwards.
 
-Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `locationTargetingType`. Each provided field REPLACES that field's existing criteria on the campaign (a full set, not a delta). Fields left out of the body are untouched.
+Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `locationTargetingType`, `audienceInclude`, `audienceExclude`. Each provided field REPLACES that field's existing criteria on the campaign (a full set, not a delta). Fields left out of the body are untouched.
 
 ### Fields
 
@@ -13822,6 +13822,7 @@ Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `
 - `locations`: see below.
 - `excludedLocations`: see below.
 - `languages`: an array of Google's language codes (ISO 639-1, plus variants such as `zh_CN`). An unknown code returns 400.
+- `audienceInclude` / `audienceExclude`: see below.
 - `locationTargetingType`: switches who the location targeting reaches. `presence` (people in or regularly in the locations) or `presence_or_interest` (also people searching for or interested in them). Example: `{ "platform": "google", "targeting": { "locationTargetingType": "presence" } }`.
 
 ### Locations
@@ -13840,6 +13841,18 @@ Excluded locations are left untouched by `locations`. An empty location list ret
 - Moving a place from one side to the other in the same request is applied atomically.
 
 Example: `{ "platform": "google", "targeting": { "excludedLocations": { "countries": ["CA"], "regions": ["21137"] } } }`.
+
+### User lists
+
+`audienceInclude` and `audienceExclude` take numeric Google Ads user list ids (GET /v1/ads/audiences). Each replaces the campaign's included or excluded user lists (audience segments).
+
+- `[]` or `null` clears that side; a side left out is untouched.
+- A list cannot be both included and excluded: 400 before anything is written. Moving one between the sides in the same request is atomic.
+- On Search, an included list observes (adjusts bids) rather than restricts.
+- Not available on Performance Max (asset group signals) or Demand Gen (ad group audiences).
+- Not stageable yet: `stage: true` returns 400 `staging_not_supported`.
+
+Example: `{ "platform": "google", "targeting": { "audienceExclude": ["9353377531"] } }`.
 
 ### Atomic writes and response
 

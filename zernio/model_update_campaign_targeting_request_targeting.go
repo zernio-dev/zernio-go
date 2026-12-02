@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.103348
+API version: 1.20261202.104254
 Contact: support@zernio.com
 */
 
@@ -27,6 +27,10 @@ type UpdateCampaignTargetingRequestTargeting struct {
 	Languages             []string                                                  `json:"languages,omitempty"`
 	ExcludedLocations     *UpdateCampaignTargetingRequestTargetingExcludedLocations `json:"excludedLocations,omitempty"`
 	LocationTargetingType *GoogleLocationTargetingType                              `json:"locationTargetingType,omitempty"`
+	// Google Ads user list ids the campaign includes. Replaces the included set; [] or null clears it.
+	AudienceInclude []string `json:"audienceInclude,omitempty"`
+	// Google Ads user list ids the campaign excludes. Replaces the excluded set; [] or null clears it.
+	AudienceExclude []string `json:"audienceExclude,omitempty"`
 }
 
 // NewUpdateCampaignTargetingRequestTargeting instantiates a new UpdateCampaignTargetingRequestTargeting object
@@ -206,6 +210,72 @@ func (o *UpdateCampaignTargetingRequestTargeting) SetLocationTargetingType(v Goo
 	o.LocationTargetingType = &v
 }
 
+// GetAudienceInclude returns the AudienceInclude field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateCampaignTargetingRequestTargeting) GetAudienceInclude() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.AudienceInclude
+}
+
+// GetAudienceIncludeOk returns a tuple with the AudienceInclude field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateCampaignTargetingRequestTargeting) GetAudienceIncludeOk() ([]string, bool) {
+	if o == nil || IsNil(o.AudienceInclude) {
+		return nil, false
+	}
+	return o.AudienceInclude, true
+}
+
+// HasAudienceInclude returns a boolean if a field has been set.
+func (o *UpdateCampaignTargetingRequestTargeting) HasAudienceInclude() bool {
+	if o != nil && !IsNil(o.AudienceInclude) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceInclude gets a reference to the given []string and assigns it to the AudienceInclude field.
+func (o *UpdateCampaignTargetingRequestTargeting) SetAudienceInclude(v []string) {
+	o.AudienceInclude = v
+}
+
+// GetAudienceExclude returns the AudienceExclude field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateCampaignTargetingRequestTargeting) GetAudienceExclude() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.AudienceExclude
+}
+
+// GetAudienceExcludeOk returns a tuple with the AudienceExclude field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateCampaignTargetingRequestTargeting) GetAudienceExcludeOk() ([]string, bool) {
+	if o == nil || IsNil(o.AudienceExclude) {
+		return nil, false
+	}
+	return o.AudienceExclude, true
+}
+
+// HasAudienceExclude returns a boolean if a field has been set.
+func (o *UpdateCampaignTargetingRequestTargeting) HasAudienceExclude() bool {
+	if o != nil && !IsNil(o.AudienceExclude) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceExclude gets a reference to the given []string and assigns it to the AudienceExclude field.
+func (o *UpdateCampaignTargetingRequestTargeting) SetAudienceExclude(v []string) {
+	o.AudienceExclude = v
+}
+
 func (o UpdateCampaignTargetingRequestTargeting) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -230,6 +300,12 @@ func (o UpdateCampaignTargetingRequestTargeting) ToMap() (map[string]interface{}
 	}
 	if !IsNil(o.LocationTargetingType) {
 		toSerialize["locationTargetingType"] = o.LocationTargetingType
+	}
+	if o.AudienceInclude != nil {
+		toSerialize["audienceInclude"] = o.AudienceInclude
+	}
+	if o.AudienceExclude != nil {
+		toSerialize["audienceExclude"] = o.AudienceExclude
 	}
 	return toSerialize, nil
 }
