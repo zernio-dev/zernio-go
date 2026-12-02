@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.112144
+API version: 1.20261202.124036
 Contact: support@zernio.com
 */
 
@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -20,14 +19,15 @@ import (
 // checks if the GoogleAssetUpdate type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GoogleAssetUpdate{}
 
-// GoogleAssetUpdate Supply fields for exactly one asset type per update. finalUrls may accompany sitelinkAsset. Shared asset edits affect every attachment using the asset.
+// GoogleAssetUpdate Supply fields for exactly one asset type per update. finalUrls may accompany sitelinkAsset. Sitelink text goes inside sitelinkAsset: a top-level linkText, description1, description2 or any other unknown field returns 400 naming where it belongs. Shared asset edits affect every attachment using the asset.
 type GoogleAssetUpdate struct {
 	// Asset resource name returned by a list operation. Must belong to the selected customer.
-	AssetResourceName      string                                                  `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
-	SitelinkAsset          *UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset `json:"sitelinkAsset,omitempty"`
-	FinalUrls              []string                                                `json:"finalUrls,omitempty"`
-	CalloutAsset           *UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset   `json:"calloutAsset,omitempty"`
-	StructuredSnippetAsset *GoogleStructuredSnippet                                `json:"structuredSnippetAsset,omitempty"`
+	AssetResourceName      string                                                `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
+	SitelinkAsset          *GoogleAssetUpdateSitelinkAsset                       `json:"sitelinkAsset,omitempty"`
+	FinalUrls              []string                                              `json:"finalUrls,omitempty"`
+	CalloutAsset           *UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset `json:"calloutAsset,omitempty"`
+	StructuredSnippetAsset *GoogleStructuredSnippet                              `json:"structuredSnippetAsset,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _GoogleAssetUpdate GoogleAssetUpdate
@@ -75,9 +75,9 @@ func (o *GoogleAssetUpdate) SetAssetResourceName(v string) {
 }
 
 // GetSitelinkAsset returns the SitelinkAsset field value if set, zero value otherwise.
-func (o *GoogleAssetUpdate) GetSitelinkAsset() UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset {
+func (o *GoogleAssetUpdate) GetSitelinkAsset() GoogleAssetUpdateSitelinkAsset {
 	if o == nil || IsNil(o.SitelinkAsset) {
-		var ret UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset
+		var ret GoogleAssetUpdateSitelinkAsset
 		return ret
 	}
 	return *o.SitelinkAsset
@@ -85,7 +85,7 @@ func (o *GoogleAssetUpdate) GetSitelinkAsset() UpdateAccountSitelinksRequestUpda
 
 // GetSitelinkAssetOk returns a tuple with the SitelinkAsset field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *GoogleAssetUpdate) GetSitelinkAssetOk() (*UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset, bool) {
+func (o *GoogleAssetUpdate) GetSitelinkAssetOk() (*GoogleAssetUpdateSitelinkAsset, bool) {
 	if o == nil || IsNil(o.SitelinkAsset) {
 		return nil, false
 	}
@@ -101,8 +101,8 @@ func (o *GoogleAssetUpdate) HasSitelinkAsset() bool {
 	return false
 }
 
-// SetSitelinkAsset gets a reference to the given UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset and assigns it to the SitelinkAsset field.
-func (o *GoogleAssetUpdate) SetSitelinkAsset(v UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset) {
+// SetSitelinkAsset gets a reference to the given GoogleAssetUpdateSitelinkAsset and assigns it to the SitelinkAsset field.
+func (o *GoogleAssetUpdate) SetSitelinkAsset(v GoogleAssetUpdateSitelinkAsset) {
 	o.SitelinkAsset = &v
 }
 
@@ -225,6 +225,11 @@ func (o GoogleAssetUpdate) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StructuredSnippetAsset) {
 		toSerialize["structuredSnippetAsset"] = o.StructuredSnippetAsset
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -252,15 +257,24 @@ func (o *GoogleAssetUpdate) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleAssetUpdate := _GoogleAssetUpdate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAssetUpdate)
+	err = json.Unmarshal(data, &varGoogleAssetUpdate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAssetUpdate(varGoogleAssetUpdate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "sitelinkAsset")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "calloutAsset")
+		delete(additionalProperties, "structuredSnippetAsset")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }
