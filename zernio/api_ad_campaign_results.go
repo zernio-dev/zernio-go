@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.94109
+API version: 1.20261202.103348
 Contact: support@zernio.com
 */
 
@@ -796,9 +796,9 @@ func (r AdCampaignResultsAPIListCampaignResultConversionActionsRequest) Execute(
 /*
 ListCampaignResultConversionActions List Google conversion actions for formulas
 
-The Google Ads conversion actions that counted conversions on the ad accounts your key can see, by name. Each `id` is the one in the `google_*_<id>` keys a formula reads (see `PUT /v1/ads/campaign-results/metrics/{key}`).
+The Google Ads conversion actions on the ad accounts your key can see, sorted by name: each account's enabled actions, plus any action whose conversions Zernio already synced. Each `id` is the one in the `google_*_<id>` keys a formula reads (see `PUT /v1/ads/campaign-results/metrics/{key}`).
 
-An action appears after the account's next sync records a conversion for it.
+Current actions are read from Google for at most 50 ad accounts and kept for up to 10 minutes. An account Google refuses is skipped. A formula shows an action's values after the account's next sync.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdCampaignResultsAPIListCampaignResultConversionActionsRequest
