@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.104254
+API version: 1.20261202.110647
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,10 @@ type UpdateCampaignTargeting200Response struct {
 	AdGroupId *string `json:"adGroupId,omitempty"`
 	// Which targeting fields were applied.
 	Updated []string `json:"updated,omitempty"`
+	// User list ids the campaign includes, read back from Google after the edit.
+	AudienceInclude []string `json:"audienceInclude,omitempty"`
+	// User list ids the campaign excludes, read back from Google after the edit.
+	AudienceExclude []string `json:"audienceExclude,omitempty"`
 	// The value read back from Google after the edit.
 	LocationTargetingType NullableString                                  `json:"locationTargetingType,omitempty"`
 	Devices               []GetCampaignTargeting200ResponseDevicesInner   `json:"devices,omitempty"`
@@ -145,6 +149,70 @@ func (o *UpdateCampaignTargeting200Response) HasUpdated() bool {
 // SetUpdated gets a reference to the given []string and assigns it to the Updated field.
 func (o *UpdateCampaignTargeting200Response) SetUpdated(v []string) {
 	o.Updated = v
+}
+
+// GetAudienceInclude returns the AudienceInclude field value if set, zero value otherwise.
+func (o *UpdateCampaignTargeting200Response) GetAudienceInclude() []string {
+	if o == nil || IsNil(o.AudienceInclude) {
+		var ret []string
+		return ret
+	}
+	return o.AudienceInclude
+}
+
+// GetAudienceIncludeOk returns a tuple with the AudienceInclude field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCampaignTargeting200Response) GetAudienceIncludeOk() ([]string, bool) {
+	if o == nil || IsNil(o.AudienceInclude) {
+		return nil, false
+	}
+	return o.AudienceInclude, true
+}
+
+// HasAudienceInclude returns a boolean if a field has been set.
+func (o *UpdateCampaignTargeting200Response) HasAudienceInclude() bool {
+	if o != nil && !IsNil(o.AudienceInclude) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceInclude gets a reference to the given []string and assigns it to the AudienceInclude field.
+func (o *UpdateCampaignTargeting200Response) SetAudienceInclude(v []string) {
+	o.AudienceInclude = v
+}
+
+// GetAudienceExclude returns the AudienceExclude field value if set, zero value otherwise.
+func (o *UpdateCampaignTargeting200Response) GetAudienceExclude() []string {
+	if o == nil || IsNil(o.AudienceExclude) {
+		var ret []string
+		return ret
+	}
+	return o.AudienceExclude
+}
+
+// GetAudienceExcludeOk returns a tuple with the AudienceExclude field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCampaignTargeting200Response) GetAudienceExcludeOk() ([]string, bool) {
+	if o == nil || IsNil(o.AudienceExclude) {
+		return nil, false
+	}
+	return o.AudienceExclude, true
+}
+
+// HasAudienceExclude returns a boolean if a field has been set.
+func (o *UpdateCampaignTargeting200Response) HasAudienceExclude() bool {
+	if o != nil && !IsNil(o.AudienceExclude) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceExclude gets a reference to the given []string and assigns it to the AudienceExclude field.
+func (o *UpdateCampaignTargeting200Response) SetAudienceExclude(v []string) {
+	o.AudienceExclude = v
 }
 
 // GetLocationTargetingType returns the LocationTargetingType field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -336,6 +404,12 @@ func (o UpdateCampaignTargeting200Response) ToMap() (map[string]interface{}, err
 	}
 	if !IsNil(o.Updated) {
 		toSerialize["updated"] = o.Updated
+	}
+	if !IsNil(o.AudienceInclude) {
+		toSerialize["audienceInclude"] = o.AudienceInclude
+	}
+	if !IsNil(o.AudienceExclude) {
+		toSerialize["audienceExclude"] = o.AudienceExclude
 	}
 	if o.LocationTargetingType.IsSet() {
 		toSerialize["locationTargetingType"] = o.LocationTargetingType.Get()

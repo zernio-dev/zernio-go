@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.104254
+API version: 1.20261202.110647
 Contact: support@zernio.com
 */
 
@@ -13850,7 +13850,7 @@ Example: `{ "platform": "google", "targeting": { "excludedLocations": { "countri
 - A list cannot be both included and excluded: 400 before anything is written. Moving one between the sides in the same request is atomic.
 - On Search, an included list observes (adjusts bids) rather than restricts.
 - Not available on Performance Max (asset group signals) or Demand Gen (ad group audiences).
-- Not stageable yet: `stage: true` returns 400 `staging_not_supported`.
+- GET returns the current sets as `audienceInclude` / `audienceExclude`, so a client can add one list to what is there.
 
 Example: `{ "platform": "google", "targeting": { "audienceExclude": ["9353377531"] } }`.
 
@@ -13858,7 +13858,7 @@ Example: `{ "platform": "google", "targeting": { "audienceExclude": ["9353377531
 
 The removes and the creates go out in ONE Google `googleAds:mutate`, so a failed edit leaves the campaign's previous set intact rather than a half-applied one.
 
-The response includes the refreshed `devices`/`locations`/`excludedLocations`/`languages` state read back from Google after the edit. It also invalidates the cached copy `GET` on this campaign would otherwise keep serving.
+The response includes the refreshed `devices`/`locations`/`excludedLocations`/`languages`/`audienceInclude`/`audienceExclude` state read back from Google after the edit. It also invalidates the cached copy `GET` on this campaign would otherwise keep serving.
 
 ### Demand Gen
 
@@ -13874,7 +13874,7 @@ Google keeps a Demand Gen campaign's locations and languages on its ad groups an
 
 Send `stage: true` to store the edit as an ad change of type `campaign_targeting` instead of applying it. The answer is `202` with the change.
 
-Its diff has one entry per value under `targeting`. `before` comes from the campaign's devices, locations, excluded locations, languages and location targeting type, read live from Google.
+Its diff has one entry per value under `targeting`. `before` comes from the campaign's devices, locations, excluded locations, languages, location targeting type and user lists, read live from Google.
 
 Confirm reads them again and answers `409` if any of them changed.
 
