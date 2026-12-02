@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.12328
+API version: 1.20261202.25657
 Contact: support@zernio.com
 */
 
@@ -348,6 +348,8 @@ The OAuth token can be perfectly valid while Meta refuses to serve the phone-num
 
 - When the Meta link is dead, `platformConnection.status` is `disconnected` and the overall `status` is `error`.
 - When Meta reports that the number's inbound message webhook does not reach Zernio, or subscribing the number's WhatsApp Business Account to Zernio's webhooks failed at connect, `platformConnection.inboundWebhookSubscribed` is `false`, an entry is added to `issues`, and the overall `status` is at least `warning`.
+- When the hourly check saw Meta route the number through a WhatsApp Business Account Zernio cannot access (another provider took the number), `platformConnection.movedToAnotherProvider` is `true` and `inboundWebhookSubscribed` is `false`.
+- When `platformConnection.movedToAnotherProvider` is `true`, the issue says the number is now connected to another provider in Meta, the recommendation is to reconnect it in Zernio, and the overall `status` is `error`.
 - When `platformConnection.phoneStatus` is anything other than `CONNECTED`, an entry is added to `issues` and the overall `status` is at least `warning`; `BANNED` makes it `error`. `disconnectReason` stays null, since reconnecting does not lift a Meta status.
 - When Meta reports `platformConnection.canSendMessage` as `BLOCKED` (for example a payment-method error on the WhatsApp Business Account), an entry is added to `issues` with Meta's own reason, the recommendation is Meta's suggested fix, and the overall `status` is at least `warning`. `LIMITED` does not change `status`. Reconnecting does not lift it.
 - When sends to one country keep failing with error 130497 (3 failures within 7 days, none delivered there since), an entry naming the country is added to `issues` and `status` is at least `warning`. The recommendation says how Meta lifts it. A delivered send there clears it.
@@ -731,6 +733,10 @@ Returns health status of all connected accounts including token validity, permis
 An X account whose analytics is off has `analyticsOff` with the reason. It never changes `status`: `analyticsSync` then keeps the date of the last read.
 
 An account the platform has restricted or banned (for example a WhatsApp number Meta reports as BANNED) is `error`, with the platform's reason in `issues`. `needsReconnect` stays false, since reconnecting does not lift it.
+
+A WhatsApp number whose incoming messages stopped reaching Zernio (seen by the hourly check of the number at Meta) adds an entry to `issues` and is at least `warning`.
+
+When Meta routes the number through a WhatsApp Business Account Zernio cannot access (another provider took it), it is `error` and the issue says to reconnect the number in Zernio.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AccountsAPIGetAllAccountsHealthRequest
