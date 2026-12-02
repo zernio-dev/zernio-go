@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.130152
+API version: 1.20261202.132548
 Contact: support@zernio.com
 */
 
@@ -20,21 +20,21 @@ var _ MappedNullable = &UpdateGohighlevelSettingsRequest{}
 
 // UpdateGohighlevelSettingsRequest struct for UpdateGohighlevelSettingsRequest
 type UpdateGohighlevelSettingsRequest struct {
-	// Relay HighLevel CRM events (new contacts, won opportunities, appointments, paid invoices and orders) as conversions with `source` `gohighlevel`.
+	// Relay LeadConnector CRM events (new contacts, won opportunities, appointments, paid invoices and orders) as conversions with `source` `gohighlevel`.
 	RelayConversions *bool `json:"relayConversions,omitempty"`
-	// Write each relayed conversion onto the `Zernio Conversions` custom field of the HighLevel contact.
+	// Write each relayed conversion onto the `Zernio Conversions` custom field of the LeadConnector contact.
 	WriteBackAttribution *bool `json:"writeBackAttribution,omitempty"`
 	// Also forward relayed conversions to the profile's ad platform destinations. Off stores them only.
 	ReportToAds *bool `json:"reportToAds,omitempty"`
-	// Match inbox contacts to HighLevel contacts (phone, then email) and create the ones that do not exist.
+	// Match inbox contacts to LeadConnector contacts (phone, then email) and create the ones that do not exist.
 	SyncContacts *bool `json:"syncContacts,omitempty"`
-	// Log inbox messages from every channel on the matched HighLevel contact, one note per channel and UTC day.
+	// Log inbox messages from every channel on the matched LeadConnector contact, one note per channel and UTC day.
 	LogMessages *bool `json:"logMessages,omitempty"`
 	// Mark sent, delivered, read and failed on logged outgoing messages.
 	LogDeliveryStatus *bool `json:"logDeliveryStatus,omitempty"`
-	// Create or update a HighLevel contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
+	// Create or update a LeadConnector contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
 	SyncAdLeads *bool `json:"syncAdLeads,omitempty"`
-	// Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a HighLevel user reads and answers them there. Off logs them as notes.
+	// Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a LeadConnector user reads and answers them there. Off logs them as notes.
 	MirrorConversations *bool `json:"mirrorConversations,omitempty"`
 }
 

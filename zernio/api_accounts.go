@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.130152
+API version: 1.20261202.132548
 Contact: support@zernio.com
 */
 
@@ -1333,14 +1333,14 @@ func (r AccountsAPIGetGohighlevelFunnelTrackingRequest) Execute() (*GohighlevelF
 }
 
 /*
-GetGohighlevelFunnelTracking Get HighLevel funnel tracking
+GetGohighlevelFunnelTracking Get LeadConnector funnel tracking
 
-Get the Zernio tag for a connected HighLevel sub-account's funnels and websites, created on the first call, and the line to paste into each funnel's tracking code (the funnel's Settings, then Head tracking code).
+Get the Zernio tag for a connected LeadConnector sub-account's funnels and websites, created on the first call, and the line to paste into each funnel's tracking code (the funnel's Settings, then Head tracking code).
 
-Each funnel and website says whether it already carries the tag, and `live` whether the tag has sent its first visit. Visits on tagged pages tie ad clicks to the leads and sales HighLevel records.
+Each funnel and website says whether it already carries the tag, and `live` whether the tag has sent its first visit. Visits on tagged pages tie ad clicks to the leads and sales LeadConnector records.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId The HighLevel account id from `listAccounts`.
+	@param accountId The LeadConnector account id from `listAccounts`.
 	@return AccountsAPIGetGohighlevelFunnelTrackingRequest
 */
 func (a *AccountsAPIService) GetGohighlevelFunnelTracking(ctx context.Context, accountId string) AccountsAPIGetGohighlevelFunnelTrackingRequest {
@@ -1461,9 +1461,9 @@ func (r AccountsAPIGetGohighlevelSettingsRequest) Execute() (*GetGohighlevelSett
 }
 
 /*
-GetGohighlevelSettings Get HighLevel account settings
+GetGohighlevelSettings Get LeadConnector account settings
 
-Read a connected HighLevel sub-account and what Zernio relays from it and writes back to it.
+Read a connected LeadConnector sub-account and what Zernio relays from it and writes back to it.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId
@@ -3472,12 +3472,12 @@ func (r AccountsAPIListGohighlevelAudienceSyncsRequest) Execute() (*GohighlevelA
 }
 
 /*
-ListGohighlevelAudienceSyncs List HighLevel tag audience syncs
+ListGohighlevelAudienceSyncs List LeadConnector tag audience syncs
 
-List the tags of a connected HighLevel sub-account that Zernio keeps as customer list audiences on Meta and Reddit ad accounts, the ad accounts a tag can sync to (`targetChoices`), and the sub-account's tags. Pass a `targetChoices` entry to `startGohighlevelAudienceSync` to start a sync.
+List the tags of a connected LeadConnector sub-account that Zernio keeps as customer list audiences on Meta and Reddit ad accounts, the ad accounts a tag can sync to (`targetChoices`), and the sub-account's tags. Pass a `targetChoices` entry to `startGohighlevelAudienceSync` to start a sync.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId The HighLevel account id from `listAccounts`.
+	@param accountId The LeadConnector account id from `listAccounts`.
 	@return AccountsAPIListGohighlevelAudienceSyncsRequest
 */
 func (a *AccountsAPIService) ListGohighlevelAudienceSyncs(ctx context.Context, accountId string) AccountsAPIListGohighlevelAudienceSyncsRequest {
@@ -4282,16 +4282,16 @@ func (r AccountsAPISendGohighlevelPastWonDealsRequest) Execute() (*SendGohighlev
 }
 
 /*
-SendGohighlevelPastWonDeals Send past HighLevel won deals as conversions
+SendGohighlevelPastWonDeals Send past LeadConnector won deals as conversions
 
-Send the opportunities a connected HighLevel sub-account won in the last 90 days through the conversion relay. Each is stored as a Purchase conversion and forwarded to the profile's ad platforms when `reportToAds` is on.
+Send the opportunities a connected LeadConnector sub-account won in the last 90 days through the conversion relay. Each is stored as a Purchase conversion and forwarded to the profile's ad platforms when `reportToAds` is on.
 
 Each call sends up to 50 and skips deals Zernio already holds, so calling again goes on with the rest. `remaining` says how many are left. A deal that fails is picked again on the next call, so stop when a call sends none.
 
 Returns `relay_off` when the conversion relay is off (`updateGohighlevelSettings`). Needs a read-write key.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId The HighLevel account id from `listAccounts`.
+	@param accountId The LeadConnector account id from `listAccounts`.
 	@return AccountsAPISendGohighlevelPastWonDealsRequest
 */
 func (a *AccountsAPIService) SendGohighlevelPastWonDeals(ctx context.Context, accountId string) AccountsAPISendGohighlevelPastWonDealsRequest {
@@ -4418,16 +4418,16 @@ func (r AccountsAPIStartGohighlevelAudienceSyncRequest) Execute() (*StartGohighl
 }
 
 /*
-StartGohighlevelAudienceSync Sync a HighLevel tag to ad audiences
+StartGohighlevelAudienceSync Sync a LeadConnector tag to ad audiences
 
-Keep every HighLevel contact with a tag as a customer list audience on one or more Meta or Reddit ad accounts of the profile. Take `targets` from `targetChoices` of `listGohighlevelAudienceSyncs`.
+Keep every LeadConnector contact with a tag as a customer list audience on one or more Meta or Reddit ad accounts of the profile. Take `targets` from `targetChoices` of `listGohighlevelAudienceSyncs`.
 
 Zernio creates one audience per ad account and fills it within a few minutes. A contact joins or leaves as soon as the tag is added to or removed from it, and every 6 hours Zernio re-reads the tag. Emails and phones are hashed before upload.
 
 A tag syncs once per sub-account; stop it to change its ad accounts. Needs a read-write key.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId The HighLevel account id from `listAccounts`.
+	@param accountId The LeadConnector account id from `listAccounts`.
 	@return AccountsAPIStartGohighlevelAudienceSyncRequest
 */
 func (a *AccountsAPIService) StartGohighlevelAudienceSync(ctx context.Context, accountId string) AccountsAPIStartGohighlevelAudienceSyncRequest {
@@ -4554,12 +4554,12 @@ func (r AccountsAPIStopGohighlevelAudienceSyncRequest) Execute() (*DeleteAccount
 }
 
 /*
-StopGohighlevelAudienceSync Stop a HighLevel tag audience sync
+StopGohighlevelAudienceSync Stop a LeadConnector tag audience sync
 
 Stop keeping a tag in sync. Its audiences stay on the ad accounts with their current members, so running ads keep their targeting; delete an audience with `deleteAdAudience`. Needs a read-write key.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId The HighLevel account id from `listAccounts`.
+	@param accountId The LeadConnector account id from `listAccounts`.
 	@param syncId The sync id from `listGohighlevelAudienceSyncs`.
 	@return AccountsAPIStopGohighlevelAudienceSyncRequest
 */
@@ -5113,9 +5113,9 @@ func (r AccountsAPIUpdateGohighlevelSettingsRequest) Execute() (*UpdateGohighlev
 }
 
 /*
-UpdateGohighlevelSettings Update HighLevel account settings
+UpdateGohighlevelSettings Update LeadConnector account settings
 
-Turn the conversion relay, the write-back to HighLevel contacts, forwarding to the profile's ad platforms, contact sync, conversation logging, delivery marks or the ad lead sync on or off for a connected HighLevel sub-account. Send at least one field; omitted fields keep their value. Settings survive reconnecting the same sub-account.
+Turn the conversion relay, the write-back to LeadConnector contacts, forwarding to the profile's ad platforms, contact sync, conversation logging, delivery marks or the ad lead sync on or off for a connected LeadConnector sub-account. Send at least one field; omitted fields keep their value. Settings survive reconnecting the same sub-account.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId
@@ -6201,14 +6201,14 @@ func (r AccountsAPIVerifyGohighlevelFunnelTrackingRequest) Execute() (*Gohighlev
 }
 
 /*
-VerifyGohighlevelFunnelTracking Check the Zernio tag on a HighLevel funnel page
+VerifyGohighlevelFunnelTracking Check the Zernio tag on a LeadConnector funnel page
 
 Load a live funnel or website page and report whether it carries the sub-account's Zernio tag. A page that does adds its domain to the tag's domains, so visits there are tied to the contacts who fill its forms.
 
 Returns the same funnel tracking state as `getGohighlevelFunnelTracking`, with `verified` set. Needs a read-write key.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param accountId The HighLevel account id from `listAccounts`.
+	@param accountId The LeadConnector account id from `listAccounts`.
 	@return AccountsAPIVerifyGohighlevelFunnelTrackingRequest
 */
 func (a *AccountsAPIService) VerifyGohighlevelFunnelTracking(ctx context.Context, accountId string) AccountsAPIVerifyGohighlevelFunnelTrackingRequest {

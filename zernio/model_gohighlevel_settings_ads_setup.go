@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.130152
+API version: 1.20261202.132548
 Contact: support@zernio.com
 */
 
@@ -20,9 +20,9 @@ import (
 // checks if the GohighlevelSettingsAdsSetup type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GohighlevelSettingsAdsSetup{}
 
-// GohighlevelSettingsAdsSetup What stands between this connection's conversions and the profile's ad accounts. The ad platforms are read only while no forwarding rule takes HighLevel events.
+// GohighlevelSettingsAdsSetup What stands between this connection's conversions and the profile's ad accounts. The ad platforms are read only while no forwarding rule takes LeadConnector events.
 type GohighlevelSettingsAdsSetup struct {
-	// A forwarding rule of the profile takes HighLevel events (its sources include gohighlevel, or it has no sources filter).
+	// A forwarding rule of the profile takes LeadConnector events (its sources include gohighlevel, or it has no sources filter).
 	RuleTakesGohighlevel bool `json:"ruleTakesGohighlevel"`
 	// The profile has an ad account that can receive conversions. Always true while ruleTakesGohighlevel is true.
 	HasAdAccount bool `json:"hasAdAccount"`

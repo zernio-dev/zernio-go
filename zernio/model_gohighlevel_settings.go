@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.130152
+API version: 1.20261202.132548
 Contact: support@zernio.com
 */
 
@@ -24,28 +24,28 @@ var _ MappedNullable = &GohighlevelSettings{}
 type GohighlevelSettings struct {
 	Id       string `json:"_id"`
 	Platform string `json:"platform"`
-	// The HighLevel sub-account (location) id.
+	// The LeadConnector sub-account (location) id.
 	LocationId string `json:"locationId"`
 	// The agency that owns the sub-account, null for a sub-account under no agency.
 	CompanyId    NullableString `json:"companyId"`
 	LocationName NullableString `json:"locationName"`
-	// The HighLevel user who installed the app.
+	// The LeadConnector user who installed the app.
 	InstalledBy NullableString `json:"installedBy"`
 	// CRM events are relayed as conversions. Default true.
 	RelayConversions bool `json:"relayConversions"`
-	// Relayed conversions are written back onto the HighLevel contact. Default true.
+	// Relayed conversions are written back onto the LeadConnector contact. Default true.
 	WriteBackAttribution bool `json:"writeBackAttribution"`
-	// Relayed conversions are forwarded to the profile's ad platforms. A new connection starts with this on when its profile already sends events to an ad account, else off; reconnecting keeps the value. Saving a forwarding rule that takes HighLevel events turns it on, unless it was set through this endpoint.
+	// Relayed conversions are forwarded to the profile's ad platforms. A new connection starts with this on when its profile already sends events to an ad account, else off; reconnecting keeps the value. Saving a forwarding rule that takes LeadConnector events turns it on, unless it was set through this endpoint.
 	ReportToAds bool `json:"reportToAds"`
-	// Inbox contacts are matched to HighLevel contacts by phone, then email, and created there when none matches. Default true.
+	// Inbox contacts are matched to LeadConnector contacts by phone, then email, and created there when none matches. Default true.
 	SyncContacts bool `json:"syncContacts"`
-	// Inbox messages from every channel (both directions) are logged on the HighLevel contact as one note per channel and day. Default true.
+	// Inbox messages from every channel (both directions) are logged on the LeadConnector contact as one note per channel and day. Default true.
 	LogMessages bool `json:"logMessages"`
 	// Logged outgoing messages show their delivery status (sent, delivered, read, failed) on their note line. Default true.
 	LogDeliveryStatus bool `json:"logDeliveryStatus"`
-	// Leads from the profile's ad network lead forms become HighLevel contacts, deduplicated by email, then phone. Default true.
+	// Leads from the profile's ad network lead forms become LeadConnector contacts, deduplicated by email, then phone. Default true.
 	SyncAdLeads bool `json:"syncAdLeads"`
-	// Telegram, LINE, WeChat, iMessage and RCS messages go into the contact's Conversations thread under the Zernio channel (answerable from HighLevel) instead of a note. Default true.
+	// Telegram, LINE, WeChat, iMessage and RCS messages go into the contact's Conversations thread under the Zernio channel (answerable from LeadConnector) instead of a note. Default true.
 	MirrorConversations bool                        `json:"mirrorConversations"`
 	AdsSetup            GohighlevelSettingsAdsSetup `json:"adsSetup"`
 }

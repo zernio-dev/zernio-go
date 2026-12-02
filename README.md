@@ -71,7 +71,7 @@ func main() {
 | `client.AccountsAPI.GetAllAccountsHealth(ctx)` | Check accounts health |
 | `client.AccountsAPI.ListAccounts(ctx)` | List accounts |
 | `client.AccountsAPI.ListBusinessPartners(ctx)` | List partner businesses of the Page |
-| `client.AccountsAPI.ListGohighlevelAudienceSyncs(ctx)` | List HighLevel tag audience syncs |
+| `client.AccountsAPI.ListGohighlevelAudienceSyncs(ctx)` | List LeadConnector tag audience syncs |
 | `client.AccountsAPI.ListHubSpotContactProperties(ctx)` | List HubSpot contact properties |
 | `client.AccountsAPI.ListTikTokCommercialMusic(ctx)` | List trending commercial music |
 | `client.AccountsAPI.GetAccount(ctx)` | Get account |
@@ -80,8 +80,8 @@ func main() {
 | `client.AccountsAPI.GetBlueskySettings(ctx)` | Get Bluesky account settings |
 | `client.AccountsAPI.GetChargebeeSettings(ctx)` | Get Chargebee sales settings |
 | `client.AccountsAPI.GetFollowerStats(ctx)` | Get follower stats |
-| `client.AccountsAPI.GetGohighlevelFunnelTracking(ctx)` | Get HighLevel funnel tracking |
-| `client.AccountsAPI.GetGohighlevelSettings(ctx)` | Get HighLevel account settings |
+| `client.AccountsAPI.GetGohighlevelFunnelTracking(ctx)` | Get LeadConnector funnel tracking |
+| `client.AccountsAPI.GetGohighlevelSettings(ctx)` | Get LeadConnector account settings |
 | `client.GMBReviewsAPI.GetGoogleBusinessReview(ctx)` | Get a review |
 | `client.GMBReviewsAPI.GetGoogleBusinessReviews(ctx)` | Get reviews |
 | `client.AccountsAPI.GetHubSpotSettings(ctx)` | Get HubSpot account settings |
@@ -97,7 +97,7 @@ func main() {
 | `client.AccountsAPI.UpdateAccount(ctx)` | Update account |
 | `client.AccountsAPI.UpdateBlueskySettings(ctx)` | Update Bluesky account settings |
 | `client.AccountsAPI.UpdateChargebeeSettings(ctx)` | Update Chargebee sales settings |
-| `client.AccountsAPI.UpdateGohighlevelSettings(ctx)` | Update HighLevel account settings |
+| `client.AccountsAPI.UpdateGohighlevelSettings(ctx)` | Update LeadConnector account settings |
 | `client.AccountsAPI.UpdateHubSpotSettings(ctx)` | Update HubSpot account settings |
 | `client.AccountsAPI.UpdatePaddleSettings(ctx)` | Update Paddle sales settings |
 | `client.AccountsAPI.UpdateSalesforceSettings(ctx)` | Update Salesforce account settings |
@@ -113,10 +113,10 @@ func main() {
 | `client.GMBReviewsAPI.ReplyToGoogleBusinessReview(ctx)` | Reply to a review |
 | `client.AccountsAPI.RevokeBusinessPartner(ctx)` | Revoke a partner business from the Page |
 | `client.AccountsAPI.SearchTikTokLocations(ctx)` | Search TikTok location tags |
-| `client.AccountsAPI.SendGohighlevelPastWonDeals(ctx)` | Send past HighLevel won deals as conversions |
-| `client.AccountsAPI.StartGohighlevelAudienceSync(ctx)` | Sync a HighLevel tag to ad audiences |
-| `client.AccountsAPI.StopGohighlevelAudienceSync(ctx)` | Stop a HighLevel tag audience sync |
-| `client.AccountsAPI.VerifyGohighlevelFunnelTracking(ctx)` | Check the Zernio tag on a HighLevel funnel page |
+| `client.AccountsAPI.SendGohighlevelPastWonDeals(ctx)` | Send past LeadConnector won deals as conversions |
+| `client.AccountsAPI.StartGohighlevelAudienceSync(ctx)` | Sync a LeadConnector tag to ad audiences |
+| `client.AccountsAPI.StopGohighlevelAudienceSync(ctx)` | Stop a LeadConnector tag audience sync |
+| `client.AccountsAPI.VerifyGohighlevelFunnelTracking(ctx)` | Check the Zernio tag on a LeadConnector funnel page |
 
 ### Profiles
 | Method | Description |
@@ -280,7 +280,7 @@ func main() {
 | `client.ConnectAPI.GetEmailConnectUrl(ctx)` | Get a hosted link to connect any mailbox |
 | `client.ConnectAPI.GetFacebookPages(ctx)` | List Facebook pages |
 | `client.ConnectAPI.GetGmbLocations(ctx)` | List Google Business Profile locations |
-| `client.ConnectAPI.GetGohighlevelConnectUrl(ctx)` | Get HighLevel OAuth connect URL |
+| `client.ConnectAPI.GetGohighlevelConnectUrl(ctx)` | Get LeadConnector OAuth connect URL |
 | `client.ConnectAPI.GetGoogleAnalyticsConnectUrl(ctx)` | Get Google Analytics OAuth connect URL |
 | `client.ConnectAPI.GetGoogleSearchConsoleConnectUrl(ctx)` | Get Google Search Console OAuth connect URL |
 | `client.ConnectAPI.GetHubSpotConnectUrl(ctx)` | Get HubSpot OAuth connect URL |

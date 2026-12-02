@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.130152
+API version: 1.20261202.132548
 Contact: support@zernio.com
 */
 
@@ -8342,7 +8342,7 @@ func (r ConnectAPIGetGohighlevelConnectUrlRequest) RedirectUrl(redirectUrl strin
 	return r
 }
 
-// The GoHighLevel location connection being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same location.
+// The LeadConnector location connection being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same location.
 func (r ConnectAPIGetGohighlevelConnectUrlRequest) ReconnectAccountId(reconnectAccountId string) ConnectAPIGetGohighlevelConnectUrlRequest {
 	r.reconnectAccountId = &reconnectAccountId
 	return r
@@ -8353,14 +8353,14 @@ func (r ConnectAPIGetGohighlevelConnectUrlRequest) Execute() (*GetGoogleAnalytic
 }
 
 /*
-GetGohighlevelConnectUrl Get HighLevel OAuth connect URL
+GetGohighlevelConnectUrl Get LeadConnector OAuth connect URL
 
-Initiates OAuth (authorization code, no PKCE) for the Zernio HighLevel Marketplace app. Each HighLevel sub-account (location) becomes one connected account with `platform: gohighlevel`. An agency that installs the app across its sub-accounts gets one connected account per installed sub-account.
+Initiates OAuth (authorization code, no PKCE) for the Zernio LeadConnector Marketplace app. Each LeadConnector sub-account (location) becomes one connected account with `platform: gohighlevel`. An agency that installs the app across its sub-accounts gets one connected account per installed sub-account.
 
 ### Flow
 
-1. Redirect the user to `authUrl` (HighLevel's install screen).
-2. After the install, HighLevel returns the browser to Zernio's callback.
+1. Redirect the user to `authUrl` (LeadConnector's install screen).
+2. After the install, LeadConnector returns the browser to Zernio's callback.
 3. Zernio redirects to `redirect_url` (or the dashboard when omitted).
 
 On success the redirect carries `connected=gohighlevel`, `profileId` and `accountId`. On failure it carries `error` (`gohighlevel_access_denied`, `gohighlevel_invalid_state` or `gohighlevel_connection_failed`), `platform=gohighlevel` and `error_message`.
