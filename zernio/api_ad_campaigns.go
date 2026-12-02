@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.143141
+API version: 1.20261202.145126
 Contact: support@zernio.com
 */
 
@@ -13849,7 +13849,7 @@ Example: `{ "platform": "google", "targeting": { "excludedLocations": { "countri
 - `[]` or `null` clears that side; a side left out is untouched.
 - A list cannot be both included and excluded: 400 before anything is written. Moving one between the sides in the same request is atomic.
 - On Search, an included list observes (adjusts bids) rather than restricts.
-- Not available on Performance Max (asset group signals) or Demand Gen (ad group audiences).
+- Not available on Performance Max (asset group signals), Demand Gen or Display. Display takes user lists on the ad group: send them with `targeting` when creating it (`POST /v1/ads/create`, also with `existingCampaignId`).
 - GET returns the current sets as `audienceInclude` / `audienceExclude`, so a client can add one list to what is there.
 
 Example: `{ "platform": "google", "targeting": { "audienceExclude": ["9353377531"] } }`.
