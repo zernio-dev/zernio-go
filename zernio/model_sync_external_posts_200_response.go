@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.150920
+API version: 1.20261202.184925
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,7 @@ type SyncExternalPosts200Response struct {
 	// The matched external post, or null when not found. Present only when a locator was provided.
 	Post NullableExternalPostSummary `json:"post,omitempty"`
 	// The account's recent external posts. Present only when no locator was provided.
-	Posts []ExternalPostSummary `json:"posts,omitempty"`
+	Posts []*ExternalPostSummary `json:"posts,omitempty"`
 }
 
 // NewSyncExternalPosts200Response instantiates a new SyncExternalPosts200Response object
@@ -154,9 +154,9 @@ func (o *SyncExternalPosts200Response) UnsetPost() {
 }
 
 // GetPosts returns the Posts field value if set, zero value otherwise.
-func (o *SyncExternalPosts200Response) GetPosts() []ExternalPostSummary {
+func (o *SyncExternalPosts200Response) GetPosts() []*ExternalPostSummary {
 	if o == nil || IsNil(o.Posts) {
-		var ret []ExternalPostSummary
+		var ret []*ExternalPostSummary
 		return ret
 	}
 	return o.Posts
@@ -164,7 +164,7 @@ func (o *SyncExternalPosts200Response) GetPosts() []ExternalPostSummary {
 
 // GetPostsOk returns a tuple with the Posts field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *SyncExternalPosts200Response) GetPostsOk() ([]ExternalPostSummary, bool) {
+func (o *SyncExternalPosts200Response) GetPostsOk() ([]*ExternalPostSummary, bool) {
 	if o == nil || IsNil(o.Posts) {
 		return nil, false
 	}
@@ -180,8 +180,8 @@ func (o *SyncExternalPosts200Response) HasPosts() bool {
 	return false
 }
 
-// SetPosts gets a reference to the given []ExternalPostSummary and assigns it to the Posts field.
-func (o *SyncExternalPosts200Response) SetPosts(v []ExternalPostSummary) {
+// SetPosts gets a reference to the given []*ExternalPostSummary and assigns it to the Posts field.
+func (o *SyncExternalPosts200Response) SetPosts(v []*ExternalPostSummary) {
 	o.Posts = v
 }
 

@@ -131,6 +131,7 @@ func main() {
 ### Analytics
 | Method | Description |
 |--------|-------------|
+| `client.AnalyticsAPI.ListExternalPosts(ctx)` | List an account's synced posts |
 | `client.AnalyticsAPI.ListFacebookTaggedPosts(ctx)` | List the posts a Facebook Page is tagged in |
 | `client.AnalyticsAPI.ListFacebookVisitorPosts(ctx)` | List visitor posts on a Facebook Page |
 | `client.AnalyticsAPI.ListGoogleSearchConsoleSitemaps(ctx)` | List Google Search Console sitemaps |

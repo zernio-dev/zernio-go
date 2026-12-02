@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.150920
+API version: 1.20261202.184925
 Contact: support@zernio.com
 */
 
@@ -141,7 +141,7 @@ func (r AdLibraryAPISearchAdLibraryRequest) IncludeMedia(includeMedia bool) AdLi
 	return r
 }
 
-// Rows per page. LinkedIn accepts at most 25.
+// Rows per page, up to 100 on Meta. LinkedIn and &#x60;includeMedia&#x3D;true&#x60; accept at most 25 (400 above that).
 func (r AdLibraryAPISearchAdLibraryRequest) Limit(limit int32) AdLibraryAPISearchAdLibraryRequest {
 	r.limit = &limit
 	return r
@@ -178,7 +178,7 @@ Spend, impressions and demographics are political-only fields and are left out o
 
 **LinkedIn coverage.** Ads served after June 1 2023, worldwide, kept for a year after their last impression. EU-delivered ads carry impression ranges and the disclosed targeting facets.
 
-Pages are capped at 25 ads (`limit` > 25 is a 400). `after` is the next offset.
+LinkedIn pages are capped at 25 ads (`limit` > 25 is a 400), and `after` is the next offset. Meta takes up to 100, or 25 with `includeMedia`.
 
 ### Which params apply
 
