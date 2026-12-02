@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.110647
+API version: 1.20261202.112144
 Contact: support@zernio.com
 */
 
@@ -1254,7 +1254,7 @@ exactly like an upload and hashed keys are sent as is, so a row removes the pers
 
 - customer_list audiences only. Every other audience type returns 422, and a network without audiences returns 422 with code `feature_not_available`.
 - Max 10,000 users per request. The platform applies the removal asynchronously, so the audience size does not drop immediately.
-- TikTok, LinkedIn, Pinterest, X and Reddit match on email only: a row without an email counts in `invalid`, and a request with no email at all returns 400. Google matches on email, phone and name with address, and Snapchat on email and phone, like the upload.
+- TikTok, LinkedIn, Pinterest and Reddit match on email only: a row without an email counts in `invalid`, and a request with no email at all returns 400. X matches on email and `xHandle`, Google on email, phone and name with address, and Snapchat on email and phone, like the upload.
 - TikTok refuses a removal that would leave the audience under 1,000 people.
 - LinkedIn removes them right away. On a list created before 2026-11-24, Zernio removes them from the list it keeps and uploads what is left about a minute later.
 - `invalidEntrySamples` is filled on Meta only.
