@@ -1038,6 +1038,7 @@ func main() {
 | `client.ConversionsAPI.CreateConversionDestination(ctx)` | Create a conversion destination |
 | `client.ConversionsAPI.CreateCustomConversionGoal(ctx)` | Create a custom conversion goal |
 | `client.ConversionsAPI.CreateEventDestination(ctx)` | Add an event destination |
+| `client.ConversionsAPI.CreateFacebookDataset(ctx)` | Get the Page dataset for Messenger events |
 | `client.ConversionsAPI.CreateForwardingRule(ctx)` | Add a forwarding rule |
 | `client.ConversionsAPI.CreateTrackingSite(ctx)` | Turn on server-side tracking for a website |
 | `client.ConversionsAPI.GetAdConversionDestination(ctx)` | Get a conversion destination |
