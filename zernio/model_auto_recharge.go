@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.1519
+API version: 1.20261202.3247
 Contact: support@zernio.com
 */
 
@@ -43,6 +43,8 @@ type AutoRecharge struct {
 	NextRetryAt NullableTime `json:"nextRetryAt"`
 	// Auto top-ups this calendar month (UTC), paid or being paid, before tax.
 	MonthRechargedCents int32 `json:"monthRechargedCents"`
+	// True while auto top-up is on but will not charge the saved card until the billing owner adds funds once (paying from the dashboard funding step, which shows the auto top-up line, also counts). Until then a balance at $0 answers 402 `insufficient_balance`.
+	AwaitsFirstPayment bool `json:"awaitsFirstPayment"`
 }
 
 type _AutoRecharge AutoRecharge
@@ -51,7 +53,7 @@ type _AutoRecharge AutoRecharge
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAutoRecharge(enabled bool, belowCents int32, toCents int32, monthlyLimitCents NullableInt32, alertBelowCents NullableInt32, disabledReason NullableString, disabledCause NullableString, retryCount int32, nextRetryAt NullableTime, monthRechargedCents int32) *AutoRecharge {
+func NewAutoRecharge(enabled bool, belowCents int32, toCents int32, monthlyLimitCents NullableInt32, alertBelowCents NullableInt32, disabledReason NullableString, disabledCause NullableString, retryCount int32, nextRetryAt NullableTime, monthRechargedCents int32, awaitsFirstPayment bool) *AutoRecharge {
 	this := AutoRecharge{}
 	this.Enabled = enabled
 	this.BelowCents = belowCents
@@ -63,6 +65,7 @@ func NewAutoRecharge(enabled bool, belowCents int32, toCents int32, monthlyLimit
 	this.RetryCount = retryCount
 	this.NextRetryAt = nextRetryAt
 	this.MonthRechargedCents = monthRechargedCents
+	this.AwaitsFirstPayment = awaitsFirstPayment
 	return &this
 }
 
@@ -324,6 +327,30 @@ func (o *AutoRecharge) SetMonthRechargedCents(v int32) {
 	o.MonthRechargedCents = v
 }
 
+// GetAwaitsFirstPayment returns the AwaitsFirstPayment field value
+func (o *AutoRecharge) GetAwaitsFirstPayment() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.AwaitsFirstPayment
+}
+
+// GetAwaitsFirstPaymentOk returns a tuple with the AwaitsFirstPayment field value
+// and a boolean to check if the value has been set.
+func (o *AutoRecharge) GetAwaitsFirstPaymentOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.AwaitsFirstPayment, true
+}
+
+// SetAwaitsFirstPayment sets field value
+func (o *AutoRecharge) SetAwaitsFirstPayment(v bool) {
+	o.AwaitsFirstPayment = v
+}
+
 func (o AutoRecharge) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -344,6 +371,7 @@ func (o AutoRecharge) ToMap() (map[string]interface{}, error) {
 	toSerialize["retryCount"] = o.RetryCount
 	toSerialize["nextRetryAt"] = o.NextRetryAt.Get()
 	toSerialize["monthRechargedCents"] = o.MonthRechargedCents
+	toSerialize["awaitsFirstPayment"] = o.AwaitsFirstPayment
 	return toSerialize, nil
 }
 
@@ -362,6 +390,7 @@ func (o *AutoRecharge) UnmarshalJSON(data []byte) (err error) {
 		"retryCount",
 		"nextRetryAt",
 		"monthRechargedCents",
+		"awaitsFirstPayment",
 	}
 
 	allProperties := make(map[string]interface{})
