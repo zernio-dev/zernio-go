@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.133813
+API version: 1.20261202.143141
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,7 @@ type ListAdGroupAssets200Response struct {
 	Sitelinks          []ListAdGroupAssets200ResponseSitelinksInner          `json:"sitelinks,omitempty"`
 	Callouts           []ListAdGroupAssets200ResponseCalloutsInner           `json:"callouts,omitempty"`
 	StructuredSnippets []ListAdGroupAssets200ResponseStructuredSnippetsInner `json:"structuredSnippets,omitempty"`
+	CallAssets         []ListAdGroupAssets200ResponseCallAssetsInner         `json:"callAssets,omitempty"`
 	Images             []ListAdGroupAssets200ResponseImagesInner             `json:"images,omitempty"`
 	// Time of the cached Google read. Null when no cache was used.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
@@ -177,6 +178,38 @@ func (o *ListAdGroupAssets200Response) SetStructuredSnippets(v []ListAdGroupAsse
 	o.StructuredSnippets = v
 }
 
+// GetCallAssets returns the CallAssets field value if set, zero value otherwise.
+func (o *ListAdGroupAssets200Response) GetCallAssets() []ListAdGroupAssets200ResponseCallAssetsInner {
+	if o == nil || IsNil(o.CallAssets) {
+		var ret []ListAdGroupAssets200ResponseCallAssetsInner
+		return ret
+	}
+	return o.CallAssets
+}
+
+// GetCallAssetsOk returns a tuple with the CallAssets field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListAdGroupAssets200Response) GetCallAssetsOk() ([]ListAdGroupAssets200ResponseCallAssetsInner, bool) {
+	if o == nil || IsNil(o.CallAssets) {
+		return nil, false
+	}
+	return o.CallAssets, true
+}
+
+// HasCallAssets returns a boolean if a field has been set.
+func (o *ListAdGroupAssets200Response) HasCallAssets() bool {
+	if o != nil && !IsNil(o.CallAssets) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallAssets gets a reference to the given []ListAdGroupAssets200ResponseCallAssetsInner and assigns it to the CallAssets field.
+func (o *ListAdGroupAssets200Response) SetCallAssets(v []ListAdGroupAssets200ResponseCallAssetsInner) {
+	o.CallAssets = v
+}
+
 // GetImages returns the Images field value if set, zero value otherwise.
 func (o *ListAdGroupAssets200Response) GetImages() []ListAdGroupAssets200ResponseImagesInner {
 	if o == nil || IsNil(o.Images) {
@@ -305,6 +338,9 @@ func (o ListAdGroupAssets200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.StructuredSnippets) {
 		toSerialize["structuredSnippets"] = o.StructuredSnippets
+	}
+	if !IsNil(o.CallAssets) {
+		toSerialize["callAssets"] = o.CallAssets
 	}
 	if !IsNil(o.Images) {
 		toSerialize["images"] = o.Images

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.133813
+API version: 1.20261202.143141
 Contact: support@zernio.com
 */
 
@@ -62,7 +62,7 @@ type CreateCallAdRequest struct {
 	WelcomeMessage *CtwaAdRequestBodyWelcomeMessage `json:"welcomeMessage,omitempty"`
 	// Messaging and CTWA only (a 400 on POST /v1/ads/call). A hand-built carousel of 2-10 image or video cards, sent to Meta in the given order as `link_data.child_attachments`.  - Meta may reorder cards for performance, since `multi_share_optimized` defaults to true; `optimizeCardOrder: false` keeps your order. - Every card (and the carousel) carries the destination's messaging call to action (WHATSAPP_MESSAGE, MESSAGE_PAGE or INSTAGRAM_MESSAGE), so a tap on any card opens the conversation. - Replaces `imageUrl` / `video` (sending either is a 400). - `body` is required as the primary text. `headline` is optional and only names the creative (each card has its own `headline`). A top-level `description` is a 400 (set it per card). - `welcomeMessage`, `whatsappPhoneNumber` and `destinations` apply as on a single-image ad. - Also a 400 with `placementAssets`, `platformPostId`, `existingPostId` or `objectStoryId`. - Single-creative shape; for `creatives[]` set it per entry.
 	CarouselCards []MessagingCarouselCard `json:"carouselCards,omitempty"`
-	// Only with `carouselCards` (a 400 without them). Single-creative shape; for `creatives[]` set it per entry. Sets the creative's `link_data.multi_share_optimized`.  - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400. - `true`: lets Meta pick and reorder the cards for performance (up to 10). - Omitted: nothing is sent and Meta's default (`true`) applies.
+	// Only with `carouselCards` (a 400 without them). Single-creative shape; for `creatives[]` set it per entry. Sets the creative's `link_data.multi_share_optimized`.  - `false`: keeps the cards in the order given (up to 10, as with `true`). - `true`: lets Meta pick and reorder the cards for performance (up to 10). - Omitted: nothing is sent and Meta's default (`true`) applies.
 	OptimizeCardOrder *bool `json:"optimizeCardOrder,omitempty"`
 	// Multi-creative shape: N CTWA ads under one campaign + one ad set, sharing budget and targeting. Fresh and existing creatives can be mixed.  Each entry supplies headline, body, and image/video, or a platformPostId or objectStoryId reference.  Mutually exclusive with the top-level single-creative fields (`headline` / `body` / `imageUrl` / `video`): setting both is a 400. This differs from `POST /v1/ads/create`, where the top-level fields are silently ignored in multi-creative mode.
 	Creatives []CtwaAdRequestBodyCreativesInner `json:"creatives,omitempty"`

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.133813
+API version: 1.20261202.143141
 Contact: support@zernio.com
 */
 
@@ -398,9 +398,9 @@ func (r AdCampaignsAPIAttachAdGroupAssetsRequest) Execute() (*AttachAdGroupAsset
 /*
 AttachAdGroupAssets Attach ad-group assets
 
-Creates sitelinks, callouts, structured snippets or image assets and attaches them to a Google ad group in one step.
+Creates sitelinks, callouts, structured snippets, call assets (phone numbers) or image assets and attaches them to a Google ad group in one step.
 
-Creates and attaches sitelinks, callouts, structured snippets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param adSetId Numeric Google platform id.
@@ -559,9 +559,9 @@ func (r AdCampaignsAPIAttachCampaignAssetsRequest) Execute() (*AttachCampaignAss
 /*
 AttachCampaignAssets Attach campaign assets
 
-Adds sitelinks, callouts, structured snippets and images to a Google campaign in one step.
+Adds sitelinks, callouts, structured snippets, call assets (phone numbers) and images to a Google campaign in one step.
 
-Creates and attaches sitelinks, callouts, structured snippets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param campaignId Numeric Google platform id.
@@ -11847,7 +11847,7 @@ Send at least one of `budget`, `bidStrategy`, `portfolioBidStrategyId`, `targetI
 | `trackingUrlTemplate`, `finalUrlSuffix` | 400 | Yes | 400 |
 | `sharedBudgetId` | 400 | Yes | 400 |
 | `budget` (CBO; ABO returns 409) | Yes | Daily only | OpenAI and Reddit: daily or lifetime; Amazon: daily, or the lifetime type a Sponsored Brands campaign was created with; The Trade Desk: lifetime, on the running flight (or the next one before the campaign starts); others 501 |
-| `name` | Yes | 501 | Reddit, Amazon and The Trade Desk: Yes; others 501 |
+| `name` | Yes | Yes | Microsoft and OpenAI: 501; others Yes |
 | `platformSpecificData.spendCap` | Yes | 400 | 400 |
 | `accountId` (empty campaigns) | Yes | - | - |
 

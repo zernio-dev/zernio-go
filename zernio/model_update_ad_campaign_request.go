@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.133813
+API version: 1.20261202.143141
 Contact: support@zernio.com
 */
 
@@ -49,7 +49,7 @@ type UpdateAdCampaignRequest struct {
 	// **Google only.** Move the campaign onto this shared budget (id from GET /v1/ads/shared-budgets), or null to move it back onto a budget of its own sized by `budget`.
 	SharedBudgetId NullableString                 `json:"sharedBudgetId,omitempty" validate:"regexp=^\\\\d+$"`
 	Budget         *UpdateAdCampaignRequestBudget `json:"budget,omitempty"`
-	// **Meta, Reddit and AppLovin.** Rename the campaign.
+	// Rename the campaign. Every network except Microsoft and OpenAI (501 there).
 	Name                 *string                                      `json:"name,omitempty"`
 	PlatformSpecificData *UpdateAdCampaignRequestPlatformSpecificData `json:"platformSpecificData,omitempty"`
 }

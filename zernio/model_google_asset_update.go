@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.133813
+API version: 1.20261202.143141
 Contact: support@zernio.com
 */
 
@@ -27,6 +27,7 @@ type GoogleAssetUpdate struct {
 	FinalUrls              []string                                              `json:"finalUrls,omitempty"`
 	CalloutAsset           *UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset `json:"calloutAsset,omitempty"`
 	StructuredSnippetAsset *GoogleStructuredSnippet                              `json:"structuredSnippetAsset,omitempty"`
+	CallAsset              *GoogleCallAsset                                      `json:"callAsset,omitempty"`
 	AdditionalProperties   map[string]interface{}
 }
 
@@ -202,6 +203,38 @@ func (o *GoogleAssetUpdate) SetStructuredSnippetAsset(v GoogleStructuredSnippet)
 	o.StructuredSnippetAsset = &v
 }
 
+// GetCallAsset returns the CallAsset field value if set, zero value otherwise.
+func (o *GoogleAssetUpdate) GetCallAsset() GoogleCallAsset {
+	if o == nil || IsNil(o.CallAsset) {
+		var ret GoogleCallAsset
+		return ret
+	}
+	return *o.CallAsset
+}
+
+// GetCallAssetOk returns a tuple with the CallAsset field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GoogleAssetUpdate) GetCallAssetOk() (*GoogleCallAsset, bool) {
+	if o == nil || IsNil(o.CallAsset) {
+		return nil, false
+	}
+	return o.CallAsset, true
+}
+
+// HasCallAsset returns a boolean if a field has been set.
+func (o *GoogleAssetUpdate) HasCallAsset() bool {
+	if o != nil && !IsNil(o.CallAsset) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallAsset gets a reference to the given GoogleCallAsset and assigns it to the CallAsset field.
+func (o *GoogleAssetUpdate) SetCallAsset(v GoogleCallAsset) {
+	o.CallAsset = &v
+}
+
 func (o GoogleAssetUpdate) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -224,6 +257,9 @@ func (o GoogleAssetUpdate) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.StructuredSnippetAsset) {
 		toSerialize["structuredSnippetAsset"] = o.StructuredSnippetAsset
+	}
+	if !IsNil(o.CallAsset) {
+		toSerialize["callAsset"] = o.CallAsset
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -273,6 +309,7 @@ func (o *GoogleAssetUpdate) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "finalUrls")
 		delete(additionalProperties, "calloutAsset")
 		delete(additionalProperties, "structuredSnippetAsset")
+		delete(additionalProperties, "callAsset")
 		o.AdditionalProperties = additionalProperties
 	}
 
