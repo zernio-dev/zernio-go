@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.145126
+API version: 1.20261202.150920
 Contact: support@zernio.com
 */
 
@@ -216,7 +216,9 @@ type CreateStandaloneAdRequest struct {
 	Callouts []string `json:"callouts,omitempty"`
 	// Google Search only. Structured snippets: one header from Google's predefined list plus 3-10 values (max 25 chars each). Each becomes one Asset (`structured_snippet_asset`) plus a CampaignAsset link with field_type STRUCTURED_SNIPPET.
 	StructuredSnippets []CreateStandaloneAdRequestStructuredSnippetsInner `json:"structuredSnippets,omitempty"`
-	AdvantageAudience  *UpdateAdRequestTargetingAdvantageAudience         `json:"advantageAudience,omitempty"`
+	// Google Search only (other campaign types return 422). Phone numbers shown with the ad. Each becomes one Asset (`call_asset`) plus a CampaignAsset link with field_type CALL, in the same mutate as the other extensions. Response's creative.callAssets[] echoes each input plus its Google resourceName.
+	CallAssets        []GoogleCallAsset                          `json:"callAssets,omitempty"`
+	AdvantageAudience *UpdateAdRequestTargetingAdvantageAudience `json:"advantageAudience,omitempty"`
 	// Meta only. Conversion attribution window for the ad set, mapping 1:1 to Meta's ad-set `attribution_spec`. Only honored for conversion goals (`conversions`, `lead_generation`, `app_promotion`); ignored for awareness/traffic/engagement. Omit to use Meta's default (`7-day click` + `1-day view`).  Meta enforces the valid combinations (invalid combos surface as a Meta 400):  - `VIEW_THROUGH`: only `windowDays: 1` (7d/28d view windows were removed Jan 2026). - `ENGAGED_VIDEO_VIEW`: only `1`, and only alongside `VIEW_THROUGH: 1`. - `CLICK_THROUGH: 28`: only on certain objectives.  Example: `[{ \"eventType\": \"CLICK_THROUGH\", \"windowDays\": 7 }, { \"eventType\": \"VIEW_THROUGH\", \"windowDays\": 1 }]`
 	AttributionSpec []BoostPostRequestAttributionSpecInner `json:"attributionSpec,omitempty"`
 	// Restrict the audience by gender. 'male' targets men only, 'female' targets women only, 'all' (default) targets everyone. Applied on Meta, TikTok, Pinterest and Reddit. Ignored on Google, LinkedIn and X.
@@ -3585,6 +3587,38 @@ func (o *CreateStandaloneAdRequest) SetStructuredSnippets(v []CreateStandaloneAd
 	o.StructuredSnippets = v
 }
 
+// GetCallAssets returns the CallAssets field value if set, zero value otherwise.
+func (o *CreateStandaloneAdRequest) GetCallAssets() []GoogleCallAsset {
+	if o == nil || IsNil(o.CallAssets) {
+		var ret []GoogleCallAsset
+		return ret
+	}
+	return o.CallAssets
+}
+
+// GetCallAssetsOk returns a tuple with the CallAssets field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateStandaloneAdRequest) GetCallAssetsOk() ([]GoogleCallAsset, bool) {
+	if o == nil || IsNil(o.CallAssets) {
+		return nil, false
+	}
+	return o.CallAssets, true
+}
+
+// HasCallAssets returns a boolean if a field has been set.
+func (o *CreateStandaloneAdRequest) HasCallAssets() bool {
+	if o != nil && !IsNil(o.CallAssets) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallAssets gets a reference to the given []GoogleCallAsset and assigns it to the CallAssets field.
+func (o *CreateStandaloneAdRequest) SetCallAssets(v []GoogleCallAsset) {
+	o.CallAssets = v
+}
+
 // GetAdvantageAudience returns the AdvantageAudience field value if set, zero value otherwise.
 func (o *CreateStandaloneAdRequest) GetAdvantageAudience() UpdateAdRequestTargetingAdvantageAudience {
 	if o == nil || IsNil(o.AdvantageAudience) {
@@ -4676,6 +4710,9 @@ func (o CreateStandaloneAdRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.StructuredSnippets) {
 		toSerialize["structuredSnippets"] = o.StructuredSnippets
+	}
+	if !IsNil(o.CallAssets) {
+		toSerialize["callAssets"] = o.CallAssets
 	}
 	if !IsNil(o.AdvantageAudience) {
 		toSerialize["advantageAudience"] = o.AdvantageAudience
