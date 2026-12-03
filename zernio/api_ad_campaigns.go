@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.143310
+API version: 1.20261203.144329
 Contact: support@zernio.com
 */
 
@@ -6886,7 +6886,7 @@ type AdCampaignsAPIListAdCampaignsRequest struct {
 	live           *bool
 }
 
-// Meta only. Set true to also list campaigns with ZERO ads, with &#x60;adCount: 0&#x60; and zeroed metrics.  Campaign reads aggregate over ad documents, so such campaigns are normally invisible. The two-step create (campaign, then ads via &#x60;existingCampaignId&#x60;) leaves one behind whenever Meta rejects the ad step.  Requires &#x60;accountId&#x60; and &#x60;adAccountId&#x60;, since an empty campaign has no ad row to resolve a token or ad account from.
+// Set true to also list campaigns with ZERO ads, on every ads network, with &#x60;adCount: 0&#x60; and zeroed metrics. They come from the campaigns each network&#39;s sync stores and those created through Zernio.  Campaign reads aggregate over ads, so such campaigns are normally invisible. The two-step create (campaign, then ads via &#x60;existingCampaignId&#x60;) leaves one behind whenever the network rejects the ad step.  At most 500 campaigns with zero ads are added: the newest by the platform&#39;s creation date first, then those without one (most Google, Microsoft Ads and OpenAI campaigns), newest stored in Zernio first.  In the answer they sort with the others by spend, so they come after every campaign that spent in the range.  &#x60;pageId&#x60; matches none of them, since a campaign with no ads has no Page. With a delivery filter (&#x60;hasDelivery&#x3D;true&#x60;, or &#x60;minSpend&#x60; above 0), only campaigns that delivered in the range stay.
 func (r AdCampaignsAPIListAdCampaignsRequest) IncludeEmpty(includeEmpty bool) AdCampaignsAPIListAdCampaignsRequest {
 	r.includeEmpty = &includeEmpty
 	return r
