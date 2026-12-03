@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.121126
+API version: 1.20261203.123005
 Contact: support@zernio.com
 */
 
@@ -6926,7 +6926,7 @@ func (r AdCampaignsAPIListAdCampaignsRequest) AdAccountId(adAccountId string) Ad
 	return r
 }
 
-// Platform campaign ID (the &#x60;platformCampaignId&#x60; on each returned campaign). Returns only that campaign, or an empty list when it is not visible to the caller. Mirrors the same filter on /v1/ads and /v1/ads/tree.
+// Platform campaign ID (the &#x60;platformCampaignId&#x60; on each returned campaign), or up to 100 comma-separated (&#x60;?campaignId&#x3D;123,456&#x60;). Returns only those campaigns, or an empty list when none is visible to the caller. Same list format as on /v1/ads/tree.
 func (r AdCampaignsAPIListAdCampaignsRequest) CampaignId(campaignId string) AdCampaignsAPIListAdCampaignsRequest {
 	r.campaignId = &campaignId
 	return r
@@ -7695,7 +7695,7 @@ func (r AdCampaignsAPIListAdSetsRequest) CampaignId(campaignId string) AdCampaig
 	return r
 }
 
-// Platform ad set ID
+// Platform ad set ID, or up to 100 comma-separated (&#x60;?adSetId&#x3D;123,456&#x60;).
 func (r AdCampaignsAPIListAdSetsRequest) AdSetId(adSetId string) AdCampaignsAPIListAdSetsRequest {
 	r.adSetId = &adSetId
 	return r
@@ -7772,6 +7772,7 @@ A change made in the platform's own ads manager therefore shows up here only aft
 Controllers that act on a switch should pass `live=true`. It reads the switches from the platform now, stores them, and returns `statusReadAt` (null when the read failed and the stored values were returned).
 
 - `live=true` needs a `campaignId` or `adSetId` filter.
+- `live=true` takes at most 20 `adSetId` values: more answers 400.
 - Each listed ad set's own switch (`platformAdSetStatus`) is read live for the first 20 rows of the page. Later rows keep their synced value with `statusReadAt: null`.
 - To read more ad sets live, page with `limit=20`.
 - Live reads cover TikTok, Meta, Google, OpenAI and Reddit.
@@ -8029,7 +8030,7 @@ func (r AdCampaignsAPIListAdsRequest) AdSetId(adSetId string) AdCampaignsAPIList
 	return r
 }
 
-// Meta ad ID. Returns the ad with this platform-side ad ID.
+// Platform ad ID, or up to 100 comma-separated (&#x60;?platformAdId&#x3D;120,121&#x60;). Returns the ads with these platform-side ad IDs.
 func (r AdCampaignsAPIListAdsRequest) PlatformAdId(platformAdId string) AdCampaignsAPIListAdsRequest {
 	r.platformAdId = &platformAdId
 	return r
