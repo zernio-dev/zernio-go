@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.204052
+API version: 1.20261202.234348
 Contact: support@zernio.com
 */
 
@@ -23,7 +23,8 @@ type ConnectWhatsAppEmbeddedSignup200Response struct {
 	Message *string                                           `json:"message,omitempty"`
 	Account *CompleteWhatsAppPhoneSelection200ResponseAccount `json:"account,omitempty"`
 	// Present only when `redirect_url` was sent; also present on error responses.
-	RedirectUrl *string `json:"redirectUrl,omitempty"`
+	RedirectUrl *string                 `json:"redirectUrl,omitempty"`
+	Warning     *WhatsAppConnectWarning `json:"warning,omitempty"`
 }
 
 // NewConnectWhatsAppEmbeddedSignup200Response instantiates a new ConnectWhatsAppEmbeddedSignup200Response object
@@ -139,6 +140,38 @@ func (o *ConnectWhatsAppEmbeddedSignup200Response) SetRedirectUrl(v string) {
 	o.RedirectUrl = &v
 }
 
+// GetWarning returns the Warning field value if set, zero value otherwise.
+func (o *ConnectWhatsAppEmbeddedSignup200Response) GetWarning() WhatsAppConnectWarning {
+	if o == nil || IsNil(o.Warning) {
+		var ret WhatsAppConnectWarning
+		return ret
+	}
+	return *o.Warning
+}
+
+// GetWarningOk returns a tuple with the Warning field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectWhatsAppEmbeddedSignup200Response) GetWarningOk() (*WhatsAppConnectWarning, bool) {
+	if o == nil || IsNil(o.Warning) {
+		return nil, false
+	}
+	return o.Warning, true
+}
+
+// HasWarning returns a boolean if a field has been set.
+func (o *ConnectWhatsAppEmbeddedSignup200Response) HasWarning() bool {
+	if o != nil && !IsNil(o.Warning) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarning gets a reference to the given WhatsAppConnectWarning and assigns it to the Warning field.
+func (o *ConnectWhatsAppEmbeddedSignup200Response) SetWarning(v WhatsAppConnectWarning) {
+	o.Warning = &v
+}
+
 func (o ConnectWhatsAppEmbeddedSignup200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -157,6 +190,9 @@ func (o ConnectWhatsAppEmbeddedSignup200Response) ToMap() (map[string]interface{
 	}
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
+	}
+	if !IsNil(o.Warning) {
+		toSerialize["warning"] = o.Warning
 	}
 	return toSerialize, nil
 }

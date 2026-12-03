@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.204052
+API version: 1.20261202.234348
 Contact: support@zernio.com
 */
 
@@ -36,6 +36,8 @@ type CompleteWhatsAppPhoneSelectionRequest struct {
 	UserProfile map[string]interface{} `json:"userProfile,omitempty"`
 	// Optional URL to receive the post-connection redirect target
 	RedirectUrl *string `json:"redirect_url,omitempty"`
+	// Omit to connect and get a `warning` when the number is live on another app. Send false to get a 409 WHATSAPP_NUMBER_LIVE_ON_ANOTHER_APP instead, so you can ask the user first, then true once they confirm.
+	AcknowledgeLiveOnAnotherApp *bool `json:"acknowledgeLiveOnAnotherApp,omitempty"`
 }
 
 type _CompleteWhatsAppPhoneSelectionRequest CompleteWhatsAppPhoneSelectionRequest
@@ -260,6 +262,38 @@ func (o *CompleteWhatsAppPhoneSelectionRequest) SetRedirectUrl(v string) {
 	o.RedirectUrl = &v
 }
 
+// GetAcknowledgeLiveOnAnotherApp returns the AcknowledgeLiveOnAnotherApp field value if set, zero value otherwise.
+func (o *CompleteWhatsAppPhoneSelectionRequest) GetAcknowledgeLiveOnAnotherApp() bool {
+	if o == nil || IsNil(o.AcknowledgeLiveOnAnotherApp) {
+		var ret bool
+		return ret
+	}
+	return *o.AcknowledgeLiveOnAnotherApp
+}
+
+// GetAcknowledgeLiveOnAnotherAppOk returns a tuple with the AcknowledgeLiveOnAnotherApp field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CompleteWhatsAppPhoneSelectionRequest) GetAcknowledgeLiveOnAnotherAppOk() (*bool, bool) {
+	if o == nil || IsNil(o.AcknowledgeLiveOnAnotherApp) {
+		return nil, false
+	}
+	return o.AcknowledgeLiveOnAnotherApp, true
+}
+
+// HasAcknowledgeLiveOnAnotherApp returns a boolean if a field has been set.
+func (o *CompleteWhatsAppPhoneSelectionRequest) HasAcknowledgeLiveOnAnotherApp() bool {
+	if o != nil && !IsNil(o.AcknowledgeLiveOnAnotherApp) {
+		return true
+	}
+
+	return false
+}
+
+// SetAcknowledgeLiveOnAnotherApp gets a reference to the given bool and assigns it to the AcknowledgeLiveOnAnotherApp field.
+func (o *CompleteWhatsAppPhoneSelectionRequest) SetAcknowledgeLiveOnAnotherApp(v bool) {
+	o.AcknowledgeLiveOnAnotherApp = &v
+}
+
 func (o CompleteWhatsAppPhoneSelectionRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -284,6 +318,9 @@ func (o CompleteWhatsAppPhoneSelectionRequest) ToMap() (map[string]interface{}, 
 	}
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
+	}
+	if !IsNil(o.AcknowledgeLiveOnAnotherApp) {
+		toSerialize["acknowledgeLiveOnAnotherApp"] = o.AcknowledgeLiveOnAnotherApp
 	}
 	return toSerialize, nil
 }
