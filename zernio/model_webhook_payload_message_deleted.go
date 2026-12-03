@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.184940
+API version: 1.20261203.190341
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,7 @@ import (
 // checks if the WebhookPayloadMessageDeleted type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &WebhookPayloadMessageDeleted{}
 
-// WebhookPayloadMessageDeleted Webhook payload for message.deleted events. Fires when the sender deletes (unsends) a message. Read `message.direction` to tell the directions apart.  - Instagram: incoming unsend. - WhatsApp, both directions: an outgoing message the business deleted (via the Cloud API, or from the WhatsApp Business app on a Coexistence number), and an incoming message the customer deleted.  message.text and message.attachments retain the content from before the delete. The Zernio dashboard does not show it, but authorized API consumers may access it for moderation, compliance, or archival use.
+// WebhookPayloadMessageDeleted Webhook payload for message.deleted events. Fires when the sender deletes (unsends) a message. Read `message.direction` to tell the directions apart.  - Instagram: incoming unsend. - LINE: incoming unsend. - WhatsApp (Coexistence numbers), both directions: an outgoing message the business deleted from the WhatsApp Business app, and an incoming message the customer deleted.  message.text and message.attachments retain the content from before the delete. The Zernio dashboard does not show it, but authorized API consumers may access it for moderation, compliance, or archival use.
 type WebhookPayloadMessageDeleted struct {
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
 	Test *bool `json:"test,omitempty"`
