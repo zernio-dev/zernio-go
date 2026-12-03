@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.144329
+API version: 1.20261203.153442
 Contact: support@zernio.com
 */
 
@@ -63,6 +63,8 @@ type CreateStandaloneAdRequest struct {
 	AiDisclosure *string `json:"aiDisclosure,omitempty"`
 	// Meta only. Sets the creative's applink_treatment to web_only, so Ads Manager shows Website as the only destination instead of App with a website backup.  - Omitted or false: keeps Meta's default. - Applies to new creatives (single, creatives[] and adSetId attach); rejected with existingCreativeId. - Meta rejects it when the campaign uses Website and App conversion locations.
 	WebsiteOnly *bool `json:"websiteOnly,omitempty"`
+	// Reddit only (400 elsewhere). `false` creates the ad post with comments turned off. Defaults to true. Applies to every Reddit create shape, since each one creates a new ad post.
+	AllowComments *bool `json:"allowComments,omitempty"`
 	// Meta only. `true` returns a 400 elsewhere, `false` is ignored there.  When Meta answers a create with a 5xx and reading the parent back by name finds no such object, Zernio sends the create again (at most 3 POSTs per object, never for an object created ACTIVE) and reports it in `recoveredWrites`.  `false` never sends it again: the request fails with 502 and `details.unconfirmedWrite`, so you can check the parent yourself. One object found by name is still reused.
 	RetryOnServerError *bool `json:"retryOnServerError,omitempty"`
 	// Validate the request without creating anything. Supported on Meta, TikTok, ChatGPT (OpenAI) and Google Performance Max / Demand Gen. Any other platform, or a Google campaignType other than pmax or demand_gen, returns 501 `feature_not_available`.  **Google Performance Max**: validates the complete atomic campaign and asset group, with no resource creation or local persistence. Validation still downloads image URLs and consumes quota.  **Meta**: validates the inline campaign, ad set, creative and ad with execution_options validate_only. Nothing is uploaded or created; validation bypasses Idempotency-Key storage. Success returns 200 with per-node results; a Meta rejection returns an error.  Before the dry run, Meta validateOnly runs the account status and payment checks of GET /v1/ads/accounts/health: an ad account that is not ready answers its blocker `code` (`ad_account_unusable`, `ad_account_payment_required`) with `details.hint` and `details.fix`, and Meta is not called.  - Supported: a single image or existing video.id (each also with bodies[] / headlines[] Multiple Text Options), all-image placementAssets with per-rule copy and text pools, placementAssets with an existing video id in every slot and no thumbnails, or existingCreativeId. - Also supported: carouselCards whose cards are images or existing video.id videos, sent by URL with nothing uploaded. - Return 400: dynamicCreative, translations, carousel cards with video.url, placement videos by URL or with thumbnails, new video uploads, creatives[], adSetId, RESERVED buying. - Placement validation uses existing Instagram identities only. Existing campaign or creative nodes are marked skipped. - When Meta cannot dry-run the nested tree, the campaign and creative are validated alone and the adSet and ad nodes return unverified with the reason. This covers code 2, and two errors Meta returns but then creates normally (below). - Code 1 (unknown error) on an OFFSITE_CONVERSIONS ad set nested in a new campaign (some website-conversion ad sets). - Code 100 subcode 2446880 \"WhatsApp number required\" on an ad that does not message on WhatsApp (intermittent). If the creative's own dry run also asks for a WhatsApp number, the creative is unverified too. Messaging ads still fail on 2446880.  **ChatGPT (OpenAI)**: no platform dry-run. Zernio runs every check it knows (creative lengths, budget, bid strategy, targeting) plus live lookups of the conversion event and target countries, and uploads or creates nothing. OpenAI's own checks (image fetch, currency-specific minimums, ad review) run only on a real create.  **TikTok**: TikTok has no dry-run. Zernio runs the input checks and the read-only TikTok calls a real create makes. It uploads or creates nothing: no video, Brand Identity, campaign, ad group or ad. A failure returns the same 4xx a real create would.  - Advertiser: `message` names its currency when TikTok returns it. - Identity: `identityId` is authorized on the advertiser (the `identity` node). `message` names the identity and type the ad would run as. - `existingCampaignId`: exists and is not an Upgraded Smart+ campaign. - Pixel and optimization event resolve on the advertiser, and the schedule and targeting build. - Not checked (marked `unverified` with the reason): the video (format, size, length, cover), the ad group as TikTok would create it (the budget minimum for the advertiser currency, location and audience ids, bid), a new campaign, and TikTok's review of the ad text, call to action and landing page. - A Brand Identity a real create would make from `brandIdentity` is not made: the `identity` node is `unverified`. - Supported: the single standalone video ad. `smartPlus` and `adSetId` return 400.
@@ -164,7 +166,7 @@ type CreateStandaloneAdRequest struct {
 	MetaSavedAudienceId *string `json:"metaSavedAudienceId,omitempty" validate:"regexp=^\\\\d+$"`
 	// Meta only. A raw Meta-native targeting spec (snake_case: `geo_locations`, `age_min`, `excluded_custom_audiences`, `flexible_spec`, `targeting_automation`, `user_os`, `wireless_carrier`, business places, etc.), the exact shape `GET /v1/ads/{adId}` returns for external ads.  Sent alone, it reaches the ad set VERBATIM (the path for cloning a campaign's targeting exactly). Meta validates it and surfaces any errors.  **Combining with camelCase fields** (countries/regions/cities/interests/ageMin/..., `targeting`, `savedTargetingId`, `audienceId`): rawTargeting is the BASE layer and the built camelCase spec is merged on top, key by key, with camelCase winning on collision.  The camelCase precedence chain stays `savedTargetingId` < `targeting` < flat fields. Merge rules:  - Inside `geo_locations` and `excluded_geo_locations` the merge goes one level deep: built sub-keys win, and raw-only sub-keys such as `location_types` survive alongside built `countries`. - Array values (`flexible_spec`, ...) are replaced as a WHOLE key when the camelCase spec builds them, never element-merged. - With rawTargeting present, the defaults the camelCase builder normally injects (US geo, `targeting_automation.advantage_audience: 0`) are suppressed, so raw values are not clobbered.  Include `targeting_automation` in the raw spec (or send `advantageAudience`), as Meta requires it on create. When cloning an EU campaign, also pass `dsaBeneficiary` / `dsaPayor` (separate fields, not part of targeting).
 	RawTargeting map[string]interface{} `json:"rawTargeting,omitempty"`
-	// Declares the ad's special category, required for housing, employment, credit, or political/social-issue ads.  - Meta: every value. Setting a housing, employment or credit category disables income/zip   targeting on Meta. - TikTok: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's `special_industries`   (TikTok requires one for these ads aimed at the US or Canada). Other values return 400. - TikTok targeting: the create (and `validateOnly`) returns 400 naming the field for ZIP codes   (`targeting.zips`), gender, ages under 18 (`targeting.ageMin`), interest keywords (`keyword:`   ids in `targeting.interests`) and hashtag behaviors. - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences   (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group   targets 18+. - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus`,   `existingCampaignId` or `adSetId`.
+	// Declares the ad's special category, required for housing, employment, credit, or political/social-issue ads.  - Meta: every value. Setting a housing, employment or credit category disables income/zip   targeting on Meta. - TikTok: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's `special_industries`   (TikTok requires one for these ads aimed at the US or Canada). Other values return 400. - TikTok targeting: the create (and `validateOnly`) returns 400 naming the field for ZIP codes   (`targeting.zips`), gender, ages under 18 (`targeting.ageMin`), interest keywords (`keyword:`   ids in `targeting.interests`) and hashtag behaviors. - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences   (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group   targets 18+. - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus`,   `existingCampaignId` or `adSetId`. - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's   `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400. Reddit sets it at   campaign creation, so it is a 400 with `existingCampaignId` or `adSetId`.
 	SpecialAdCategories []string `json:"specialAdCategories,omitempty"`
 	// Meta (metaads) only. 2-letter ISO country codes the special ad category applies to. Requires specialAdCategories to be set (400 otherwise). Ignored when joining an existing campaign via existingCampaignId (the existing campaign's category/country already governs it).
 	SpecialAdCategoryCountry []string `json:"specialAdCategoryCountry,omitempty"`
@@ -982,6 +984,38 @@ func (o *CreateStandaloneAdRequest) HasWebsiteOnly() bool {
 // SetWebsiteOnly gets a reference to the given bool and assigns it to the WebsiteOnly field.
 func (o *CreateStandaloneAdRequest) SetWebsiteOnly(v bool) {
 	o.WebsiteOnly = &v
+}
+
+// GetAllowComments returns the AllowComments field value if set, zero value otherwise.
+func (o *CreateStandaloneAdRequest) GetAllowComments() bool {
+	if o == nil || IsNil(o.AllowComments) {
+		var ret bool
+		return ret
+	}
+	return *o.AllowComments
+}
+
+// GetAllowCommentsOk returns a tuple with the AllowComments field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateStandaloneAdRequest) GetAllowCommentsOk() (*bool, bool) {
+	if o == nil || IsNil(o.AllowComments) {
+		return nil, false
+	}
+	return o.AllowComments, true
+}
+
+// HasAllowComments returns a boolean if a field has been set.
+func (o *CreateStandaloneAdRequest) HasAllowComments() bool {
+	if o != nil && !IsNil(o.AllowComments) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowComments gets a reference to the given bool and assigns it to the AllowComments field.
+func (o *CreateStandaloneAdRequest) SetAllowComments(v bool) {
+	o.AllowComments = &v
 }
 
 // GetRetryOnServerError returns the RetryOnServerError field value if set, zero value otherwise.
@@ -4467,6 +4501,9 @@ func (o CreateStandaloneAdRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.WebsiteOnly) {
 		toSerialize["websiteOnly"] = o.WebsiteOnly
+	}
+	if !IsNil(o.AllowComments) {
+		toSerialize["allowComments"] = o.AllowComments
 	}
 	if !IsNil(o.RetryOnServerError) {
 		toSerialize["retryOnServerError"] = o.RetryOnServerError
