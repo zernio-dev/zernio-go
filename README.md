@@ -382,6 +382,7 @@ func main() {
 |--------|-------------|
 | `client.AccountSettingsAPI.ListFacebookAlbums(ctx)` | List a Facebook Page's photo albums |
 | `client.AccountSettingsAPI.ListFacebookBlockedUsers(ctx)` | List the people blocked on a Facebook Page |
+| `client.AccountSettingsAPI.GetFacebookPageImages(ctx)` | Get a Facebook Page's profile picture and cover |
 | `client.AccountSettingsAPI.GetFacebookPageInfo(ctx)` | Get a Facebook Page's public info |
 | `client.AccountSettingsAPI.GetInstagramIceBreakers(ctx)` | Get IG ice breakers |
 | `client.AccountSettingsAPI.GetMessengerGetStarted(ctx)` | Get FB Get Started button |
@@ -390,6 +391,7 @@ func main() {
 | `client.AccountSettingsAPI.GetMessengerMenu(ctx)` | Get persistent menu |
 | `client.AccountSettingsAPI.GetTelegramCommands(ctx)` | Get TG bot commands |
 | `client.AccountSettingsAPI.GetWechatServerConfig(ctx)` | Get WeChat server config |
+| `client.AccountSettingsAPI.UpdateFacebookPageImages(ctx)` | Set a Facebook Page's profile picture or cover |
 | `client.AccountSettingsAPI.UpdateFacebookPageInfo(ctx)` | Update a Facebook Page's public info |
 | `client.AccountSettingsAPI.DeleteInstagramIceBreakers(ctx)` | Delete IG ice breakers |
 | `client.AccountSettingsAPI.DeleteMessengerGetStarted(ctx)` | Delete FB Get Started button |

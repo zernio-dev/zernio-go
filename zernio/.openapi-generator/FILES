@@ -1480,6 +1480,7 @@ model_facebook_album.go
 model_facebook_blocked_user.go
 model_facebook_blocked_user_ref.go
 model_facebook_or_instagram_post.go
+model_facebook_page_images.go
 model_facebook_page_info.go
 model_facebook_platform_data.go
 model_facebook_platform_data_failed_collaborators_inner.go
@@ -3644,6 +3645,7 @@ model_update_email_draft_request.go
 model_update_email_signature_request.go
 model_update_email_thread_200_response.go
 model_update_facebook_page_200_response.go
+model_update_facebook_page_images_request.go
 model_update_facebook_page_info_request.go
 model_update_facebook_page_request.go
 model_update_file_request.go

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.102055
+API version: 1.20261203.115926
 Contact: support@zernio.com
 */
 
@@ -6865,24 +6865,25 @@ func (a *AdCampaignsAPIService) GetTikTokSmartPlusAdReviewExecute(r AdCampaignsA
 }
 
 type AdCampaignsAPIListAdCampaignsRequest struct {
-	ctx          context.Context
-	ApiService   *AdCampaignsAPIService
-	includeEmpty *bool
-	page         *int32
-	limit        *int32
-	source       *string
-	platform     *string
-	status       *string
-	adAccountId  *string
-	campaignId   *string
-	pageId       *string
-	accountId    *string
-	profileId    *string
-	fromDate     *string
-	toDate       *string
-	hasDelivery  *bool
-	minSpend     *float32
-	live         *bool
+	ctx            context.Context
+	ApiService     *AdCampaignsAPIService
+	includeEmpty   *bool
+	page           *int32
+	limit          *int32
+	source         *string
+	platform       *string
+	status         *string
+	adAccountId    *string
+	campaignId     *string
+	pageId         *string
+	accountId      *string
+	profileId      *string
+	fromDate       *string
+	toDate         *string
+	hasDelivery    *bool
+	minSpend       *float32
+	includeMetrics *bool
+	live           *bool
 }
 
 // Meta only. Set true to also list campaigns with ZERO ads, with &#x60;adCount: 0&#x60; and zeroed metrics.  Campaign reads aggregate over ad documents, so such campaigns are normally invisible. The two-step create (campaign, then ads via &#x60;existingCampaignId&#x60;) leaves one behind whenever Meta rejects the ad step.  Requires &#x60;accountId&#x60; and &#x60;adAccountId&#x60;, since an empty campaign has no ad row to resolve a token or ad account from.
@@ -6970,6 +6971,12 @@ func (r AdCampaignsAPIListAdCampaignsRequest) HasDelivery(hasDelivery bool) AdCa
 // Return only campaigns whose spend between &#x60;fromDate&#x60; and &#x60;toDate&#x60; reaches this amount, in each campaign&#39;s OWN currency (the &#x60;currency&#x60; field on the campaign). Implies &#x60;hasDelivery&#x60;; &#x60;minSpend&#x3D;0&#x60; applies no filter. Mirrors the same filter on /v1/ads/tree.
 func (r AdCampaignsAPIListAdCampaignsRequest) MinSpend(minSpend float32) AdCampaignsAPIListAdCampaignsRequest {
 	r.minSpend = &minSpend
+	return r
+}
+
+// Set &#x60;false&#x60; to list the campaigns without metrics: no &#x60;metrics&#x60; field, no metrics read and no reach overlay, newest campaign first. A delivery filter (&#x60;hasDelivery&#x3D;true&#x60;, or &#x60;minSpend&#x60; above 0) needs metrics and answers 400 with it.
+func (r AdCampaignsAPIListAdCampaignsRequest) IncludeMetrics(includeMetrics bool) AdCampaignsAPIListAdCampaignsRequest {
+	r.includeMetrics = &includeMetrics
 	return r
 }
 
@@ -7099,6 +7106,13 @@ func (a *AdCampaignsAPIService) ListAdCampaignsExecute(r AdCampaignsAPIListAdCam
 	}
 	if r.minSpend != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "minSpend", r.minSpend, "form", "")
+	}
+	if r.includeMetrics != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeMetrics", r.includeMetrics, "form", "")
+	} else {
+		var defaultValue bool = true
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeMetrics", defaultValue, "form", "")
+		r.includeMetrics = &defaultValue
 	}
 	if r.live != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "live", r.live, "form", "")
@@ -7949,6 +7963,7 @@ type AdCampaignsAPIListAdsRequest struct {
 	fromDate                  *string
 	toDate                    *string
 	view                      *string
+	includeMetrics            *bool
 }
 
 // Page number (1-based)
@@ -8047,6 +8062,12 @@ func (r AdCampaignsAPIListAdsRequest) ToDate(toDate string) AdCampaignsAPIListAd
 // &#x60;full&#x60; (default) returns every field. &#x60;summary&#x60; is about 80% smaller per ad and keeps only:  - &#x60;_id&#x60;, &#x60;name&#x60;, &#x60;platform&#x60;, &#x60;status&#x60;, &#x60;platformStatus&#x60;, &#x60;servingStatuses&#x60; (left out when empty), &#x60;configuredStatus&#x60;, &#x60;reviewStatus&#x60;, &#x60;rejectionReason&#x60;, &#x60;goal&#x60;. - The platform ids, &#x60;accountId&#x60;, &#x60;profileId&#x60;, &#x60;campaignName&#x60;, &#x60;adSetName&#x60;, &#x60;budget&#x60;, &#x60;currency&#x60;, &#x60;isExternal&#x60;, &#x60;creativeType&#x60;, &#x60;platformCreatedAt&#x60;, &#x60;createdAt&#x60;. - &#x60;postId&#x60; as the post id, not the expanded post. - &#x60;creative&#x60; with only &#x60;headline&#x60;, &#x60;body&#x60; (cut to 200 characters), &#x60;linkUrl&#x60;, &#x60;callToAction&#x60; and &#x60;effectiveObjectStoryId&#x60;. - &#x60;metrics&#x60; without &#x60;costPerAction&#x60; and without any metric that is 0: an absent metric means 0.  Read one ad with &#x60;platformAdId&#x60; and &#x60;view&#x3D;full&#x60; for the rest.
 func (r AdCampaignsAPIListAdsRequest) View(view string) AdCampaignsAPIListAdsRequest {
 	r.view = &view
+	return r
+}
+
+// Set &#x60;false&#x60; to read the ads without metrics: no &#x60;metrics&#x60; field, no metrics read and no metrics backfill, so a call that only needs names and ids is cheap.
+func (r AdCampaignsAPIListAdsRequest) IncludeMetrics(includeMetrics bool) AdCampaignsAPIListAdsRequest {
+	r.includeMetrics = &includeMetrics
 	return r
 }
 
@@ -8176,6 +8197,13 @@ func (a *AdCampaignsAPIService) ListAdsExecute(r AdCampaignsAPIListAdsRequest) (
 		var defaultValue string = "full"
 		parameterAddToHeaderOrQuery(localVarQueryParams, "view", defaultValue, "form", "")
 		r.view = &defaultValue
+	}
+	if r.includeMetrics != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeMetrics", r.includeMetrics, "form", "")
+	} else {
+		var defaultValue bool = true
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeMetrics", defaultValue, "form", "")
+		r.includeMetrics = &defaultValue
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
