@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.161724
+API version: 1.20261203.163329
 Contact: support@zernio.com
 */
 
@@ -221,7 +221,7 @@ Creates a custom audience from a customer list, website visitors, a lookalike, o
 ### Audience types by platform
 
 - `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, Reddit, Snapchat and Microsoft Ads.
-- `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, and Reddit.
+- `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, Reddit and Microsoft Ads.
 - `lookalike`: Meta, TikTok, Pinterest and Google (Reddit's API cannot create one).
 - `meta_engagement`: Meta-only.
 - `tiktok_engagement`: TikTok-only.
@@ -237,6 +237,7 @@ A type sent to a platform that does not support it is a 422 `FEATURE_NOT_AVAILAB
 - Pinterest: `pixelId` is the Pinterest tag id, `retentionDays` 1-540, optional `event` (e.g. `checkout`, `addtocart`). Pinterest matches URLs exactly, so `urlContains` is a 400 there.
 - Google: no `pixelId` (the account's Google tag is used), `retentionDays` 1-540, `urlContains` defaults to `/` (all visitors). Built as a rule-based user list with prepopulation requested.
 - Reddit: `pixelId` is the Reddit pixel id, `retentionDays` 1-90. `event` is a Reddit conversion event (see below); any other value is sent as a custom event name. `urlContains` and `rule` are a 400.
+- Microsoft Ads: `pixelId` is the numeric UET tag id, `retentionDays` 1-180, optional `urlContains` (default `/`, every page). Built as a remarketing list with a page-visitors rule. `event` and `rule` are a 400.
 
 TikTok pixel events: `PAGE BROWSE` (default), `CLICK BUTTON`, `PIXEL SUBMIT FORM`, `CONTACT`, `DOWNLOAD`, `PIXEL ADD PAYMENT INFO`, `COMPLETE PAYMENT`, `INITIATE CHECKOUT`, `COMPLETE REGISTRATION`, `PRODUCT DETAIL PAGE BROWSE`, `PIXEL SEARCH`, `PIXEL ADD TO CART`, `PLACE AN ORDER`, `PIXEL ADD TO WISHLIST`, `PIXEL SUBSCRIBE`.
 
