@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.191250
+API version: 1.20261203.201850
 Contact: support@zernio.com
 */
 
@@ -30,6 +30,10 @@ type AdTreeResponse struct {
 	ResultMetrics []CampaignResultMetric `json:"resultMetrics,omitempty"`
 	// Meta only. Present and true while historical data is being backfilled.
 	BackfillPending *bool `json:"backfillPending,omitempty"`
+	// The `depth` this answer was built at (the request's, or `ad` by default). At `campaign` every `adSets[]` is empty and at `adset` every `ads[]` is empty, while the counts still count them.
+	Depth *string `json:"depth,omitempty"`
+	// Only when `depth` cut a level: what was left out and the `depth` that returns it, for example `adSets omitted at depth=campaign; pass depth=adset for ad sets or depth=ad for ad sets and ads.`
+	DepthNote *string `json:"depthNote,omitempty"`
 }
 
 // NewAdTreeResponse instantiates a new AdTreeResponse object
@@ -252,6 +256,70 @@ func (o *AdTreeResponse) SetBackfillPending(v bool) {
 	o.BackfillPending = &v
 }
 
+// GetDepth returns the Depth field value if set, zero value otherwise.
+func (o *AdTreeResponse) GetDepth() string {
+	if o == nil || IsNil(o.Depth) {
+		var ret string
+		return ret
+	}
+	return *o.Depth
+}
+
+// GetDepthOk returns a tuple with the Depth field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdTreeResponse) GetDepthOk() (*string, bool) {
+	if o == nil || IsNil(o.Depth) {
+		return nil, false
+	}
+	return o.Depth, true
+}
+
+// HasDepth returns a boolean if a field has been set.
+func (o *AdTreeResponse) HasDepth() bool {
+	if o != nil && !IsNil(o.Depth) {
+		return true
+	}
+
+	return false
+}
+
+// SetDepth gets a reference to the given string and assigns it to the Depth field.
+func (o *AdTreeResponse) SetDepth(v string) {
+	o.Depth = &v
+}
+
+// GetDepthNote returns the DepthNote field value if set, zero value otherwise.
+func (o *AdTreeResponse) GetDepthNote() string {
+	if o == nil || IsNil(o.DepthNote) {
+		var ret string
+		return ret
+	}
+	return *o.DepthNote
+}
+
+// GetDepthNoteOk returns a tuple with the DepthNote field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdTreeResponse) GetDepthNoteOk() (*string, bool) {
+	if o == nil || IsNil(o.DepthNote) {
+		return nil, false
+	}
+	return o.DepthNote, true
+}
+
+// HasDepthNote returns a boolean if a field has been set.
+func (o *AdTreeResponse) HasDepthNote() bool {
+	if o != nil && !IsNil(o.DepthNote) {
+		return true
+	}
+
+	return false
+}
+
+// SetDepthNote gets a reference to the given string and assigns it to the DepthNote field.
+func (o *AdTreeResponse) SetDepthNote(v string) {
+	o.DepthNote = &v
+}
+
 func (o AdTreeResponse) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -279,6 +347,12 @@ func (o AdTreeResponse) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.BackfillPending) {
 		toSerialize["backfillPending"] = o.BackfillPending
+	}
+	if !IsNil(o.Depth) {
+		toSerialize["depth"] = o.Depth
+	}
+	if !IsNil(o.DepthNote) {
+		toSerialize["depthNote"] = o.DepthNote
 	}
 	return toSerialize, nil
 }
