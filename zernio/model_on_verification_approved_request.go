@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.201850
+API version: 1.20261203.220125
 Contact: support@zernio.com
 */
 
@@ -23,6 +23,8 @@ var _ MappedNullable = &OnVerificationApprovedRequest{}
 type OnVerificationApprovedRequest struct {
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
 	Test *bool `json:"test,omitempty"`
+	// Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.
+	Truncated *bool `json:"truncated,omitempty"`
 	// Stable webhook event ID: the dedupe key, also sent as the X-Zernio-Event-Id header and identical on every retry and redelivery. It identifies the event only, never an account or other resource.
 	Id    *string `json:"id,omitempty"`
 	Event *string `json:"event,omitempty"`
@@ -78,6 +80,38 @@ func (o *OnVerificationApprovedRequest) HasTest() bool {
 // SetTest gets a reference to the given bool and assigns it to the Test field.
 func (o *OnVerificationApprovedRequest) SetTest(v bool) {
 	o.Test = &v
+}
+
+// GetTruncated returns the Truncated field value if set, zero value otherwise.
+func (o *OnVerificationApprovedRequest) GetTruncated() bool {
+	if o == nil || IsNil(o.Truncated) {
+		var ret bool
+		return ret
+	}
+	return *o.Truncated
+}
+
+// GetTruncatedOk returns a tuple with the Truncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OnVerificationApprovedRequest) GetTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Truncated) {
+		return nil, false
+	}
+	return o.Truncated, true
+}
+
+// HasTruncated returns a boolean if a field has been set.
+func (o *OnVerificationApprovedRequest) HasTruncated() bool {
+	if o != nil && !IsNil(o.Truncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetTruncated gets a reference to the given bool and assigns it to the Truncated field.
+func (o *OnVerificationApprovedRequest) SetTruncated(v bool) {
+	o.Truncated = &v
 }
 
 // GetId returns the Id field value if set, zero value otherwise.
@@ -220,6 +254,9 @@ func (o OnVerificationApprovedRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Test) {
 		toSerialize["test"] = o.Test
+	}
+	if !IsNil(o.Truncated) {
+		toSerialize["truncated"] = o.Truncated
 	}
 	if !IsNil(o.Id) {
 		toSerialize["id"] = o.Id
