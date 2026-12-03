@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.181421
+API version: 1.20261203.182753
 Contact: support@zernio.com
 */
 
@@ -27,6 +27,8 @@ type ListAdGroupAssets200Response struct {
 	StructuredSnippets []ListAdGroupAssets200ResponseStructuredSnippetsInner `json:"structuredSnippets,omitempty"`
 	CallAssets         []ListAdGroupAssets200ResponseCallAssetsInner         `json:"callAssets,omitempty"`
 	Images             []ListAdGroupAssets200ResponseImagesInner             `json:"images,omitempty"`
+	// Every other linked asset, such as ones Google added automatically. Detach one with DELETE using its adGroupAssetResourceName.
+	OtherAssets []ListAdGroupAssets200ResponseOtherAssetsInner `json:"otherAssets,omitempty"`
 	// Time of the cached Google read. Null when no cache was used.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when exhausted quota required returning the last successful read.
@@ -242,6 +244,38 @@ func (o *ListAdGroupAssets200Response) SetImages(v []ListAdGroupAssets200Respons
 	o.Images = v
 }
 
+// GetOtherAssets returns the OtherAssets field value if set, zero value otherwise.
+func (o *ListAdGroupAssets200Response) GetOtherAssets() []ListAdGroupAssets200ResponseOtherAssetsInner {
+	if o == nil || IsNil(o.OtherAssets) {
+		var ret []ListAdGroupAssets200ResponseOtherAssetsInner
+		return ret
+	}
+	return o.OtherAssets
+}
+
+// GetOtherAssetsOk returns a tuple with the OtherAssets field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListAdGroupAssets200Response) GetOtherAssetsOk() ([]ListAdGroupAssets200ResponseOtherAssetsInner, bool) {
+	if o == nil || IsNil(o.OtherAssets) {
+		return nil, false
+	}
+	return o.OtherAssets, true
+}
+
+// HasOtherAssets returns a boolean if a field has been set.
+func (o *ListAdGroupAssets200Response) HasOtherAssets() bool {
+	if o != nil && !IsNil(o.OtherAssets) {
+		return true
+	}
+
+	return false
+}
+
+// SetOtherAssets gets a reference to the given []ListAdGroupAssets200ResponseOtherAssetsInner and assigns it to the OtherAssets field.
+func (o *ListAdGroupAssets200Response) SetOtherAssets(v []ListAdGroupAssets200ResponseOtherAssetsInner) {
+	o.OtherAssets = v
+}
+
 // GetCachedAt returns the CachedAt field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *ListAdGroupAssets200Response) GetCachedAt() time.Time {
 	if o == nil || IsNil(o.CachedAt.Get()) {
@@ -344,6 +378,9 @@ func (o ListAdGroupAssets200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Images) {
 		toSerialize["images"] = o.Images
+	}
+	if !IsNil(o.OtherAssets) {
+		toSerialize["otherAssets"] = o.OtherAssets
 	}
 	if o.CachedAt.IsSet() {
 		toSerialize["cachedAt"] = o.CachedAt.Get()
