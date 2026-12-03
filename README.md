@@ -330,6 +330,7 @@ func main() {
 | `client.ConnectAPI.ConnectAwinCredentials(ctx)` | Connect an Awin advertiser |
 | `client.ConnectAPI.ConnectBlueskyCredentials(ctx)` | Connect Bluesky account |
 | `client.ConnectAPI.ConnectChargebeeCredentials(ctx)` | Connect a Chargebee site |
+| `client.ConnectAPI.ConnectCustomEndpointCredentials(ctx)` | Connect a custom endpoint |
 | `client.ConnectAPI.ConnectDiscordChannel(ctx)` | Connect a Discord channel |
 | `client.ConnectAPI.ConnectImpactCredentials(ctx)` | Connect an Impact program |
 | `client.ConnectAPI.ConnectKlaviyoCredentials(ctx)` | Connect a Klaviyo account |
@@ -1086,6 +1087,7 @@ func main() {
 | `client.ConversionsAPI.RotateTrackingSiteKey(ctx)` | Rotate a tracking site's key |
 | `client.ConversionsAPI.SendConversions(ctx)` | Send conversion events to one destination (legacy) |
 | `client.ConversionsAPI.SendEvents(ctx)` | Send events to every destination |
+| `client.ConversionsAPI.TestCustomEndpoint(ctx)` | Send a test event to a custom endpoint |
 
 ### Creator Campaigns
 | Method | Description |
