@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.15157
+API version: 1.20261203.90745
 Contact: support@zernio.com
 */
 
@@ -33,6 +33,8 @@ type ListFormLeads200ResponseLeadsInner struct {
 	FieldData   []map[string]interface{} `json:"fieldData,omitempty"`
 	// Meta lead forms only: the answer to every custom disclaimer checkbox, required or optional. Empty when the form has none, and may be empty on leads stored before 2026-10-22. LinkedIn leads do not carry the field.
 	Consents []AdLeadConsent `json:"consents,omitempty"`
+	// Where the lead was submitted, from the platform field of Meta's lead. Null when Meta does not return it, and on leads stored before 2026-12-03.
+	PublisherPlatform NullableString `json:"publisherPlatform,omitempty"`
 }
 
 // NewListFormLeads200ResponseLeadsInner instantiates a new ListFormLeads200ResponseLeadsInner object
@@ -362,6 +364,49 @@ func (o *ListFormLeads200ResponseLeadsInner) SetConsents(v []AdLeadConsent) {
 	o.Consents = v
 }
 
+// GetPublisherPlatform returns the PublisherPlatform field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListFormLeads200ResponseLeadsInner) GetPublisherPlatform() string {
+	if o == nil || IsNil(o.PublisherPlatform.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PublisherPlatform.Get()
+}
+
+// GetPublisherPlatformOk returns a tuple with the PublisherPlatform field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListFormLeads200ResponseLeadsInner) GetPublisherPlatformOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PublisherPlatform.Get(), o.PublisherPlatform.IsSet()
+}
+
+// HasPublisherPlatform returns a boolean if a field has been set.
+func (o *ListFormLeads200ResponseLeadsInner) HasPublisherPlatform() bool {
+	if o != nil && o.PublisherPlatform.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPublisherPlatform gets a reference to the given NullableString and assigns it to the PublisherPlatform field.
+func (o *ListFormLeads200ResponseLeadsInner) SetPublisherPlatform(v string) {
+	o.PublisherPlatform.Set(&v)
+}
+
+// SetPublisherPlatformNil sets the value for PublisherPlatform to be an explicit nil
+func (o *ListFormLeads200ResponseLeadsInner) SetPublisherPlatformNil() {
+	o.PublisherPlatform.Set(nil)
+}
+
+// UnsetPublisherPlatform ensures that no value is present for PublisherPlatform, not even an explicit nil
+func (o *ListFormLeads200ResponseLeadsInner) UnsetPublisherPlatform() {
+	o.PublisherPlatform.Unset()
+}
+
 func (o ListFormLeads200ResponseLeadsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -398,6 +443,9 @@ func (o ListFormLeads200ResponseLeadsInner) ToMap() (map[string]interface{}, err
 	}
 	if !IsNil(o.Consents) {
 		toSerialize["consents"] = o.Consents
+	}
+	if o.PublisherPlatform.IsSet() {
+		toSerialize["publisherPlatform"] = o.PublisherPlatform.Get()
 	}
 	return toSerialize, nil
 }

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.15157
+API version: 1.20261203.90745
 Contact: support@zernio.com
 */
 
@@ -41,6 +41,8 @@ type WebhookPayloadLeadLead struct {
 	Fields map[string]string `json:"fields"`
 	// Sent on every delivery since 2026-10-25. Absent when an older event is redelivered, since redeliveries replay the stored payload.
 	Consents []AdLeadConsent `json:"consents,omitempty"`
+	// Meta leads only: where the lead was submitted, read from the platform field of Meta's lead (`fb` or `ig`). Null for other networks and when Meta does not return it. Absent on redeliveries of events sent before 2026-12-03.
+	PublisherPlatform NullableString `json:"publisherPlatform,omitempty"`
 	// True when the lead came from an organic post rather than a paid ad
 	IsOrganic bool `json:"isOrganic"`
 	// When the lead was submitted, as the source reports it (ISO 8601). For POST /v1/leads, the submittedAt sent, or when Zernio received the lead.
@@ -415,6 +417,49 @@ func (o *WebhookPayloadLeadLead) SetConsents(v []AdLeadConsent) {
 	o.Consents = v
 }
 
+// GetPublisherPlatform returns the PublisherPlatform field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPayloadLeadLead) GetPublisherPlatform() string {
+	if o == nil || IsNil(o.PublisherPlatform.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PublisherPlatform.Get()
+}
+
+// GetPublisherPlatformOk returns a tuple with the PublisherPlatform field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPayloadLeadLead) GetPublisherPlatformOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PublisherPlatform.Get(), o.PublisherPlatform.IsSet()
+}
+
+// HasPublisherPlatform returns a boolean if a field has been set.
+func (o *WebhookPayloadLeadLead) HasPublisherPlatform() bool {
+	if o != nil && o.PublisherPlatform.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPublisherPlatform gets a reference to the given NullableString and assigns it to the PublisherPlatform field.
+func (o *WebhookPayloadLeadLead) SetPublisherPlatform(v string) {
+	o.PublisherPlatform.Set(&v)
+}
+
+// SetPublisherPlatformNil sets the value for PublisherPlatform to be an explicit nil
+func (o *WebhookPayloadLeadLead) SetPublisherPlatformNil() {
+	o.PublisherPlatform.Set(nil)
+}
+
+// UnsetPublisherPlatform ensures that no value is present for PublisherPlatform, not even an explicit nil
+func (o *WebhookPayloadLeadLead) UnsetPublisherPlatform() {
+	o.PublisherPlatform.Unset()
+}
+
 // GetIsOrganic returns the IsOrganic field value
 func (o *WebhookPayloadLeadLead) GetIsOrganic() bool {
 	if o == nil {
@@ -494,6 +539,9 @@ func (o WebhookPayloadLeadLead) ToMap() (map[string]interface{}, error) {
 	toSerialize["fields"] = o.Fields
 	if !IsNil(o.Consents) {
 		toSerialize["consents"] = o.Consents
+	}
+	if o.PublisherPlatform.IsSet() {
+		toSerialize["publisherPlatform"] = o.PublisherPlatform.Get()
 	}
 	toSerialize["isOrganic"] = o.IsOrganic
 	toSerialize["createdAt"] = o.CreatedAt

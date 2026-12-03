@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.15157
+API version: 1.20261203.90745
 Contact: support@zernio.com
 */
 
@@ -34,7 +34,9 @@ type AdLead struct {
 	AdsetId   NullableString `json:"adsetId,omitempty"`
 	// On LinkedIn, this is the LinkedIn Campaign id, which corresponds to platformAdSetId on GET /v1/ads (LinkedIn's Campaign Group is Zernio's campaign).
 	CampaignId NullableString `json:"campaignId,omitempty"`
-	IsOrganic  *bool          `json:"isOrganic,omitempty"`
+	// Meta leads only: where the lead was submitted, read from the platform field of Meta's lead (`fb` or `ig`). Null for other networks, for leads stored before 2026-12-03, and when Meta does not return it.
+	PublisherPlatform NullableString `json:"publisherPlatform,omitempty"`
+	IsOrganic         *bool          `json:"isOrganic,omitempty"`
 	// ISO 8601.
 	CreatedTime NullableString `json:"createdTime,omitempty"`
 	// Question key → answer. On LinkedIn, the key is the lowercased predefinedField, else the question name, else the numeric questionId; multiple-choice values are option labels (unlike Meta, which returns the option key).
@@ -419,6 +421,49 @@ func (o *AdLead) SetCampaignIdNil() {
 // UnsetCampaignId ensures that no value is present for CampaignId, not even an explicit nil
 func (o *AdLead) UnsetCampaignId() {
 	o.CampaignId.Unset()
+}
+
+// GetPublisherPlatform returns the PublisherPlatform field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AdLead) GetPublisherPlatform() string {
+	if o == nil || IsNil(o.PublisherPlatform.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PublisherPlatform.Get()
+}
+
+// GetPublisherPlatformOk returns a tuple with the PublisherPlatform field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AdLead) GetPublisherPlatformOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PublisherPlatform.Get(), o.PublisherPlatform.IsSet()
+}
+
+// HasPublisherPlatform returns a boolean if a field has been set.
+func (o *AdLead) HasPublisherPlatform() bool {
+	if o != nil && o.PublisherPlatform.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPublisherPlatform gets a reference to the given NullableString and assigns it to the PublisherPlatform field.
+func (o *AdLead) SetPublisherPlatform(v string) {
+	o.PublisherPlatform.Set(&v)
+}
+
+// SetPublisherPlatformNil sets the value for PublisherPlatform to be an explicit nil
+func (o *AdLead) SetPublisherPlatformNil() {
+	o.PublisherPlatform.Set(nil)
+}
+
+// UnsetPublisherPlatform ensures that no value is present for PublisherPlatform, not even an explicit nil
+func (o *AdLead) UnsetPublisherPlatform() {
+	o.PublisherPlatform.Unset()
 }
 
 // GetIsOrganic returns the IsOrganic field value if set, zero value otherwise.
@@ -1026,6 +1071,9 @@ func (o AdLead) ToMap() (map[string]interface{}, error) {
 	}
 	if o.CampaignId.IsSet() {
 		toSerialize["campaignId"] = o.CampaignId.Get()
+	}
+	if o.PublisherPlatform.IsSet() {
+		toSerialize["publisherPlatform"] = o.PublisherPlatform.Get()
 	}
 	if !IsNil(o.IsOrganic) {
 		toSerialize["isOrganic"] = o.IsOrganic
