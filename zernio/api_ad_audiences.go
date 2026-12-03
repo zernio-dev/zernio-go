@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.155704
+API version: 1.20261203.160429
 Contact: support@zernio.com
 */
 
@@ -57,9 +57,11 @@ Phone is the one key the platforms disagree on: Meta hashes the digits with the 
 | Meta | every key except `xHandle` |
 | Google | `email`, `phone`, and the address (`firstName`, `lastName`, `country`, `zip`) when all four are present with `country` and `zip` in plaintext |
 | X | `email`, `xHandle` |
-| TikTok, LinkedIn, Pinterest, Reddit | `email` |
+| TikTok, LinkedIn, Pinterest, Reddit, Microsoft Ads | `email` |
 
 Keys a platform does not use are ignored. A row with none of the keys that platform uses counts in `numInvalid`.
+
+Microsoft Ads only accepts uploads once the ad account has accepted Microsoft's Customer Match terms in Microsoft Advertising (Tools > Audiences). Zernio never accepts them for you. Until then an upload answers 400 `custom_audience_terms_not_accepted` with a hint.
 
 ### Large lists
 
@@ -218,7 +220,7 @@ Creates a custom audience from a customer list, website visitors, a lookalike, o
 
 ### Audience types by platform
 
-- `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, and Reddit.
+- `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, Reddit, Snapchat and Microsoft Ads.
 - `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, and Reddit.
 - `lookalike`: Meta, TikTok, Pinterest and Google (Reddit's API cannot create one).
 - `meta_engagement`: Meta-only.
@@ -407,7 +409,7 @@ Removes the audience on its ad platform, then deletes the Zernio record.
 
 ### By platform
 
-- Deleted: Meta, Google, TikTok, LinkedIn list and engagement segments, X, and Reddit.
+- Deleted: Meta, Google, TikTok, LinkedIn list and engagement segments, X, Reddit, Snapchat and Microsoft Ads.
 - Archived (how those platforms remove them): Pinterest audiences and LinkedIn `website_retargeting` segments.
 - Local only: `saved_targeting` audiences exist only on Zernio, so only the local record is removed.
 
@@ -873,7 +875,7 @@ ListAdAudiences List custom audiences
 
 Lists the custom audiences in an ad account so you can reuse them for targeting.
 
-Supports Meta, Google, TikTok, Pinterest, LinkedIn, X, and Reddit.
+Supports Meta, Google, TikTok, Pinterest, LinkedIn, X, Reddit, Snapchat and Microsoft Ads.
 
 On Reddit, `size` is the lower bound of Reddit's matched-users range, and `status` is `too_small`
 while the list has matched fewer than 1,000 people.
@@ -1248,7 +1250,7 @@ func (r AdAudiencesAPIRemoveUsersFromAdAudienceRequest) Execute() (*RemoveUsersF
 /*
 RemoveUsersFromAdAudience Remove users from audience
 
-Removes people from a customer list audience on Meta, Google Ads, TikTok, LinkedIn, Pinterest, X, Reddit or Snapchat. Same body as
+Removes people from a customer list audience on Meta, Google Ads, TikTok, LinkedIn, Pinterest, X, Reddit, Snapchat or Microsoft Ads. Same body as
 `POST /v1/ads/audiences/{audienceId}/users`: plaintext keys are normalized and SHA-256 hashed
 exactly like an upload and hashed keys are sent as is, so a row removes the person it added.
 
