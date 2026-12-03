@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.160429
+API version: 1.20261203.161724
 Contact: support@zernio.com
 */
 
@@ -75,7 +75,7 @@ type TargetingSpec struct {
 	JobTitles []string `json:"jobTitles,omitempty"`
 	// LinkedIn B2B only. Member skills (e.g. Python, Recruiting): skill URN id fragments, or the full urn:li:skill:* URN from /v1/ads/targeting/search?dimension=skill. Values are ORed; the facet is ANDed with the other facets. On an ad set update an empty list removes the skills.
 	Skills []string `json:"skills,omitempty"`
-	// Platform audience IDs to include, as returned by GET /v1/ads/audiences:  - Meta: custom audience ids. - TikTok: audience ids. - Pinterest: customer list ids. - LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400. - Google: user list ids. - X: custom audience ids. - Reddit: custom audience ids, as returned by GET /v1/ads/audiences (audiences created through Zernio or in Reddit Ads Manager). - OpenAI: not supported (400).
+	// Platform audience IDs to include, as returned by GET /v1/ads/audiences:  - Meta: custom audience ids. - TikTok: audience ids. - Pinterest: customer list ids. - LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400. - Google: user list ids. - X: custom audience ids. - Reddit: custom audience ids, as returned by GET /v1/ads/audiences (audiences created through Zernio or in Reddit Ads Manager). - Microsoft Ads: numeric customer list ids (platformAudienceId). On a new ad group, included audiences are target and bid: its ads serve only to those audiences. Excluded ones become negative audiences. - OpenAI: not supported (400).
 	AudienceInclude []string `json:"audienceInclude,omitempty"`
 	// Platform audience IDs to exclude; same ID formats as audienceInclude. Not supported on OpenAI (400).
 	AudienceExclude []string `json:"audienceExclude,omitempty"`
