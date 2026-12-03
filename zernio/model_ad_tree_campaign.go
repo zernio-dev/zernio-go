@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.91811
+API version: 1.20261203.94049
 Contact: support@zernio.com
 */
 
@@ -22,10 +22,12 @@ var _ MappedNullable = &AdTreeCampaign{}
 // AdTreeCampaign Campaign with nested ad sets and rolled-up metrics
 type AdTreeCampaign struct {
 	// Only with `results=true`. The values you sent for this campaign over the range, plus each formula they allow, by metric key. A metric with no value is absent.
-	Results            map[string]float32 `json:"results,omitempty"`
-	PlatformCampaignId *string            `json:"platformCampaignId,omitempty"`
-	Platform           *string            `json:"platform,omitempty"`
-	CampaignName       *string            `json:"campaignName,omitempty"`
+	Results map[string]float32 `json:"results,omitempty"`
+	// Only with `results=true`, on a Google campaign. Why a formula that reads Google Ads per-conversion-action values has no value in `results`, by metric key:  - `loading`: those values are still syncing for the range. They usually land within minutes of saving the formula. - `before_history`: the range starts more than 90 days ago, and those values are not stored for it.
+	ResultStates       map[string]string `json:"resultStates,omitempty"`
+	PlatformCampaignId *string           `json:"platformCampaignId,omitempty"`
+	Platform           *string           `json:"platform,omitempty"`
+	CampaignName       *string           `json:"campaignName,omitempty"`
 	// Earliest `platformCreatedAt` across every ad in the campaign (platform ad creation time; falls back to `createdAt`, Zernio's sync time, for ads synced before that field existed).  Not the platform campaign's own creation time (Meta's `Campaign.created_time` etc. is not synced). A campaign created empty and populated later shows its first ad's time, not the campaign's.  Usable for sorting \"most recently created\" without the numeric-campaign-id heuristic. Same source as `AdTreeAdSet.createdTime` and `Ad.platformCreatedAt`; mirrors `AdCampaign.earliestAd`.
 	CreatedTime NullableTime `json:"createdTime,omitempty"`
 	// Delivery status derived from child ad statuses. Reads `paused` when the campaign is switched off on the platform (`platformCampaignStatus`), even while its ads still report their own switch as on. Distinct from `reviewStatus`, which reflects the platform-side review state.
@@ -129,6 +131,38 @@ func (o *AdTreeCampaign) HasResults() bool {
 // SetResults gets a reference to the given map[string]float32 and assigns it to the Results field.
 func (o *AdTreeCampaign) SetResults(v map[string]float32) {
 	o.Results = v
+}
+
+// GetResultStates returns the ResultStates field value if set, zero value otherwise.
+func (o *AdTreeCampaign) GetResultStates() map[string]string {
+	if o == nil || IsNil(o.ResultStates) {
+		var ret map[string]string
+		return ret
+	}
+	return o.ResultStates
+}
+
+// GetResultStatesOk returns a tuple with the ResultStates field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdTreeCampaign) GetResultStatesOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.ResultStates) {
+		return map[string]string{}, false
+	}
+	return o.ResultStates, true
+}
+
+// HasResultStates returns a boolean if a field has been set.
+func (o *AdTreeCampaign) HasResultStates() bool {
+	if o != nil && !IsNil(o.ResultStates) {
+		return true
+	}
+
+	return false
+}
+
+// SetResultStates gets a reference to the given map[string]string and assigns it to the ResultStates field.
+func (o *AdTreeCampaign) SetResultStates(v map[string]string) {
+	o.ResultStates = v
 }
 
 // GetPlatformCampaignId returns the PlatformCampaignId field value if set, zero value otherwise.
@@ -1321,6 +1355,9 @@ func (o AdTreeCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Results) {
 		toSerialize["results"] = o.Results
+	}
+	if !IsNil(o.ResultStates) {
+		toSerialize["resultStates"] = o.ResultStates
 	}
 	if !IsNil(o.PlatformCampaignId) {
 		toSerialize["platformCampaignId"] = o.PlatformCampaignId
