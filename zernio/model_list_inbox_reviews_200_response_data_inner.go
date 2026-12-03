@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.90745
+API version: 1.20261203.91811
 Contact: support@zernio.com
 */
 
@@ -43,9 +43,11 @@ type ListInboxReviews200ResponseDataInner struct {
 	// Number of photos attached to the review (photos only; videos are not counted). Google Business Profile only; 0 for other platforms.
 	PhotoCount *int32 `json:"photoCount,omitempty"`
 	// Photos attached to the review. Google Business Profile only; always an empty array for other platforms.
-	Photos    []ListInboxReviews200ResponseDataInnerPhotosInner `json:"photos,omitempty"`
-	Reply     *ListInboxReviews200ResponseDataInnerReply        `json:"reply,omitempty"`
-	ReviewUrl NullableString                                    `json:"reviewUrl,omitempty"`
+	Photos []ListInboxReviews200ResponseDataInnerPhotosInner `json:"photos,omitempty"`
+	Reply  *ListInboxReviews200ResponseDataInnerReply        `json:"reply,omitempty"`
+	// Facebook only: every comment on the review, the Page's own replies and the reviewer's answers alike, in thread order (each top-level comment, oldest first, followed by its answers).  Up to 25 top-level comments and 25 answers to each. reply is the first top-level comment of the Page. Absent on Google Business Profile, which keeps a single reply.
+	Replies   []ListInboxReviews200ResponseDataInnerRepliesInner `json:"replies,omitempty"`
+	ReviewUrl NullableString                                     `json:"reviewUrl,omitempty"`
 }
 
 // NewListInboxReviews200ResponseDataInner instantiates a new ListInboxReviews200ResponseDataInner object
@@ -610,6 +612,38 @@ func (o *ListInboxReviews200ResponseDataInner) SetReply(v ListInboxReviews200Res
 	o.Reply = &v
 }
 
+// GetReplies returns the Replies field value if set, zero value otherwise.
+func (o *ListInboxReviews200ResponseDataInner) GetReplies() []ListInboxReviews200ResponseDataInnerRepliesInner {
+	if o == nil || IsNil(o.Replies) {
+		var ret []ListInboxReviews200ResponseDataInnerRepliesInner
+		return ret
+	}
+	return o.Replies
+}
+
+// GetRepliesOk returns a tuple with the Replies field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListInboxReviews200ResponseDataInner) GetRepliesOk() ([]ListInboxReviews200ResponseDataInnerRepliesInner, bool) {
+	if o == nil || IsNil(o.Replies) {
+		return nil, false
+	}
+	return o.Replies, true
+}
+
+// HasReplies returns a boolean if a field has been set.
+func (o *ListInboxReviews200ResponseDataInner) HasReplies() bool {
+	if o != nil && !IsNil(o.Replies) {
+		return true
+	}
+
+	return false
+}
+
+// SetReplies gets a reference to the given []ListInboxReviews200ResponseDataInnerRepliesInner and assigns it to the Replies field.
+func (o *ListInboxReviews200ResponseDataInner) SetReplies(v []ListInboxReviews200ResponseDataInnerRepliesInner) {
+	o.Replies = v
+}
+
 // GetReviewUrl returns the ReviewUrl field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *ListInboxReviews200ResponseDataInner) GetReviewUrl() string {
 	if o == nil || IsNil(o.ReviewUrl.Get()) {
@@ -710,6 +744,9 @@ func (o ListInboxReviews200ResponseDataInner) ToMap() (map[string]interface{}, e
 	}
 	if !IsNil(o.Reply) {
 		toSerialize["reply"] = o.Reply
+	}
+	if !IsNil(o.Replies) {
+		toSerialize["replies"] = o.Replies
 	}
 	if o.ReviewUrl.IsSet() {
 		toSerialize["reviewUrl"] = o.ReviewUrl.Get()

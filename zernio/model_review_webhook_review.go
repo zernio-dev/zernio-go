@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.90745
+API version: 1.20261203.91811
 Contact: support@zernio.com
 */
 
@@ -38,6 +38,8 @@ type ReviewWebhookReview struct {
 	// Whether the connected account has replied to this review.
 	Replied bool                      `json:"hasReply"`
 	Reply   *ReviewWebhookReviewReply `json:"reply,omitempty"`
+	// Facebook only: every comment on the review, the Page's own replies and the reviewer's answers alike, in thread order (each top-level comment, oldest first, followed by its answers).  Up to 25 top-level comments and 25 answers to each. reply is the first top-level comment of the Page. Empty on review.new. Absent on Google Business Profile.
+	Replies []ReviewWebhookReviewRepliesInner `json:"replies,omitempty"`
 }
 
 type _ReviewWebhookReview ReviewWebhookReview
@@ -300,6 +302,38 @@ func (o *ReviewWebhookReview) SetReply(v ReviewWebhookReviewReply) {
 	o.Reply = &v
 }
 
+// GetReplies returns the Replies field value if set, zero value otherwise.
+func (o *ReviewWebhookReview) GetReplies() []ReviewWebhookReviewRepliesInner {
+	if o == nil || IsNil(o.Replies) {
+		var ret []ReviewWebhookReviewRepliesInner
+		return ret
+	}
+	return o.Replies
+}
+
+// GetRepliesOk returns a tuple with the Replies field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ReviewWebhookReview) GetRepliesOk() ([]ReviewWebhookReviewRepliesInner, bool) {
+	if o == nil || IsNil(o.Replies) {
+		return nil, false
+	}
+	return o.Replies, true
+}
+
+// HasReplies returns a boolean if a field has been set.
+func (o *ReviewWebhookReview) HasReplies() bool {
+	if o != nil && !IsNil(o.Replies) {
+		return true
+	}
+
+	return false
+}
+
+// SetReplies gets a reference to the given []ReviewWebhookReviewRepliesInner and assigns it to the Replies field.
+func (o *ReviewWebhookReview) SetReplies(v []ReviewWebhookReviewRepliesInner) {
+	o.Replies = v
+}
+
 func (o ReviewWebhookReview) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -322,6 +356,9 @@ func (o ReviewWebhookReview) ToMap() (map[string]interface{}, error) {
 	toSerialize["hasReply"] = o.Replied
 	if !IsNil(o.Reply) {
 		toSerialize["reply"] = o.Reply
+	}
+	if !IsNil(o.Replies) {
+		toSerialize["replies"] = o.Replies
 	}
 	return toSerialize, nil
 }
