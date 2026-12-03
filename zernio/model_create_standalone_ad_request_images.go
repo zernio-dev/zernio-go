@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.163329
+API version: 1.20261203.171649
 Contact: support@zernio.com
 */
 
@@ -18,12 +18,14 @@ import (
 // checks if the CreateStandaloneAdRequestImages type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateStandaloneAdRequestImages{}
 
-// CreateStandaloneAdRequestImages Google Display (Responsive Display Ads) only. Google RDA requires both a landscape (1.91:1) and a square (1:1) marketing image; sending only one is rejected upstream as 'Too few.' (NOT_ENOUGH_*_MARKETING_IMAGE_ASSET). Supply both URLs here.  Either this field or the legacy `imageUrl` can provide the landscape, but `square` has no legacy counterpart, so it must be set here for Display.
+// CreateStandaloneAdRequestImages Google Display (Responsive Display Ads): `landscape` and `square`. Google RDA requires both a landscape (1.91:1) and a square (1:1) marketing image; sending only one is rejected upstream as 'Too few.' (NOT_ENOUGH_*_MARKETING_IMAGE_ASSET). Supply both URLs here.  Google Search: `logo` only, the campaign's business logo.  Either this field or the legacy `imageUrl` can provide the landscape, but `square` has no legacy counterpart, so it must be set here for Display.
 type CreateStandaloneAdRequestImages struct {
 	// Landscape 1.91:1 marketing image URL (e.g. 1200x628). Also accepted via the top-level `imageUrl` for backward compatibility.
 	Landscape *string `json:"landscape,omitempty"`
 	// Square 1:1 marketing image URL (e.g. 1080x1080). Required for Google Display.
 	Square *string `json:"square,omitempty"`
+	// Google Search only (ignored on every other campaign type and on Microsoft Ads). The business logo shown with the ads of the new campaign, attached to it after the create as a campaign asset (`field_type` BUSINESS_LOGO) when Google accepts it.  It never fails the create: when it is not attached, the response carries a `business_logo_not_attached:` (or `business_identity_not_attached:`) entry in `warnings` with the reason.  - PNG or JPG, square (1:1), at least 128x128 (1200x1200 recommended), at most 5120 KB. Zernio downloads it first and skips it with a warning when it is not. - Google accepts it only for an account that completed Advertiser verification and has recent Search activity, when it matches the verified business and appears on the landing page. - Only a create that makes the campaign attaches it; with `existingCampaignId` or `adSetId` the existing campaign keeps its own. - The response's `creative.businessLogo` echoes the URL with the Google asset `resourceName`. Read its approval with GET /v1/ads/campaigns/{campaignId}/assets (`businessLogos`).
+	Logo *string `json:"logo,omitempty"`
 }
 
 // NewCreateStandaloneAdRequestImages instantiates a new CreateStandaloneAdRequestImages object
@@ -107,6 +109,38 @@ func (o *CreateStandaloneAdRequestImages) SetSquare(v string) {
 	o.Square = &v
 }
 
+// GetLogo returns the Logo field value if set, zero value otherwise.
+func (o *CreateStandaloneAdRequestImages) GetLogo() string {
+	if o == nil || IsNil(o.Logo) {
+		var ret string
+		return ret
+	}
+	return *o.Logo
+}
+
+// GetLogoOk returns a tuple with the Logo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateStandaloneAdRequestImages) GetLogoOk() (*string, bool) {
+	if o == nil || IsNil(o.Logo) {
+		return nil, false
+	}
+	return o.Logo, true
+}
+
+// HasLogo returns a boolean if a field has been set.
+func (o *CreateStandaloneAdRequestImages) HasLogo() bool {
+	if o != nil && !IsNil(o.Logo) {
+		return true
+	}
+
+	return false
+}
+
+// SetLogo gets a reference to the given string and assigns it to the Logo field.
+func (o *CreateStandaloneAdRequestImages) SetLogo(v string) {
+	o.Logo = &v
+}
+
 func (o CreateStandaloneAdRequestImages) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -122,6 +156,9 @@ func (o CreateStandaloneAdRequestImages) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.Square) {
 		toSerialize["square"] = o.Square
+	}
+	if !IsNil(o.Logo) {
+		toSerialize["logo"] = o.Logo
 	}
 	return toSerialize, nil
 }

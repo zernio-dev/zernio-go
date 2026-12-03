@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.163329
+API version: 1.20261203.171649
 Contact: support@zernio.com
 */
 
@@ -121,7 +121,7 @@ type CreateStandaloneAdRequest struct {
 	PhoneNumber *string `json:"phoneNumber,omitempty" validate:"regexp=^\\\\+[1-9]\\\\d{6,14}$"`
 	// Meta only. Reuse an EXISTING ad creative by id instead of building a new one from the copy/media fields (which are then ignored).  - Combine with `existingCampaignId` to build a multi-ad-set campaign that shares one creative. - Mutually exclusive with `creatives[]`, `dynamicCreative`, and `placementAssets`. - The creative id used is returned as `creativeId` on the create response.
 	ExistingCreativeId *string `json:"existingCreativeId,omitempty"`
-	// Google Display only
+	// Google Display: the responsive display ad's business name (required).  Google Search: the business name shown with the ads of the new campaign, attached to it after the create as a campaign asset (`field_type` BUSINESS_NAME) when Google accepts it.  It never fails the create: when it is not attached, the response carries a `business_name_not_attached:` (or `business_identity_not_attached:`) entry in `warnings` with the reason.  - Google takes at most 25 characters. - Google accepts it only for an account that completed Advertiser verification and has recent Search activity, when it exactly matches the verified domain or legal name (or a name covered by brand verification) and appears on the landing page. - Only a create that makes the campaign attaches it; with `existingCampaignId` or `adSetId` the existing campaign keeps its own. - The response's `creative.businessNameAssetResourceName` is the Google asset. Read its approval with GET /v1/ads/campaigns/{campaignId}/assets (`businessNames`).
 	BusinessName *string `json:"businessName,omitempty"`
 	// Pinterest only. Board ID (auto-creates if not provided).
 	BoardId *string `json:"boardId,omitempty"`

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.163329
+API version: 1.20261203.171649
 Contact: support@zernio.com
 */
 
@@ -2162,7 +2162,7 @@ Use the `accountId` of a `microsoftads` connection and its numeric `adAccountId`
 - Accepted language codes: sq, bg, hr, cs, da, nl, en, et, fi, fr, de, el, hu, it, ja, lv, lt, mt, no, nb, pl, pt, ro, sk, sl, es, sv, zh-TW and zh-Hant.
 - `excludedLocations` returns 422.
 - Negative keywords match `exact` or `phrase` (a bare string is `phrase`); `broad` returns 422.
-- Bid fields, sitelinks, callouts, structured snippets, call assets, `businessName`, `longHeadline` and a `campaignType` other than `search` return 422.
+- Bid fields, sitelinks, callouts, structured snippets, call assets, `businessName`, `longHeadline` and a `campaignType` other than `search` return 422; `images.logo` is ignored.
 
 Without `status`, every level is switched on and the campaign spends once Microsoft approves the ad: send `status: PAUSED` to create it paused. A failed step deletes the campaign the call created.
 
@@ -8951,7 +8951,7 @@ func (r AdCampaignsAPIListCampaignAssetsRequest) Execute() (*ListCampaignAssets2
 /*
 ListCampaignAssets List campaign assets
 
-Lists the sitelinks, callouts and other assets attached directly to a Google campaign.
+Lists the sitelinks, callouts and other assets attached directly to a Google campaign, and its business name and logo with their approval status.
 
 Fresh reads are cached for 10 minutes; exhausted quota may return the last successful read with stale=true. Inherited assets are not included.
 
