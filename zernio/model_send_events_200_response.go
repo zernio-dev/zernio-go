@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.124603
+API version: 1.20261203.135129
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,7 @@ type SendEvents200Response struct {
 	Stored *bool `json:"stored,omitempty"`
 	// The test code forwarded to every destination, or `null` when the request carried none.
 	TestCode NullableString `json:"testCode,omitempty"`
-	// Left out when there is nothing to warn about. `no_destination`: no forwarding rule took the events, so they were stored but sent to no platform.
+	// Left out when there is nothing to warn about.  - `no_destination`: no forwarding rule took the events, so they were stored but sent to no platform. - `consent_missing`: events whose visitor is in the EEA, UK or Switzerland were not sent to some platforms because the request does not grant consent. Send `consent.adUserData` \"GRANTED\" (`consent.analyticsStorage` for Google Analytics), on the request or on each event, when the visitor agreed.
 	Warnings     []SendEvents200ResponseWarningsInner     `json:"warnings,omitempty"`
 	Destinations []SendEvents200ResponseDestinationsInner `json:"destinations,omitempty"`
 	// Destinations whose sends were queued (all of them with `mode: async`, retries with `sync`).

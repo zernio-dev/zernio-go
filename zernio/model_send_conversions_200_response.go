@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.124603
+API version: 1.20261203.135129
 Contact: support@zernio.com
 */
 
@@ -27,6 +27,8 @@ type SendConversions200Response struct {
 	EventsFailed *int32 `json:"eventsFailed,omitempty"`
 	// Events not sent because the visitor did not consent (see `consent`).
 	EventsDropped *int32 `json:"eventsDropped,omitempty"`
+	// Left out when there is nothing to warn about. `consent_missing`: events whose visitor is in the EEA, UK or Switzerland were not sent because the request carries no consent; send `consent.adUserData` \"GRANTED\" when the visitor agreed to ads (`consent.analyticsStorage` for Google Analytics).
+	Warnings []SendConversions200ResponseWarningsInner `json:"warnings,omitempty"`
 	// Events the platform refused only for now (rate limit, quota, an outage), which Zernio queued and sends again on its own. Do not resend them: a resend is not sent twice.
 	EventsQueued *int32 `json:"eventsQueued,omitempty"`
 	// The queued events, with the reason the platform gave for now. Their final outcome shows on `GET /v1/events/{id}`.
@@ -184,6 +186,38 @@ func (o *SendConversions200Response) HasEventsDropped() bool {
 // SetEventsDropped gets a reference to the given int32 and assigns it to the EventsDropped field.
 func (o *SendConversions200Response) SetEventsDropped(v int32) {
 	o.EventsDropped = &v
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *SendConversions200Response) GetWarnings() []SendConversions200ResponseWarningsInner {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []SendConversions200ResponseWarningsInner
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendConversions200Response) GetWarningsOk() ([]SendConversions200ResponseWarningsInner, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *SendConversions200Response) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []SendConversions200ResponseWarningsInner and assigns it to the Warnings field.
+func (o *SendConversions200Response) SetWarnings(v []SendConversions200ResponseWarningsInner) {
+	o.Warnings = v
 }
 
 // GetEventsQueued returns the EventsQueued field value if set, zero value otherwise.
@@ -442,6 +476,9 @@ func (o SendConversions200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.EventsDropped) {
 		toSerialize["eventsDropped"] = o.EventsDropped
+	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
 	}
 	if !IsNil(o.EventsQueued) {
 		toSerialize["eventsQueued"] = o.EventsQueued
