@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.100614
+API version: 1.20261203.102055
 Contact: support@zernio.com
 */
 
@@ -14584,6 +14584,8 @@ OnReviewNew Review new event
 
 A new review was posted on a connected Google Business Profile account (in real time through Pub/Sub) or Facebook Page (from the Page ratings webhook).
 
+On Facebook the review is read from the Page, so it carries the reviewer photo, `recommendationType` and `replies`. While Facebook does not list the new review yet, it comes from the webhook alone, without a photo.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return WebhookEventsAPIOnReviewNewRequest
 */
@@ -14802,7 +14804,9 @@ Only teams with a webhook subscribed to `review.updated` are checked. A removed 
 
 Fires when the reviewer edits their review and when anyone adds, edits or removes a comment on it (the Page's replies and the reviewer's answers alike), with the review read live from the Page.
 
-`review.replies` carries the whole thread. A reply sent through the API produces only the review.updated from Meta's webhook, with no immediate delivery.
+`review.replies` carries the whole thread.
+
+It fires only when the review as sent changed (the reviewer photo, a signed URL, does not count), and its id names that change, so a retried delivery keeps its id. A reply sent through the API produces only the review.updated from Meta's webhook, with no immediate delivery.
 
 ### Payload notes
 
