@@ -1075,6 +1075,7 @@ func main() {
 | `client.ConversionsAPI.AddConversionAssociations(ctx)` | Associate campaigns |
 | `client.ConversionsAPI.AdjustConversions(ctx)` | Adjust uploaded conversions |
 | `client.ConversionsAPI.CheckTrackingSiteProxy(ctx)` | Check a tracking site's own-domain path |
+| `client.ConversionsAPI.CheckTrackingSiteTag(ctx)` | Check the tag on a tracking site's homepage |
 | `client.ConversionsAPI.RemoveAdConversionAssociations(ctx)` | Remove associated campaigns |
 | `client.ConversionsAPI.RemoveConversionAssociations(ctx)` | Remove associated campaigns |
 | `client.ConversionsAPI.RemoveCustomConversionGoal(ctx)` | Remove a custom conversion goal |
