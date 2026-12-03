@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.3759
+API version: 1.20261203.15157
 Contact: support@zernio.com
 */
 
@@ -33,6 +33,8 @@ type ForwardingRule struct {
 	Sources []string `json:"sources,omitempty"`
 	// Only when an `apiSecret` was saved by this request. Google Analytics never confirms a Measurement Protocol API secret, so it is `false` there: the first events in GA4 Realtime prove the secret is right.
 	ApiSecretVerified *bool `json:"apiSecretVerified,omitempty"`
+	// Only when the destination needs a tracking tag Zernio could not set up for it (OpenAI Ads sends with the Conversions API key of the account tag, which this request mints for the rule pixel when missing). The rule is saved, but its events fail until the tag exists.
+	TrackingTagProblem *string `json:"trackingTagProblem,omitempty"`
 	// Renames events for this destination, such as `{ \"Lead\": \"Purchase\" }`; null sends every event under its own name.
 	EventNameMap  map[string]string            `json:"eventNameMap,omitempty"`
 	ValueOverride *ForwardingRuleValueOverride `json:"valueOverride,omitempty"`
@@ -286,6 +288,38 @@ func (o *ForwardingRule) SetApiSecretVerified(v bool) {
 	o.ApiSecretVerified = &v
 }
 
+// GetTrackingTagProblem returns the TrackingTagProblem field value if set, zero value otherwise.
+func (o *ForwardingRule) GetTrackingTagProblem() string {
+	if o == nil || IsNil(o.TrackingTagProblem) {
+		var ret string
+		return ret
+	}
+	return *o.TrackingTagProblem
+}
+
+// GetTrackingTagProblemOk returns a tuple with the TrackingTagProblem field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ForwardingRule) GetTrackingTagProblemOk() (*string, bool) {
+	if o == nil || IsNil(o.TrackingTagProblem) {
+		return nil, false
+	}
+	return o.TrackingTagProblem, true
+}
+
+// HasTrackingTagProblem returns a boolean if a field has been set.
+func (o *ForwardingRule) HasTrackingTagProblem() bool {
+	if o != nil && !IsNil(o.TrackingTagProblem) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrackingTagProblem gets a reference to the given string and assigns it to the TrackingTagProblem field.
+func (o *ForwardingRule) SetTrackingTagProblem(v string) {
+	o.TrackingTagProblem = &v
+}
+
 // GetEventNameMap returns the EventNameMap field value if set, zero value otherwise.
 func (o *ForwardingRule) GetEventNameMap() map[string]string {
 	if o == nil || IsNil(o.EventNameMap) {
@@ -488,6 +522,9 @@ func (o ForwardingRule) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ApiSecretVerified) {
 		toSerialize["apiSecretVerified"] = o.ApiSecretVerified
+	}
+	if !IsNil(o.TrackingTagProblem) {
+		toSerialize["trackingTagProblem"] = o.TrackingTagProblem
 	}
 	if !IsNil(o.EventNameMap) {
 		toSerialize["eventNameMap"] = o.EventNameMap
