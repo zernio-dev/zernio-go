@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.190341
+API version: 1.20261203.191250
 Contact: support@zernio.com
 */
 
@@ -26,6 +26,12 @@ type AttachCampaignAssets201Response struct {
 	StructuredSnippetAssetResourceNames []string `json:"structuredSnippetAssetResourceNames,omitempty"`
 	CallAssetResourceNames              []string `json:"callAssetResourceNames,omitempty"`
 	ImageAssetResourceNames             []string `json:"imageAssetResourceNames,omitempty"`
+	// Present when the business name was attached.
+	BusinessNameAssetResourceName *string `json:"businessNameAssetResourceName,omitempty"`
+	// Present when the business logo was attached.
+	BusinessLogoAssetResourceName *string `json:"businessLogoAssetResourceName,omitempty"`
+	// A business name or logo Google refused, while the rest of the request was attached.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // NewAttachCampaignAssets201Response instantiates a new AttachCampaignAssets201Response object
@@ -237,6 +243,102 @@ func (o *AttachCampaignAssets201Response) SetImageAssetResourceNames(v []string)
 	o.ImageAssetResourceNames = v
 }
 
+// GetBusinessNameAssetResourceName returns the BusinessNameAssetResourceName field value if set, zero value otherwise.
+func (o *AttachCampaignAssets201Response) GetBusinessNameAssetResourceName() string {
+	if o == nil || IsNil(o.BusinessNameAssetResourceName) {
+		var ret string
+		return ret
+	}
+	return *o.BusinessNameAssetResourceName
+}
+
+// GetBusinessNameAssetResourceNameOk returns a tuple with the BusinessNameAssetResourceName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AttachCampaignAssets201Response) GetBusinessNameAssetResourceNameOk() (*string, bool) {
+	if o == nil || IsNil(o.BusinessNameAssetResourceName) {
+		return nil, false
+	}
+	return o.BusinessNameAssetResourceName, true
+}
+
+// HasBusinessNameAssetResourceName returns a boolean if a field has been set.
+func (o *AttachCampaignAssets201Response) HasBusinessNameAssetResourceName() bool {
+	if o != nil && !IsNil(o.BusinessNameAssetResourceName) {
+		return true
+	}
+
+	return false
+}
+
+// SetBusinessNameAssetResourceName gets a reference to the given string and assigns it to the BusinessNameAssetResourceName field.
+func (o *AttachCampaignAssets201Response) SetBusinessNameAssetResourceName(v string) {
+	o.BusinessNameAssetResourceName = &v
+}
+
+// GetBusinessLogoAssetResourceName returns the BusinessLogoAssetResourceName field value if set, zero value otherwise.
+func (o *AttachCampaignAssets201Response) GetBusinessLogoAssetResourceName() string {
+	if o == nil || IsNil(o.BusinessLogoAssetResourceName) {
+		var ret string
+		return ret
+	}
+	return *o.BusinessLogoAssetResourceName
+}
+
+// GetBusinessLogoAssetResourceNameOk returns a tuple with the BusinessLogoAssetResourceName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AttachCampaignAssets201Response) GetBusinessLogoAssetResourceNameOk() (*string, bool) {
+	if o == nil || IsNil(o.BusinessLogoAssetResourceName) {
+		return nil, false
+	}
+	return o.BusinessLogoAssetResourceName, true
+}
+
+// HasBusinessLogoAssetResourceName returns a boolean if a field has been set.
+func (o *AttachCampaignAssets201Response) HasBusinessLogoAssetResourceName() bool {
+	if o != nil && !IsNil(o.BusinessLogoAssetResourceName) {
+		return true
+	}
+
+	return false
+}
+
+// SetBusinessLogoAssetResourceName gets a reference to the given string and assigns it to the BusinessLogoAssetResourceName field.
+func (o *AttachCampaignAssets201Response) SetBusinessLogoAssetResourceName(v string) {
+	o.BusinessLogoAssetResourceName = &v
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *AttachCampaignAssets201Response) GetWarnings() []string {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []string
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AttachCampaignAssets201Response) GetWarningsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *AttachCampaignAssets201Response) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []string and assigns it to the Warnings field.
+func (o *AttachCampaignAssets201Response) SetWarnings(v []string) {
+	o.Warnings = v
+}
+
 func (o AttachCampaignAssets201Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -264,6 +366,15 @@ func (o AttachCampaignAssets201Response) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.ImageAssetResourceNames) {
 		toSerialize["imageAssetResourceNames"] = o.ImageAssetResourceNames
+	}
+	if !IsNil(o.BusinessNameAssetResourceName) {
+		toSerialize["businessNameAssetResourceName"] = o.BusinessNameAssetResourceName
+	}
+	if !IsNil(o.BusinessLogoAssetResourceName) {
+		toSerialize["businessLogoAssetResourceName"] = o.BusinessLogoAssetResourceName
+	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
 	}
 	return toSerialize, nil
 }

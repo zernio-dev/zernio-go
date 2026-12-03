@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.190341
+API version: 1.20261203.191250
 Contact: support@zernio.com
 */
 
@@ -380,14 +380,14 @@ func (a *AdCampaignsAPIService) ApplyGoogleRecommendationsExecute(r AdCampaignsA
 }
 
 type AdCampaignsAPIAttachAdGroupAssetsRequest struct {
-	ctx                         context.Context
-	ApiService                  *AdCampaignsAPIService
-	adSetId                     string
-	attachCampaignAssetsRequest *AttachCampaignAssetsRequest
+	ctx                        context.Context
+	ApiService                 *AdCampaignsAPIService
+	adSetId                    string
+	attachAdGroupAssetsRequest *AttachAdGroupAssetsRequest
 }
 
-func (r AdCampaignsAPIAttachAdGroupAssetsRequest) AttachCampaignAssetsRequest(attachCampaignAssetsRequest AttachCampaignAssetsRequest) AdCampaignsAPIAttachAdGroupAssetsRequest {
-	r.attachCampaignAssetsRequest = &attachCampaignAssetsRequest
+func (r AdCampaignsAPIAttachAdGroupAssetsRequest) AttachAdGroupAssetsRequest(attachAdGroupAssetsRequest AttachAdGroupAssetsRequest) AdCampaignsAPIAttachAdGroupAssetsRequest {
+	r.attachAdGroupAssetsRequest = &attachAdGroupAssetsRequest
 	return r
 }
 
@@ -436,8 +436,8 @@ func (a *AdCampaignsAPIService) AttachAdGroupAssetsExecute(r AdCampaignsAPIAttac
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.attachCampaignAssetsRequest == nil {
-		return localVarReturnValue, nil, reportError("attachCampaignAssetsRequest is required and must be specified")
+	if r.attachAdGroupAssetsRequest == nil {
+		return localVarReturnValue, nil, reportError("attachAdGroupAssetsRequest is required and must be specified")
 	}
 
 	// to determine the Content-Type header
@@ -458,7 +458,7 @@ func (a *AdCampaignsAPIService) AttachAdGroupAssetsExecute(r AdCampaignsAPIAttac
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.attachCampaignAssetsRequest
+	localVarPostBody = r.attachAdGroupAssetsRequest
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -559,9 +559,15 @@ func (r AdCampaignsAPIAttachCampaignAssetsRequest) Execute() (*AttachCampaignAss
 /*
 AttachCampaignAssets Attach campaign assets
 
-Adds sitelinks, callouts, structured snippets, call assets (phone numbers) and images to a Google campaign in one step.
+Adds sitelinks, callouts, structured snippets, call assets (phone numbers), images, and a Search campaign's business name and logo to a Google campaign in one step.
 
 Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+
+`businessName` and `businessLogo` are attached after that as the campaign's `BUSINESS_NAME` and `BUSINESS_LOGO` assets, with the same checks as `POST /v1/ads/create`. Google may refuse them (advertiser verification, policy):
+
+- When anything else in the request was attached, a refused one is listed in `warnings` (`business_name_not_attached:`, `business_logo_not_attached:`).
+- When nothing was attached, the request answers `422 invalid_field_value`.
+- Read their approval status with GET and remove them with DELETE on this path.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param campaignId Numeric Google platform id.

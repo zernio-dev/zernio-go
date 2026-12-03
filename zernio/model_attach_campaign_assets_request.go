@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261203.190341
+API version: 1.20261203.191250
 Contact: support@zernio.com
 */
 
@@ -20,7 +20,7 @@ import (
 // checks if the AttachCampaignAssetsRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AttachCampaignAssetsRequest{}
 
-// AttachCampaignAssetsRequest Provide at least one of sitelinks, callouts, structuredSnippets, callAssets or images. Sitelink description1 and description2 must be supplied together.
+// AttachCampaignAssetsRequest Provide at least one of sitelinks, callouts, structuredSnippets, callAssets, images, businessName or businessLogo. Sitelink description1 and description2 must be supplied together.
 type AttachCampaignAssetsRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
 	Stage *bool `json:"stage,omitempty"`
@@ -37,6 +37,10 @@ type AttachCampaignAssetsRequest struct {
 	CallAssets         []GoogleCallAsset         `json:"callAssets,omitempty"`
 	// Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314) or square 1:1 (min 300x300), up to 5 MB each.
 	Images []string `json:"images,omitempty"`
+	// Search campaigns: the business name Google shows next to the ads (`BUSINESS_NAME` campaign asset).
+	BusinessName *string `json:"businessName,omitempty"`
+	// Search campaigns: public URL of the business logo (`BUSINESS_LOGO` campaign asset). PNG or JPG, square, at least 128x128 (1200x1200 recommended), up to 5120 KB.
+	BusinessLogo *string `json:"businessLogo,omitempty"`
 }
 
 type _AttachCampaignAssetsRequest AttachCampaignAssetsRequest
@@ -342,6 +346,70 @@ func (o *AttachCampaignAssetsRequest) SetImages(v []string) {
 	o.Images = v
 }
 
+// GetBusinessName returns the BusinessName field value if set, zero value otherwise.
+func (o *AttachCampaignAssetsRequest) GetBusinessName() string {
+	if o == nil || IsNil(o.BusinessName) {
+		var ret string
+		return ret
+	}
+	return *o.BusinessName
+}
+
+// GetBusinessNameOk returns a tuple with the BusinessName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AttachCampaignAssetsRequest) GetBusinessNameOk() (*string, bool) {
+	if o == nil || IsNil(o.BusinessName) {
+		return nil, false
+	}
+	return o.BusinessName, true
+}
+
+// HasBusinessName returns a boolean if a field has been set.
+func (o *AttachCampaignAssetsRequest) HasBusinessName() bool {
+	if o != nil && !IsNil(o.BusinessName) {
+		return true
+	}
+
+	return false
+}
+
+// SetBusinessName gets a reference to the given string and assigns it to the BusinessName field.
+func (o *AttachCampaignAssetsRequest) SetBusinessName(v string) {
+	o.BusinessName = &v
+}
+
+// GetBusinessLogo returns the BusinessLogo field value if set, zero value otherwise.
+func (o *AttachCampaignAssetsRequest) GetBusinessLogo() string {
+	if o == nil || IsNil(o.BusinessLogo) {
+		var ret string
+		return ret
+	}
+	return *o.BusinessLogo
+}
+
+// GetBusinessLogoOk returns a tuple with the BusinessLogo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AttachCampaignAssetsRequest) GetBusinessLogoOk() (*string, bool) {
+	if o == nil || IsNil(o.BusinessLogo) {
+		return nil, false
+	}
+	return o.BusinessLogo, true
+}
+
+// HasBusinessLogo returns a boolean if a field has been set.
+func (o *AttachCampaignAssetsRequest) HasBusinessLogo() bool {
+	if o != nil && !IsNil(o.BusinessLogo) {
+		return true
+	}
+
+	return false
+}
+
+// SetBusinessLogo gets a reference to the given string and assigns it to the BusinessLogo field.
+func (o *AttachCampaignAssetsRequest) SetBusinessLogo(v string) {
+	o.BusinessLogo = &v
+}
+
 func (o AttachCampaignAssetsRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -376,6 +444,12 @@ func (o AttachCampaignAssetsRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Images) {
 		toSerialize["images"] = o.Images
+	}
+	if !IsNil(o.BusinessName) {
+		toSerialize["businessName"] = o.BusinessName
+	}
+	if !IsNil(o.BusinessLogo) {
+		toSerialize["businessLogo"] = o.BusinessLogo
 	}
 	return toSerialize, nil
 }
