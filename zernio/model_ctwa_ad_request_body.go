@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.175412
+API version: 1.20261204.180337
 Contact: support@zernio.com
 */
 
@@ -28,7 +28,9 @@ type CtwaAdRequestBody struct {
 	RetryOnServerError *bool `json:"retryOnServerError,omitempty"`
 	// Meta enhancement settings for single or attached ads, and defaults for creatives[]. An item replaces the entire map, including with an empty object.
 	CreativeFeatures map[string]string `json:"creativeFeatures,omitempty"`
-	Tracking         *AdTracking       `json:"tracking,omitempty"`
+	// Meta's \"Ad includes media created or edited with AI\" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`, the same as on POST /v1/ads/create.  - OPT_IN: checks it. - OPT_OUT: explicitly declares no AI media. - Omitted: leaves Meta's default.  Top level only: applied to every creative this request builds (single, creatives[] and `adSetId` attach shapes). This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
+	AiDisclosure *string     `json:"aiDisclosure,omitempty"`
+	Tracking     *AdTracking `json:"tracking,omitempty"`
 	// Facebook or Instagram SocialAccount ID.
 	AccountId string `json:"accountId"`
 	// Meta ad account ID, e.g. `act_123456789`.
@@ -286,6 +288,38 @@ func (o *CtwaAdRequestBody) HasCreativeFeatures() bool {
 // SetCreativeFeatures gets a reference to the given map[string]string and assigns it to the CreativeFeatures field.
 func (o *CtwaAdRequestBody) SetCreativeFeatures(v map[string]string) {
 	o.CreativeFeatures = v
+}
+
+// GetAiDisclosure returns the AiDisclosure field value if set, zero value otherwise.
+func (o *CtwaAdRequestBody) GetAiDisclosure() string {
+	if o == nil || IsNil(o.AiDisclosure) {
+		var ret string
+		return ret
+	}
+	return *o.AiDisclosure
+}
+
+// GetAiDisclosureOk returns a tuple with the AiDisclosure field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CtwaAdRequestBody) GetAiDisclosureOk() (*string, bool) {
+	if o == nil || IsNil(o.AiDisclosure) {
+		return nil, false
+	}
+	return o.AiDisclosure, true
+}
+
+// HasAiDisclosure returns a boolean if a field has been set.
+func (o *CtwaAdRequestBody) HasAiDisclosure() bool {
+	if o != nil && !IsNil(o.AiDisclosure) {
+		return true
+	}
+
+	return false
+}
+
+// SetAiDisclosure gets a reference to the given string and assigns it to the AiDisclosure field.
+func (o *CtwaAdRequestBody) SetAiDisclosure(v string) {
+	o.AiDisclosure = &v
 }
 
 // GetTracking returns the Tracking field value if set, zero value otherwise.
@@ -2621,6 +2655,9 @@ func (o CtwaAdRequestBody) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CreativeFeatures) {
 		toSerialize["creativeFeatures"] = o.CreativeFeatures
+	}
+	if !IsNil(o.AiDisclosure) {
+		toSerialize["aiDisclosure"] = o.AiDisclosure
 	}
 	if !IsNil(o.Tracking) {
 		toSerialize["tracking"] = o.Tracking

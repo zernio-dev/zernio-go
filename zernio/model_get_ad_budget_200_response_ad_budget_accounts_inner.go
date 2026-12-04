@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.175412
+API version: 1.20261204.180337
 Contact: support@zernio.com
 */
 
@@ -61,6 +61,8 @@ type GetAdBudget200ResponseAdBudgetAccountsInner struct {
 	SpendMonthCents int32 `json:"spendMonthCents"`
 	// When Zernio last switched the account's campaigns back on after a pause.
 	ResumedAt NullableTime `json:"resumedAt"`
+	// When the account was asked for.
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
 }
 
 type _GetAdBudget200ResponseAdBudgetAccountsInner GetAdBudget200ResponseAdBudgetAccountsInner
@@ -644,6 +646,38 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetResumedAt(v time.Time) 
 	o.ResumedAt.Set(&v)
 }
 
+// GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetCreatedAt() time.Time {
+	if o == nil || IsNil(o.CreatedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.CreatedAt
+}
+
+// GetCreatedAtOk returns a tuple with the CreatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetCreatedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.CreatedAt) {
+		return nil, false
+	}
+	return o.CreatedAt, true
+}
+
+// HasCreatedAt returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) HasCreatedAt() bool {
+	if o != nil && !IsNil(o.CreatedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatedAt gets a reference to the given time.Time and assigns it to the CreatedAt field.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetCreatedAt(v time.Time) {
+	o.CreatedAt = &v
+}
+
 func (o GetAdBudget200ResponseAdBudgetAccountsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -676,6 +710,9 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInner) ToMap() (map[string]interfa
 	toSerialize["monthlyCapCents"] = o.MonthlyCapCents.Get()
 	toSerialize["spendMonthCents"] = o.SpendMonthCents
 	toSerialize["resumedAt"] = o.ResumedAt.Get()
+	if !IsNil(o.CreatedAt) {
+		toSerialize["createdAt"] = o.CreatedAt
+	}
 	return toSerialize, nil
 }
 
