@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.34839
+API version: 1.20261204.84908
 Contact: support@zernio.com
 */
 
@@ -19,12 +19,12 @@ import (
 // checks if the GetAccountHealth200ResponseMailbox type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetAccountHealth200ResponseMailbox{}
 
-// GetAccountHealth200ResponseMailbox Microsoft only: present while the login has no Exchange Online mailbox (no Exchange license, inactive, soft-deleted or on-premises). Mail and calendar requests then answer 412 `mailbox_not_available`; files are not affected. Absent when the mailbox works. `status` is also `warning`, with the reason in `issues`.
+// GetAccountHealth200ResponseMailbox Present while the email area cannot work. `status` is also `warning`, with the reason in `issues`.  - `no_mailbox` (Microsoft): the login has no Exchange Online mailbox (no Exchange license, inactive, soft-deleted or on-premises). Mail and calendar requests answer 412 `mailbox_not_available`; files are not affected. Cleared once the mailbox works again. - `gmail_not_enabled` (Google): Gmail answered that it is not enabled for the account (its mail is hosted elsewhere). Mail requests answer 412 `invalid_resource_state` and no `message.received` webhooks are sent; calendar, files and contacts are not affected. Kept until the account reconnects.
 type GetAccountHealth200ResponseMailbox struct {
 	Status  *string `json:"status,omitempty"`
 	Reason  *string `json:"reason,omitempty"`
 	Message *string `json:"message,omitempty"`
-	// When Microsoft last answered that the login has no mailbox.
+	// When the provider last answered that the mailbox is unavailable.
 	DetectedAt *time.Time `json:"detectedAt,omitempty"`
 }
 
