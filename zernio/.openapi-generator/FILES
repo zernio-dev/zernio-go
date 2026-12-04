@@ -208,6 +208,8 @@ model_ad_tree_ad_set_promoted_object.go
 model_ad_tree_campaign.go
 model_ad_tree_campaign_optimization_goal.go
 model_ad_tree_response.go
+model_ad_with_issues.go
+model_ad_with_issues_all_of_issues_info.go
 model_ad_write_validation.go
 model_ad_write_validation_result.go
 model_add_account_call_assets_201_response.go

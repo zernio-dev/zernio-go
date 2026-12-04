@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.180337
+API version: 1.20261204.181741
 Contact: support@zernio.com
 */
 
@@ -20,7 +20,7 @@ var _ MappedNullable = &BoostPost201Response{}
 
 // BoostPost201Response struct for BoostPost201Response
 type BoostPost201Response struct {
-	Ad                     *Ad                     `json:"ad,omitempty"`
+	Ad                     *AdWithIssues           `json:"ad,omitempty"`
 	Message                *string                 `json:"message,omitempty"`
 	InstagramVideoFallback *InstagramVideoFallback `json:"instagramVideoFallback,omitempty"`
 	// Meta only, present only when needed. Every object this request did not get confirmed by its first POST: found by name after Meta lost or failed its answer (`adopted`), or created by a second POST after a Meta 5xx (`repostedAfter`).  A re-POSTed object may have a twin from the first POST that Meta wrote late: check its parent for a duplicate name. Send `retryOnServerError: false` to never re-POST.
@@ -47,9 +47,9 @@ func NewBoostPost201ResponseWithDefaults() *BoostPost201Response {
 }
 
 // GetAd returns the Ad field value if set, zero value otherwise.
-func (o *BoostPost201Response) GetAd() Ad {
+func (o *BoostPost201Response) GetAd() AdWithIssues {
 	if o == nil || IsNil(o.Ad) {
-		var ret Ad
+		var ret AdWithIssues
 		return ret
 	}
 	return *o.Ad
@@ -57,7 +57,7 @@ func (o *BoostPost201Response) GetAd() Ad {
 
 // GetAdOk returns a tuple with the Ad field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *BoostPost201Response) GetAdOk() (*Ad, bool) {
+func (o *BoostPost201Response) GetAdOk() (*AdWithIssues, bool) {
 	if o == nil || IsNil(o.Ad) {
 		return nil, false
 	}
@@ -73,8 +73,8 @@ func (o *BoostPost201Response) HasAd() bool {
 	return false
 }
 
-// SetAd gets a reference to the given Ad and assigns it to the Ad field.
-func (o *BoostPost201Response) SetAd(v Ad) {
+// SetAd gets a reference to the given AdWithIssues and assigns it to the Ad field.
+func (o *BoostPost201Response) SetAd(v AdWithIssues) {
 	o.Ad = &v
 }
 

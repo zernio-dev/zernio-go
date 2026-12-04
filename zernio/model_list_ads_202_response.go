@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.180337
+API version: 1.20261204.181741
 Contact: support@zernio.com
 */
 
@@ -22,8 +22,8 @@ var _ MappedNullable = &ListAds202Response{}
 
 // ListAds202Response struct for ListAds202Response
 type ListAds202Response struct {
-	Ads        []Ad        `json:"ads,omitempty"`
-	Pagination *Pagination `json:"pagination,omitempty"`
+	Ads        []AdWithIssues `json:"ads,omitempty"`
+	Pagination *Pagination    `json:"pagination,omitempty"`
 	// Always true on this response. Part of the requested range is still being backfilled; retry until the request returns 200.
 	BackfillPending bool `json:"backfillPending"`
 }
@@ -49,9 +49,9 @@ func NewListAds202ResponseWithDefaults() *ListAds202Response {
 }
 
 // GetAds returns the Ads field value if set, zero value otherwise.
-func (o *ListAds202Response) GetAds() []Ad {
+func (o *ListAds202Response) GetAds() []AdWithIssues {
 	if o == nil || IsNil(o.Ads) {
-		var ret []Ad
+		var ret []AdWithIssues
 		return ret
 	}
 	return o.Ads
@@ -59,7 +59,7 @@ func (o *ListAds202Response) GetAds() []Ad {
 
 // GetAdsOk returns a tuple with the Ads field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ListAds202Response) GetAdsOk() ([]Ad, bool) {
+func (o *ListAds202Response) GetAdsOk() ([]AdWithIssues, bool) {
 	if o == nil || IsNil(o.Ads) {
 		return nil, false
 	}
@@ -75,8 +75,8 @@ func (o *ListAds202Response) HasAds() bool {
 	return false
 }
 
-// SetAds gets a reference to the given []Ad and assigns it to the Ads field.
-func (o *ListAds202Response) SetAds(v []Ad) {
+// SetAds gets a reference to the given []AdWithIssues and assigns it to the Ads field.
+func (o *ListAds202Response) SetAds(v []AdWithIssues) {
 	o.Ads = v
 }
 
