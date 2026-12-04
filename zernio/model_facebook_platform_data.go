@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.113044
+API version: 1.20261204.113207
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,7 @@ type FacebookPlatformData struct {
 	Title *string `json:"title,omitempty"`
 	// Optional first comment to post immediately after publishing (feed posts and reels, not stories). Skipped when facebookSettings.draft is true.
 	FirstComment *string `json:"firstComment,omitempty"`
-	// When true, Facebook shows its AI-disclosure label on the video. Forwarded as is_ai_generated on feed videos, Reels and video Stories. Meta has no such parameter for photo or text posts and photo Stories, so the flag is accepted with a warning and no label there.
+	// When true, Facebook shows its AI-disclosure label on the video. Set it in platformSpecificData on the facebook entry, e.g. `{\"contentType\": \"reel\", \"isAiGenerated\": true}`.  - Forwarded as is_ai_generated on feed videos, Reels and video Stories. - Photo and text posts and photo Stories publish without the label, with a warning: Meta has no such parameter for them.
 	IsAiGenerated *bool `json:"isAiGenerated,omitempty"`
 	// Target Facebook Page ID for multi-page posting. If omitted, uses the default page. Use GET /v1/accounts/{id}/facebook-page to list pages.
 	PageId *string `json:"pageId,omitempty"`
