@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.13229
+API version: 1.20261204.34839
 Contact: support@zernio.com
 */
 
@@ -104,7 +104,7 @@ type BoostPostRequest struct {
 	CallToAction *string `json:"callToAction,omitempty"`
 	// TikTok-only. Spark Code (the creator's `auth_code`) authorizing cross-creator Spark Ads: the advertiser can boost a video owned by a DIFFERENT TikTok account. Maps to `auth_code` on the creative entry of /v2/ad/create/.  Without it, boosts are limited to videos owned by the same account running the ads (same-BC creators only). The creator generates the code in their TikTok app's Promote settings and shares it with the advertiser.
 	SparkAuthCode *string `json:"sparkAuthCode,omitempty"`
-	// TikTok only. Run the Spark post in a Smart+ campaign instead of a regular one: goal `conversions` = Smart+ Web Conversions, `lead_generation` = Smart+ Lead Generation. Rejected with a 400 on other platforms.  **Requires:**  - `sparkAuthCode`: the Smart+ ad runs the post under the identity created by redeeming its Spark code. A Business Center-owned post is not accepted. - `promotedObject.pixelId` + `customEventType`.  `app_promotion` is not available on a Spark post.  A Smart+ Spark ad uses a dynamic CTA portfolio, sent as ad_configuration.call_to_action_id (TikTok accepts no named call to action there). Zernio creates one per ad account and reuses it; `callToAction` is rejected with a 400 on this path.
+	// TikTok only. Run the Spark post in a Smart+ campaign instead of a regular one: goal `conversions` = Smart+ Web Conversions, `lead_generation` = Smart+ Lead Generation. Rejected with a 400 on other platforms.  **Requires:**  - `sparkAuthCode`: the Smart+ ad runs the post under the identity created by redeeming its Spark code. A Business Center-owned post is not accepted. - `promotedObject.pixelId` + `customEventType`.  `app_promotion` is not available on a Spark post.  A Smart+ Spark ad uses a dynamic CTA portfolio, sent as ad_configuration.call_to_action_id (TikTok accepts no named call to action there). Zernio creates one per ad account and reuses it; `callToAction` is rejected with a 400 on this path.  TikTok bids for a Smart+ ad itself: any `bidStrategy` other than LOWEST_COST_WITHOUT_CAP, or a `bidAmount`, is rejected with a 400.
 	SmartPlus *bool `json:"smartPlus,omitempty"`
 	// TikTok Smart+ only (requires `smartPlus: true`; a 400 on other platforms). Several Spark posts as creatives of ONE Smart+ ad, each with its own post code. Replaces `platformPostId` + `sparkAuthCode`.  TikTok allows 1-50 per ad, and posts from different creators can mix.  - Without `adSetId`: creates campaign + ad group + one ad carrying all of them. - With `adSetId`: creates one new ad with all of them in that ad group.
 	SparkPosts []BoostPostRequestSparkPostsInner `json:"sparkPosts,omitempty"`
