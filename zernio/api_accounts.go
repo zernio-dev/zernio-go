@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.84908
+API version: 1.20261204.94651
 Contact: support@zernio.com
 */
 
@@ -3865,8 +3865,9 @@ func (r AccountsAPIMoveAccountToProfileRequest) Execute() (*MoveAccountToProfile
 /*
 MoveAccountToProfile Move account to another profile
 
-Moves a connected account to a different profile owned by the same
-user. The target profile must belong to the same user as the account.
+Moves a connected account to a different profile of the same team (in
+the active workspace, when the request has one). The target profile can
+be any profile of that team, not only one created by the account's owner.
 
 For API keys restricted to specific profiles, BOTH the source account's
 current profile AND the target profile must be in the key's allowed set.
