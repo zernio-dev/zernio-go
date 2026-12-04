@@ -429,6 +429,7 @@ func main() {
 | `client.AdAccountsAPI.ListAdvertisableApplications(ctx)` | List advertisable apps |
 | `client.AdAccountsAPI.ListCustomConversions(ctx)` | List custom conversions |
 | `client.AdAccountsAPI.ListHighDemandPeriods(ctx)` | List high-demand periods |
+| `client.AdAccountsAPI.ListManagedAdReviews(ctx)` | List the Zernio check of ads |
 | `client.AdAccountsAPI.ListMetaBusinessUsers(ctx)` | Business users |
 | `client.AdAccountsAPI.ListMetaBusinesses(ctx)` | Businesses list |
 | `client.AdAccountsAPI.ListPageUsers(ctx)` | Page users of a business |
@@ -439,18 +440,29 @@ func main() {
 | `client.AdAccountsAPI.CreateAdNegativeKeywordList(ctx)` | Create a negative keyword list |
 | `client.AdAccountsAPI.CreateCustomConversion(ctx)` | Create custom conversion |
 | `client.AdAccountsAPI.CreateHighDemandPeriod(ctx)` | Schedule a budget increase |
+| `client.AdAccountsAPI.CreateManagedAdAccountPagePortfolio(ctx)` | Create a business portfolio for the Page |
+| `client.AdAccountsAPI.CreateManagedAdsDocumentUpload(ctx)` | Get an upload link for a verification document |
+| `client.AdAccountsAPI.CreateManagedAdsEnrollment(ctx)` | Apply for ad accounts by Zernio |
 | `client.AdAccountsAPI.CreateValueRuleSet(ctx)` | Create a value rule set |
+| `client.AdAccountsAPI.CreateZernioManagedAdAccount(ctx)` | Open an ad account by Zernio |
 | `client.AdAccountsAPI.GetAdAccountBilling(ctx)` | Get ad account billing |
 | `client.AdAccountsAPI.GetAdAccountFinance(ctx)` | Ad account finances |
 | `client.AdAccountsAPI.GetAdAccountHealth(ctx)` | Check an ad account before creating ads |
 | `client.AdAccountsAPI.GetAdAccountHierarchy(ctx)` | Get manager account hierarchy |
 | `client.AdAccountsAPI.GetAdAccountLiveEntities(ctx)` | Read an ad account's campaigns and ad sets live |
+| `client.AdAccountsAPI.GetAdBudget(ctx)` | Get the ad budget of ad accounts by Zernio |
 | `client.AdAccountsAPI.GetAdComments(ctx)` | List comments on an ad |
 | `client.AdAccountsAPI.GetAdNegativeKeywordList(ctx)` | Get a negative keyword list |
+| `client.AdAccountsAPI.GetAdSpendStatement(ctx)` | Get the ad spend statement |
 | `client.AdAccountsAPI.GetAdsActivityLog(ctx)` | Ad account change / audit log |
 | `client.AdAccountsAPI.GetDsaDefaults(ctx)` | Get ad account DSA defaults |
 | `client.AdAccountsAPI.GetDsaRecommendations(ctx)` | Get DSA recommendations |
 | `client.AdAccountsAPI.GetIosFourteenCampaignLimits(ctx)` | Get iOS 14 campaign limits |
+| `client.AdAccountsAPI.GetManagedAdAccountPage(ctx)` | Get the Page step of a Meta ad account by Zernio |
+| `client.AdAccountsAPI.GetManagedAdsCapabilities(ctx)` | What ad accounts by Zernio cannot run |
+| `client.AdAccountsAPI.GetManagedAdsEnrollment(ctx)` | Get the application for ad accounts by Zernio |
+| `client.AdAccountsAPI.GetManagedAppAuthorization(ctx)` | Check a Meta app's authorization of an ad account by Zernio |
+| `client.AdAccountsAPI.GetManagedMerchantCenter(ctx)` | Get the Merchant Center of a Google ad account by Zernio |
 | `client.AdAccountsAPI.GetValueRuleSet(ctx)` | Read a value rule set |
 | `client.AdAccountsAPI.UpdateAccountCallAssets(ctx)` | Update account call assets |
 | `client.AdAccountsAPI.UpdateAccountCallouts(ctx)` | Update account callouts |
@@ -460,6 +472,7 @@ func main() {
 | `client.AdAccountsAPI.UpdateAdAccountManagerLink(ctx)` | Accept, decline, cancel or end a manager link |
 | `client.AdAccountsAPI.UpdateAdLabel(ctx)` | Update a Google Ads label |
 | `client.AdAccountsAPI.UpdateAdNegativeKeywordList(ctx)` | Rename a negative keyword list |
+| `client.AdAccountsAPI.UpdateManagedAdsEnrollment(ctx)` | Add verification details to the application |
 | `client.AdAccountsAPI.UpdateValueRuleSet(ctx)` | Replace a value rule set |
 | `client.AdAccountsAPI.DeleteAdComment(ctx)` | Delete an ad comment |
 | `client.AdAccountsAPI.DeleteAdNegativeKeywordList(ctx)` | Delete a negative keyword list |
@@ -468,14 +481,25 @@ func main() {
 | `client.AdAccountsAPI.AddAccountCallouts(ctx)` | Add account callouts |
 | `client.AdAccountsAPI.AddAccountSitelinks(ctx)` | Add account sitelinks |
 | `client.AdAccountsAPI.AddAccountStructuredSnippets(ctx)` | Add account snippets |
+| `client.AdAccountsAPI.AskManagedAdsOwner(ctx)` | Ask an owner to finish the application |
 | `client.AdAccountsAPI.AssignAdAccountUser(ctx)` | Assign a user to an ad account |
 | `client.AdAccountsAPI.AssignPageUser(ctx)` | Assign a user to a Page |
 | `client.AdAccountsAPI.AttachAdLabel(ctx)` | Attach a Google Ads label |
+| `client.AdAccountsAPI.ChangeManagedAdsContactEmail(ctx)` | Change the application's contact email |
+| `client.AdAccountsAPI.CheckManagedAdAccountPage(ctx)` | Re-check the Page step now |
+| `client.AdAccountsAPI.CheckManagedMerchantCenter(ctx)` | Check the Merchant Center website now |
+| `client.AdAccountsAPI.CloseManagedAdAccount(ctx)` | Close an ad account by Zernio |
+| `client.AdAccountsAPI.ConnectManagedAdAccountPage(ctx)` | Connect a Page to a Meta ad account by Zernio |
 | `client.AdAccountsAPI.DetachAdLabel(ctx)` | Detach a Google Ads label |
+| `client.AdAccountsAPI.DisputeManagedAdReview(ctx)` | Ask a person to review an ad |
 | `client.AdAccountsAPI.EditAdNegativeKeywordListKeywords(ctx)` | Add or remove negative list keywords |
 | `client.AdAccountsAPI.HideAdComment(ctx)` | Hide or unhide an ad comment |
 | `client.AdAccountsAPI.InviteAdAccountToManager(ctx)` | Invite a client account to a manager |
 | `client.AdAccountsAPI.InviteAdAccountUser(ctx)` | Invite a user to an ad account by email |
+| `client.AdAccountsAPI.KeepManagedAdAccount(ctx)` | Keep an unused ad account by Zernio |
+| `client.AdAccountsAPI.PauseManagedAdAccount(ctx)` | Pause an ad account by Zernio |
+| `client.AdAccountsAPI.PrefillManagedAdsEnrollment(ctx)` | Look up the business in a public registry |
+| `client.AdAccountsAPI.RecheckManagedAdReview(ctx)` | Ask for a recheck of a paused ad |
 | `client.AdAccountsAPI.RemoveAccountCallAsset(ctx)` | Remove account call asset |
 | `client.AdAccountsAPI.RemoveAccountCallout(ctx)` | Remove account callout |
 | `client.AdAccountsAPI.RemoveAccountSitelink(ctx)` | Remove account sitelink |
@@ -485,8 +509,14 @@ func main() {
 | `client.AdAccountsAPI.RemovePageUser(ctx)` | Remove a user from a Page |
 | `client.AdAccountsAPI.ReplaceAdNegativeKeywordListKeywords(ctx)` | Replace negative list keywords |
 | `client.AdAccountsAPI.ReplyToAdComment(ctx)` | Reply to an ad comment |
+| `client.AdAccountsAPI.ResendManagedAdsVerification(ctx)` | Resend the contact email code |
+| `client.AdAccountsAPI.ResumeManagedAdAccount(ctx)` | Resume an ad account by Zernio |
 | `client.AdAccountsAPI.RevokeAdAccountUserInvitation(ctx)` | Revoke a user access invitation |
+| `client.AdAccountsAPI.SetManagedAdAccountMonthlyCap(ctx)` | Set the monthly cap of an ad account by Zernio |
 | `client.AdAccountsAPI.SetUpAdAccountBilling(ctx)` | Set up ad account billing (monthly invoicing) |
+| `client.AdAccountsAPI.StartManagedMerchantCenter(ctx)` | Set up Merchant Center for a Google ad account by Zernio |
+| `client.AdAccountsAPI.StopManagedAdAccountSpend(ctx)` | Stop all ad spend on an ad account by Zernio |
+| `client.AdAccountsAPI.VerifyManagedAdsContactEmail(ctx)` | Confirm the application's contact email |
 | `client.AdAccountsAPI.WithdrawAdAccountUserInvitationApproval(ctx)` | Withdraw an invitation awaiting multi-party approval |
 
 ### Ad Audiences
@@ -1605,6 +1635,7 @@ func main() {
 | `client.TreasuryAPI.ListPayees(ctx)` | List payees |
 | `client.TreasuryAPI.ListTopups(ctx)` | List top-ups |
 | `client.TreasuryAPI.ListTransfers(ctx)` | List transfers |
+| `client.TreasuryAPI.CreateHostedTopup(ctx)` | Add funds on a hosted payment page |
 | `client.TreasuryAPI.CreatePayeeOnboardingLink(ctx)` | Create a payee onboarding link |
 | `client.TreasuryAPI.CreateTopup(ctx)` | Add funds |
 | `client.TreasuryAPI.CreateTransfer(ctx)` | Create a transfer (removed) |
