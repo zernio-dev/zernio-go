@@ -61,6 +61,7 @@ api_mentions.go
 api_messages.go
 api_messaging_ads.go
 api_metrics.go
+api_o_auth_server.go
 api_phone_numbers.go
 api_posts.go
 api_product_catalogs.go
@@ -1950,6 +1951,7 @@ model_get_messenger_greeting_200_response.go
 model_get_messenger_ice_breakers_200_response.go
 model_get_messenger_menu_200_response.go
 model_get_meta_saved_audience_200_response.go
+model_get_o_auth_user_info_200_response.go
 model_get_paddle_settings_200_response.go
 model_get_page_webhook_subscription_200_response.go
 model_get_payout_batch_200_response.go
@@ -2870,6 +2872,9 @@ model_o_auth_app_setup_scope_areas_inner.go
 model_o_auth_app_slack_events.go
 model_o_auth_app_webhook.go
 model_o_auth_app_webhook_object.go
+model_o_auth_client_registration.go
+model_o_auth_error.go
+model_o_auth_token_response.go
 model_on_branded_calling_identity_action_required_request.go
 model_on_branded_calling_identity_status_updated_request.go
 model_on_branded_calling_identity_status_updated_request_identity.go
@@ -3081,6 +3086,7 @@ model_reddit_post.go
 model_redeliver_webhook_event_request.go
 model_register_imessage_sender_200_response.go
 model_register_imessage_sender_request.go
+model_register_o_auth_client_request.go
 model_register_whats_app_number_200_response.go
 model_register_whats_app_number_request.go
 model_reject_campaign_draft_request.go

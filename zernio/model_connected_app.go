@@ -1,9 +1,9 @@
 /*
 Zernio API
 
-API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
+API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.231818
+API version: 1.20261204.235037
 Contact: support@zernio.com
 */
 
@@ -19,11 +19,13 @@ import (
 // checks if the ConnectedApp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ConnectedApp{}
 
-// ConnectedApp An OAuth client (AI assistant / MCP connector) authorized by the user and still holding at least one live token.
+// ConnectedApp An OAuth client (a third-party app, AI assistant or MCP connector) authorized by the user and still holding at least one live token.
 type ConnectedApp struct {
 	ClientId *string `json:"clientId,omitempty"`
 	// Name the client declared at registration. Registration is open, so this is self-declared and not verified.
 	ClientName *string `json:"clientName,omitempty"`
+	// Logo the client registered (`logo_uri`), kept only when it is a public https URL on the same site as every non-loopback redirect URI. Null when it registered none.
+	LogoUri NullableString `json:"logoUri,omitempty"`
 	// Host of the client's registered redirect URI (non-http schemes are shown as scheme//host). The destination an impostor cannot fake.
 	RedirectHost NullableString `json:"redirectHost,omitempty"`
 	// Scopes granted on the most recent token.
@@ -116,6 +118,49 @@ func (o *ConnectedApp) HasClientName() bool {
 // SetClientName gets a reference to the given string and assigns it to the ClientName field.
 func (o *ConnectedApp) SetClientName(v string) {
 	o.ClientName = &v
+}
+
+// GetLogoUri returns the LogoUri field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ConnectedApp) GetLogoUri() string {
+	if o == nil || IsNil(o.LogoUri.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.LogoUri.Get()
+}
+
+// GetLogoUriOk returns a tuple with the LogoUri field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ConnectedApp) GetLogoUriOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LogoUri.Get(), o.LogoUri.IsSet()
+}
+
+// HasLogoUri returns a boolean if a field has been set.
+func (o *ConnectedApp) HasLogoUri() bool {
+	if o != nil && o.LogoUri.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLogoUri gets a reference to the given NullableString and assigns it to the LogoUri field.
+func (o *ConnectedApp) SetLogoUri(v string) {
+	o.LogoUri.Set(&v)
+}
+
+// SetLogoUriNil sets the value for LogoUri to be an explicit nil
+func (o *ConnectedApp) SetLogoUriNil() {
+	o.LogoUri.Set(nil)
+}
+
+// UnsetLogoUri ensures that no value is present for LogoUri, not even an explicit nil
+func (o *ConnectedApp) UnsetLogoUri() {
+	o.LogoUri.Unset()
 }
 
 // GetRedirectHost returns the RedirectHost field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -358,6 +403,9 @@ func (o ConnectedApp) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ClientName) {
 		toSerialize["clientName"] = o.ClientName
+	}
+	if o.LogoUri.IsSet() {
+		toSerialize["logoUri"] = o.LogoUri.Get()
 	}
 	if o.RedirectHost.IsSet() {
 		toSerialize["redirectHost"] = o.RedirectHost.Get()

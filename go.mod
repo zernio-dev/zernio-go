@@ -1,5 +1,8 @@
 module github.com/zernio-dev/zernio-go
 
-go 1.21
+go 1.26.0
 
-require gopkg.in/validator.v2 v2.0.1
+require (
+	golang.org/x/oauth2 v0.38.0
+	gopkg.in/validator.v2 v2.0.1
+)

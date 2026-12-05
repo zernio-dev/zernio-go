@@ -1442,6 +1442,14 @@ func main() {
 | `client.MetricsAPI.QueryMetaAds(ctx)` | Run a Meta Marketing API insights query on one ad account |
 | `client.MetricsAPI.QueryTikTokAds(ctx)` | Run a TikTok Marketing API report on one advertiser |
 
+### OAuth Server
+| Method | Description |
+|--------|-------------|
+| `client.OAuthServerAPI.GetOAuthUserInfo(ctx)` | Get the signed-in user |
+| `client.OAuthServerAPI.ExchangeOAuthToken(ctx)` | Exchange a code or refresh token |
+| `client.OAuthServerAPI.RegisterOAuthClient(ctx)` | Register an OAuth client |
+| `client.OAuthServerAPI.RevokeOAuthToken(ctx)` | Revoke a token |
+
 ### Phone Numbers
 | Method | Description |
 |--------|-------------|

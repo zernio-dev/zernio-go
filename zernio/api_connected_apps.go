@@ -1,9 +1,9 @@
 /*
 Zernio API
 
-API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
+API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.231818
+API version: 1.20261204.235037
 Contact: support@zernio.com
 */
 
@@ -35,8 +35,8 @@ func (r ConnectedAppsAPIListConnectedAppsRequest) Execute() (*ListConnectedApps2
 /*
 ListConnectedApps List connected apps
 
-Returns the OAuth clients (AI assistants and MCP connectors) the authenticated
-user has authorized and that still hold a live token.
+Returns the OAuth clients (third-party apps, AI assistants and MCP connectors) the
+authenticated user has authorized and that still hold a live token.
 
 Requires a session or a full-access API key. A profile-scoped API key, a
 restricted (zrk_) API key, or an OAuth access token is rejected with 403: an
