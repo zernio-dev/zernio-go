@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.151717
+API version: 1.20261205.152837
 Contact: support@zernio.com
 */
 
@@ -2371,7 +2371,7 @@ func (r AnalyticsAPIGetFollowerStatsRequest) Execute() (*FollowerStatsResponse, 
 GetFollowerStats Get follower stats
 
 Returns follower count history and growth metrics for connected accounts.
-Requires analytics add-on subscription. Follower counts are refreshed once per day.
+Requires analytics access. Follower counts are refreshed once per day.
 
 ### Limits
 
@@ -4209,7 +4209,7 @@ LinkedIn returns at most the top 100 values per breakdown and leaves out followe
 
 - Organization accounts only: a personal LinkedIn account answers 400 `personal_account_not_supported`.
 - Requires the r_organization_social, r_organization_followers and r_organization_admin scopes (412 otherwise).
-- Requires the Analytics add-on.
+- Analytics access is included on usage-based plans; legacy plans need the Analytics add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AnalyticsAPIGetLinkedInDemographicsRequest
@@ -6120,7 +6120,7 @@ Returns the share of a TikTok account's followers by age, gender, country and ci
 - The account needs at least 100 followers (400 `tiktok_insufficient_followers` otherwise).
 - The account owner must turn on Analytics in the TikTok app and have published at least one video. Until then an account with enough followers gets empty lists.
 - Requires the user.insights scope, which an account gets by connecting through the TikTok for Business app (412 `tiktok_insights_scope_missing` otherwise). Accounts on the original TikTok integration must reconnect.
-- Requires the Analytics add-on.
+- Analytics access is included on usage-based plans; legacy plans need the Analytics add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AnalyticsAPIGetTikTokDemographicsRequest
@@ -8408,7 +8408,7 @@ func (r AnalyticsAPIListPostAuthenticityRequest) Execute() (*ListPostAuthenticit
 /*
 ListPostAuthenticity List authenticity scores
 
-Lists the stored authenticity scores for one connected account, newest first. Requires the Analytics add-on.
+Lists the stored authenticity scores for one connected account, newest first. Analytics access is included on usage-based plans; legacy plans need the Analytics add-on.
 
 Scores are 0 to 100 and come from Zernio's own model over verified platform samples.
 

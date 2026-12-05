@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.151717
+API version: 1.20261205.152837
 Contact: support@zernio.com
 */
 
@@ -23,9 +23,9 @@ type AnalyticsListResponse struct {
 	Overview   *AnalyticsOverview                `json:"overview,omitempty"`
 	Posts      []AnalyticsListResponsePostsInner `json:"posts,omitempty"`
 	Pagination *Pagination                       `json:"pagination,omitempty"`
-	// Connected accounts (followerCount and followersLastUpdated only included if user has analytics add-on)
+	// Connected accounts (followerCount and followersLastUpdated only included if user has analytics access)
 	Accounts []SocialAccount `json:"accounts,omitempty"`
-	// Whether user has analytics add-on access
+	// Whether user has analytics access
 	HasAnalyticsAccess *bool `json:"hasAnalyticsAccess,omitempty"`
 	// The X accounts this list covers (after its platform, profile and account filters) whose analytics sync does not run: their numbers stay as of the last read. Also sent with `view=summary`. Absent when there are none.
 	AnalyticsOff []AnalyticsOffAccount `json:"analyticsOff,omitempty"`
