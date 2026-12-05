@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.130816
+API version: 1.20261205.140020
 Contact: support@zernio.com
 */
 
@@ -2168,7 +2168,8 @@ Reddit throttling surfaces as 429 `rate_limited` with `platform: reddit`; retry 
 Use the `accountId` of a `microsoftads` connection and its numeric `adAccountId`. Zernio creates a Search campaign carrying the daily budget, the locations, the languages and the `campaignNegativeKeywords`, an ad group carrying the schedule and the `negativeKeywords`, a responsive search ad and the `keywords`.
 
 - `goal` is `traffic`; `budgetType` must be `daily`.
-- `headline`, `body` and `linkUrl` are required. `additionalHeadlines` and `additionalDescriptions` complete the ad to 3 to 15 headlines (30 characters) and 2 to 4 descriptions (90 characters); missing ones are filled from `name` and the link's host.
+- `headline`, `body` and `linkUrl` are required. `additionalHeadlines` and `additionalDescriptions` complete the ad to 3 to 15 headlines (30 characters) and 2 to 4 descriptions (90 characters). Send all of them to control every line searchers read.
+- Missing ones are filled from the brand in the link's domain (`www.acme-studio.co.uk` gives `Shop Acme Studio`, `Visit Acme Studio`; descriptions `Learn more about Acme Studio.`, `Visit Acme Studio today.`), never from `name`. A link with no brand to read (an IP address) returns 400 naming `additionalHeadlines`.
 - At least one location is required: `countries` (ISO codes), `regions`, `cities` or `metros`.
 - `regions`, `cities` and `metros` take Google geo target ids, as on Google creates (look them up with GET /v1/ads/targeting/search on a Google account). Zernio maps each to its Microsoft location; one Microsoft cannot target returns 422 naming it.
 - City radius, postal codes and other targeting fields are not available.
