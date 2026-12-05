@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.23852
+API version: 1.20261205.30409
 Contact: support@zernio.com
 */
 
@@ -4744,6 +4744,7 @@ type ConversionsAPIGetSurveyAnswersRequest struct {
 	fromDate   *string
 	toDate     *string
 	profileId  *string
+	limit      *int32
 }
 
 // First day an answer was given.
@@ -4764,6 +4765,12 @@ func (r ConversionsAPIGetSurveyAnswersRequest) ProfileId(profileId string) Conve
 	return r
 }
 
+// Name at most this many answers, most given first, and add up the rest in &#x60;other&#x60;. Omit for every answer.
+func (r ConversionsAPIGetSurveyAnswersRequest) Limit(limit int32) ConversionsAPIGetSurveyAnswersRequest {
+	r.limit = &limit
+	return r
+}
+
 func (r ConversionsAPIGetSurveyAnswersRequest) Execute() (*GetSurveyAnswers200Response, *http.Response, error) {
 	return r.ApiService.GetSurveyAnswersExecute(r)
 }
@@ -4772,6 +4779,8 @@ func (r ConversionsAPIGetSurveyAnswersRequest) Execute() (*GetSurveyAnswers200Re
 GetSurveyAnswers Get post-purchase survey answers
 
 How buyers said they heard about the store, from the "How did you hear about us?" block on the Shopify thank-you page. Each answer comes with its orders and their revenue.
+
+Every answer comes back by default. With `limit`, the most given answers up to `limit` come one by one in `answers` and any past them are added up in `other`.
 
 Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access. Requires the Ads add-on.
 
@@ -4818,6 +4827,9 @@ func (a *ConversionsAPIService) GetSurveyAnswersExecute(r ConversionsAPIGetSurve
 	}
 	parameterAddToHeaderOrQuery(localVarQueryParams, "fromDate", r.fromDate, "form", "")
 	parameterAddToHeaderOrQuery(localVarQueryParams, "toDate", r.toDate, "form", "")
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 

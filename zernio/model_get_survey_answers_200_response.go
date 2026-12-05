@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.23852
+API version: 1.20261205.30409
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,7 @@ type GetSurveyAnswers200Response struct {
 	FromDate string                                    `json:"fromDate"`
 	ToDate   string                                    `json:"toDate"`
 	Answers  []GetSurveyAnswers200ResponseAnswersInner `json:"answers"`
+	Other    *GetSurveyAnswers200ResponseOther         `json:"other,omitempty"`
 }
 
 type _GetSurveyAnswers200Response GetSurveyAnswers200Response
@@ -121,6 +122,38 @@ func (o *GetSurveyAnswers200Response) SetAnswers(v []GetSurveyAnswers200Response
 	o.Answers = v
 }
 
+// GetOther returns the Other field value if set, zero value otherwise.
+func (o *GetSurveyAnswers200Response) GetOther() GetSurveyAnswers200ResponseOther {
+	if o == nil || IsNil(o.Other) {
+		var ret GetSurveyAnswers200ResponseOther
+		return ret
+	}
+	return *o.Other
+}
+
+// GetOtherOk returns a tuple with the Other field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetSurveyAnswers200Response) GetOtherOk() (*GetSurveyAnswers200ResponseOther, bool) {
+	if o == nil || IsNil(o.Other) {
+		return nil, false
+	}
+	return o.Other, true
+}
+
+// HasOther returns a boolean if a field has been set.
+func (o *GetSurveyAnswers200Response) HasOther() bool {
+	if o != nil && !IsNil(o.Other) {
+		return true
+	}
+
+	return false
+}
+
+// SetOther gets a reference to the given GetSurveyAnswers200ResponseOther and assigns it to the Other field.
+func (o *GetSurveyAnswers200Response) SetOther(v GetSurveyAnswers200ResponseOther) {
+	o.Other = &v
+}
+
 func (o GetSurveyAnswers200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -134,6 +167,9 @@ func (o GetSurveyAnswers200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["fromDate"] = o.FromDate
 	toSerialize["toDate"] = o.ToDate
 	toSerialize["answers"] = o.Answers
+	if !IsNil(o.Other) {
+		toSerialize["other"] = o.Other
+	}
 	return toSerialize, nil
 }
 
