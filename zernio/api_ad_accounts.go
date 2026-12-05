@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.10707
+API version: 1.20261205.15426
 Contact: support@zernio.com
 */
 
@@ -1801,7 +1801,9 @@ func (r AdAccountsAPICloseManagedAdAccountRequest) Execute() (*SetManagedAdAccou
 /*
 CloseManagedAdAccount Close an ad account by Zernio
 
-Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes. Unspent money stays in your balance. Repeating it answers the account as it stands.
+Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes (`state: closed`) and leaves your profile. Works on a running, paused or suspended account.
+
+Unspent money stays in your balance. Repeating it answers the account as it stands; it cannot be undone.
 
 ### Errors
 
@@ -1840,6 +1842,179 @@ func (a *AdAccountsAPIService) CloseManagedAdAccountExecute(r AdAccountsAPIClose
 
 	localVarPath := localBasePath + "/v1/ads/accounts/{accountId}/close"
 	localVarPath = strings.Replace(localVarPath, "{"+"accountId"+"}", url.PathEscape(parameterValueToString(r.accountId, "accountId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v GetYouTubeDailyViews400Response
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type AdAccountsAPIConnectManagedAdAccountConversionsRequest struct {
+	ctx                context.Context
+	ApiService         *AdAccountsAPIService
+	platform           string
+	managedAdAccountId string
+}
+
+func (r AdAccountsAPIConnectManagedAdAccountConversionsRequest) Execute() (*ConnectManagedAdAccountConversions200Response, *http.Response, error) {
+	return r.ApiService.ConnectManagedAdAccountConversionsExecute(r)
+}
+
+/*
+ConnectManagedAdAccountConversions Connect conversion tracking to an ad account by Zernio
+
+Sends the profile's tracked sales and leads to this ad account by Zernio too, now, and answers where its conversions stand after. Zernio already tries this when the account opens; call it after adding the tracking tag, or to retry.
+
+- `connected`: conversions reach the account. Already connected answers as it stands.
+- `needs_tag`: the profile tracks no site yet. Add the tracking tag, then call it again.
+- `not_connected`: `reason` says why.
+
+### Errors
+
+- 409 `invalid_resource_state`: the account is not open yet.
+- On Google, when Google refuses every conversion action, the call fails with Google's error and nothing is connected.
+
+Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param platform
+	@param managedAdAccountId The ad account by Zernio's id.
+	@return AdAccountsAPIConnectManagedAdAccountConversionsRequest
+*/
+func (a *AdAccountsAPIService) ConnectManagedAdAccountConversions(ctx context.Context, platform string, managedAdAccountId string) AdAccountsAPIConnectManagedAdAccountConversionsRequest {
+	return AdAccountsAPIConnectManagedAdAccountConversionsRequest{
+		ApiService:         a,
+		ctx:                ctx,
+		platform:           platform,
+		managedAdAccountId: managedAdAccountId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ConnectManagedAdAccountConversions200Response
+func (a *AdAccountsAPIService) ConnectManagedAdAccountConversionsExecute(r AdAccountsAPIConnectManagedAdAccountConversionsRequest) (*ConnectManagedAdAccountConversions200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ConnectManagedAdAccountConversions200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdAccountsAPIService.ConnectManagedAdAccountConversions")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/connect/{platform}/zernio-managed/{managedAdAccountId}/conversions"
+	localVarPath = strings.Replace(localVarPath, "{"+"platform"+"}", url.PathEscape(parameterValueToString(r.platform, "platform")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"managedAdAccountId"+"}", url.PathEscape(parameterValueToString(r.managedAdAccountId, "managedAdAccountId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3248,9 +3423,12 @@ func (r AdAccountsAPICreateManagedAdsDocumentUploadRequest) Execute() (*CreateMa
 /*
 CreateManagedAdsDocumentUpload Get an upload link for a verification document
 
-A 15-minute upload link for a document Google's advertiser verification asks for (a `googleVerifications` entry is `documents_needed`): the representative's photo ID or the company registration document, as a PDF, JPEG or PNG of up to 10 MB.
+A 15-minute upload link for a document Google's advertiser verification uses, as a PDF, JPEG or PNG of up to 10 MB.
 
-PUT the file to `uploadUrl` with exactly `contentType`, then send `documentKey` as `representativeIdDocumentKey` or `registrationDocumentKey` to `PATCH /v1/ads/managed/enrollment`. Only Zernio staff can read the file. An upload never attached expires after 7 days.
+- A business's company registration document, sent with the application.
+- What Google asks for later (a `googleVerifications` entry is `documents_needed`): the representative's photo ID or a missing registration document.
+
+PUT the file to `uploadUrl` with exactly `contentType`, then send `documentKey` as `registrationDocumentKey` to `POST /v1/ads/managed/enrollment`, or as `representativeIdDocumentKey` or `registrationDocumentKey` to `PATCH /v1/ads/managed/enrollment`. Only Zernio staff can read the file. An upload never attached expires after 7 days.
 
 Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
@@ -3414,9 +3592,14 @@ The contact email must be on the website's domain to approve automatically. A cl
 
 Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
+- A business (`entityType: business`, the default) sends its tax id (`vatId`). It can attach its registration document (`registrationDocumentKey`, uploaded with `POST /v1/ads/managed/enrollment/document`) for Google's advertiser verification.
+- A person (`entityType: individual`, a sole trader for example) sends their full legal name as `legalName` and may leave `vatId` out (the application then waits for review). They send no document: Google verifies the person through a link Zernio shares later (`googleVerifications`).
+
 ### Errors
 
+- 400 `missing_required_field` on `vatId`: a business sends its VAT ID or EIN.
 - 400 `invalid_field_value` on `industry`: a restricted industry (crypto, gambling, finance, health, weight loss, political, dating, adult, weapons, tobacco). Connect your own ad account instead.
+- 400 `invalid_field_value` on `registrationDocumentKey`: sent with `entityType: individual`, or not an upload of this workspace that is in place (a PDF, JPEG or PNG of at most 10 MB).
 - 402 `payment_method_required`: `switchBilling` needs a card first. Nothing changed; `details.switch` and `details.pricing` say so.
 - 409 `invalid_resource_state`: the workspace already applied or is approved.
 - 409 `usage_billing_required`: the workspace pays per seat and `switchBilling` was not sent. `details.pricing` compares the plan with usage-based billing.
@@ -6154,9 +6337,9 @@ Your balance seen from ads: what ad accounts by Zernio spent today and this mont
 
 This is how to follow an account you opened with `POST /v1/connect/{platform}/zernio-managed`: poll it until the account's `state` is `open` (its `accountId` is then set), reading `waitingFor` and `message` while it is `requested`.
 
-`accounts` lists only accounts in profiles you can see; the totals are the workspace's.
+`accounts` lists only accounts in profiles you can see; the totals are the workspace's. A workspace with no billing set up yet answers `state: not_enrolled` with no accounts.
 
-Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIGetAdBudgetRequest
@@ -6753,7 +6936,7 @@ A day is `final` once the networks' late reporting is in; until then a true-up m
 
 With `currency: usd`, `owedCents` and `owedExplanation` say what the balance owes now.
 
-Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs usage-based billing (403 `feature_not_available` otherwise), and a full-access key or a signed-in session (a profile-scoped key answers 403) with a role that manages the workspace's billing.
+Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs usage-based billing (403 `feature_not_available` otherwise), and a full-access key or a signed-in session (a profile-scoped key answers 403) of the workspace's owner, an admin or a billing admin.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIGetAdSpendStatementRequest
@@ -7952,9 +8135,9 @@ GetManagedAdsEnrollment Get the application for ad accounts by Zernio
 The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts, paid from your balance), what Google's advertiser verification still asks for on its Google accounts, and the billing address to suggest as the registered address.
 
 - `enrollment`: null until the workspace applies (`POST /v1/ads/managed/enrollment`).
-- `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`.
+- `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`. `display: verify_with_google`: once Zernio shares Google's verification link (usually for an individual), verify at `link` before `deadline`.
 
-Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIGetManagedAdsEnrollmentRequest
@@ -13523,10 +13706,12 @@ PauseManagedAdAccount Pause an ad account by Zernio
 
 Pauses a whole ad account by Zernio: every running campaign stops now and comes back on when you resume it (`POST /v1/ads/accounts/{accountId}/resume`). A paused account spends nothing.
 
+Works on an account that is running or paused for its budget (`canPause`); an account you already paused is returned as it stands.
+
 ### Errors
 
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
-- 409 `invalid_resource_state`: the account is not delivering or budget-paused.
+- 409 `invalid_resource_state`: the account is neither running nor paused for its budget (still opening, paused by Zernio after a policy check, suspended, closing or closed). The message says which.
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
 
@@ -15888,12 +16073,12 @@ func (r AdAccountsAPIResumeManagedAdAccountRequest) Execute() (*SetManagedAdAcco
 /*
 ResumeManagedAdAccount Resume an ad account by Zernio
 
-Ends your pause of an ad account by Zernio: its campaigns switch back on within about 30 minutes, once the balance allows.
+Ends your pause of an ad account by Zernio (`canResume`): the campaigns that were running when you paused it switch back on within about 30 minutes, once the balance allows. An account that is running or paused for its budget (balance or spend limit) is returned as it stands.
 
 ### Errors
 
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
-- 409 `invalid_resource_state`: the account is not paused by you.
+- 409 `invalid_resource_state`: the account is not paused by you and not running (still opening, paused by Zernio after a policy check, suspended, closing or closed). The message says which.
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
 
@@ -16259,7 +16444,11 @@ func (r AdAccountsAPISetManagedAdAccountMonthlyCapRequest) Execute() (*SetManage
 /*
 SetManagedAdAccountMonthlyCap Set the monthly cap of an ad account by Zernio
 
-Sets, or removes with null, your own monthly spend cap on an ad account by Zernio, in USD cents. Zernio pauses the account before it passes the cap and switches it back on on the 1st of the month, or once the cap is raised.
+Sets, or removes with null, your own monthly spend cap on an ad account by Zernio, in USD cents. The month is the calendar month in the account's time zone.
+
+Zernio pauses the account before it passes the cap (`GET /v1/ads/budget` shows `pause.reason: monthly_limit`) and switches it back on on the 1st of the month, once the cap is removed, or once it is raised so this month's spend sits more than 10% below it.
+
+Spend the network reports late can still land a little over it.
 
 ### Errors
 
@@ -16832,7 +17021,7 @@ StopManagedAdAccountSpend Stop all ad spend on an ad account by Zernio
 ### Errors
 
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
-- 409 `invalid_resource_state`: the account is not open.
+- 409 `invalid_resource_state`: the account is closed or was never created at the network.
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
 

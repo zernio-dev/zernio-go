@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.10707
+API version: 1.20261205.15426
 Contact: support@zernio.com
 */
 
@@ -22,14 +22,16 @@ var _ MappedNullable = &CreateManagedAdsEnrollmentRequest{}
 
 // CreateManagedAdsEnrollmentRequest struct for CreateManagedAdsEnrollmentRequest
 type CreateManagedAdsEnrollmentRequest struct {
-	// The business's registered name.
+	// Who applies: a `business`, or an `individual` (a sole trader, for example).
+	EntityType *string `json:"entityType,omitempty"`
+	// The business's registered name, or the person's full legal name with `entityType: individual`.
 	LegalName string `json:"legalName"`
 	// The business's website (http or https).
 	Website string `json:"website"`
 	// The business's industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them.
 	Industry string `json:"industry"`
-	// An EU VAT number (checked with VIES), or the business's tax id elsewhere.
-	VatId string `json:"vatId"`
+	// An EU VAT number (checked with VIES), or the business's tax id elsewhere. Required of a business; optional with `entityType: individual`, where an application without it waits for review.
+	VatId *string `json:"vatId,omitempty"`
 	// Two-letter country code of the business.
 	Country string `json:"country"`
 	// Only USD for now (the default).
@@ -40,6 +42,8 @@ type CreateManagedAdsEnrollmentRequest struct {
 	ContactPhone *string `json:"contactPhone,omitempty"`
 	// The registered address. Defaults to the workspace's billing address.
 	RegisteredAddress *string `json:"registeredAddress,omitempty"`
+	// A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`.
+	RegistrationDocumentKey *string `json:"registrationDocumentKey,omitempty"`
 	// Must be true: accepts the Zernio fee on media spend.
 	AcceptFee bool `json:"acceptFee"`
 	// True to switch a per-seat workspace to usage-based billing in the same request.
@@ -52,12 +56,13 @@ type _CreateManagedAdsEnrollmentRequest CreateManagedAdsEnrollmentRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, industry string, vatId string, country string, contactName string, contactEmail string, acceptFee bool) *CreateManagedAdsEnrollmentRequest {
+func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, industry string, country string, contactName string, contactEmail string, acceptFee bool) *CreateManagedAdsEnrollmentRequest {
 	this := CreateManagedAdsEnrollmentRequest{}
+	var entityType string = "business"
+	this.EntityType = &entityType
 	this.LegalName = legalName
 	this.Website = website
 	this.Industry = industry
-	this.VatId = vatId
 	this.Country = country
 	this.ContactName = contactName
 	this.ContactEmail = contactEmail
@@ -70,7 +75,41 @@ func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, indu
 // but it doesn't guarantee that properties required by API are set
 func NewCreateManagedAdsEnrollmentRequestWithDefaults() *CreateManagedAdsEnrollmentRequest {
 	this := CreateManagedAdsEnrollmentRequest{}
+	var entityType string = "business"
+	this.EntityType = &entityType
 	return &this
+}
+
+// GetEntityType returns the EntityType field value if set, zero value otherwise.
+func (o *CreateManagedAdsEnrollmentRequest) GetEntityType() string {
+	if o == nil || IsNil(o.EntityType) {
+		var ret string
+		return ret
+	}
+	return *o.EntityType
+}
+
+// GetEntityTypeOk returns a tuple with the EntityType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateManagedAdsEnrollmentRequest) GetEntityTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.EntityType) {
+		return nil, false
+	}
+	return o.EntityType, true
+}
+
+// HasEntityType returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasEntityType() bool {
+	if o != nil && !IsNil(o.EntityType) {
+		return true
+	}
+
+	return false
+}
+
+// SetEntityType gets a reference to the given string and assigns it to the EntityType field.
+func (o *CreateManagedAdsEnrollmentRequest) SetEntityType(v string) {
+	o.EntityType = &v
 }
 
 // GetLegalName returns the LegalName field value
@@ -145,28 +184,36 @@ func (o *CreateManagedAdsEnrollmentRequest) SetIndustry(v string) {
 	o.Industry = v
 }
 
-// GetVatId returns the VatId field value
+// GetVatId returns the VatId field value if set, zero value otherwise.
 func (o *CreateManagedAdsEnrollmentRequest) GetVatId() string {
-	if o == nil {
+	if o == nil || IsNil(o.VatId) {
 		var ret string
 		return ret
 	}
-
-	return o.VatId
+	return *o.VatId
 }
 
-// GetVatIdOk returns a tuple with the VatId field value
+// GetVatIdOk returns a tuple with the VatId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateManagedAdsEnrollmentRequest) GetVatIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.VatId) {
 		return nil, false
 	}
-	return &o.VatId, true
+	return o.VatId, true
 }
 
-// SetVatId sets field value
+// HasVatId returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasVatId() bool {
+	if o != nil && !IsNil(o.VatId) {
+		return true
+	}
+
+	return false
+}
+
+// SetVatId gets a reference to the given string and assigns it to the VatId field.
 func (o *CreateManagedAdsEnrollmentRequest) SetVatId(v string) {
-	o.VatId = v
+	o.VatId = &v
 }
 
 // GetCountry returns the Country field value
@@ -337,6 +384,38 @@ func (o *CreateManagedAdsEnrollmentRequest) SetRegisteredAddress(v string) {
 	o.RegisteredAddress = &v
 }
 
+// GetRegistrationDocumentKey returns the RegistrationDocumentKey field value if set, zero value otherwise.
+func (o *CreateManagedAdsEnrollmentRequest) GetRegistrationDocumentKey() string {
+	if o == nil || IsNil(o.RegistrationDocumentKey) {
+		var ret string
+		return ret
+	}
+	return *o.RegistrationDocumentKey
+}
+
+// GetRegistrationDocumentKeyOk returns a tuple with the RegistrationDocumentKey field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateManagedAdsEnrollmentRequest) GetRegistrationDocumentKeyOk() (*string, bool) {
+	if o == nil || IsNil(o.RegistrationDocumentKey) {
+		return nil, false
+	}
+	return o.RegistrationDocumentKey, true
+}
+
+// HasRegistrationDocumentKey returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasRegistrationDocumentKey() bool {
+	if o != nil && !IsNil(o.RegistrationDocumentKey) {
+		return true
+	}
+
+	return false
+}
+
+// SetRegistrationDocumentKey gets a reference to the given string and assigns it to the RegistrationDocumentKey field.
+func (o *CreateManagedAdsEnrollmentRequest) SetRegistrationDocumentKey(v string) {
+	o.RegistrationDocumentKey = &v
+}
+
 // GetAcceptFee returns the AcceptFee field value
 func (o *CreateManagedAdsEnrollmentRequest) GetAcceptFee() bool {
 	if o == nil {
@@ -403,10 +482,15 @@ func (o CreateManagedAdsEnrollmentRequest) MarshalJSON() ([]byte, error) {
 
 func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.EntityType) {
+		toSerialize["entityType"] = o.EntityType
+	}
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["website"] = o.Website
 	toSerialize["industry"] = o.Industry
-	toSerialize["vatId"] = o.VatId
+	if !IsNil(o.VatId) {
+		toSerialize["vatId"] = o.VatId
+	}
 	toSerialize["country"] = o.Country
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
@@ -418,6 +502,9 @@ func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.RegisteredAddress) {
 		toSerialize["registeredAddress"] = o.RegisteredAddress
+	}
+	if !IsNil(o.RegistrationDocumentKey) {
+		toSerialize["registrationDocumentKey"] = o.RegistrationDocumentKey
 	}
 	toSerialize["acceptFee"] = o.AcceptFee
 	if !IsNil(o.SwitchBilling) {
@@ -434,7 +521,6 @@ func (o *CreateManagedAdsEnrollmentRequest) UnmarshalJSON(data []byte) (err erro
 		"legalName",
 		"website",
 		"industry",
-		"vatId",
 		"country",
 		"contactName",
 		"contactEmail",

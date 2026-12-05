@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.10707
+API version: 1.20261205.15426
 Contact: support@zernio.com
 */
 
@@ -23,6 +23,8 @@ type OpenedManagedAdAccountConversions struct {
 	State        *string                                              `json:"state,omitempty"`
 	Automatic    *bool                                                `json:"automatic,omitempty"`
 	Destinations []OpenedManagedAdAccountConversionsDestinationsInner `json:"destinations,omitempty"`
+	// With `connected`: events the network refused while the others connected. Set them up from Conversions.
+	MissedEvents []OpenedManagedAdAccountConversionsMissedEventsInner `json:"missedEvents,omitempty"`
 	// With `not_connected`: why.
 	Reason *string `json:"reason,omitempty"`
 }
@@ -140,6 +142,38 @@ func (o *OpenedManagedAdAccountConversions) SetDestinations(v []OpenedManagedAdA
 	o.Destinations = v
 }
 
+// GetMissedEvents returns the MissedEvents field value if set, zero value otherwise.
+func (o *OpenedManagedAdAccountConversions) GetMissedEvents() []OpenedManagedAdAccountConversionsMissedEventsInner {
+	if o == nil || IsNil(o.MissedEvents) {
+		var ret []OpenedManagedAdAccountConversionsMissedEventsInner
+		return ret
+	}
+	return o.MissedEvents
+}
+
+// GetMissedEventsOk returns a tuple with the MissedEvents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OpenedManagedAdAccountConversions) GetMissedEventsOk() ([]OpenedManagedAdAccountConversionsMissedEventsInner, bool) {
+	if o == nil || IsNil(o.MissedEvents) {
+		return nil, false
+	}
+	return o.MissedEvents, true
+}
+
+// HasMissedEvents returns a boolean if a field has been set.
+func (o *OpenedManagedAdAccountConversions) HasMissedEvents() bool {
+	if o != nil && !IsNil(o.MissedEvents) {
+		return true
+	}
+
+	return false
+}
+
+// SetMissedEvents gets a reference to the given []OpenedManagedAdAccountConversionsMissedEventsInner and assigns it to the MissedEvents field.
+func (o *OpenedManagedAdAccountConversions) SetMissedEvents(v []OpenedManagedAdAccountConversionsMissedEventsInner) {
+	o.MissedEvents = v
+}
+
 // GetReason returns the Reason field value if set, zero value otherwise.
 func (o *OpenedManagedAdAccountConversions) GetReason() string {
 	if o == nil || IsNil(o.Reason) {
@@ -190,6 +224,9 @@ func (o OpenedManagedAdAccountConversions) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
+	}
+	if !IsNil(o.MissedEvents) {
+		toSerialize["missedEvents"] = o.MissedEvents
 	}
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason

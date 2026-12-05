@@ -490,6 +490,7 @@ func main() {
 | `client.AdAccountsAPI.CheckManagedAdAccountPage(ctx)` | Re-check the Page step now |
 | `client.AdAccountsAPI.CheckManagedMerchantCenter(ctx)` | Check the Merchant Center website now |
 | `client.AdAccountsAPI.CloseManagedAdAccount(ctx)` | Close an ad account by Zernio |
+| `client.AdAccountsAPI.ConnectManagedAdAccountConversions(ctx)` | Connect conversion tracking to an ad account by Zernio |
 | `client.AdAccountsAPI.ConnectManagedAdAccountPage(ctx)` | Connect a Page to a Meta ad account by Zernio |
 | `client.AdAccountsAPI.DetachAdLabel(ctx)` | Detach a Google Ads label |
 | `client.AdAccountsAPI.DisputeManagedAdReview(ctx)` | Ask a person to review an ad |

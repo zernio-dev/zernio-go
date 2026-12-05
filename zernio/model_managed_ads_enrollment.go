@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.10707
+API version: 1.20261205.15426
 Contact: support@zernio.com
 */
 
@@ -25,12 +25,14 @@ var _ MappedNullable = &ManagedAdsEnrollment{}
 type ManagedAdsEnrollment struct {
 	Id string `json:"id"`
 	// `awaiting_email_verification` until the code emailed to `contactEmail` is confirmed (`POST /v1/ads/managed/enrollment/verify-email`). Then `approved` when the checks passed, or `pending` while Zernio reviews it. `rejected` gives `decisionReason`.
-	Status    string `json:"status"`
-	LegalName string `json:"legalName"`
-	Website   string `json:"website"`
+	Status string `json:"status"`
+	// Who applied: a business, or a person (a sole trader, for example).
+	EntityType string `json:"entityType"`
+	LegalName  string `json:"legalName"`
+	Website    string `json:"website"`
 	// One of the industry ids `POST /v1/ads/managed/enrollment` accepts.
 	Industry string `json:"industry"`
-	// The tax id applied with: an EU VAT number, or the business's tax id elsewhere.
+	// The tax id applied with: an EU VAT number, or the business's tax id elsewhere. An empty string when an individual applied without one.
 	VatId string `json:"vatId"`
 	// Two-letter country code.
 	Country string `json:"country"`
@@ -65,10 +67,11 @@ type _ManagedAdsEnrollment ManagedAdsEnrollment
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewManagedAdsEnrollment(id string, status string, legalName string, website string, industry string, vatId string, country string, currency string, contactName string, contactEmail string, contactEmailVerified bool, contactEmailVerificationSentAt NullableString, contactEmailVerificationExpiresAt NullableString, contactPhone NullableString, registeredAddress NullableString, registrationDocumentUploaded bool, representativeIdUploaded bool, feeBps int32, feeAcceptedAt time.Time, decisionReason NullableString, decidedAt NullableTime, createdAt time.Time) *ManagedAdsEnrollment {
+func NewManagedAdsEnrollment(id string, status string, entityType string, legalName string, website string, industry string, vatId string, country string, currency string, contactName string, contactEmail string, contactEmailVerified bool, contactEmailVerificationSentAt NullableString, contactEmailVerificationExpiresAt NullableString, contactPhone NullableString, registeredAddress NullableString, registrationDocumentUploaded bool, representativeIdUploaded bool, feeBps int32, feeAcceptedAt time.Time, decisionReason NullableString, decidedAt NullableTime, createdAt time.Time) *ManagedAdsEnrollment {
 	this := ManagedAdsEnrollment{}
 	this.Id = id
 	this.Status = status
+	this.EntityType = entityType
 	this.LegalName = legalName
 	this.Website = website
 	this.Industry = industry
@@ -146,6 +149,30 @@ func (o *ManagedAdsEnrollment) GetStatusOk() (*string, bool) {
 // SetStatus sets field value
 func (o *ManagedAdsEnrollment) SetStatus(v string) {
 	o.Status = v
+}
+
+// GetEntityType returns the EntityType field value
+func (o *ManagedAdsEnrollment) GetEntityType() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.EntityType
+}
+
+// GetEntityTypeOk returns a tuple with the EntityType field value
+// and a boolean to check if the value has been set.
+func (o *ManagedAdsEnrollment) GetEntityTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.EntityType, true
+}
+
+// SetEntityType sets field value
+func (o *ManagedAdsEnrollment) SetEntityType(v string) {
+	o.EntityType = v
 }
 
 // GetLegalName returns the LegalName field value
@@ -652,6 +679,7 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["status"] = o.Status
+	toSerialize["entityType"] = o.EntityType
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["website"] = o.Website
 	toSerialize["industry"] = o.Industry
@@ -682,6 +710,7 @@ func (o *ManagedAdsEnrollment) UnmarshalJSON(data []byte) (err error) {
 	requiredProperties := []string{
 		"id",
 		"status",
+		"entityType",
 		"legalName",
 		"website",
 		"industry",

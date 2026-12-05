@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.10707
+API version: 1.20261205.15426
 Contact: support@zernio.com
 */
 
@@ -62,7 +62,9 @@ type GetAdBudget200ResponseAdBudgetAccountsInner struct {
 	// When Zernio last switched the account's campaigns back on after a pause.
 	ResumedAt NullableTime `json:"resumedAt"`
 	// When the account was asked for.
-	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	CreatedAt time.Time `json:"createdAt"`
+	// Where the account's conversion tracking stands. Null unless `state` is `open` or `paused`, or when it could not be read.
+	Conversions NullableManagedConversions `json:"conversions"`
 }
 
 type _GetAdBudget200ResponseAdBudgetAccountsInner GetAdBudget200ResponseAdBudgetAccountsInner
@@ -71,7 +73,7 @@ type _GetAdBudget200ResponseAdBudgetAccountsInner GetAdBudget200ResponseAdBudget
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetAdBudget200ResponseAdBudgetAccountsInner(state string, waitingFor NullableString, reason string, message string, takingLonger bool, platformStatus string, settlesAt time.Time, closesUnusedAt time.Time, canKeep bool, canPause bool, canResume bool, id string, accountId NullableString, profileId NullableString, platform string, name string, platformAdAccountId NullableString, status ManagedAdAccountStatus, pause GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause, monthlyCapCents NullableInt32, spendMonthCents int32, resumedAt NullableTime) *GetAdBudget200ResponseAdBudgetAccountsInner {
+func NewGetAdBudget200ResponseAdBudgetAccountsInner(state string, waitingFor NullableString, reason string, message string, takingLonger bool, platformStatus string, settlesAt time.Time, closesUnusedAt time.Time, canKeep bool, canPause bool, canResume bool, id string, accountId NullableString, profileId NullableString, platform string, name string, platformAdAccountId NullableString, status ManagedAdAccountStatus, pause GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause, monthlyCapCents NullableInt32, spendMonthCents int32, resumedAt NullableTime, createdAt time.Time, conversions NullableManagedConversions) *GetAdBudget200ResponseAdBudgetAccountsInner {
 	this := GetAdBudget200ResponseAdBudgetAccountsInner{}
 	this.State = state
 	this.WaitingFor = waitingFor
@@ -95,6 +97,8 @@ func NewGetAdBudget200ResponseAdBudgetAccountsInner(state string, waitingFor Nul
 	this.MonthlyCapCents = monthlyCapCents
 	this.SpendMonthCents = spendMonthCents
 	this.ResumedAt = resumedAt
+	this.CreatedAt = createdAt
+	this.Conversions = conversions
 	return &this
 }
 
@@ -646,36 +650,54 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetResumedAt(v time.Time) 
 	o.ResumedAt.Set(&v)
 }
 
-// GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
+// GetCreatedAt returns the CreatedAt field value
 func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetCreatedAt() time.Time {
-	if o == nil || IsNil(o.CreatedAt) {
+	if o == nil {
 		var ret time.Time
 		return ret
 	}
-	return *o.CreatedAt
+
+	return o.CreatedAt
 }
 
-// GetCreatedAtOk returns a tuple with the CreatedAt field value if set, nil otherwise
+// GetCreatedAtOk returns a tuple with the CreatedAt field value
 // and a boolean to check if the value has been set.
 func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetCreatedAtOk() (*time.Time, bool) {
-	if o == nil || IsNil(o.CreatedAt) {
+	if o == nil {
 		return nil, false
 	}
-	return o.CreatedAt, true
+	return &o.CreatedAt, true
 }
 
-// HasCreatedAt returns a boolean if a field has been set.
-func (o *GetAdBudget200ResponseAdBudgetAccountsInner) HasCreatedAt() bool {
-	if o != nil && !IsNil(o.CreatedAt) {
-		return true
+// SetCreatedAt sets field value
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetCreatedAt(v time.Time) {
+	o.CreatedAt = v
+}
+
+// GetConversions returns the Conversions field value
+// If the value is explicit nil, the zero value for ManagedConversions will be returned
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetConversions() ManagedConversions {
+	if o == nil || o.Conversions.Get() == nil {
+		var ret ManagedConversions
+		return ret
 	}
 
-	return false
+	return *o.Conversions.Get()
 }
 
-// SetCreatedAt gets a reference to the given time.Time and assigns it to the CreatedAt field.
-func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetCreatedAt(v time.Time) {
-	o.CreatedAt = &v
+// GetConversionsOk returns a tuple with the Conversions field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetConversionsOk() (*ManagedConversions, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Conversions.Get(), o.Conversions.IsSet()
+}
+
+// SetConversions sets field value
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetConversions(v ManagedConversions) {
+	o.Conversions.Set(&v)
 }
 
 func (o GetAdBudget200ResponseAdBudgetAccountsInner) MarshalJSON() ([]byte, error) {
@@ -710,9 +732,8 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInner) ToMap() (map[string]interfa
 	toSerialize["monthlyCapCents"] = o.MonthlyCapCents.Get()
 	toSerialize["spendMonthCents"] = o.SpendMonthCents
 	toSerialize["resumedAt"] = o.ResumedAt.Get()
-	if !IsNil(o.CreatedAt) {
-		toSerialize["createdAt"] = o.CreatedAt
-	}
+	toSerialize["createdAt"] = o.CreatedAt
+	toSerialize["conversions"] = o.Conversions.Get()
 	return toSerialize, nil
 }
 
@@ -743,6 +764,8 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnmarshalJSON(data []byte)
 		"monthlyCapCents",
 		"spendMonthCents",
 		"resumedAt",
+		"createdAt",
+		"conversions",
 	}
 
 	allProperties := make(map[string]interface{})

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.10707
+API version: 1.20261205.15426
 Contact: support@zernio.com
 */
 
@@ -27,13 +27,17 @@ type GetManagedAdsEnrollment200ResponseGoogleVerificationsInner struct {
 	Name               string `json:"name"`
 	// The Google Ads customer id.
 	PlatformAdAccountId NullableString `json:"platformAdAccountId"`
-	// `handled`: Zernio completes the verification, nothing for you to do. `documents_needed`: upload what `needs` lists.
+	// `handled`: Zernio completes the verification, nothing for you to do. `documents_needed`: upload what `needs` lists. `verify_with_google`: verify at Google, at `link`, which Zernio shared (usually for an individual applicant).
 	Display string `json:"display"`
 	// With `handled`: whether Google verified the advertiser.
 	Verified *bool `json:"verified,omitempty"`
+	// With `handled`: `not_asked` while Google has not asked for verification, `in_progress` once it has, `verified` once Google confirmed the advertiser.
+	Stage *string `json:"stage,omitempty"`
+	// With `verify_with_google`: Google's verification page.
+	Link *string `json:"link,omitempty"`
 	// With `documents_needed`: the documents still missing.
 	Needs []string `json:"needs,omitempty"`
-	// With `documents_needed`: Google's deadline.
+	// With `documents_needed` or `verify_with_google`: Google's deadline.
 	Deadline NullableTime `json:"deadline,omitempty"`
 }
 
@@ -190,6 +194,70 @@ func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) SetVerified
 	o.Verified = &v
 }
 
+// GetStage returns the Stage field value if set, zero value otherwise.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetStage() string {
+	if o == nil || IsNil(o.Stage) {
+		var ret string
+		return ret
+	}
+	return *o.Stage
+}
+
+// GetStageOk returns a tuple with the Stage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetStageOk() (*string, bool) {
+	if o == nil || IsNil(o.Stage) {
+		return nil, false
+	}
+	return o.Stage, true
+}
+
+// HasStage returns a boolean if a field has been set.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) HasStage() bool {
+	if o != nil && !IsNil(o.Stage) {
+		return true
+	}
+
+	return false
+}
+
+// SetStage gets a reference to the given string and assigns it to the Stage field.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) SetStage(v string) {
+	o.Stage = &v
+}
+
+// GetLink returns the Link field value if set, zero value otherwise.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetLink() string {
+	if o == nil || IsNil(o.Link) {
+		var ret string
+		return ret
+	}
+	return *o.Link
+}
+
+// GetLinkOk returns a tuple with the Link field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetLinkOk() (*string, bool) {
+	if o == nil || IsNil(o.Link) {
+		return nil, false
+	}
+	return o.Link, true
+}
+
+// HasLink returns a boolean if a field has been set.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) HasLink() bool {
+	if o != nil && !IsNil(o.Link) {
+		return true
+	}
+
+	return false
+}
+
+// SetLink gets a reference to the given string and assigns it to the Link field.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) SetLink(v string) {
+	o.Link = &v
+}
+
 // GetNeeds returns the Needs field value if set, zero value otherwise.
 func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetNeeds() []string {
 	if o == nil || IsNil(o.Needs) {
@@ -281,6 +349,12 @@ func (o GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) ToMap() (map
 	toSerialize["display"] = o.Display
 	if !IsNil(o.Verified) {
 		toSerialize["verified"] = o.Verified
+	}
+	if !IsNil(o.Stage) {
+		toSerialize["stage"] = o.Stage
+	}
+	if !IsNil(o.Link) {
+		toSerialize["link"] = o.Link
 	}
 	if !IsNil(o.Needs) {
 		toSerialize["needs"] = o.Needs
