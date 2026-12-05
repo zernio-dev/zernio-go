@@ -2785,6 +2785,7 @@ model_lookup_sms_number_200_response.go
 model_managed_ad_account.go
 model_managed_ad_account_state.go
 model_managed_ad_account_status.go
+model_managed_ad_review.go
 model_managed_ad_review_state.go
 model_managed_ads_enrollment.go
 model_managed_merchant_center.go

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.938
+API version: 1.20261205.3859
 Contact: support@zernio.com
 */
 
@@ -62,6 +62,8 @@ type ListAdAccounts200ResponseAccountsInner struct {
 	UnusableReason NullableString `json:"unusableReason,omitempty"`
 	// Always present. True when the ad account is in this connection's ad-account selection, or when the connection has no selection (then every ad account is usable).  - For a posting account (e.g. facebook, twitter), the selection of its ads connection applies. - Unrelated to `selectable`, which is the platform's own status. - Writes to an ad account with `selected: false` answer 403 `ad_account_not_selected`. - `inScopeOnly=true` lists only the selected ones.
 	Selected *bool `json:"selected,omitempty"`
+	// Present (always `true`) only on an ad account by Zernio, opened with POST /v1/connect/{platform}/zernio-managed. Such a connection lists only its own ad account, never other accounts of the business or manager behind it.
+	ManagedByZernio *bool `json:"managedByZernio,omitempty"`
 }
 
 // NewListAdAccounts200ResponseAccountsInner instantiates a new ListAdAccounts200ResponseAccountsInner object
@@ -829,6 +831,38 @@ func (o *ListAdAccounts200ResponseAccountsInner) SetSelected(v bool) {
 	o.Selected = &v
 }
 
+// GetManagedByZernio returns the ManagedByZernio field value if set, zero value otherwise.
+func (o *ListAdAccounts200ResponseAccountsInner) GetManagedByZernio() bool {
+	if o == nil || IsNil(o.ManagedByZernio) {
+		var ret bool
+		return ret
+	}
+	return *o.ManagedByZernio
+}
+
+// GetManagedByZernioOk returns a tuple with the ManagedByZernio field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListAdAccounts200ResponseAccountsInner) GetManagedByZernioOk() (*bool, bool) {
+	if o == nil || IsNil(o.ManagedByZernio) {
+		return nil, false
+	}
+	return o.ManagedByZernio, true
+}
+
+// HasManagedByZernio returns a boolean if a field has been set.
+func (o *ListAdAccounts200ResponseAccountsInner) HasManagedByZernio() bool {
+	if o != nil && !IsNil(o.ManagedByZernio) {
+		return true
+	}
+
+	return false
+}
+
+// SetManagedByZernio gets a reference to the given bool and assigns it to the ManagedByZernio field.
+func (o *ListAdAccounts200ResponseAccountsInner) SetManagedByZernio(v bool) {
+	o.ManagedByZernio = &v
+}
+
 func (o ListAdAccounts200ResponseAccountsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -907,6 +941,9 @@ func (o ListAdAccounts200ResponseAccountsInner) ToMap() (map[string]interface{},
 	}
 	if !IsNil(o.Selected) {
 		toSerialize["selected"] = o.Selected
+	}
+	if !IsNil(o.ManagedByZernio) {
+		toSerialize["managedByZernio"] = o.ManagedByZernio
 	}
 	return toSerialize, nil
 }

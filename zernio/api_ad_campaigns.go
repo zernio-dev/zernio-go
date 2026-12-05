@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.938
+API version: 1.20261205.3859
 Contact: support@zernio.com
 */
 
@@ -2020,6 +2020,14 @@ This is the general create ad endpoint, also for lead ads and lead form ads (ins
 Click-to-Message ads use POST /v1/ads/messaging.
 
 Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT Ads), Reddit Ads, Microsoft Ads, Snapchat Ads and Amazon Ads (Sponsored Products, Sponsored Brands and Sponsored Display, see `AmazonAdsPlatformData`). Per-platform required fields, budget minimums, and video-ad rules are documented on each property below.
+
+### Ad accounts by Zernio
+
+On an ad account opened with `POST /v1/connect/{platform}/zernio-managed`, the ad is created paused and goes through the Zernio check, then Meta review or Google review, before it delivers.
+
+- The response carries `managedReview` (`status: pending`). The decision arrives as `ad.review.approved` or `ad.review.rejected`, and in `GET /v1/ads/managed/reviews`.
+- Not available on these accounts (`400`): ads about credit, financial products, gambling, social issues or politics, targeting Singapore or Taiwan, and Reach & Frequency (`buyingType: RESERVED`). `GET /v1/ads/managed/capabilities` lists them.
+- An account paused for a low balance answers `409` until you top up.
 
 ### Request shapes
 

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.938
+API version: 1.20261205.3859
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,7 @@ type CreateStandaloneAd201ResponseOneOf struct {
 	Message         *string            `json:"message,omitempty"`
 	// Meta only, present only when needed. Every object this request did not get confirmed by its first POST: found by name after Meta lost or failed its answer (`adopted`), or created by a second POST after a Meta 5xx (`repostedAfter`).  A re-POSTed object may have a twin from the first POST that Meta wrote late: check its parent for a duplicate name. Send `retryOnServerError: false` to never re-POST.
 	RecoveredWrites []MetaRecoveredWritesInner `json:"recoveredWrites,omitempty"`
+	ManagedReview   *ManagedAdReview           `json:"managedReview,omitempty"`
 	// Meta and Google Search, present only when needed. The create itself succeeded.  - Google Search: a `business_name_not_attached:`, `business_logo_not_attached:` or `business_identity_not_attached:` entry names the `businessName` or `images.logo` left off the new campaign and quotes the reason (Google's refusal, a logo that fails the checks, a name over 25 characters, or a create joining an existing campaign).  An `activation_failed:` entry means Meta refused the final switch to ACTIVE. The entry names what was kept PAUSED (the ad, plus its ad set or campaign when Meta refused those) and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
 	Warnings []string `json:"warnings,omitempty"`
 }
@@ -174,6 +175,38 @@ func (o *CreateStandaloneAd201ResponseOneOf) SetRecoveredWrites(v []MetaRecovere
 	o.RecoveredWrites = v
 }
 
+// GetManagedReview returns the ManagedReview field value if set, zero value otherwise.
+func (o *CreateStandaloneAd201ResponseOneOf) GetManagedReview() ManagedAdReview {
+	if o == nil || IsNil(o.ManagedReview) {
+		var ret ManagedAdReview
+		return ret
+	}
+	return *o.ManagedReview
+}
+
+// GetManagedReviewOk returns a tuple with the ManagedReview field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateStandaloneAd201ResponseOneOf) GetManagedReviewOk() (*ManagedAdReview, bool) {
+	if o == nil || IsNil(o.ManagedReview) {
+		return nil, false
+	}
+	return o.ManagedReview, true
+}
+
+// HasManagedReview returns a boolean if a field has been set.
+func (o *CreateStandaloneAd201ResponseOneOf) HasManagedReview() bool {
+	if o != nil && !IsNil(o.ManagedReview) {
+		return true
+	}
+
+	return false
+}
+
+// SetManagedReview gets a reference to the given ManagedAdReview and assigns it to the ManagedReview field.
+func (o *CreateStandaloneAd201ResponseOneOf) SetManagedReview(v ManagedAdReview) {
+	o.ManagedReview = &v
+}
+
 // GetWarnings returns the Warnings field value if set, zero value otherwise.
 func (o *CreateStandaloneAd201ResponseOneOf) GetWarnings() []string {
 	if o == nil || IsNil(o.Warnings) {
@@ -227,6 +260,9 @@ func (o CreateStandaloneAd201ResponseOneOf) ToMap() (map[string]interface{}, err
 	}
 	if !IsNil(o.RecoveredWrites) {
 		toSerialize["recoveredWrites"] = o.RecoveredWrites
+	}
+	if !IsNil(o.ManagedReview) {
+		toSerialize["managedReview"] = o.ManagedReview
 	}
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
