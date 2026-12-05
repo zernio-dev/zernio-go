@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.43057
+API version: 1.20261205.44130
 Contact: support@zernio.com
 */
 
@@ -28,7 +28,9 @@ type UpdateCreatorCampaignRequest struct {
 	StartsAt     NullableTime   `json:"startsAt,omitempty"`
 	EndsAt       NullableTime   `json:"endsAt,omitempty"`
 	TrackingDays *int32         `json:"trackingDays,omitempty"`
-	HoldDays     *int32         `json:"holdDays,omitempty"`
+	// `submission` counts `trackingDays` from when a post is submitted, `publish` from when it went live. Changes only while the campaign is a draft; once live it answers 409.
+	TrackingFrom *string `json:"trackingFrom,omitempty"`
+	HoldDays     *int32  `json:"holdDays,omitempty"`
 	// Null removes the limit.
 	MaxPostAgeMinutes NullableInt32                   `json:"maxPostAgeMinutes,omitempty"`
 	Settlement        *string                         `json:"settlement,omitempty"`
@@ -39,7 +41,7 @@ type UpdateCreatorCampaignRequest struct {
 	LandingUrl NullableString `json:"landingUrl,omitempty"`
 	// What each creator's discount code takes off an order. Required unless `attribution` is `link`.
 	CodeDiscountPercent NullableInt32 `json:"codeDiscountPercent,omitempty"`
-	// Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily or on Mondays, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card.
+	// Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily, on Mondays or every other Monday, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card.
 	AutoPayout NullableCreatorCampaignAutoPayout `json:"autoPayout,omitempty"`
 	// manual holds creators who join through the open link as `pending` until you approve them. Personal invites are never held.
 	JoinApproval *string `json:"joinApproval,omitempty"`
@@ -331,6 +333,38 @@ func (o *UpdateCreatorCampaignRequest) HasTrackingDays() bool {
 // SetTrackingDays gets a reference to the given int32 and assigns it to the TrackingDays field.
 func (o *UpdateCreatorCampaignRequest) SetTrackingDays(v int32) {
 	o.TrackingDays = &v
+}
+
+// GetTrackingFrom returns the TrackingFrom field value if set, zero value otherwise.
+func (o *UpdateCreatorCampaignRequest) GetTrackingFrom() string {
+	if o == nil || IsNil(o.TrackingFrom) {
+		var ret string
+		return ret
+	}
+	return *o.TrackingFrom
+}
+
+// GetTrackingFromOk returns a tuple with the TrackingFrom field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCreatorCampaignRequest) GetTrackingFromOk() (*string, bool) {
+	if o == nil || IsNil(o.TrackingFrom) {
+		return nil, false
+	}
+	return o.TrackingFrom, true
+}
+
+// HasTrackingFrom returns a boolean if a field has been set.
+func (o *UpdateCreatorCampaignRequest) HasTrackingFrom() bool {
+	if o != nil && !IsNil(o.TrackingFrom) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrackingFrom gets a reference to the given string and assigns it to the TrackingFrom field.
+func (o *UpdateCreatorCampaignRequest) SetTrackingFrom(v string) {
+	o.TrackingFrom = &v
 }
 
 // GetHoldDays returns the HoldDays field value if set, zero value otherwise.
@@ -984,6 +1018,9 @@ func (o UpdateCreatorCampaignRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.TrackingDays) {
 		toSerialize["trackingDays"] = o.TrackingDays
+	}
+	if !IsNil(o.TrackingFrom) {
+		toSerialize["trackingFrom"] = o.TrackingFrom
 	}
 	if !IsNil(o.HoldDays) {
 		toSerialize["holdDays"] = o.HoldDays

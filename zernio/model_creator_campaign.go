@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.43057
+API version: 1.20261205.44130
 Contact: support@zernio.com
 */
 
@@ -44,6 +44,8 @@ type CreatorCampaign struct {
 	EndsAt NullableTime `json:"endsAt"`
 	// How long each submitted post is tracked.
 	TrackingDays int32 `json:"trackingDays"`
+	// Where each post's `trackingDays` start: `submission` (the default) or `publish`, when the post went live.
+	TrackingFrom string `json:"trackingFrom"`
 	// Days approved earnings are held before they become payable.
 	HoldDays int32 `json:"holdDays"`
 	// A post older than this many minutes when submitted is refused. Null (the default) accepts any age. Either way, a post published before the campaign started (`startsAt`, or `activatedAt` without one) is refused.
@@ -102,7 +104,7 @@ type _CreatorCampaign CreatorCampaign
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreatorCampaign(id string, userId string, profileId string, kind string, name string, brandName string, status string, type_ string, currency string, platforms []string, contentRules NullableString, startsAt NullableTime, endsAt NullableTime, trackingDays int32, holdDays int32, maxPostAgeMinutes NullableInt32, activatedAt NullableTime, settlement string, economics CreatorCampaignEconomics, caps CreatorCampaignCaps, branding NullableCreatorCampaignBranding, budgetExhaustedAt NullableTime, closedAt NullableTime, payableScannedAt NullableTime, joinApproval string, requireDraftApproval bool, storeAccountId NullableString, sampleProducts []CreatorCampaignSampleProduct, sampleContentDueDays int32, creatorReturnOrigins []string, hostedJoinPage bool, creatorPortalUrl NullableString, createdAt time.Time, updatedAt time.Time, hasOpenInvite bool, consumedCents int32, participantCount int32, submissionCounts CampaignSubmissionCounts, payableCents int32, pendingParticipantCount int32, draftCounts CampaignDraftCounts, sampleCounts CampaignSampleCounts) *CreatorCampaign {
+func NewCreatorCampaign(id string, userId string, profileId string, kind string, name string, brandName string, status string, type_ string, currency string, platforms []string, contentRules NullableString, startsAt NullableTime, endsAt NullableTime, trackingDays int32, trackingFrom string, holdDays int32, maxPostAgeMinutes NullableInt32, activatedAt NullableTime, settlement string, economics CreatorCampaignEconomics, caps CreatorCampaignCaps, branding NullableCreatorCampaignBranding, budgetExhaustedAt NullableTime, closedAt NullableTime, payableScannedAt NullableTime, joinApproval string, requireDraftApproval bool, storeAccountId NullableString, sampleProducts []CreatorCampaignSampleProduct, sampleContentDueDays int32, creatorReturnOrigins []string, hostedJoinPage bool, creatorPortalUrl NullableString, createdAt time.Time, updatedAt time.Time, hasOpenInvite bool, consumedCents int32, participantCount int32, submissionCounts CampaignSubmissionCounts, payableCents int32, pendingParticipantCount int32, draftCounts CampaignDraftCounts, sampleCounts CampaignSampleCounts) *CreatorCampaign {
 	this := CreatorCampaign{}
 	this.Id = id
 	this.UserId = userId
@@ -118,6 +120,7 @@ func NewCreatorCampaign(id string, userId string, profileId string, kind string,
 	this.StartsAt = startsAt
 	this.EndsAt = endsAt
 	this.TrackingDays = trackingDays
+	this.TrackingFrom = trackingFrom
 	this.HoldDays = holdDays
 	this.MaxPostAgeMinutes = maxPostAgeMinutes
 	this.ActivatedAt = activatedAt
@@ -497,6 +500,30 @@ func (o *CreatorCampaign) GetTrackingDaysOk() (*int32, bool) {
 // SetTrackingDays sets field value
 func (o *CreatorCampaign) SetTrackingDays(v int32) {
 	o.TrackingDays = v
+}
+
+// GetTrackingFrom returns the TrackingFrom field value
+func (o *CreatorCampaign) GetTrackingFrom() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.TrackingFrom
+}
+
+// GetTrackingFromOk returns a tuple with the TrackingFrom field value
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaign) GetTrackingFromOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.TrackingFrom, true
+}
+
+// SetTrackingFrom sets field value
+func (o *CreatorCampaign) SetTrackingFrom(v string) {
+	o.TrackingFrom = v
 }
 
 // GetHoldDays returns the HoldDays field value
@@ -1340,6 +1367,7 @@ func (o CreatorCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["startsAt"] = o.StartsAt.Get()
 	toSerialize["endsAt"] = o.EndsAt.Get()
 	toSerialize["trackingDays"] = o.TrackingDays
+	toSerialize["trackingFrom"] = o.TrackingFrom
 	toSerialize["holdDays"] = o.HoldDays
 	toSerialize["maxPostAgeMinutes"] = o.MaxPostAgeMinutes.Get()
 	toSerialize["activatedAt"] = o.ActivatedAt.Get()
@@ -1399,6 +1427,7 @@ func (o *CreatorCampaign) UnmarshalJSON(data []byte) (err error) {
 		"startsAt",
 		"endsAt",
 		"trackingDays",
+		"trackingFrom",
 		"holdDays",
 		"maxPostAgeMinutes",
 		"activatedAt",

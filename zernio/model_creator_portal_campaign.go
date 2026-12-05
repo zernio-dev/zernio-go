@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.43057
+API version: 1.20261205.44130
 Contact: support@zernio.com
 */
 
@@ -45,6 +45,8 @@ type CreatorPortalCampaign struct {
 	HoldDays int32 `json:"holdDays"`
 	// Days each submitted post is tracked for views.
 	TrackingDays int32 `json:"trackingDays"`
+	// When those days start for each post: `submission`, when it is submitted, or `publish`, when the post went live.
+	TrackingFrom string `json:"trackingFrom"`
 	// How many connected accounts can submit posts. Null means no limit.
 	MaxAccountsPerParticipant NullableInt32 `json:"maxAccountsPerParticipant"`
 	// manual: a creator who joins through the open link waits `pending` until the campaign team accepts them.
@@ -63,7 +65,7 @@ type _CreatorPortalCampaign CreatorPortalCampaign
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreatorPortalCampaign(id string, name string, brandName string, logoUrl NullableString, theme map[string]interface{}, status string, platforms []string, contentRules NullableString, startsAt NullableTime, endsAt NullableTime, startedAt time.Time, currency string, economics CreatorPortalEconomics, maxPostAgeMinutes NullableInt32, holdDays int32, trackingDays int32, maxAccountsPerParticipant NullableInt32, joinApproval string, requireDraftApproval bool, sampleProducts []CreatorCampaignSampleProduct, sampleContentDueDays int32) *CreatorPortalCampaign {
+func NewCreatorPortalCampaign(id string, name string, brandName string, logoUrl NullableString, theme map[string]interface{}, status string, platforms []string, contentRules NullableString, startsAt NullableTime, endsAt NullableTime, startedAt time.Time, currency string, economics CreatorPortalEconomics, maxPostAgeMinutes NullableInt32, holdDays int32, trackingDays int32, trackingFrom string, maxAccountsPerParticipant NullableInt32, joinApproval string, requireDraftApproval bool, sampleProducts []CreatorCampaignSampleProduct, sampleContentDueDays int32) *CreatorPortalCampaign {
 	this := CreatorPortalCampaign{}
 	this.Id = id
 	this.Name = name
@@ -81,6 +83,7 @@ func NewCreatorPortalCampaign(id string, name string, brandName string, logoUrl 
 	this.MaxPostAgeMinutes = maxPostAgeMinutes
 	this.HoldDays = holdDays
 	this.TrackingDays = trackingDays
+	this.TrackingFrom = trackingFrom
 	this.MaxAccountsPerParticipant = maxAccountsPerParticipant
 	this.JoinApproval = joinApproval
 	this.RequireDraftApproval = requireDraftApproval
@@ -493,6 +496,30 @@ func (o *CreatorPortalCampaign) SetTrackingDays(v int32) {
 	o.TrackingDays = v
 }
 
+// GetTrackingFrom returns the TrackingFrom field value
+func (o *CreatorPortalCampaign) GetTrackingFrom() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.TrackingFrom
+}
+
+// GetTrackingFromOk returns a tuple with the TrackingFrom field value
+// and a boolean to check if the value has been set.
+func (o *CreatorPortalCampaign) GetTrackingFromOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.TrackingFrom, true
+}
+
+// SetTrackingFrom sets field value
+func (o *CreatorPortalCampaign) SetTrackingFrom(v string) {
+	o.TrackingFrom = v
+}
+
 // GetMaxAccountsPerParticipant returns the MaxAccountsPerParticipant field value
 // If the value is explicit nil, the zero value for int32 will be returned
 func (o *CreatorPortalCampaign) GetMaxAccountsPerParticipant() int32 {
@@ -643,6 +670,7 @@ func (o CreatorPortalCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["maxPostAgeMinutes"] = o.MaxPostAgeMinutes.Get()
 	toSerialize["holdDays"] = o.HoldDays
 	toSerialize["trackingDays"] = o.TrackingDays
+	toSerialize["trackingFrom"] = o.TrackingFrom
 	toSerialize["maxAccountsPerParticipant"] = o.MaxAccountsPerParticipant.Get()
 	toSerialize["joinApproval"] = o.JoinApproval
 	toSerialize["requireDraftApproval"] = o.RequireDraftApproval
@@ -672,6 +700,7 @@ func (o *CreatorPortalCampaign) UnmarshalJSON(data []byte) (err error) {
 		"maxPostAgeMinutes",
 		"holdDays",
 		"trackingDays",
+		"trackingFrom",
 		"maxAccountsPerParticipant",
 		"joinApproval",
 		"requireDraftApproval",
