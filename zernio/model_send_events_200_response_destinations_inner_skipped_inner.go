@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.15426
+API version: 1.20261205.23852
 Contact: support@zernio.com
 */
 
@@ -23,6 +23,10 @@ type SendEvents200ResponseDestinationsInnerSkippedInner struct {
 	// Position of the event in the request's `events` array, counted from 0.
 	EventIndex *int32  `json:"eventIndex,omitempty"`
 	EventId    *string `json:"eventId,omitempty"`
+	// Set when the skip has a reason of its own: `TEST_MODE_UNSUPPORTED` means the request carried `testCode` and the platform has no test mode, so Zernio sent nothing rather than record a real conversion. Absent for a repeat.
+	Code *string `json:"code,omitempty"`
+	// The reason in words, set with `code`.
+	Message *string `json:"message,omitempty"`
 }
 
 // NewSendEvents200ResponseDestinationsInnerSkippedInner instantiates a new SendEvents200ResponseDestinationsInnerSkippedInner object
@@ -106,6 +110,70 @@ func (o *SendEvents200ResponseDestinationsInnerSkippedInner) SetEventId(v string
 	o.EventId = &v
 }
 
+// GetCode returns the Code field value if set, zero value otherwise.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) GetCode() string {
+	if o == nil || IsNil(o.Code) {
+		var ret string
+		return ret
+	}
+	return *o.Code
+}
+
+// GetCodeOk returns a tuple with the Code field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) GetCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.Code) {
+		return nil, false
+	}
+	return o.Code, true
+}
+
+// HasCode returns a boolean if a field has been set.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) HasCode() bool {
+	if o != nil && !IsNil(o.Code) {
+		return true
+	}
+
+	return false
+}
+
+// SetCode gets a reference to the given string and assigns it to the Code field.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) SetCode(v string) {
+	o.Code = &v
+}
+
+// GetMessage returns the Message field value if set, zero value otherwise.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) GetMessage() string {
+	if o == nil || IsNil(o.Message) {
+		var ret string
+		return ret
+	}
+	return *o.Message
+}
+
+// GetMessageOk returns a tuple with the Message field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) GetMessageOk() (*string, bool) {
+	if o == nil || IsNil(o.Message) {
+		return nil, false
+	}
+	return o.Message, true
+}
+
+// HasMessage returns a boolean if a field has been set.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) HasMessage() bool {
+	if o != nil && !IsNil(o.Message) {
+		return true
+	}
+
+	return false
+}
+
+// SetMessage gets a reference to the given string and assigns it to the Message field.
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) SetMessage(v string) {
+	o.Message = &v
+}
+
 func (o SendEvents200ResponseDestinationsInnerSkippedInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -121,6 +189,12 @@ func (o SendEvents200ResponseDestinationsInnerSkippedInner) ToMap() (map[string]
 	}
 	if !IsNil(o.EventId) {
 		toSerialize["eventId"] = o.EventId
+	}
+	if !IsNil(o.Code) {
+		toSerialize["code"] = o.Code
+	}
+	if !IsNil(o.Message) {
+		toSerialize["message"] = o.Message
 	}
 	return toSerialize, nil
 }
