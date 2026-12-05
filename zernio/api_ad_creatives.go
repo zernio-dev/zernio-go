@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.180812
+API version: 1.20261205.182632
 Contact: support@zernio.com
 */
 
@@ -4428,18 +4428,20 @@ Returns the Meta `video.id` (reusable wherever `video.id` is accepted) plus Meta
 
 By default the endpoint waits until Meta reports the video ready and answers 201. Chunked upload + transcode can take minutes; the handler runs up to 800 s.
 
-When the transfer leaves too little of that time for Meta to finish processing, the endpoint answers 202 with `video.status: processing` and the video id instead of timing out. Then poll `GET /v1/ads/videos/{videoId}` until `status` is `ready`. No `ad.video.processed` webhook fires for a video uploaded without `async: true`.
+A `videoUrl` file over 500 MB always answers 202 with `video.status: processing` as soon as Meta opens the upload session. The bytes are sent after the response, as in async mode.
+
+Such files can take more than 10 minutes to send, so Meta is often still processing when the request's 800 s run out. Then no `ad.video.processed` webhook fires: poll `GET /v1/ads/videos/{videoId}`.
+
+When the transfer leaves too little of that time for Meta to finish processing, the endpoint answers 202 with `video.status: processing` and the video id instead of timing out. Then poll `GET /v1/ads/videos/{videoId}` until `status` is `ready`. No `ad.video.processed` webhook fires for that case.
 
 ### Async mode
 
-Send `async: true` to get a 202 as soon as Meta has accepted the bytes, with `video.status: processing`. Then either:
+Send `async: true` to get a 202 with `video.status: processing`: for `videoUrl` as soon as Meta opens the upload session, before the bytes are sent; for `videoBase64` once Meta has the bytes. Then either:
 
 - poll `GET /v1/ads/videos/{videoId}` until `status` is `ready`, or
-- subscribe to the `ad.video.processed` webhook.
+- subscribe to the `ad.video.processed` webhook. It also fires with `video.status: error` when sending the bytes fails or runs out of time; Zernio then deletes the partial video.
 
 A create call that references the video while it is still processing waits up to 30 s, then answers 409 `invalid_resource_state` naming the status endpoint.
-
-With `videoUrl` the download and byte transfer still happen inside the request; only Meta's transcode is skipped.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdCreativesAPIUploadAdVideoRequest
