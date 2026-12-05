@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.45538
+API version: 1.20261205.50520
 Contact: support@zernio.com
 */
 
@@ -39,6 +39,10 @@ type OAuthClientRegistration struct {
 	Scope string `json:"scope"`
 	// Present when the logo was kept (see the request field).
 	LogoUri *string `json:"logo_uri,omitempty"`
+	// Shown once. Authenticates DELETE on registration_client_uri (RFC 7592).
+	RegistrationAccessToken *string `json:"registration_access_token,omitempty"`
+	// https://zernio.com/api/oauth/register/{client_id}.
+	RegistrationClientUri *string `json:"registration_client_uri,omitempty"`
 }
 
 type _OAuthClientRegistration OAuthClientRegistration
@@ -342,6 +346,70 @@ func (o *OAuthClientRegistration) SetLogoUri(v string) {
 	o.LogoUri = &v
 }
 
+// GetRegistrationAccessToken returns the RegistrationAccessToken field value if set, zero value otherwise.
+func (o *OAuthClientRegistration) GetRegistrationAccessToken() string {
+	if o == nil || IsNil(o.RegistrationAccessToken) {
+		var ret string
+		return ret
+	}
+	return *o.RegistrationAccessToken
+}
+
+// GetRegistrationAccessTokenOk returns a tuple with the RegistrationAccessToken field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OAuthClientRegistration) GetRegistrationAccessTokenOk() (*string, bool) {
+	if o == nil || IsNil(o.RegistrationAccessToken) {
+		return nil, false
+	}
+	return o.RegistrationAccessToken, true
+}
+
+// HasRegistrationAccessToken returns a boolean if a field has been set.
+func (o *OAuthClientRegistration) HasRegistrationAccessToken() bool {
+	if o != nil && !IsNil(o.RegistrationAccessToken) {
+		return true
+	}
+
+	return false
+}
+
+// SetRegistrationAccessToken gets a reference to the given string and assigns it to the RegistrationAccessToken field.
+func (o *OAuthClientRegistration) SetRegistrationAccessToken(v string) {
+	o.RegistrationAccessToken = &v
+}
+
+// GetRegistrationClientUri returns the RegistrationClientUri field value if set, zero value otherwise.
+func (o *OAuthClientRegistration) GetRegistrationClientUri() string {
+	if o == nil || IsNil(o.RegistrationClientUri) {
+		var ret string
+		return ret
+	}
+	return *o.RegistrationClientUri
+}
+
+// GetRegistrationClientUriOk returns a tuple with the RegistrationClientUri field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OAuthClientRegistration) GetRegistrationClientUriOk() (*string, bool) {
+	if o == nil || IsNil(o.RegistrationClientUri) {
+		return nil, false
+	}
+	return o.RegistrationClientUri, true
+}
+
+// HasRegistrationClientUri returns a boolean if a field has been set.
+func (o *OAuthClientRegistration) HasRegistrationClientUri() bool {
+	if o != nil && !IsNil(o.RegistrationClientUri) {
+		return true
+	}
+
+	return false
+}
+
+// SetRegistrationClientUri gets a reference to the given string and assigns it to the RegistrationClientUri field.
+func (o *OAuthClientRegistration) SetRegistrationClientUri(v string) {
+	o.RegistrationClientUri = &v
+}
+
 func (o OAuthClientRegistration) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -364,6 +432,12 @@ func (o OAuthClientRegistration) ToMap() (map[string]interface{}, error) {
 	toSerialize["scope"] = o.Scope
 	if !IsNil(o.LogoUri) {
 		toSerialize["logo_uri"] = o.LogoUri
+	}
+	if !IsNil(o.RegistrationAccessToken) {
+		toSerialize["registration_access_token"] = o.RegistrationAccessToken
+	}
+	if !IsNil(o.RegistrationClientUri) {
+		toSerialize["registration_client_uri"] = o.RegistrationClientUri
 	}
 	return toSerialize, nil
 }

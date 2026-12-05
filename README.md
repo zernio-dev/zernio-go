@@ -1449,6 +1449,7 @@ func main() {
 | Method | Description |
 |--------|-------------|
 | `client.OAuthServerAPI.GetOAuthUserInfo(ctx)` | Get the signed-in user |
+| `client.OAuthServerAPI.DeleteOAuthClient(ctx)` | Delete an OAuth client |
 | `client.OAuthServerAPI.ExchangeOAuthToken(ctx)` | Exchange a code or refresh token |
 | `client.OAuthServerAPI.RegisterOAuthClient(ctx)` | Register an OAuth client |
 | `client.OAuthServerAPI.RevokeOAuthToken(ctx)` | Revoke a token |
