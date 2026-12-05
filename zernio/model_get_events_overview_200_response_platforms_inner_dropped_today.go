@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.3859
+API version: 1.20261205.4842
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,10 @@ type GetEventsOverview200ResponsePlatformsInnerDroppedToday struct {
 	ConsentDenied *int32 `json:"consentDenied,omitempty"`
 	// A visitor in the EEA, UK or CH with no consent given.
 	ConsentMissing *int32 `json:"consentMissing,omitempty"`
+	// Google: the ad click is older than the conversion action's click-through window.
+	ClickExpired *int32 `json:"clickExpired,omitempty"`
+	// Google: a gbraid or wbraid was the only click id, and the action counts one conversion per click, which takes neither.
+	BraidOnePerClick *int32 `json:"braidOnePerClick,omitempty"`
 	// Refused before sending as invalid (also counted in `failedToday`).
 	Invalid *int32 `json:"invalid,omitempty"`
 }
@@ -109,6 +113,70 @@ func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) SetConsentMissi
 	o.ConsentMissing = &v
 }
 
+// GetClickExpired returns the ClickExpired field value if set, zero value otherwise.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) GetClickExpired() int32 {
+	if o == nil || IsNil(o.ClickExpired) {
+		var ret int32
+		return ret
+	}
+	return *o.ClickExpired
+}
+
+// GetClickExpiredOk returns a tuple with the ClickExpired field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) GetClickExpiredOk() (*int32, bool) {
+	if o == nil || IsNil(o.ClickExpired) {
+		return nil, false
+	}
+	return o.ClickExpired, true
+}
+
+// HasClickExpired returns a boolean if a field has been set.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) HasClickExpired() bool {
+	if o != nil && !IsNil(o.ClickExpired) {
+		return true
+	}
+
+	return false
+}
+
+// SetClickExpired gets a reference to the given int32 and assigns it to the ClickExpired field.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) SetClickExpired(v int32) {
+	o.ClickExpired = &v
+}
+
+// GetBraidOnePerClick returns the BraidOnePerClick field value if set, zero value otherwise.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) GetBraidOnePerClick() int32 {
+	if o == nil || IsNil(o.BraidOnePerClick) {
+		var ret int32
+		return ret
+	}
+	return *o.BraidOnePerClick
+}
+
+// GetBraidOnePerClickOk returns a tuple with the BraidOnePerClick field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) GetBraidOnePerClickOk() (*int32, bool) {
+	if o == nil || IsNil(o.BraidOnePerClick) {
+		return nil, false
+	}
+	return o.BraidOnePerClick, true
+}
+
+// HasBraidOnePerClick returns a boolean if a field has been set.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) HasBraidOnePerClick() bool {
+	if o != nil && !IsNil(o.BraidOnePerClick) {
+		return true
+	}
+
+	return false
+}
+
+// SetBraidOnePerClick gets a reference to the given int32 and assigns it to the BraidOnePerClick field.
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) SetBraidOnePerClick(v int32) {
+	o.BraidOnePerClick = &v
+}
+
 // GetInvalid returns the Invalid field value if set, zero value otherwise.
 func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) GetInvalid() int32 {
 	if o == nil || IsNil(o.Invalid) {
@@ -156,6 +224,12 @@ func (o GetEventsOverview200ResponsePlatformsInnerDroppedToday) ToMap() (map[str
 	}
 	if !IsNil(o.ConsentMissing) {
 		toSerialize["consentMissing"] = o.ConsentMissing
+	}
+	if !IsNil(o.ClickExpired) {
+		toSerialize["clickExpired"] = o.ClickExpired
+	}
+	if !IsNil(o.BraidOnePerClick) {
+		toSerialize["braidOnePerClick"] = o.BraidOnePerClick
 	}
 	if !IsNil(o.Invalid) {
 		toSerialize["invalid"] = o.Invalid
