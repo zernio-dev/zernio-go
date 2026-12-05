@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.125645
+API version: 1.20261205.130816
 Contact: support@zernio.com
 */
 
@@ -23,7 +23,9 @@ type ConnectTaboolaAdsCredentials200Response struct {
 	AccountId        *string `json:"accountId,omitempty"`
 	TaboolaAccountId *string `json:"taboolaAccountId,omitempty"`
 	AccountName      *string `json:"accountName,omitempty"`
-	RedirectUrl      *string `json:"redirectUrl,omitempty"`
+	// Whether the connection holds Backstage API credentials, so its campaign results sync into the ads analytics.
+	SyncsMetrics *bool   `json:"syncsMetrics,omitempty"`
+	RedirectUrl  *string `json:"redirectUrl,omitempty"`
 }
 
 // NewConnectTaboolaAdsCredentials200Response instantiates a new ConnectTaboolaAdsCredentials200Response object
@@ -139,6 +141,38 @@ func (o *ConnectTaboolaAdsCredentials200Response) SetAccountName(v string) {
 	o.AccountName = &v
 }
 
+// GetSyncsMetrics returns the SyncsMetrics field value if set, zero value otherwise.
+func (o *ConnectTaboolaAdsCredentials200Response) GetSyncsMetrics() bool {
+	if o == nil || IsNil(o.SyncsMetrics) {
+		var ret bool
+		return ret
+	}
+	return *o.SyncsMetrics
+}
+
+// GetSyncsMetricsOk returns a tuple with the SyncsMetrics field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectTaboolaAdsCredentials200Response) GetSyncsMetricsOk() (*bool, bool) {
+	if o == nil || IsNil(o.SyncsMetrics) {
+		return nil, false
+	}
+	return o.SyncsMetrics, true
+}
+
+// HasSyncsMetrics returns a boolean if a field has been set.
+func (o *ConnectTaboolaAdsCredentials200Response) HasSyncsMetrics() bool {
+	if o != nil && !IsNil(o.SyncsMetrics) {
+		return true
+	}
+
+	return false
+}
+
+// SetSyncsMetrics gets a reference to the given bool and assigns it to the SyncsMetrics field.
+func (o *ConnectTaboolaAdsCredentials200Response) SetSyncsMetrics(v bool) {
+	o.SyncsMetrics = &v
+}
+
 // GetRedirectUrl returns the RedirectUrl field value if set, zero value otherwise.
 func (o *ConnectTaboolaAdsCredentials200Response) GetRedirectUrl() string {
 	if o == nil || IsNil(o.RedirectUrl) {
@@ -189,6 +223,9 @@ func (o ConnectTaboolaAdsCredentials200Response) ToMap() (map[string]interface{}
 	}
 	if !IsNil(o.AccountName) {
 		toSerialize["accountName"] = o.AccountName
+	}
+	if !IsNil(o.SyncsMetrics) {
+		toSerialize["syncsMetrics"] = o.SyncsMetrics
 	}
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
