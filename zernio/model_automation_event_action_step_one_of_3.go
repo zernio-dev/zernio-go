@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.30409
+API version: 1.20261205.41123
 Contact: support@zernio.com
 */
 
@@ -22,8 +22,9 @@ var _ MappedNullable = &AutomationEventActionStepOneOf3{}
 
 // AutomationEventActionStepOneOf3 Calls an http or https URL. Without `body`, a POST sends the event's type, id and facts as JSON. Fits every event.
 type AutomationEventActionStepOneOf3 struct {
-	Id      *string           `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
-	Type    string            `json:"type"`
+	Id   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
+	Type string  `json:"type"`
+	// An http or https URL. Without a scheme (`example.com/hook`) it is saved with `https://`.
 	Url     string            `json:"url"`
 	Method  *string           `json:"method,omitempty"`
 	Headers map[string]string `json:"headers,omitempty"`
