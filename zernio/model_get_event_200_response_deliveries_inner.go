@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261204.235037
+API version: 1.20261205.938
 Contact: support@zernio.com
 */
 
@@ -24,7 +24,7 @@ type GetEvent200ResponseDeliveriesInner struct {
 	AccountId     *string        `json:"accountId,omitempty"`
 	DestinationId *string        `json:"destinationId,omitempty"`
 	Platform      NullableString `json:"platform,omitempty"`
-	// `dropped`: not sent because the visitor did not consent; `errorCode` says why (`consent_denied` or `consent_missing`).
+	// `dropped`: not sent; `errorCode` says why (`consent_denied` or `consent_missing`; Google also `click_expired` or `braid_one_per_click`).
 	Status *string `json:"status,omitempty"`
 	// Send attempt (1 = the first).
 	Attempt   *int32         `json:"attempt,omitempty"`
