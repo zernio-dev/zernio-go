@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.163059
+API version: 1.20261205.164558
 Contact: support@zernio.com
 */
 
@@ -498,7 +498,7 @@ func (a *AnalyticsAPIService) GetAnalyticsExecute(r AnalyticsAPIGetAnalyticsRequ
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -739,7 +739,7 @@ func (a *AnalyticsAPIService) GetAnalyticsDashboardExecute(r AnalyticsAPIGetAnal
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -1015,7 +1015,7 @@ func (a *AnalyticsAPIService) GetAnalyticsDeltaExecute(r AnalyticsAPIGetAnalytic
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -1217,7 +1217,7 @@ func (a *AnalyticsAPIService) GetBestTimeToPostExecute(r AnalyticsAPIGetBestTime
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -1225,6 +1225,416 @@ func (a *AnalyticsAPIService) GetBestTimeToPostExecute(r AnalyticsAPIGetBestTime
 			}
 			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
 			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type AnalyticsAPIGetCampaignManagerFloodlightReportRequest struct {
+	ctx                       context.Context
+	ApiService                *AnalyticsAPIService
+	accountId                 *string
+	floodlightConfigurationId *string
+	fromDate                  *string
+	toDate                    *string
+}
+
+// Zernio account ID of the Campaign Manager 360 connection.
+func (r AnalyticsAPIGetCampaignManagerFloodlightReportRequest) AccountId(accountId string) AnalyticsAPIGetCampaignManagerFloodlightReportRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// Floodlight configuration ID: the part before the colon of a destination &#x60;id&#x60; from GET /v1/ads/conversions/destinations.
+func (r AnalyticsAPIGetCampaignManagerFloodlightReportRequest) FloodlightConfigurationId(floodlightConfigurationId string) AnalyticsAPIGetCampaignManagerFloodlightReportRequest {
+	r.floodlightConfigurationId = &floodlightConfigurationId
+	return r
+}
+
+// First day, inclusive (YYYY-MM-DD). Defaults to 28 days before toDate.
+func (r AnalyticsAPIGetCampaignManagerFloodlightReportRequest) FromDate(fromDate string) AnalyticsAPIGetCampaignManagerFloodlightReportRequest {
+	r.fromDate = &fromDate
+	return r
+}
+
+// Last day, inclusive (YYYY-MM-DD). Defaults to yesterday, Pacific time. At most 366 days after fromDate.
+func (r AnalyticsAPIGetCampaignManagerFloodlightReportRequest) ToDate(toDate string) AnalyticsAPIGetCampaignManagerFloodlightReportRequest {
+	r.toDate = &toDate
+	return r
+}
+
+func (r AnalyticsAPIGetCampaignManagerFloodlightReportRequest) Execute() (*GetCampaignManagerFloodlightReport200Response, *http.Response, error) {
+	return r.ApiService.GetCampaignManagerFloodlightReportExecute(r)
+}
+
+/*
+GetCampaignManagerFloodlightReport Get a Campaign Manager 360 Floodlight report
+
+Conversions and revenue of each Floodlight activity of one Floodlight configuration, by day, from a CM360 Floodlight report. Click-through and view-through conversions are split out.
+
+Coming soon: until Zernio enables Campaign Manager 360 reports, every call answers 403 `campaignmanager360_reconnect_for_reports`. Once enabled, accounts connected before must reconnect to grant reports access.
+
+Runs like the standard report: 200 with the rows when CM360 finishes within about 20 seconds, otherwise 202 with `Retry-After`, and the same request later collects the run. Zernio reruns one saved report per CM360 user profile, named `Zernio API floodlight report`.
+
+Needs the reports scope: 403 `campaignmanager360_reconnect_for_reports` on a connection without it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return AnalyticsAPIGetCampaignManagerFloodlightReportRequest
+*/
+func (a *AnalyticsAPIService) GetCampaignManagerFloodlightReport(ctx context.Context) AnalyticsAPIGetCampaignManagerFloodlightReportRequest {
+	return AnalyticsAPIGetCampaignManagerFloodlightReportRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetCampaignManagerFloodlightReport200Response
+func (a *AnalyticsAPIService) GetCampaignManagerFloodlightReportExecute(r AnalyticsAPIGetCampaignManagerFloodlightReportRequest) (*GetCampaignManagerFloodlightReport200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetCampaignManagerFloodlightReport200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AnalyticsAPIService.GetCampaignManagerFloodlightReport")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/analytics/campaignmanager360/reports/floodlight"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.accountId == nil {
+		return localVarReturnValue, nil, reportError("accountId is required and must be specified")
+	}
+	if r.floodlightConfigurationId == nil {
+		return localVarReturnValue, nil, reportError("floodlightConfigurationId is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "floodlightConfigurationId", r.floodlightConfigurationId, "form", "")
+	if r.fromDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "fromDate", r.fromDate, "form", "")
+	}
+	if r.toDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "toDate", r.toDate, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v GetYouTubeDailyViews400Response
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type AnalyticsAPIGetCampaignManagerStandardReportRequest struct {
+	ctx          context.Context
+	ApiService   *AnalyticsAPIService
+	accountId    *string
+	advertiserId *string
+	fromDate     *string
+	toDate       *string
+}
+
+// Zernio account ID of the Campaign Manager 360 connection.
+func (r AnalyticsAPIGetCampaignManagerStandardReportRequest) AccountId(accountId string) AnalyticsAPIGetCampaignManagerStandardReportRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// CM360 advertiser ID, as listed in &#x60;adAccountId&#x60; by GET /v1/ads/conversions/destinations.
+func (r AnalyticsAPIGetCampaignManagerStandardReportRequest) AdvertiserId(advertiserId string) AnalyticsAPIGetCampaignManagerStandardReportRequest {
+	r.advertiserId = &advertiserId
+	return r
+}
+
+// First day, inclusive (YYYY-MM-DD). Defaults to 28 days before toDate.
+func (r AnalyticsAPIGetCampaignManagerStandardReportRequest) FromDate(fromDate string) AnalyticsAPIGetCampaignManagerStandardReportRequest {
+	r.fromDate = &fromDate
+	return r
+}
+
+// Last day, inclusive (YYYY-MM-DD). Defaults to yesterday, Pacific time. At most 366 days after fromDate.
+func (r AnalyticsAPIGetCampaignManagerStandardReportRequest) ToDate(toDate string) AnalyticsAPIGetCampaignManagerStandardReportRequest {
+	r.toDate = &toDate
+	return r
+}
+
+func (r AnalyticsAPIGetCampaignManagerStandardReportRequest) Execute() (*GetCampaignManagerStandardReport200Response, *http.Response, error) {
+	return r.ApiService.GetCampaignManagerStandardReportExecute(r)
+}
+
+/*
+GetCampaignManagerStandardReport Get a Campaign Manager 360 standard report
+
+Impressions, clicks, media cost and total conversions of one CM360 advertiser, by day and campaign, from a CM360 standard report.
+
+Coming soon: until Zernio enables Campaign Manager 360 reports, every call answers 403 `campaignmanager360_reconnect_for_reports`. Once enabled, accounts connected before must reconnect to grant reports access.
+
+CM360 builds reports asynchronously. Zernio starts the run and waits up to about 20 seconds: a finished report answers 200 with its rows, a longer one answers 202 with `Retry-After`.
+
+Send the same request again after that many seconds to collect it; the run is not started twice. Finished rows are cached for 10 minutes.
+
+Zernio reruns one saved report per CM360 user profile, named `Zernio API standard report`, instead of creating a new report on every call.
+
+The connection needs the reports scope: without it the call answers 403 `campaignmanager360_reconnect_for_reports` until it reconnects. `metadata.campaignmanager360.reportsEnabled` on the account says whether it has it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return AnalyticsAPIGetCampaignManagerStandardReportRequest
+*/
+func (a *AnalyticsAPIService) GetCampaignManagerStandardReport(ctx context.Context) AnalyticsAPIGetCampaignManagerStandardReportRequest {
+	return AnalyticsAPIGetCampaignManagerStandardReportRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetCampaignManagerStandardReport200Response
+func (a *AnalyticsAPIService) GetCampaignManagerStandardReportExecute(r AnalyticsAPIGetCampaignManagerStandardReportRequest) (*GetCampaignManagerStandardReport200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetCampaignManagerStandardReport200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AnalyticsAPIService.GetCampaignManagerStandardReport")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/analytics/campaignmanager360/reports/standard"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.accountId == nil {
+		return localVarReturnValue, nil, reportError("accountId is required and must be specified")
+	}
+	if r.advertiserId == nil {
+		return localVarReturnValue, nil, reportError("advertiserId is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "advertiserId", r.advertiserId, "form", "")
+	if r.fromDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "fromDate", r.fromDate, "form", "")
+	}
+	if r.toDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "toDate", r.toDate, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v GetYouTubeDailyViews400Response
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -1397,7 +1807,7 @@ func (a *AnalyticsAPIService) GetContentDecayExecute(r AnalyticsAPIGetContentDec
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -1613,7 +2023,7 @@ func (a *AnalyticsAPIService) GetDailyMetricsExecute(r AnalyticsAPIGetDailyMetri
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -5454,7 +5864,7 @@ func (a *AnalyticsAPIService) GetPostSamplesExecute(r AnalyticsAPIGetPostSamples
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -5654,7 +6064,7 @@ func (a *AnalyticsAPIService) GetPostTimelineExecute(r AnalyticsAPIGetPostTimeli
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -5834,7 +6244,7 @@ func (a *AnalyticsAPIService) GetPostingFrequencyExecute(r AnalyticsAPIGetPostin
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -6404,7 +6814,7 @@ func (a *AnalyticsAPIService) GetTrackingWindowExecute(r AnalyticsAPIGetTracking
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -8757,7 +9167,7 @@ func (a *AnalyticsAPIService) ListTrackingWindowsExecute(r AnalyticsAPIListTrack
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
-			var v InlineObject4
+			var v InlineObject5
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

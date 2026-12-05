@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.163059
+API version: 1.20261205.164558
 Contact: support@zernio.com
 */
 
@@ -20,8 +20,9 @@ var _ MappedNullable = &InlineObject4{}
 
 // InlineObject4 struct for InlineObject4
 type InlineObject4 struct {
-	Error   *string               `json:"error,omitempty"`
-	Details *InlineObject4Details `json:"details,omitempty"`
+	Status            *string                    `json:"status,omitempty"`
+	RetryAfterSeconds *int32                     `json:"retryAfterSeconds,omitempty"`
+	Meta              *CampaignManagerReportMeta `json:"meta,omitempty"`
 }
 
 // NewInlineObject4 instantiates a new InlineObject4 object
@@ -41,68 +42,100 @@ func NewInlineObject4WithDefaults() *InlineObject4 {
 	return &this
 }
 
-// GetError returns the Error field value if set, zero value otherwise.
-func (o *InlineObject4) GetError() string {
-	if o == nil || IsNil(o.Error) {
+// GetStatus returns the Status field value if set, zero value otherwise.
+func (o *InlineObject4) GetStatus() string {
+	if o == nil || IsNil(o.Status) {
 		var ret string
 		return ret
 	}
-	return *o.Error
+	return *o.Status
 }
 
-// GetErrorOk returns a tuple with the Error field value if set, nil otherwise
+// GetStatusOk returns a tuple with the Status field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InlineObject4) GetErrorOk() (*string, bool) {
-	if o == nil || IsNil(o.Error) {
+func (o *InlineObject4) GetStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.Status) {
 		return nil, false
 	}
-	return o.Error, true
+	return o.Status, true
 }
 
-// HasError returns a boolean if a field has been set.
-func (o *InlineObject4) HasError() bool {
-	if o != nil && !IsNil(o.Error) {
+// HasStatus returns a boolean if a field has been set.
+func (o *InlineObject4) HasStatus() bool {
+	if o != nil && !IsNil(o.Status) {
 		return true
 	}
 
 	return false
 }
 
-// SetError gets a reference to the given string and assigns it to the Error field.
-func (o *InlineObject4) SetError(v string) {
-	o.Error = &v
+// SetStatus gets a reference to the given string and assigns it to the Status field.
+func (o *InlineObject4) SetStatus(v string) {
+	o.Status = &v
 }
 
-// GetDetails returns the Details field value if set, zero value otherwise.
-func (o *InlineObject4) GetDetails() InlineObject4Details {
-	if o == nil || IsNil(o.Details) {
-		var ret InlineObject4Details
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *InlineObject4) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
 		return ret
 	}
-	return *o.Details
+	return *o.RetryAfterSeconds
 }
 
-// GetDetailsOk returns a tuple with the Details field value if set, nil otherwise
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InlineObject4) GetDetailsOk() (*InlineObject4Details, bool) {
-	if o == nil || IsNil(o.Details) {
+func (o *InlineObject4) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
 		return nil, false
 	}
-	return o.Details, true
+	return o.RetryAfterSeconds, true
 }
 
-// HasDetails returns a boolean if a field has been set.
-func (o *InlineObject4) HasDetails() bool {
-	if o != nil && !IsNil(o.Details) {
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *InlineObject4) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
 		return true
 	}
 
 	return false
 }
 
-// SetDetails gets a reference to the given InlineObject4Details and assigns it to the Details field.
-func (o *InlineObject4) SetDetails(v InlineObject4Details) {
-	o.Details = &v
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *InlineObject4) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
+}
+
+// GetMeta returns the Meta field value if set, zero value otherwise.
+func (o *InlineObject4) GetMeta() CampaignManagerReportMeta {
+	if o == nil || IsNil(o.Meta) {
+		var ret CampaignManagerReportMeta
+		return ret
+	}
+	return *o.Meta
+}
+
+// GetMetaOk returns a tuple with the Meta field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InlineObject4) GetMetaOk() (*CampaignManagerReportMeta, bool) {
+	if o == nil || IsNil(o.Meta) {
+		return nil, false
+	}
+	return o.Meta, true
+}
+
+// HasMeta returns a boolean if a field has been set.
+func (o *InlineObject4) HasMeta() bool {
+	if o != nil && !IsNil(o.Meta) {
+		return true
+	}
+
+	return false
+}
+
+// SetMeta gets a reference to the given CampaignManagerReportMeta and assigns it to the Meta field.
+func (o *InlineObject4) SetMeta(v CampaignManagerReportMeta) {
+	o.Meta = &v
 }
 
 func (o InlineObject4) MarshalJSON() ([]byte, error) {
@@ -115,11 +148,14 @@ func (o InlineObject4) MarshalJSON() ([]byte, error) {
 
 func (o InlineObject4) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Error) {
-		toSerialize["error"] = o.Error
+	if !IsNil(o.Status) {
+		toSerialize["status"] = o.Status
 	}
-	if !IsNil(o.Details) {
-		toSerialize["details"] = o.Details
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
+	}
+	if !IsNil(o.Meta) {
+		toSerialize["meta"] = o.Meta
 	}
 	return toSerialize, nil
 }
