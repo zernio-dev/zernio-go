@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.4842
+API version: 1.20261205.10707
 Contact: support@zernio.com
 */
 
@@ -30,7 +30,8 @@ type GetAdBudget200ResponseAdBudget struct {
 	// What the balance is below zero (usually ad spend reported late); the next top-up pays it first. 0 when nothing is owed.
 	OwedCents int32 `json:"owedCents"`
 	// The sentence to show while something is owed.
-	OwedExplanation NullableString `json:"owedExplanation"`
+	OwedExplanation   NullableString                          `json:"owedExplanation"`
+	NegativeBreakdown *GetBalance200ResponseNegativeBreakdown `json:"negativeBreakdown,omitempty"`
 	// The Zernio fee on media spend, in basis points (500 = 5%).
 	FeeBps          int32 `json:"feeBps"`
 	SpendTodayCents int32 `json:"spendTodayCents"`
@@ -198,6 +199,38 @@ func (o *GetAdBudget200ResponseAdBudget) GetOwedExplanationOk() (*string, bool) 
 // SetOwedExplanation sets field value
 func (o *GetAdBudget200ResponseAdBudget) SetOwedExplanation(v string) {
 	o.OwedExplanation.Set(&v)
+}
+
+// GetNegativeBreakdown returns the NegativeBreakdown field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudget) GetNegativeBreakdown() GetBalance200ResponseNegativeBreakdown {
+	if o == nil || IsNil(o.NegativeBreakdown) {
+		var ret GetBalance200ResponseNegativeBreakdown
+		return ret
+	}
+	return *o.NegativeBreakdown
+}
+
+// GetNegativeBreakdownOk returns a tuple with the NegativeBreakdown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudget) GetNegativeBreakdownOk() (*GetBalance200ResponseNegativeBreakdown, bool) {
+	if o == nil || IsNil(o.NegativeBreakdown) {
+		return nil, false
+	}
+	return o.NegativeBreakdown, true
+}
+
+// HasNegativeBreakdown returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasNegativeBreakdown() bool {
+	if o != nil && !IsNil(o.NegativeBreakdown) {
+		return true
+	}
+
+	return false
+}
+
+// SetNegativeBreakdown gets a reference to the given GetBalance200ResponseNegativeBreakdown and assigns it to the NegativeBreakdown field.
+func (o *GetAdBudget200ResponseAdBudget) SetNegativeBreakdown(v GetBalance200ResponseNegativeBreakdown) {
+	o.NegativeBreakdown = &v
 }
 
 // GetFeeBps returns the FeeBps field value
@@ -435,6 +468,9 @@ func (o GetAdBudget200ResponseAdBudget) ToMap() (map[string]interface{}, error) 
 	toSerialize["balanceCents"] = o.BalanceCents
 	toSerialize["owedCents"] = o.OwedCents
 	toSerialize["owedExplanation"] = o.OwedExplanation.Get()
+	if !IsNil(o.NegativeBreakdown) {
+		toSerialize["negativeBreakdown"] = o.NegativeBreakdown
+	}
 	toSerialize["feeBps"] = o.FeeBps
 	toSerialize["spendTodayCents"] = o.SpendTodayCents
 	toSerialize["feeTodayCents"] = o.FeeTodayCents

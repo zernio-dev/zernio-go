@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.4842
+API version: 1.20261205.10707
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,8 @@ var _ MappedNullable = &GetBalance200Response{}
 // GetBalance200Response struct for GetBalance200Response
 type GetBalance200Response struct {
 	// Your balance. It goes negative after a dispute or refund of funds already spent, or when pay-per-use already in flight lands past zero. The next funds you add cover it. New payout batches are refused while it is negative.
-	AvailableCents *int32 `json:"availableCents,omitempty"`
+	AvailableCents    *int32                                  `json:"availableCents,omitempty"`
+	NegativeBreakdown *GetBalance200ResponseNegativeBreakdown `json:"negativeBreakdown,omitempty"`
 	// True when the account pays pay-per-use from this prepaid balance (new signups). Absent otherwise: that pay-per-use is on the monthly invoice.
 	BalanceBilling *bool `json:"balanceBilling,omitempty"`
 	// Balance billing only (absent otherwise). What pay-per-use can still spend: availableCents plus promoCents plus bonusCents, minus usage not yet posted. At 0 or below, new pay-per-use answers 402 `insufficient_balance`.
@@ -96,6 +97,38 @@ func (o *GetBalance200Response) HasAvailableCents() bool {
 // SetAvailableCents gets a reference to the given int32 and assigns it to the AvailableCents field.
 func (o *GetBalance200Response) SetAvailableCents(v int32) {
 	o.AvailableCents = &v
+}
+
+// GetNegativeBreakdown returns the NegativeBreakdown field value if set, zero value otherwise.
+func (o *GetBalance200Response) GetNegativeBreakdown() GetBalance200ResponseNegativeBreakdown {
+	if o == nil || IsNil(o.NegativeBreakdown) {
+		var ret GetBalance200ResponseNegativeBreakdown
+		return ret
+	}
+	return *o.NegativeBreakdown
+}
+
+// GetNegativeBreakdownOk returns a tuple with the NegativeBreakdown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetBalance200Response) GetNegativeBreakdownOk() (*GetBalance200ResponseNegativeBreakdown, bool) {
+	if o == nil || IsNil(o.NegativeBreakdown) {
+		return nil, false
+	}
+	return o.NegativeBreakdown, true
+}
+
+// HasNegativeBreakdown returns a boolean if a field has been set.
+func (o *GetBalance200Response) HasNegativeBreakdown() bool {
+	if o != nil && !IsNil(o.NegativeBreakdown) {
+		return true
+	}
+
+	return false
+}
+
+// SetNegativeBreakdown gets a reference to the given GetBalance200ResponseNegativeBreakdown and assigns it to the NegativeBreakdown field.
+func (o *GetBalance200Response) SetNegativeBreakdown(v GetBalance200ResponseNegativeBreakdown) {
+	o.NegativeBreakdown = &v
 }
 
 // GetBalanceBilling returns the BalanceBilling field value if set, zero value otherwise.
@@ -532,6 +565,9 @@ func (o GetBalance200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.AvailableCents) {
 		toSerialize["availableCents"] = o.AvailableCents
+	}
+	if !IsNil(o.NegativeBreakdown) {
+		toSerialize["negativeBreakdown"] = o.NegativeBreakdown
 	}
 	if !IsNil(o.BalanceBilling) {
 		toSerialize["balanceBilling"] = o.BalanceBilling
