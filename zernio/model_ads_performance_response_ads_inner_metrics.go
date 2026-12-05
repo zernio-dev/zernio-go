@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.122505
+API version: 1.20261205.125645
 Contact: support@zernio.com
 */
 
@@ -35,7 +35,7 @@ type AdsPerformanceResponseAdsInnerMetrics struct {
 	CostPerConversion *float32 `json:"costPerConversion,omitempty"`
 	PurchaseValue     *float32 `json:"purchaseValue,omitempty"`
 	Roas              *float32 `json:"roas,omitempty"`
-	// `conversions` split by what was counted (Meta action_type or Google conversion action name).
+	// `conversions` split by what was counted (Meta action_type, Google conversion action name or Microsoft Ads conversion goal name). Reddit lists every standard event (`purchase`, `lead`, `sign_up`, `add_to_cart`, `add_to_wishlist`, `page_visit`, `view_content`, `search`, `custom`), each click-through plus view-through, so only the key event's entry is part of `conversions`.
 	ConversionsByType map[string]float32 `json:"conversionsByType,omitempty"`
 }
 

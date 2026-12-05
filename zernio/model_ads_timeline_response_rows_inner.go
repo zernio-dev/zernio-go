@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.122505
+API version: 1.20261205.125645
 Contact: support@zernio.com
 */
 
@@ -40,14 +40,14 @@ type AdsTimelineResponseRowsInner struct {
 	Cpm *float32 `json:"cpm,omitempty"`
 	// Sum of conversion events over the range. Fractional values are normal (attribution splitting + Google modeled conversions). Meta: the ad set Ads Manager Results (see AdMetrics.conversions). Google: tracked conversions. X / LinkedIn: reported website/lead conversions (added 2026-07).
 	Conversions *float32 `json:"conversions,omitempty"`
-	// All conversions, including actions excluded from the Conversions column (Google metrics.all_conversions). 0 on platforms without the concept.
+	// All conversions, including actions excluded from the Conversions column (Google metrics.all_conversions; Microsoft Ads AllConversionsQualified, which adds goals with \"Include in Conversions\" off, added 2026-12-05). 0 on platforms without the concept.
 	AllConversions *float32 `json:"allConversions,omitempty"`
-	// `conversions` split by what was counted. Keys are the Meta action_type (e.g. `offsite_conversion.fb_pixel_purchase`) or the Google conversion action name, so a goal change shows as one key ending and another starting. Meta and Google only; empty before 2026-11.
+	// `conversions` split by what was counted. Empty before 2026-11.  - Meta: keys are the action_type (e.g. `offsite_conversion.fb_pixel_purchase`), so a goal change shows as one key ending and another starting. - Google: keys are the conversion action name. - Microsoft Ads (added 2026-12-05): keys are the conversion goal name. - Reddit (added 2026-12): keys are its standard events (`purchase`, `lead`, `sign_up`, `add_to_cart`, `add_to_wishlist`, `page_visit`, `view_content`, `search`, and `custom` for all custom events together), each click-through plus view-through. Reddit `conversions` counts only the ad's key event, so the other events come on top of it. - Other platforms: empty.
 	ConversionsByType map[string]float32 `json:"conversionsByType,omitempty"`
 	CostPerConversion *float32           `json:"costPerConversion,omitempty"`
-	// Per-action-type counts merged across all ads on this day. Keys are platform-native action types.
+	// Per-action-type counts merged across all ads on this day. Keys are platform-native action types. Reddit: `<event>_clicks` and `<event>_views` for each `conversionsByType` event (added 2026-12).
 	Actions map[string]float32 `json:"actions,omitempty"`
-	// Monetary mirror of `actions` in native currency.
+	// Monetary mirror of `actions` in native currency. Reddit: keyed by event (`purchase`, `lead`, `sign_up`, `add_to_cart`, `add_to_wishlist`, `custom`), since Reddit reports one value per event.
 	ActionValues map[string]float32 `json:"actionValues,omitempty"`
 	// Sum of purchase-type action values on this day, native currency.
 	PurchaseValue *float32 `json:"purchaseValue,omitempty"`
