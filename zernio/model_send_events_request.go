@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.142545
+API version: 1.20261205.145537
 Contact: support@zernio.com
 */
 
@@ -31,7 +31,9 @@ type SendEventsRequest struct {
 	// Forwarded as each platform test code (see POST /v1/ads/conversions). A root-level `test_event_code` is accepted as an alias. Test events are not stored. A destination whose platform has no test mode is sent nothing: its events are in `skipped` with code `TEST_MODE_UNSUPPORTED`, not in `failures`.
 	TestCode *string `json:"testCode,omitempty"`
 	// `sync` sends to every destination before answering (200, per-destination results). `async` stores and queues the sends, then answers 202 at once; each send is retried while the platform fails for now, and its outcome shows on GET /v1/events/{eventId}. Requests with `testCode` always send now.
-	Mode                 *string `json:"mode,omitempty"`
+	Mode *string `json:"mode,omitempty"`
+	// The integration sending the request, when it is one Zernio counts: `sgtm` for the Zernio Conversions tag in a server-side Google Tag Manager container. The events are stored with source `api` as any other request.
+	Source               *string `json:"source,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -236,6 +238,38 @@ func (o *SendEventsRequest) SetMode(v string) {
 	o.Mode = &v
 }
 
+// GetSource returns the Source field value if set, zero value otherwise.
+func (o *SendEventsRequest) GetSource() string {
+	if o == nil || IsNil(o.Source) {
+		var ret string
+		return ret
+	}
+	return *o.Source
+}
+
+// GetSourceOk returns a tuple with the Source field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendEventsRequest) GetSourceOk() (*string, bool) {
+	if o == nil || IsNil(o.Source) {
+		return nil, false
+	}
+	return o.Source, true
+}
+
+// HasSource returns a boolean if a field has been set.
+func (o *SendEventsRequest) HasSource() bool {
+	if o != nil && !IsNil(o.Source) {
+		return true
+	}
+
+	return false
+}
+
+// SetSource gets a reference to the given string and assigns it to the Source field.
+func (o *SendEventsRequest) SetSource(v string) {
+	o.Source = &v
+}
+
 func (o SendEventsRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -259,6 +293,9 @@ func (o SendEventsRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Mode) {
 		toSerialize["mode"] = o.Mode
+	}
+	if !IsNil(o.Source) {
+		toSerialize["source"] = o.Source
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -310,6 +347,7 @@ func (o *SendEventsRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "consent")
 		delete(additionalProperties, "testCode")
 		delete(additionalProperties, "mode")
+		delete(additionalProperties, "source")
 		o.AdditionalProperties = additionalProperties
 	}
 

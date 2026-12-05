@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.142545
+API version: 1.20261205.145537
 Contact: support@zernio.com
 */
 
@@ -20,10 +20,14 @@ var _ MappedNullable = &ConversionEventUser{}
 
 // ConversionEventUser User identity fields. More signals mean higher match rates.
 type ConversionEventUser struct {
-	// Plaintext email. Hashed server-side.
+	// Plaintext email, hashed server-side. A SHA-256 hex digest is passed on as it is.
 	Email *string `json:"email,omitempty"`
-	// Phone number, ideally E.164. Hashed server-side.
+	// Phone number, ideally E.164, hashed server-side. A SHA-256 hex digest is passed on as it is.
 	Phone *string `json:"phone,omitempty"`
+	// The SHA-256 hex digest of the trimmed, lower-cased email, when you only have it hashed (GA4's `sha256_email_address`). Sent to every platform as it is, never hashed again. A plain `email` sent too wins.
+	EmailSha256 *string `json:"emailSha256,omitempty" validate:"regexp=^[0-9a-fA-F]{64}$"`
+	// The SHA-256 hex digest of the phone as `+` and digits (GA4's `sha256_phone_number`), never hashed again. Meta, Pinterest, Google and AppLovin hash digits only and may not match it. Not joined to site visits. A plain `phone` wins.
+	PhoneSha256 *string `json:"phoneSha256,omitempty" validate:"regexp=^[0-9a-fA-F]{64}$"`
 	// Plaintext first name. Hashed server-side.
 	FirstName *string `json:"firstName,omitempty"`
 	// Plaintext last name. Hashed server-side.
@@ -132,6 +136,70 @@ func (o *ConversionEventUser) HasPhone() bool {
 // SetPhone gets a reference to the given string and assigns it to the Phone field.
 func (o *ConversionEventUser) SetPhone(v string) {
 	o.Phone = &v
+}
+
+// GetEmailSha256 returns the EmailSha256 field value if set, zero value otherwise.
+func (o *ConversionEventUser) GetEmailSha256() string {
+	if o == nil || IsNil(o.EmailSha256) {
+		var ret string
+		return ret
+	}
+	return *o.EmailSha256
+}
+
+// GetEmailSha256Ok returns a tuple with the EmailSha256 field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEventUser) GetEmailSha256Ok() (*string, bool) {
+	if o == nil || IsNil(o.EmailSha256) {
+		return nil, false
+	}
+	return o.EmailSha256, true
+}
+
+// HasEmailSha256 returns a boolean if a field has been set.
+func (o *ConversionEventUser) HasEmailSha256() bool {
+	if o != nil && !IsNil(o.EmailSha256) {
+		return true
+	}
+
+	return false
+}
+
+// SetEmailSha256 gets a reference to the given string and assigns it to the EmailSha256 field.
+func (o *ConversionEventUser) SetEmailSha256(v string) {
+	o.EmailSha256 = &v
+}
+
+// GetPhoneSha256 returns the PhoneSha256 field value if set, zero value otherwise.
+func (o *ConversionEventUser) GetPhoneSha256() string {
+	if o == nil || IsNil(o.PhoneSha256) {
+		var ret string
+		return ret
+	}
+	return *o.PhoneSha256
+}
+
+// GetPhoneSha256Ok returns a tuple with the PhoneSha256 field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEventUser) GetPhoneSha256Ok() (*string, bool) {
+	if o == nil || IsNil(o.PhoneSha256) {
+		return nil, false
+	}
+	return o.PhoneSha256, true
+}
+
+// HasPhoneSha256 returns a boolean if a field has been set.
+func (o *ConversionEventUser) HasPhoneSha256() bool {
+	if o != nil && !IsNil(o.PhoneSha256) {
+		return true
+	}
+
+	return false
+}
+
+// SetPhoneSha256 gets a reference to the given string and assigns it to the PhoneSha256 field.
+func (o *ConversionEventUser) SetPhoneSha256(v string) {
+	o.PhoneSha256 = &v
 }
 
 // GetFirstName returns the FirstName field value if set, zero value otherwise.
@@ -597,6 +665,12 @@ func (o ConversionEventUser) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Phone) {
 		toSerialize["phone"] = o.Phone
+	}
+	if !IsNil(o.EmailSha256) {
+		toSerialize["emailSha256"] = o.EmailSha256
+	}
+	if !IsNil(o.PhoneSha256) {
+		toSerialize["phoneSha256"] = o.PhoneSha256
 	}
 	if !IsNil(o.FirstName) {
 		toSerialize["firstName"] = o.FirstName
