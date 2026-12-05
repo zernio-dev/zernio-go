@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.41123
+API version: 1.20261205.43057
 Contact: support@zernio.com
 */
 
@@ -170,6 +170,8 @@ type CreateMessagingAdRequest struct {
 	Destination *string `json:"destination,omitempty"`
 	// Two or three messaging apps on ONE ad set, like Ads Manager's \"all messaging apps\". Set this OR `destination`, not both.  The ad set gets Meta's combined destination_type (e.g. MESSAGING_INSTAGRAM_DIRECT_MESSENGER_WHATSAPP) and the creative one CTA per app, so Meta opens the app each viewer is likeliest to answer from.  - WhatsApp in the list still needs the Page paired with a WhatsApp Business number. - With `adSetId`, the existing ad set must already use that combined destination_type.
 	Destinations []string `json:"destinations,omitempty"`
+	// Applies the Click-to-WhatsApp preset: `destination: whatsapp`, `CONVERSATIONS` optimization, the WhatsApp number linked to the Page (GET /v1/ads/presets shows which) and a default `welcomeMessage`. Fields you send win over the defaults.  - A 400 with another `destination`, with `destinations`, with `optimizationGoal: LEAD_GENERATION` or with `adSetId`.
+	Preset *string `json:"preset,omitempty"`
 	// What the ad set optimizes for. Defaults to `CONVERSATIONS`. Cannot be combined with `adSetId` (the existing ad set owns its goal).  - `LEAD_GENERATION` needs a single `destination: whatsapp` (a 400 with `destinations` or another destination) and runs the campaign under `OUTCOME_LEADS`. - `objective`, when sent with `LEAD_GENERATION`, must be `OUTCOME_LEADS`. - With `existingCampaignId` the campaign must be `OUTCOME_LEADS` (a 400 otherwise). - Meta enables `LEAD_GENERATION` for WhatsApp per ad account and has no API to check it in advance. - On an ad account without it, Meta refuses the ad set with subcode 2490408: a 400 `platform_api_error` with `param: optimizationGoal`. `validateOnly` reports it without creating anything. - Use `CONVERSATIONS` there (with `objective: OUTCOME_LEADS` for a Leads campaign).
 	OptimizationGoal *string `json:"optimizationGoal,omitempty"`
 	// A different image or video per placement on one messaging ad, e.g. a 4:5 image on Feed and a 9:16 image on Stories/Reels. Works on the single-creative shape and on attach (`adSetId`).  Replaces top-level `imageUrl` / `video` (sending either alongside is a 400). `headline` and `body` stay required as the default copy. The CTA, `welcomeMessage` and `whatsappPhoneNumber` apply to every placement.  Single `destination` only. Meta cannot combine per-placement media with `destinations`: it drops the placement rules from a multi-destination creative, or refuses more than one call to action per placement rule with error 1885878. So that combination is a 400.  Also a 400 with `creatives[]`, `platformPostId`, `existingPostId` or `objectStoryId`, and on POST /v1/ads/call.
@@ -2713,6 +2715,38 @@ func (o *CreateMessagingAdRequest) SetDestinations(v []string) {
 	o.Destinations = v
 }
 
+// GetPreset returns the Preset field value if set, zero value otherwise.
+func (o *CreateMessagingAdRequest) GetPreset() string {
+	if o == nil || IsNil(o.Preset) {
+		var ret string
+		return ret
+	}
+	return *o.Preset
+}
+
+// GetPresetOk returns a tuple with the Preset field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateMessagingAdRequest) GetPresetOk() (*string, bool) {
+	if o == nil || IsNil(o.Preset) {
+		return nil, false
+	}
+	return o.Preset, true
+}
+
+// HasPreset returns a boolean if a field has been set.
+func (o *CreateMessagingAdRequest) HasPreset() bool {
+	if o != nil && !IsNil(o.Preset) {
+		return true
+	}
+
+	return false
+}
+
+// SetPreset gets a reference to the given string and assigns it to the Preset field.
+func (o *CreateMessagingAdRequest) SetPreset(v string) {
+	o.Preset = &v
+}
+
 // GetOptimizationGoal returns the OptimizationGoal field value if set, zero value otherwise.
 func (o *CreateMessagingAdRequest) GetOptimizationGoal() string {
 	if o == nil || IsNil(o.OptimizationGoal) {
@@ -3081,6 +3115,9 @@ func (o CreateMessagingAdRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
+	}
+	if !IsNil(o.Preset) {
+		toSerialize["preset"] = o.Preset
 	}
 	if !IsNil(o.OptimizationGoal) {
 		toSerialize["optimizationGoal"] = o.OptimizationGoal

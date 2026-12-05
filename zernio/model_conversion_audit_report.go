@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.41123
+API version: 1.20261205.43057
 Contact: support@zernio.com
 */
 
@@ -65,6 +65,8 @@ type ConversionAuditReport struct {
 	OtherNetworksConfigured []ConversionAuditReportOtherNetworksInner `json:"otherNetworksConfigured,omitempty"`
 	// The site's icon. Absent when the site was unreachable.
 	FaviconUrl *string `json:"faviconUrl,omitempty"`
+	// The site's icon as a small `data:` URI (a 64 px PNG or a small SVG), to show it without another request. Absent when no icon was found during the scan.
+	FaviconData *string `json:"faviconData,omitempty"`
 	// One-paragraph summary of the audit.
 	Summary string `json:"summary"`
 }
@@ -782,6 +784,38 @@ func (o *ConversionAuditReport) SetFaviconUrl(v string) {
 	o.FaviconUrl = &v
 }
 
+// GetFaviconData returns the FaviconData field value if set, zero value otherwise.
+func (o *ConversionAuditReport) GetFaviconData() string {
+	if o == nil || IsNil(o.FaviconData) {
+		var ret string
+		return ret
+	}
+	return *o.FaviconData
+}
+
+// GetFaviconDataOk returns a tuple with the FaviconData field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionAuditReport) GetFaviconDataOk() (*string, bool) {
+	if o == nil || IsNil(o.FaviconData) {
+		return nil, false
+	}
+	return o.FaviconData, true
+}
+
+// HasFaviconData returns a boolean if a field has been set.
+func (o *ConversionAuditReport) HasFaviconData() bool {
+	if o != nil && !IsNil(o.FaviconData) {
+		return true
+	}
+
+	return false
+}
+
+// SetFaviconData gets a reference to the given string and assigns it to the FaviconData field.
+func (o *ConversionAuditReport) SetFaviconData(v string) {
+	o.FaviconData = &v
+}
+
 // GetSummary returns the Summary field value
 func (o *ConversionAuditReport) GetSummary() string {
 	if o == nil {
@@ -865,6 +899,9 @@ func (o ConversionAuditReport) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.FaviconUrl) {
 		toSerialize["faviconUrl"] = o.FaviconUrl
+	}
+	if !IsNil(o.FaviconData) {
+		toSerialize["faviconData"] = o.FaviconData
 	}
 	toSerialize["summary"] = o.Summary
 	return toSerialize, nil
