@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.192323
+API version: 1.20261205.193603
 Contact: support@zernio.com
 */
 
@@ -5387,6 +5387,26 @@ Uses a two-stage aggregation: ads are grouped into ad sets, then ad sets into ca
 - Pagination is at the campaign level.
 - Ads without a campaign or ad set ID are grouped into synthetic "Ungrouped" buckets.
 - If no date range is provided, defaults to the last 90 days. Date range is capped at 730 days max.
+
+### How fresh the numbers are
+
+The tree reads metrics Zernio stored, never the network live. Zernio re-reads each active ad account about once an hour: one read per ad account on Meta, LinkedIn, X, TikTok, Pinterest, Snapchat, Reddit and Amazon, one per customer on Google.
+
+Microsoft, OpenAI and The Trade Desk are re-read ad by ad every 15 minutes. The scheduler checks every 15 minutes, so two hourly reads of an active ad account are normally at most about 75 minutes apart.
+
+Each regular read covers the last 7 days, today's unfinished day included, and replaces the stored figures for those days with the network's latest totals.
+
+Once a day Meta, Google, TikTok, LinkedIn, X, Pinterest, Reddit, Snapchat, Microsoft, OpenAI and The Trade Desk re-read 30 days instead, to pick up late conversions. Amazon only reads the 7 days.
+
+A read that fails is retried after a growing delay (2, 4, 8 minutes and so on, up to about a day), picked up at the scheduler's next 15-minute check, instead of waiting for the next hourly slot.
+
+Paused ads are re-read every 3 hours while they delivered in the last 7 days.
+
+A tree page is cached for 90 seconds (send `Cache-Control: no-cache` to skip it; the list of campaigns it pages through stays cached up to 90 seconds either way). A status change made through Zernio clears the page cache.
+
+The metrics behind a page are cached for 5 minutes, and an expired copy can answer while it refreshes.
+
+`syncedAt` is the newest read among the page's ads (or a later metrics refresh of an ad account behind them), so some ads on a page can have older reads. The tree does not return each ad's own read time; `GET /v1/ads` does, as `lastSyncedAt`.
 
 ### History
 
