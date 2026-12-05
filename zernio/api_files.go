@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.140020
+API version: 1.20261205.140934
 Contact: support@zernio.com
 */
 
@@ -61,7 +61,7 @@ A `file.picked` webhook fires on every successful pick, so `redirectUrl` is opti
 
 ### Limits
 
-- The URL is single-use and expires after 30 minutes; create a new session for every pick.
+- The URL is single-use and expires after 2 hours; create a new session for every pick.
 - Google accounts only: Microsoft accounts answer 400 `platform_not_supported` because OneDrive needs no picker.
 - Picks are permanent grants: once picked, a file stays readable through the Files endpoints until the user removes Zernio from their Google account.
 
