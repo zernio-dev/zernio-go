@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.44130
+API version: 1.20261205.45538
 Contact: support@zernio.com
 */
 
@@ -37,9 +37,11 @@ type CreatorPortalSubmission struct {
 	// The campaign engagement types summed at the latest read. Null until the post is read.
 	Engagements NullableInt32 `json:"engagements"`
 	// Views that came from ads the creator ran, on YouTube and X. Null where the platform does not report them or before the first read.
-	ViewsFromAds NullableInt32  `json:"viewsFromAds"`
-	EarnedCents  int32          `json:"earnedCents"`
-	RejectReason NullableString `json:"rejectReason"`
+	ViewsFromAds NullableInt32 `json:"viewsFromAds"`
+	EarnedCents  int32         `json:"earnedCents"`
+	// The part of `earnedCents` that view bonuses paid.
+	ViewBonusCents int32          `json:"viewBonusCents"`
+	RejectReason   NullableString `json:"rejectReason"`
 	// Creator-safe flags only. Every other review flag shows as `under_review`.
 	Flags          []string     `json:"flags"`
 	TrackingEndsAt NullableTime `json:"trackingEndsAt"`
@@ -53,7 +55,7 @@ type _CreatorPortalSubmission CreatorPortalSubmission
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreatorPortalSubmission(id string, platform string, postId string, hasSparkCode bool, url NullableString, status string, submittedAt time.Time, publishedAt NullableTime, views int32, engagements NullableInt32, viewsFromAds NullableInt32, earnedCents int32, rejectReason NullableString, flags []string, trackingEndsAt NullableTime, draftId NullableString) *CreatorPortalSubmission {
+func NewCreatorPortalSubmission(id string, platform string, postId string, hasSparkCode bool, url NullableString, status string, submittedAt time.Time, publishedAt NullableTime, views int32, engagements NullableInt32, viewsFromAds NullableInt32, earnedCents int32, viewBonusCents int32, rejectReason NullableString, flags []string, trackingEndsAt NullableTime, draftId NullableString) *CreatorPortalSubmission {
 	this := CreatorPortalSubmission{}
 	this.Id = id
 	this.Platform = platform
@@ -67,6 +69,7 @@ func NewCreatorPortalSubmission(id string, platform string, postId string, hasSp
 	this.Engagements = engagements
 	this.ViewsFromAds = viewsFromAds
 	this.EarnedCents = earnedCents
+	this.ViewBonusCents = viewBonusCents
 	this.RejectReason = rejectReason
 	this.Flags = flags
 	this.TrackingEndsAt = trackingEndsAt
@@ -378,6 +381,30 @@ func (o *CreatorPortalSubmission) SetEarnedCents(v int32) {
 	o.EarnedCents = v
 }
 
+// GetViewBonusCents returns the ViewBonusCents field value
+func (o *CreatorPortalSubmission) GetViewBonusCents() int32 {
+	if o == nil {
+		var ret int32
+		return ret
+	}
+
+	return o.ViewBonusCents
+}
+
+// GetViewBonusCentsOk returns a tuple with the ViewBonusCents field value
+// and a boolean to check if the value has been set.
+func (o *CreatorPortalSubmission) GetViewBonusCentsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.ViewBonusCents, true
+}
+
+// SetViewBonusCents sets field value
+func (o *CreatorPortalSubmission) SetViewBonusCents(v int32) {
+	o.ViewBonusCents = v
+}
+
 // GetRejectReason returns the RejectReason field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *CreatorPortalSubmission) GetRejectReason() string {
@@ -502,6 +529,7 @@ func (o CreatorPortalSubmission) ToMap() (map[string]interface{}, error) {
 	toSerialize["engagements"] = o.Engagements.Get()
 	toSerialize["viewsFromAds"] = o.ViewsFromAds.Get()
 	toSerialize["earnedCents"] = o.EarnedCents
+	toSerialize["viewBonusCents"] = o.ViewBonusCents
 	toSerialize["rejectReason"] = o.RejectReason.Get()
 	toSerialize["flags"] = o.Flags
 	toSerialize["trackingEndsAt"] = o.TrackingEndsAt.Get()
@@ -526,6 +554,7 @@ func (o *CreatorPortalSubmission) UnmarshalJSON(data []byte) (err error) {
 		"engagements",
 		"viewsFromAds",
 		"earnedCents",
+		"viewBonusCents",
 		"rejectReason",
 		"flags",
 		"trackingEndsAt",

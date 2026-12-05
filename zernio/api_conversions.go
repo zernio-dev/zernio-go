@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.44130
+API version: 1.20261205.45538
 Contact: support@zernio.com
 */
 
@@ -8257,6 +8257,7 @@ Relays one or more events to the target ad platform's native Conversions API. Th
 - Taboola (`taboolaads`) via its S2S postback (`GET https://trc.taboola.com/actions-handler/log/3/s2s-action`), one request per event
 - Outbrain (`outbrainads`) via its S2S pixel (`GET https://tr.outbrain.com/unifiedPixel`), one request per event
 - Criteo (`criteoads`) via its S2S website events endpoint (`POST https://widget.criteo.com/m/event`), one request per event
+- Spotify Ads (`spotifyads`) via the Spotify Conversions API (`POST https://capi.spotify.com/capi-direct/events/`), one request per event
 - Klaviyo (`klaviyo`) via the Events API (`POST https://a.klaviyo.com/api/events`)
 - Attentive (`attentive`) via the eCommerce and Custom Events APIs
 - Impact (`impact`) via the Conversions API (`POST /Advertisers/{AccountSID}/Conversions`)
@@ -8287,6 +8288,9 @@ Relays one or more events to the target ad platform's native Conversions API. Th
 - Outbrain: the connection's Outbrain marketer id, e.g. `00f4b02153ee75f3c9dc4fc128ab0419ab`. Each event needs `clickIds.ob_click_id`. `eventName` is sent as is and must equal the name of an Event-Based Conversion in Amplify (case-sensitive). Outbrain has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
 - Criteo: the connection's numeric Criteo partner ID, e.g. `12345`. Each event needs an `email` (sent SHA-256 hashed), `ipAddress` and `sourceUrl`. Criteo has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
 - Criteo events: `Purchase` is `trackTransaction`, `AddToCart` `addToCart`, `InitiateCheckout` `beginCheckout`, `AddPaymentInfo` `addPaymentInfo`, `ViewContent` `viewItem`, `PageView` `viewPage`; any other name is refused. `Purchase`, `AddToCart` and `InitiateCheckout` need `items` with `id` and `price`.
+- Spotify Ads: the connection's Spotify connection ID, a UUID. Each event needs `ipAddress`, an `email` or a `phone` (sent SHA-256 hashed). Events older than 30 days are refused.
+- Spotify Ads dedup and tests: `eventId` is Spotify's `event_id`, so a server event and the same Spotify Pixel event count once. Spotify has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
+- Spotify Ads events: `PageView` is `VIEW`, `ViewContent` `PRODUCT`, `AddToCart` `ADD_TO_CART`, `InitiateCheckout` `CHECK_OUT`, `Purchase` `PURCHASE`, `Lead` `LEAD`, `CompleteRegistration` `SIGN_UP`; Spotify's own names (`CUSTOM_EVENT_1` to `CUSTOM_EVENT_5`) pass through; any other name is refused. `Purchase` needs `value` other than 0 and `currency`.
 - Klaviyo: the connection's Klaviyo account id. Each event needs an unhashed `email`, a `phone` with its country code, or an `externalId`; `eventId` is the `unique_id`. Klaviyo has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
 - Klaviyo metrics: `Purchase` is `Placed Order`, `InitiateCheckout` `Started Checkout`, `ViewContent` `Viewed Product`, `AddToCart` `Added to Cart`; any other name is a metric of that name.
 - Attentive: the connection's Attentive company id. `Purchase`, `AddToCart` and `ViewContent` with priced `items` go to the eCommerce endpoints; every other event goes out as a custom event named `eventName`. Each event needs an unhashed `email`, a `phone` with its country code, or an `externalId`. A `testCode` is refused.

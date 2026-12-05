@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.44130
+API version: 1.20261205.45538
 Contact: support@zernio.com
 */
 
@@ -58,10 +58,12 @@ type CampaignSubmission struct {
 	// Views from ads the creator ran: YouTube views from the advertising traffic source, X impressions beyond the organic ones. Null on other platforms and before the first read. On an organic-only campaign `viewsEligible` is the latest views minus these.
 	ViewsPaid NullableInt32 `json:"viewsPaid"`
 	// When `viewsPaid` was last read. YouTube refreshes every 6 hours and reports ad views up to 2 days late; X about once a day while the post is under 30 days old.
-	PaidViewsReadAt        NullableTime             `json:"paidViewsReadAt"`
-	LastAccruedViews       int32                    `json:"lastAccruedViews"`
-	AccruedCents           int32                    `json:"accruedCents"`
-	ApprovedCents          int32                    `json:"approvedCents"`
+	PaidViewsReadAt  NullableTime `json:"paidViewsReadAt"`
+	LastAccruedViews int32        `json:"lastAccruedViews"`
+	AccruedCents     int32        `json:"accruedCents"`
+	ApprovedCents    int32        `json:"approvedCents"`
+	// The part of `accruedCents` that view bonus tiers paid (see `viewBonuses` on per-post economics).
+	ViewBonusCents         int32                    `json:"viewBonusCents"`
 	AuthenticityScore      NullableInt32            `json:"authenticityScore"`
 	AuthenticityConfidence NullableFloat32          `json:"authenticityConfidence"`
 	Flags                  []CampaignSubmissionFlag `json:"flags"`
@@ -87,7 +89,7 @@ type _CampaignSubmission CampaignSubmission
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCampaignSubmission(id string, campaignId string, participantId string, creatorId string, accountId string, platform string, platformPostId string, platformPostUrl NullableString, externalPostId NullableString, trackingWindowId NullableString, mediaHash NullableString, submittedAt time.Time, postPublishedAt NullableTime, status string, rejectReason NullableString, reviewRound int32, reviewedBy NullableString, reviewedAt NullableTime, viewsAtSubmission NullableInt32, viewsLatest NullableInt32, viewsEligible NullableInt32, engagementsLatest NullableInt32, viewsPaid NullableInt32, paidViewsReadAt NullableTime, lastAccruedViews int32, accruedCents int32, approvedCents int32, authenticityScore NullableInt32, authenticityConfidence NullableFloat32, flags []CampaignSubmissionFlag, draftId NullableString, createdAt time.Time, updatedAt time.Time, creator CreatorCampaignAdResultsSubmissionsInnerCreator, authenticity CampaignSubmissionAuthenticity, earnedCents int32, releasedCents int32, paidOutCents int32, window CampaignSubmissionWindow, post CampaignSubmissionPost) *CampaignSubmission {
+func NewCampaignSubmission(id string, campaignId string, participantId string, creatorId string, accountId string, platform string, platformPostId string, platformPostUrl NullableString, externalPostId NullableString, trackingWindowId NullableString, mediaHash NullableString, submittedAt time.Time, postPublishedAt NullableTime, status string, rejectReason NullableString, reviewRound int32, reviewedBy NullableString, reviewedAt NullableTime, viewsAtSubmission NullableInt32, viewsLatest NullableInt32, viewsEligible NullableInt32, engagementsLatest NullableInt32, viewsPaid NullableInt32, paidViewsReadAt NullableTime, lastAccruedViews int32, accruedCents int32, approvedCents int32, viewBonusCents int32, authenticityScore NullableInt32, authenticityConfidence NullableFloat32, flags []CampaignSubmissionFlag, draftId NullableString, createdAt time.Time, updatedAt time.Time, creator CreatorCampaignAdResultsSubmissionsInnerCreator, authenticity CampaignSubmissionAuthenticity, earnedCents int32, releasedCents int32, paidOutCents int32, window CampaignSubmissionWindow, post CampaignSubmissionPost) *CampaignSubmission {
 	this := CampaignSubmission{}
 	this.Id = id
 	this.CampaignId = campaignId
@@ -116,6 +118,7 @@ func NewCampaignSubmission(id string, campaignId string, participantId string, c
 	this.LastAccruedViews = lastAccruedViews
 	this.AccruedCents = accruedCents
 	this.ApprovedCents = approvedCents
+	this.ViewBonusCents = viewBonusCents
 	this.AuthenticityScore = authenticityScore
 	this.AuthenticityConfidence = authenticityConfidence
 	this.Flags = flags
@@ -848,6 +851,30 @@ func (o *CampaignSubmission) SetApprovedCents(v int32) {
 	o.ApprovedCents = v
 }
 
+// GetViewBonusCents returns the ViewBonusCents field value
+func (o *CampaignSubmission) GetViewBonusCents() int32 {
+	if o == nil {
+		var ret int32
+		return ret
+	}
+
+	return o.ViewBonusCents
+}
+
+// GetViewBonusCentsOk returns a tuple with the ViewBonusCents field value
+// and a boolean to check if the value has been set.
+func (o *CampaignSubmission) GetViewBonusCentsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.ViewBonusCents, true
+}
+
+// SetViewBonusCents sets field value
+func (o *CampaignSubmission) SetViewBonusCents(v int32) {
+	o.ViewBonusCents = v
+}
+
 // GetAuthenticityScore returns the AuthenticityScore field value
 // If the value is explicit nil, the zero value for int32 will be returned
 func (o *CampaignSubmission) GetAuthenticityScore() int32 {
@@ -1206,6 +1233,7 @@ func (o CampaignSubmission) ToMap() (map[string]interface{}, error) {
 	toSerialize["lastAccruedViews"] = o.LastAccruedViews
 	toSerialize["accruedCents"] = o.AccruedCents
 	toSerialize["approvedCents"] = o.ApprovedCents
+	toSerialize["viewBonusCents"] = o.ViewBonusCents
 	toSerialize["authenticityScore"] = o.AuthenticityScore.Get()
 	toSerialize["authenticityConfidence"] = o.AuthenticityConfidence.Get()
 	toSerialize["flags"] = o.Flags
@@ -1254,6 +1282,7 @@ func (o *CampaignSubmission) UnmarshalJSON(data []byte) (err error) {
 		"lastAccruedViews",
 		"accruedCents",
 		"approvedCents",
+		"viewBonusCents",
 		"authenticityScore",
 		"authenticityConfidence",
 		"flags",

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.44130
+API version: 1.20261205.45538
 Contact: support@zernio.com
 */
 
@@ -22,10 +22,14 @@ var _ MappedNullable = &CreatorCampaignEconomicsPerPost{}
 
 // CreatorCampaignEconomicsPerPost struct for CreatorCampaignEconomicsPerPost
 type CreatorCampaignEconomicsPerPost struct {
-	Type                   string `json:"type"`
-	PerApprovedPostCents   int32  `json:"perApprovedPostCents"`
+	Type                 string `json:"type"`
+	PerApprovedPostCents int32  `json:"perApprovedPostCents"`
+	// The most posts per participant that earn `perApprovedPostCents`. Posts past it can still be approved: they earn no base pay, but still earn view bonuses.
 	MaxPostsPerParticipant *int32 `json:"maxPostsPerParticipant,omitempty"`
-	BudgetCents            int32  `json:"budgetCents"`
+	// What `maxPostsPerParticipant` counts over. `campaign` (the default when left out) counts every approved post of the participant.  `week` counts approved posts published in the same Monday-to-Sunday UTC week, by publish time (submission time when the platform reports none). It needs `maxPostsPerParticipant`.
+	MaxPostsPeriod *string                     `json:"maxPostsPeriod,omitempty"`
+	ViewBonuses    *CreatorCampaignViewBonuses `json:"viewBonuses,omitempty"`
+	BudgetCents    int32                       `json:"budgetCents"`
 }
 
 type _CreatorCampaignEconomicsPerPost CreatorCampaignEconomicsPerPost
@@ -130,6 +134,70 @@ func (o *CreatorCampaignEconomicsPerPost) SetMaxPostsPerParticipant(v int32) {
 	o.MaxPostsPerParticipant = &v
 }
 
+// GetMaxPostsPeriod returns the MaxPostsPeriod field value if set, zero value otherwise.
+func (o *CreatorCampaignEconomicsPerPost) GetMaxPostsPeriod() string {
+	if o == nil || IsNil(o.MaxPostsPeriod) {
+		var ret string
+		return ret
+	}
+	return *o.MaxPostsPeriod
+}
+
+// GetMaxPostsPeriodOk returns a tuple with the MaxPostsPeriod field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaignEconomicsPerPost) GetMaxPostsPeriodOk() (*string, bool) {
+	if o == nil || IsNil(o.MaxPostsPeriod) {
+		return nil, false
+	}
+	return o.MaxPostsPeriod, true
+}
+
+// HasMaxPostsPeriod returns a boolean if a field has been set.
+func (o *CreatorCampaignEconomicsPerPost) HasMaxPostsPeriod() bool {
+	if o != nil && !IsNil(o.MaxPostsPeriod) {
+		return true
+	}
+
+	return false
+}
+
+// SetMaxPostsPeriod gets a reference to the given string and assigns it to the MaxPostsPeriod field.
+func (o *CreatorCampaignEconomicsPerPost) SetMaxPostsPeriod(v string) {
+	o.MaxPostsPeriod = &v
+}
+
+// GetViewBonuses returns the ViewBonuses field value if set, zero value otherwise.
+func (o *CreatorCampaignEconomicsPerPost) GetViewBonuses() CreatorCampaignViewBonuses {
+	if o == nil || IsNil(o.ViewBonuses) {
+		var ret CreatorCampaignViewBonuses
+		return ret
+	}
+	return *o.ViewBonuses
+}
+
+// GetViewBonusesOk returns a tuple with the ViewBonuses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaignEconomicsPerPost) GetViewBonusesOk() (*CreatorCampaignViewBonuses, bool) {
+	if o == nil || IsNil(o.ViewBonuses) {
+		return nil, false
+	}
+	return o.ViewBonuses, true
+}
+
+// HasViewBonuses returns a boolean if a field has been set.
+func (o *CreatorCampaignEconomicsPerPost) HasViewBonuses() bool {
+	if o != nil && !IsNil(o.ViewBonuses) {
+		return true
+	}
+
+	return false
+}
+
+// SetViewBonuses gets a reference to the given CreatorCampaignViewBonuses and assigns it to the ViewBonuses field.
+func (o *CreatorCampaignEconomicsPerPost) SetViewBonuses(v CreatorCampaignViewBonuses) {
+	o.ViewBonuses = &v
+}
+
 // GetBudgetCents returns the BudgetCents field value
 func (o *CreatorCampaignEconomicsPerPost) GetBudgetCents() int32 {
 	if o == nil {
@@ -168,6 +236,12 @@ func (o CreatorCampaignEconomicsPerPost) ToMap() (map[string]interface{}, error)
 	toSerialize["perApprovedPostCents"] = o.PerApprovedPostCents
 	if !IsNil(o.MaxPostsPerParticipant) {
 		toSerialize["maxPostsPerParticipant"] = o.MaxPostsPerParticipant
+	}
+	if !IsNil(o.MaxPostsPeriod) {
+		toSerialize["maxPostsPeriod"] = o.MaxPostsPeriod
+	}
+	if !IsNil(o.ViewBonuses) {
+		toSerialize["viewBonuses"] = o.ViewBonuses
 	}
 	toSerialize["budgetCents"] = o.BudgetCents
 	return toSerialize, nil

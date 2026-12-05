@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.44130
+API version: 1.20261205.45538
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,9 @@ type PerPost struct {
 	Type                   string `json:"type"`
 	PerApprovedPostCents   int32  `json:"perApprovedPostCents"`
 	MaxPostsPerParticipant *int32 `json:"maxPostsPerParticipant,omitempty"`
+	// What `maxPostsPerParticipant` counts over. Unset means `campaign`.
+	MaxPostsPeriod *string                     `json:"maxPostsPeriod,omitempty"`
+	ViewBonuses    *CreatorCampaignViewBonuses `json:"viewBonuses,omitempty"`
 }
 
 type _PerPost PerPost
@@ -128,6 +131,70 @@ func (o *PerPost) SetMaxPostsPerParticipant(v int32) {
 	o.MaxPostsPerParticipant = &v
 }
 
+// GetMaxPostsPeriod returns the MaxPostsPeriod field value if set, zero value otherwise.
+func (o *PerPost) GetMaxPostsPeriod() string {
+	if o == nil || IsNil(o.MaxPostsPeriod) {
+		var ret string
+		return ret
+	}
+	return *o.MaxPostsPeriod
+}
+
+// GetMaxPostsPeriodOk returns a tuple with the MaxPostsPeriod field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PerPost) GetMaxPostsPeriodOk() (*string, bool) {
+	if o == nil || IsNil(o.MaxPostsPeriod) {
+		return nil, false
+	}
+	return o.MaxPostsPeriod, true
+}
+
+// HasMaxPostsPeriod returns a boolean if a field has been set.
+func (o *PerPost) HasMaxPostsPeriod() bool {
+	if o != nil && !IsNil(o.MaxPostsPeriod) {
+		return true
+	}
+
+	return false
+}
+
+// SetMaxPostsPeriod gets a reference to the given string and assigns it to the MaxPostsPeriod field.
+func (o *PerPost) SetMaxPostsPeriod(v string) {
+	o.MaxPostsPeriod = &v
+}
+
+// GetViewBonuses returns the ViewBonuses field value if set, zero value otherwise.
+func (o *PerPost) GetViewBonuses() CreatorCampaignViewBonuses {
+	if o == nil || IsNil(o.ViewBonuses) {
+		var ret CreatorCampaignViewBonuses
+		return ret
+	}
+	return *o.ViewBonuses
+}
+
+// GetViewBonusesOk returns a tuple with the ViewBonuses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PerPost) GetViewBonusesOk() (*CreatorCampaignViewBonuses, bool) {
+	if o == nil || IsNil(o.ViewBonuses) {
+		return nil, false
+	}
+	return o.ViewBonuses, true
+}
+
+// HasViewBonuses returns a boolean if a field has been set.
+func (o *PerPost) HasViewBonuses() bool {
+	if o != nil && !IsNil(o.ViewBonuses) {
+		return true
+	}
+
+	return false
+}
+
+// SetViewBonuses gets a reference to the given CreatorCampaignViewBonuses and assigns it to the ViewBonuses field.
+func (o *PerPost) SetViewBonuses(v CreatorCampaignViewBonuses) {
+	o.ViewBonuses = &v
+}
+
 func (o PerPost) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -142,6 +209,12 @@ func (o PerPost) ToMap() (map[string]interface{}, error) {
 	toSerialize["perApprovedPostCents"] = o.PerApprovedPostCents
 	if !IsNil(o.MaxPostsPerParticipant) {
 		toSerialize["maxPostsPerParticipant"] = o.MaxPostsPerParticipant
+	}
+	if !IsNil(o.MaxPostsPeriod) {
+		toSerialize["maxPostsPeriod"] = o.MaxPostsPeriod
+	}
+	if !IsNil(o.ViewBonuses) {
+		toSerialize["viewBonuses"] = o.ViewBonuses
 	}
 	return toSerialize, nil
 }
