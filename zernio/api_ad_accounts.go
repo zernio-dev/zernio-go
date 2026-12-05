@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.145537
+API version: 1.20261205.151717
 Contact: support@zernio.com
 */
 
@@ -6510,7 +6510,7 @@ Lists the comments on an ad's post, including dark posts that never ran organica
 
 Useful for moderating or analyzing engagement on dark posts (ad creatives that never went live organically). The regular GET /v1/inbox/comments/{postId} endpoint cannot serve these because dark posts are not in Zernio's post database.
 
-Requires the Ads add-on. Response shape matches GET /v1/inbox/comments/{postId}.
+Ads access is included on usage-based plans; legacy plans need the Ads add-on. Response shape matches GET /v1/inbox/comments/{postId}.
 
 ### Ad identifiers
 
@@ -8292,7 +8292,7 @@ When `ready` is false, `steps` and `settingsUrl` say how to add it: only an admi
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio. Your own ad accounts are authorized in your app as usual.
 - 503 `temporarily_unavailable`: Meta did not answer. Try again in a minute.
 
-Needs the Ads add-on.
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIGetManagedAppAuthorizationRequest
@@ -9307,7 +9307,9 @@ KeepManagedAdAccount Keep an unused ad account by Zernio
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
 - 409 `invalid_resource_state`: the account was not warned, was kept before, or is closing.
 
-Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.
@@ -13713,7 +13715,9 @@ Works on an account that is running or paused for its budget (`canPause`); an ac
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
 - 409 `invalid_resource_state`: the account is neither running nor paused for its budget (still opening, paused by Zernio after a policy check, suspended, closing or closed). The message says which.
 
-Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.
@@ -16080,7 +16084,9 @@ Ends your pause of an ad account by Zernio (`canResume`): the campaigns that wer
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
 - 409 `invalid_resource_state`: the account is not paused by you and not running (still opening, paused by Zernio after a policy check, suspended, closing or closed). The message says which.
 
-Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.
@@ -17023,7 +17029,9 @@ StopManagedAdAccountSpend Stop all ad spend on an ad account by Zernio
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
 - 409 `invalid_resource_state`: the account is closed or was never created at the network.
 
-Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.145537
+API version: 1.20261205.151717
 Contact: support@zernio.com
 */
 
@@ -20,7 +20,7 @@ import (
 // checks if the AutomationBoostStep type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AutomationBoostStep{}
 
-// AutomationBoostStep Promotes each matched Facebook or Instagram post once, as a Meta ad with a lifetime budget. Posts on other platforms are not boosted. It needs the Ads add-on.  One boost step per automation, and `limits.maxChangesPerDay` (up to 20) is required: the most posts boosted in a day. At most 5 posts are boosted per check.
+// AutomationBoostStep Promotes each matched Facebook or Instagram post once, as a Meta ad with a lifetime budget. Posts on other platforms are not boosted.  Ads access is included on usage-based plans; legacy plans need the Ads add-on.  One boost step per automation, and `limits.maxChangesPerDay` (up to 20) is required: the most posts boosted in a day. At most 5 posts are boosted per check.
 type AutomationBoostStep struct {
 	Id   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
 	Type string  `json:"type"`

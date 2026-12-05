@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.145537
+API version: 1.20261205.151717
 Contact: support@zernio.com
 */
 
@@ -352,7 +352,9 @@ AdjustConversions Adjust uploaded conversions
 
 Retracts, restates the value of, or enhances conversions you already sent to Google Ads, Impact or a Microsoft Ads offline conversion goal, for refunds or late customer data. To change Zernio's stored event too, and every platform at once, use `PATCH` or `DELETE /v1/events/{eventId}`.
 
-It adjusts conversions previously uploaded via `POST /v1/ads/conversions`: retract them, restate their value, or enhance them with first-party data. Requires the Ads add-on.
+It adjusts conversions previously uploaded via `POST /v1/ads/conversions`: retract them, restate their value, or enhance them with first-party data.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 ### Google Ads, Impact and Microsoft Ads only
 
@@ -1138,7 +1140,9 @@ Creates a Google Ads conversion action: a website one counted by a tag on your s
 The category defaults to `DEFAULT`. A name already used by another action returns Google's error.
 
 Clears the cached list that `GET` on this resource would otherwise keep serving.
-Google-only; other platforms return `501`. Requires the Ads add-on.
+Google-only; other platforms return `501`.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPICreateConversionActionRequest
@@ -1763,7 +1767,9 @@ CreateFacebookDataset Get the Page dataset for Messenger events
 Returns the dataset of a connected Facebook Page (Meta creates it the first time, a Page has one). Messenger
 conversion events count only on this dataset: send them with `POST /v1/ads/conversions` using the Facebook Page
 `accountId`, this `datasetId` as `destinationId`, `actionSource` `business_messaging` and `messaging.channel`
-`messenger`. Requires the Ads add-on.
+`messenger`.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 The Page must be connected, or reconnected, so it grants the `page_events` permission. Without it the endpoint
 returns 422 asking the user to reconnect the Page.
@@ -3665,7 +3671,9 @@ GetConversionPaths List the touch paths that lead to conversions
 
 The most frequent sequences of touches people made before a conversion (sale, lead or another counted event) whose time falls in the range: ad clicks, tagged visits, search, referrals and earlier lead forms, oldest first.
 
-Only conversions with more than one touch have a path. Without `profileId` it covers every profile you can access. Requires the Ads add-on.
+Only conversions with more than one touch have a path. Without `profileId` it covers every profile you can access.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetConversionPathsRequest
@@ -3822,7 +3830,9 @@ Shows how well your server-side conversion events match users, with event match 
 
 Reads Meta Event Match Quality (EMQ) and pixel↔CAPI event coverage for a
 pixel/dataset, live from Meta's Dataset Quality API. Web events only (a
-Meta limitation). Other platforms return 405, except Pinterest. Requires the Ads add-on.
+Meta limitation). Other platforms return 405, except Pinterest.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 Pinterest (`pinterestads`): `destinationId` is the numeric ad account id. Rows come from
 Pinterest's Event Quality Score for Conversions API web events over the last 14 days,
@@ -3986,7 +3996,9 @@ func (r ConversionsAPIGetEventRequest) Execute() (*GetEvent200Response, *http.Re
 /*
 GetEvent Get one stored event and its deliveries
 
-Returns one stored event of a profile (the latest copy of it) and, for each destination it was forwarded to, the newest send: `sent`, `retrying` (failed for now and queued again) or `failed` (final). Requires the Ads add-on.
+Returns one stored event of a profile (the latest copy of it) and, for each destination it was forwarded to, the newest send: `sent`, `retrying` (failed for now and queued again) or `failed` (final).
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param eventId The `eventId` the event was sent with.
@@ -4132,7 +4144,9 @@ For each forwarding rule of a profile: what its destination received over a peri
 
 `deliveries` counts every event sent to the destination in the period, whatever its source, by the latest outcome of each. `accuracy` compares only sales: Shopify and WooCommerce orders and Stripe payments, as Elevar's Channel Accuracy does. Sales a rule leaves out by choice do not count against it.
 
-Without `profileId` it covers every profile you can access. Requires the Ads add-on.
+Without `profileId` it covers every profile you can access.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetEventsAccuracyRequest
@@ -4274,7 +4288,9 @@ GetEventsOverview Get today's tracking overview
 How a profile's conversion tracking is doing today (UTC day): events stored, how many reached the ad platforms,
 each forwarding rule's destination, each event source and, when the profile has a tracking site, the site's funnel.
 
-Without `profileId` it covers every profile you can access, summed across them. Requires the Ads add-on.
+Without `profileId` it covers every profile you can access, summed across them.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetEventsOverviewRequest
@@ -4446,7 +4462,9 @@ GetEventsOverviewDaily Get daily tracking figures
 
 The tracking figures of a period, day by day (UTC): events stored per event name, events sent to each ad platform and how many it accepted, the period's totals in the same shape as the overview's `today`, and how many website conversions each platform's browser pixel missed.
 
-An event sent to a destination counts once, on the day of its first send, by its latest outcome. Without `profileId` it covers every profile you can access. `eventName`, `sources` and `platform` narrow every figure. Requires the Ads add-on.
+An event sent to a destination counts once, on the day of its first send, by its latest outcome. Without `profileId` it covers every profile you can access. `eventName`, `sources` and `platform` narrow every figure.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetEventsOverviewDailyRequest
@@ -4618,7 +4636,9 @@ GetLtvCohorts Get buyer cohorts by first purchase month and first channel
 
 Buyers grouped by the month of their first purchase and the platform that first brought them, with their purchases added up over the year after (months 0, 1, 3, 6 and 12).
 
-A buyer is a hashed email, else external id, else phone. The first channel is the first touch's platform, else the first purchase's own campaign, else `none`. Values stay in each purchase's currency, one row per currency. Requires the Ads add-on.
+A buyer is a hashed email, else external id, else phone. The first channel is the first touch's platform, else the first purchase's own campaign, else `none`. Values stay in each purchase's currency, one row per currency.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetLtvCohortsRequest
@@ -4782,7 +4802,9 @@ How buyers said they heard about the store, from the "How did you hear about us?
 
 Every answer comes back by default. With `limit`, the most given answers up to `limit` come one by one in `answers` and any past them are added up in `other`.
 
-Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access. Requires the Ads add-on.
+Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetSurveyAnswersRequest
@@ -5765,7 +5787,9 @@ Lists the conversion actions in a Google Ads account, with the website tag snipp
 Lists Google Ads conversion actions on the resolved customer, all types by
 default. Each action's `tagSnippets` (global site tag + event snippet) is
 included when Google has them for that action's type, e.g. `WEBPAGE`.
-Google-only; other platforms return `501`. Requires the Ads add-on.
+Google-only; other platforms return `501`.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 `adAccountId` (alias `customerId`) is optional: when omitted, it is resolved from the connection's
 accessible Google Ads customers, and the call fails with `400` when more than
@@ -6571,7 +6595,9 @@ ListEventNames List stored event names
 The event names stored for a profile in the last 30 days, with how many events carry each, most used first.
 It includes custom names, such as a site's own events, so you can filter `GET /v1/events` by `eventName`.
 
-Without `profileId` it covers every profile you can access. Retracted events are left out. Requires the Ads add-on.
+Without `profileId` it covers every profile you can access. Retracted events are left out.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIListEventNamesRequest
@@ -8240,7 +8266,9 @@ Legacy: use [`POST /v1/events`](/conversions/send-events) instead. It sends each
 
 Sends conversion events, such as purchases or leads, from your server to one ad platform destination so it can attribute and optimize ads.
 
-Relays one or more events to the target ad platform's native Conversions API. The platform is inferred from the provided `accountId`. Requires the Ads add-on.
+Relays one or more events to the target ad platform's native Conversions API. The platform is inferred from the provided `accountId`.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 ### Supported platforms
 
@@ -8569,7 +8597,9 @@ func (r ConversionsAPISendEventsRequest) Execute() (*SendEvents200Response, *htt
 /*
 SendEvents Send events to every destination
 
-The recommended way to send conversions. Sends conversion events once and forwards them to every ad platform destination saved for the profile (see `POST /v1/events/destinations`), or to the `destinations` given in the request. Requires the Ads add-on.
+The recommended way to send conversions. Sends conversion events once and forwards them to every ad platform destination saved for the profile (see `POST /v1/events/destinations`), or to the `destinations` given in the request.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 ### Forwarding
 

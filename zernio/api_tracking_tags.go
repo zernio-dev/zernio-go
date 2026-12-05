@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.145537
+API version: 1.20261205.151717
 Contact: support@zernio.com
 */
 
@@ -3051,7 +3051,7 @@ Returns the tracking tags (Meta Pixels, or OpenAI Ads pixels) the connected ads 
 - Omit it to list every pixel reachable by the token. The name is then suffixed with the ad account it was discovered on, for disambiguation.
 - `adAccountId` is ignored for OpenAI Ads (one API key maps to exactly one ad account).
 
-The `accountId` must be the ads SocialAccount created by the Ads add-on connect flow (Meta) or the OpenAI Ads connect flow, not a Facebook/Instagram posting account. Get your Meta `act_...` ids from `GET /v1/ads/accounts`.
+The `accountId` must be the ads SocialAccount created by the Meta Ads connect flow or the OpenAI Ads connect flow, not a Facebook/Instagram posting account. Get your Meta `act_...` ids from `GET /v1/ads/accounts`.
 
 ### LinkedIn (`linkedinads`)
 

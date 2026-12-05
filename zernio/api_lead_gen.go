@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.145537
+API version: 1.20261205.151717
 Contact: support@zernio.com
 */
 
@@ -231,7 +231,9 @@ CountLeads Count leads by status
 
 Counts your team's stored Meta leads per status, for a status filter or a "new leads" badge.
 
-Every status is present, with 0 when no lead has it. Requires the Ads add-on.
+Every status is present, with 0 when no lead has it.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return LeadGenAPICountLeadsRequest
@@ -372,7 +374,9 @@ Stores a lead from a form on your own site or app, posted by your backend. It jo
 - **Earlier visits.** Zernio adds the click ids it saw on that visitor's, email's or phone's earlier website visits. Qualifying or converting the lead later sends those ids with the stage event.
 - **Idempotent by `leadId`.** Posting the same `leadId` again returns the stored lead with `created: false` and sends nothing twice. Without `leadId`, every call creates a lead.
 
-A tracked website can capture form leads without any code: turn on lead capture for the site. Requires the Ads add-on.
+A tracked website can capture form leads without any code: turn on lead capture for the site.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return LeadGenAPICreateLeadRequest
@@ -507,7 +511,9 @@ CreateLeadForm Create a lead form
 
 Creates a lead form on a Facebook Page or LinkedIn Company Page to collect contact details from ads.
 
-The form content goes inside `platformSpecificData` for both platforms (the shape is selected by the accountId's platform). Requires the Ads add-on.
+The form content goes inside `platformSpecificData` for both platforms (the shape is selected by the accountId's platform).
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 NOT idempotent: a retry creates a second form.
 
@@ -833,7 +839,9 @@ Zernio's copy is erased whatever Meta answers. `metaDeletion` says what happened
 
 Contacts, conversations and conversion events created from the lead are not erased. `lead.received` webhooks already delivered stay with their receiver.
 
-`{id}` is the Zernio lead id or the Meta `leadgenId` together with the `accountId` query parameter. Only Meta leads (`platform: facebook`) can be deleted; any other lead is a 400. Requires the Ads add-on.
+`{id}` is the Zernio lead id or the Meta `leadgenId` together with the `accountId` query parameter. Only Meta leads (`platform: facebook`) can be deleted; any other lead is a 400.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Zernio lead id, or the Meta leadgenId (then accountId is required).
@@ -1383,7 +1391,7 @@ The 48-hour sweep in the leads docs is about `lead.received` webhook delivery, n
 
 `limit` is 1 to 100 (default 25). The plan's per-minute API rate limit applies, and live reads also count against Meta's own limits.
 
-The route needs the Ads add-on and has no per-request charge. Zernio does not expire stored leads on a schedule; live reads return what Meta still holds.
+The route needs ads access and has no per-request charge. Zernio does not expire stored leads on a schedule; live reads return what Meta still holds.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param formId
@@ -1584,7 +1592,9 @@ ListLeadForms List lead forms
 
 Lists the lead forms on a Facebook Page or LinkedIn Company Page.
 
-Meta: forms on the connected Facebook Page. Pass either the `metaads` ads connection (the Page is taken from the Facebook account linked to it) or the Facebook account itself. LinkedIn: forms owned by the ad account's Company Page. Pass `adAccountId` (LinkedIn forms are org-owned). Requires the Ads add-on.
+Meta: forms on the connected Facebook Page. Pass either the `metaads` ads connection (the Page is taken from the Facebook account linked to it) or the Facebook account itself. LinkedIn: forms owned by the ad account's Company Page. Pass `adAccountId` (LinkedIn forms are org-owned).
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return LeadGenAPIListLeadFormsRequest
@@ -1814,7 +1824,9 @@ ListLeads List submitted leads
 
 Lists the leads submitted through your Meta, Google or LinkedIn lead forms, newest first.
 
-Returns submitted Lead Gen leads for your team, newest-first, with keyset pagination on `cursor`. Requires the Ads add-on.
+Returns submitted Lead Gen leads for your team, newest-first, with keyset pagination on `cursor`.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 ### Meta (default)
 
@@ -2030,7 +2042,9 @@ Each stage event is also sent to the ad platforms, but only through the forwardi
 
 Meta leads are matched by their lead id. Website and API form leads (`platform: web`) are matched by the email, phone and ad click ids they arrived with, and are sent under the `form_leads` source.
 
-`{id}` is the Zernio lead id (`id` on `GET /v1/ads/leads`, `leadId` on `GET /v1/ads/lead-forms/{formId}/leads`) or the Meta `leadgenId` together with `accountId` in the body. Requires the Ads add-on.
+`{id}` is the Zernio lead id (`id` on `GET /v1/ads/leads`, `leadId` on `GET /v1/ads/lead-forms/{formId}/leads`) or the Meta `leadgenId` together with `accountId` in the body.
+
+Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Zernio lead id, or the Meta leadgenId (then accountId is required).
