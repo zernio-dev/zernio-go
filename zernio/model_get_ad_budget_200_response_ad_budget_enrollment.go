@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.152837
+API version: 1.20261205.163059
 Contact: support@zernio.com
 */
 
@@ -25,6 +25,8 @@ type GetAdBudget200ResponseAdBudgetEnrollment struct {
 	Reason        NullableString `json:"reason,omitempty"`
 	LegalName     *string        `json:"legalName,omitempty"`
 	FeeAcceptedAt *time.Time     `json:"feeAcceptedAt,omitempty"`
+	// While `pending`: `automatic` while the automatic check decides it (usually a few minutes), `person` once a person at Zernio reviews it (usually within a business day). Null once decided.
+	Review NullableString `json:"review,omitempty"`
 }
 
 // NewGetAdBudget200ResponseAdBudgetEnrollment instantiates a new GetAdBudget200ResponseAdBudgetEnrollment object
@@ -183,6 +185,49 @@ func (o *GetAdBudget200ResponseAdBudgetEnrollment) SetFeeAcceptedAt(v time.Time)
 	o.FeeAcceptedAt = &v
 }
 
+// GetReview returns the Review field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) GetReview() string {
+	if o == nil || IsNil(o.Review.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Review.Get()
+}
+
+// GetReviewOk returns a tuple with the Review field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) GetReviewOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Review.Get(), o.Review.IsSet()
+}
+
+// HasReview returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) HasReview() bool {
+	if o != nil && o.Review.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetReview gets a reference to the given NullableString and assigns it to the Review field.
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) SetReview(v string) {
+	o.Review.Set(&v)
+}
+
+// SetReviewNil sets the value for Review to be an explicit nil
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) SetReviewNil() {
+	o.Review.Set(nil)
+}
+
+// UnsetReview ensures that no value is present for Review, not even an explicit nil
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) UnsetReview() {
+	o.Review.Unset()
+}
+
 func (o GetAdBudget200ResponseAdBudgetEnrollment) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -204,6 +249,9 @@ func (o GetAdBudget200ResponseAdBudgetEnrollment) ToMap() (map[string]interface{
 	}
 	if !IsNil(o.FeeAcceptedAt) {
 		toSerialize["feeAcceptedAt"] = o.FeeAcceptedAt
+	}
+	if o.Review.IsSet() {
+		toSerialize["review"] = o.Review.Get()
 	}
 	return toSerialize, nil
 }

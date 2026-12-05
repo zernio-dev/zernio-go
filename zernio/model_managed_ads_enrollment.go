@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.152837
+API version: 1.20261205.163059
 Contact: support@zernio.com
 */
 
@@ -26,6 +26,8 @@ type ManagedAdsEnrollment struct {
 	Id string `json:"id"`
 	// `awaiting_email_verification` until the code emailed to `contactEmail` is confirmed (`POST /v1/ads/managed/enrollment/verify-email`). Then `approved` when the checks passed, or `pending` while Zernio reviews it. `rejected` gives `decisionReason`.
 	Status string `json:"status"`
+	// While pending: `automatic` (the automatic check, usually a few minutes) or `person` (a person at Zernio, usually within a business day: for example a contact email at a public provider). Null once decided.
+	Review NullableString `json:"review,omitempty"`
 	// Who applied: a business, or a person (a sole trader, for example).
 	EntityType string `json:"entityType"`
 	LegalName  string `json:"legalName"`
@@ -149,6 +151,49 @@ func (o *ManagedAdsEnrollment) GetStatusOk() (*string, bool) {
 // SetStatus sets field value
 func (o *ManagedAdsEnrollment) SetStatus(v string) {
 	o.Status = v
+}
+
+// GetReview returns the Review field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ManagedAdsEnrollment) GetReview() string {
+	if o == nil || IsNil(o.Review.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Review.Get()
+}
+
+// GetReviewOk returns a tuple with the Review field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ManagedAdsEnrollment) GetReviewOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Review.Get(), o.Review.IsSet()
+}
+
+// HasReview returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasReview() bool {
+	if o != nil && o.Review.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetReview gets a reference to the given NullableString and assigns it to the Review field.
+func (o *ManagedAdsEnrollment) SetReview(v string) {
+	o.Review.Set(&v)
+}
+
+// SetReviewNil sets the value for Review to be an explicit nil
+func (o *ManagedAdsEnrollment) SetReviewNil() {
+	o.Review.Set(nil)
+}
+
+// UnsetReview ensures that no value is present for Review, not even an explicit nil
+func (o *ManagedAdsEnrollment) UnsetReview() {
+	o.Review.Unset()
 }
 
 // GetEntityType returns the EntityType field value
@@ -679,6 +724,9 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["status"] = o.Status
+	if o.Review.IsSet() {
+		toSerialize["review"] = o.Review.Get()
+	}
 	toSerialize["entityType"] = o.EntityType
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["website"] = o.Website
