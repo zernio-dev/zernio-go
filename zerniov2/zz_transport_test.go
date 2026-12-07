@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -62,15 +63,48 @@ func jsonResponse(status int, body string, headers map[string]string) func(http.
 
 func newTestClient(t *testing.T, api *fakeAPI) (*APIClient, *[]time.Duration) {
 	t.Helper()
-	server := httptest.NewServer(api)
+	return newTestClientWithTimeout(t, testClientSetup{api: api})
+}
+
+type testClientSetup struct {
+	api     *fakeAPI
+	timeout time.Duration
+}
+
+func newTestClientWithTimeout(t *testing.T, setup testClientSetup) (*APIClient, *[]time.Duration) {
+	t.Helper()
+	server := httptest.NewServer(setup.api)
 	t.Cleanup(server.Close)
-	client := NewClient(ClientOptions{APIKey: "test-key", BaseURL: server.URL + "/v2"})
+	client := NewClient(ClientOptions{APIKey: "test-key", BaseURL: server.URL + "/v2", Timeout: setup.timeout})
+	return client, stubSleep(client)
+}
+
+func stubSleep(client *APIClient) *[]time.Duration {
 	waits := &[]time.Duration{}
 	client.GetConfig().HTTPClient.Transport.(*transport).sleep = func(_ context.Context, wait time.Duration) error {
 		*waits = append(*waits, wait)
 		return nil
 	}
-	return client, waits
+	return waits
+}
+
+func slowResponse(delay time.Duration) func(http.ResponseWriter) {
+	return func(writer http.ResponseWriter) {
+		time.Sleep(delay)
+		writer.WriteHeader(http.StatusOK)
+	}
+}
+
+func droppedConnection(writer http.ResponseWriter) {
+	connection, _, err := writer.(http.Hijacker).Hijack()
+	if err == nil {
+		connection.Close()
+	}
+}
+
+func postDiscovery(client *APIClient) (*http.Response, error) {
+	request, _ := http.NewRequest(http.MethodPost, client.GetConfig().Servers[0].URL+"/connections/imap/discovery", strings.NewReader(`{"email":"a@b.c"}`))
+	return client.GetConfig().HTTPClient.Do(request)
 }
 
 const accountGroupBody = `{"id":"grp_1","name":"Team","accountIds":["acc_1"],"createdBy":"usr_1","createdAt":"2026-12-07T00:00:00Z","updatedAt":"2026-12-07T00:00:00Z"}`
@@ -159,8 +193,7 @@ func TestNonIdempotentPostIsNotRetriedOn503(t *testing.T) {
 		jsonResponse(503, `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`, nil),
 	}}
 	client, _ := newTestClient(t, api)
-	request, _ := http.NewRequest(http.MethodPost, client.GetConfig().Servers[0].URL+"/connections/imap/discovery", strings.NewReader(`{"email":"a@b.c"}`))
-	_, err := client.GetConfig().HTTPClient.Do(request)
+	_, err := postDiscovery(client)
 	var failure *ZernioV2Error
 	if !errors.As(err, &failure) || failure.Status != 503 {
 		t.Fatalf("want a 503 ZernioV2Error, got %v", err)
@@ -268,5 +301,94 @@ func TestOperationLookupPrefersLiteralSegments(t *testing.T) {
 	listed, _ := lookupOperation(http.MethodGet, "/accounts")
 	if listed.cursor != "query" {
 		t.Fatalf("want a query cursor on GET /accounts, got %q", listed.cursor)
+	}
+}
+
+func TestTimedOutPostThatIsNotReplaySafeIsSentOnce(t *testing.T) {
+	api := &fakeAPI{responses: []func(http.ResponseWriter){slowResponse(300 * time.Millisecond)}}
+	client, waits := newTestClientWithTimeout(t, testClientSetup{api: api, timeout: 50 * time.Millisecond})
+	_, err := postDiscovery(client)
+	var failure *ZernioV2Error
+	if !errors.As(err, &failure) || failure.Code != "timeout" || failure.Retryable {
+		t.Fatalf("want a non-retryable timeout ZernioV2Error, got %v", err)
+	}
+	if len(api.requests) != 1 || len(*waits) != 0 {
+		t.Fatalf("want one request and no wait, got %d and %d", len(api.requests), len(*waits))
+	}
+}
+
+func TestDroppedPostThatIsNotReplaySafeIsSentOnce(t *testing.T) {
+	api := &fakeAPI{responses: []func(http.ResponseWriter){droppedConnection}}
+	client, waits := newTestClient(t, api)
+	_, err := postDiscovery(client)
+	var failure *ZernioV2Error
+	if !errors.As(err, &failure) || failure.Code != "network_error" || failure.Status != 0 {
+		t.Fatalf("want a network_error ZernioV2Error, got %v", err)
+	}
+	if len(api.requests) != 1 || len(*waits) != 0 {
+		t.Fatalf("want one request and no wait, got %d and %d", len(api.requests), len(*waits))
+	}
+}
+
+func TestDialFailureIsRetriedEvenForPostsThatAreNotReplaySafe(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	address := listener.Addr().String()
+	listener.Close()
+	client := NewClient(ClientOptions{APIKey: "test-key", BaseURL: "http://" + address + "/v2"})
+	waits := stubSleep(client)
+	_, err = postDiscovery(client)
+	var failure *ZernioV2Error
+	if !errors.As(err, &failure) || failure.Code != "network_error" {
+		t.Fatalf("want a network_error ZernioV2Error, got %v", err)
+	}
+	if len(*waits) != DefaultMaxRetries {
+		t.Fatalf("want %d retries, got %d", DefaultMaxRetries, len(*waits))
+	}
+}
+
+func TestTimedOutIdempotentPostIsRetriedWithTheSameKey(t *testing.T) {
+	api := &fakeAPI{responses: []func(http.ResponseWriter){
+		slowResponse(300 * time.Millisecond),
+		jsonResponse(201, accountGroupBody, nil),
+	}}
+	client, waits := newTestClientWithTimeout(t, testClientSetup{api: api, timeout: 100 * time.Millisecond})
+	if err := createAccountGroup(client); err != nil {
+		t.Fatalf("create account group: %v", err)
+	}
+	if len(api.requests) != 2 || len(*waits) != 1 {
+		t.Fatalf("want 2 requests and 1 wait, got %d and %d", len(api.requests), len(*waits))
+	}
+	if api.requests[0].idempotencyKey == "" || api.requests[1].idempotencyKey != api.requests[0].idempotencyKey {
+		t.Fatalf("retry key %q, first key %q", api.requests[1].idempotencyKey, api.requests[0].idempotencyKey)
+	}
+}
+
+func TestRetryAfterAboveSixtySecondsReturnsTheErrorWithoutWaiting(t *testing.T) {
+	api := &fakeAPI{responses: []func(http.ResponseWriter){
+		jsonResponse(429, `{"error":{"code":"rate_limited","type":"rate_limit_error","message":"slow down","details":{"scope":"minute","limit":60,"retryAfterSeconds":120}}}`, map[string]string{"Retry-After": "120"}),
+	}}
+	client, waits := newTestClient(t, api)
+	_, _, err := client.AccountsAPI.ListAccounts(context.Background()).Execute()
+	var failure *ZernioV2Error
+	if !errors.As(err, &failure) || failure.Status != 429 {
+		t.Fatalf("want a 429 ZernioV2Error, got %v", err)
+	}
+	if len(api.requests) != 1 || len(*waits) != 0 {
+		t.Fatalf("want one request and no wait, got %d and %d", len(api.requests), len(*waits))
+	}
+}
+
+func TestCancelledCallerContextReturnsContextError(t *testing.T) {
+	api := &fakeAPI{responses: []func(http.ResponseWriter){slowResponse(300 * time.Millisecond)}}
+	client, _ := newTestClient(t, api)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	_, _, err := client.AccountsAPI.ListAccounts(ctx).Execute()
+	var failure *ZernioV2Error
+	if errors.As(err, &failure) || !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("want context.DeadlineExceeded, got %v", err)
 	}
 }

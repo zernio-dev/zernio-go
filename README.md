@@ -119,7 +119,7 @@ if errors.As(err, &apiErr) {
 }
 ```
 
-A request that never got an answer has `Status` 0, `Type` `connection_error` and `Code` `timeout` or `network_error`.
+A request that never got an answer has `Status` 0, `Type` `connection_error` and `Code` `timeout` (the per-attempt timeout) or `network_error`. When the context you pass is cancelled or its deadline passes, the call returns `ctx.Err()` instead (check it with `errors.Is`).
 
 ## SDK Reference
 

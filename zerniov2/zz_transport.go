@@ -31,6 +31,18 @@ type transport struct {
 	sleep      func(ctx context.Context, wait time.Duration) error
 }
 
+type attemptInput struct {
+	request    *http.Request
+	body       []byte
+	replaySafe bool
+}
+
+type retryInput struct {
+	outcome    attemptOutcome
+	attempt    int
+	replaySafe bool
+}
+
 type attemptOutcome struct {
 	response   *http.Response
 	failure    *ZernioV2Error
@@ -53,14 +65,14 @@ func (t *transport) RoundTrip(request *http.Request) (*http.Response, error) {
 	}
 	replaySafe := request.Method == http.MethodGet || operation.idempotencyRequired
 	for attempt := 1; ; attempt++ {
-		outcome, err := t.attempt(prepared, body, replaySafe)
+		outcome, err := t.attempt(attemptInput{request: prepared, body: body, replaySafe: replaySafe})
 		if err != nil {
 			return nil, err
 		}
 		if outcome.response != nil {
 			return outcome.response, nil
 		}
-		wait, retry := t.retryWait(outcome, attempt, replaySafe)
+		wait, retry := t.retryWait(retryInput{outcome: outcome, attempt: attempt, replaySafe: replaySafe})
 		if !retry {
 			return nil, outcome.failure
 		}
@@ -78,11 +90,11 @@ func (t *transport) operationPath(request *http.Request) string {
 	return strings.TrimPrefix(path, t.basePath)
 }
 
-func (t *transport) attempt(prepared *http.Request, body []byte, replaySafe bool) (attemptOutcome, error) {
-	parent := prepared.Context()
+func (t *transport) attempt(input attemptInput) (attemptOutcome, error) {
+	parent := input.request.Context()
 	ctx, cancel := t.attemptContext(parent)
-	request := prepared.Clone(ctx)
-	setRequestBody(request, body)
+	request := input.request.Clone(ctx)
+	setRequestBody(request, input.body)
 	response, err := t.base.RoundTrip(request)
 	if err != nil {
 		timedOut := errors.Is(ctx.Err(), context.DeadlineExceeded) && parent.Err() == nil
@@ -91,7 +103,7 @@ func (t *transport) attempt(prepared *http.Request, body []byte, replaySafe bool
 			return attemptOutcome{}, parent.Err()
 		}
 		return attemptOutcome{
-			failure: connectionError(err, timedOut, replaySafe),
+			failure: connectionError(connectionFailure{cause: err, timedOut: timedOut, replaySafe: input.replaySafe}),
 			unsent:  !timedOut && neverSent(err),
 			lost:    timedOut || !neverSent(err),
 		}, nil
@@ -120,25 +132,26 @@ func (t *transport) attemptContext(parent context.Context) (context.Context, con
 	return context.WithTimeout(parent, t.timeout)
 }
 
-func (t *transport) retryWait(outcome attemptOutcome, attempt int, replaySafe bool) (time.Duration, bool) {
-	if attempt > t.maxRetries {
+func (t *transport) retryWait(input retryInput) (time.Duration, bool) {
+	outcome := input.outcome
+	if input.attempt > t.maxRetries {
 		return 0, false
 	}
 	if outcome.unsent {
-		return backoff(attempt), true
+		return backoff(input.attempt), true
 	}
 	if outcome.lost {
-		return backoff(attempt), replaySafe
+		return backoff(input.attempt), input.replaySafe
 	}
 	retryable := refusedBeforeAnyWork(outcome.failure)
-	if replaySafe {
+	if input.replaySafe {
 		retryable = isRetryableRefusal(outcome.failure)
 	}
 	if !retryable {
 		return 0, false
 	}
 	if outcome.retryAfter < 0 {
-		return backoff(attempt), true
+		return backoff(input.attempt), true
 	}
 	return outcome.retryAfter, outcome.retryAfter <= maxRetryWait
 }
@@ -148,8 +161,8 @@ func isRetryableRefusal(failure *ZernioV2Error) bool {
 }
 
 func refusedBeforeAnyWork(failure *ZernioV2Error) bool {
-	scope, isString := failure.Details["scope"].(string)
-	return failure.Status == http.StatusTooManyRequests && isString && scope != ""
+	_, isString := failure.Details["scope"].(string)
+	return failure.Status == http.StatusTooManyRequests && isString
 }
 
 func backoff(attempt int) time.Duration {

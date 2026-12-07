@@ -121,7 +121,12 @@ jobs:
         if: steps.v2spec.outputs.fetched == 'true'
         env:
           OPENAPI_GENERATOR_JAR: ${{ runner.temp }}/openapi-generator-cli-7.23.0.jar
-        run: scripts/generate-v2.sh "$RUNNER_TEMP/openapi-v2.sdk.json"
+        run: |
+          if ! (scripts/generate-v2.sh "$RUNNER_TEMP/openapi-v2.sdk.json" && go build ./zerniov2/ && go test ./zerniov2/); then
+            echo "::warning::v2 generation, build or tests failed, keeping the committed zerniov2 code"
+            git checkout -- zerniov2
+            git clean -fdq zerniov2
+          fi
 
       - name: Tidy modules
         run: go mod tidy

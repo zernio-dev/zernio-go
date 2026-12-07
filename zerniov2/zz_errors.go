@@ -99,22 +99,28 @@ func fallbackMessage(response *http.Response, body []byte) string {
 	return strings.TrimSpace(fmt.Sprintf("HTTP %d %s", response.StatusCode, http.StatusText(response.StatusCode)))
 }
 
-func connectionError(cause error, timedOut bool, replaySafe bool) *ZernioV2Error {
-	if timedOut {
+type connectionFailure struct {
+	cause      error
+	timedOut   bool
+	replaySafe bool
+}
+
+func connectionError(failure connectionFailure) *ZernioV2Error {
+	if failure.timedOut {
 		return &ZernioV2Error{
 			Code:      "timeout",
 			Type:      "connection_error",
 			Message:   "The request timed out before the API answered",
-			Retryable: replaySafe,
-			Cause:     cause,
+			Retryable: failure.replaySafe,
+			Cause:     failure.cause,
 		}
 	}
 	return &ZernioV2Error{
 		Code:      "network_error",
 		Type:      "connection_error",
-		Message:   "The API could not be reached: " + cause.Error(),
-		Retryable: replaySafe,
-		Cause:     cause,
+		Message:   "The API could not be reached: " + failure.cause.Error(),
+		Retryable: failure.replaySafe,
+		Cause:     failure.cause,
 	}
 }
 
