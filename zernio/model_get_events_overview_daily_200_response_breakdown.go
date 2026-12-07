@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.212214
+API version: 1.20261207.212647
 Contact: support@zernio.com
 */
 
@@ -26,6 +26,8 @@ type GetEventsOverviewDaily200ResponseBreakdown struct {
 	Sources []GetEventsOverviewDaily200ResponseBreakdownSourcesInner `json:"sources,omitempty"`
 	// The counted conversions (the events that count as campaign results) per matched campaign, most first. Those not tied to one are rows with a `reason`: `not_from_an_ad`, or `campaign_not_found` for an ad Zernio could not match.
 	Campaigns []GetEventsOverviewDaily200ResponseBreakdownCampaignsInner `json:"campaigns,omitempty"`
+	// The conversions an AI assistant sent people to (a visit tagged `utm_source=chatgpt.com` or coming from perplexity.ai, claude.ai...), per assistant, most first, with the credit it gets under each credit model. A conversion with an assistant touch counts here even when the assistant was its only touch.
+	Assistants []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner `json:"assistants,omitempty"`
 }
 
 // NewGetEventsOverviewDaily200ResponseBreakdown instantiates a new GetEventsOverviewDaily200ResponseBreakdown object
@@ -141,6 +143,38 @@ func (o *GetEventsOverviewDaily200ResponseBreakdown) SetCampaigns(v []GetEventsO
 	o.Campaigns = v
 }
 
+// GetAssistants returns the Assistants field value if set, zero value otherwise.
+func (o *GetEventsOverviewDaily200ResponseBreakdown) GetAssistants() []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner {
+	if o == nil || IsNil(o.Assistants) {
+		var ret []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner
+		return ret
+	}
+	return o.Assistants
+}
+
+// GetAssistantsOk returns a tuple with the Assistants field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEventsOverviewDaily200ResponseBreakdown) GetAssistantsOk() ([]GetEventsOverviewDaily200ResponseBreakdownAssistantsInner, bool) {
+	if o == nil || IsNil(o.Assistants) {
+		return nil, false
+	}
+	return o.Assistants, true
+}
+
+// HasAssistants returns a boolean if a field has been set.
+func (o *GetEventsOverviewDaily200ResponseBreakdown) HasAssistants() bool {
+	if o != nil && !IsNil(o.Assistants) {
+		return true
+	}
+
+	return false
+}
+
+// SetAssistants gets a reference to the given []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner and assigns it to the Assistants field.
+func (o *GetEventsOverviewDaily200ResponseBreakdown) SetAssistants(v []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner) {
+	o.Assistants = v
+}
+
 func (o GetEventsOverviewDaily200ResponseBreakdown) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -159,6 +193,9 @@ func (o GetEventsOverviewDaily200ResponseBreakdown) ToMap() (map[string]interfac
 	}
 	if !IsNil(o.Campaigns) {
 		toSerialize["campaigns"] = o.Campaigns
+	}
+	if !IsNil(o.Assistants) {
+		toSerialize["assistants"] = o.Assistants
 	}
 	return toSerialize, nil
 }

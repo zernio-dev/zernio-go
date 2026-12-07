@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.212214
+API version: 1.20261207.212647
 Contact: support@zernio.com
 */
 
@@ -45,6 +45,8 @@ type ConversionEvent struct {
 	Messaging    *ConversionEventMessaging `json:"messaging,omitempty"`
 	// Escape hatch for platform-specific fields we haven't normalized. On Meta, keys are shallow-merged into `custom_data` only: fields Zernio already builds (`value`, `currency`, `contents`, `num_items`) always win on collision, and `user_data` (hashed match keys) is never touched. Use first-class fields (e.g. `user.leadId`) for anything that must reach `user_data`.
 	PlatformData map[string]interface{} `json:"platformData,omitempty"`
+	// The AI agent behind the event. Stored with the event; see EventAgent for what each destination receives.
+	Agent *EventAgent `json:"agent,omitempty"`
 }
 
 type _ConversionEvent ConversionEvent
@@ -454,6 +456,38 @@ func (o *ConversionEvent) SetPlatformData(v map[string]interface{}) {
 	o.PlatformData = v
 }
 
+// GetAgent returns the Agent field value if set, zero value otherwise.
+func (o *ConversionEvent) GetAgent() EventAgent {
+	if o == nil || IsNil(o.Agent) {
+		var ret EventAgent
+		return ret
+	}
+	return *o.Agent
+}
+
+// GetAgentOk returns a tuple with the Agent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEvent) GetAgentOk() (*EventAgent, bool) {
+	if o == nil || IsNil(o.Agent) {
+		return nil, false
+	}
+	return o.Agent, true
+}
+
+// HasAgent returns a boolean if a field has been set.
+func (o *ConversionEvent) HasAgent() bool {
+	if o != nil && !IsNil(o.Agent) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgent gets a reference to the given EventAgent and assigns it to the Agent field.
+func (o *ConversionEvent) SetAgent(v EventAgent) {
+	o.Agent = &v
+}
+
 func (o ConversionEvent) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -494,6 +528,9 @@ func (o ConversionEvent) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PlatformData) {
 		toSerialize["platformData"] = o.PlatformData
+	}
+	if !IsNil(o.Agent) {
+		toSerialize["agent"] = o.Agent
 	}
 	return toSerialize, nil
 }
