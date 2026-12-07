@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -30,7 +30,15 @@ type GetAdBudget200ResponseAdBudget struct {
 	// What the balance is below zero (usually ad spend reported late); the next top-up pays it first. 0 when nothing is owed.
 	OwedCents int32 `json:"owedCents"`
 	// The sentence to show while something is owed.
-	OwedExplanation   NullableString                          `json:"owedExplanation"`
+	OwedExplanation NullableString `json:"owedExplanation"`
+	// The whole balance, as Billing shows it: balanceCents plus promo and bonus credit, less usage not posted yet. Absent before billing is set up.
+	TotalBalanceCents *int32 `json:"totalBalanceCents,omitempty"`
+	// Promo and bonus credit in totalBalanceCents. Ad spend never uses it; only balanceCents pays ads. 0 when there is none.
+	CreditCents *int32 `json:"creditCents,omitempty"`
+	// True for a Zernio internal-testing workspace, whose ads are not paid from the balance.
+	InternalBilling *bool `json:"internalBilling,omitempty"`
+	// Whether these ad accounts by Zernio have spent anything yet. False for new accounts with no spend.
+	AdsEverSpent      *bool                                   `json:"adsEverSpent,omitempty"`
 	NegativeBreakdown *GetBalance200ResponseNegativeBreakdown `json:"negativeBreakdown,omitempty"`
 	// The Zernio fee on media spend, in basis points (500 = 5%).
 	FeeBps          int32 `json:"feeBps"`
@@ -44,10 +52,16 @@ type GetAdBudget200ResponseAdBudget struct {
 	LowBalance NullableString `json:"lowBalance"`
 	// Ads run only while the balance is above this, in cents. At or under it, Zernio pauses ads at the next spend check. It comes from the spend guard and rises with fast spend or a large past balance. Null when the balance does not pay ads.
 	RunsAboveCents NullableInt32 `json:"runsAboveCents"`
-	// Ads Zernio paused for the balance switch back on once it is above this, in cents: about twice `runsAboveCents`, so they do not switch off again right away. Null when the balance does not pay the ads.
-	ResumesAboveCents NullableInt32                                 `json:"resumesAboveCents"`
-	Enrollment        GetAdBudget200ResponseAdBudgetEnrollment      `json:"enrollment"`
-	Accounts          []GetAdBudget200ResponseAdBudgetAccountsInner `json:"accounts"`
+	// Ads Zernio paused for the balance switch back on once it is above this, in cents. On Google accounts it equals `runsAboveCents`; elsewhere it is about twice it. Null when the balance does not pay the ads.
+	ResumesAboveCents NullableInt32 `json:"resumesAboveCents"`
+	// Google: above this balance, in cents, your campaigns run at your own daily budgets. Under it, Zernio lowers them on Google so a day at twice the budget plus the fee fits the balance. Null where Zernio does not size budgets.
+	FullSpeedAboveCents NullableInt32 `json:"fullSpeedAboveCents,omitempty"`
+	// Google, before any campaign has a budget: the balance, in cents, above which a first $1/day ad runs. Null otherwise.
+	FirstAdRunsAboveCents NullableInt32 `json:"firstAdRunsAboveCents,omitempty"`
+	// Google: the sum of the daily budgets that can deliver now on your accounts by Zernio, in cents before the fee, as they run on Google. The runway counts at least this plus the fee a day. 0 when none are known (Meta, or not synced yet).
+	LiveDailyBudgetCents *int32                                        `json:"liveDailyBudgetCents,omitempty"`
+	Enrollment           GetAdBudget200ResponseAdBudgetEnrollment      `json:"enrollment"`
+	Accounts             []GetAdBudget200ResponseAdBudgetAccountsInner `json:"accounts"`
 }
 
 type _GetAdBudget200ResponseAdBudget GetAdBudget200ResponseAdBudget
@@ -205,6 +219,134 @@ func (o *GetAdBudget200ResponseAdBudget) GetOwedExplanationOk() (*string, bool) 
 // SetOwedExplanation sets field value
 func (o *GetAdBudget200ResponseAdBudget) SetOwedExplanation(v string) {
 	o.OwedExplanation.Set(&v)
+}
+
+// GetTotalBalanceCents returns the TotalBalanceCents field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudget) GetTotalBalanceCents() int32 {
+	if o == nil || IsNil(o.TotalBalanceCents) {
+		var ret int32
+		return ret
+	}
+	return *o.TotalBalanceCents
+}
+
+// GetTotalBalanceCentsOk returns a tuple with the TotalBalanceCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudget) GetTotalBalanceCentsOk() (*int32, bool) {
+	if o == nil || IsNil(o.TotalBalanceCents) {
+		return nil, false
+	}
+	return o.TotalBalanceCents, true
+}
+
+// HasTotalBalanceCents returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasTotalBalanceCents() bool {
+	if o != nil && !IsNil(o.TotalBalanceCents) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalBalanceCents gets a reference to the given int32 and assigns it to the TotalBalanceCents field.
+func (o *GetAdBudget200ResponseAdBudget) SetTotalBalanceCents(v int32) {
+	o.TotalBalanceCents = &v
+}
+
+// GetCreditCents returns the CreditCents field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudget) GetCreditCents() int32 {
+	if o == nil || IsNil(o.CreditCents) {
+		var ret int32
+		return ret
+	}
+	return *o.CreditCents
+}
+
+// GetCreditCentsOk returns a tuple with the CreditCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudget) GetCreditCentsOk() (*int32, bool) {
+	if o == nil || IsNil(o.CreditCents) {
+		return nil, false
+	}
+	return o.CreditCents, true
+}
+
+// HasCreditCents returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasCreditCents() bool {
+	if o != nil && !IsNil(o.CreditCents) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreditCents gets a reference to the given int32 and assigns it to the CreditCents field.
+func (o *GetAdBudget200ResponseAdBudget) SetCreditCents(v int32) {
+	o.CreditCents = &v
+}
+
+// GetInternalBilling returns the InternalBilling field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudget) GetInternalBilling() bool {
+	if o == nil || IsNil(o.InternalBilling) {
+		var ret bool
+		return ret
+	}
+	return *o.InternalBilling
+}
+
+// GetInternalBillingOk returns a tuple with the InternalBilling field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudget) GetInternalBillingOk() (*bool, bool) {
+	if o == nil || IsNil(o.InternalBilling) {
+		return nil, false
+	}
+	return o.InternalBilling, true
+}
+
+// HasInternalBilling returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasInternalBilling() bool {
+	if o != nil && !IsNil(o.InternalBilling) {
+		return true
+	}
+
+	return false
+}
+
+// SetInternalBilling gets a reference to the given bool and assigns it to the InternalBilling field.
+func (o *GetAdBudget200ResponseAdBudget) SetInternalBilling(v bool) {
+	o.InternalBilling = &v
+}
+
+// GetAdsEverSpent returns the AdsEverSpent field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudget) GetAdsEverSpent() bool {
+	if o == nil || IsNil(o.AdsEverSpent) {
+		var ret bool
+		return ret
+	}
+	return *o.AdsEverSpent
+}
+
+// GetAdsEverSpentOk returns a tuple with the AdsEverSpent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudget) GetAdsEverSpentOk() (*bool, bool) {
+	if o == nil || IsNil(o.AdsEverSpent) {
+		return nil, false
+	}
+	return o.AdsEverSpent, true
+}
+
+// HasAdsEverSpent returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasAdsEverSpent() bool {
+	if o != nil && !IsNil(o.AdsEverSpent) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdsEverSpent gets a reference to the given bool and assigns it to the AdsEverSpent field.
+func (o *GetAdBudget200ResponseAdBudget) SetAdsEverSpent(v bool) {
+	o.AdsEverSpent = &v
 }
 
 // GetNegativeBreakdown returns the NegativeBreakdown field value if set, zero value otherwise.
@@ -463,6 +605,124 @@ func (o *GetAdBudget200ResponseAdBudget) SetResumesAboveCents(v int32) {
 	o.ResumesAboveCents.Set(&v)
 }
 
+// GetFullSpeedAboveCents returns the FullSpeedAboveCents field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetAdBudget200ResponseAdBudget) GetFullSpeedAboveCents() int32 {
+	if o == nil || IsNil(o.FullSpeedAboveCents.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.FullSpeedAboveCents.Get()
+}
+
+// GetFullSpeedAboveCentsOk returns a tuple with the FullSpeedAboveCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdBudget200ResponseAdBudget) GetFullSpeedAboveCentsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FullSpeedAboveCents.Get(), o.FullSpeedAboveCents.IsSet()
+}
+
+// HasFullSpeedAboveCents returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasFullSpeedAboveCents() bool {
+	if o != nil && o.FullSpeedAboveCents.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetFullSpeedAboveCents gets a reference to the given NullableInt32 and assigns it to the FullSpeedAboveCents field.
+func (o *GetAdBudget200ResponseAdBudget) SetFullSpeedAboveCents(v int32) {
+	o.FullSpeedAboveCents.Set(&v)
+}
+
+// SetFullSpeedAboveCentsNil sets the value for FullSpeedAboveCents to be an explicit nil
+func (o *GetAdBudget200ResponseAdBudget) SetFullSpeedAboveCentsNil() {
+	o.FullSpeedAboveCents.Set(nil)
+}
+
+// UnsetFullSpeedAboveCents ensures that no value is present for FullSpeedAboveCents, not even an explicit nil
+func (o *GetAdBudget200ResponseAdBudget) UnsetFullSpeedAboveCents() {
+	o.FullSpeedAboveCents.Unset()
+}
+
+// GetFirstAdRunsAboveCents returns the FirstAdRunsAboveCents field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetAdBudget200ResponseAdBudget) GetFirstAdRunsAboveCents() int32 {
+	if o == nil || IsNil(o.FirstAdRunsAboveCents.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.FirstAdRunsAboveCents.Get()
+}
+
+// GetFirstAdRunsAboveCentsOk returns a tuple with the FirstAdRunsAboveCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdBudget200ResponseAdBudget) GetFirstAdRunsAboveCentsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FirstAdRunsAboveCents.Get(), o.FirstAdRunsAboveCents.IsSet()
+}
+
+// HasFirstAdRunsAboveCents returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasFirstAdRunsAboveCents() bool {
+	if o != nil && o.FirstAdRunsAboveCents.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetFirstAdRunsAboveCents gets a reference to the given NullableInt32 and assigns it to the FirstAdRunsAboveCents field.
+func (o *GetAdBudget200ResponseAdBudget) SetFirstAdRunsAboveCents(v int32) {
+	o.FirstAdRunsAboveCents.Set(&v)
+}
+
+// SetFirstAdRunsAboveCentsNil sets the value for FirstAdRunsAboveCents to be an explicit nil
+func (o *GetAdBudget200ResponseAdBudget) SetFirstAdRunsAboveCentsNil() {
+	o.FirstAdRunsAboveCents.Set(nil)
+}
+
+// UnsetFirstAdRunsAboveCents ensures that no value is present for FirstAdRunsAboveCents, not even an explicit nil
+func (o *GetAdBudget200ResponseAdBudget) UnsetFirstAdRunsAboveCents() {
+	o.FirstAdRunsAboveCents.Unset()
+}
+
+// GetLiveDailyBudgetCents returns the LiveDailyBudgetCents field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudget) GetLiveDailyBudgetCents() int32 {
+	if o == nil || IsNil(o.LiveDailyBudgetCents) {
+		var ret int32
+		return ret
+	}
+	return *o.LiveDailyBudgetCents
+}
+
+// GetLiveDailyBudgetCentsOk returns a tuple with the LiveDailyBudgetCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudget) GetLiveDailyBudgetCentsOk() (*int32, bool) {
+	if o == nil || IsNil(o.LiveDailyBudgetCents) {
+		return nil, false
+	}
+	return o.LiveDailyBudgetCents, true
+}
+
+// HasLiveDailyBudgetCents returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudget) HasLiveDailyBudgetCents() bool {
+	if o != nil && !IsNil(o.LiveDailyBudgetCents) {
+		return true
+	}
+
+	return false
+}
+
+// SetLiveDailyBudgetCents gets a reference to the given int32 and assigns it to the LiveDailyBudgetCents field.
+func (o *GetAdBudget200ResponseAdBudget) SetLiveDailyBudgetCents(v int32) {
+	o.LiveDailyBudgetCents = &v
+}
+
 // GetEnrollment returns the Enrollment field value
 func (o *GetAdBudget200ResponseAdBudget) GetEnrollment() GetAdBudget200ResponseAdBudgetEnrollment {
 	if o == nil {
@@ -526,6 +786,18 @@ func (o GetAdBudget200ResponseAdBudget) ToMap() (map[string]interface{}, error) 
 	toSerialize["balanceCents"] = o.BalanceCents
 	toSerialize["owedCents"] = o.OwedCents
 	toSerialize["owedExplanation"] = o.OwedExplanation.Get()
+	if !IsNil(o.TotalBalanceCents) {
+		toSerialize["totalBalanceCents"] = o.TotalBalanceCents
+	}
+	if !IsNil(o.CreditCents) {
+		toSerialize["creditCents"] = o.CreditCents
+	}
+	if !IsNil(o.InternalBilling) {
+		toSerialize["internalBilling"] = o.InternalBilling
+	}
+	if !IsNil(o.AdsEverSpent) {
+		toSerialize["adsEverSpent"] = o.AdsEverSpent
+	}
 	if !IsNil(o.NegativeBreakdown) {
 		toSerialize["negativeBreakdown"] = o.NegativeBreakdown
 	}
@@ -538,6 +810,15 @@ func (o GetAdBudget200ResponseAdBudget) ToMap() (map[string]interface{}, error) 
 	toSerialize["lowBalance"] = o.LowBalance.Get()
 	toSerialize["runsAboveCents"] = o.RunsAboveCents.Get()
 	toSerialize["resumesAboveCents"] = o.ResumesAboveCents.Get()
+	if o.FullSpeedAboveCents.IsSet() {
+		toSerialize["fullSpeedAboveCents"] = o.FullSpeedAboveCents.Get()
+	}
+	if o.FirstAdRunsAboveCents.IsSet() {
+		toSerialize["firstAdRunsAboveCents"] = o.FirstAdRunsAboveCents.Get()
+	}
+	if !IsNil(o.LiveDailyBudgetCents) {
+		toSerialize["liveDailyBudgetCents"] = o.LiveDailyBudgetCents
+	}
 	toSerialize["enrollment"] = o.Enrollment
 	toSerialize["accounts"] = o.Accounts
 	return toSerialize, nil

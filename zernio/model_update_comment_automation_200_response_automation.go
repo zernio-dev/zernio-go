@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,9 +21,13 @@ var _ MappedNullable = &UpdateCommentAutomation200ResponseAutomation{}
 
 // UpdateCommentAutomation200ResponseAutomation struct for UpdateCommentAutomation200ResponseAutomation
 type UpdateCommentAutomation200ResponseAutomation struct {
-	Id       *string  `json:"id,omitempty"`
-	Name     *string  `json:"name,omitempty"`
-	Keywords []string `json:"keywords,omitempty"`
+	Id             *string  `json:"id,omitempty"`
+	Name           *string  `json:"name,omitempty"`
+	Platform       *string  `json:"platform,omitempty"`
+	Trigger        *string  `json:"trigger,omitempty"`
+	AccountId      *string  `json:"accountId,omitempty"`
+	PlatformPostId *string  `json:"platformPostId,omitempty"`
+	Keywords       []string `json:"keywords,omitempty"`
 	// How a keyword is compared with the comment. 'contains' (default) matches anywhere, even inside another word (keyword 'app' fires on 'happy'). 'word' matches the keyword only as a standalone word. 'exact' requires the whole comment to be exactly the keyword.
 	MatchMode *string `json:"matchMode,omitempty"`
 	// Comments containing one of these never trigger the automation, even when a trigger keyword also matches. Compared using the same matchMode.
@@ -52,6 +56,8 @@ type UpdateCommentAutomation200ResponseAutomation struct {
 	Actions             *CommentAutomationActions        `json:"actions,omitempty"`
 	QuickReplies        []CommentAutomationQuickReply    `json:"quickReplies,omitempty"`
 	DmMedia             NullableCommentAutomationDmMedia `json:"dmMedia,omitempty"`
+	LinkTracking        *bool                            `json:"linkTracking,omitempty"`
+	CreatedAt           *time.Time                       `json:"createdAt,omitempty"`
 	IsActive            *bool                            `json:"isActive,omitempty"`
 	Stats               *CommentAutomationStats          `json:"stats,omitempty"`
 	UpdatedAt           *time.Time                       `json:"updatedAt,omitempty"`
@@ -136,6 +142,134 @@ func (o *UpdateCommentAutomation200ResponseAutomation) HasName() bool {
 // SetName gets a reference to the given string and assigns it to the Name field.
 func (o *UpdateCommentAutomation200ResponseAutomation) SetName(v string) {
 	o.Name = &v
+}
+
+// GetPlatform returns the Platform field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetPlatform() string {
+	if o == nil || IsNil(o.Platform) {
+		var ret string
+		return ret
+	}
+	return *o.Platform
+}
+
+// GetPlatformOk returns a tuple with the Platform field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetPlatformOk() (*string, bool) {
+	if o == nil || IsNil(o.Platform) {
+		return nil, false
+	}
+	return o.Platform, true
+}
+
+// HasPlatform returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasPlatform() bool {
+	if o != nil && !IsNil(o.Platform) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatform gets a reference to the given string and assigns it to the Platform field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetPlatform(v string) {
+	o.Platform = &v
+}
+
+// GetTrigger returns the Trigger field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetTrigger() string {
+	if o == nil || IsNil(o.Trigger) {
+		var ret string
+		return ret
+	}
+	return *o.Trigger
+}
+
+// GetTriggerOk returns a tuple with the Trigger field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetTriggerOk() (*string, bool) {
+	if o == nil || IsNil(o.Trigger) {
+		return nil, false
+	}
+	return o.Trigger, true
+}
+
+// HasTrigger returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasTrigger() bool {
+	if o != nil && !IsNil(o.Trigger) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrigger gets a reference to the given string and assigns it to the Trigger field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetTrigger(v string) {
+	o.Trigger = &v
+}
+
+// GetAccountId returns the AccountId field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetAccountId() string {
+	if o == nil || IsNil(o.AccountId) {
+		var ret string
+		return ret
+	}
+	return *o.AccountId
+}
+
+// GetAccountIdOk returns a tuple with the AccountId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetAccountIdOk() (*string, bool) {
+	if o == nil || IsNil(o.AccountId) {
+		return nil, false
+	}
+	return o.AccountId, true
+}
+
+// HasAccountId returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasAccountId() bool {
+	if o != nil && !IsNil(o.AccountId) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountId gets a reference to the given string and assigns it to the AccountId field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetAccountId(v string) {
+	o.AccountId = &v
+}
+
+// GetPlatformPostId returns the PlatformPostId field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetPlatformPostId() string {
+	if o == nil || IsNil(o.PlatformPostId) {
+		var ret string
+		return ret
+	}
+	return *o.PlatformPostId
+}
+
+// GetPlatformPostIdOk returns a tuple with the PlatformPostId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetPlatformPostIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PlatformPostId) {
+		return nil, false
+	}
+	return o.PlatformPostId, true
+}
+
+// HasPlatformPostId returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasPlatformPostId() bool {
+	if o != nil && !IsNil(o.PlatformPostId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformPostId gets a reference to the given string and assigns it to the PlatformPostId field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetPlatformPostId(v string) {
+	o.PlatformPostId = &v
 }
 
 // GetKeywords returns the Keywords field value if set, zero value otherwise.
@@ -768,6 +902,70 @@ func (o *UpdateCommentAutomation200ResponseAutomation) UnsetDmMedia() {
 	o.DmMedia.Unset()
 }
 
+// GetLinkTracking returns the LinkTracking field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetLinkTracking() bool {
+	if o == nil || IsNil(o.LinkTracking) {
+		var ret bool
+		return ret
+	}
+	return *o.LinkTracking
+}
+
+// GetLinkTrackingOk returns a tuple with the LinkTracking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetLinkTrackingOk() (*bool, bool) {
+	if o == nil || IsNil(o.LinkTracking) {
+		return nil, false
+	}
+	return o.LinkTracking, true
+}
+
+// HasLinkTracking returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasLinkTracking() bool {
+	if o != nil && !IsNil(o.LinkTracking) {
+		return true
+	}
+
+	return false
+}
+
+// SetLinkTracking gets a reference to the given bool and assigns it to the LinkTracking field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetLinkTracking(v bool) {
+	o.LinkTracking = &v
+}
+
+// GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetCreatedAt() time.Time {
+	if o == nil || IsNil(o.CreatedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.CreatedAt
+}
+
+// GetCreatedAtOk returns a tuple with the CreatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetCreatedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.CreatedAt) {
+		return nil, false
+	}
+	return o.CreatedAt, true
+}
+
+// HasCreatedAt returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasCreatedAt() bool {
+	if o != nil && !IsNil(o.CreatedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreatedAt gets a reference to the given time.Time and assigns it to the CreatedAt field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetCreatedAt(v time.Time) {
+	o.CreatedAt = &v
+}
+
 // GetIsActive returns the IsActive field value if set, zero value otherwise.
 func (o *UpdateCommentAutomation200ResponseAutomation) GetIsActive() bool {
 	if o == nil || IsNil(o.IsActive) {
@@ -880,6 +1078,18 @@ func (o UpdateCommentAutomation200ResponseAutomation) ToMap() (map[string]interf
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+	if !IsNil(o.Platform) {
+		toSerialize["platform"] = o.Platform
+	}
+	if !IsNil(o.Trigger) {
+		toSerialize["trigger"] = o.Trigger
+	}
+	if !IsNil(o.AccountId) {
+		toSerialize["accountId"] = o.AccountId
+	}
+	if !IsNil(o.PlatformPostId) {
+		toSerialize["platformPostId"] = o.PlatformPostId
+	}
 	if !IsNil(o.Keywords) {
 		toSerialize["keywords"] = o.Keywords
 	}
@@ -936,6 +1146,12 @@ func (o UpdateCommentAutomation200ResponseAutomation) ToMap() (map[string]interf
 	}
 	if o.DmMedia.IsSet() {
 		toSerialize["dmMedia"] = o.DmMedia.Get()
+	}
+	if !IsNil(o.LinkTracking) {
+		toSerialize["linkTracking"] = o.LinkTracking
+	}
+	if !IsNil(o.CreatedAt) {
+		toSerialize["createdAt"] = o.CreatedAt
 	}
 	if !IsNil(o.IsActive) {
 		toSerialize["isActive"] = o.IsActive

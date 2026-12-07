@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -60,6 +60,10 @@ type ConversionEventUserClickIds struct {
 	Tblci *string `json:"tblci,omitempty"`
 	// Outbrain click ID (the `ob_click_id` URL param, filled by the `{{ob_click_id}}` macro you add to the campaign's Track box). Sent to Outbrain as `ob_click_id`, not hashed.
 	ObClickId *string `json:"ob_click_id,omitempty"`
+	// Quora click ID (the `qclid` URL param Quora adds to ad clicks, which the Quora pixel keeps in the `quora_qclid` cookie). Sent to Quora Ads as `click_id`, and required there.
+	Qclid *string `json:"qclid,omitempty"`
+	// Nextdoor click ID (the `ndclid` URL param Nextdoor adds to ad clicks). Sent to Nextdoor Ads as `customer.click_id`, not hashed.
+	Ndclid *string `json:"ndclid,omitempty"`
 	// Impact partner click id (the `irclickid` URL param Impact adds to partner links). Sent to Impact as `ClickId`.
 	Irclickid *string `json:"irclickid,omitempty"`
 	// Awin click id (the `awc` URL param Awin adds to publisher links). Sent to Awin as the order's `awc`.
@@ -68,6 +72,10 @@ type ConversionEventUserClickIds struct {
 	Dclid *string `json:"dclid,omitempty"`
 	// The Trade Desk browser id (TDID) from a TTD cookie sync. Sent to The Trade Desk as `adid` of type `TDID`.
 	Tdid *string `json:"tdid,omitempty"`
+	// AdRoll click ID (the `adct` URL param AdRoll adds to ad clicks). Sent to AdRoll as `identifiers.adct`, not hashed.
+	Adct *string `json:"adct,omitempty"`
+	// AdRoll first-party cookie (the `__adroll_fpc` cookie the AdRoll Pixel sets). Sent to AdRoll as `identifiers.first_party_cookie`, not hashed.
+	AdrollFpc *string `json:"adroll_fpc,omitempty"`
 	// A raw UID2 for the person, from your UID2 integration. Sent to The Trade Desk as `adid` of type `UID2`.
 	Uid2 *string `json:"uid2,omitempty"`
 	// A UID2 token (encrypted, from the UID2 SDK on your site). Sent to The Trade Desk as `uid2_token`.
@@ -731,6 +739,70 @@ func (o *ConversionEventUserClickIds) SetObClickId(v string) {
 	o.ObClickId = &v
 }
 
+// GetQclid returns the Qclid field value if set, zero value otherwise.
+func (o *ConversionEventUserClickIds) GetQclid() string {
+	if o == nil || IsNil(o.Qclid) {
+		var ret string
+		return ret
+	}
+	return *o.Qclid
+}
+
+// GetQclidOk returns a tuple with the Qclid field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEventUserClickIds) GetQclidOk() (*string, bool) {
+	if o == nil || IsNil(o.Qclid) {
+		return nil, false
+	}
+	return o.Qclid, true
+}
+
+// HasQclid returns a boolean if a field has been set.
+func (o *ConversionEventUserClickIds) HasQclid() bool {
+	if o != nil && !IsNil(o.Qclid) {
+		return true
+	}
+
+	return false
+}
+
+// SetQclid gets a reference to the given string and assigns it to the Qclid field.
+func (o *ConversionEventUserClickIds) SetQclid(v string) {
+	o.Qclid = &v
+}
+
+// GetNdclid returns the Ndclid field value if set, zero value otherwise.
+func (o *ConversionEventUserClickIds) GetNdclid() string {
+	if o == nil || IsNil(o.Ndclid) {
+		var ret string
+		return ret
+	}
+	return *o.Ndclid
+}
+
+// GetNdclidOk returns a tuple with the Ndclid field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEventUserClickIds) GetNdclidOk() (*string, bool) {
+	if o == nil || IsNil(o.Ndclid) {
+		return nil, false
+	}
+	return o.Ndclid, true
+}
+
+// HasNdclid returns a boolean if a field has been set.
+func (o *ConversionEventUserClickIds) HasNdclid() bool {
+	if o != nil && !IsNil(o.Ndclid) {
+		return true
+	}
+
+	return false
+}
+
+// SetNdclid gets a reference to the given string and assigns it to the Ndclid field.
+func (o *ConversionEventUserClickIds) SetNdclid(v string) {
+	o.Ndclid = &v
+}
+
 // GetIrclickid returns the Irclickid field value if set, zero value otherwise.
 func (o *ConversionEventUserClickIds) GetIrclickid() string {
 	if o == nil || IsNil(o.Irclickid) {
@@ -857,6 +929,70 @@ func (o *ConversionEventUserClickIds) HasTdid() bool {
 // SetTdid gets a reference to the given string and assigns it to the Tdid field.
 func (o *ConversionEventUserClickIds) SetTdid(v string) {
 	o.Tdid = &v
+}
+
+// GetAdct returns the Adct field value if set, zero value otherwise.
+func (o *ConversionEventUserClickIds) GetAdct() string {
+	if o == nil || IsNil(o.Adct) {
+		var ret string
+		return ret
+	}
+	return *o.Adct
+}
+
+// GetAdctOk returns a tuple with the Adct field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEventUserClickIds) GetAdctOk() (*string, bool) {
+	if o == nil || IsNil(o.Adct) {
+		return nil, false
+	}
+	return o.Adct, true
+}
+
+// HasAdct returns a boolean if a field has been set.
+func (o *ConversionEventUserClickIds) HasAdct() bool {
+	if o != nil && !IsNil(o.Adct) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdct gets a reference to the given string and assigns it to the Adct field.
+func (o *ConversionEventUserClickIds) SetAdct(v string) {
+	o.Adct = &v
+}
+
+// GetAdrollFpc returns the AdrollFpc field value if set, zero value otherwise.
+func (o *ConversionEventUserClickIds) GetAdrollFpc() string {
+	if o == nil || IsNil(o.AdrollFpc) {
+		var ret string
+		return ret
+	}
+	return *o.AdrollFpc
+}
+
+// GetAdrollFpcOk returns a tuple with the AdrollFpc field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConversionEventUserClickIds) GetAdrollFpcOk() (*string, bool) {
+	if o == nil || IsNil(o.AdrollFpc) {
+		return nil, false
+	}
+	return o.AdrollFpc, true
+}
+
+// HasAdrollFpc returns a boolean if a field has been set.
+func (o *ConversionEventUserClickIds) HasAdrollFpc() bool {
+	if o != nil && !IsNil(o.AdrollFpc) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdrollFpc gets a reference to the given string and assigns it to the AdrollFpc field.
+func (o *ConversionEventUserClickIds) SetAdrollFpc(v string) {
+	o.AdrollFpc = &v
 }
 
 // GetUid2 returns the Uid2 field value if set, zero value otherwise.
@@ -993,6 +1129,12 @@ func (o ConversionEventUserClickIds) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ObClickId) {
 		toSerialize["ob_click_id"] = o.ObClickId
 	}
+	if !IsNil(o.Qclid) {
+		toSerialize["qclid"] = o.Qclid
+	}
+	if !IsNil(o.Ndclid) {
+		toSerialize["ndclid"] = o.Ndclid
+	}
 	if !IsNil(o.Irclickid) {
 		toSerialize["irclickid"] = o.Irclickid
 	}
@@ -1004,6 +1146,12 @@ func (o ConversionEventUserClickIds) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Tdid) {
 		toSerialize["tdid"] = o.Tdid
+	}
+	if !IsNil(o.Adct) {
+		toSerialize["adct"] = o.Adct
+	}
+	if !IsNil(o.AdrollFpc) {
+		toSerialize["adroll_fpc"] = o.AdrollFpc
 	}
 	if !IsNil(o.Uid2) {
 		toSerialize["uid2"] = o.Uid2

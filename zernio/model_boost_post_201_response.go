@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -20,11 +20,13 @@ var _ MappedNullable = &BoostPost201Response{}
 
 // BoostPost201Response struct for BoostPost201Response
 type BoostPost201Response struct {
-	Ad                     *AdWithIssues           `json:"ad,omitempty"`
+	Ad                     *SingleAdWithIssues     `json:"ad,omitempty"`
 	Message                *string                 `json:"message,omitempty"`
 	InstagramVideoFallback *InstagramVideoFallback `json:"instagramVideoFallback,omitempty"`
 	// Meta only, present only when needed. Every object this request did not get confirmed by its first POST: found by name after Meta lost or failed its answer (`adopted`), or created by a second POST after a Meta 5xx (`repostedAfter`).  A re-POSTed object may have a twin from the first POST that Meta wrote late: check its parent for a duplicate name. Send `retryOnServerError: false` to never re-POST.
 	RecoveredWrites []MetaRecoveredWritesInner `json:"recoveredWrites,omitempty"`
+	// Only on an ad account opened with `POST /v1/connect/{platform}/zernio-managed`: the boost is created paused and waits for the Zernio check. The decision arrives as `ad.review.approved` or `ad.review.rejected`.
+	ManagedReview *ManagedAdReview `json:"managedReview,omitempty"`
 	// Human-readable notes about the boost.  - **With instagramVideoFallback:** one line saying how the Instagram video was boosted. - **`activation_failed:` (Meta):** Meta refused the final switch to ACTIVE of the campaign, ad set or ad this boost created. Nothing was deleted and `message` says not everything is ACTIVE. - **`activation_failed:` content:** names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later. - **`replayed_paused:`:** a retry without Idempotency-Key inside the 10-minute dedup window found the stored ad PAUSED although it asks for ACTIVE. Carries the same status calls.
 	Warnings []string `json:"warnings,omitempty"`
 }
@@ -47,9 +49,9 @@ func NewBoostPost201ResponseWithDefaults() *BoostPost201Response {
 }
 
 // GetAd returns the Ad field value if set, zero value otherwise.
-func (o *BoostPost201Response) GetAd() AdWithIssues {
+func (o *BoostPost201Response) GetAd() SingleAdWithIssues {
 	if o == nil || IsNil(o.Ad) {
-		var ret AdWithIssues
+		var ret SingleAdWithIssues
 		return ret
 	}
 	return *o.Ad
@@ -57,7 +59,7 @@ func (o *BoostPost201Response) GetAd() AdWithIssues {
 
 // GetAdOk returns a tuple with the Ad field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *BoostPost201Response) GetAdOk() (*AdWithIssues, bool) {
+func (o *BoostPost201Response) GetAdOk() (*SingleAdWithIssues, bool) {
 	if o == nil || IsNil(o.Ad) {
 		return nil, false
 	}
@@ -73,8 +75,8 @@ func (o *BoostPost201Response) HasAd() bool {
 	return false
 }
 
-// SetAd gets a reference to the given AdWithIssues and assigns it to the Ad field.
-func (o *BoostPost201Response) SetAd(v AdWithIssues) {
+// SetAd gets a reference to the given SingleAdWithIssues and assigns it to the Ad field.
+func (o *BoostPost201Response) SetAd(v SingleAdWithIssues) {
 	o.Ad = &v
 }
 
@@ -174,6 +176,38 @@ func (o *BoostPost201Response) SetRecoveredWrites(v []MetaRecoveredWritesInner) 
 	o.RecoveredWrites = v
 }
 
+// GetManagedReview returns the ManagedReview field value if set, zero value otherwise.
+func (o *BoostPost201Response) GetManagedReview() ManagedAdReview {
+	if o == nil || IsNil(o.ManagedReview) {
+		var ret ManagedAdReview
+		return ret
+	}
+	return *o.ManagedReview
+}
+
+// GetManagedReviewOk returns a tuple with the ManagedReview field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BoostPost201Response) GetManagedReviewOk() (*ManagedAdReview, bool) {
+	if o == nil || IsNil(o.ManagedReview) {
+		return nil, false
+	}
+	return o.ManagedReview, true
+}
+
+// HasManagedReview returns a boolean if a field has been set.
+func (o *BoostPost201Response) HasManagedReview() bool {
+	if o != nil && !IsNil(o.ManagedReview) {
+		return true
+	}
+
+	return false
+}
+
+// SetManagedReview gets a reference to the given ManagedAdReview and assigns it to the ManagedReview field.
+func (o *BoostPost201Response) SetManagedReview(v ManagedAdReview) {
+	o.ManagedReview = &v
+}
+
 // GetWarnings returns the Warnings field value if set, zero value otherwise.
 func (o *BoostPost201Response) GetWarnings() []string {
 	if o == nil || IsNil(o.Warnings) {
@@ -227,6 +261,9 @@ func (o BoostPost201Response) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RecoveredWrites) {
 		toSerialize["recoveredWrites"] = o.RecoveredWrites
+	}
+	if !IsNil(o.ManagedReview) {
+		toSerialize["managedReview"] = o.ManagedReview
 	}
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings

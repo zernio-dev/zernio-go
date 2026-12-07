@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -20,10 +20,12 @@ var _ MappedNullable = &ListCommentAutomationLogs200Response{}
 
 // ListCommentAutomationLogs200Response struct for ListCommentAutomationLogs200Response
 type ListCommentAutomationLogs200Response struct {
-	Success    *bool                                       `json:"success,omitempty"`
-	Logs       []CommentAutomationLog                      `json:"logs,omitempty"`
-	Pagination *ListWorkspaces200ResponsePagination        `json:"pagination,omitempty"`
-	Misses     *ListCommentAutomationLogs200ResponseMisses `json:"misses,omitempty"`
+	Success    *bool                                `json:"success,omitempty"`
+	Logs       []CommentAutomationLog               `json:"logs,omitempty"`
+	Pagination *ListWorkspaces200ResponsePagination `json:"pagination,omitempty"`
+	// Present, and true, when the owner keeps no comment content: the logs and miss samples carry no comment text.
+	ContentNotRetained *bool                                       `json:"contentNotRetained,omitempty"`
+	Misses             *ListCommentAutomationLogs200ResponseMisses `json:"misses,omitempty"`
 }
 
 // NewListCommentAutomationLogs200Response instantiates a new ListCommentAutomationLogs200Response object
@@ -139,6 +141,38 @@ func (o *ListCommentAutomationLogs200Response) SetPagination(v ListWorkspaces200
 	o.Pagination = &v
 }
 
+// GetContentNotRetained returns the ContentNotRetained field value if set, zero value otherwise.
+func (o *ListCommentAutomationLogs200Response) GetContentNotRetained() bool {
+	if o == nil || IsNil(o.ContentNotRetained) {
+		var ret bool
+		return ret
+	}
+	return *o.ContentNotRetained
+}
+
+// GetContentNotRetainedOk returns a tuple with the ContentNotRetained field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListCommentAutomationLogs200Response) GetContentNotRetainedOk() (*bool, bool) {
+	if o == nil || IsNil(o.ContentNotRetained) {
+		return nil, false
+	}
+	return o.ContentNotRetained, true
+}
+
+// HasContentNotRetained returns a boolean if a field has been set.
+func (o *ListCommentAutomationLogs200Response) HasContentNotRetained() bool {
+	if o != nil && !IsNil(o.ContentNotRetained) {
+		return true
+	}
+
+	return false
+}
+
+// SetContentNotRetained gets a reference to the given bool and assigns it to the ContentNotRetained field.
+func (o *ListCommentAutomationLogs200Response) SetContentNotRetained(v bool) {
+	o.ContentNotRetained = &v
+}
+
 // GetMisses returns the Misses field value if set, zero value otherwise.
 func (o *ListCommentAutomationLogs200Response) GetMisses() ListCommentAutomationLogs200ResponseMisses {
 	if o == nil || IsNil(o.Misses) {
@@ -189,6 +223,9 @@ func (o ListCommentAutomationLogs200Response) ToMap() (map[string]interface{}, e
 	}
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
+	}
+	if !IsNil(o.ContentNotRetained) {
+		toSerialize["contentNotRetained"] = o.ContentNotRetained
 	}
 	if !IsNil(o.Misses) {
 		toSerialize["misses"] = o.Misses

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -32,7 +32,7 @@ type SendInboxMessageRequest struct {
 	Category *string `json:"category,omitempty"`
 	// WhatsApp and iMessage. Set false to send the message without a link-preview thumbnail. Ignored on other platforms.  - WhatsApp: affects the first URL. - iMessage: every link renders as plain text.  Defaults to true, which is how every WhatsApp text has been sent to date. Accepted on the JSON body only, not on multipart requests.
 	LinkPreview *bool `json:"linkPreview,omitempty"`
-	// Type of attachment. Defaults to file if not specified.
+	// Type of attachment. Defaults to file if not specified. `sticker` is WhatsApp only: attachmentUrl must be a WebP image (up to 100 KB static, 500 KB animated) and the sticker is sent alone, without message, buttons, quickReplies, template, interactive, location or contacts.
 	AttachmentType *string `json:"attachmentType,omitempty"`
 	// WhatsApp only. Display name for a document sent via attachmentUrl with attachmentType: file (e.g. \"Report.pdf\"). Maps to the recipient's file name; without it WhatsApp derives the name from the URL and shows \"Untitled\". Ignored for image/video/audio and for binary uploads (which use the uploaded file's name).
 	AttachmentName *string `json:"attachmentName,omitempty"`

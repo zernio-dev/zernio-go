@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,9 @@ var _ MappedNullable = &UpdateAdCampaign200Response{}
 // UpdateAdCampaign200Response Echoes back only the fields you sent, plus `updated`.
 type UpdateAdCampaign200Response struct {
 	// Local Ad documents mirrored. 0 on the empty-campaign path.
-	Updated          *int32            `json:"updated,omitempty"`
+	Updated *int32 `json:"updated,omitempty"`
+	// The new campaign name, when the request renamed it.
+	Name             *string           `json:"name,omitempty"`
 	Budget           *AdCampaignBudget `json:"budget,omitempty"`
 	BudgetLevel      *string           `json:"budgetLevel,omitempty"`
 	BidStrategy      *BidStrategy      `json:"bidStrategy,omitempty"`
@@ -86,6 +88,38 @@ func (o *UpdateAdCampaign200Response) HasUpdated() bool {
 // SetUpdated gets a reference to the given int32 and assigns it to the Updated field.
 func (o *UpdateAdCampaign200Response) SetUpdated(v int32) {
 	o.Updated = &v
+}
+
+// GetName returns the Name field value if set, zero value otherwise.
+func (o *UpdateAdCampaign200Response) GetName() string {
+	if o == nil || IsNil(o.Name) {
+		var ret string
+		return ret
+	}
+	return *o.Name
+}
+
+// GetNameOk returns a tuple with the Name field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdCampaign200Response) GetNameOk() (*string, bool) {
+	if o == nil || IsNil(o.Name) {
+		return nil, false
+	}
+	return o.Name, true
+}
+
+// HasName returns a boolean if a field has been set.
+func (o *UpdateAdCampaign200Response) HasName() bool {
+	if o != nil && !IsNil(o.Name) {
+		return true
+	}
+
+	return false
+}
+
+// SetName gets a reference to the given string and assigns it to the Name field.
+func (o *UpdateAdCampaign200Response) SetName(v string) {
+	o.Name = &v
 }
 
 // GetBudget returns the Budget field value if set, zero value otherwise.
@@ -527,6 +561,9 @@ func (o UpdateAdCampaign200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Updated) {
 		toSerialize["updated"] = o.Updated
+	}
+	if !IsNil(o.Name) {
+		toSerialize["name"] = o.Name
 	}
 	if !IsNil(o.Budget) {
 		toSerialize["budget"] = o.Budget

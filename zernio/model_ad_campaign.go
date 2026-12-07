@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -71,9 +71,15 @@ type AdCampaign struct {
 	RoasAverageFloor NullableFloat32            `json:"roasAverageFloor,omitempty"`
 	PromotedObject   *AdTreeAdSetPromotedObject `json:"promotedObject,omitempty"`
 	// Special ad categories declared when Zernio created the campaign, read from the ad that created it (its earliest ad), e.g. [\"HOUSING\"]. Absent when none was declared or the campaign was created outside Zernio.
-	SpecialAdCategories []string   `json:"specialAdCategories,omitempty"`
-	EarliestAd          *time.Time `json:"earliestAd,omitempty"`
-	LatestAd            *time.Time `json:"latestAd,omitempty"`
+	SpecialAdCategories []string `json:"specialAdCategories,omitempty"`
+	// Only on a campaign with no ads (`includeEmpty`): its `platformCampaignId`.
+	Id *string `json:"_id,omitempty"`
+	// Only on a campaign with no ads (`includeEmpty`): the normalized goal of its Meta objective, when it maps to one.
+	Goal *string `json:"goal,omitempty"`
+	// Creation time of the oldest ad in the campaign. On a campaign with no ads (`includeEmpty`), the campaign creation time on the platform, or null when the platform reports none.
+	EarliestAd NullableTime `json:"earliestAd,omitempty"`
+	// Creation time of the newest ad in the campaign. On a campaign with no ads (`includeEmpty`), the campaign creation time on the platform, or null when the platform reports none.
+	LatestAd NullableTime `json:"latestAd,omitempty"`
 }
 
 // NewAdCampaign instantiates a new AdCampaign object
@@ -1212,68 +1218,154 @@ func (o *AdCampaign) SetSpecialAdCategories(v []string) {
 	o.SpecialAdCategories = v
 }
 
-// GetEarliestAd returns the EarliestAd field value if set, zero value otherwise.
+// GetId returns the Id field value if set, zero value otherwise.
+func (o *AdCampaign) GetId() string {
+	if o == nil || IsNil(o.Id) {
+		var ret string
+		return ret
+	}
+	return *o.Id
+}
+
+// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdCampaign) GetIdOk() (*string, bool) {
+	if o == nil || IsNil(o.Id) {
+		return nil, false
+	}
+	return o.Id, true
+}
+
+// HasId returns a boolean if a field has been set.
+func (o *AdCampaign) HasId() bool {
+	if o != nil && !IsNil(o.Id) {
+		return true
+	}
+
+	return false
+}
+
+// SetId gets a reference to the given string and assigns it to the Id field.
+func (o *AdCampaign) SetId(v string) {
+	o.Id = &v
+}
+
+// GetGoal returns the Goal field value if set, zero value otherwise.
+func (o *AdCampaign) GetGoal() string {
+	if o == nil || IsNil(o.Goal) {
+		var ret string
+		return ret
+	}
+	return *o.Goal
+}
+
+// GetGoalOk returns a tuple with the Goal field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdCampaign) GetGoalOk() (*string, bool) {
+	if o == nil || IsNil(o.Goal) {
+		return nil, false
+	}
+	return o.Goal, true
+}
+
+// HasGoal returns a boolean if a field has been set.
+func (o *AdCampaign) HasGoal() bool {
+	if o != nil && !IsNil(o.Goal) {
+		return true
+	}
+
+	return false
+}
+
+// SetGoal gets a reference to the given string and assigns it to the Goal field.
+func (o *AdCampaign) SetGoal(v string) {
+	o.Goal = &v
+}
+
+// GetEarliestAd returns the EarliestAd field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *AdCampaign) GetEarliestAd() time.Time {
-	if o == nil || IsNil(o.EarliestAd) {
+	if o == nil || IsNil(o.EarliestAd.Get()) {
 		var ret time.Time
 		return ret
 	}
-	return *o.EarliestAd
+	return *o.EarliestAd.Get()
 }
 
 // GetEarliestAdOk returns a tuple with the EarliestAd field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *AdCampaign) GetEarliestAdOk() (*time.Time, bool) {
-	if o == nil || IsNil(o.EarliestAd) {
+	if o == nil {
 		return nil, false
 	}
-	return o.EarliestAd, true
+	return o.EarliestAd.Get(), o.EarliestAd.IsSet()
 }
 
 // HasEarliestAd returns a boolean if a field has been set.
 func (o *AdCampaign) HasEarliestAd() bool {
-	if o != nil && !IsNil(o.EarliestAd) {
+	if o != nil && o.EarliestAd.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetEarliestAd gets a reference to the given time.Time and assigns it to the EarliestAd field.
+// SetEarliestAd gets a reference to the given NullableTime and assigns it to the EarliestAd field.
 func (o *AdCampaign) SetEarliestAd(v time.Time) {
-	o.EarliestAd = &v
+	o.EarliestAd.Set(&v)
 }
 
-// GetLatestAd returns the LatestAd field value if set, zero value otherwise.
+// SetEarliestAdNil sets the value for EarliestAd to be an explicit nil
+func (o *AdCampaign) SetEarliestAdNil() {
+	o.EarliestAd.Set(nil)
+}
+
+// UnsetEarliestAd ensures that no value is present for EarliestAd, not even an explicit nil
+func (o *AdCampaign) UnsetEarliestAd() {
+	o.EarliestAd.Unset()
+}
+
+// GetLatestAd returns the LatestAd field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *AdCampaign) GetLatestAd() time.Time {
-	if o == nil || IsNil(o.LatestAd) {
+	if o == nil || IsNil(o.LatestAd.Get()) {
 		var ret time.Time
 		return ret
 	}
-	return *o.LatestAd
+	return *o.LatestAd.Get()
 }
 
 // GetLatestAdOk returns a tuple with the LatestAd field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *AdCampaign) GetLatestAdOk() (*time.Time, bool) {
-	if o == nil || IsNil(o.LatestAd) {
+	if o == nil {
 		return nil, false
 	}
-	return o.LatestAd, true
+	return o.LatestAd.Get(), o.LatestAd.IsSet()
 }
 
 // HasLatestAd returns a boolean if a field has been set.
 func (o *AdCampaign) HasLatestAd() bool {
-	if o != nil && !IsNil(o.LatestAd) {
+	if o != nil && o.LatestAd.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetLatestAd gets a reference to the given time.Time and assigns it to the LatestAd field.
+// SetLatestAd gets a reference to the given NullableTime and assigns it to the LatestAd field.
 func (o *AdCampaign) SetLatestAd(v time.Time) {
-	o.LatestAd = &v
+	o.LatestAd.Set(&v)
+}
+
+// SetLatestAdNil sets the value for LatestAd to be an explicit nil
+func (o *AdCampaign) SetLatestAdNil() {
+	o.LatestAd.Set(nil)
+}
+
+// UnsetLatestAd ensures that no value is present for LatestAd, not even an explicit nil
+func (o *AdCampaign) UnsetLatestAd() {
+	o.LatestAd.Unset()
 }
 
 func (o AdCampaign) MarshalJSON() ([]byte, error) {
@@ -1376,11 +1468,17 @@ func (o AdCampaign) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SpecialAdCategories) {
 		toSerialize["specialAdCategories"] = o.SpecialAdCategories
 	}
-	if !IsNil(o.EarliestAd) {
-		toSerialize["earliestAd"] = o.EarliestAd
+	if !IsNil(o.Id) {
+		toSerialize["_id"] = o.Id
 	}
-	if !IsNil(o.LatestAd) {
-		toSerialize["latestAd"] = o.LatestAd
+	if !IsNil(o.Goal) {
+		toSerialize["goal"] = o.Goal
+	}
+	if o.EarliestAd.IsSet() {
+		toSerialize["earliestAd"] = o.EarliestAd.Get()
+	}
+	if o.LatestAd.IsSet() {
+		toSerialize["latestAd"] = o.LatestAd.Get()
 	}
 	return toSerialize, nil
 }

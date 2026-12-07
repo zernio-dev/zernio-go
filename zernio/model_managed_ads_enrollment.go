@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -30,8 +30,10 @@ type ManagedAdsEnrollment struct {
 	Review NullableString `json:"review,omitempty"`
 	// Who applied: a business, or a person (a sole trader, for example).
 	EntityType string `json:"entityType"`
-	LegalName  string `json:"legalName"`
-	Website    string `json:"website"`
+	// True when the applicant verifies their own identity at Google through a client link Zernio shares: an individual, or a sole trader who applied as a business. False otherwise: Zernio sets up the payments profile.
+	VerifiesWithGoogle *bool  `json:"verifiesWithGoogle,omitempty"`
+	LegalName          string `json:"legalName"`
+	Website            string `json:"website"`
 	// One of the industry ids `POST /v1/ads/managed/enrollment` accepts.
 	Industry string `json:"industry"`
 	// The tax id applied with: an EU VAT number, or the business's tax id elsewhere. An empty string when an individual applied without one.
@@ -54,6 +56,13 @@ type ManagedAdsEnrollment struct {
 	RegistrationDocumentUploaded bool `json:"registrationDocumentUploaded"`
 	// Whether the photo ID of the business's authorized representative is on file.
 	RepresentativeIdUploaded bool `json:"representativeIdUploaded"`
+	// The brand or trading name the ads show, when it differs from the legal name. Null when not given.
+	BrandName NullableString `json:"brandName,omitempty"`
+	// `own`: the applicant's own business; `client`: an agency or freelancer applying for a client's business. Null on applications made before it was asked.
+	ApplyingFor NullableString `json:"applyingFor,omitempty"`
+	// With `applyingFor: client`: how the applicant works with that client.
+	ClientNote  NullableString                   `json:"clientNote,omitempty"`
+	InfoRequest *ManagedAdsEnrollmentInfoRequest `json:"infoRequest,omitempty"`
 	// The Zernio fee on media spend the applicant accepted, in basis points (500 = 5%).
 	FeeBps        int32     `json:"feeBps"`
 	FeeAcceptedAt time.Time `json:"feeAcceptedAt"`
@@ -218,6 +227,38 @@ func (o *ManagedAdsEnrollment) GetEntityTypeOk() (*string, bool) {
 // SetEntityType sets field value
 func (o *ManagedAdsEnrollment) SetEntityType(v string) {
 	o.EntityType = v
+}
+
+// GetVerifiesWithGoogle returns the VerifiesWithGoogle field value if set, zero value otherwise.
+func (o *ManagedAdsEnrollment) GetVerifiesWithGoogle() bool {
+	if o == nil || IsNil(o.VerifiesWithGoogle) {
+		var ret bool
+		return ret
+	}
+	return *o.VerifiesWithGoogle
+}
+
+// GetVerifiesWithGoogleOk returns a tuple with the VerifiesWithGoogle field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ManagedAdsEnrollment) GetVerifiesWithGoogleOk() (*bool, bool) {
+	if o == nil || IsNil(o.VerifiesWithGoogle) {
+		return nil, false
+	}
+	return o.VerifiesWithGoogle, true
+}
+
+// HasVerifiesWithGoogle returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasVerifiesWithGoogle() bool {
+	if o != nil && !IsNil(o.VerifiesWithGoogle) {
+		return true
+	}
+
+	return false
+}
+
+// SetVerifiesWithGoogle gets a reference to the given bool and assigns it to the VerifiesWithGoogle field.
+func (o *ManagedAdsEnrollment) SetVerifiesWithGoogle(v bool) {
+	o.VerifiesWithGoogle = &v
 }
 
 // GetLegalName returns the LegalName field value
@@ -588,6 +629,167 @@ func (o *ManagedAdsEnrollment) SetRepresentativeIdUploaded(v bool) {
 	o.RepresentativeIdUploaded = v
 }
 
+// GetBrandName returns the BrandName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ManagedAdsEnrollment) GetBrandName() string {
+	if o == nil || IsNil(o.BrandName.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.BrandName.Get()
+}
+
+// GetBrandNameOk returns a tuple with the BrandName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ManagedAdsEnrollment) GetBrandNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.BrandName.Get(), o.BrandName.IsSet()
+}
+
+// HasBrandName returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasBrandName() bool {
+	if o != nil && o.BrandName.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetBrandName gets a reference to the given NullableString and assigns it to the BrandName field.
+func (o *ManagedAdsEnrollment) SetBrandName(v string) {
+	o.BrandName.Set(&v)
+}
+
+// SetBrandNameNil sets the value for BrandName to be an explicit nil
+func (o *ManagedAdsEnrollment) SetBrandNameNil() {
+	o.BrandName.Set(nil)
+}
+
+// UnsetBrandName ensures that no value is present for BrandName, not even an explicit nil
+func (o *ManagedAdsEnrollment) UnsetBrandName() {
+	o.BrandName.Unset()
+}
+
+// GetApplyingFor returns the ApplyingFor field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ManagedAdsEnrollment) GetApplyingFor() string {
+	if o == nil || IsNil(o.ApplyingFor.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ApplyingFor.Get()
+}
+
+// GetApplyingForOk returns a tuple with the ApplyingFor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ManagedAdsEnrollment) GetApplyingForOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ApplyingFor.Get(), o.ApplyingFor.IsSet()
+}
+
+// HasApplyingFor returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasApplyingFor() bool {
+	if o != nil && o.ApplyingFor.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetApplyingFor gets a reference to the given NullableString and assigns it to the ApplyingFor field.
+func (o *ManagedAdsEnrollment) SetApplyingFor(v string) {
+	o.ApplyingFor.Set(&v)
+}
+
+// SetApplyingForNil sets the value for ApplyingFor to be an explicit nil
+func (o *ManagedAdsEnrollment) SetApplyingForNil() {
+	o.ApplyingFor.Set(nil)
+}
+
+// UnsetApplyingFor ensures that no value is present for ApplyingFor, not even an explicit nil
+func (o *ManagedAdsEnrollment) UnsetApplyingFor() {
+	o.ApplyingFor.Unset()
+}
+
+// GetClientNote returns the ClientNote field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ManagedAdsEnrollment) GetClientNote() string {
+	if o == nil || IsNil(o.ClientNote.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ClientNote.Get()
+}
+
+// GetClientNoteOk returns a tuple with the ClientNote field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ManagedAdsEnrollment) GetClientNoteOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ClientNote.Get(), o.ClientNote.IsSet()
+}
+
+// HasClientNote returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasClientNote() bool {
+	if o != nil && o.ClientNote.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetClientNote gets a reference to the given NullableString and assigns it to the ClientNote field.
+func (o *ManagedAdsEnrollment) SetClientNote(v string) {
+	o.ClientNote.Set(&v)
+}
+
+// SetClientNoteNil sets the value for ClientNote to be an explicit nil
+func (o *ManagedAdsEnrollment) SetClientNoteNil() {
+	o.ClientNote.Set(nil)
+}
+
+// UnsetClientNote ensures that no value is present for ClientNote, not even an explicit nil
+func (o *ManagedAdsEnrollment) UnsetClientNote() {
+	o.ClientNote.Unset()
+}
+
+// GetInfoRequest returns the InfoRequest field value if set, zero value otherwise.
+func (o *ManagedAdsEnrollment) GetInfoRequest() ManagedAdsEnrollmentInfoRequest {
+	if o == nil || IsNil(o.InfoRequest) {
+		var ret ManagedAdsEnrollmentInfoRequest
+		return ret
+	}
+	return *o.InfoRequest
+}
+
+// GetInfoRequestOk returns a tuple with the InfoRequest field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ManagedAdsEnrollment) GetInfoRequestOk() (*ManagedAdsEnrollmentInfoRequest, bool) {
+	if o == nil || IsNil(o.InfoRequest) {
+		return nil, false
+	}
+	return o.InfoRequest, true
+}
+
+// HasInfoRequest returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasInfoRequest() bool {
+	if o != nil && !IsNil(o.InfoRequest) {
+		return true
+	}
+
+	return false
+}
+
+// SetInfoRequest gets a reference to the given ManagedAdsEnrollmentInfoRequest and assigns it to the InfoRequest field.
+func (o *ManagedAdsEnrollment) SetInfoRequest(v ManagedAdsEnrollmentInfoRequest) {
+	o.InfoRequest = &v
+}
+
 // GetFeeBps returns the FeeBps field value
 func (o *ManagedAdsEnrollment) GetFeeBps() int32 {
 	if o == nil {
@@ -728,6 +930,9 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 		toSerialize["review"] = o.Review.Get()
 	}
 	toSerialize["entityType"] = o.EntityType
+	if !IsNil(o.VerifiesWithGoogle) {
+		toSerialize["verifiesWithGoogle"] = o.VerifiesWithGoogle
+	}
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["website"] = o.Website
 	toSerialize["industry"] = o.Industry
@@ -743,6 +948,18 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	toSerialize["registeredAddress"] = o.RegisteredAddress.Get()
 	toSerialize["registrationDocumentUploaded"] = o.RegistrationDocumentUploaded
 	toSerialize["representativeIdUploaded"] = o.RepresentativeIdUploaded
+	if o.BrandName.IsSet() {
+		toSerialize["brandName"] = o.BrandName.Get()
+	}
+	if o.ApplyingFor.IsSet() {
+		toSerialize["applyingFor"] = o.ApplyingFor.Get()
+	}
+	if o.ClientNote.IsSet() {
+		toSerialize["clientNote"] = o.ClientNote.Get()
+	}
+	if !IsNil(o.InfoRequest) {
+		toSerialize["infoRequest"] = o.InfoRequest
+	}
 	toSerialize["feeBps"] = o.FeeBps
 	toSerialize["feeAcceptedAt"] = o.FeeAcceptedAt
 	toSerialize["decisionReason"] = o.DecisionReason.Get()

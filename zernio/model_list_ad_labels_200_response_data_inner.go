@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -14,78 +14,44 @@ package zernio
 import (
 	"encoding/json"
 	"fmt"
-	"gopkg.in/validator.v2"
 )
 
-// ListAdLabels200ResponseDataInner - struct for ListAdLabels200ResponseDataInner
+// ListAdLabels200ResponseDataInner struct for ListAdLabels200ResponseDataInner
 type ListAdLabels200ResponseDataInner struct {
-	GoogleAdLabel     *GoogleAdLabel
-	MapmapOfStringAny *map[string]interface{}
+	GoogleAdLabel                         *GoogleAdLabel
+	ListAdLabels200ResponseDataInnerAnyOf *ListAdLabels200ResponseDataInnerAnyOf
 }
 
-// GoogleAdLabelAsListAdLabels200ResponseDataInner is a convenience function that returns GoogleAdLabel wrapped in ListAdLabels200ResponseDataInner
-func GoogleAdLabelAsListAdLabels200ResponseDataInner(v *GoogleAdLabel) ListAdLabels200ResponseDataInner {
-	return ListAdLabels200ResponseDataInner{
-		GoogleAdLabel: v,
-	}
-}
-
-// map[string]interface{}AsListAdLabels200ResponseDataInner is a convenience function that returns map[string]interface{} wrapped in ListAdLabels200ResponseDataInner
-func MapmapOfStringAnyAsListAdLabels200ResponseDataInner(v *map[string]interface{}) ListAdLabels200ResponseDataInner {
-	return ListAdLabels200ResponseDataInner{
-		MapmapOfStringAny: v,
-	}
-}
-
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into any of the pointers in the struct
 func (dst *ListAdLabels200ResponseDataInner) UnmarshalJSON(data []byte) error {
 	var err error
-	match := 0
-	// try to unmarshal data into GoogleAdLabel
-	err = newStrictDecoder(data).Decode(&dst.GoogleAdLabel)
+	// try to unmarshal JSON data into GoogleAdLabel
+	err = json.Unmarshal(data, &dst.GoogleAdLabel)
 	if err == nil {
 		jsonGoogleAdLabel, _ := json.Marshal(dst.GoogleAdLabel)
 		if string(jsonGoogleAdLabel) == "{}" { // empty struct
 			dst.GoogleAdLabel = nil
 		} else {
-			if err = validator.Validate(dst.GoogleAdLabel); err != nil {
-				dst.GoogleAdLabel = nil
-			} else {
-				match++
-			}
+			return nil // data stored in dst.GoogleAdLabel, return on the first match
 		}
 	} else {
 		dst.GoogleAdLabel = nil
 	}
 
-	// try to unmarshal data into MapmapOfStringAny
-	err = newStrictDecoder(data).Decode(&dst.MapmapOfStringAny)
+	// try to unmarshal JSON data into ListAdLabels200ResponseDataInnerAnyOf
+	err = json.Unmarshal(data, &dst.ListAdLabels200ResponseDataInnerAnyOf)
 	if err == nil {
-		jsonMapmapOfStringAny, _ := json.Marshal(dst.MapmapOfStringAny)
-		if string(jsonMapmapOfStringAny) == "{}" { // empty struct
-			dst.MapmapOfStringAny = nil
+		jsonListAdLabels200ResponseDataInnerAnyOf, _ := json.Marshal(dst.ListAdLabels200ResponseDataInnerAnyOf)
+		if string(jsonListAdLabels200ResponseDataInnerAnyOf) == "{}" { // empty struct
+			dst.ListAdLabels200ResponseDataInnerAnyOf = nil
 		} else {
-			if err = validator.Validate(dst.MapmapOfStringAny); err != nil {
-				dst.MapmapOfStringAny = nil
-			} else {
-				match++
-			}
+			return nil // data stored in dst.ListAdLabels200ResponseDataInnerAnyOf, return on the first match
 		}
 	} else {
-		dst.MapmapOfStringAny = nil
+		dst.ListAdLabels200ResponseDataInnerAnyOf = nil
 	}
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.GoogleAdLabel = nil
-		dst.MapmapOfStringAny = nil
-
-		return fmt.Errorf("data matches more than one schema in oneOf(ListAdLabels200ResponseDataInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
-		return fmt.Errorf("data failed to match schemas in oneOf(ListAdLabels200ResponseDataInner)")
-	}
+	return fmt.Errorf("data failed to match schemas in anyOf(ListAdLabels200ResponseDataInner)")
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON
@@ -94,42 +60,11 @@ func (src ListAdLabels200ResponseDataInner) MarshalJSON() ([]byte, error) {
 		return json.Marshal(&src.GoogleAdLabel)
 	}
 
-	if src.MapmapOfStringAny != nil {
-		return json.Marshal(&src.MapmapOfStringAny)
+	if src.ListAdLabels200ResponseDataInnerAnyOf != nil {
+		return json.Marshal(&src.ListAdLabels200ResponseDataInnerAnyOf)
 	}
 
-	return nil, nil // no data in oneOf schemas
-}
-
-// Get the actual instance
-func (obj *ListAdLabels200ResponseDataInner) GetActualInstance() interface{} {
-	if obj == nil {
-		return nil
-	}
-	if obj.GoogleAdLabel != nil {
-		return obj.GoogleAdLabel
-	}
-
-	if obj.MapmapOfStringAny != nil {
-		return obj.MapmapOfStringAny
-	}
-
-	// all schemas are nil
-	return nil
-}
-
-// Get the actual instance value
-func (obj ListAdLabels200ResponseDataInner) GetActualInstanceValue() interface{} {
-	if obj.GoogleAdLabel != nil {
-		return *obj.GoogleAdLabel
-	}
-
-	if obj.MapmapOfStringAny != nil {
-		return *obj.MapmapOfStringAny
-	}
-
-	// all schemas are nil
-	return nil
+	return nil, nil // no data in anyOf schemas
 }
 
 type NullableListAdLabels200ResponseDataInner struct {

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -34,12 +34,14 @@ type ListManagedAdReviews200ResponseReviewsInner struct {
 	// When a person should have checked the ad. Only on `staff_review`.
 	ExpectedBy time.Time `json:"expectedBy"`
 	// The ad's name.
-	Name               NullableString                                                `json:"name"`
-	Platform           string                                                        `json:"platform"`
-	ManagedAdAccountId string                                                        `json:"managedAdAccountId"`
-	CreatedAt          time.Time                                                     `json:"createdAt"`
-	DecidedAt          NullableTime                                                  `json:"decidedAt"`
-	PendingChange      ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange `json:"pendingChange"`
+	Name               NullableString `json:"name"`
+	Platform           string         `json:"platform"`
+	ManagedAdAccountId string         `json:"managedAdAccountId"`
+	CreatedAt          time.Time      `json:"createdAt"`
+	DecidedAt          NullableTime   `json:"decidedAt"`
+	// What the create asked for: `active` switches the ad on when the Zernio check passes; `paused` (\"Create as paused\") leaves it off. Null on older reviews.
+	RequestedStatus NullableString                                                `json:"requestedStatus,omitempty"`
+	PendingChange   ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange `json:"pendingChange"`
 }
 
 type _ListManagedAdReviews200ResponseReviewsInner ListManagedAdReviews200ResponseReviewsInner
@@ -341,6 +343,49 @@ func (o *ListManagedAdReviews200ResponseReviewsInner) SetDecidedAt(v time.Time) 
 	o.DecidedAt.Set(&v)
 }
 
+// GetRequestedStatus returns the RequestedStatus field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListManagedAdReviews200ResponseReviewsInner) GetRequestedStatus() string {
+	if o == nil || IsNil(o.RequestedStatus.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.RequestedStatus.Get()
+}
+
+// GetRequestedStatusOk returns a tuple with the RequestedStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListManagedAdReviews200ResponseReviewsInner) GetRequestedStatusOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RequestedStatus.Get(), o.RequestedStatus.IsSet()
+}
+
+// HasRequestedStatus returns a boolean if a field has been set.
+func (o *ListManagedAdReviews200ResponseReviewsInner) HasRequestedStatus() bool {
+	if o != nil && o.RequestedStatus.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRequestedStatus gets a reference to the given NullableString and assigns it to the RequestedStatus field.
+func (o *ListManagedAdReviews200ResponseReviewsInner) SetRequestedStatus(v string) {
+	o.RequestedStatus.Set(&v)
+}
+
+// SetRequestedStatusNil sets the value for RequestedStatus to be an explicit nil
+func (o *ListManagedAdReviews200ResponseReviewsInner) SetRequestedStatusNil() {
+	o.RequestedStatus.Set(nil)
+}
+
+// UnsetRequestedStatus ensures that no value is present for RequestedStatus, not even an explicit nil
+func (o *ListManagedAdReviews200ResponseReviewsInner) UnsetRequestedStatus() {
+	o.RequestedStatus.Unset()
+}
+
 // GetPendingChange returns the PendingChange field value
 func (o *ListManagedAdReviews200ResponseReviewsInner) GetPendingChange() ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange {
 	if o == nil {
@@ -386,6 +431,9 @@ func (o ListManagedAdReviews200ResponseReviewsInner) ToMap() (map[string]interfa
 	toSerialize["managedAdAccountId"] = o.ManagedAdAccountId
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["decidedAt"] = o.DecidedAt.Get()
+	if o.RequestedStatus.IsSet() {
+		toSerialize["requestedStatus"] = o.RequestedStatus.Get()
+	}
 	toSerialize["pendingChange"] = o.PendingChange
 	return toSerialize, nil
 }

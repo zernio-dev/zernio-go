@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -44,6 +44,10 @@ type WebhookPayloadConversionConversion struct {
 	Campaign         WebhookPayloadConversionConversionCampaign `json:"campaign"`
 	// `matched`, or why there is no campaign: `no_hint`, `no_campaign`, `ambiguous`, `not_counted` or `match_failed`.
 	CampaignMatch string `json:"campaignMatch"`
+	// The profile the event belongs to, the same as the top-level `profileId`.
+	ProfileId *string `json:"profileId,omitempty"`
+	// Always `true` on this event. Whether the event counts in campaign results is `campaignMatch`: `not_counted` when it does not.
+	Counted *bool `json:"counted,omitempty"`
 }
 
 type _WebhookPayloadConversionConversion WebhookPayloadConversionConversion
@@ -647,6 +651,70 @@ func (o *WebhookPayloadConversionConversion) SetCampaignMatch(v string) {
 	o.CampaignMatch = v
 }
 
+// GetProfileId returns the ProfileId field value if set, zero value otherwise.
+func (o *WebhookPayloadConversionConversion) GetProfileId() string {
+	if o == nil || IsNil(o.ProfileId) {
+		var ret string
+		return ret
+	}
+	return *o.ProfileId
+}
+
+// GetProfileIdOk returns a tuple with the ProfileId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadConversionConversion) GetProfileIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ProfileId) {
+		return nil, false
+	}
+	return o.ProfileId, true
+}
+
+// HasProfileId returns a boolean if a field has been set.
+func (o *WebhookPayloadConversionConversion) HasProfileId() bool {
+	if o != nil && !IsNil(o.ProfileId) {
+		return true
+	}
+
+	return false
+}
+
+// SetProfileId gets a reference to the given string and assigns it to the ProfileId field.
+func (o *WebhookPayloadConversionConversion) SetProfileId(v string) {
+	o.ProfileId = &v
+}
+
+// GetCounted returns the Counted field value if set, zero value otherwise.
+func (o *WebhookPayloadConversionConversion) GetCounted() bool {
+	if o == nil || IsNil(o.Counted) {
+		var ret bool
+		return ret
+	}
+	return *o.Counted
+}
+
+// GetCountedOk returns a tuple with the Counted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadConversionConversion) GetCountedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Counted) {
+		return nil, false
+	}
+	return o.Counted, true
+}
+
+// HasCounted returns a boolean if a field has been set.
+func (o *WebhookPayloadConversionConversion) HasCounted() bool {
+	if o != nil && !IsNil(o.Counted) {
+		return true
+	}
+
+	return false
+}
+
+// SetCounted gets a reference to the given bool and assigns it to the Counted field.
+func (o *WebhookPayloadConversionConversion) SetCounted(v bool) {
+	o.Counted = &v
+}
+
 func (o WebhookPayloadConversionConversion) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -697,6 +765,12 @@ func (o WebhookPayloadConversionConversion) ToMap() (map[string]interface{}, err
 	}
 	toSerialize["campaign"] = o.Campaign
 	toSerialize["campaignMatch"] = o.CampaignMatch
+	if !IsNil(o.ProfileId) {
+		toSerialize["profileId"] = o.ProfileId
+	}
+	if !IsNil(o.Counted) {
+		toSerialize["counted"] = o.Counted
+	}
 	return toSerialize, nil
 }
 

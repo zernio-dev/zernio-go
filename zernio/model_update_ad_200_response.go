@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -24,7 +24,7 @@ type UpdateAd200Response struct {
 	ValidateOnly *bool `json:"validateOnly,omitempty"`
 	// validateOnly only: one entry, the object Meta validated.
 	Results []AdWriteValidationResult `json:"results,omitempty"`
-	Ad      *AdWithIssues             `json:"ad,omitempty"`
+	Ad      *SingleAdWithIssues       `json:"ad,omitempty"`
 	Message *string                   `json:"message,omitempty"`
 }
 
@@ -110,9 +110,9 @@ func (o *UpdateAd200Response) SetResults(v []AdWriteValidationResult) {
 }
 
 // GetAd returns the Ad field value if set, zero value otherwise.
-func (o *UpdateAd200Response) GetAd() AdWithIssues {
+func (o *UpdateAd200Response) GetAd() SingleAdWithIssues {
 	if o == nil || IsNil(o.Ad) {
-		var ret AdWithIssues
+		var ret SingleAdWithIssues
 		return ret
 	}
 	return *o.Ad
@@ -120,7 +120,7 @@ func (o *UpdateAd200Response) GetAd() AdWithIssues {
 
 // GetAdOk returns a tuple with the Ad field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateAd200Response) GetAdOk() (*AdWithIssues, bool) {
+func (o *UpdateAd200Response) GetAdOk() (*SingleAdWithIssues, bool) {
 	if o == nil || IsNil(o.Ad) {
 		return nil, false
 	}
@@ -136,8 +136,8 @@ func (o *UpdateAd200Response) HasAd() bool {
 	return false
 }
 
-// SetAd gets a reference to the given AdWithIssues and assigns it to the Ad field.
-func (o *UpdateAd200Response) SetAd(v AdWithIssues) {
+// SetAd gets a reference to the given SingleAdWithIssues and assigns it to the Ad field.
+func (o *UpdateAd200Response) SetAd(v SingleAdWithIssues) {
 	o.Ad = &v
 }
 

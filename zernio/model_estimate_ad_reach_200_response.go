@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -36,6 +36,8 @@ type EstimateAdReach200Response struct {
 	Currency NullableString `json:"currency,omitempty"`
 	// Meta only. False when Meta is still computing the estimate (the audience is too new); retry shortly.
 	EstimateReady NullableBool `json:"estimateReady,omitempty"`
+	// Meta only. False when Meta returned a row but will never estimate this targeting, for example a geo_locations that lists a country together with a city or region inside it: stop polling and fix the targeting. Absent or true when the targeting can be estimated.
+	Estimable *bool `json:"estimable,omitempty"`
 }
 
 type _EstimateAdReach200Response EstimateAdReach200Response
@@ -340,6 +342,38 @@ func (o *EstimateAdReach200Response) UnsetEstimateReady() {
 	o.EstimateReady.Unset()
 }
 
+// GetEstimable returns the Estimable field value if set, zero value otherwise.
+func (o *EstimateAdReach200Response) GetEstimable() bool {
+	if o == nil || IsNil(o.Estimable) {
+		var ret bool
+		return ret
+	}
+	return *o.Estimable
+}
+
+// GetEstimableOk returns a tuple with the Estimable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EstimateAdReach200Response) GetEstimableOk() (*bool, bool) {
+	if o == nil || IsNil(o.Estimable) {
+		return nil, false
+	}
+	return o.Estimable, true
+}
+
+// HasEstimable returns a boolean if a field has been set.
+func (o *EstimateAdReach200Response) HasEstimable() bool {
+	if o != nil && !IsNil(o.Estimable) {
+		return true
+	}
+
+	return false
+}
+
+// SetEstimable gets a reference to the given bool and assigns it to the Estimable field.
+func (o *EstimateAdReach200Response) SetEstimable(v bool) {
+	o.Estimable = &v
+}
+
 func (o EstimateAdReach200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -368,6 +402,9 @@ func (o EstimateAdReach200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EstimateReady.IsSet() {
 		toSerialize["estimateReady"] = o.EstimateReady.Get()
+	}
+	if !IsNil(o.Estimable) {
+		toSerialize["estimable"] = o.Estimable
 	}
 	return toSerialize, nil
 }

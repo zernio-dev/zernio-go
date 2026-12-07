@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -32,7 +32,7 @@ type WebhookPayloadAdStatusChanged struct {
 	// Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.
 	Truncated *bool                                      `json:"truncated,omitempty"`
 	Event     string                                     `json:"event"`
-	Account   WebhookPayloadAdStatusChangedAccount       `json:"account"`
+	Account   WebhookPayloadAdVideoProcessedAccount      `json:"account"`
 	AdObject  WebhookPayloadAdStatusChangedAdObject      `json:"adObject"`
 	Status    WebhookPayloadCampaignBudgetDepletedBudget `json:"status"`
 	Error     *WebhookPayloadAdStatusChangedError        `json:"error,omitempty"`
@@ -46,7 +46,7 @@ type _WebhookPayloadAdStatusChanged WebhookPayloadAdStatusChanged
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWebhookPayloadAdStatusChanged(id string, event string, account WebhookPayloadAdStatusChangedAccount, adObject WebhookPayloadAdStatusChangedAdObject, status WebhookPayloadCampaignBudgetDepletedBudget, timestamp time.Time) *WebhookPayloadAdStatusChanged {
+func NewWebhookPayloadAdStatusChanged(id string, event string, account WebhookPayloadAdVideoProcessedAccount, adObject WebhookPayloadAdStatusChangedAdObject, status WebhookPayloadCampaignBudgetDepletedBudget, timestamp time.Time) *WebhookPayloadAdStatusChanged {
 	this := WebhookPayloadAdStatusChanged{}
 	this.Id = id
 	this.Event = event
@@ -210,9 +210,9 @@ func (o *WebhookPayloadAdStatusChanged) SetEvent(v string) {
 }
 
 // GetAccount returns the Account field value
-func (o *WebhookPayloadAdStatusChanged) GetAccount() WebhookPayloadAdStatusChangedAccount {
+func (o *WebhookPayloadAdStatusChanged) GetAccount() WebhookPayloadAdVideoProcessedAccount {
 	if o == nil {
-		var ret WebhookPayloadAdStatusChangedAccount
+		var ret WebhookPayloadAdVideoProcessedAccount
 		return ret
 	}
 
@@ -221,7 +221,7 @@ func (o *WebhookPayloadAdStatusChanged) GetAccount() WebhookPayloadAdStatusChang
 
 // GetAccountOk returns a tuple with the Account field value
 // and a boolean to check if the value has been set.
-func (o *WebhookPayloadAdStatusChanged) GetAccountOk() (*WebhookPayloadAdStatusChangedAccount, bool) {
+func (o *WebhookPayloadAdStatusChanged) GetAccountOk() (*WebhookPayloadAdVideoProcessedAccount, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -229,7 +229,7 @@ func (o *WebhookPayloadAdStatusChanged) GetAccountOk() (*WebhookPayloadAdStatusC
 }
 
 // SetAccount sets field value
-func (o *WebhookPayloadAdStatusChanged) SetAccount(v WebhookPayloadAdStatusChangedAccount) {
+func (o *WebhookPayloadAdStatusChanged) SetAccount(v WebhookPayloadAdVideoProcessedAccount) {
 	o.Account = v
 }
 

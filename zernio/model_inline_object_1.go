@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -22,7 +22,14 @@ var _ MappedNullable = &InlineObject1{}
 
 // InlineObject1 struct for InlineObject1
 type InlineObject1 struct {
-	Success bool `json:"success"`
+	// Always true.
+	ValidateOnly bool                             `json:"validateOnly"`
+	Results      []AdValidationResultResultsInner `json:"results"`
+	Message      string                           `json:"message"`
+	// Request fields this endpoint does not accept, top level or per creative (as `creatives[1].bodies`). Nothing is applied from them.
+	IgnoredFields []string `json:"ignoredFields,omitempty"`
+	// Present with `ignoredFields` and names the ignored fields.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 type _InlineObject1 InlineObject1
@@ -31,9 +38,11 @@ type _InlineObject1 InlineObject1
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewInlineObject1(success bool) *InlineObject1 {
+func NewInlineObject1(validateOnly bool, results []AdValidationResultResultsInner, message string) *InlineObject1 {
 	this := InlineObject1{}
-	this.Success = success
+	this.ValidateOnly = validateOnly
+	this.Results = results
+	this.Message = message
 	return &this
 }
 
@@ -45,28 +54,140 @@ func NewInlineObject1WithDefaults() *InlineObject1 {
 	return &this
 }
 
-// GetSuccess returns the Success field value
-func (o *InlineObject1) GetSuccess() bool {
+// GetValidateOnly returns the ValidateOnly field value
+func (o *InlineObject1) GetValidateOnly() bool {
 	if o == nil {
 		var ret bool
 		return ret
 	}
 
-	return o.Success
+	return o.ValidateOnly
 }
 
-// GetSuccessOk returns a tuple with the Success field value
+// GetValidateOnlyOk returns a tuple with the ValidateOnly field value
 // and a boolean to check if the value has been set.
-func (o *InlineObject1) GetSuccessOk() (*bool, bool) {
+func (o *InlineObject1) GetValidateOnlyOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Success, true
+	return &o.ValidateOnly, true
 }
 
-// SetSuccess sets field value
-func (o *InlineObject1) SetSuccess(v bool) {
-	o.Success = v
+// SetValidateOnly sets field value
+func (o *InlineObject1) SetValidateOnly(v bool) {
+	o.ValidateOnly = v
+}
+
+// GetResults returns the Results field value
+func (o *InlineObject1) GetResults() []AdValidationResultResultsInner {
+	if o == nil {
+		var ret []AdValidationResultResultsInner
+		return ret
+	}
+
+	return o.Results
+}
+
+// GetResultsOk returns a tuple with the Results field value
+// and a boolean to check if the value has been set.
+func (o *InlineObject1) GetResultsOk() ([]AdValidationResultResultsInner, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Results, true
+}
+
+// SetResults sets field value
+func (o *InlineObject1) SetResults(v []AdValidationResultResultsInner) {
+	o.Results = v
+}
+
+// GetMessage returns the Message field value
+func (o *InlineObject1) GetMessage() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Message
+}
+
+// GetMessageOk returns a tuple with the Message field value
+// and a boolean to check if the value has been set.
+func (o *InlineObject1) GetMessageOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Message, true
+}
+
+// SetMessage sets field value
+func (o *InlineObject1) SetMessage(v string) {
+	o.Message = v
+}
+
+// GetIgnoredFields returns the IgnoredFields field value if set, zero value otherwise.
+func (o *InlineObject1) GetIgnoredFields() []string {
+	if o == nil || IsNil(o.IgnoredFields) {
+		var ret []string
+		return ret
+	}
+	return o.IgnoredFields
+}
+
+// GetIgnoredFieldsOk returns a tuple with the IgnoredFields field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InlineObject1) GetIgnoredFieldsOk() ([]string, bool) {
+	if o == nil || IsNil(o.IgnoredFields) {
+		return nil, false
+	}
+	return o.IgnoredFields, true
+}
+
+// HasIgnoredFields returns a boolean if a field has been set.
+func (o *InlineObject1) HasIgnoredFields() bool {
+	if o != nil && !IsNil(o.IgnoredFields) {
+		return true
+	}
+
+	return false
+}
+
+// SetIgnoredFields gets a reference to the given []string and assigns it to the IgnoredFields field.
+func (o *InlineObject1) SetIgnoredFields(v []string) {
+	o.IgnoredFields = v
+}
+
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *InlineObject1) GetWarnings() []string {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []string
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InlineObject1) GetWarningsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *InlineObject1) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []string and assigns it to the Warnings field.
+func (o *InlineObject1) SetWarnings(v []string) {
+	o.Warnings = v
 }
 
 func (o InlineObject1) MarshalJSON() ([]byte, error) {
@@ -79,7 +200,15 @@ func (o InlineObject1) MarshalJSON() ([]byte, error) {
 
 func (o InlineObject1) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["success"] = o.Success
+	toSerialize["validateOnly"] = o.ValidateOnly
+	toSerialize["results"] = o.Results
+	toSerialize["message"] = o.Message
+	if !IsNil(o.IgnoredFields) {
+		toSerialize["ignoredFields"] = o.IgnoredFields
+	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	return toSerialize, nil
 }
 
@@ -88,7 +217,9 @@ func (o *InlineObject1) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"success",
+		"validateOnly",
+		"results",
+		"message",
 	}
 
 	allProperties := make(map[string]interface{})

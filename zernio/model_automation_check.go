@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -20,6 +20,7 @@ import (
 // AutomationCheck - One check, shaped by the automation's kind.
 type AutomationCheck struct {
 	AdRuleAutomationCheck    *AdRuleAutomationCheck
+	CommentAutomationCheck   *CommentAutomationCheck
 	EventAutomationCheck     *EventAutomationCheck
 	ScheduledAutomationCheck *ScheduledAutomationCheck
 }
@@ -28,6 +29,13 @@ type AutomationCheck struct {
 func AdRuleAutomationCheckAsAutomationCheck(v *AdRuleAutomationCheck) AutomationCheck {
 	return AutomationCheck{
 		AdRuleAutomationCheck: v,
+	}
+}
+
+// CommentAutomationCheckAsAutomationCheck is a convenience function that returns CommentAutomationCheck wrapped in AutomationCheck
+func CommentAutomationCheckAsAutomationCheck(v *CommentAutomationCheck) AutomationCheck {
+	return AutomationCheck{
+		CommentAutomationCheck: v,
 	}
 }
 
@@ -64,6 +72,23 @@ func (dst *AutomationCheck) UnmarshalJSON(data []byte) error {
 		}
 	} else {
 		dst.AdRuleAutomationCheck = nil
+	}
+
+	// try to unmarshal data into CommentAutomationCheck
+	err = newStrictDecoder(data).Decode(&dst.CommentAutomationCheck)
+	if err == nil {
+		jsonCommentAutomationCheck, _ := json.Marshal(dst.CommentAutomationCheck)
+		if string(jsonCommentAutomationCheck) == "{}" { // empty struct
+			dst.CommentAutomationCheck = nil
+		} else {
+			if err = validator.Validate(dst.CommentAutomationCheck); err != nil {
+				dst.CommentAutomationCheck = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.CommentAutomationCheck = nil
 	}
 
 	// try to unmarshal data into EventAutomationCheck
@@ -103,6 +128,7 @@ func (dst *AutomationCheck) UnmarshalJSON(data []byte) error {
 	if match > 1 { // more than 1 match
 		// reset to nil
 		dst.AdRuleAutomationCheck = nil
+		dst.CommentAutomationCheck = nil
 		dst.EventAutomationCheck = nil
 		dst.ScheduledAutomationCheck = nil
 
@@ -118,6 +144,10 @@ func (dst *AutomationCheck) UnmarshalJSON(data []byte) error {
 func (src AutomationCheck) MarshalJSON() ([]byte, error) {
 	if src.AdRuleAutomationCheck != nil {
 		return json.Marshal(&src.AdRuleAutomationCheck)
+	}
+
+	if src.CommentAutomationCheck != nil {
+		return json.Marshal(&src.CommentAutomationCheck)
 	}
 
 	if src.EventAutomationCheck != nil {
@@ -140,6 +170,10 @@ func (obj *AutomationCheck) GetActualInstance() interface{} {
 		return obj.AdRuleAutomationCheck
 	}
 
+	if obj.CommentAutomationCheck != nil {
+		return obj.CommentAutomationCheck
+	}
+
 	if obj.EventAutomationCheck != nil {
 		return obj.EventAutomationCheck
 	}
@@ -156,6 +190,10 @@ func (obj *AutomationCheck) GetActualInstance() interface{} {
 func (obj AutomationCheck) GetActualInstanceValue() interface{} {
 	if obj.AdRuleAutomationCheck != nil {
 		return *obj.AdRuleAutomationCheck
+	}
+
+	if obj.CommentAutomationCheck != nil {
+		return *obj.CommentAutomationCheck
 	}
 
 	if obj.EventAutomationCheck != nil {

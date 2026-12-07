@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -34,6 +34,10 @@ type ListAdRuleTemplates200ResponseTemplatesInner struct {
 	Schedule        AdRuleSchedule `json:"schedule"`
 	CooldownMinutes int32          `json:"cooldownMinutes"`
 	Platforms       []string       `json:"platforms"`
+	// Narrows the objects the rule checks. Every filter must hold. A campaign rule reads `name`, `campaign_id`, `goal`, `days_live`, `days_since_change`, `budget_level` and `channel_type`; an ad set rule all but `days_since_change`, plus `campaign_name` and `adset_id`; an ad rule also `adset_name` and `ad_id`.  A keyword rule reads `name` (the keyword text), `campaign_name`, `adset_name`, `campaign_id`, `adset_id`, `match_type` and `blocked_by_negative`. A search term rule reads those (`name` is the term) plus `search_term_status`.
+	Filters []AdRuleFiltersInner `json:"filters,omitempty"`
+	// Always true when present. Present only on templates that act on every delivering campaign of the ad account: pick the campaigns (`campaignIds`) before saving the rule.
+	AsksForCampaigns *bool `json:"asksForCampaigns,omitempty"`
 }
 
 type _ListAdRuleTemplates200ResponseTemplatesInner ListAdRuleTemplates200ResponseTemplatesInner
@@ -307,6 +311,70 @@ func (o *ListAdRuleTemplates200ResponseTemplatesInner) SetPlatforms(v []string) 
 	o.Platforms = v
 }
 
+// GetFilters returns the Filters field value if set, zero value otherwise.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) GetFilters() []AdRuleFiltersInner {
+	if o == nil || IsNil(o.Filters) {
+		var ret []AdRuleFiltersInner
+		return ret
+	}
+	return o.Filters
+}
+
+// GetFiltersOk returns a tuple with the Filters field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) GetFiltersOk() ([]AdRuleFiltersInner, bool) {
+	if o == nil || IsNil(o.Filters) {
+		return nil, false
+	}
+	return o.Filters, true
+}
+
+// HasFilters returns a boolean if a field has been set.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) HasFilters() bool {
+	if o != nil && !IsNil(o.Filters) {
+		return true
+	}
+
+	return false
+}
+
+// SetFilters gets a reference to the given []AdRuleFiltersInner and assigns it to the Filters field.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) SetFilters(v []AdRuleFiltersInner) {
+	o.Filters = v
+}
+
+// GetAsksForCampaigns returns the AsksForCampaigns field value if set, zero value otherwise.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) GetAsksForCampaigns() bool {
+	if o == nil || IsNil(o.AsksForCampaigns) {
+		var ret bool
+		return ret
+	}
+	return *o.AsksForCampaigns
+}
+
+// GetAsksForCampaignsOk returns a tuple with the AsksForCampaigns field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) GetAsksForCampaignsOk() (*bool, bool) {
+	if o == nil || IsNil(o.AsksForCampaigns) {
+		return nil, false
+	}
+	return o.AsksForCampaigns, true
+}
+
+// HasAsksForCampaigns returns a boolean if a field has been set.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) HasAsksForCampaigns() bool {
+	if o != nil && !IsNil(o.AsksForCampaigns) {
+		return true
+	}
+
+	return false
+}
+
+// SetAsksForCampaigns gets a reference to the given bool and assigns it to the AsksForCampaigns field.
+func (o *ListAdRuleTemplates200ResponseTemplatesInner) SetAsksForCampaigns(v bool) {
+	o.AsksForCampaigns = &v
+}
+
 func (o ListAdRuleTemplates200ResponseTemplatesInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -328,6 +396,12 @@ func (o ListAdRuleTemplates200ResponseTemplatesInner) ToMap() (map[string]interf
 	toSerialize["cooldownMinutes"] = o.CooldownMinutes
 	if o.Platforms != nil {
 		toSerialize["platforms"] = o.Platforms
+	}
+	if !IsNil(o.Filters) {
+		toSerialize["filters"] = o.Filters
+	}
+	if !IsNil(o.AsksForCampaigns) {
+		toSerialize["asksForCampaigns"] = o.AsksForCampaigns
 	}
 	return toSerialize, nil
 }

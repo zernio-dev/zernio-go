@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -22,6 +22,766 @@ import (
 
 // LogsAPIService LogsAPI service
 type LogsAPIService service
+
+type LogsAPIExportLogsRequest struct {
+	ctx                 context.Context
+	ApiService          *LogsAPIService
+	format              *string
+	type_               *string
+	status              *string
+	platform            *string
+	search              *string
+	days                *int32
+	from                *time.Time
+	to                  *time.Time
+	route               *string
+	error_              *string
+	accountId           *string
+	statusCode          *string
+	apiKeyId            *string
+	includeReadReceipts *bool
+}
+
+// File format
+func (r LogsAPIExportLogsRequest) Format(format string) LogsAPIExportLogsRequest {
+	r.format = &format
+	return r
+}
+
+// Log category, as on &#x60;GET /v1/logs&#x60;. &#x60;all&#x60; exports every category.
+func (r LogsAPIExportLogsRequest) Type_(type_ string) LogsAPIExportLogsRequest {
+	r.type_ = &type_
+	return r
+}
+
+// Filter by status
+func (r LogsAPIExportLogsRequest) Status(status string) LogsAPIExportLogsRequest {
+	r.status = &status
+	return r
+}
+
+// Filter by platform
+func (r LogsAPIExportLogsRequest) Platform(platform string) LogsAPIExportLogsRequest {
+	r.platform = &platform
+	return r
+}
+
+// Free-text search across log fields
+func (r LogsAPIExportLogsRequest) Search(search string) LogsAPIExportLogsRequest {
+	r.search = &search
+	return r
+}
+
+// Number of days to look back (max 90)
+func (r LogsAPIExportLogsRequest) Days(days int32) LogsAPIExportLogsRequest {
+	r.days = &days
+	return r
+}
+
+// Precise start instant (ISO 8601); narrows within the day range
+func (r LogsAPIExportLogsRequest) From(from time.Time) LogsAPIExportLogsRequest {
+	r.from = &from
+	return r
+}
+
+// Precise end instant (ISO 8601)
+func (r LogsAPIExportLogsRequest) To(to time.Time) LogsAPIExportLogsRequest {
+	r.to = &to
+	return r
+}
+
+// Filter API request logs by route pattern (e.g. /v1/posts/{postId})
+func (r LogsAPIExportLogsRequest) Route(route string) LogsAPIExportLogsRequest {
+	r.route = &route
+	return r
+}
+
+// Filter failed logs by error message
+func (r LogsAPIExportLogsRequest) Error_(error_ string) LogsAPIExportLogsRequest {
+	r.error_ = &error_
+	return r
+}
+
+// Filter by connected account ID
+func (r LogsAPIExportLogsRequest) AccountId(accountId string) LogsAPIExportLogsRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// Filter by exact HTTP status code (api_request logs)
+func (r LogsAPIExportLogsRequest) StatusCode(statusCode string) LogsAPIExportLogsRequest {
+	r.statusCode = &statusCode
+	return r
+}
+
+// Filter by the API key that made the request (api_request logs)
+func (r LogsAPIExportLogsRequest) ApiKeyId(apiKeyId string) LogsAPIExportLogsRequest {
+	r.apiKeyId = &apiKeyId
+	return r
+}
+
+// Include message.read / message.delivered events (hidden by default for messaging logs)
+func (r LogsAPIExportLogsRequest) IncludeReadReceipts(includeReadReceipts bool) LogsAPIExportLogsRequest {
+	r.includeReadReceipts = &includeReadReceipts
+	return r
+}
+
+func (r LogsAPIExportLogsRequest) Execute() (string, *http.Response, error) {
+	return r.ApiService.ExportLogsExecute(r)
+}
+
+/*
+ExportLogs Export activity logs
+
+Downloads the logs matching the filters as one file, up to 5,000 rows, newest first. `format` picks NDJSON (one JSON log per line, the default), CSV or a JSON array. The response carries `Content-Disposition: attachment` with a `logs-<timestamp>.<ext>` filename.
+
+Rows have the fields of `GET /v1/logs` items. CSV columns are the fields that hold a value in at least one row; object values are written as JSON.
+
+Filters take the values of `GET /v1/logs`. `type`, `status` and `platform` also take a comma-separated list, and a value prefixed with `!` excludes it (`!messaging`). A restricted API key only exports the log types its resource groups allow.
+
+Unknown query parameters are rejected with 400. Legacy aliases remain accepted: `account_id`, `status_code`, `api_key_id` and `include_read_receipts`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return LogsAPIExportLogsRequest
+*/
+func (a *LogsAPIService) ExportLogs(ctx context.Context) LogsAPIExportLogsRequest {
+	return LogsAPIExportLogsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return string
+func (a *LogsAPIService) ExportLogsExecute(r LogsAPIExportLogsRequest) (string, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue string
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "LogsAPIService.ExportLogs")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/logs/export"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.format != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", r.format, "form", "")
+	} else {
+		var defaultValue string = "ndjson"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "format", defaultValue, "form", "")
+		r.format = &defaultValue
+	}
+	if r.type_ != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
+	} else {
+		var defaultValue string = "all"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", defaultValue, "form", "")
+		r.type_ = &defaultValue
+	}
+	if r.status != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
+	}
+	if r.platform != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "platform", r.platform, "form", "")
+	}
+	if r.search != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
+	}
+	if r.days != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "days", r.days, "form", "")
+	} else {
+		var defaultValue int32 = 7
+		parameterAddToHeaderOrQuery(localVarQueryParams, "days", defaultValue, "form", "")
+		r.days = &defaultValue
+	}
+	if r.from != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "from", r.from, "form", "")
+	}
+	if r.to != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "to", r.to, "form", "")
+	}
+	if r.route != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "route", r.route, "form", "")
+	}
+	if r.error_ != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "error", r.error_, "form", "")
+	}
+	if r.accountId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	}
+	if r.statusCode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "statusCode", r.statusCode, "form", "")
+	}
+	if r.apiKeyId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "apiKeyId", r.apiKeyId, "form", "")
+	}
+	if r.includeReadReceipts != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeReadReceipts", r.includeReadReceipts, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeReadReceipts", defaultValue, "form", "")
+		r.includeReadReceipts = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/x-ndjson", "text/csv", "application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v InlineObject7
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type LogsAPIGetLogFacetsRequest struct {
+	ctx                 context.Context
+	ApiService          *LogsAPIService
+	days                *int32
+	from                *time.Time
+	search              *string
+	includeReadReceipts *bool
+}
+
+// Number of days to look back (max 90)
+func (r LogsAPIGetLogFacetsRequest) Days(days int32) LogsAPIGetLogFacetsRequest {
+	r.days = &days
+	return r
+}
+
+// Precise start instant (ISO 8601); narrows within the day range
+func (r LogsAPIGetLogFacetsRequest) From(from time.Time) LogsAPIGetLogFacetsRequest {
+	r.from = &from
+	return r
+}
+
+// Free-text search across log fields
+func (r LogsAPIGetLogFacetsRequest) Search(search string) LogsAPIGetLogFacetsRequest {
+	r.search = &search
+	return r
+}
+
+// Include message.read / message.delivered events (hidden by default for messaging logs)
+func (r LogsAPIGetLogFacetsRequest) IncludeReadReceipts(includeReadReceipts bool) LogsAPIGetLogFacetsRequest {
+	r.includeReadReceipts = &includeReadReceipts
+	return r
+}
+
+func (r LogsAPIGetLogFacetsRequest) Execute() (*GetLogFacets200Response, *http.Response, error) {
+	return r.ApiService.GetLogFacetsExecute(r)
+}
+
+/*
+GetLogFacets Count activity logs by field value
+
+Counts the logs of the last `days` days per value of each filter of `GET /v1/logs` (status, type, platform, route, account, error, status code, API key), across every log type, with readable names for the accounts and API keys counted. Use the values to build `GET /v1/logs` filters.
+
+Route, account, error and API key list the most frequent values only; their `*Total` field says how many distinct values the window holds. A restricted API key only counts the log types its resource groups allow.
+
+Unknown query parameters are rejected with 400.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return LogsAPIGetLogFacetsRequest
+*/
+func (a *LogsAPIService) GetLogFacets(ctx context.Context) LogsAPIGetLogFacetsRequest {
+	return LogsAPIGetLogFacetsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetLogFacets200Response
+func (a *LogsAPIService) GetLogFacetsExecute(r LogsAPIGetLogFacetsRequest) (*GetLogFacets200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetLogFacets200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "LogsAPIService.GetLogFacets")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/logs/facets"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.days != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "days", r.days, "form", "")
+	} else {
+		var defaultValue int32 = 7
+		parameterAddToHeaderOrQuery(localVarQueryParams, "days", defaultValue, "form", "")
+		r.days = &defaultValue
+	}
+	if r.from != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "from", r.from, "form", "")
+	}
+	if r.search != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
+	}
+	if r.includeReadReceipts != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeReadReceipts", r.includeReadReceipts, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeReadReceipts", defaultValue, "form", "")
+		r.includeReadReceipts = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v InlineObject7
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type LogsAPIGetLogHistogramRequest struct {
+	ctx                 context.Context
+	ApiService          *LogsAPIService
+	type_               *string
+	status              *string
+	platform            *string
+	days                *int32
+	bucketSeconds       *int32
+	from                *time.Time
+	to                  *time.Time
+	route               *string
+	error_              *string
+	accountId           *string
+	statusCode          *string
+	apiKeyId            *string
+	includeReadReceipts *bool
+}
+
+// Log category, as on &#x60;GET /v1/logs&#x60;. &#x60;all&#x60; counts every category.
+func (r LogsAPIGetLogHistogramRequest) Type_(type_ string) LogsAPIGetLogHistogramRequest {
+	r.type_ = &type_
+	return r
+}
+
+// Filter by status
+func (r LogsAPIGetLogHistogramRequest) Status(status string) LogsAPIGetLogHistogramRequest {
+	r.status = &status
+	return r
+}
+
+// Filter by platform
+func (r LogsAPIGetLogHistogramRequest) Platform(platform string) LogsAPIGetLogHistogramRequest {
+	r.platform = &platform
+	return r
+}
+
+// Number of days to look back (max 90)
+func (r LogsAPIGetLogHistogramRequest) Days(days int32) LogsAPIGetLogHistogramRequest {
+	r.days = &days
+	return r
+}
+
+// Bucket width in seconds (minimum 60; 3600 is hourly)
+func (r LogsAPIGetLogHistogramRequest) BucketSeconds(bucketSeconds int32) LogsAPIGetLogHistogramRequest {
+	r.bucketSeconds = &bucketSeconds
+	return r
+}
+
+// Precise start instant (ISO 8601); narrows within the day range
+func (r LogsAPIGetLogHistogramRequest) From(from time.Time) LogsAPIGetLogHistogramRequest {
+	r.from = &from
+	return r
+}
+
+// Precise end instant (ISO 8601)
+func (r LogsAPIGetLogHistogramRequest) To(to time.Time) LogsAPIGetLogHistogramRequest {
+	r.to = &to
+	return r
+}
+
+// Filter API request logs by route pattern (e.g. /v1/posts/{postId})
+func (r LogsAPIGetLogHistogramRequest) Route(route string) LogsAPIGetLogHistogramRequest {
+	r.route = &route
+	return r
+}
+
+// Filter failed logs by error message
+func (r LogsAPIGetLogHistogramRequest) Error_(error_ string) LogsAPIGetLogHistogramRequest {
+	r.error_ = &error_
+	return r
+}
+
+// Filter by connected account ID
+func (r LogsAPIGetLogHistogramRequest) AccountId(accountId string) LogsAPIGetLogHistogramRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// Filter by exact HTTP status code (api_request logs)
+func (r LogsAPIGetLogHistogramRequest) StatusCode(statusCode string) LogsAPIGetLogHistogramRequest {
+	r.statusCode = &statusCode
+	return r
+}
+
+// Filter by the API key that made the request (api_request logs)
+func (r LogsAPIGetLogHistogramRequest) ApiKeyId(apiKeyId string) LogsAPIGetLogHistogramRequest {
+	r.apiKeyId = &apiKeyId
+	return r
+}
+
+// Include message.read / message.delivered events (hidden by default for messaging logs)
+func (r LogsAPIGetLogHistogramRequest) IncludeReadReceipts(includeReadReceipts bool) LogsAPIGetLogHistogramRequest {
+	r.includeReadReceipts = &includeReadReceipts
+	return r
+}
+
+func (r LogsAPIGetLogHistogramRequest) Execute() (*GetWebhookLogHistogram200Response, *http.Response, error) {
+	return r.ApiService.GetLogHistogramExecute(r)
+}
+
+/*
+GetLogHistogram Count activity logs over time
+
+The logs matching the filters in time buckets of `bucketSeconds`, oldest first, with how many failed.
+
+Filters take the values of `GET /v1/logs`; `type`, `status` and `platform` also take a comma-separated list, and a value prefixed with `!` excludes it. A restricted API key only counts the log types its resource groups allow.
+
+Unknown query parameters are rejected with 400. Legacy aliases remain accepted: `account_id`, `status_code`, `api_key_id`, `include_read_receipts` and `bucket_seconds`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return LogsAPIGetLogHistogramRequest
+*/
+func (a *LogsAPIService) GetLogHistogram(ctx context.Context) LogsAPIGetLogHistogramRequest {
+	return LogsAPIGetLogHistogramRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetWebhookLogHistogram200Response
+func (a *LogsAPIService) GetLogHistogramExecute(r LogsAPIGetLogHistogramRequest) (*GetWebhookLogHistogram200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetWebhookLogHistogram200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "LogsAPIService.GetLogHistogram")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/logs/histogram"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.type_ != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "form", "")
+	} else {
+		var defaultValue string = "all"
+		parameterAddToHeaderOrQuery(localVarQueryParams, "type", defaultValue, "form", "")
+		r.type_ = &defaultValue
+	}
+	if r.status != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
+	}
+	if r.platform != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "platform", r.platform, "form", "")
+	}
+	if r.days != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "days", r.days, "form", "")
+	} else {
+		var defaultValue int32 = 7
+		parameterAddToHeaderOrQuery(localVarQueryParams, "days", defaultValue, "form", "")
+		r.days = &defaultValue
+	}
+	if r.bucketSeconds != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "bucketSeconds", r.bucketSeconds, "form", "")
+	} else {
+		var defaultValue int32 = 3600
+		parameterAddToHeaderOrQuery(localVarQueryParams, "bucketSeconds", defaultValue, "form", "")
+		r.bucketSeconds = &defaultValue
+	}
+	if r.from != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "from", r.from, "form", "")
+	}
+	if r.to != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "to", r.to, "form", "")
+	}
+	if r.route != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "route", r.route, "form", "")
+	}
+	if r.error_ != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "error", r.error_, "form", "")
+	}
+	if r.accountId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	}
+	if r.statusCode != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "statusCode", r.statusCode, "form", "")
+	}
+	if r.apiKeyId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "apiKeyId", r.apiKeyId, "form", "")
+	}
+	if r.includeReadReceipts != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeReadReceipts", r.includeReadReceipts, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "includeReadReceipts", defaultValue, "form", "")
+		r.includeReadReceipts = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v InlineObject7
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
 
 type LogsAPIListLogsRequest struct {
 	ctx                 context.Context
@@ -303,6 +1063,17 @@ func (a *LogsAPIService) ListLogsExecute(r LogsAPIListLogsRequest) (*ListLogs200
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v InlineObject7
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

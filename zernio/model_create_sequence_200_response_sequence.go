@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,13 +21,13 @@ var _ MappedNullable = &CreateSequence200ResponseSequence{}
 
 // CreateSequence200ResponseSequence struct for CreateSequence200ResponseSequence
 type CreateSequence200ResponseSequence struct {
-	Id          *string    `json:"id,omitempty"`
-	Name        *string    `json:"name,omitempty"`
-	Description *string    `json:"description,omitempty"`
-	Platform    *string    `json:"platform,omitempty"`
-	Status      *string    `json:"status,omitempty"`
-	StepsCount  *int32     `json:"stepsCount,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
+	Id          *string        `json:"id,omitempty"`
+	Name        *string        `json:"name,omitempty"`
+	Description NullableString `json:"description,omitempty"`
+	Platform    *string        `json:"platform,omitempty"`
+	Status      *string        `json:"status,omitempty"`
+	StepsCount  *int32         `json:"stepsCount,omitempty"`
+	CreatedAt   *time.Time     `json:"createdAt,omitempty"`
 }
 
 // NewCreateSequence200ResponseSequence instantiates a new CreateSequence200ResponseSequence object
@@ -111,36 +111,47 @@ func (o *CreateSequence200ResponseSequence) SetName(v string) {
 	o.Name = &v
 }
 
-// GetDescription returns the Description field value if set, zero value otherwise.
+// GetDescription returns the Description field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *CreateSequence200ResponseSequence) GetDescription() string {
-	if o == nil || IsNil(o.Description) {
+	if o == nil || IsNil(o.Description.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.Description
+	return *o.Description.Get()
 }
 
 // GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CreateSequence200ResponseSequence) GetDescriptionOk() (*string, bool) {
-	if o == nil || IsNil(o.Description) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Description, true
+	return o.Description.Get(), o.Description.IsSet()
 }
 
 // HasDescription returns a boolean if a field has been set.
 func (o *CreateSequence200ResponseSequence) HasDescription() bool {
-	if o != nil && !IsNil(o.Description) {
+	if o != nil && o.Description.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetDescription gets a reference to the given string and assigns it to the Description field.
+// SetDescription gets a reference to the given NullableString and assigns it to the Description field.
 func (o *CreateSequence200ResponseSequence) SetDescription(v string) {
-	o.Description = &v
+	o.Description.Set(&v)
+}
+
+// SetDescriptionNil sets the value for Description to be an explicit nil
+func (o *CreateSequence200ResponseSequence) SetDescriptionNil() {
+	o.Description.Set(nil)
+}
+
+// UnsetDescription ensures that no value is present for Description, not even an explicit nil
+func (o *CreateSequence200ResponseSequence) UnsetDescription() {
+	o.Description.Unset()
 }
 
 // GetPlatform returns the Platform field value if set, zero value otherwise.
@@ -287,8 +298,8 @@ func (o CreateSequence200ResponseSequence) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
-	if !IsNil(o.Description) {
-		toSerialize["description"] = o.Description
+	if o.Description.IsSet() {
+		toSerialize["description"] = o.Description.Get()
 	}
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform

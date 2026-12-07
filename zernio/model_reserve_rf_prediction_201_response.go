@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -22,6 +22,8 @@ var _ MappedNullable = &ReserveRfPrediction201Response{}
 type ReserveRfPrediction201Response struct {
 	AdAccountId *string       `json:"adAccountId,omitempty"`
 	Prediction  *RfPrediction `json:"prediction,omitempty"`
+	// Present only when the reserve succeeded but its details could not be read back from Meta. `prediction` then holds only `predictionId`: the reservation exists, so use it or release it with DELETE.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // NewReserveRfPrediction201Response instantiates a new ReserveRfPrediction201Response object
@@ -105,6 +107,38 @@ func (o *ReserveRfPrediction201Response) SetPrediction(v RfPrediction) {
 	o.Prediction = &v
 }
 
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *ReserveRfPrediction201Response) GetWarnings() []string {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []string
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ReserveRfPrediction201Response) GetWarningsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *ReserveRfPrediction201Response) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []string and assigns it to the Warnings field.
+func (o *ReserveRfPrediction201Response) SetWarnings(v []string) {
+	o.Warnings = v
+}
+
 func (o ReserveRfPrediction201Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -120,6 +154,9 @@ func (o ReserveRfPrediction201Response) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.Prediction) {
 		toSerialize["prediction"] = o.Prediction
+	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
 	}
 	return toSerialize, nil
 }

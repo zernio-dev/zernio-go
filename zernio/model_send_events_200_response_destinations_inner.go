@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -33,6 +33,10 @@ type SendEvents200ResponseDestinationsInner struct {
 	EventsSkipped *int32                                                `json:"eventsSkipped,omitempty"`
 	Skipped       []SendEvents200ResponseDestinationsInnerSkippedInner  `json:"skipped,omitempty"`
 	Failures      []SendEvents200ResponseDestinationsInnerFailuresInner `json:"failures,omitempty"`
+	// Events refused only for now that were queued again on their own; their outcome shows on GET /v1/events/{eventId}.
+	RetryingEventIds []string `json:"retryingEventIds,omitempty"`
+	// Google Ads only: requests Google accepted to process later, with the events of each. Their final outcome shows on GET /v1/events/{eventId}.
+	ProcessingRequests []SendEvents200ResponseDestinationsInnerProcessingRequestsInner `json:"processingRequests,omitempty"`
 	// Set when the destination could not be reached at all (account disconnected, unsupported platform, platform error).
 	Error *string `json:"error,omitempty"`
 	// The destination failed for now (platform error, timeout, rate limit) and the send is queued for retries; its outcome shows on GET /v1/events/{eventId}.
@@ -380,6 +384,70 @@ func (o *SendEvents200ResponseDestinationsInner) SetFailures(v []SendEvents200Re
 	o.Failures = v
 }
 
+// GetRetryingEventIds returns the RetryingEventIds field value if set, zero value otherwise.
+func (o *SendEvents200ResponseDestinationsInner) GetRetryingEventIds() []string {
+	if o == nil || IsNil(o.RetryingEventIds) {
+		var ret []string
+		return ret
+	}
+	return o.RetryingEventIds
+}
+
+// GetRetryingEventIdsOk returns a tuple with the RetryingEventIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendEvents200ResponseDestinationsInner) GetRetryingEventIdsOk() ([]string, bool) {
+	if o == nil || IsNil(o.RetryingEventIds) {
+		return nil, false
+	}
+	return o.RetryingEventIds, true
+}
+
+// HasRetryingEventIds returns a boolean if a field has been set.
+func (o *SendEvents200ResponseDestinationsInner) HasRetryingEventIds() bool {
+	if o != nil && !IsNil(o.RetryingEventIds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryingEventIds gets a reference to the given []string and assigns it to the RetryingEventIds field.
+func (o *SendEvents200ResponseDestinationsInner) SetRetryingEventIds(v []string) {
+	o.RetryingEventIds = v
+}
+
+// GetProcessingRequests returns the ProcessingRequests field value if set, zero value otherwise.
+func (o *SendEvents200ResponseDestinationsInner) GetProcessingRequests() []SendEvents200ResponseDestinationsInnerProcessingRequestsInner {
+	if o == nil || IsNil(o.ProcessingRequests) {
+		var ret []SendEvents200ResponseDestinationsInnerProcessingRequestsInner
+		return ret
+	}
+	return o.ProcessingRequests
+}
+
+// GetProcessingRequestsOk returns a tuple with the ProcessingRequests field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendEvents200ResponseDestinationsInner) GetProcessingRequestsOk() ([]SendEvents200ResponseDestinationsInnerProcessingRequestsInner, bool) {
+	if o == nil || IsNil(o.ProcessingRequests) {
+		return nil, false
+	}
+	return o.ProcessingRequests, true
+}
+
+// HasProcessingRequests returns a boolean if a field has been set.
+func (o *SendEvents200ResponseDestinationsInner) HasProcessingRequests() bool {
+	if o != nil && !IsNil(o.ProcessingRequests) {
+		return true
+	}
+
+	return false
+}
+
+// SetProcessingRequests gets a reference to the given []SendEvents200ResponseDestinationsInnerProcessingRequestsInner and assigns it to the ProcessingRequests field.
+func (o *SendEvents200ResponseDestinationsInner) SetProcessingRequests(v []SendEvents200ResponseDestinationsInnerProcessingRequestsInner) {
+	o.ProcessingRequests = v
+}
+
 // GetError returns the Error field value if set, zero value otherwise.
 func (o *SendEvents200ResponseDestinationsInner) GetError() string {
 	if o == nil || IsNil(o.Error) {
@@ -547,6 +615,12 @@ func (o SendEvents200ResponseDestinationsInner) ToMap() (map[string]interface{},
 	}
 	if !IsNil(o.Failures) {
 		toSerialize["failures"] = o.Failures
+	}
+	if !IsNil(o.RetryingEventIds) {
+		toSerialize["retryingEventIds"] = o.RetryingEventIds
+	}
+	if !IsNil(o.ProcessingRequests) {
+		toSerialize["processingRequests"] = o.ProcessingRequests
 	}
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error

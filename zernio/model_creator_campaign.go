@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -93,9 +93,10 @@ type CreatorCampaign struct {
 	CodeDiscountPercent NullableInt32                     `json:"codeDiscountPercent,omitempty"`
 	AutoPayout          NullableCreatorCampaignAutoPayout `json:"autoPayout,omitempty"`
 	// Creators who asked to join through the open link and wait for a decision. Not counted in `participantCount`.
-	PendingParticipantCount int32                `json:"pendingParticipantCount"`
-	DraftCounts             CampaignDraftCounts  `json:"draftCounts"`
-	SampleCounts            CampaignSampleCounts `json:"sampleCounts"`
+	PendingParticipantCount int32                    `json:"pendingParticipantCount"`
+	DraftCounts             CampaignDraftCounts      `json:"draftCounts"`
+	SampleCounts            CampaignSampleCounts     `json:"sampleCounts"`
+	PayTerms                *CreatorCampaignPayTerms `json:"payTerms,omitempty"`
 }
 
 type _CreatorCampaign CreatorCampaign
@@ -1343,6 +1344,38 @@ func (o *CreatorCampaign) SetSampleCounts(v CampaignSampleCounts) {
 	o.SampleCounts = v
 }
 
+// GetPayTerms returns the PayTerms field value if set, zero value otherwise.
+func (o *CreatorCampaign) GetPayTerms() CreatorCampaignPayTerms {
+	if o == nil || IsNil(o.PayTerms) {
+		var ret CreatorCampaignPayTerms
+		return ret
+	}
+	return *o.PayTerms
+}
+
+// GetPayTermsOk returns a tuple with the PayTerms field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaign) GetPayTermsOk() (*CreatorCampaignPayTerms, bool) {
+	if o == nil || IsNil(o.PayTerms) {
+		return nil, false
+	}
+	return o.PayTerms, true
+}
+
+// HasPayTerms returns a boolean if a field has been set.
+func (o *CreatorCampaign) HasPayTerms() bool {
+	if o != nil && !IsNil(o.PayTerms) {
+		return true
+	}
+
+	return false
+}
+
+// SetPayTerms gets a reference to the given CreatorCampaignPayTerms and assigns it to the PayTerms field.
+func (o *CreatorCampaign) SetPayTerms(v CreatorCampaignPayTerms) {
+	o.PayTerms = &v
+}
+
 func (o CreatorCampaign) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1405,6 +1438,9 @@ func (o CreatorCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["pendingParticipantCount"] = o.PendingParticipantCount
 	toSerialize["draftCounts"] = o.DraftCounts
 	toSerialize["sampleCounts"] = o.SampleCounts
+	if !IsNil(o.PayTerms) {
+		toSerialize["payTerms"] = o.PayTerms
+	}
 	return toSerialize, nil
 }
 

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -25,14 +25,14 @@ type WebhookPayloadAccountAdsInitialSyncCompletedAccount struct {
 	// The account's unique identifier (same as used in /v1/accounts/{accountId})
 	AccountId string `json:"accountId"`
 	// The profile's unique identifier this account belongs to
-	ProfileId   string  `json:"profileId"`
-	Platform    string  `json:"platform"`
-	Username    string  `json:"username"`
-	DisplayName *string `json:"displayName,omitempty"`
+	ProfileId   string         `json:"profileId"`
+	Platform    string         `json:"platform"`
+	Username    string         `json:"username"`
+	DisplayName NullableString `json:"displayName,omitempty"`
 	// The platform-side account/ad-account ID (e.g. Meta ad account ID).
 	PlatformUserId *string `json:"platformUserId,omitempty"`
-	// URL of the account's profile picture, when available.
-	ProfilePicture *string `json:"profilePicture,omitempty"`
+	// URL of the account's profile picture, or null when the account has none.
+	ProfilePicture NullableString `json:"profilePicture,omitempty"`
 	// When the consumer scoped the connect call to a single ad account, this echoes that ID back so the webhook can be correlated to the originating connect request without consulting the consumer's DB. Meta uses the `act_*` shape.
 	PlatformAdAccountId *string `json:"platformAdAccountId,omitempty"`
 	// Every ad-account ID that the connected token could see at discovery time. Useful for \"we synced ads from these accounts\" UX without a follow-up API call. Empty array when the token had no ad-account visibility.
@@ -158,36 +158,47 @@ func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) SetUsername(v stri
 	o.Username = v
 }
 
-// GetDisplayName returns the DisplayName field value if set, zero value otherwise.
+// GetDisplayName returns the DisplayName field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) GetDisplayName() string {
-	if o == nil || IsNil(o.DisplayName) {
+	if o == nil || IsNil(o.DisplayName.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.DisplayName
+	return *o.DisplayName.Get()
 }
 
 // GetDisplayNameOk returns a tuple with the DisplayName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) GetDisplayNameOk() (*string, bool) {
-	if o == nil || IsNil(o.DisplayName) {
+	if o == nil {
 		return nil, false
 	}
-	return o.DisplayName, true
+	return o.DisplayName.Get(), o.DisplayName.IsSet()
 }
 
 // HasDisplayName returns a boolean if a field has been set.
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) HasDisplayName() bool {
-	if o != nil && !IsNil(o.DisplayName) {
+	if o != nil && o.DisplayName.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetDisplayName gets a reference to the given string and assigns it to the DisplayName field.
+// SetDisplayName gets a reference to the given NullableString and assigns it to the DisplayName field.
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) SetDisplayName(v string) {
-	o.DisplayName = &v
+	o.DisplayName.Set(&v)
+}
+
+// SetDisplayNameNil sets the value for DisplayName to be an explicit nil
+func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) SetDisplayNameNil() {
+	o.DisplayName.Set(nil)
+}
+
+// UnsetDisplayName ensures that no value is present for DisplayName, not even an explicit nil
+func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) UnsetDisplayName() {
+	o.DisplayName.Unset()
 }
 
 // GetPlatformUserId returns the PlatformUserId field value if set, zero value otherwise.
@@ -222,36 +233,47 @@ func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) SetPlatformUserId(
 	o.PlatformUserId = &v
 }
 
-// GetProfilePicture returns the ProfilePicture field value if set, zero value otherwise.
+// GetProfilePicture returns the ProfilePicture field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) GetProfilePicture() string {
-	if o == nil || IsNil(o.ProfilePicture) {
+	if o == nil || IsNil(o.ProfilePicture.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.ProfilePicture
+	return *o.ProfilePicture.Get()
 }
 
 // GetProfilePictureOk returns a tuple with the ProfilePicture field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) GetProfilePictureOk() (*string, bool) {
-	if o == nil || IsNil(o.ProfilePicture) {
+	if o == nil {
 		return nil, false
 	}
-	return o.ProfilePicture, true
+	return o.ProfilePicture.Get(), o.ProfilePicture.IsSet()
 }
 
 // HasProfilePicture returns a boolean if a field has been set.
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) HasProfilePicture() bool {
-	if o != nil && !IsNil(o.ProfilePicture) {
+	if o != nil && o.ProfilePicture.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetProfilePicture gets a reference to the given string and assigns it to the ProfilePicture field.
+// SetProfilePicture gets a reference to the given NullableString and assigns it to the ProfilePicture field.
 func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) SetProfilePicture(v string) {
-	o.ProfilePicture = &v
+	o.ProfilePicture.Set(&v)
+}
+
+// SetProfilePictureNil sets the value for ProfilePicture to be an explicit nil
+func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) SetProfilePictureNil() {
+	o.ProfilePicture.Set(nil)
+}
+
+// UnsetProfilePicture ensures that no value is present for ProfilePicture, not even an explicit nil
+func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) UnsetProfilePicture() {
+	o.ProfilePicture.Unset()
 }
 
 // GetPlatformAdAccountId returns the PlatformAdAccountId field value if set, zero value otherwise.
@@ -332,14 +354,14 @@ func (o WebhookPayloadAccountAdsInitialSyncCompletedAccount) ToMap() (map[string
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["platform"] = o.Platform
 	toSerialize["username"] = o.Username
-	if !IsNil(o.DisplayName) {
-		toSerialize["displayName"] = o.DisplayName
+	if o.DisplayName.IsSet() {
+		toSerialize["displayName"] = o.DisplayName.Get()
 	}
 	if !IsNil(o.PlatformUserId) {
 		toSerialize["platformUserId"] = o.PlatformUserId
 	}
-	if !IsNil(o.ProfilePicture) {
-		toSerialize["profilePicture"] = o.ProfilePicture
+	if o.ProfilePicture.IsSet() {
+		toSerialize["profilePicture"] = o.ProfilePicture.Get()
 	}
 	if !IsNil(o.PlatformAdAccountId) {
 		toSerialize["platformAdAccountId"] = o.PlatformAdAccountId

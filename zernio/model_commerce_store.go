@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -33,7 +33,9 @@ type CommerceStore struct {
 	// ISO 4217 code the store sells in.
 	Currency string `json:"currency"`
 	// ISO 3166-1 alpha-2 country of the store.
-	Country      NullableString       `json:"country"`
+	Country NullableString `json:"country"`
+	// IANA time zone of the store, e.g. America/New_York. WooCommerce: null when the site is set to a UTC offset instead of a city, or the connected user cannot read WordPress settings.
+	Timezone     NullableString       `json:"timezone"`
 	Capabilities []CommerceCapability `json:"capabilities"`
 	// Capabilities the platform supports that this store has not granted yet.
 	MissingCapabilities []CommerceCapability `json:"missingCapabilities"`
@@ -47,7 +49,7 @@ type _CommerceStore CommerceStore
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCommerceStore(accountId string, platform string, name string, domain string, url NullableString, currency string, country NullableString, capabilities []CommerceCapability, missingCapabilities []CommerceCapability, grantPermissionsUrl NullableString) *CommerceStore {
+func NewCommerceStore(accountId string, platform string, name string, domain string, url NullableString, currency string, country NullableString, timezone NullableString, capabilities []CommerceCapability, missingCapabilities []CommerceCapability, grantPermissionsUrl NullableString) *CommerceStore {
 	this := CommerceStore{}
 	this.AccountId = accountId
 	this.Platform = platform
@@ -56,6 +58,7 @@ func NewCommerceStore(accountId string, platform string, name string, domain str
 	this.Url = url
 	this.Currency = currency
 	this.Country = country
+	this.Timezone = timezone
 	this.Capabilities = capabilities
 	this.MissingCapabilities = missingCapabilities
 	this.GrantPermissionsUrl = grantPermissionsUrl
@@ -242,6 +245,32 @@ func (o *CommerceStore) SetCountry(v string) {
 	o.Country.Set(&v)
 }
 
+// GetTimezone returns the Timezone field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *CommerceStore) GetTimezone() string {
+	if o == nil || o.Timezone.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.Timezone.Get()
+}
+
+// GetTimezoneOk returns a tuple with the Timezone field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CommerceStore) GetTimezoneOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Timezone.Get(), o.Timezone.IsSet()
+}
+
+// SetTimezone sets field value
+func (o *CommerceStore) SetTimezone(v string) {
+	o.Timezone.Set(&v)
+}
+
 // GetCapabilities returns the Capabilities field value
 func (o *CommerceStore) GetCapabilities() []CommerceCapability {
 	if o == nil {
@@ -333,6 +362,7 @@ func (o CommerceStore) ToMap() (map[string]interface{}, error) {
 	toSerialize["url"] = o.Url.Get()
 	toSerialize["currency"] = o.Currency
 	toSerialize["country"] = o.Country.Get()
+	toSerialize["timezone"] = o.Timezone.Get()
 	toSerialize["capabilities"] = o.Capabilities
 	toSerialize["missingCapabilities"] = o.MissingCapabilities
 	toSerialize["grantPermissionsUrl"] = o.GrantPermissionsUrl.Get()
@@ -351,6 +381,7 @@ func (o *CommerceStore) UnmarshalJSON(data []byte) (err error) {
 		"url",
 		"currency",
 		"country",
+		"timezone",
 		"capabilities",
 		"missingCapabilities",
 		"grantPermissionsUrl",

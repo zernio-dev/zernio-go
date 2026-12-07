@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -18,18 +18,30 @@ import (
 // checks if the AdPromotedObject type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AdPromotedObject{}
 
-// AdPromotedObject Meta promoted object containing conversion event details. Structure varies by objective. Only present for Meta ads.
+// AdPromotedObject What the ad optimises against. Behaviour depends on the platform. Platforms other than Meta, TikTok, OpenAI and Reddit ignore `promotedObject` entirely.  **Meta**: forwarded to the ad set's `promoted_object` (snake-cased).  - For `goal: app_promotion`, also sent on the campaign only when `isSkadnetworkAttribution: true`; plain Android app installs keep it on the ad set only. POST /v1/ads/campaigns forwards it on Meta only for that SKAN flag. - Required when the ad-set optimization_goal points at a specific event/page/app. Without it Meta rejects the ad set with `error_subcode: 1815430` \"Please select a promoted object for your ad set\". - `goal: conversions` / `lead_conversion` (OFFSITE_CONVERSIONS): requires `pixelId` + `customEventType`, or `customConversionId` for a Custom Conversion (it carries its own event). For a pixel CUSTOM event you named in CAPI/Events Manager, send `customEventType: OTHER` + `customEventStr` with the event name. - `goal: app_promotion` (APP_INSTALLS): requires `applicationId` + `objectStoreUrl`. - `goal: lead_generation` (LEAD_GENERATION): `pageId` is auto-filled from the connected Page when omitted. - Other Meta goals (engagement, traffic, awareness, video_views) ignore this field. The remaining `promotedObject.*` fields are Meta-only.  **TikTok**: used by `goal: conversions`, `goal: app_promotion` and the Smart+ goals (`smartPlus: true`).  - `pixelId` maps to the ad group's `pixel_id`. Required: a website-conversion ad group without a pixel is rejected with `40002: Please select a pixel`. - `customEventType` maps to the ad group's `optimization_event`. Optional on regular conversions, required on Smart+. See the `customEventType` field for valid codes. - `applicationId` is required by `goal: app_promotion` (regular and Smart+) and maps to the ad group's `app_id`: an app registered on the TikTok Ads account (Assets → Events → App Events). The ad group optimizes for installs, which needs the app's MMP tracking configured. `linkUrl` is optional for this goal and `objectStoreUrl` is Meta-only.  **OpenAI (ChatGPT) Ads**: `goal: conversions` only, on POST /v1/ads/create and POST /v1/ads/campaigns. `customEventType` picks the conversion event (sent as the campaign's `conversion_event_setting_ids`); any other `promotedObject` field returns 400.  **Reddit Ads**: every ad group gets a pixel, whatever the goal.  - `pixelId` (or `tracking.pixelId`) picks it; when omitted, the ad account's first pixel is used. No pixel on the account returns 422 (create one in Reddit Ads Manager); a `pixelId` not on the account returns 400. - `goal: conversions` requires `customEventType`. `goal: lead_generation` optimizes toward the pixel's Lead event. - Reddit only optimizes toward an event the pixel has already received, otherwise 422 `invalid_resource_state`. Fire it from your site or send it with POST /v1/ads/conversions first.
 type AdPromotedObject struct {
-	// Conversion event type (e.g. PURCHASE, LEAD, COMPLETE_REGISTRATION, ADD_TO_CART)
-	CustomEventType *string `json:"custom_event_type,omitempty"`
-	// Meta pixel ID
-	PixelId *string `json:"pixel_id,omitempty"`
-	// Facebook page ID
-	PageId *string `json:"page_id,omitempty"`
-	// Facebook app ID
-	ApplicationId *string `json:"application_id,omitempty"`
-	// Product catalog set ID
-	ProductSetId *string `json:"product_set_id,omitempty"`
+	// Pixel ID.  - **Meta:** Facebook Pixel ID, required for `goal: conversions`. Requires `customEventType` alongside it: Meta rejects any promoted_object carrying `pixel_id` without `custom_event_type` (error_subcode 1885014), even when `customConversionId` is also present. - **TikTok:** TikTok Pixel ID, required for `goal: conversions`. - **Reddit:** Reddit pixel ID (e.g. `a2_abc123`), optional on every goal (see above).  To discover the pixels an ad account can use, call `GET /v1/accounts/{accountId}/tracking-tags?adAccountId=act_...` (each entry carries `kind` and `ownerAdAccountId`) or `GET /v1/ads/conversions/destinations`.  This differs from `GET /v1/ads/{adId}/tracking-tags`, which reads an ad's click-URL params (`url_tags`), not pixels.
+	PixelId *string `json:"pixelId,omitempty"`
+	// The event the campaign/ad group optimises against.  **Meta:** a standard event like `PURCHASE`, `LEAD`, `COMPLETE_REGISTRATION`, `ADD_TO_CART`. Uppercased internally, so any case works. Required for `goal: conversions`.  **TikTok:** an `optimization_event` code (UPPER_SNAKE, not Meta's vocabulary and not PascalCase), OR the exact event name shown in TikTok Events Manager (auto-resolved to its code). Optional for `goal: conversions`.  It must be an event type your TikTok Pixel tracks; custom events are not optimizable. On rejection the error lists the event types your pixel tracks. Current taxonomy (`ON_WEB_ORDER` is deprecated):  - `SHOPPING`: Purchase - `ON_WEB_CART`: Add to Cart - `INITIATE_ORDER`: Initiate Checkout - `FORM`: Lead - `ON_WEB_REGISTER`: Complete Registration - `ON_WEB_DETAIL`: View Content  **OpenAI (ChatGPT) Ads:** a conversion event from `GET /v1/ads/conversions/destinations` (`conversionEvents[]`), given as its `id` (exact), its `eventType` (e.g. `order_created`) or its `name` (e.g. `Purchase`), both case-insensitive. It must be `optimizable` (active and not custom).  An unknown, archived or custom event returns a 400 listing the account's optimizable events. A type or name shared by several optimizable events returns a 400 asking for the id. `validateOnly: true` runs the same check and names the resolved event in its `message`.  Optional for OpenAI: when omitted, the campaign optimizes for the first optimizable event in OpenAI's own list order, which is the most recently created one.  **Reddit:** required for `goal: conversions` (400 without it). Any case. The pixel must already have received the event (422 otherwise). Accepted values:  - `PURCHASE`, `LEAD`, `ADD_TO_CART`, `PAGE_VISIT` - `COMPLETE_REGISTRATION` or `SIGN_UP` (both sent as Reddit's SIGN_UP) - `VIEW_CONTENT` or `CONTENT_VIEW` (both sent as PAGE_VISIT)
+	CustomEventType *string `json:"customEventType,omitempty"`
+	// Meta only. Pixel custom-event name to optimise against (Meta's `custom_event_str`), exactly as it appears in Events Manager and your CAPI payloads (case-sensitive, not uppercased). Same as picking a custom event in Ads Manager's conversion-event dropdown.  Requires `customEventType: OTHER`, and `OTHER` requires this field (400 either way). For rule-based Custom Conversions use `customConversionId` instead.
+	CustomEventStr *string `json:"customEventStr,omitempty"`
+	// Facebook Page ID. Used by `goal: lead_generation`. Auto-filled from the connected Page when omitted.
+	PageId *string `json:"pageId,omitempty"`
+	// App ID. Required for `goal: app_promotion`.
+	ApplicationId *string `json:"applicationId,omitempty"`
+	// App Store / Play Store listing URL. Required for `goal: app_promotion`.
+	ObjectStoreUrl *string `json:"objectStoreUrl,omitempty"`
+	// Custom Conversion ID, when optimising against one instead of a standard event. Accepted alone by this API, without `pixelId` or `customEventType`. If `pixelId` is also sent, `customEventType` is still required on the promoted_object (Meta rejects `pixel_id` without `custom_event_type`, error_subcode 1885014).
+	CustomConversionId *string `json:"customConversionId,omitempty"`
+	// Optional catalog ID. If supplied with productSetId, the set must belong to this catalog (checked by Zernio when the Meta login carries catalog_management, by Meta otherwise). A catalog ID cannot replace productSetId.
+	ProductCatalogId *string `json:"productCatalogId,omitempty"`
+	// Meta product SET ID, for example from GET /v1/ads/catalogs/{catalogId}/product-sets. Creating catalog ads needs only ads_management on the Meta login, not catalog_management.  **Where it goes.** With goal catalog_sales, on the ad set's promoted_object and on the template creative. With goal traffic, or with adSetId, only on the creative.  **Validation:**  - Zernio reads the set before creation and returns a 400 naming promotedObject.productSetId when Meta rejects the ID outright. - When Meta answers that the login lacks permission to read it (common without catalog_management, even for a set a live ad set already uses), Zernio leaves the check to Meta's own create validation, which rejects an unusable set or a catalog ID with the same 400. - When the login can also read the set's catalog (catalog_management), a mismatch with productCatalogId returns a 400 naming promotedObject.productCatalogId. Otherwise Meta judges the catalog match.  With validateOnly and a new campaign, Meta cannot dry-run the set inside the ad set, so the adSet result carries a reason. Pass existingCampaignId to dry-run it in full.
+	ProductSetId *string `json:"productSetId,omitempty"`
+	// Meta only. Offline event set (dataset) to optimise toward. Post-merger these are datasets: the id is the dataset id (for pixel-backed datasets, the pixel id).
+	OfflineConversionDataSetId *string `json:"offlineConversionDataSetId,omitempty"`
+	// Meta only. WhatsApp number on messaging-destination ad sets.
+	WhatsappPhoneNumber *string `json:"whatsappPhoneNumber,omitempty"`
 }
 
 // NewAdPromotedObject instantiates a new AdPromotedObject object
@@ -47,6 +59,38 @@ func NewAdPromotedObject() *AdPromotedObject {
 func NewAdPromotedObjectWithDefaults() *AdPromotedObject {
 	this := AdPromotedObject{}
 	return &this
+}
+
+// GetPixelId returns the PixelId field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetPixelId() string {
+	if o == nil || IsNil(o.PixelId) {
+		var ret string
+		return ret
+	}
+	return *o.PixelId
+}
+
+// GetPixelIdOk returns a tuple with the PixelId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdPromotedObject) GetPixelIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PixelId) {
+		return nil, false
+	}
+	return o.PixelId, true
+}
+
+// HasPixelId returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasPixelId() bool {
+	if o != nil && !IsNil(o.PixelId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPixelId gets a reference to the given string and assigns it to the PixelId field.
+func (o *AdPromotedObject) SetPixelId(v string) {
+	o.PixelId = &v
 }
 
 // GetCustomEventType returns the CustomEventType field value if set, zero value otherwise.
@@ -81,36 +125,36 @@ func (o *AdPromotedObject) SetCustomEventType(v string) {
 	o.CustomEventType = &v
 }
 
-// GetPixelId returns the PixelId field value if set, zero value otherwise.
-func (o *AdPromotedObject) GetPixelId() string {
-	if o == nil || IsNil(o.PixelId) {
+// GetCustomEventStr returns the CustomEventStr field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetCustomEventStr() string {
+	if o == nil || IsNil(o.CustomEventStr) {
 		var ret string
 		return ret
 	}
-	return *o.PixelId
+	return *o.CustomEventStr
 }
 
-// GetPixelIdOk returns a tuple with the PixelId field value if set, nil otherwise
+// GetCustomEventStrOk returns a tuple with the CustomEventStr field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AdPromotedObject) GetPixelIdOk() (*string, bool) {
-	if o == nil || IsNil(o.PixelId) {
+func (o *AdPromotedObject) GetCustomEventStrOk() (*string, bool) {
+	if o == nil || IsNil(o.CustomEventStr) {
 		return nil, false
 	}
-	return o.PixelId, true
+	return o.CustomEventStr, true
 }
 
-// HasPixelId returns a boolean if a field has been set.
-func (o *AdPromotedObject) HasPixelId() bool {
-	if o != nil && !IsNil(o.PixelId) {
+// HasCustomEventStr returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasCustomEventStr() bool {
+	if o != nil && !IsNil(o.CustomEventStr) {
 		return true
 	}
 
 	return false
 }
 
-// SetPixelId gets a reference to the given string and assigns it to the PixelId field.
-func (o *AdPromotedObject) SetPixelId(v string) {
-	o.PixelId = &v
+// SetCustomEventStr gets a reference to the given string and assigns it to the CustomEventStr field.
+func (o *AdPromotedObject) SetCustomEventStr(v string) {
+	o.CustomEventStr = &v
 }
 
 // GetPageId returns the PageId field value if set, zero value otherwise.
@@ -177,6 +221,102 @@ func (o *AdPromotedObject) SetApplicationId(v string) {
 	o.ApplicationId = &v
 }
 
+// GetObjectStoreUrl returns the ObjectStoreUrl field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetObjectStoreUrl() string {
+	if o == nil || IsNil(o.ObjectStoreUrl) {
+		var ret string
+		return ret
+	}
+	return *o.ObjectStoreUrl
+}
+
+// GetObjectStoreUrlOk returns a tuple with the ObjectStoreUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdPromotedObject) GetObjectStoreUrlOk() (*string, bool) {
+	if o == nil || IsNil(o.ObjectStoreUrl) {
+		return nil, false
+	}
+	return o.ObjectStoreUrl, true
+}
+
+// HasObjectStoreUrl returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasObjectStoreUrl() bool {
+	if o != nil && !IsNil(o.ObjectStoreUrl) {
+		return true
+	}
+
+	return false
+}
+
+// SetObjectStoreUrl gets a reference to the given string and assigns it to the ObjectStoreUrl field.
+func (o *AdPromotedObject) SetObjectStoreUrl(v string) {
+	o.ObjectStoreUrl = &v
+}
+
+// GetCustomConversionId returns the CustomConversionId field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetCustomConversionId() string {
+	if o == nil || IsNil(o.CustomConversionId) {
+		var ret string
+		return ret
+	}
+	return *o.CustomConversionId
+}
+
+// GetCustomConversionIdOk returns a tuple with the CustomConversionId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdPromotedObject) GetCustomConversionIdOk() (*string, bool) {
+	if o == nil || IsNil(o.CustomConversionId) {
+		return nil, false
+	}
+	return o.CustomConversionId, true
+}
+
+// HasCustomConversionId returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasCustomConversionId() bool {
+	if o != nil && !IsNil(o.CustomConversionId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCustomConversionId gets a reference to the given string and assigns it to the CustomConversionId field.
+func (o *AdPromotedObject) SetCustomConversionId(v string) {
+	o.CustomConversionId = &v
+}
+
+// GetProductCatalogId returns the ProductCatalogId field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetProductCatalogId() string {
+	if o == nil || IsNil(o.ProductCatalogId) {
+		var ret string
+		return ret
+	}
+	return *o.ProductCatalogId
+}
+
+// GetProductCatalogIdOk returns a tuple with the ProductCatalogId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdPromotedObject) GetProductCatalogIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ProductCatalogId) {
+		return nil, false
+	}
+	return o.ProductCatalogId, true
+}
+
+// HasProductCatalogId returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasProductCatalogId() bool {
+	if o != nil && !IsNil(o.ProductCatalogId) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductCatalogId gets a reference to the given string and assigns it to the ProductCatalogId field.
+func (o *AdPromotedObject) SetProductCatalogId(v string) {
+	o.ProductCatalogId = &v
+}
+
 // GetProductSetId returns the ProductSetId field value if set, zero value otherwise.
 func (o *AdPromotedObject) GetProductSetId() string {
 	if o == nil || IsNil(o.ProductSetId) {
@@ -209,6 +349,70 @@ func (o *AdPromotedObject) SetProductSetId(v string) {
 	o.ProductSetId = &v
 }
 
+// GetOfflineConversionDataSetId returns the OfflineConversionDataSetId field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetOfflineConversionDataSetId() string {
+	if o == nil || IsNil(o.OfflineConversionDataSetId) {
+		var ret string
+		return ret
+	}
+	return *o.OfflineConversionDataSetId
+}
+
+// GetOfflineConversionDataSetIdOk returns a tuple with the OfflineConversionDataSetId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdPromotedObject) GetOfflineConversionDataSetIdOk() (*string, bool) {
+	if o == nil || IsNil(o.OfflineConversionDataSetId) {
+		return nil, false
+	}
+	return o.OfflineConversionDataSetId, true
+}
+
+// HasOfflineConversionDataSetId returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasOfflineConversionDataSetId() bool {
+	if o != nil && !IsNil(o.OfflineConversionDataSetId) {
+		return true
+	}
+
+	return false
+}
+
+// SetOfflineConversionDataSetId gets a reference to the given string and assigns it to the OfflineConversionDataSetId field.
+func (o *AdPromotedObject) SetOfflineConversionDataSetId(v string) {
+	o.OfflineConversionDataSetId = &v
+}
+
+// GetWhatsappPhoneNumber returns the WhatsappPhoneNumber field value if set, zero value otherwise.
+func (o *AdPromotedObject) GetWhatsappPhoneNumber() string {
+	if o == nil || IsNil(o.WhatsappPhoneNumber) {
+		var ret string
+		return ret
+	}
+	return *o.WhatsappPhoneNumber
+}
+
+// GetWhatsappPhoneNumberOk returns a tuple with the WhatsappPhoneNumber field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdPromotedObject) GetWhatsappPhoneNumberOk() (*string, bool) {
+	if o == nil || IsNil(o.WhatsappPhoneNumber) {
+		return nil, false
+	}
+	return o.WhatsappPhoneNumber, true
+}
+
+// HasWhatsappPhoneNumber returns a boolean if a field has been set.
+func (o *AdPromotedObject) HasWhatsappPhoneNumber() bool {
+	if o != nil && !IsNil(o.WhatsappPhoneNumber) {
+		return true
+	}
+
+	return false
+}
+
+// SetWhatsappPhoneNumber gets a reference to the given string and assigns it to the WhatsappPhoneNumber field.
+func (o *AdPromotedObject) SetWhatsappPhoneNumber(v string) {
+	o.WhatsappPhoneNumber = &v
+}
+
 func (o AdPromotedObject) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -219,20 +423,38 @@ func (o AdPromotedObject) MarshalJSON() ([]byte, error) {
 
 func (o AdPromotedObject) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.CustomEventType) {
-		toSerialize["custom_event_type"] = o.CustomEventType
-	}
 	if !IsNil(o.PixelId) {
-		toSerialize["pixel_id"] = o.PixelId
+		toSerialize["pixelId"] = o.PixelId
+	}
+	if !IsNil(o.CustomEventType) {
+		toSerialize["customEventType"] = o.CustomEventType
+	}
+	if !IsNil(o.CustomEventStr) {
+		toSerialize["customEventStr"] = o.CustomEventStr
 	}
 	if !IsNil(o.PageId) {
-		toSerialize["page_id"] = o.PageId
+		toSerialize["pageId"] = o.PageId
 	}
 	if !IsNil(o.ApplicationId) {
-		toSerialize["application_id"] = o.ApplicationId
+		toSerialize["applicationId"] = o.ApplicationId
+	}
+	if !IsNil(o.ObjectStoreUrl) {
+		toSerialize["objectStoreUrl"] = o.ObjectStoreUrl
+	}
+	if !IsNil(o.CustomConversionId) {
+		toSerialize["customConversionId"] = o.CustomConversionId
+	}
+	if !IsNil(o.ProductCatalogId) {
+		toSerialize["productCatalogId"] = o.ProductCatalogId
 	}
 	if !IsNil(o.ProductSetId) {
-		toSerialize["product_set_id"] = o.ProductSetId
+		toSerialize["productSetId"] = o.ProductSetId
+	}
+	if !IsNil(o.OfflineConversionDataSetId) {
+		toSerialize["offlineConversionDataSetId"] = o.OfflineConversionDataSetId
+	}
+	if !IsNil(o.WhatsappPhoneNumber) {
+		toSerialize["whatsappPhoneNumber"] = o.WhatsappPhoneNumber
 	}
 	return toSerialize, nil
 }

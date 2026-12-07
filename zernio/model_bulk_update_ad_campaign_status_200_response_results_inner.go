@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -27,6 +27,10 @@ type BulkUpdateAdCampaignStatus200ResponseResultsInner struct {
 	// The campaign's own switch read back from the platform; null when it could not be read.
 	PlatformCampaignStatus NullableString `json:"platformCampaignStatus,omitempty"`
 	Error                  *string        `json:"error,omitempty"`
+	// Stable machine-readable reason for `error`, present on failed rows: `rate_limited` when the platform throttled the change, `not_found`, `reconnect_required`, `platform_api_error`, or `update_failed` when no finer code applies. New values may be added.
+	ErrorCode *string `json:"errorCode,omitempty"`
+	// Seconds to wait before resending this row. Present on throttled rows (`errorCode: rate_limited`) and other retryable failures.
+	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
 }
 
 // NewBulkUpdateAdCampaignStatus200ResponseResultsInner instantiates a new BulkUpdateAdCampaignStatus200ResponseResultsInner object
@@ -249,6 +253,70 @@ func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) SetError(v string) {
 	o.Error = &v
 }
 
+// GetErrorCode returns the ErrorCode field value if set, zero value otherwise.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) GetErrorCode() string {
+	if o == nil || IsNil(o.ErrorCode) {
+		var ret string
+		return ret
+	}
+	return *o.ErrorCode
+}
+
+// GetErrorCodeOk returns a tuple with the ErrorCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) GetErrorCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.ErrorCode) {
+		return nil, false
+	}
+	return o.ErrorCode, true
+}
+
+// HasErrorCode returns a boolean if a field has been set.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) HasErrorCode() bool {
+	if o != nil && !IsNil(o.ErrorCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetErrorCode gets a reference to the given string and assigns it to the ErrorCode field.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) SetErrorCode(v string) {
+	o.ErrorCode = &v
+}
+
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.RetryAfterSeconds
+}
+
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		return nil, false
+	}
+	return o.RetryAfterSeconds, true
+}
+
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
+}
+
 func (o BulkUpdateAdCampaignStatus200ResponseResultsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -276,6 +344,12 @@ func (o BulkUpdateAdCampaignStatus200ResponseResultsInner) ToMap() (map[string]i
 	}
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
+	}
+	if !IsNil(o.ErrorCode) {
+		toSerialize["errorCode"] = o.ErrorCode
+	}
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
 	return toSerialize, nil
 }

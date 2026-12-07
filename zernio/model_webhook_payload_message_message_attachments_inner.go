@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -28,6 +28,8 @@ type WebhookPayloadMessageMessageAttachmentsInner struct {
 	OriginalType *string `json:"originalType,omitempty"`
 	// MIME type of the media when Zernio knows it. On Instagram and Facebook it is set for shares resolved by content type (`originalType: \"unsupported_type\"`).
 	MimeType *string `json:"mimeType,omitempty"`
+	// Set when the media has no `url` because the platform refuses Zernio its download (TikTok without Advanced Access for direct message media).
+	UnavailableReason *string `json:"unavailableReason,omitempty"`
 	// Where to fetch the attachment. **The contract differs by platform.**  - **WhatsApp**: points at `GET /v1/whatsapp/media/{mediaId}`, an authenticated Zernio endpoint. You MUST send `Authorization: Bearer <your API key>`; without it you get `401`. Download the bytes when this webhook arrives: Meta drops inbound media after a limited retention window, then the endpoint answers `400` permanently. - **Instagram / Facebook / Telegram**: a direct platform CDN link that needs no authentication and expires on the platform's own schedule.  **Webhook attachments carry no `refreshUrl`.** It is stamped only when you read a message over REST (`GET /v1/inbox/conversations/{conversationId}/messages`).  On Instagram and Facebook the url is a signed, expiring Meta CDN link, so do not persist it. Store the message id and resolve media through `GET /v1/inbox/conversations/{conversationId}/messages/{messageId}/attachments/{index}?accountId={accountId}`, which re-mints it on demand.  Every value that URL needs is in this payload: `message.conversationId`, `message.platformMessageId`, `account.accountId`, and the attachment's zero-based position in this array.
 	Url     string                                      `json:"url"`
 	Payload *InboxWebhookMessageAttachmentsInnerPayload `json:"payload,omitempty"`
@@ -142,6 +144,38 @@ func (o *WebhookPayloadMessageMessageAttachmentsInner) SetMimeType(v string) {
 	o.MimeType = &v
 }
 
+// GetUnavailableReason returns the UnavailableReason field value if set, zero value otherwise.
+func (o *WebhookPayloadMessageMessageAttachmentsInner) GetUnavailableReason() string {
+	if o == nil || IsNil(o.UnavailableReason) {
+		var ret string
+		return ret
+	}
+	return *o.UnavailableReason
+}
+
+// GetUnavailableReasonOk returns a tuple with the UnavailableReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadMessageMessageAttachmentsInner) GetUnavailableReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.UnavailableReason) {
+		return nil, false
+	}
+	return o.UnavailableReason, true
+}
+
+// HasUnavailableReason returns a boolean if a field has been set.
+func (o *WebhookPayloadMessageMessageAttachmentsInner) HasUnavailableReason() bool {
+	if o != nil && !IsNil(o.UnavailableReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetUnavailableReason gets a reference to the given string and assigns it to the UnavailableReason field.
+func (o *WebhookPayloadMessageMessageAttachmentsInner) SetUnavailableReason(v string) {
+	o.UnavailableReason = &v
+}
+
 // GetUrl returns the Url field value
 func (o *WebhookPayloadMessageMessageAttachmentsInner) GetUrl() string {
 	if o == nil {
@@ -214,6 +248,9 @@ func (o WebhookPayloadMessageMessageAttachmentsInner) ToMap() (map[string]interf
 	}
 	if !IsNil(o.MimeType) {
 		toSerialize["mimeType"] = o.MimeType
+	}
+	if !IsNil(o.UnavailableReason) {
+		toSerialize["unavailableReason"] = o.UnavailableReason
 	}
 	toSerialize["url"] = o.Url
 	if !IsNil(o.Payload) {

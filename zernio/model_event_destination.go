@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -19,17 +19,30 @@ import (
 // checks if the EventDestination type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &EventDestination{}
 
-// EventDestination struct for EventDestination
+// EventDestination A forwarding rule: `/v1/events/destinations` and `/v1/events/forwarding-rules` answer the same rows.
 type EventDestination struct {
-	// Event destination ID, used to delete it.
+	// Rule ID, used to delete it.
 	Id        *string `json:"id,omitempty"`
 	ProfileId *string `json:"profileId,omitempty"`
 	AccountId *string `json:"accountId,omitempty"`
 	// Platform destination (pixel, conversion action, rule, ...).
 	DestinationId *string `json:"destinationId,omitempty"`
 	// Event names forwarded to this destination; null forwards every event.
-	EventNames []string   `json:"eventNames,omitempty"`
-	CreatedAt  *time.Time `json:"createdAt,omitempty"`
+	EventNames []string `json:"eventNames,omitempty"`
+	// Event sources forwarded to this destination; null forwards events from every source.
+	Sources []string `json:"sources,omitempty"`
+	// Only when an `apiSecret` was saved by this request. Google Analytics never confirms a Measurement Protocol API secret, so it is `false` there: the first events in GA4 Realtime prove the secret is right.
+	ApiSecretVerified *bool `json:"apiSecretVerified,omitempty"`
+	// Only when the destination needs a tracking tag Zernio could not set up for it (OpenAI Ads sends with the Conversions API key of the account tag, which this request mints for the rule pixel when missing). The rule is saved, but its events fail until the tag exists.
+	TrackingTagProblem *string `json:"trackingTagProblem,omitempty"`
+	// Renames events for this destination, such as `{ \"Lead\": \"Purchase\" }`; null sends every event under its own name.
+	EventNameMap  map[string]string            `json:"eventNameMap,omitempty"`
+	ValueOverride *ForwardingRuleValueOverride `json:"valueOverride,omitempty"`
+	// Forwards only events whose value matches; null forwards whatever the value.
+	ValueCondition *ForwardingRuleValueCondition `json:"valueCondition,omitempty"`
+	// The value each listed event is sent with; null sends every event with the value `valueOverride` gives it.
+	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
+	CreatedAt   *time.Time                          `json:"createdAt,omitempty"`
 }
 
 // NewEventDestination instantiates a new EventDestination object
@@ -177,9 +190,9 @@ func (o *EventDestination) SetDestinationId(v string) {
 	o.DestinationId = &v
 }
 
-// GetEventNames returns the EventNames field value if set, zero value otherwise (both if not set or set to explicit null).
+// GetEventNames returns the EventNames field value if set, zero value otherwise.
 func (o *EventDestination) GetEventNames() []string {
-	if o == nil {
+	if o == nil || IsNil(o.EventNames) {
 		var ret []string
 		return ret
 	}
@@ -188,7 +201,6 @@ func (o *EventDestination) GetEventNames() []string {
 
 // GetEventNamesOk returns a tuple with the EventNames field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *EventDestination) GetEventNamesOk() ([]string, bool) {
 	if o == nil || IsNil(o.EventNames) {
 		return nil, false
@@ -208,6 +220,230 @@ func (o *EventDestination) HasEventNames() bool {
 // SetEventNames gets a reference to the given []string and assigns it to the EventNames field.
 func (o *EventDestination) SetEventNames(v []string) {
 	o.EventNames = v
+}
+
+// GetSources returns the Sources field value if set, zero value otherwise.
+func (o *EventDestination) GetSources() []string {
+	if o == nil || IsNil(o.Sources) {
+		var ret []string
+		return ret
+	}
+	return o.Sources
+}
+
+// GetSourcesOk returns a tuple with the Sources field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetSourcesOk() ([]string, bool) {
+	if o == nil || IsNil(o.Sources) {
+		return nil, false
+	}
+	return o.Sources, true
+}
+
+// HasSources returns a boolean if a field has been set.
+func (o *EventDestination) HasSources() bool {
+	if o != nil && !IsNil(o.Sources) {
+		return true
+	}
+
+	return false
+}
+
+// SetSources gets a reference to the given []string and assigns it to the Sources field.
+func (o *EventDestination) SetSources(v []string) {
+	o.Sources = v
+}
+
+// GetApiSecretVerified returns the ApiSecretVerified field value if set, zero value otherwise.
+func (o *EventDestination) GetApiSecretVerified() bool {
+	if o == nil || IsNil(o.ApiSecretVerified) {
+		var ret bool
+		return ret
+	}
+	return *o.ApiSecretVerified
+}
+
+// GetApiSecretVerifiedOk returns a tuple with the ApiSecretVerified field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetApiSecretVerifiedOk() (*bool, bool) {
+	if o == nil || IsNil(o.ApiSecretVerified) {
+		return nil, false
+	}
+	return o.ApiSecretVerified, true
+}
+
+// HasApiSecretVerified returns a boolean if a field has been set.
+func (o *EventDestination) HasApiSecretVerified() bool {
+	if o != nil && !IsNil(o.ApiSecretVerified) {
+		return true
+	}
+
+	return false
+}
+
+// SetApiSecretVerified gets a reference to the given bool and assigns it to the ApiSecretVerified field.
+func (o *EventDestination) SetApiSecretVerified(v bool) {
+	o.ApiSecretVerified = &v
+}
+
+// GetTrackingTagProblem returns the TrackingTagProblem field value if set, zero value otherwise.
+func (o *EventDestination) GetTrackingTagProblem() string {
+	if o == nil || IsNil(o.TrackingTagProblem) {
+		var ret string
+		return ret
+	}
+	return *o.TrackingTagProblem
+}
+
+// GetTrackingTagProblemOk returns a tuple with the TrackingTagProblem field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetTrackingTagProblemOk() (*string, bool) {
+	if o == nil || IsNil(o.TrackingTagProblem) {
+		return nil, false
+	}
+	return o.TrackingTagProblem, true
+}
+
+// HasTrackingTagProblem returns a boolean if a field has been set.
+func (o *EventDestination) HasTrackingTagProblem() bool {
+	if o != nil && !IsNil(o.TrackingTagProblem) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrackingTagProblem gets a reference to the given string and assigns it to the TrackingTagProblem field.
+func (o *EventDestination) SetTrackingTagProblem(v string) {
+	o.TrackingTagProblem = &v
+}
+
+// GetEventNameMap returns the EventNameMap field value if set, zero value otherwise.
+func (o *EventDestination) GetEventNameMap() map[string]string {
+	if o == nil || IsNil(o.EventNameMap) {
+		var ret map[string]string
+		return ret
+	}
+	return o.EventNameMap
+}
+
+// GetEventNameMapOk returns a tuple with the EventNameMap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetEventNameMapOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.EventNameMap) {
+		return map[string]string{}, false
+	}
+	return o.EventNameMap, true
+}
+
+// HasEventNameMap returns a boolean if a field has been set.
+func (o *EventDestination) HasEventNameMap() bool {
+	if o != nil && !IsNil(o.EventNameMap) {
+		return true
+	}
+
+	return false
+}
+
+// SetEventNameMap gets a reference to the given map[string]string and assigns it to the EventNameMap field.
+func (o *EventDestination) SetEventNameMap(v map[string]string) {
+	o.EventNameMap = v
+}
+
+// GetValueOverride returns the ValueOverride field value if set, zero value otherwise.
+func (o *EventDestination) GetValueOverride() ForwardingRuleValueOverride {
+	if o == nil || IsNil(o.ValueOverride) {
+		var ret ForwardingRuleValueOverride
+		return ret
+	}
+	return *o.ValueOverride
+}
+
+// GetValueOverrideOk returns a tuple with the ValueOverride field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetValueOverrideOk() (*ForwardingRuleValueOverride, bool) {
+	if o == nil || IsNil(o.ValueOverride) {
+		return nil, false
+	}
+	return o.ValueOverride, true
+}
+
+// HasValueOverride returns a boolean if a field has been set.
+func (o *EventDestination) HasValueOverride() bool {
+	if o != nil && !IsNil(o.ValueOverride) {
+		return true
+	}
+
+	return false
+}
+
+// SetValueOverride gets a reference to the given ForwardingRuleValueOverride and assigns it to the ValueOverride field.
+func (o *EventDestination) SetValueOverride(v ForwardingRuleValueOverride) {
+	o.ValueOverride = &v
+}
+
+// GetValueCondition returns the ValueCondition field value if set, zero value otherwise.
+func (o *EventDestination) GetValueCondition() ForwardingRuleValueCondition {
+	if o == nil || IsNil(o.ValueCondition) {
+		var ret ForwardingRuleValueCondition
+		return ret
+	}
+	return *o.ValueCondition
+}
+
+// GetValueConditionOk returns a tuple with the ValueCondition field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetValueConditionOk() (*ForwardingRuleValueCondition, bool) {
+	if o == nil || IsNil(o.ValueCondition) {
+		return nil, false
+	}
+	return o.ValueCondition, true
+}
+
+// HasValueCondition returns a boolean if a field has been set.
+func (o *EventDestination) HasValueCondition() bool {
+	if o != nil && !IsNil(o.ValueCondition) {
+		return true
+	}
+
+	return false
+}
+
+// SetValueCondition gets a reference to the given ForwardingRuleValueCondition and assigns it to the ValueCondition field.
+func (o *EventDestination) SetValueCondition(v ForwardingRuleValueCondition) {
+	o.ValueCondition = &v
+}
+
+// GetEventValues returns the EventValues field value if set, zero value otherwise.
+func (o *EventDestination) GetEventValues() map[string]ForwardingRuleEventValue {
+	if o == nil || IsNil(o.EventValues) {
+		var ret map[string]ForwardingRuleEventValue
+		return ret
+	}
+	return o.EventValues
+}
+
+// GetEventValuesOk returns a tuple with the EventValues field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetEventValuesOk() (map[string]ForwardingRuleEventValue, bool) {
+	if o == nil || IsNil(o.EventValues) {
+		return map[string]ForwardingRuleEventValue{}, false
+	}
+	return o.EventValues, true
+}
+
+// HasEventValues returns a boolean if a field has been set.
+func (o *EventDestination) HasEventValues() bool {
+	if o != nil && !IsNil(o.EventValues) {
+		return true
+	}
+
+	return false
+}
+
+// SetEventValues gets a reference to the given map[string]ForwardingRuleEventValue and assigns it to the EventValues field.
+func (o *EventDestination) SetEventValues(v map[string]ForwardingRuleEventValue) {
+	o.EventValues = v
 }
 
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
@@ -264,8 +500,29 @@ func (o EventDestination) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DestinationId) {
 		toSerialize["destinationId"] = o.DestinationId
 	}
-	if o.EventNames != nil {
+	if !IsNil(o.EventNames) {
 		toSerialize["eventNames"] = o.EventNames
+	}
+	if !IsNil(o.Sources) {
+		toSerialize["sources"] = o.Sources
+	}
+	if !IsNil(o.ApiSecretVerified) {
+		toSerialize["apiSecretVerified"] = o.ApiSecretVerified
+	}
+	if !IsNil(o.TrackingTagProblem) {
+		toSerialize["trackingTagProblem"] = o.TrackingTagProblem
+	}
+	if !IsNil(o.EventNameMap) {
+		toSerialize["eventNameMap"] = o.EventNameMap
+	}
+	if !IsNil(o.ValueOverride) {
+		toSerialize["valueOverride"] = o.ValueOverride
+	}
+	if !IsNil(o.ValueCondition) {
+		toSerialize["valueCondition"] = o.ValueCondition
+	}
+	if !IsNil(o.EventValues) {
+		toSerialize["eventValues"] = o.EventValues
 	}
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt

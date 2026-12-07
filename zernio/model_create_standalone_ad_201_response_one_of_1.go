@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -12,7 +12,9 @@ Contact: support@zernio.com
 package zernio
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the CreateStandaloneAd201ResponseOneOf1 type satisfies the MappedNullable interface at compile time
@@ -20,11 +22,11 @@ var _ MappedNullable = &CreateStandaloneAd201ResponseOneOf1{}
 
 // CreateStandaloneAd201ResponseOneOf1 Multi-creative shape: N ads returned sharing platformCampaignId / platformAdSetId.
 type CreateStandaloneAd201ResponseOneOf1 struct {
-	Ads                []Ad               `json:"ads,omitempty"`
-	PlatformCampaignId *string            `json:"platformCampaignId,omitempty"`
-	PlatformAdSetId    *string            `json:"platformAdSetId,omitempty"`
-	AppliedDefaults    *AdAppliedDefaults `json:"appliedDefaults,omitempty"`
-	Message            *string            `json:"message,omitempty"`
+	Ads                []SingleAdWithIssues `json:"ads"`
+	PlatformCampaignId *string              `json:"platformCampaignId,omitempty"`
+	PlatformAdSetId    *string              `json:"platformAdSetId,omitempty"`
+	AppliedDefaults    *AdAppliedDefaults   `json:"appliedDefaults,omitempty"`
+	Message            *string              `json:"message,omitempty"`
 	// Meta only, present only when needed. Every object this request did not get confirmed by its first POST: found by name after Meta lost or failed its answer (`adopted`), or created by a second POST after a Meta 5xx (`repostedAfter`).  A re-POSTed object may have a twin from the first POST that Meta wrote late: check its parent for a duplicate name. Send `retryOnServerError: false` to never re-POST.
 	RecoveredWrites []MetaRecoveredWritesInner `json:"recoveredWrites,omitempty"`
 	ManagedReview   *ManagedAdReview           `json:"managedReview,omitempty"`
@@ -32,12 +34,15 @@ type CreateStandaloneAd201ResponseOneOf1 struct {
 	Warnings []string `json:"warnings,omitempty"`
 }
 
+type _CreateStandaloneAd201ResponseOneOf1 CreateStandaloneAd201ResponseOneOf1
+
 // NewCreateStandaloneAd201ResponseOneOf1 instantiates a new CreateStandaloneAd201ResponseOneOf1 object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateStandaloneAd201ResponseOneOf1() *CreateStandaloneAd201ResponseOneOf1 {
+func NewCreateStandaloneAd201ResponseOneOf1(ads []SingleAdWithIssues) *CreateStandaloneAd201ResponseOneOf1 {
 	this := CreateStandaloneAd201ResponseOneOf1{}
+	this.Ads = ads
 	return &this
 }
 
@@ -49,35 +54,27 @@ func NewCreateStandaloneAd201ResponseOneOf1WithDefaults() *CreateStandaloneAd201
 	return &this
 }
 
-// GetAds returns the Ads field value if set, zero value otherwise.
-func (o *CreateStandaloneAd201ResponseOneOf1) GetAds() []Ad {
-	if o == nil || IsNil(o.Ads) {
-		var ret []Ad
+// GetAds returns the Ads field value
+func (o *CreateStandaloneAd201ResponseOneOf1) GetAds() []SingleAdWithIssues {
+	if o == nil {
+		var ret []SingleAdWithIssues
 		return ret
 	}
+
 	return o.Ads
 }
 
-// GetAdsOk returns a tuple with the Ads field value if set, nil otherwise
+// GetAdsOk returns a tuple with the Ads field value
 // and a boolean to check if the value has been set.
-func (o *CreateStandaloneAd201ResponseOneOf1) GetAdsOk() ([]Ad, bool) {
-	if o == nil || IsNil(o.Ads) {
+func (o *CreateStandaloneAd201ResponseOneOf1) GetAdsOk() ([]SingleAdWithIssues, bool) {
+	if o == nil {
 		return nil, false
 	}
 	return o.Ads, true
 }
 
-// HasAds returns a boolean if a field has been set.
-func (o *CreateStandaloneAd201ResponseOneOf1) HasAds() bool {
-	if o != nil && !IsNil(o.Ads) {
-		return true
-	}
-
-	return false
-}
-
-// SetAds gets a reference to the given []Ad and assigns it to the Ads field.
-func (o *CreateStandaloneAd201ResponseOneOf1) SetAds(v []Ad) {
+// SetAds sets field value
+func (o *CreateStandaloneAd201ResponseOneOf1) SetAds(v []SingleAdWithIssues) {
 	o.Ads = v
 }
 
@@ -315,9 +312,7 @@ func (o CreateStandaloneAd201ResponseOneOf1) MarshalJSON() ([]byte, error) {
 
 func (o CreateStandaloneAd201ResponseOneOf1) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Ads) {
-		toSerialize["ads"] = o.Ads
-	}
+	toSerialize["ads"] = o.Ads
 	if !IsNil(o.PlatformCampaignId) {
 		toSerialize["platformCampaignId"] = o.PlatformCampaignId
 	}
@@ -340,6 +335,43 @@ func (o CreateStandaloneAd201ResponseOneOf1) ToMap() (map[string]interface{}, er
 		toSerialize["warnings"] = o.Warnings
 	}
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAd201ResponseOneOf1) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"ads",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateStandaloneAd201ResponseOneOf1 := _CreateStandaloneAd201ResponseOneOf1{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateStandaloneAd201ResponseOneOf1)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAd201ResponseOneOf1(varCreateStandaloneAd201ResponseOneOf1)
+
+	return err
 }
 
 type NullableCreateStandaloneAd201ResponseOneOf1 struct {

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -12,7 +12,9 @@ Contact: support@zernio.com
 package zernio
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the CreateStandaloneAd201ResponseOneOf type satisfies the MappedNullable interface at compile time
@@ -20,7 +22,7 @@ var _ MappedNullable = &CreateStandaloneAd201ResponseOneOf{}
 
 // CreateStandaloneAd201ResponseOneOf Legacy + attach shapes: one ad returned.
 type CreateStandaloneAd201ResponseOneOf struct {
-	Ad              *Ad                `json:"ad,omitempty"`
+	Ad              SingleAdWithIssues `json:"ad"`
 	AppliedDefaults *AdAppliedDefaults `json:"appliedDefaults,omitempty"`
 	Message         *string            `json:"message,omitempty"`
 	// Meta only, present only when needed. Every object this request did not get confirmed by its first POST: found by name after Meta lost or failed its answer (`adopted`), or created by a second POST after a Meta 5xx (`repostedAfter`).  A re-POSTed object may have a twin from the first POST that Meta wrote late: check its parent for a duplicate name. Send `retryOnServerError: false` to never re-POST.
@@ -30,12 +32,15 @@ type CreateStandaloneAd201ResponseOneOf struct {
 	Warnings []string `json:"warnings,omitempty"`
 }
 
+type _CreateStandaloneAd201ResponseOneOf CreateStandaloneAd201ResponseOneOf
+
 // NewCreateStandaloneAd201ResponseOneOf instantiates a new CreateStandaloneAd201ResponseOneOf object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateStandaloneAd201ResponseOneOf() *CreateStandaloneAd201ResponseOneOf {
+func NewCreateStandaloneAd201ResponseOneOf(ad SingleAdWithIssues) *CreateStandaloneAd201ResponseOneOf {
 	this := CreateStandaloneAd201ResponseOneOf{}
+	this.Ad = ad
 	return &this
 }
 
@@ -47,36 +52,28 @@ func NewCreateStandaloneAd201ResponseOneOfWithDefaults() *CreateStandaloneAd201R
 	return &this
 }
 
-// GetAd returns the Ad field value if set, zero value otherwise.
-func (o *CreateStandaloneAd201ResponseOneOf) GetAd() Ad {
-	if o == nil || IsNil(o.Ad) {
-		var ret Ad
+// GetAd returns the Ad field value
+func (o *CreateStandaloneAd201ResponseOneOf) GetAd() SingleAdWithIssues {
+	if o == nil {
+		var ret SingleAdWithIssues
 		return ret
 	}
-	return *o.Ad
+
+	return o.Ad
 }
 
-// GetAdOk returns a tuple with the Ad field value if set, nil otherwise
+// GetAdOk returns a tuple with the Ad field value
 // and a boolean to check if the value has been set.
-func (o *CreateStandaloneAd201ResponseOneOf) GetAdOk() (*Ad, bool) {
-	if o == nil || IsNil(o.Ad) {
+func (o *CreateStandaloneAd201ResponseOneOf) GetAdOk() (*SingleAdWithIssues, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Ad, true
+	return &o.Ad, true
 }
 
-// HasAd returns a boolean if a field has been set.
-func (o *CreateStandaloneAd201ResponseOneOf) HasAd() bool {
-	if o != nil && !IsNil(o.Ad) {
-		return true
-	}
-
-	return false
-}
-
-// SetAd gets a reference to the given Ad and assigns it to the Ad field.
-func (o *CreateStandaloneAd201ResponseOneOf) SetAd(v Ad) {
-	o.Ad = &v
+// SetAd sets field value
+func (o *CreateStandaloneAd201ResponseOneOf) SetAd(v SingleAdWithIssues) {
+	o.Ad = v
 }
 
 // GetAppliedDefaults returns the AppliedDefaults field value if set, zero value otherwise.
@@ -249,9 +246,7 @@ func (o CreateStandaloneAd201ResponseOneOf) MarshalJSON() ([]byte, error) {
 
 func (o CreateStandaloneAd201ResponseOneOf) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Ad) {
-		toSerialize["ad"] = o.Ad
-	}
+	toSerialize["ad"] = o.Ad
 	if !IsNil(o.AppliedDefaults) {
 		toSerialize["appliedDefaults"] = o.AppliedDefaults
 	}
@@ -268,6 +263,43 @@ func (o CreateStandaloneAd201ResponseOneOf) ToMap() (map[string]interface{}, err
 		toSerialize["warnings"] = o.Warnings
 	}
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAd201ResponseOneOf) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"ad",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varCreateStandaloneAd201ResponseOneOf := _CreateStandaloneAd201ResponseOneOf{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varCreateStandaloneAd201ResponseOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAd201ResponseOneOf(varCreateStandaloneAd201ResponseOneOf)
+
+	return err
 }
 
 type NullableCreateStandaloneAd201ResponseOneOf struct {

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -42,8 +42,10 @@ type GetEventsOverview200ResponsePlatformsInner struct {
 	LastEventName NullableString `json:"lastEventName,omitempty"`
 	// The platform's error on the last failed send in the last 30 days.
 	LastError NullableString `json:"lastError,omitempty"`
-	// Where to fix a failing destination. Always `null` for now.
+	// Where to fix today's refusals (a Zernio dashboard page or the platform's settings), the most frequent refusal with a known fix first; `null` when none has one.
 	FixUrl NullableString `json:"fixUrl,omitempty"`
+	// Why today's events did not reach this destination, with where to fix it: the warnings the dashboard shows. One entry for missing consent, and one per refusal reason today with its own count.  - `consent_missing`: a visitor in the EEA, UK or Switzerland (or a country that could not be told) gave no consent. - `ad_account_not_selected`: the target ad account is no longer selected on the connection. - `invalid`: Zernio refused the event before sending, such as an event time the platform would not take. - `refused`: the platform refused it, and `message` says why. Meta's setup refusals come in English with the fix.  Other drops (consent denied, an expired Google click) are counted in `droppedToday` only.
+	Warnings []GetEventsOverview200ResponsePlatformsInnerWarningsInner `json:"warnings,omitempty"`
 }
 
 // NewGetEventsOverview200ResponsePlatformsInner instantiates a new GetEventsOverview200ResponsePlatformsInner object
@@ -523,6 +525,38 @@ func (o *GetEventsOverview200ResponsePlatformsInner) UnsetFixUrl() {
 	o.FixUrl.Unset()
 }
 
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *GetEventsOverview200ResponsePlatformsInner) GetWarnings() []GetEventsOverview200ResponsePlatformsInnerWarningsInner {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []GetEventsOverview200ResponsePlatformsInnerWarningsInner
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEventsOverview200ResponsePlatformsInner) GetWarningsOk() ([]GetEventsOverview200ResponsePlatformsInnerWarningsInner, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *GetEventsOverview200ResponsePlatformsInner) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []GetEventsOverview200ResponsePlatformsInnerWarningsInner and assigns it to the Warnings field.
+func (o *GetEventsOverview200ResponsePlatformsInner) SetWarnings(v []GetEventsOverview200ResponsePlatformsInnerWarningsInner) {
+	o.Warnings = v
+}
+
 func (o GetEventsOverview200ResponsePlatformsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -571,6 +605,9 @@ func (o GetEventsOverview200ResponsePlatformsInner) ToMap() (map[string]interfac
 	}
 	if o.FixUrl.IsSet() {
 		toSerialize["fixUrl"] = o.FixUrl.Get()
+	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
 	}
 	return toSerialize, nil
 }

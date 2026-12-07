@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -12,7 +12,9 @@ Contact: support@zernio.com
 package zernio
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"time"
 )
 
@@ -21,7 +23,7 @@ var _ MappedNullable = &MetaLeadForm{}
 
 // MetaLeadForm A Meta Lead Gen form as Graph returns it, in Meta's own snake_case. Read through GET /v1/ads/lead-forms/{formId}.  Every setting POST /v1/ads/lead-forms writes is present here, so you can diff a form against what was created and detect drift from edits made in Meta's form builder.  A compound field is omitted entirely when the form has no value for it, and `fields` narrows the selection.
 type MetaLeadForm struct {
-	Id   *string `json:"id,omitempty"`
+	Id   string  `json:"id"`
 	Name *string `json:"name,omitempty"`
 	// One of ACTIVE, ARCHIVED, DELETED or DRAFT.
 	Status      *string    `json:"status,omitempty"`
@@ -49,12 +51,15 @@ type MetaLeadForm struct {
 	Questions          []MetaLeadFormQuestionsInner           `json:"questions,omitempty"`
 }
 
+type _MetaLeadForm MetaLeadForm
+
 // NewMetaLeadForm instantiates a new MetaLeadForm object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewMetaLeadForm() *MetaLeadForm {
+func NewMetaLeadForm(id string) *MetaLeadForm {
 	this := MetaLeadForm{}
+	this.Id = id
 	return &this
 }
 
@@ -66,36 +71,28 @@ func NewMetaLeadFormWithDefaults() *MetaLeadForm {
 	return &this
 }
 
-// GetId returns the Id field value if set, zero value otherwise.
+// GetId returns the Id field value
 func (o *MetaLeadForm) GetId() string {
-	if o == nil || IsNil(o.Id) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Id
+
+	return o.Id
 }
 
-// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *MetaLeadForm) GetIdOk() (*string, bool) {
-	if o == nil || IsNil(o.Id) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Id, true
+	return &o.Id, true
 }
 
-// HasId returns a boolean if a field has been set.
-func (o *MetaLeadForm) HasId() bool {
-	if o != nil && !IsNil(o.Id) {
-		return true
-	}
-
-	return false
-}
-
-// SetId gets a reference to the given string and assigns it to the Id field.
+// SetId sets field value
 func (o *MetaLeadForm) SetId(v string) {
-	o.Id = &v
+	o.Id = v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -748,9 +745,7 @@ func (o MetaLeadForm) MarshalJSON() ([]byte, error) {
 
 func (o MetaLeadForm) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Id) {
-		toSerialize["id"] = o.Id
-	}
+	toSerialize["id"] = o.Id
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
@@ -812,6 +807,43 @@ func (o MetaLeadForm) ToMap() (map[string]interface{}, error) {
 		toSerialize["questions"] = o.Questions
 	}
 	return toSerialize, nil
+}
+
+func (o *MetaLeadForm) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"id",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varMetaLeadForm := _MetaLeadForm{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varMetaLeadForm)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadForm(varMetaLeadForm)
+
+	return err
 }
 
 type NullableMetaLeadForm struct {

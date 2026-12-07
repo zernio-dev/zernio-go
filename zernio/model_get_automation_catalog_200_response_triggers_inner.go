@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -39,6 +39,8 @@ type GetAutomationCatalog200ResponseTriggersInner struct {
 	Scope map[string]interface{} `json:"scope,omitempty"`
 	// The platforms a sequence, comment to DM or flow trigger runs on.
 	Platforms []string `json:"platforms,omitempty"`
+	// The trigger types that can be added as `orTriggers` beside this one, so a DM with the keywords also starts it.
+	OrTriggers []string `json:"orTriggers,omitempty"`
 	// The facts a `filter` can compare, for an event trigger.
 	Facts []GetAutomationCatalog200ResponseTriggersInnerFactsInner `json:"facts,omitempty"`
 	// Scheduled trigger only: what it can check (`post`), with the facts of each.
@@ -322,6 +324,38 @@ func (o *GetAutomationCatalog200ResponseTriggersInner) SetPlatforms(v []string) 
 	o.Platforms = v
 }
 
+// GetOrTriggers returns the OrTriggers field value if set, zero value otherwise.
+func (o *GetAutomationCatalog200ResponseTriggersInner) GetOrTriggers() []string {
+	if o == nil || IsNil(o.OrTriggers) {
+		var ret []string
+		return ret
+	}
+	return o.OrTriggers
+}
+
+// GetOrTriggersOk returns a tuple with the OrTriggers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAutomationCatalog200ResponseTriggersInner) GetOrTriggersOk() ([]string, bool) {
+	if o == nil || IsNil(o.OrTriggers) {
+		return nil, false
+	}
+	return o.OrTriggers, true
+}
+
+// HasOrTriggers returns a boolean if a field has been set.
+func (o *GetAutomationCatalog200ResponseTriggersInner) HasOrTriggers() bool {
+	if o != nil && !IsNil(o.OrTriggers) {
+		return true
+	}
+
+	return false
+}
+
+// SetOrTriggers gets a reference to the given []string and assigns it to the OrTriggers field.
+func (o *GetAutomationCatalog200ResponseTriggersInner) SetOrTriggers(v []string) {
+	o.OrTriggers = v
+}
+
 // GetFacts returns the Facts field value if set, zero value otherwise.
 func (o *GetAutomationCatalog200ResponseTriggersInner) GetFacts() []GetAutomationCatalog200ResponseTriggersInnerFactsInner {
 	if o == nil || IsNil(o.Facts) {
@@ -594,6 +628,9 @@ func (o GetAutomationCatalog200ResponseTriggersInner) ToMap() (map[string]interf
 	}
 	if !IsNil(o.Platforms) {
 		toSerialize["platforms"] = o.Platforms
+	}
+	if !IsNil(o.OrTriggers) {
+		toSerialize["orTriggers"] = o.OrTriggers
 	}
 	if !IsNil(o.Facts) {
 		toSerialize["facts"] = o.Facts

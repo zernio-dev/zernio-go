@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -20,7 +20,7 @@ var _ MappedNullable = &SearchAdTargeting200Response{}
 
 // SearchAdTargeting200Response struct for SearchAdTargeting200Response
 type SearchAdTargeting200Response struct {
-	Results []SearchAdTargeting200ResponseResultsInner `json:"results,omitempty"`
+	Results []TargetingSearchResult `json:"results,omitempty"`
 }
 
 // NewSearchAdTargeting200Response instantiates a new SearchAdTargeting200Response object
@@ -41,9 +41,9 @@ func NewSearchAdTargeting200ResponseWithDefaults() *SearchAdTargeting200Response
 }
 
 // GetResults returns the Results field value if set, zero value otherwise.
-func (o *SearchAdTargeting200Response) GetResults() []SearchAdTargeting200ResponseResultsInner {
+func (o *SearchAdTargeting200Response) GetResults() []TargetingSearchResult {
 	if o == nil || IsNil(o.Results) {
-		var ret []SearchAdTargeting200ResponseResultsInner
+		var ret []TargetingSearchResult
 		return ret
 	}
 	return o.Results
@@ -51,7 +51,7 @@ func (o *SearchAdTargeting200Response) GetResults() []SearchAdTargeting200Respon
 
 // GetResultsOk returns a tuple with the Results field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *SearchAdTargeting200Response) GetResultsOk() ([]SearchAdTargeting200ResponseResultsInner, bool) {
+func (o *SearchAdTargeting200Response) GetResultsOk() ([]TargetingSearchResult, bool) {
 	if o == nil || IsNil(o.Results) {
 		return nil, false
 	}
@@ -67,8 +67,8 @@ func (o *SearchAdTargeting200Response) HasResults() bool {
 	return false
 }
 
-// SetResults gets a reference to the given []SearchAdTargeting200ResponseResultsInner and assigns it to the Results field.
-func (o *SearchAdTargeting200Response) SetResults(v []SearchAdTargeting200ResponseResultsInner) {
+// SetResults gets a reference to the given []TargetingSearchResult and assigns it to the Results field.
+func (o *SearchAdTargeting200Response) SetResults(v []TargetingSearchResult) {
 	o.Results = v
 }
 

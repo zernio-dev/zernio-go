@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -22,7 +22,7 @@ var _ MappedNullable = &TriggerWorkflow200ResponseExecution{}
 type TriggerWorkflow200ResponseExecution struct {
 	Id             *string                `json:"id,omitempty"`
 	Status         *string                `json:"status,omitempty"`
-	CurrentNodeId  *string                `json:"currentNodeId,omitempty"`
+	CurrentNodeId  NullableString         `json:"currentNodeId,omitempty"`
 	WaitingFor     map[string]interface{} `json:"waitingFor,omitempty"`
 	Variables      map[string]interface{} `json:"variables,omitempty"`
 	ConversationId *string                `json:"conversationId,omitempty"`
@@ -109,36 +109,47 @@ func (o *TriggerWorkflow200ResponseExecution) SetStatus(v string) {
 	o.Status = &v
 }
 
-// GetCurrentNodeId returns the CurrentNodeId field value if set, zero value otherwise.
+// GetCurrentNodeId returns the CurrentNodeId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *TriggerWorkflow200ResponseExecution) GetCurrentNodeId() string {
-	if o == nil || IsNil(o.CurrentNodeId) {
+	if o == nil || IsNil(o.CurrentNodeId.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.CurrentNodeId
+	return *o.CurrentNodeId.Get()
 }
 
 // GetCurrentNodeIdOk returns a tuple with the CurrentNodeId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *TriggerWorkflow200ResponseExecution) GetCurrentNodeIdOk() (*string, bool) {
-	if o == nil || IsNil(o.CurrentNodeId) {
+	if o == nil {
 		return nil, false
 	}
-	return o.CurrentNodeId, true
+	return o.CurrentNodeId.Get(), o.CurrentNodeId.IsSet()
 }
 
 // HasCurrentNodeId returns a boolean if a field has been set.
 func (o *TriggerWorkflow200ResponseExecution) HasCurrentNodeId() bool {
-	if o != nil && !IsNil(o.CurrentNodeId) {
+	if o != nil && o.CurrentNodeId.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetCurrentNodeId gets a reference to the given string and assigns it to the CurrentNodeId field.
+// SetCurrentNodeId gets a reference to the given NullableString and assigns it to the CurrentNodeId field.
 func (o *TriggerWorkflow200ResponseExecution) SetCurrentNodeId(v string) {
-	o.CurrentNodeId = &v
+	o.CurrentNodeId.Set(&v)
+}
+
+// SetCurrentNodeIdNil sets the value for CurrentNodeId to be an explicit nil
+func (o *TriggerWorkflow200ResponseExecution) SetCurrentNodeIdNil() {
+	o.CurrentNodeId.Set(nil)
+}
+
+// UnsetCurrentNodeId ensures that no value is present for CurrentNodeId, not even an explicit nil
+func (o *TriggerWorkflow200ResponseExecution) UnsetCurrentNodeId() {
+	o.CurrentNodeId.Unset()
 }
 
 // GetWaitingFor returns the WaitingFor field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -254,8 +265,8 @@ func (o TriggerWorkflow200ResponseExecution) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
-	if !IsNil(o.CurrentNodeId) {
-		toSerialize["currentNodeId"] = o.CurrentNodeId
+	if o.CurrentNodeId.IsSet() {
+		toSerialize["currentNodeId"] = o.CurrentNodeId.Get()
 	}
 	if o.WaitingFor != nil {
 		toSerialize["waitingFor"] = o.WaitingFor

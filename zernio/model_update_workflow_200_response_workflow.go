@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,13 +21,13 @@ var _ MappedNullable = &UpdateWorkflow200ResponseWorkflow{}
 
 // UpdateWorkflow200ResponseWorkflow struct for UpdateWorkflow200ResponseWorkflow
 type UpdateWorkflow200ResponseWorkflow struct {
-	Id          *string    `json:"id,omitempty"`
-	Name        *string    `json:"name,omitempty"`
-	Description *string    `json:"description,omitempty"`
-	Status      *string    `json:"status,omitempty"`
-	EntryNodeId *string    `json:"entryNodeId,omitempty"`
-	NodeCount   *int32     `json:"nodeCount,omitempty"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
+	Id          *string        `json:"id,omitempty"`
+	Name        *string        `json:"name,omitempty"`
+	Description NullableString `json:"description,omitempty"`
+	Status      *string        `json:"status,omitempty"`
+	EntryNodeId NullableString `json:"entryNodeId,omitempty"`
+	NodeCount   *int32         `json:"nodeCount,omitempty"`
+	UpdatedAt   *time.Time     `json:"updatedAt,omitempty"`
 }
 
 // NewUpdateWorkflow200ResponseWorkflow instantiates a new UpdateWorkflow200ResponseWorkflow object
@@ -111,36 +111,47 @@ func (o *UpdateWorkflow200ResponseWorkflow) SetName(v string) {
 	o.Name = &v
 }
 
-// GetDescription returns the Description field value if set, zero value otherwise.
+// GetDescription returns the Description field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *UpdateWorkflow200ResponseWorkflow) GetDescription() string {
-	if o == nil || IsNil(o.Description) {
+	if o == nil || IsNil(o.Description.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.Description
+	return *o.Description.Get()
 }
 
 // GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *UpdateWorkflow200ResponseWorkflow) GetDescriptionOk() (*string, bool) {
-	if o == nil || IsNil(o.Description) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Description, true
+	return o.Description.Get(), o.Description.IsSet()
 }
 
 // HasDescription returns a boolean if a field has been set.
 func (o *UpdateWorkflow200ResponseWorkflow) HasDescription() bool {
-	if o != nil && !IsNil(o.Description) {
+	if o != nil && o.Description.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetDescription gets a reference to the given string and assigns it to the Description field.
+// SetDescription gets a reference to the given NullableString and assigns it to the Description field.
 func (o *UpdateWorkflow200ResponseWorkflow) SetDescription(v string) {
-	o.Description = &v
+	o.Description.Set(&v)
+}
+
+// SetDescriptionNil sets the value for Description to be an explicit nil
+func (o *UpdateWorkflow200ResponseWorkflow) SetDescriptionNil() {
+	o.Description.Set(nil)
+}
+
+// UnsetDescription ensures that no value is present for Description, not even an explicit nil
+func (o *UpdateWorkflow200ResponseWorkflow) UnsetDescription() {
+	o.Description.Unset()
 }
 
 // GetStatus returns the Status field value if set, zero value otherwise.
@@ -175,36 +186,47 @@ func (o *UpdateWorkflow200ResponseWorkflow) SetStatus(v string) {
 	o.Status = &v
 }
 
-// GetEntryNodeId returns the EntryNodeId field value if set, zero value otherwise.
+// GetEntryNodeId returns the EntryNodeId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *UpdateWorkflow200ResponseWorkflow) GetEntryNodeId() string {
-	if o == nil || IsNil(o.EntryNodeId) {
+	if o == nil || IsNil(o.EntryNodeId.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.EntryNodeId
+	return *o.EntryNodeId.Get()
 }
 
 // GetEntryNodeIdOk returns a tuple with the EntryNodeId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *UpdateWorkflow200ResponseWorkflow) GetEntryNodeIdOk() (*string, bool) {
-	if o == nil || IsNil(o.EntryNodeId) {
+	if o == nil {
 		return nil, false
 	}
-	return o.EntryNodeId, true
+	return o.EntryNodeId.Get(), o.EntryNodeId.IsSet()
 }
 
 // HasEntryNodeId returns a boolean if a field has been set.
 func (o *UpdateWorkflow200ResponseWorkflow) HasEntryNodeId() bool {
-	if o != nil && !IsNil(o.EntryNodeId) {
+	if o != nil && o.EntryNodeId.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetEntryNodeId gets a reference to the given string and assigns it to the EntryNodeId field.
+// SetEntryNodeId gets a reference to the given NullableString and assigns it to the EntryNodeId field.
 func (o *UpdateWorkflow200ResponseWorkflow) SetEntryNodeId(v string) {
-	o.EntryNodeId = &v
+	o.EntryNodeId.Set(&v)
+}
+
+// SetEntryNodeIdNil sets the value for EntryNodeId to be an explicit nil
+func (o *UpdateWorkflow200ResponseWorkflow) SetEntryNodeIdNil() {
+	o.EntryNodeId.Set(nil)
+}
+
+// UnsetEntryNodeId ensures that no value is present for EntryNodeId, not even an explicit nil
+func (o *UpdateWorkflow200ResponseWorkflow) UnsetEntryNodeId() {
+	o.EntryNodeId.Unset()
 }
 
 // GetNodeCount returns the NodeCount field value if set, zero value otherwise.
@@ -287,14 +309,14 @@ func (o UpdateWorkflow200ResponseWorkflow) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
-	if !IsNil(o.Description) {
-		toSerialize["description"] = o.Description
+	if o.Description.IsSet() {
+		toSerialize["description"] = o.Description.Get()
 	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
-	if !IsNil(o.EntryNodeId) {
-		toSerialize["entryNodeId"] = o.EntryNodeId
+	if o.EntryNodeId.IsSet() {
+		toSerialize["entryNodeId"] = o.EntryNodeId.Get()
 	}
 	if !IsNil(o.NodeCount) {
 		toSerialize["nodeCount"] = o.NodeCount

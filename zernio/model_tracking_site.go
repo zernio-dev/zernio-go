@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -37,6 +37,16 @@ type TrackingSite struct {
 	// The site's own Google tags (Tag Manager, GA4, Google Ads) its own-domain path relays to Google, so they load and measure from the site's domain.
 	GoogleTagIds []string                 `json:"googleTagIds,omitempty"`
 	ConsentMode  *TrackingSiteConsentMode `json:"consentMode,omitempty"`
+	// `auto`: the profile's ad accounts get a forwarding rule for the site's conversions when it is set up. `manual`: only the forwarding rules you create.
+	DestinationsMode *string `json:"destinationsMode,omitempty"`
+	// Which amount a purchase carries as its conversion value.
+	ConversionValue *string `json:"conversionValue,omitempty"`
+	// The site's own event names, each recorded as `as` and, when `conversion` is true, stored and forwarded as a conversion.
+	CustomEvents []TrackingSiteCustomEventsInner `json:"customEvents,omitempty"`
+	// A submitted form with an email or phone becomes a lead, besides its Lead conversion.
+	CaptureLeads *bool `json:"captureLeads,omitempty"`
+	// The tag turns a booking or form submission in an embedded widget (Calendly, Cal.com, HubSpot, Typeform, Jotform) into a `Schedule` or `Lead`.
+	CaptureWidgets *bool `json:"captureWidgets,omitempty"`
 	// The ad pixels the tag loads itself. In the EEA, UK and Switzerland none loads before the visitor accepts on the site's consent banner; elsewhere `consentMode` decides.
 	Pixels []TrackingSitePixel `json:"pixels,omitempty"`
 	// The tag writes the answer on the site's consent banner into Google Consent Mode v2: denied by default in the EEA, UK and Switzerland, then updated. On for sites created from November 2026.
@@ -449,6 +459,166 @@ func (o *TrackingSite) SetConsentMode(v TrackingSiteConsentMode) {
 	o.ConsentMode = &v
 }
 
+// GetDestinationsMode returns the DestinationsMode field value if set, zero value otherwise.
+func (o *TrackingSite) GetDestinationsMode() string {
+	if o == nil || IsNil(o.DestinationsMode) {
+		var ret string
+		return ret
+	}
+	return *o.DestinationsMode
+}
+
+// GetDestinationsModeOk returns a tuple with the DestinationsMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSite) GetDestinationsModeOk() (*string, bool) {
+	if o == nil || IsNil(o.DestinationsMode) {
+		return nil, false
+	}
+	return o.DestinationsMode, true
+}
+
+// HasDestinationsMode returns a boolean if a field has been set.
+func (o *TrackingSite) HasDestinationsMode() bool {
+	if o != nil && !IsNil(o.DestinationsMode) {
+		return true
+	}
+
+	return false
+}
+
+// SetDestinationsMode gets a reference to the given string and assigns it to the DestinationsMode field.
+func (o *TrackingSite) SetDestinationsMode(v string) {
+	o.DestinationsMode = &v
+}
+
+// GetConversionValue returns the ConversionValue field value if set, zero value otherwise.
+func (o *TrackingSite) GetConversionValue() string {
+	if o == nil || IsNil(o.ConversionValue) {
+		var ret string
+		return ret
+	}
+	return *o.ConversionValue
+}
+
+// GetConversionValueOk returns a tuple with the ConversionValue field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSite) GetConversionValueOk() (*string, bool) {
+	if o == nil || IsNil(o.ConversionValue) {
+		return nil, false
+	}
+	return o.ConversionValue, true
+}
+
+// HasConversionValue returns a boolean if a field has been set.
+func (o *TrackingSite) HasConversionValue() bool {
+	if o != nil && !IsNil(o.ConversionValue) {
+		return true
+	}
+
+	return false
+}
+
+// SetConversionValue gets a reference to the given string and assigns it to the ConversionValue field.
+func (o *TrackingSite) SetConversionValue(v string) {
+	o.ConversionValue = &v
+}
+
+// GetCustomEvents returns the CustomEvents field value if set, zero value otherwise.
+func (o *TrackingSite) GetCustomEvents() []TrackingSiteCustomEventsInner {
+	if o == nil || IsNil(o.CustomEvents) {
+		var ret []TrackingSiteCustomEventsInner
+		return ret
+	}
+	return o.CustomEvents
+}
+
+// GetCustomEventsOk returns a tuple with the CustomEvents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSite) GetCustomEventsOk() ([]TrackingSiteCustomEventsInner, bool) {
+	if o == nil || IsNil(o.CustomEvents) {
+		return nil, false
+	}
+	return o.CustomEvents, true
+}
+
+// HasCustomEvents returns a boolean if a field has been set.
+func (o *TrackingSite) HasCustomEvents() bool {
+	if o != nil && !IsNil(o.CustomEvents) {
+		return true
+	}
+
+	return false
+}
+
+// SetCustomEvents gets a reference to the given []TrackingSiteCustomEventsInner and assigns it to the CustomEvents field.
+func (o *TrackingSite) SetCustomEvents(v []TrackingSiteCustomEventsInner) {
+	o.CustomEvents = v
+}
+
+// GetCaptureLeads returns the CaptureLeads field value if set, zero value otherwise.
+func (o *TrackingSite) GetCaptureLeads() bool {
+	if o == nil || IsNil(o.CaptureLeads) {
+		var ret bool
+		return ret
+	}
+	return *o.CaptureLeads
+}
+
+// GetCaptureLeadsOk returns a tuple with the CaptureLeads field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSite) GetCaptureLeadsOk() (*bool, bool) {
+	if o == nil || IsNil(o.CaptureLeads) {
+		return nil, false
+	}
+	return o.CaptureLeads, true
+}
+
+// HasCaptureLeads returns a boolean if a field has been set.
+func (o *TrackingSite) HasCaptureLeads() bool {
+	if o != nil && !IsNil(o.CaptureLeads) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaptureLeads gets a reference to the given bool and assigns it to the CaptureLeads field.
+func (o *TrackingSite) SetCaptureLeads(v bool) {
+	o.CaptureLeads = &v
+}
+
+// GetCaptureWidgets returns the CaptureWidgets field value if set, zero value otherwise.
+func (o *TrackingSite) GetCaptureWidgets() bool {
+	if o == nil || IsNil(o.CaptureWidgets) {
+		var ret bool
+		return ret
+	}
+	return *o.CaptureWidgets
+}
+
+// GetCaptureWidgetsOk returns a tuple with the CaptureWidgets field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSite) GetCaptureWidgetsOk() (*bool, bool) {
+	if o == nil || IsNil(o.CaptureWidgets) {
+		return nil, false
+	}
+	return o.CaptureWidgets, true
+}
+
+// HasCaptureWidgets returns a boolean if a field has been set.
+func (o *TrackingSite) HasCaptureWidgets() bool {
+	if o != nil && !IsNil(o.CaptureWidgets) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaptureWidgets gets a reference to the given bool and assigns it to the CaptureWidgets field.
+func (o *TrackingSite) SetCaptureWidgets(v bool) {
+	o.CaptureWidgets = &v
+}
+
 // GetPixels returns the Pixels field value if set, zero value otherwise.
 func (o *TrackingSite) GetPixels() []TrackingSitePixel {
 	if o == nil || IsNil(o.Pixels) {
@@ -686,6 +856,21 @@ func (o TrackingSite) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ConsentMode) {
 		toSerialize["consentMode"] = o.ConsentMode
+	}
+	if !IsNil(o.DestinationsMode) {
+		toSerialize["destinationsMode"] = o.DestinationsMode
+	}
+	if !IsNil(o.ConversionValue) {
+		toSerialize["conversionValue"] = o.ConversionValue
+	}
+	if !IsNil(o.CustomEvents) {
+		toSerialize["customEvents"] = o.CustomEvents
+	}
+	if !IsNil(o.CaptureLeads) {
+		toSerialize["captureLeads"] = o.CaptureLeads
+	}
+	if !IsNil(o.CaptureWidgets) {
+		toSerialize["captureWidgets"] = o.CaptureWidgets
 	}
 	if !IsNil(o.Pixels) {
 		toSerialize["pixels"] = o.Pixels

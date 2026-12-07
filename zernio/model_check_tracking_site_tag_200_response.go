@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -31,6 +31,8 @@ type CheckTrackingSiteTag200Response struct {
 	Failure CheckTrackingSiteTag200ResponseFailure `json:"failure"`
 	// The Google Tag Manager containers the page loads (`GTM-XXXX`).
 	TagManagerIds []string `json:"tagManagerIds"`
+	// Only when `result` is `tag-manager`: up to three of those containers, with whether their published version holds this site's tag. `holdsTag` is null when the container could not be read. Unpublished changes are not visible.
+	PublishedContainers []CheckTrackingSiteTag200ResponsePublishedContainersInner `json:"publishedContainers,omitempty"`
 	// What the site is built with (shopify, webflow, wix, squarespace, framer, highlevel, wordpress, nextjs, lovable, vite), when recognized.
 	Platform NullableString `json:"platform"`
 }
@@ -182,6 +184,38 @@ func (o *CheckTrackingSiteTag200Response) SetTagManagerIds(v []string) {
 	o.TagManagerIds = v
 }
 
+// GetPublishedContainers returns the PublishedContainers field value if set, zero value otherwise.
+func (o *CheckTrackingSiteTag200Response) GetPublishedContainers() []CheckTrackingSiteTag200ResponsePublishedContainersInner {
+	if o == nil || IsNil(o.PublishedContainers) {
+		var ret []CheckTrackingSiteTag200ResponsePublishedContainersInner
+		return ret
+	}
+	return o.PublishedContainers
+}
+
+// GetPublishedContainersOk returns a tuple with the PublishedContainers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CheckTrackingSiteTag200Response) GetPublishedContainersOk() ([]CheckTrackingSiteTag200ResponsePublishedContainersInner, bool) {
+	if o == nil || IsNil(o.PublishedContainers) {
+		return nil, false
+	}
+	return o.PublishedContainers, true
+}
+
+// HasPublishedContainers returns a boolean if a field has been set.
+func (o *CheckTrackingSiteTag200Response) HasPublishedContainers() bool {
+	if o != nil && !IsNil(o.PublishedContainers) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublishedContainers gets a reference to the given []CheckTrackingSiteTag200ResponsePublishedContainersInner and assigns it to the PublishedContainers field.
+func (o *CheckTrackingSiteTag200Response) SetPublishedContainers(v []CheckTrackingSiteTag200ResponsePublishedContainersInner) {
+	o.PublishedContainers = v
+}
+
 // GetPlatform returns the Platform field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *CheckTrackingSiteTag200Response) GetPlatform() string {
@@ -223,6 +257,9 @@ func (o CheckTrackingSiteTag200Response) ToMap() (map[string]interface{}, error)
 	toSerialize["form"] = o.Form.Get()
 	toSerialize["failure"] = o.Failure
 	toSerialize["tagManagerIds"] = o.TagManagerIds
+	if !IsNil(o.PublishedContainers) {
+		toSerialize["publishedContainers"] = o.PublishedContainers
+	}
 	toSerialize["platform"] = o.Platform.Get()
 	return toSerialize, nil
 }

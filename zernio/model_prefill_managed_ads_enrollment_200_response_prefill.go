@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -22,9 +22,10 @@ var _ MappedNullable = &PrefillManagedAdsEnrollment200ResponsePrefill{}
 
 // PrefillManagedAdsEnrollment200ResponsePrefill struct for PrefillManagedAdsEnrollment200ResponsePrefill
 type PrefillManagedAdsEnrollment200ResponsePrefill struct {
-	LegalName         NullableString `json:"legalName"`
-	RegisteredAddress NullableString `json:"registeredAddress"`
-	Source            NullableString `json:"source"`
+	LegalName         NullableString                                        `json:"legalName"`
+	RegisteredAddress NullableString                                        `json:"registeredAddress"`
+	Source            NullableString                                        `json:"source"`
+	Website           *PrefillManagedAdsEnrollment200ResponsePrefillWebsite `json:"website,omitempty"`
 }
 
 type _PrefillManagedAdsEnrollment200ResponsePrefill PrefillManagedAdsEnrollment200ResponsePrefill
@@ -127,6 +128,38 @@ func (o *PrefillManagedAdsEnrollment200ResponsePrefill) SetSource(v string) {
 	o.Source.Set(&v)
 }
 
+// GetWebsite returns the Website field value if set, zero value otherwise.
+func (o *PrefillManagedAdsEnrollment200ResponsePrefill) GetWebsite() PrefillManagedAdsEnrollment200ResponsePrefillWebsite {
+	if o == nil || IsNil(o.Website) {
+		var ret PrefillManagedAdsEnrollment200ResponsePrefillWebsite
+		return ret
+	}
+	return *o.Website
+}
+
+// GetWebsiteOk returns a tuple with the Website field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PrefillManagedAdsEnrollment200ResponsePrefill) GetWebsiteOk() (*PrefillManagedAdsEnrollment200ResponsePrefillWebsite, bool) {
+	if o == nil || IsNil(o.Website) {
+		return nil, false
+	}
+	return o.Website, true
+}
+
+// HasWebsite returns a boolean if a field has been set.
+func (o *PrefillManagedAdsEnrollment200ResponsePrefill) HasWebsite() bool {
+	if o != nil && !IsNil(o.Website) {
+		return true
+	}
+
+	return false
+}
+
+// SetWebsite gets a reference to the given PrefillManagedAdsEnrollment200ResponsePrefillWebsite and assigns it to the Website field.
+func (o *PrefillManagedAdsEnrollment200ResponsePrefill) SetWebsite(v PrefillManagedAdsEnrollment200ResponsePrefillWebsite) {
+	o.Website = &v
+}
+
 func (o PrefillManagedAdsEnrollment200ResponsePrefill) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -140,6 +173,9 @@ func (o PrefillManagedAdsEnrollment200ResponsePrefill) ToMap() (map[string]inter
 	toSerialize["legalName"] = o.LegalName.Get()
 	toSerialize["registeredAddress"] = o.RegisteredAddress.Get()
 	toSerialize["source"] = o.Source.Get()
+	if !IsNil(o.Website) {
+		toSerialize["website"] = o.Website
+	}
 	return toSerialize, nil
 }
 

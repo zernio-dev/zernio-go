@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -89,7 +89,15 @@ type AdDailyMetrics struct {
 	CostPerThruplay     *float32            `json:"costPerThruplay,omitempty"`
 	Funnel              *AdFunnelCounts     `json:"funnel,omitempty"`
 	EngagementBreakdown *AdEngagementCounts `json:"engagementBreakdown,omitempty"`
-	// Present on individual ads only, not on campaign aggregations
+	// GET /v1/ads/{adId}/analytics `summary` only. Total seconds watched over the range (each day's `videoAvgTimeWatchedActions` times its `videoPlayActions`).
+	VideoTotalWatchTime *float32 `json:"videoTotalWatchTime,omitempty"`
+	// Meta only, GET /v1/ads/{adId}/analytics only. Meta's `quality_ranking` (e.g. `ABOVE_AVERAGE`), verbatim. On `summary` it is the last day's value. Absent when Meta reports none.
+	QualityRanking *string `json:"qualityRanking,omitempty"`
+	// Meta only, GET /v1/ads/{adId}/analytics only. Meta's `engagement_rate_ranking`, verbatim. On `summary` it is the last day's value. Absent when Meta reports none.
+	EngagementRateRanking *string `json:"engagementRateRanking,omitempty"`
+	// Meta only, GET /v1/ads/{adId}/analytics only. Meta's `conversion_rate_ranking`, verbatim. On `summary` it is the last day's value. Absent when Meta reports none.
+	ConversionRateRanking *string `json:"conversionRateRanking,omitempty"`
+	// Present on individual ads only, not on campaign aggregations. Null when the ad has never been synced or has no stored metrics in the range.
 	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
 	// Calendar day (YYYY-MM-DD) these metrics apply to.
 	Date *string `json:"date,omitempty"`
@@ -1296,6 +1304,134 @@ func (o *AdDailyMetrics) SetEngagementBreakdown(v AdEngagementCounts) {
 	o.EngagementBreakdown = &v
 }
 
+// GetVideoTotalWatchTime returns the VideoTotalWatchTime field value if set, zero value otherwise.
+func (o *AdDailyMetrics) GetVideoTotalWatchTime() float32 {
+	if o == nil || IsNil(o.VideoTotalWatchTime) {
+		var ret float32
+		return ret
+	}
+	return *o.VideoTotalWatchTime
+}
+
+// GetVideoTotalWatchTimeOk returns a tuple with the VideoTotalWatchTime field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdDailyMetrics) GetVideoTotalWatchTimeOk() (*float32, bool) {
+	if o == nil || IsNil(o.VideoTotalWatchTime) {
+		return nil, false
+	}
+	return o.VideoTotalWatchTime, true
+}
+
+// HasVideoTotalWatchTime returns a boolean if a field has been set.
+func (o *AdDailyMetrics) HasVideoTotalWatchTime() bool {
+	if o != nil && !IsNil(o.VideoTotalWatchTime) {
+		return true
+	}
+
+	return false
+}
+
+// SetVideoTotalWatchTime gets a reference to the given float32 and assigns it to the VideoTotalWatchTime field.
+func (o *AdDailyMetrics) SetVideoTotalWatchTime(v float32) {
+	o.VideoTotalWatchTime = &v
+}
+
+// GetQualityRanking returns the QualityRanking field value if set, zero value otherwise.
+func (o *AdDailyMetrics) GetQualityRanking() string {
+	if o == nil || IsNil(o.QualityRanking) {
+		var ret string
+		return ret
+	}
+	return *o.QualityRanking
+}
+
+// GetQualityRankingOk returns a tuple with the QualityRanking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdDailyMetrics) GetQualityRankingOk() (*string, bool) {
+	if o == nil || IsNil(o.QualityRanking) {
+		return nil, false
+	}
+	return o.QualityRanking, true
+}
+
+// HasQualityRanking returns a boolean if a field has been set.
+func (o *AdDailyMetrics) HasQualityRanking() bool {
+	if o != nil && !IsNil(o.QualityRanking) {
+		return true
+	}
+
+	return false
+}
+
+// SetQualityRanking gets a reference to the given string and assigns it to the QualityRanking field.
+func (o *AdDailyMetrics) SetQualityRanking(v string) {
+	o.QualityRanking = &v
+}
+
+// GetEngagementRateRanking returns the EngagementRateRanking field value if set, zero value otherwise.
+func (o *AdDailyMetrics) GetEngagementRateRanking() string {
+	if o == nil || IsNil(o.EngagementRateRanking) {
+		var ret string
+		return ret
+	}
+	return *o.EngagementRateRanking
+}
+
+// GetEngagementRateRankingOk returns a tuple with the EngagementRateRanking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdDailyMetrics) GetEngagementRateRankingOk() (*string, bool) {
+	if o == nil || IsNil(o.EngagementRateRanking) {
+		return nil, false
+	}
+	return o.EngagementRateRanking, true
+}
+
+// HasEngagementRateRanking returns a boolean if a field has been set.
+func (o *AdDailyMetrics) HasEngagementRateRanking() bool {
+	if o != nil && !IsNil(o.EngagementRateRanking) {
+		return true
+	}
+
+	return false
+}
+
+// SetEngagementRateRanking gets a reference to the given string and assigns it to the EngagementRateRanking field.
+func (o *AdDailyMetrics) SetEngagementRateRanking(v string) {
+	o.EngagementRateRanking = &v
+}
+
+// GetConversionRateRanking returns the ConversionRateRanking field value if set, zero value otherwise.
+func (o *AdDailyMetrics) GetConversionRateRanking() string {
+	if o == nil || IsNil(o.ConversionRateRanking) {
+		var ret string
+		return ret
+	}
+	return *o.ConversionRateRanking
+}
+
+// GetConversionRateRankingOk returns a tuple with the ConversionRateRanking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdDailyMetrics) GetConversionRateRankingOk() (*string, bool) {
+	if o == nil || IsNil(o.ConversionRateRanking) {
+		return nil, false
+	}
+	return o.ConversionRateRanking, true
+}
+
+// HasConversionRateRanking returns a boolean if a field has been set.
+func (o *AdDailyMetrics) HasConversionRateRanking() bool {
+	if o != nil && !IsNil(o.ConversionRateRanking) {
+		return true
+	}
+
+	return false
+}
+
+// SetConversionRateRanking gets a reference to the given string and assigns it to the ConversionRateRanking field.
+func (o *AdDailyMetrics) SetConversionRateRanking(v string) {
+	o.ConversionRateRanking = &v
+}
+
 // GetLastSyncedAt returns the LastSyncedAt field value if set, zero value otherwise.
 func (o *AdDailyMetrics) GetLastSyncedAt() time.Time {
 	if o == nil || IsNil(o.LastSyncedAt) {
@@ -1480,6 +1616,18 @@ func (o AdDailyMetrics) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.EngagementBreakdown) {
 		toSerialize["engagementBreakdown"] = o.EngagementBreakdown
+	}
+	if !IsNil(o.VideoTotalWatchTime) {
+		toSerialize["videoTotalWatchTime"] = o.VideoTotalWatchTime
+	}
+	if !IsNil(o.QualityRanking) {
+		toSerialize["qualityRanking"] = o.QualityRanking
+	}
+	if !IsNil(o.EngagementRateRanking) {
+		toSerialize["engagementRateRanking"] = o.EngagementRateRanking
+	}
+	if !IsNil(o.ConversionRateRanking) {
+		toSerialize["conversionRateRanking"] = o.ConversionRateRanking
 	}
 	if !IsNil(o.LastSyncedAt) {
 		toSerialize["lastSyncedAt"] = o.LastSyncedAt

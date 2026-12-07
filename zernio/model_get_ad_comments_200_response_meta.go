@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -31,8 +31,8 @@ type GetAdComments200ResponseMeta struct {
 	LinkedinAccountId *string `json:"linkedinAccountId,omitempty"`
 	// The placement these comments are for, useful when you didn't pass ?placement= and want to know which one you got.
 	Placement *string `json:"placement,omitempty"`
-	// Internal Zernio ad ID.
-	AdId string `json:"adId"`
+	// Internal Zernio ad ID. Null when the id you passed is a Meta post that Zernio found as an ad's dark post but holds no ad for.
+	AdId NullableString `json:"adId"`
 	// Platform ad ID.
 	PlatformAdId *string `json:"platformAdId,omitempty"`
 	// Underlying post ID the comments belong to. effective_object_story_id for the Facebook side, effective_instagram_media_id for the Instagram side.
@@ -51,9 +51,9 @@ type GetAdComments200ResponseMeta struct {
 	InstagramPermalink *string `json:"instagramPermalink,omitempty"`
 	// Instagram-only. The connected Instagram SocialAccount these comments were read through. Pass it as `accountId` (with `effectiveStoryId` as the postId) to /v1/inbox/comments to reply/hide/delete.
 	InstagramAccountId *string `json:"instagramAccountId,omitempty"`
-	// Account ID (ads SocialAccount).
-	AccountId   string    `json:"accountId"`
-	LastUpdated time.Time `json:"lastUpdated"`
+	// Account ID (ads SocialAccount). Null when no ads connection is linked, for example a dark post whose Page has no Meta Ads connection.
+	AccountId   NullableString `json:"accountId"`
+	LastUpdated time.Time      `json:"lastUpdated"`
 }
 
 type _GetAdComments200ResponseMeta GetAdComments200ResponseMeta
@@ -62,7 +62,7 @@ type _GetAdComments200ResponseMeta GetAdComments200ResponseMeta
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetAdComments200ResponseMeta(platform string, adId string, accountId string, lastUpdated time.Time) *GetAdComments200ResponseMeta {
+func NewGetAdComments200ResponseMeta(platform string, adId NullableString, accountId NullableString, lastUpdated time.Time) *GetAdComments200ResponseMeta {
 	this := GetAdComments200ResponseMeta{}
 	this.Platform = platform
 	this.AdId = adId
@@ -200,27 +200,29 @@ func (o *GetAdComments200ResponseMeta) SetPlacement(v string) {
 }
 
 // GetAdId returns the AdId field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *GetAdComments200ResponseMeta) GetAdId() string {
-	if o == nil {
+	if o == nil || o.AdId.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.AdId
+	return *o.AdId.Get()
 }
 
 // GetAdIdOk returns a tuple with the AdId field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *GetAdComments200ResponseMeta) GetAdIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.AdId, true
+	return o.AdId.Get(), o.AdId.IsSet()
 }
 
 // SetAdId sets field value
 func (o *GetAdComments200ResponseMeta) SetAdId(v string) {
-	o.AdId = v
+	o.AdId.Set(&v)
 }
 
 // GetPlatformAdId returns the PlatformAdId field value if set, zero value otherwise.
@@ -534,27 +536,29 @@ func (o *GetAdComments200ResponseMeta) SetInstagramAccountId(v string) {
 }
 
 // GetAccountId returns the AccountId field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *GetAdComments200ResponseMeta) GetAccountId() string {
-	if o == nil {
+	if o == nil || o.AccountId.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.AccountId
+	return *o.AccountId.Get()
 }
 
 // GetAccountIdOk returns a tuple with the AccountId field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *GetAdComments200ResponseMeta) GetAccountIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.AccountId, true
+	return o.AccountId.Get(), o.AccountId.IsSet()
 }
 
 // SetAccountId sets field value
 func (o *GetAdComments200ResponseMeta) SetAccountId(v string) {
-	o.AccountId = v
+	o.AccountId.Set(&v)
 }
 
 // GetLastUpdated returns the LastUpdated field value
@@ -601,7 +605,7 @@ func (o GetAdComments200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Placement) {
 		toSerialize["placement"] = o.Placement
 	}
-	toSerialize["adId"] = o.AdId
+	toSerialize["adId"] = o.AdId.Get()
 	if !IsNil(o.PlatformAdId) {
 		toSerialize["platformAdId"] = o.PlatformAdId
 	}
@@ -629,7 +633,7 @@ func (o GetAdComments200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InstagramAccountId) {
 		toSerialize["instagramAccountId"] = o.InstagramAccountId
 	}
-	toSerialize["accountId"] = o.AccountId
+	toSerialize["accountId"] = o.AccountId.Get()
 	toSerialize["lastUpdated"] = o.LastUpdated
 	return toSerialize, nil
 }

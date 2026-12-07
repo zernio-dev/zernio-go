@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,17 +21,18 @@ var _ MappedNullable = &ListWhatsAppCalls200ResponseCallsInner{}
 
 // ListWhatsAppCalls200ResponseCallsInner struct for ListWhatsAppCalls200ResponseCallsInner
 type ListWhatsAppCalls200ResponseCallsInner struct {
-	Id              *string                                        `json:"_id,omitempty"`
-	Direction       *string                                        `json:"direction,omitempty"`
-	From            *string                                        `json:"from,omitempty"`
-	To              *string                                        `json:"to,omitempty"`
-	Status          *string                                        `json:"status,omitempty"`
-	StartedAt       *time.Time                                     `json:"startedAt,omitempty"`
-	EndedAt         *time.Time                                     `json:"endedAt,omitempty"`
-	DurationSeconds *int32                                         `json:"durationSeconds,omitempty"`
-	EndReason       *string                                        `json:"endReason,omitempty"`
-	RecordingUrl    *string                                        `json:"recordingUrl,omitempty"`
-	Billing         *ListWhatsAppCalls200ResponseCallsInnerBilling `json:"billing,omitempty"`
+	Id              *string    `json:"_id,omitempty"`
+	Direction       *string    `json:"direction,omitempty"`
+	From            *string    `json:"from,omitempty"`
+	To              *string    `json:"to,omitempty"`
+	Status          *string    `json:"status,omitempty"`
+	StartedAt       *time.Time `json:"startedAt,omitempty"`
+	EndedAt         *time.Time `json:"endedAt,omitempty"`
+	DurationSeconds *int32     `json:"durationSeconds,omitempty"`
+	// Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls.
+	EndReason    *string                                        `json:"endReason,omitempty"`
+	RecordingUrl *string                                        `json:"recordingUrl,omitempty"`
+	Billing      *ListWhatsAppCalls200ResponseCallsInnerBilling `json:"billing,omitempty"`
 }
 
 // NewListWhatsAppCalls200ResponseCallsInner instantiates a new ListWhatsAppCalls200ResponseCallsInner object

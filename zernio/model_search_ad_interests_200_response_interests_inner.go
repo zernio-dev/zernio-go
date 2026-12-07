@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -12,7 +12,9 @@ Contact: support@zernio.com
 package zernio
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the SearchAdInterests200ResponseInterestsInner type satisfies the MappedNullable interface at compile time
@@ -20,17 +22,36 @@ var _ MappedNullable = &SearchAdInterests200ResponseInterestsInner{}
 
 // SearchAdInterests200ResponseInterestsInner struct for SearchAdInterests200ResponseInterestsInner
 type SearchAdInterests200ResponseInterestsInner struct {
-	Id       *string `json:"id,omitempty"`
-	Name     *string `json:"name,omitempty"`
-	Category *string `json:"category,omitempty"`
+	// The platform's opaque id. Use as a geo `key` (regions/cities/zips/metros) or an entity `id` (interests/behaviors) in TargetingSpec. A `country` result is the exception on every platform: its id is the ISO 3166-1 alpha-2 code, which is what `targeting.countries` takes.
+	Id string `json:"id"`
+	// Human-readable label.
+	Name string `json:"name"`
+	// What the result is. Equals the requested dimension (interest, interestSuggestion, interestKeyword, behavior, hashtag, income, language, workPosition, workEmployer, workIndustry, industry, jobFunction, jobTitle, seniority, companySize, skill, community, conversationKeyword), or the location level for geo (country, region, city, zip, metro, ...).
+	Type string `json:"type"`
+	// Optional breadcrumb of parent labels (e.g. ['United States', 'California', 'Los Angeles']). Disambiguates same-named results.
+	Path []string `json:"path,omitempty"`
+	// Optional estimated reachable users for this option, when the platform returns it.
+	AudienceSize *int32 `json:"audienceSize,omitempty"`
+	// TikTok `interestKeyword` and `hashtag` results only: TikTok's availability status. `EFFECTIVE` / `INEFFECTIVE` for additional interests, `ONLINE` / `OFFLINE` for hashtags. Only `EFFECTIVE` and `ONLINE` ids can be targeted.
+	Status *string `json:"status,omitempty"`
+	// ISO-3166 alpha-2 of the country a sub-country geo result (city, region, zip, metro) belongs to, when the platform reports it (Meta does). Useful to know whether a location falls under the EU DSA disclosure rules before creating the ad.
+	CountryCode *string `json:"countryCode,omitempty"`
+	// The platform's own id for the result.  - Reddit `community` results: Reddit's own subreddit id (the `id` is the name). - `country` results: the platform's own id for the country, which `id` replaced with the ISO code. TikTok's native location_id (a GeoNames id such as 2635167 for GB), Meta's country key, Google's geo target constant id, X's targeting value, LinkedIn's geo URN. - Other results: absent.  Use it to match a country against what the platform reports back, e.g. `location_ids` in a TikTok `nativeSettings` read.
+	PlatformId *string `json:"platformId,omitempty"`
+	Category   *string `json:"category,omitempty"`
 }
+
+type _SearchAdInterests200ResponseInterestsInner SearchAdInterests200ResponseInterestsInner
 
 // NewSearchAdInterests200ResponseInterestsInner instantiates a new SearchAdInterests200ResponseInterestsInner object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSearchAdInterests200ResponseInterestsInner() *SearchAdInterests200ResponseInterestsInner {
+func NewSearchAdInterests200ResponseInterestsInner(id string, name string, type_ string) *SearchAdInterests200ResponseInterestsInner {
 	this := SearchAdInterests200ResponseInterestsInner{}
+	this.Id = id
+	this.Name = name
+	this.Type = type_
 	return &this
 }
 
@@ -42,68 +63,236 @@ func NewSearchAdInterests200ResponseInterestsInnerWithDefaults() *SearchAdIntere
 	return &this
 }
 
-// GetId returns the Id field value if set, zero value otherwise.
+// GetId returns the Id field value
 func (o *SearchAdInterests200ResponseInterestsInner) GetId() string {
-	if o == nil || IsNil(o.Id) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Id
+
+	return o.Id
 }
 
-// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *SearchAdInterests200ResponseInterestsInner) GetIdOk() (*string, bool) {
-	if o == nil || IsNil(o.Id) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Id, true
+	return &o.Id, true
 }
 
-// HasId returns a boolean if a field has been set.
-func (o *SearchAdInterests200ResponseInterestsInner) HasId() bool {
-	if o != nil && !IsNil(o.Id) {
-		return true
-	}
-
-	return false
-}
-
-// SetId gets a reference to the given string and assigns it to the Id field.
+// SetId sets field value
 func (o *SearchAdInterests200ResponseInterestsInner) SetId(v string) {
-	o.Id = &v
+	o.Id = v
 }
 
-// GetName returns the Name field value if set, zero value otherwise.
+// GetName returns the Name field value
 func (o *SearchAdInterests200ResponseInterestsInner) GetName() string {
-	if o == nil || IsNil(o.Name) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Name
+
+	return o.Name
 }
 
-// GetNameOk returns a tuple with the Name field value if set, nil otherwise
+// GetNameOk returns a tuple with the Name field value
 // and a boolean to check if the value has been set.
 func (o *SearchAdInterests200ResponseInterestsInner) GetNameOk() (*string, bool) {
-	if o == nil || IsNil(o.Name) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Name, true
+	return &o.Name, true
 }
 
-// HasName returns a boolean if a field has been set.
-func (o *SearchAdInterests200ResponseInterestsInner) HasName() bool {
-	if o != nil && !IsNil(o.Name) {
+// SetName sets field value
+func (o *SearchAdInterests200ResponseInterestsInner) SetName(v string) {
+	o.Name = v
+}
+
+// GetType returns the Type field value
+func (o *SearchAdInterests200ResponseInterestsInner) GetType() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Type
+}
+
+// GetTypeOk returns a tuple with the Type field value
+// and a boolean to check if the value has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) GetTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Type, true
+}
+
+// SetType sets field value
+func (o *SearchAdInterests200ResponseInterestsInner) SetType(v string) {
+	o.Type = v
+}
+
+// GetPath returns the Path field value if set, zero value otherwise.
+func (o *SearchAdInterests200ResponseInterestsInner) GetPath() []string {
+	if o == nil || IsNil(o.Path) {
+		var ret []string
+		return ret
+	}
+	return o.Path
+}
+
+// GetPathOk returns a tuple with the Path field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) GetPathOk() ([]string, bool) {
+	if o == nil || IsNil(o.Path) {
+		return nil, false
+	}
+	return o.Path, true
+}
+
+// HasPath returns a boolean if a field has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) HasPath() bool {
+	if o != nil && !IsNil(o.Path) {
 		return true
 	}
 
 	return false
 }
 
-// SetName gets a reference to the given string and assigns it to the Name field.
-func (o *SearchAdInterests200ResponseInterestsInner) SetName(v string) {
-	o.Name = &v
+// SetPath gets a reference to the given []string and assigns it to the Path field.
+func (o *SearchAdInterests200ResponseInterestsInner) SetPath(v []string) {
+	o.Path = v
+}
+
+// GetAudienceSize returns the AudienceSize field value if set, zero value otherwise.
+func (o *SearchAdInterests200ResponseInterestsInner) GetAudienceSize() int32 {
+	if o == nil || IsNil(o.AudienceSize) {
+		var ret int32
+		return ret
+	}
+	return *o.AudienceSize
+}
+
+// GetAudienceSizeOk returns a tuple with the AudienceSize field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) GetAudienceSizeOk() (*int32, bool) {
+	if o == nil || IsNil(o.AudienceSize) {
+		return nil, false
+	}
+	return o.AudienceSize, true
+}
+
+// HasAudienceSize returns a boolean if a field has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) HasAudienceSize() bool {
+	if o != nil && !IsNil(o.AudienceSize) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceSize gets a reference to the given int32 and assigns it to the AudienceSize field.
+func (o *SearchAdInterests200ResponseInterestsInner) SetAudienceSize(v int32) {
+	o.AudienceSize = &v
+}
+
+// GetStatus returns the Status field value if set, zero value otherwise.
+func (o *SearchAdInterests200ResponseInterestsInner) GetStatus() string {
+	if o == nil || IsNil(o.Status) {
+		var ret string
+		return ret
+	}
+	return *o.Status
+}
+
+// GetStatusOk returns a tuple with the Status field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) GetStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.Status) {
+		return nil, false
+	}
+	return o.Status, true
+}
+
+// HasStatus returns a boolean if a field has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) HasStatus() bool {
+	if o != nil && !IsNil(o.Status) {
+		return true
+	}
+
+	return false
+}
+
+// SetStatus gets a reference to the given string and assigns it to the Status field.
+func (o *SearchAdInterests200ResponseInterestsInner) SetStatus(v string) {
+	o.Status = &v
+}
+
+// GetCountryCode returns the CountryCode field value if set, zero value otherwise.
+func (o *SearchAdInterests200ResponseInterestsInner) GetCountryCode() string {
+	if o == nil || IsNil(o.CountryCode) {
+		var ret string
+		return ret
+	}
+	return *o.CountryCode
+}
+
+// GetCountryCodeOk returns a tuple with the CountryCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) GetCountryCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.CountryCode) {
+		return nil, false
+	}
+	return o.CountryCode, true
+}
+
+// HasCountryCode returns a boolean if a field has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) HasCountryCode() bool {
+	if o != nil && !IsNil(o.CountryCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetCountryCode gets a reference to the given string and assigns it to the CountryCode field.
+func (o *SearchAdInterests200ResponseInterestsInner) SetCountryCode(v string) {
+	o.CountryCode = &v
+}
+
+// GetPlatformId returns the PlatformId field value if set, zero value otherwise.
+func (o *SearchAdInterests200ResponseInterestsInner) GetPlatformId() string {
+	if o == nil || IsNil(o.PlatformId) {
+		var ret string
+		return ret
+	}
+	return *o.PlatformId
+}
+
+// GetPlatformIdOk returns a tuple with the PlatformId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) GetPlatformIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PlatformId) {
+		return nil, false
+	}
+	return o.PlatformId, true
+}
+
+// HasPlatformId returns a boolean if a field has been set.
+func (o *SearchAdInterests200ResponseInterestsInner) HasPlatformId() bool {
+	if o != nil && !IsNil(o.PlatformId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformId gets a reference to the given string and assigns it to the PlatformId field.
+func (o *SearchAdInterests200ResponseInterestsInner) SetPlatformId(v string) {
+	o.PlatformId = &v
 }
 
 // GetCategory returns the Category field value if set, zero value otherwise.
@@ -148,16 +337,67 @@ func (o SearchAdInterests200ResponseInterestsInner) MarshalJSON() ([]byte, error
 
 func (o SearchAdInterests200ResponseInterestsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Id) {
-		toSerialize["id"] = o.Id
+	toSerialize["id"] = o.Id
+	toSerialize["name"] = o.Name
+	toSerialize["type"] = o.Type
+	if !IsNil(o.Path) {
+		toSerialize["path"] = o.Path
 	}
-	if !IsNil(o.Name) {
-		toSerialize["name"] = o.Name
+	if !IsNil(o.AudienceSize) {
+		toSerialize["audienceSize"] = o.AudienceSize
+	}
+	if !IsNil(o.Status) {
+		toSerialize["status"] = o.Status
+	}
+	if !IsNil(o.CountryCode) {
+		toSerialize["countryCode"] = o.CountryCode
+	}
+	if !IsNil(o.PlatformId) {
+		toSerialize["platformId"] = o.PlatformId
 	}
 	if !IsNil(o.Category) {
 		toSerialize["category"] = o.Category
 	}
 	return toSerialize, nil
+}
+
+func (o *SearchAdInterests200ResponseInterestsInner) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"id",
+		"name",
+		"type",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
+	varSearchAdInterests200ResponseInterestsInner := _SearchAdInterests200ResponseInterestsInner{}
+
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(&varSearchAdInterests200ResponseInterestsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAdInterests200ResponseInterestsInner(varSearchAdInterests200ResponseInterestsInner)
+
+	return err
 }
 
 type NullableSearchAdInterests200ResponseInterestsInner struct {

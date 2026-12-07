@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -45,6 +45,8 @@ type AutoRecharge struct {
 	MonthRechargedCents int32 `json:"monthRechargedCents"`
 	// True while auto top-up is on but will not charge the saved card until the billing owner adds funds once (paying from the dashboard funding step, which shows the auto top-up line, also counts). Until then a balance at $0 answers 402 `insufficient_balance`.
 	AwaitsFirstPayment bool `json:"awaitsFirstPayment"`
+	// True while the rule is the default every account starts with, on but never turned on or agreed to by the billing owner (`awaitsFirstPayment` is true too). It charges nothing until a funding step asks, so the dashboard shows auto top-up as off.
+	UntouchedDefault bool `json:"untouchedDefault"`
 }
 
 type _AutoRecharge AutoRecharge
@@ -53,7 +55,7 @@ type _AutoRecharge AutoRecharge
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAutoRecharge(enabled bool, belowCents int32, toCents int32, monthlyLimitCents NullableInt32, alertBelowCents NullableInt32, disabledReason NullableString, disabledCause NullableString, retryCount int32, nextRetryAt NullableTime, monthRechargedCents int32, awaitsFirstPayment bool) *AutoRecharge {
+func NewAutoRecharge(enabled bool, belowCents int32, toCents int32, monthlyLimitCents NullableInt32, alertBelowCents NullableInt32, disabledReason NullableString, disabledCause NullableString, retryCount int32, nextRetryAt NullableTime, monthRechargedCents int32, awaitsFirstPayment bool, untouchedDefault bool) *AutoRecharge {
 	this := AutoRecharge{}
 	this.Enabled = enabled
 	this.BelowCents = belowCents
@@ -66,6 +68,7 @@ func NewAutoRecharge(enabled bool, belowCents int32, toCents int32, monthlyLimit
 	this.NextRetryAt = nextRetryAt
 	this.MonthRechargedCents = monthRechargedCents
 	this.AwaitsFirstPayment = awaitsFirstPayment
+	this.UntouchedDefault = untouchedDefault
 	return &this
 }
 
@@ -351,6 +354,30 @@ func (o *AutoRecharge) SetAwaitsFirstPayment(v bool) {
 	o.AwaitsFirstPayment = v
 }
 
+// GetUntouchedDefault returns the UntouchedDefault field value
+func (o *AutoRecharge) GetUntouchedDefault() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.UntouchedDefault
+}
+
+// GetUntouchedDefaultOk returns a tuple with the UntouchedDefault field value
+// and a boolean to check if the value has been set.
+func (o *AutoRecharge) GetUntouchedDefaultOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.UntouchedDefault, true
+}
+
+// SetUntouchedDefault sets field value
+func (o *AutoRecharge) SetUntouchedDefault(v bool) {
+	o.UntouchedDefault = v
+}
+
 func (o AutoRecharge) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -372,6 +399,7 @@ func (o AutoRecharge) ToMap() (map[string]interface{}, error) {
 	toSerialize["nextRetryAt"] = o.NextRetryAt.Get()
 	toSerialize["monthRechargedCents"] = o.MonthRechargedCents
 	toSerialize["awaitsFirstPayment"] = o.AwaitsFirstPayment
+	toSerialize["untouchedDefault"] = o.UntouchedDefault
 	return toSerialize, nil
 }
 
@@ -391,6 +419,7 @@ func (o *AutoRecharge) UnmarshalJSON(data []byte) (err error) {
 		"nextRetryAt",
 		"monthRechargedCents",
 		"awaitsFirstPayment",
+		"untouchedDefault",
 	}
 
 	allProperties := make(map[string]interface{})

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,6 @@ var _ MappedNullable = &AdWithIssues{}
 
 // AdWithIssues An `Ad` with `issuesInfo`.
 type AdWithIssues struct {
-	Id       *string `json:"_id,omitempty"`
 	Name     *string `json:"name,omitempty"`
 	Platform *string `json:"platform,omitempty"`
 	// Profile the row belongs to: the profile of its owning connection (`accountId`); when that connection no longer exists, the requested profile (`profileId` filter) that reaches the row ad account, else the profile of the oldest connection of the row owner that reaches it.
@@ -70,17 +69,65 @@ type AdWithIssues struct {
 	// Minimum ROAS as a decimal multiplier (2.0 = 2.0x ROAS). Populated when bidStrategy is `LOWEST_COST_WITH_MIN_ROAS`.  - Meta source: decoded from `bid_constraints.roas_average_floor` (Meta stores as   fixed-point int × 10000; we return the decimal). - TikTok source: `roas_bid` on the ad group (already a decimal).  Source: facebook-business-sdk-codegen api_specs/specs/AdCampaignBidConstraint.json.
 	RoasAverageFloor *float32 `json:"roasAverageFloor,omitempty"`
 	// Special ad categories declared when Zernio created this ad (`specialAdCategories` on POST /v1/ads/create or /v1/ads/boost), e.g. [\"HOUSING\"]. Empty or absent when none was declared or the ad was created outside Zernio.
-	SpecialAdCategories []string          `json:"specialAdCategories,omitempty"`
-	PromotedObject      *AdPromotedObject `json:"promotedObject,omitempty"`
-	Creative            *AdCreative       `json:"creative,omitempty"`
+	SpecialAdCategories []string                `json:"specialAdCategories,omitempty"`
+	PromotedObject      *AdFieldsPromotedObject `json:"promotedObject,omitempty"`
+	Creative            *AdFieldsCreative       `json:"creative,omitempty"`
 	// The ad set's targeting (age, gender, geo, interests, placements, audience inclusions/exclusions). May be absent if the ad set exposes no targeting or the lookup fails.  - Ads created through Zernio: the spec you supplied. - External ads (synced from Meta Ads Manager, `isExternal: true`): targeting lives at the ad set and isn't stored at ingest. On the first `GET /v1/ads/{adId}` Zernio resolves it live from Meta and caches it on the ad. - External ads, value shape: Meta's raw `targeting` shape (snake_case, e.g. `geo_locations`, `age_min`), the same object Ads Manager shows.
 	Targeting       map[string]interface{}                    `json:"targeting,omitempty"`
 	Schedule        *ListAdSets200ResponseAdSetsInnerSchedule `json:"schedule,omitempty"`
 	RejectionReason *string                                   `json:"rejectionReason,omitempty"`
 	CreatedAt       *time.Time                                `json:"createdAt,omitempty"`
 	UpdatedAt       *time.Time                                `json:"updatedAt,omitempty"`
-	// Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.  It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.  Returned by `GET /v1/ads`, `GET /v1/ads/{adId}` and the ad of the boost and update responses. The ads of `POST /v1/ads/create` carry it too, although that response schema does not list it. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.  `null` when that read found no issues, when no read has stored them yet, and on every other network.  The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.  A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
-	IssuesInfo []AdWithIssuesAllOfIssuesInfo `json:"issuesInfo,omitempty"`
+	// The Zernio user that owns the ad.
+	UserId *string `json:"userId,omitempty"`
+	// The connected account the ad was created or synced through: the posting account for ads created with POST /v1/ads/create or /v1/ads/boost, the ads account for synced ones.
+	AccountId *string                `json:"accountId,omitempty"`
+	PostId    NullableAdFieldsPostId `json:"postId,omitempty"`
+	// Boosted ads only. The platform id of the boosted post.
+	PlatformPostId *string `json:"platformPostId,omitempty"`
+	// The workflow bound to a Meta messaging ad.
+	WorkflowId *string `json:"workflowId,omitempty"`
+	// The raw platform status the delivery `status` was derived from (e.g. Meta `effective_status`).
+	PlatformStatus *string `json:"platformStatus,omitempty"`
+	// The raw platform status of the parent campaign.
+	PlatformCampaignStatus *string `json:"platformCampaignStatus,omitempty"`
+	// The platform issues reported on the parent campaign (Meta `issues_info`).
+	CampaignIssuesInfo []map[string]interface{} `json:"campaignIssuesInfo,omitempty"`
+	// Google campaign channel type (e.g. SEARCH, PERFORMANCE_MAX).
+	AdvertisingChannelType *string `json:"advertisingChannelType,omitempty"`
+	// TikTok Smart+ campaign.
+	IsSmartPlus    *bool                     `json:"isSmartPlus,omitempty"`
+	CampaignBudget *UpdateAdSetRequestBudget `json:"campaignBudget,omitempty"`
+	AdSetBudget    *UpdateAdSetRequestBudget `json:"adSetBudget,omitempty"`
+	// Where the budget lives.
+	BudgetLevel *string `json:"budgetLevel,omitempty"`
+	// Meta budget scheduling is on for the campaign.
+	IsBudgetScheduleEnabled *bool `json:"isBudgetScheduleEnabled,omitempty"`
+	// Currency of the ad account, as an ISO 4217 code.
+	Currency      *string                `json:"currency,omitempty"`
+	Tracking      *AdFieldsTracking      `json:"tracking,omitempty"`
+	AdSetLearning *AdFieldsAdSetLearning `json:"adSetLearning,omitempty"`
+	// When the ad was last synced from the platform.
+	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
+	// Internal sync bookkeeping, sent only by GET /v1/ads and GET /v1/ads/{adId}. Do not rely on it: it may be removed.
+	// Deprecated
+	InitialBackfillCounted *bool `json:"initialBackfillCounted,omitempty"`
+	// Internal sync bookkeeping, sent only by GET /v1/ads and GET /v1/ads/{adId}. Do not rely on it: it may be removed.
+	// Deprecated
+	NextSyncDueAt *time.Time `json:"nextSyncDueAt,omitempty"`
+	// Internal sync bookkeeping, sent only by GET /v1/ads and GET /v1/ads/{adId}. Do not rely on it: it may be removed.
+	// Deprecated
+	AdsSyncFailureCount *int32 `json:"adsSyncFailureCount,omitempty"`
+	// Internal sync bookkeeping, sent only by GET /v1/ads and GET /v1/ads/{adId}. Do not rely on it: it may be removed.
+	// Deprecated
+	DeletionCheckCount *int32 `json:"deletionCheckCount,omitempty"`
+	// Internal sync bookkeeping, sent only by GET /v1/ads and GET /v1/ads/{adId}, present only after a failed sync. Do not rely on it: it may be removed.
+	// Deprecated
+	LastAdsSyncError *string `json:"lastAdsSyncError,omitempty"`
+	// The ad id.
+	Id *string `json:"_id,omitempty"`
+	// Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.  It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.  Returned by `GET /v1/ads`, `GET /v1/ads/{adId}`, the ad of the boost and update responses and the ads of `POST /v1/ads/create`. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.  `null` when that read found no issues, when no read has stored them yet, and on every other network.  The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.  A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
+	IssuesInfo []AdIssuesIssuesInfoInner `json:"issuesInfo,omitempty"`
 }
 
 // NewAdWithIssues instantiates a new AdWithIssues object
@@ -98,38 +145,6 @@ func NewAdWithIssues() *AdWithIssues {
 func NewAdWithIssuesWithDefaults() *AdWithIssues {
 	this := AdWithIssues{}
 	return &this
-}
-
-// GetId returns the Id field value if set, zero value otherwise.
-func (o *AdWithIssues) GetId() string {
-	if o == nil || IsNil(o.Id) {
-		var ret string
-		return ret
-	}
-	return *o.Id
-}
-
-// GetIdOk returns a tuple with the Id field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *AdWithIssues) GetIdOk() (*string, bool) {
-	if o == nil || IsNil(o.Id) {
-		return nil, false
-	}
-	return o.Id, true
-}
-
-// HasId returns a boolean if a field has been set.
-func (o *AdWithIssues) HasId() bool {
-	if o != nil && !IsNil(o.Id) {
-		return true
-	}
-
-	return false
-}
-
-// SetId gets a reference to the given string and assigns it to the Id field.
-func (o *AdWithIssues) SetId(v string) {
-	o.Id = &v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -1104,9 +1119,9 @@ func (o *AdWithIssues) SetSpecialAdCategories(v []string) {
 }
 
 // GetPromotedObject returns the PromotedObject field value if set, zero value otherwise.
-func (o *AdWithIssues) GetPromotedObject() AdPromotedObject {
+func (o *AdWithIssues) GetPromotedObject() AdFieldsPromotedObject {
 	if o == nil || IsNil(o.PromotedObject) {
-		var ret AdPromotedObject
+		var ret AdFieldsPromotedObject
 		return ret
 	}
 	return *o.PromotedObject
@@ -1114,7 +1129,7 @@ func (o *AdWithIssues) GetPromotedObject() AdPromotedObject {
 
 // GetPromotedObjectOk returns a tuple with the PromotedObject field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AdWithIssues) GetPromotedObjectOk() (*AdPromotedObject, bool) {
+func (o *AdWithIssues) GetPromotedObjectOk() (*AdFieldsPromotedObject, bool) {
 	if o == nil || IsNil(o.PromotedObject) {
 		return nil, false
 	}
@@ -1130,15 +1145,15 @@ func (o *AdWithIssues) HasPromotedObject() bool {
 	return false
 }
 
-// SetPromotedObject gets a reference to the given AdPromotedObject and assigns it to the PromotedObject field.
-func (o *AdWithIssues) SetPromotedObject(v AdPromotedObject) {
+// SetPromotedObject gets a reference to the given AdFieldsPromotedObject and assigns it to the PromotedObject field.
+func (o *AdWithIssues) SetPromotedObject(v AdFieldsPromotedObject) {
 	o.PromotedObject = &v
 }
 
 // GetCreative returns the Creative field value if set, zero value otherwise.
-func (o *AdWithIssues) GetCreative() AdCreative {
+func (o *AdWithIssues) GetCreative() AdFieldsCreative {
 	if o == nil || IsNil(o.Creative) {
-		var ret AdCreative
+		var ret AdFieldsCreative
 		return ret
 	}
 	return *o.Creative
@@ -1146,7 +1161,7 @@ func (o *AdWithIssues) GetCreative() AdCreative {
 
 // GetCreativeOk returns a tuple with the Creative field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AdWithIssues) GetCreativeOk() (*AdCreative, bool) {
+func (o *AdWithIssues) GetCreativeOk() (*AdFieldsCreative, bool) {
 	if o == nil || IsNil(o.Creative) {
 		return nil, false
 	}
@@ -1162,8 +1177,8 @@ func (o *AdWithIssues) HasCreative() bool {
 	return false
 }
 
-// SetCreative gets a reference to the given AdCreative and assigns it to the Creative field.
-func (o *AdWithIssues) SetCreative(v AdCreative) {
+// SetCreative gets a reference to the given AdFieldsCreative and assigns it to the Creative field.
+func (o *AdWithIssues) SetCreative(v AdFieldsCreative) {
 	o.Creative = &v
 }
 
@@ -1327,10 +1342,804 @@ func (o *AdWithIssues) SetUpdatedAt(v time.Time) {
 	o.UpdatedAt = &v
 }
 
-// GetIssuesInfo returns the IssuesInfo field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *AdWithIssues) GetIssuesInfo() []AdWithIssuesAllOfIssuesInfo {
+// GetUserId returns the UserId field value if set, zero value otherwise.
+func (o *AdWithIssues) GetUserId() string {
+	if o == nil || IsNil(o.UserId) {
+		var ret string
+		return ret
+	}
+	return *o.UserId
+}
+
+// GetUserIdOk returns a tuple with the UserId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetUserIdOk() (*string, bool) {
+	if o == nil || IsNil(o.UserId) {
+		return nil, false
+	}
+	return o.UserId, true
+}
+
+// HasUserId returns a boolean if a field has been set.
+func (o *AdWithIssues) HasUserId() bool {
+	if o != nil && !IsNil(o.UserId) {
+		return true
+	}
+
+	return false
+}
+
+// SetUserId gets a reference to the given string and assigns it to the UserId field.
+func (o *AdWithIssues) SetUserId(v string) {
+	o.UserId = &v
+}
+
+// GetAccountId returns the AccountId field value if set, zero value otherwise.
+func (o *AdWithIssues) GetAccountId() string {
+	if o == nil || IsNil(o.AccountId) {
+		var ret string
+		return ret
+	}
+	return *o.AccountId
+}
+
+// GetAccountIdOk returns a tuple with the AccountId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetAccountIdOk() (*string, bool) {
+	if o == nil || IsNil(o.AccountId) {
+		return nil, false
+	}
+	return o.AccountId, true
+}
+
+// HasAccountId returns a boolean if a field has been set.
+func (o *AdWithIssues) HasAccountId() bool {
+	if o != nil && !IsNil(o.AccountId) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountId gets a reference to the given string and assigns it to the AccountId field.
+func (o *AdWithIssues) SetAccountId(v string) {
+	o.AccountId = &v
+}
+
+// GetPostId returns the PostId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AdWithIssues) GetPostId() AdFieldsPostId {
+	if o == nil || IsNil(o.PostId.Get()) {
+		var ret AdFieldsPostId
+		return ret
+	}
+	return *o.PostId.Get()
+}
+
+// GetPostIdOk returns a tuple with the PostId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AdWithIssues) GetPostIdOk() (*AdFieldsPostId, bool) {
 	if o == nil {
-		var ret []AdWithIssuesAllOfIssuesInfo
+		return nil, false
+	}
+	return o.PostId.Get(), o.PostId.IsSet()
+}
+
+// HasPostId returns a boolean if a field has been set.
+func (o *AdWithIssues) HasPostId() bool {
+	if o != nil && o.PostId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPostId gets a reference to the given NullableAdFieldsPostId and assigns it to the PostId field.
+func (o *AdWithIssues) SetPostId(v AdFieldsPostId) {
+	o.PostId.Set(&v)
+}
+
+// SetPostIdNil sets the value for PostId to be an explicit nil
+func (o *AdWithIssues) SetPostIdNil() {
+	o.PostId.Set(nil)
+}
+
+// UnsetPostId ensures that no value is present for PostId, not even an explicit nil
+func (o *AdWithIssues) UnsetPostId() {
+	o.PostId.Unset()
+}
+
+// GetPlatformPostId returns the PlatformPostId field value if set, zero value otherwise.
+func (o *AdWithIssues) GetPlatformPostId() string {
+	if o == nil || IsNil(o.PlatformPostId) {
+		var ret string
+		return ret
+	}
+	return *o.PlatformPostId
+}
+
+// GetPlatformPostIdOk returns a tuple with the PlatformPostId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetPlatformPostIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PlatformPostId) {
+		return nil, false
+	}
+	return o.PlatformPostId, true
+}
+
+// HasPlatformPostId returns a boolean if a field has been set.
+func (o *AdWithIssues) HasPlatformPostId() bool {
+	if o != nil && !IsNil(o.PlatformPostId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformPostId gets a reference to the given string and assigns it to the PlatformPostId field.
+func (o *AdWithIssues) SetPlatformPostId(v string) {
+	o.PlatformPostId = &v
+}
+
+// GetWorkflowId returns the WorkflowId field value if set, zero value otherwise.
+func (o *AdWithIssues) GetWorkflowId() string {
+	if o == nil || IsNil(o.WorkflowId) {
+		var ret string
+		return ret
+	}
+	return *o.WorkflowId
+}
+
+// GetWorkflowIdOk returns a tuple with the WorkflowId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetWorkflowIdOk() (*string, bool) {
+	if o == nil || IsNil(o.WorkflowId) {
+		return nil, false
+	}
+	return o.WorkflowId, true
+}
+
+// HasWorkflowId returns a boolean if a field has been set.
+func (o *AdWithIssues) HasWorkflowId() bool {
+	if o != nil && !IsNil(o.WorkflowId) {
+		return true
+	}
+
+	return false
+}
+
+// SetWorkflowId gets a reference to the given string and assigns it to the WorkflowId field.
+func (o *AdWithIssues) SetWorkflowId(v string) {
+	o.WorkflowId = &v
+}
+
+// GetPlatformStatus returns the PlatformStatus field value if set, zero value otherwise.
+func (o *AdWithIssues) GetPlatformStatus() string {
+	if o == nil || IsNil(o.PlatformStatus) {
+		var ret string
+		return ret
+	}
+	return *o.PlatformStatus
+}
+
+// GetPlatformStatusOk returns a tuple with the PlatformStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetPlatformStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.PlatformStatus) {
+		return nil, false
+	}
+	return o.PlatformStatus, true
+}
+
+// HasPlatformStatus returns a boolean if a field has been set.
+func (o *AdWithIssues) HasPlatformStatus() bool {
+	if o != nil && !IsNil(o.PlatformStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformStatus gets a reference to the given string and assigns it to the PlatformStatus field.
+func (o *AdWithIssues) SetPlatformStatus(v string) {
+	o.PlatformStatus = &v
+}
+
+// GetPlatformCampaignStatus returns the PlatformCampaignStatus field value if set, zero value otherwise.
+func (o *AdWithIssues) GetPlatformCampaignStatus() string {
+	if o == nil || IsNil(o.PlatformCampaignStatus) {
+		var ret string
+		return ret
+	}
+	return *o.PlatformCampaignStatus
+}
+
+// GetPlatformCampaignStatusOk returns a tuple with the PlatformCampaignStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetPlatformCampaignStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.PlatformCampaignStatus) {
+		return nil, false
+	}
+	return o.PlatformCampaignStatus, true
+}
+
+// HasPlatformCampaignStatus returns a boolean if a field has been set.
+func (o *AdWithIssues) HasPlatformCampaignStatus() bool {
+	if o != nil && !IsNil(o.PlatformCampaignStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformCampaignStatus gets a reference to the given string and assigns it to the PlatformCampaignStatus field.
+func (o *AdWithIssues) SetPlatformCampaignStatus(v string) {
+	o.PlatformCampaignStatus = &v
+}
+
+// GetCampaignIssuesInfo returns the CampaignIssuesInfo field value if set, zero value otherwise.
+func (o *AdWithIssues) GetCampaignIssuesInfo() []map[string]interface{} {
+	if o == nil || IsNil(o.CampaignIssuesInfo) {
+		var ret []map[string]interface{}
+		return ret
+	}
+	return o.CampaignIssuesInfo
+}
+
+// GetCampaignIssuesInfoOk returns a tuple with the CampaignIssuesInfo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetCampaignIssuesInfoOk() ([]map[string]interface{}, bool) {
+	if o == nil || IsNil(o.CampaignIssuesInfo) {
+		return nil, false
+	}
+	return o.CampaignIssuesInfo, true
+}
+
+// HasCampaignIssuesInfo returns a boolean if a field has been set.
+func (o *AdWithIssues) HasCampaignIssuesInfo() bool {
+	if o != nil && !IsNil(o.CampaignIssuesInfo) {
+		return true
+	}
+
+	return false
+}
+
+// SetCampaignIssuesInfo gets a reference to the given []map[string]interface{} and assigns it to the CampaignIssuesInfo field.
+func (o *AdWithIssues) SetCampaignIssuesInfo(v []map[string]interface{}) {
+	o.CampaignIssuesInfo = v
+}
+
+// GetAdvertisingChannelType returns the AdvertisingChannelType field value if set, zero value otherwise.
+func (o *AdWithIssues) GetAdvertisingChannelType() string {
+	if o == nil || IsNil(o.AdvertisingChannelType) {
+		var ret string
+		return ret
+	}
+	return *o.AdvertisingChannelType
+}
+
+// GetAdvertisingChannelTypeOk returns a tuple with the AdvertisingChannelType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetAdvertisingChannelTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.AdvertisingChannelType) {
+		return nil, false
+	}
+	return o.AdvertisingChannelType, true
+}
+
+// HasAdvertisingChannelType returns a boolean if a field has been set.
+func (o *AdWithIssues) HasAdvertisingChannelType() bool {
+	if o != nil && !IsNil(o.AdvertisingChannelType) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdvertisingChannelType gets a reference to the given string and assigns it to the AdvertisingChannelType field.
+func (o *AdWithIssues) SetAdvertisingChannelType(v string) {
+	o.AdvertisingChannelType = &v
+}
+
+// GetIsSmartPlus returns the IsSmartPlus field value if set, zero value otherwise.
+func (o *AdWithIssues) GetIsSmartPlus() bool {
+	if o == nil || IsNil(o.IsSmartPlus) {
+		var ret bool
+		return ret
+	}
+	return *o.IsSmartPlus
+}
+
+// GetIsSmartPlusOk returns a tuple with the IsSmartPlus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetIsSmartPlusOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsSmartPlus) {
+		return nil, false
+	}
+	return o.IsSmartPlus, true
+}
+
+// HasIsSmartPlus returns a boolean if a field has been set.
+func (o *AdWithIssues) HasIsSmartPlus() bool {
+	if o != nil && !IsNil(o.IsSmartPlus) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsSmartPlus gets a reference to the given bool and assigns it to the IsSmartPlus field.
+func (o *AdWithIssues) SetIsSmartPlus(v bool) {
+	o.IsSmartPlus = &v
+}
+
+// GetCampaignBudget returns the CampaignBudget field value if set, zero value otherwise.
+func (o *AdWithIssues) GetCampaignBudget() UpdateAdSetRequestBudget {
+	if o == nil || IsNil(o.CampaignBudget) {
+		var ret UpdateAdSetRequestBudget
+		return ret
+	}
+	return *o.CampaignBudget
+}
+
+// GetCampaignBudgetOk returns a tuple with the CampaignBudget field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetCampaignBudgetOk() (*UpdateAdSetRequestBudget, bool) {
+	if o == nil || IsNil(o.CampaignBudget) {
+		return nil, false
+	}
+	return o.CampaignBudget, true
+}
+
+// HasCampaignBudget returns a boolean if a field has been set.
+func (o *AdWithIssues) HasCampaignBudget() bool {
+	if o != nil && !IsNil(o.CampaignBudget) {
+		return true
+	}
+
+	return false
+}
+
+// SetCampaignBudget gets a reference to the given UpdateAdSetRequestBudget and assigns it to the CampaignBudget field.
+func (o *AdWithIssues) SetCampaignBudget(v UpdateAdSetRequestBudget) {
+	o.CampaignBudget = &v
+}
+
+// GetAdSetBudget returns the AdSetBudget field value if set, zero value otherwise.
+func (o *AdWithIssues) GetAdSetBudget() UpdateAdSetRequestBudget {
+	if o == nil || IsNil(o.AdSetBudget) {
+		var ret UpdateAdSetRequestBudget
+		return ret
+	}
+	return *o.AdSetBudget
+}
+
+// GetAdSetBudgetOk returns a tuple with the AdSetBudget field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetAdSetBudgetOk() (*UpdateAdSetRequestBudget, bool) {
+	if o == nil || IsNil(o.AdSetBudget) {
+		return nil, false
+	}
+	return o.AdSetBudget, true
+}
+
+// HasAdSetBudget returns a boolean if a field has been set.
+func (o *AdWithIssues) HasAdSetBudget() bool {
+	if o != nil && !IsNil(o.AdSetBudget) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdSetBudget gets a reference to the given UpdateAdSetRequestBudget and assigns it to the AdSetBudget field.
+func (o *AdWithIssues) SetAdSetBudget(v UpdateAdSetRequestBudget) {
+	o.AdSetBudget = &v
+}
+
+// GetBudgetLevel returns the BudgetLevel field value if set, zero value otherwise.
+func (o *AdWithIssues) GetBudgetLevel() string {
+	if o == nil || IsNil(o.BudgetLevel) {
+		var ret string
+		return ret
+	}
+	return *o.BudgetLevel
+}
+
+// GetBudgetLevelOk returns a tuple with the BudgetLevel field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetBudgetLevelOk() (*string, bool) {
+	if o == nil || IsNil(o.BudgetLevel) {
+		return nil, false
+	}
+	return o.BudgetLevel, true
+}
+
+// HasBudgetLevel returns a boolean if a field has been set.
+func (o *AdWithIssues) HasBudgetLevel() bool {
+	if o != nil && !IsNil(o.BudgetLevel) {
+		return true
+	}
+
+	return false
+}
+
+// SetBudgetLevel gets a reference to the given string and assigns it to the BudgetLevel field.
+func (o *AdWithIssues) SetBudgetLevel(v string) {
+	o.BudgetLevel = &v
+}
+
+// GetIsBudgetScheduleEnabled returns the IsBudgetScheduleEnabled field value if set, zero value otherwise.
+func (o *AdWithIssues) GetIsBudgetScheduleEnabled() bool {
+	if o == nil || IsNil(o.IsBudgetScheduleEnabled) {
+		var ret bool
+		return ret
+	}
+	return *o.IsBudgetScheduleEnabled
+}
+
+// GetIsBudgetScheduleEnabledOk returns a tuple with the IsBudgetScheduleEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetIsBudgetScheduleEnabledOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsBudgetScheduleEnabled) {
+		return nil, false
+	}
+	return o.IsBudgetScheduleEnabled, true
+}
+
+// HasIsBudgetScheduleEnabled returns a boolean if a field has been set.
+func (o *AdWithIssues) HasIsBudgetScheduleEnabled() bool {
+	if o != nil && !IsNil(o.IsBudgetScheduleEnabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsBudgetScheduleEnabled gets a reference to the given bool and assigns it to the IsBudgetScheduleEnabled field.
+func (o *AdWithIssues) SetIsBudgetScheduleEnabled(v bool) {
+	o.IsBudgetScheduleEnabled = &v
+}
+
+// GetCurrency returns the Currency field value if set, zero value otherwise.
+func (o *AdWithIssues) GetCurrency() string {
+	if o == nil || IsNil(o.Currency) {
+		var ret string
+		return ret
+	}
+	return *o.Currency
+}
+
+// GetCurrencyOk returns a tuple with the Currency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetCurrencyOk() (*string, bool) {
+	if o == nil || IsNil(o.Currency) {
+		return nil, false
+	}
+	return o.Currency, true
+}
+
+// HasCurrency returns a boolean if a field has been set.
+func (o *AdWithIssues) HasCurrency() bool {
+	if o != nil && !IsNil(o.Currency) {
+		return true
+	}
+
+	return false
+}
+
+// SetCurrency gets a reference to the given string and assigns it to the Currency field.
+func (o *AdWithIssues) SetCurrency(v string) {
+	o.Currency = &v
+}
+
+// GetTracking returns the Tracking field value if set, zero value otherwise.
+func (o *AdWithIssues) GetTracking() AdFieldsTracking {
+	if o == nil || IsNil(o.Tracking) {
+		var ret AdFieldsTracking
+		return ret
+	}
+	return *o.Tracking
+}
+
+// GetTrackingOk returns a tuple with the Tracking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetTrackingOk() (*AdFieldsTracking, bool) {
+	if o == nil || IsNil(o.Tracking) {
+		return nil, false
+	}
+	return o.Tracking, true
+}
+
+// HasTracking returns a boolean if a field has been set.
+func (o *AdWithIssues) HasTracking() bool {
+	if o != nil && !IsNil(o.Tracking) {
+		return true
+	}
+
+	return false
+}
+
+// SetTracking gets a reference to the given AdFieldsTracking and assigns it to the Tracking field.
+func (o *AdWithIssues) SetTracking(v AdFieldsTracking) {
+	o.Tracking = &v
+}
+
+// GetAdSetLearning returns the AdSetLearning field value if set, zero value otherwise.
+func (o *AdWithIssues) GetAdSetLearning() AdFieldsAdSetLearning {
+	if o == nil || IsNil(o.AdSetLearning) {
+		var ret AdFieldsAdSetLearning
+		return ret
+	}
+	return *o.AdSetLearning
+}
+
+// GetAdSetLearningOk returns a tuple with the AdSetLearning field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetAdSetLearningOk() (*AdFieldsAdSetLearning, bool) {
+	if o == nil || IsNil(o.AdSetLearning) {
+		return nil, false
+	}
+	return o.AdSetLearning, true
+}
+
+// HasAdSetLearning returns a boolean if a field has been set.
+func (o *AdWithIssues) HasAdSetLearning() bool {
+	if o != nil && !IsNil(o.AdSetLearning) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdSetLearning gets a reference to the given AdFieldsAdSetLearning and assigns it to the AdSetLearning field.
+func (o *AdWithIssues) SetAdSetLearning(v AdFieldsAdSetLearning) {
+	o.AdSetLearning = &v
+}
+
+// GetLastSyncedAt returns the LastSyncedAt field value if set, zero value otherwise.
+func (o *AdWithIssues) GetLastSyncedAt() time.Time {
+	if o == nil || IsNil(o.LastSyncedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.LastSyncedAt
+}
+
+// GetLastSyncedAtOk returns a tuple with the LastSyncedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetLastSyncedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.LastSyncedAt) {
+		return nil, false
+	}
+	return o.LastSyncedAt, true
+}
+
+// HasLastSyncedAt returns a boolean if a field has been set.
+func (o *AdWithIssues) HasLastSyncedAt() bool {
+	if o != nil && !IsNil(o.LastSyncedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastSyncedAt gets a reference to the given time.Time and assigns it to the LastSyncedAt field.
+func (o *AdWithIssues) SetLastSyncedAt(v time.Time) {
+	o.LastSyncedAt = &v
+}
+
+// GetInitialBackfillCounted returns the InitialBackfillCounted field value if set, zero value otherwise.
+// Deprecated
+func (o *AdWithIssues) GetInitialBackfillCounted() bool {
+	if o == nil || IsNil(o.InitialBackfillCounted) {
+		var ret bool
+		return ret
+	}
+	return *o.InitialBackfillCounted
+}
+
+// GetInitialBackfillCountedOk returns a tuple with the InitialBackfillCounted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *AdWithIssues) GetInitialBackfillCountedOk() (*bool, bool) {
+	if o == nil || IsNil(o.InitialBackfillCounted) {
+		return nil, false
+	}
+	return o.InitialBackfillCounted, true
+}
+
+// HasInitialBackfillCounted returns a boolean if a field has been set.
+func (o *AdWithIssues) HasInitialBackfillCounted() bool {
+	if o != nil && !IsNil(o.InitialBackfillCounted) {
+		return true
+	}
+
+	return false
+}
+
+// SetInitialBackfillCounted gets a reference to the given bool and assigns it to the InitialBackfillCounted field.
+// Deprecated
+func (o *AdWithIssues) SetInitialBackfillCounted(v bool) {
+	o.InitialBackfillCounted = &v
+}
+
+// GetNextSyncDueAt returns the NextSyncDueAt field value if set, zero value otherwise.
+// Deprecated
+func (o *AdWithIssues) GetNextSyncDueAt() time.Time {
+	if o == nil || IsNil(o.NextSyncDueAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.NextSyncDueAt
+}
+
+// GetNextSyncDueAtOk returns a tuple with the NextSyncDueAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *AdWithIssues) GetNextSyncDueAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.NextSyncDueAt) {
+		return nil, false
+	}
+	return o.NextSyncDueAt, true
+}
+
+// HasNextSyncDueAt returns a boolean if a field has been set.
+func (o *AdWithIssues) HasNextSyncDueAt() bool {
+	if o != nil && !IsNil(o.NextSyncDueAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetNextSyncDueAt gets a reference to the given time.Time and assigns it to the NextSyncDueAt field.
+// Deprecated
+func (o *AdWithIssues) SetNextSyncDueAt(v time.Time) {
+	o.NextSyncDueAt = &v
+}
+
+// GetAdsSyncFailureCount returns the AdsSyncFailureCount field value if set, zero value otherwise.
+// Deprecated
+func (o *AdWithIssues) GetAdsSyncFailureCount() int32 {
+	if o == nil || IsNil(o.AdsSyncFailureCount) {
+		var ret int32
+		return ret
+	}
+	return *o.AdsSyncFailureCount
+}
+
+// GetAdsSyncFailureCountOk returns a tuple with the AdsSyncFailureCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *AdWithIssues) GetAdsSyncFailureCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.AdsSyncFailureCount) {
+		return nil, false
+	}
+	return o.AdsSyncFailureCount, true
+}
+
+// HasAdsSyncFailureCount returns a boolean if a field has been set.
+func (o *AdWithIssues) HasAdsSyncFailureCount() bool {
+	if o != nil && !IsNil(o.AdsSyncFailureCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdsSyncFailureCount gets a reference to the given int32 and assigns it to the AdsSyncFailureCount field.
+// Deprecated
+func (o *AdWithIssues) SetAdsSyncFailureCount(v int32) {
+	o.AdsSyncFailureCount = &v
+}
+
+// GetDeletionCheckCount returns the DeletionCheckCount field value if set, zero value otherwise.
+// Deprecated
+func (o *AdWithIssues) GetDeletionCheckCount() int32 {
+	if o == nil || IsNil(o.DeletionCheckCount) {
+		var ret int32
+		return ret
+	}
+	return *o.DeletionCheckCount
+}
+
+// GetDeletionCheckCountOk returns a tuple with the DeletionCheckCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *AdWithIssues) GetDeletionCheckCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.DeletionCheckCount) {
+		return nil, false
+	}
+	return o.DeletionCheckCount, true
+}
+
+// HasDeletionCheckCount returns a boolean if a field has been set.
+func (o *AdWithIssues) HasDeletionCheckCount() bool {
+	if o != nil && !IsNil(o.DeletionCheckCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetDeletionCheckCount gets a reference to the given int32 and assigns it to the DeletionCheckCount field.
+// Deprecated
+func (o *AdWithIssues) SetDeletionCheckCount(v int32) {
+	o.DeletionCheckCount = &v
+}
+
+// GetLastAdsSyncError returns the LastAdsSyncError field value if set, zero value otherwise.
+// Deprecated
+func (o *AdWithIssues) GetLastAdsSyncError() string {
+	if o == nil || IsNil(o.LastAdsSyncError) {
+		var ret string
+		return ret
+	}
+	return *o.LastAdsSyncError
+}
+
+// GetLastAdsSyncErrorOk returns a tuple with the LastAdsSyncError field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *AdWithIssues) GetLastAdsSyncErrorOk() (*string, bool) {
+	if o == nil || IsNil(o.LastAdsSyncError) {
+		return nil, false
+	}
+	return o.LastAdsSyncError, true
+}
+
+// HasLastAdsSyncError returns a boolean if a field has been set.
+func (o *AdWithIssues) HasLastAdsSyncError() bool {
+	if o != nil && !IsNil(o.LastAdsSyncError) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastAdsSyncError gets a reference to the given string and assigns it to the LastAdsSyncError field.
+// Deprecated
+func (o *AdWithIssues) SetLastAdsSyncError(v string) {
+	o.LastAdsSyncError = &v
+}
+
+// GetId returns the Id field value if set, zero value otherwise.
+func (o *AdWithIssues) GetId() string {
+	if o == nil || IsNil(o.Id) {
+		var ret string
+		return ret
+	}
+	return *o.Id
+}
+
+// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdWithIssues) GetIdOk() (*string, bool) {
+	if o == nil || IsNil(o.Id) {
+		return nil, false
+	}
+	return o.Id, true
+}
+
+// HasId returns a boolean if a field has been set.
+func (o *AdWithIssues) HasId() bool {
+	if o != nil && !IsNil(o.Id) {
+		return true
+	}
+
+	return false
+}
+
+// SetId gets a reference to the given string and assigns it to the Id field.
+func (o *AdWithIssues) SetId(v string) {
+	o.Id = &v
+}
+
+// GetIssuesInfo returns the IssuesInfo field value if set, zero value otherwise.
+func (o *AdWithIssues) GetIssuesInfo() []AdIssuesIssuesInfoInner {
+	if o == nil || IsNil(o.IssuesInfo) {
+		var ret []AdIssuesIssuesInfoInner
 		return ret
 	}
 	return o.IssuesInfo
@@ -1338,8 +2147,7 @@ func (o *AdWithIssues) GetIssuesInfo() []AdWithIssuesAllOfIssuesInfo {
 
 // GetIssuesInfoOk returns a tuple with the IssuesInfo field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *AdWithIssues) GetIssuesInfoOk() ([]AdWithIssuesAllOfIssuesInfo, bool) {
+func (o *AdWithIssues) GetIssuesInfoOk() ([]AdIssuesIssuesInfoInner, bool) {
 	if o == nil || IsNil(o.IssuesInfo) {
 		return nil, false
 	}
@@ -1355,8 +2163,8 @@ func (o *AdWithIssues) HasIssuesInfo() bool {
 	return false
 }
 
-// SetIssuesInfo gets a reference to the given []AdWithIssuesAllOfIssuesInfo and assigns it to the IssuesInfo field.
-func (o *AdWithIssues) SetIssuesInfo(v []AdWithIssuesAllOfIssuesInfo) {
+// SetIssuesInfo gets a reference to the given []AdIssuesIssuesInfoInner and assigns it to the IssuesInfo field.
+func (o *AdWithIssues) SetIssuesInfo(v []AdIssuesIssuesInfoInner) {
 	o.IssuesInfo = v
 }
 
@@ -1370,9 +2178,6 @@ func (o AdWithIssues) MarshalJSON() ([]byte, error) {
 
 func (o AdWithIssues) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Id) {
-		toSerialize["_id"] = o.Id
-	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
@@ -1484,7 +2289,79 @@ func (o AdWithIssues) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
-	if o.IssuesInfo != nil {
+	if !IsNil(o.UserId) {
+		toSerialize["userId"] = o.UserId
+	}
+	if !IsNil(o.AccountId) {
+		toSerialize["accountId"] = o.AccountId
+	}
+	if o.PostId.IsSet() {
+		toSerialize["postId"] = o.PostId.Get()
+	}
+	if !IsNil(o.PlatformPostId) {
+		toSerialize["platformPostId"] = o.PlatformPostId
+	}
+	if !IsNil(o.WorkflowId) {
+		toSerialize["workflowId"] = o.WorkflowId
+	}
+	if !IsNil(o.PlatformStatus) {
+		toSerialize["platformStatus"] = o.PlatformStatus
+	}
+	if !IsNil(o.PlatformCampaignStatus) {
+		toSerialize["platformCampaignStatus"] = o.PlatformCampaignStatus
+	}
+	if !IsNil(o.CampaignIssuesInfo) {
+		toSerialize["campaignIssuesInfo"] = o.CampaignIssuesInfo
+	}
+	if !IsNil(o.AdvertisingChannelType) {
+		toSerialize["advertisingChannelType"] = o.AdvertisingChannelType
+	}
+	if !IsNil(o.IsSmartPlus) {
+		toSerialize["isSmartPlus"] = o.IsSmartPlus
+	}
+	if !IsNil(o.CampaignBudget) {
+		toSerialize["campaignBudget"] = o.CampaignBudget
+	}
+	if !IsNil(o.AdSetBudget) {
+		toSerialize["adSetBudget"] = o.AdSetBudget
+	}
+	if !IsNil(o.BudgetLevel) {
+		toSerialize["budgetLevel"] = o.BudgetLevel
+	}
+	if !IsNil(o.IsBudgetScheduleEnabled) {
+		toSerialize["isBudgetScheduleEnabled"] = o.IsBudgetScheduleEnabled
+	}
+	if !IsNil(o.Currency) {
+		toSerialize["currency"] = o.Currency
+	}
+	if !IsNil(o.Tracking) {
+		toSerialize["tracking"] = o.Tracking
+	}
+	if !IsNil(o.AdSetLearning) {
+		toSerialize["adSetLearning"] = o.AdSetLearning
+	}
+	if !IsNil(o.LastSyncedAt) {
+		toSerialize["lastSyncedAt"] = o.LastSyncedAt
+	}
+	if !IsNil(o.InitialBackfillCounted) {
+		toSerialize["initialBackfillCounted"] = o.InitialBackfillCounted
+	}
+	if !IsNil(o.NextSyncDueAt) {
+		toSerialize["nextSyncDueAt"] = o.NextSyncDueAt
+	}
+	if !IsNil(o.AdsSyncFailureCount) {
+		toSerialize["adsSyncFailureCount"] = o.AdsSyncFailureCount
+	}
+	if !IsNil(o.DeletionCheckCount) {
+		toSerialize["deletionCheckCount"] = o.DeletionCheckCount
+	}
+	if !IsNil(o.LastAdsSyncError) {
+		toSerialize["lastAdsSyncError"] = o.LastAdsSyncError
+	}
+	if !IsNil(o.Id) {
+		toSerialize["_id"] = o.Id
+	}
+	if !IsNil(o.IssuesInfo) {
 		toSerialize["issuesInfo"] = o.IssuesInfo
 	}
 	return toSerialize, nil

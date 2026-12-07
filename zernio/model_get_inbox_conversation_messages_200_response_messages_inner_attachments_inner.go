@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -29,6 +29,8 @@ type GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner struct
 	MimeType *string `json:"mimeType,omitempty"`
 	// Direct media link. On Instagram and Facebook this is a signed Meta CDN url that EXPIRES: use it now, do not store it. Persist `refreshUrl` instead.
 	Url *string `json:"url,omitempty"`
+	// Set when the media has no `url` because the platform refuses Zernio its download: `platform_access` on TikTok when the account lacks TikTok's Advanced Access for direct message media. Show a placeholder.
+	UnavailableReason *string `json:"unavailableReason,omitempty"`
 	// Instagram and Facebook only. Endpoint that resolves this attachment to a working url every time, re-minting it from Meta when the stored one has expired. Safe to store and render indefinitely.  Exception: an attachment with `originalType: \"unsupported_type\"`. Meta cannot re-serve those, so the endpoint answers 404 once the url has expired.
 	RefreshUrl NullableString `json:"refreshUrl,omitempty"`
 	Filename   NullableString `json:"filename,omitempty"`
@@ -212,6 +214,38 @@ func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) H
 // SetUrl gets a reference to the given string and assigns it to the Url field.
 func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) SetUrl(v string) {
 	o.Url = &v
+}
+
+// GetUnavailableReason returns the UnavailableReason field value if set, zero value otherwise.
+func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) GetUnavailableReason() string {
+	if o == nil || IsNil(o.UnavailableReason) {
+		var ret string
+		return ret
+	}
+	return *o.UnavailableReason
+}
+
+// GetUnavailableReasonOk returns a tuple with the UnavailableReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) GetUnavailableReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.UnavailableReason) {
+		return nil, false
+	}
+	return o.UnavailableReason, true
+}
+
+// HasUnavailableReason returns a boolean if a field has been set.
+func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) HasUnavailableReason() bool {
+	if o != nil && !IsNil(o.UnavailableReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetUnavailableReason gets a reference to the given string and assigns it to the UnavailableReason field.
+func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) SetUnavailableReason(v string) {
+	o.UnavailableReason = &v
 }
 
 // GetRefreshUrl returns the RefreshUrl field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -399,6 +433,9 @@ func (o GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) To
 	}
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
+	}
+	if !IsNil(o.UnavailableReason) {
+		toSerialize["unavailableReason"] = o.UnavailableReason
 	}
 	if o.RefreshUrl.IsSet() {
 		toSerialize["refreshUrl"] = o.RefreshUrl.Get()

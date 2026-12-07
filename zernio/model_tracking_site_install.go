@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -20,9 +20,11 @@ var _ MappedNullable = &TrackingSiteInstall{}
 
 // TrackingSiteInstall struct for TrackingSiteInstall
 type TrackingSiteInstall struct {
-	// How the tag is installed. `snippet` means you paste it.
+	// How the tag is installed. `snippet` means you paste it; `googletagmanager` means it is published in a Google Tag Manager container.
 	Method         *string        `json:"method,omitempty"`
 	StoreAccountId NullableString `json:"storeAccountId,omitempty"`
+	// The Google Tag Manager container the tag is published in (`accounts/{id}/containers/{id}`), when installed through Tag Manager.
+	TagManagerContainer NullableString `json:"tagManagerContainer,omitempty"`
 	// The script tag to paste, already pointing at the custom subdomain once it is active.
 	Snippet *string `json:"snippet,omitempty"`
 }
@@ -119,6 +121,49 @@ func (o *TrackingSiteInstall) UnsetStoreAccountId() {
 	o.StoreAccountId.Unset()
 }
 
+// GetTagManagerContainer returns the TagManagerContainer field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *TrackingSiteInstall) GetTagManagerContainer() string {
+	if o == nil || IsNil(o.TagManagerContainer.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TagManagerContainer.Get()
+}
+
+// GetTagManagerContainerOk returns a tuple with the TagManagerContainer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TrackingSiteInstall) GetTagManagerContainerOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TagManagerContainer.Get(), o.TagManagerContainer.IsSet()
+}
+
+// HasTagManagerContainer returns a boolean if a field has been set.
+func (o *TrackingSiteInstall) HasTagManagerContainer() bool {
+	if o != nil && o.TagManagerContainer.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTagManagerContainer gets a reference to the given NullableString and assigns it to the TagManagerContainer field.
+func (o *TrackingSiteInstall) SetTagManagerContainer(v string) {
+	o.TagManagerContainer.Set(&v)
+}
+
+// SetTagManagerContainerNil sets the value for TagManagerContainer to be an explicit nil
+func (o *TrackingSiteInstall) SetTagManagerContainerNil() {
+	o.TagManagerContainer.Set(nil)
+}
+
+// UnsetTagManagerContainer ensures that no value is present for TagManagerContainer, not even an explicit nil
+func (o *TrackingSiteInstall) UnsetTagManagerContainer() {
+	o.TagManagerContainer.Unset()
+}
+
 // GetSnippet returns the Snippet field value if set, zero value otherwise.
 func (o *TrackingSiteInstall) GetSnippet() string {
 	if o == nil || IsNil(o.Snippet) {
@@ -166,6 +211,9 @@ func (o TrackingSiteInstall) ToMap() (map[string]interface{}, error) {
 	}
 	if o.StoreAccountId.IsSet() {
 		toSerialize["storeAccountId"] = o.StoreAccountId.Get()
+	}
+	if o.TagManagerContainer.IsSet() {
+		toSerialize["tagManagerContainer"] = o.TagManagerContainer.Get()
 	}
 	if !IsNil(o.Snippet) {
 		toSerialize["snippet"] = o.Snippet

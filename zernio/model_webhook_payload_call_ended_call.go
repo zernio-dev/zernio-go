@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -31,10 +31,11 @@ type WebhookPayloadCallEndedCall struct {
 	StartedAt       *time.Time     `json:"startedAt,omitempty"`
 	EndedAt         *time.Time     `json:"endedAt,omitempty"`
 	DurationSeconds *int32         `json:"durationSeconds,omitempty"`
-	EndReason       *string        `json:"endReason,omitempty"`
+	// Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls.
+	EndReason *string `json:"endReason,omitempty"`
 	// Raw carrier hangup cause behind endReason (e.g. normal_clearing, call_rejected, not_found). Null when the carrier reported none.
 	HangupCause NullableString `json:"hangupCause,omitempty"`
-	// SIP response code that ended the call when SIP-signalled (e.g. '403', '486', '603'). endReason collapses all three to 'rejected', so this is what separates a refused destination from a busy line. Null on non-SIP legs.
+	// SIP response code that ended the call when SIP-signalled (e.g. '403', '486', '603'). endReason collapses all three to 'rejected' (except a Meta refusal, which is `meta_rejected`), so this is what separates a refused destination from a busy line. Null on non-SIP legs.
 	SipHangupCause NullableString `json:"sipHangupCause,omitempty"`
 	// True when the inbound call was handled by voicemail, whether scheduled or because the forward did not connect.
 	IsVoicemail *bool `json:"isVoicemail,omitempty"`

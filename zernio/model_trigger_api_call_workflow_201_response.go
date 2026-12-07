@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -23,6 +23,8 @@ var _ MappedNullable = &TriggerApiCallWorkflow201Response{}
 // TriggerApiCallWorkflow201Response struct for TriggerApiCallWorkflow201Response
 type TriggerApiCallWorkflow201Response struct {
 	ExecutionId string `json:"executionId"`
+	// Present only when the run's messages will likely fail, for example outside Meta's 24-hour messaging window.
+	Warnings []TriggerApiCallWorkflow201ResponseWarningsInner `json:"warnings,omitempty"`
 }
 
 type _TriggerApiCallWorkflow201Response TriggerApiCallWorkflow201Response
@@ -69,6 +71,38 @@ func (o *TriggerApiCallWorkflow201Response) SetExecutionId(v string) {
 	o.ExecutionId = v
 }
 
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *TriggerApiCallWorkflow201Response) GetWarnings() []TriggerApiCallWorkflow201ResponseWarningsInner {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []TriggerApiCallWorkflow201ResponseWarningsInner
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TriggerApiCallWorkflow201Response) GetWarningsOk() ([]TriggerApiCallWorkflow201ResponseWarningsInner, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *TriggerApiCallWorkflow201Response) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []TriggerApiCallWorkflow201ResponseWarningsInner and assigns it to the Warnings field.
+func (o *TriggerApiCallWorkflow201Response) SetWarnings(v []TriggerApiCallWorkflow201ResponseWarningsInner) {
+	o.Warnings = v
+}
+
 func (o TriggerApiCallWorkflow201Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -80,6 +114,9 @@ func (o TriggerApiCallWorkflow201Response) MarshalJSON() ([]byte, error) {
 func (o TriggerApiCallWorkflow201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["executionId"] = o.ExecutionId
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	return toSerialize, nil
 }
 

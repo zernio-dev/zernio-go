@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -50,6 +50,23 @@ type UpdateAdSet200Response struct {
 	StartDate *string `json:"startDate,omitempty"`
 	// Reddit: the end_time written, a UTC instant, or null when the end date was removed. Present when `endDate` was sent.
 	EndDate NullableString `json:"endDate,omitempty"`
+	// The new ad set name. Present when `name` was sent.
+	Name *string `json:"name,omitempty"`
+	// Meta only. The value rule set attached. Present when `valueRuleSetId` was sent.
+	ValueRuleSetId *string `json:"valueRuleSetId,omitempty"`
+	// Meta only. Whether value rules apply to the ad set. Present when `valueRulesApplied` was sent.
+	ValueRulesApplied *bool `json:"valueRulesApplied,omitempty"`
+	// TikTok only. The smart targeting switches written. Present when `smartTargeting` was sent.
+	SmartTargeting map[string]interface{} `json:"smartTargeting,omitempty"`
+	Placements     interface{}            `json:"placements,omitempty"`
+	// Meta only. The beneficiary written. Present when `dsaBeneficiary` was sent.
+	DsaBeneficiary *string `json:"dsaBeneficiary,omitempty"`
+	// Meta only. The payor written. Present when `dsaPayor` was sent.
+	DsaPayor *string `json:"dsaPayor,omitempty"`
+	// Meta only. The regional regulated categories written. Present when sent.
+	RegionalRegulatedCategories []string `json:"regionalRegulatedCategories,omitempty"`
+	// Meta only. The regional regulation identities written. Present when sent.
+	RegionalRegulationIdentities map[string]string `json:"regionalRegulationIdentities,omitempty"`
 }
 
 // NewUpdateAdSet200Response instantiates a new UpdateAdSet200Response object
@@ -743,6 +760,295 @@ func (o *UpdateAdSet200Response) UnsetEndDate() {
 	o.EndDate.Unset()
 }
 
+// GetName returns the Name field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetName() string {
+	if o == nil || IsNil(o.Name) {
+		var ret string
+		return ret
+	}
+	return *o.Name
+}
+
+// GetNameOk returns a tuple with the Name field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetNameOk() (*string, bool) {
+	if o == nil || IsNil(o.Name) {
+		return nil, false
+	}
+	return o.Name, true
+}
+
+// HasName returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasName() bool {
+	if o != nil && !IsNil(o.Name) {
+		return true
+	}
+
+	return false
+}
+
+// SetName gets a reference to the given string and assigns it to the Name field.
+func (o *UpdateAdSet200Response) SetName(v string) {
+	o.Name = &v
+}
+
+// GetValueRuleSetId returns the ValueRuleSetId field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetValueRuleSetId() string {
+	if o == nil || IsNil(o.ValueRuleSetId) {
+		var ret string
+		return ret
+	}
+	return *o.ValueRuleSetId
+}
+
+// GetValueRuleSetIdOk returns a tuple with the ValueRuleSetId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetValueRuleSetIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ValueRuleSetId) {
+		return nil, false
+	}
+	return o.ValueRuleSetId, true
+}
+
+// HasValueRuleSetId returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasValueRuleSetId() bool {
+	if o != nil && !IsNil(o.ValueRuleSetId) {
+		return true
+	}
+
+	return false
+}
+
+// SetValueRuleSetId gets a reference to the given string and assigns it to the ValueRuleSetId field.
+func (o *UpdateAdSet200Response) SetValueRuleSetId(v string) {
+	o.ValueRuleSetId = &v
+}
+
+// GetValueRulesApplied returns the ValueRulesApplied field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetValueRulesApplied() bool {
+	if o == nil || IsNil(o.ValueRulesApplied) {
+		var ret bool
+		return ret
+	}
+	return *o.ValueRulesApplied
+}
+
+// GetValueRulesAppliedOk returns a tuple with the ValueRulesApplied field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetValueRulesAppliedOk() (*bool, bool) {
+	if o == nil || IsNil(o.ValueRulesApplied) {
+		return nil, false
+	}
+	return o.ValueRulesApplied, true
+}
+
+// HasValueRulesApplied returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasValueRulesApplied() bool {
+	if o != nil && !IsNil(o.ValueRulesApplied) {
+		return true
+	}
+
+	return false
+}
+
+// SetValueRulesApplied gets a reference to the given bool and assigns it to the ValueRulesApplied field.
+func (o *UpdateAdSet200Response) SetValueRulesApplied(v bool) {
+	o.ValueRulesApplied = &v
+}
+
+// GetSmartTargeting returns the SmartTargeting field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetSmartTargeting() map[string]interface{} {
+	if o == nil || IsNil(o.SmartTargeting) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.SmartTargeting
+}
+
+// GetSmartTargetingOk returns a tuple with the SmartTargeting field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetSmartTargetingOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.SmartTargeting) {
+		return map[string]interface{}{}, false
+	}
+	return o.SmartTargeting, true
+}
+
+// HasSmartTargeting returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasSmartTargeting() bool {
+	if o != nil && !IsNil(o.SmartTargeting) {
+		return true
+	}
+
+	return false
+}
+
+// SetSmartTargeting gets a reference to the given map[string]interface{} and assigns it to the SmartTargeting field.
+func (o *UpdateAdSet200Response) SetSmartTargeting(v map[string]interface{}) {
+	o.SmartTargeting = v
+}
+
+// GetPlacements returns the Placements field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateAdSet200Response) GetPlacements() interface{} {
+	if o == nil {
+		var ret interface{}
+		return ret
+	}
+	return o.Placements
+}
+
+// GetPlacementsOk returns a tuple with the Placements field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateAdSet200Response) GetPlacementsOk() (*interface{}, bool) {
+	if o == nil || IsNil(o.Placements) {
+		return nil, false
+	}
+	return &o.Placements, true
+}
+
+// HasPlacements returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasPlacements() bool {
+	if o != nil && !IsNil(o.Placements) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlacements gets a reference to the given interface{} and assigns it to the Placements field.
+func (o *UpdateAdSet200Response) SetPlacements(v interface{}) {
+	o.Placements = v
+}
+
+// GetDsaBeneficiary returns the DsaBeneficiary field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetDsaBeneficiary() string {
+	if o == nil || IsNil(o.DsaBeneficiary) {
+		var ret string
+		return ret
+	}
+	return *o.DsaBeneficiary
+}
+
+// GetDsaBeneficiaryOk returns a tuple with the DsaBeneficiary field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetDsaBeneficiaryOk() (*string, bool) {
+	if o == nil || IsNil(o.DsaBeneficiary) {
+		return nil, false
+	}
+	return o.DsaBeneficiary, true
+}
+
+// HasDsaBeneficiary returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasDsaBeneficiary() bool {
+	if o != nil && !IsNil(o.DsaBeneficiary) {
+		return true
+	}
+
+	return false
+}
+
+// SetDsaBeneficiary gets a reference to the given string and assigns it to the DsaBeneficiary field.
+func (o *UpdateAdSet200Response) SetDsaBeneficiary(v string) {
+	o.DsaBeneficiary = &v
+}
+
+// GetDsaPayor returns the DsaPayor field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetDsaPayor() string {
+	if o == nil || IsNil(o.DsaPayor) {
+		var ret string
+		return ret
+	}
+	return *o.DsaPayor
+}
+
+// GetDsaPayorOk returns a tuple with the DsaPayor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetDsaPayorOk() (*string, bool) {
+	if o == nil || IsNil(o.DsaPayor) {
+		return nil, false
+	}
+	return o.DsaPayor, true
+}
+
+// HasDsaPayor returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasDsaPayor() bool {
+	if o != nil && !IsNil(o.DsaPayor) {
+		return true
+	}
+
+	return false
+}
+
+// SetDsaPayor gets a reference to the given string and assigns it to the DsaPayor field.
+func (o *UpdateAdSet200Response) SetDsaPayor(v string) {
+	o.DsaPayor = &v
+}
+
+// GetRegionalRegulatedCategories returns the RegionalRegulatedCategories field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetRegionalRegulatedCategories() []string {
+	if o == nil || IsNil(o.RegionalRegulatedCategories) {
+		var ret []string
+		return ret
+	}
+	return o.RegionalRegulatedCategories
+}
+
+// GetRegionalRegulatedCategoriesOk returns a tuple with the RegionalRegulatedCategories field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetRegionalRegulatedCategoriesOk() ([]string, bool) {
+	if o == nil || IsNil(o.RegionalRegulatedCategories) {
+		return nil, false
+	}
+	return o.RegionalRegulatedCategories, true
+}
+
+// HasRegionalRegulatedCategories returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasRegionalRegulatedCategories() bool {
+	if o != nil && !IsNil(o.RegionalRegulatedCategories) {
+		return true
+	}
+
+	return false
+}
+
+// SetRegionalRegulatedCategories gets a reference to the given []string and assigns it to the RegionalRegulatedCategories field.
+func (o *UpdateAdSet200Response) SetRegionalRegulatedCategories(v []string) {
+	o.RegionalRegulatedCategories = v
+}
+
+// GetRegionalRegulationIdentities returns the RegionalRegulationIdentities field value if set, zero value otherwise.
+func (o *UpdateAdSet200Response) GetRegionalRegulationIdentities() map[string]string {
+	if o == nil || IsNil(o.RegionalRegulationIdentities) {
+		var ret map[string]string
+		return ret
+	}
+	return o.RegionalRegulationIdentities
+}
+
+// GetRegionalRegulationIdentitiesOk returns a tuple with the RegionalRegulationIdentities field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdSet200Response) GetRegionalRegulationIdentitiesOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.RegionalRegulationIdentities) {
+		return map[string]string{}, false
+	}
+	return o.RegionalRegulationIdentities, true
+}
+
+// HasRegionalRegulationIdentities returns a boolean if a field has been set.
+func (o *UpdateAdSet200Response) HasRegionalRegulationIdentities() bool {
+	if o != nil && !IsNil(o.RegionalRegulationIdentities) {
+		return true
+	}
+
+	return false
+}
+
+// SetRegionalRegulationIdentities gets a reference to the given map[string]string and assigns it to the RegionalRegulationIdentities field.
+func (o *UpdateAdSet200Response) SetRegionalRegulationIdentities(v map[string]string) {
+	o.RegionalRegulationIdentities = v
+}
+
 func (o UpdateAdSet200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -809,6 +1115,33 @@ func (o UpdateAdSet200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EndDate.IsSet() {
 		toSerialize["endDate"] = o.EndDate.Get()
+	}
+	if !IsNil(o.Name) {
+		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.ValueRuleSetId) {
+		toSerialize["valueRuleSetId"] = o.ValueRuleSetId
+	}
+	if !IsNil(o.ValueRulesApplied) {
+		toSerialize["valueRulesApplied"] = o.ValueRulesApplied
+	}
+	if !IsNil(o.SmartTargeting) {
+		toSerialize["smartTargeting"] = o.SmartTargeting
+	}
+	if o.Placements != nil {
+		toSerialize["placements"] = o.Placements
+	}
+	if !IsNil(o.DsaBeneficiary) {
+		toSerialize["dsaBeneficiary"] = o.DsaBeneficiary
+	}
+	if !IsNil(o.DsaPayor) {
+		toSerialize["dsaPayor"] = o.DsaPayor
+	}
+	if !IsNil(o.RegionalRegulatedCategories) {
+		toSerialize["regionalRegulatedCategories"] = o.RegionalRegulatedCategories
+	}
+	if !IsNil(o.RegionalRegulationIdentities) {
+		toSerialize["regionalRegulationIdentities"] = o.RegionalRegulationIdentities
 	}
 	return toSerialize, nil
 }

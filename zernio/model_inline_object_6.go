@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -12,9 +12,7 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
-	"fmt"
 )
 
 // checks if the InlineObject6 type satisfies the MappedNullable interface at compile time
@@ -22,30 +20,17 @@ var _ MappedNullable = &InlineObject6{}
 
 // InlineObject6 struct for InlineObject6
 type InlineObject6 struct {
-	// Human-readable error message suitable for end-user display.
-	Error string `json:"error"`
-	// Machine-readable error code. Stable across versions.
-	Code string `json:"code"`
-	// Discriminator for which gate fired.
-	Reason string `json:"reason"`
-	// Link to the relevant documentation page.
-	DocumentationUrl *string `json:"documentation_url,omitempty"`
-	// Deep-link to send the end-user to. For `free_tier_exceeded` and `twitter_passthrough` this opens the add-payment-method drawer on the Zernio billing page. For `enterprise_required` this is the Zernio enterprise contact page.
-	DashboardUrl *string               `json:"dashboard_url,omitempty"`
-	Details      *InlineObject6Details `json:"details,omitempty"`
+	Status            *string                    `json:"status,omitempty"`
+	RetryAfterSeconds *int32                     `json:"retryAfterSeconds,omitempty"`
+	Meta              *CampaignManagerReportMeta `json:"meta,omitempty"`
 }
-
-type _InlineObject6 InlineObject6
 
 // NewInlineObject6 instantiates a new InlineObject6 object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewInlineObject6(error_ string, code string, reason string) *InlineObject6 {
+func NewInlineObject6() *InlineObject6 {
 	this := InlineObject6{}
-	this.Error = error_
-	this.Code = code
-	this.Reason = reason
 	return &this
 }
 
@@ -57,172 +42,100 @@ func NewInlineObject6WithDefaults() *InlineObject6 {
 	return &this
 }
 
-// GetError returns the Error field value
-func (o *InlineObject6) GetError() string {
-	if o == nil {
+// GetStatus returns the Status field value if set, zero value otherwise.
+func (o *InlineObject6) GetStatus() string {
+	if o == nil || IsNil(o.Status) {
 		var ret string
 		return ret
 	}
-
-	return o.Error
+	return *o.Status
 }
 
-// GetErrorOk returns a tuple with the Error field value
+// GetStatusOk returns a tuple with the Status field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InlineObject6) GetErrorOk() (*string, bool) {
-	if o == nil {
+func (o *InlineObject6) GetStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.Status) {
 		return nil, false
 	}
-	return &o.Error, true
+	return o.Status, true
 }
 
-// SetError sets field value
-func (o *InlineObject6) SetError(v string) {
-	o.Error = v
-}
-
-// GetCode returns the Code field value
-func (o *InlineObject6) GetCode() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.Code
-}
-
-// GetCodeOk returns a tuple with the Code field value
-// and a boolean to check if the value has been set.
-func (o *InlineObject6) GetCodeOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Code, true
-}
-
-// SetCode sets field value
-func (o *InlineObject6) SetCode(v string) {
-	o.Code = v
-}
-
-// GetReason returns the Reason field value
-func (o *InlineObject6) GetReason() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.Reason
-}
-
-// GetReasonOk returns a tuple with the Reason field value
-// and a boolean to check if the value has been set.
-func (o *InlineObject6) GetReasonOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.Reason, true
-}
-
-// SetReason sets field value
-func (o *InlineObject6) SetReason(v string) {
-	o.Reason = v
-}
-
-// GetDocumentationUrl returns the DocumentationUrl field value if set, zero value otherwise.
-func (o *InlineObject6) GetDocumentationUrl() string {
-	if o == nil || IsNil(o.DocumentationUrl) {
-		var ret string
-		return ret
-	}
-	return *o.DocumentationUrl
-}
-
-// GetDocumentationUrlOk returns a tuple with the DocumentationUrl field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *InlineObject6) GetDocumentationUrlOk() (*string, bool) {
-	if o == nil || IsNil(o.DocumentationUrl) {
-		return nil, false
-	}
-	return o.DocumentationUrl, true
-}
-
-// HasDocumentationUrl returns a boolean if a field has been set.
-func (o *InlineObject6) HasDocumentationUrl() bool {
-	if o != nil && !IsNil(o.DocumentationUrl) {
+// HasStatus returns a boolean if a field has been set.
+func (o *InlineObject6) HasStatus() bool {
+	if o != nil && !IsNil(o.Status) {
 		return true
 	}
 
 	return false
 }
 
-// SetDocumentationUrl gets a reference to the given string and assigns it to the DocumentationUrl field.
-func (o *InlineObject6) SetDocumentationUrl(v string) {
-	o.DocumentationUrl = &v
+// SetStatus gets a reference to the given string and assigns it to the Status field.
+func (o *InlineObject6) SetStatus(v string) {
+	o.Status = &v
 }
 
-// GetDashboardUrl returns the DashboardUrl field value if set, zero value otherwise.
-func (o *InlineObject6) GetDashboardUrl() string {
-	if o == nil || IsNil(o.DashboardUrl) {
-		var ret string
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *InlineObject6) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
 		return ret
 	}
-	return *o.DashboardUrl
+	return *o.RetryAfterSeconds
 }
 
-// GetDashboardUrlOk returns a tuple with the DashboardUrl field value if set, nil otherwise
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InlineObject6) GetDashboardUrlOk() (*string, bool) {
-	if o == nil || IsNil(o.DashboardUrl) {
+func (o *InlineObject6) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
 		return nil, false
 	}
-	return o.DashboardUrl, true
+	return o.RetryAfterSeconds, true
 }
 
-// HasDashboardUrl returns a boolean if a field has been set.
-func (o *InlineObject6) HasDashboardUrl() bool {
-	if o != nil && !IsNil(o.DashboardUrl) {
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *InlineObject6) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
 		return true
 	}
 
 	return false
 }
 
-// SetDashboardUrl gets a reference to the given string and assigns it to the DashboardUrl field.
-func (o *InlineObject6) SetDashboardUrl(v string) {
-	o.DashboardUrl = &v
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *InlineObject6) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
 }
 
-// GetDetails returns the Details field value if set, zero value otherwise.
-func (o *InlineObject6) GetDetails() InlineObject6Details {
-	if o == nil || IsNil(o.Details) {
-		var ret InlineObject6Details
+// GetMeta returns the Meta field value if set, zero value otherwise.
+func (o *InlineObject6) GetMeta() CampaignManagerReportMeta {
+	if o == nil || IsNil(o.Meta) {
+		var ret CampaignManagerReportMeta
 		return ret
 	}
-	return *o.Details
+	return *o.Meta
 }
 
-// GetDetailsOk returns a tuple with the Details field value if set, nil otherwise
+// GetMetaOk returns a tuple with the Meta field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InlineObject6) GetDetailsOk() (*InlineObject6Details, bool) {
-	if o == nil || IsNil(o.Details) {
+func (o *InlineObject6) GetMetaOk() (*CampaignManagerReportMeta, bool) {
+	if o == nil || IsNil(o.Meta) {
 		return nil, false
 	}
-	return o.Details, true
+	return o.Meta, true
 }
 
-// HasDetails returns a boolean if a field has been set.
-func (o *InlineObject6) HasDetails() bool {
-	if o != nil && !IsNil(o.Details) {
+// HasMeta returns a boolean if a field has been set.
+func (o *InlineObject6) HasMeta() bool {
+	if o != nil && !IsNil(o.Meta) {
 		return true
 	}
 
 	return false
 }
 
-// SetDetails gets a reference to the given InlineObject6Details and assigns it to the Details field.
-func (o *InlineObject6) SetDetails(v InlineObject6Details) {
-	o.Details = &v
+// SetMeta gets a reference to the given CampaignManagerReportMeta and assigns it to the Meta field.
+func (o *InlineObject6) SetMeta(v CampaignManagerReportMeta) {
+	o.Meta = &v
 }
 
 func (o InlineObject6) MarshalJSON() ([]byte, error) {
@@ -235,58 +148,16 @@ func (o InlineObject6) MarshalJSON() ([]byte, error) {
 
 func (o InlineObject6) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["error"] = o.Error
-	toSerialize["code"] = o.Code
-	toSerialize["reason"] = o.Reason
-	if !IsNil(o.DocumentationUrl) {
-		toSerialize["documentation_url"] = o.DocumentationUrl
+	if !IsNil(o.Status) {
+		toSerialize["status"] = o.Status
 	}
-	if !IsNil(o.DashboardUrl) {
-		toSerialize["dashboard_url"] = o.DashboardUrl
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
-	if !IsNil(o.Details) {
-		toSerialize["details"] = o.Details
+	if !IsNil(o.Meta) {
+		toSerialize["meta"] = o.Meta
 	}
 	return toSerialize, nil
-}
-
-func (o *InlineObject6) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"error",
-		"code",
-		"reason",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err
-	}
-
-	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
-	varInlineObject6 := _InlineObject6{}
-
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInlineObject6)
-
-	if err != nil {
-		return err
-	}
-
-	*o = InlineObject6(varInlineObject6)
-
-	return err
 }
 
 type NullableInlineObject6 struct {

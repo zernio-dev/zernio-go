@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -60,7 +60,7 @@ type AdTreeAdSet struct {
 	// Meta only. Verified identity IDs per regional regulation role (Meta `regional_regulation_identities`), keyed by Meta's role name. IDs are strings because they can exceed a JSON number's precision. As of the last sync; null on other platforms, for ad sets not yet synced and when Meta reports none.
 	RegionalRegulationIdentities map[string]string `json:"regionalRegulationIdentities,omitempty"`
 	// Individual ads within this ad set (capped at 100). With more than 100 ads these are the 100 highest-spending over the requested date range, so the array depends on `fromDate`/`toDate`. `adCount` is always the true ad set size.  A subset of Ad fields from the aggregation. Always included: `_id`, `name`, `platform`, `status`, `configuredStatus`, `reviewStatus`, `budget`, `metrics`, `creative`, `goal` and the `platform*` ids. `targeting` and `schedule` may be absent.  `configuredStatus` (the ad's own on/off toggle) and `reviewStatus` (the platform's review verdict) are part of this contract, not incidental: only `reviewStatus` distinguishes a rejected ad from a healthy one.  When `timeIncrement=1&dailyLevel=ad`, each entry also carries a `daily[]` array of `AdDailyMetrics`.
-	Ads []Ad `json:"ads,omitempty"`
+	Ads []AdTreeAdSetAdsInner `json:"ads,omitempty"`
 	// Per-day metric series for this ad set. Present only when `GET /v1/ads/tree` is called with `timeIncrement=1` and `dailyLevel` is `adset` or `ad`.
 	Daily []AdDailyMetrics `json:"daily,omitempty"`
 }
@@ -909,9 +909,9 @@ func (o *AdTreeAdSet) SetRegionalRegulationIdentities(v map[string]string) {
 }
 
 // GetAds returns the Ads field value if set, zero value otherwise.
-func (o *AdTreeAdSet) GetAds() []Ad {
+func (o *AdTreeAdSet) GetAds() []AdTreeAdSetAdsInner {
 	if o == nil || IsNil(o.Ads) {
-		var ret []Ad
+		var ret []AdTreeAdSetAdsInner
 		return ret
 	}
 	return o.Ads
@@ -919,7 +919,7 @@ func (o *AdTreeAdSet) GetAds() []Ad {
 
 // GetAdsOk returns a tuple with the Ads field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AdTreeAdSet) GetAdsOk() ([]Ad, bool) {
+func (o *AdTreeAdSet) GetAdsOk() ([]AdTreeAdSetAdsInner, bool) {
 	if o == nil || IsNil(o.Ads) {
 		return nil, false
 	}
@@ -935,8 +935,8 @@ func (o *AdTreeAdSet) HasAds() bool {
 	return false
 }
 
-// SetAds gets a reference to the given []Ad and assigns it to the Ads field.
-func (o *AdTreeAdSet) SetAds(v []Ad) {
+// SetAds gets a reference to the given []AdTreeAdSetAdsInner and assigns it to the Ads field.
+func (o *AdTreeAdSet) SetAds(v []AdTreeAdSetAdsInner) {
 	o.Ads = v
 }
 

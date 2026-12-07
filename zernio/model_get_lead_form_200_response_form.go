@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -14,122 +14,57 @@ package zernio
 import (
 	"encoding/json"
 	"fmt"
-	"gopkg.in/validator.v2"
 )
 
-// GetLeadForm200ResponseForm - struct for GetLeadForm200ResponseForm
+// GetLeadForm200ResponseForm struct for GetLeadForm200ResponseForm
 type GetLeadForm200ResponseForm struct {
-	MetaLeadForm      *MetaLeadForm
-	MapmapOfStringAny *map[string]interface{}
+	LinkedInLeadForm *LinkedInLeadForm
+	MetaLeadForm     *MetaLeadForm
 }
 
-// MetaLeadFormAsGetLeadForm200ResponseForm is a convenience function that returns MetaLeadForm wrapped in GetLeadForm200ResponseForm
-func MetaLeadFormAsGetLeadForm200ResponseForm(v *MetaLeadForm) GetLeadForm200ResponseForm {
-	return GetLeadForm200ResponseForm{
-		MetaLeadForm: v,
-	}
-}
-
-// map[string]interface{}AsGetLeadForm200ResponseForm is a convenience function that returns map[string]interface{} wrapped in GetLeadForm200ResponseForm
-func MapmapOfStringAnyAsGetLeadForm200ResponseForm(v *map[string]interface{}) GetLeadForm200ResponseForm {
-	return GetLeadForm200ResponseForm{
-		MapmapOfStringAny: v,
-	}
-}
-
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into any of the pointers in the struct
 func (dst *GetLeadForm200ResponseForm) UnmarshalJSON(data []byte) error {
 	var err error
-	match := 0
-	// try to unmarshal data into MetaLeadForm
-	err = newStrictDecoder(data).Decode(&dst.MetaLeadForm)
+	// try to unmarshal JSON data into LinkedInLeadForm
+	err = json.Unmarshal(data, &dst.LinkedInLeadForm)
+	if err == nil {
+		jsonLinkedInLeadForm, _ := json.Marshal(dst.LinkedInLeadForm)
+		if string(jsonLinkedInLeadForm) == "{}" { // empty struct
+			dst.LinkedInLeadForm = nil
+		} else {
+			return nil // data stored in dst.LinkedInLeadForm, return on the first match
+		}
+	} else {
+		dst.LinkedInLeadForm = nil
+	}
+
+	// try to unmarshal JSON data into MetaLeadForm
+	err = json.Unmarshal(data, &dst.MetaLeadForm)
 	if err == nil {
 		jsonMetaLeadForm, _ := json.Marshal(dst.MetaLeadForm)
 		if string(jsonMetaLeadForm) == "{}" { // empty struct
 			dst.MetaLeadForm = nil
 		} else {
-			if err = validator.Validate(dst.MetaLeadForm); err != nil {
-				dst.MetaLeadForm = nil
-			} else {
-				match++
-			}
+			return nil // data stored in dst.MetaLeadForm, return on the first match
 		}
 	} else {
 		dst.MetaLeadForm = nil
 	}
 
-	// try to unmarshal data into MapmapOfStringAny
-	err = newStrictDecoder(data).Decode(&dst.MapmapOfStringAny)
-	if err == nil {
-		jsonMapmapOfStringAny, _ := json.Marshal(dst.MapmapOfStringAny)
-		if string(jsonMapmapOfStringAny) == "{}" { // empty struct
-			dst.MapmapOfStringAny = nil
-		} else {
-			if err = validator.Validate(dst.MapmapOfStringAny); err != nil {
-				dst.MapmapOfStringAny = nil
-			} else {
-				match++
-			}
-		}
-	} else {
-		dst.MapmapOfStringAny = nil
-	}
-
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.MetaLeadForm = nil
-		dst.MapmapOfStringAny = nil
-
-		return fmt.Errorf("data matches more than one schema in oneOf(GetLeadForm200ResponseForm)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
-		return fmt.Errorf("data failed to match schemas in oneOf(GetLeadForm200ResponseForm)")
-	}
+	return fmt.Errorf("data failed to match schemas in anyOf(GetLeadForm200ResponseForm)")
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src GetLeadForm200ResponseForm) MarshalJSON() ([]byte, error) {
+	if src.LinkedInLeadForm != nil {
+		return json.Marshal(&src.LinkedInLeadForm)
+	}
+
 	if src.MetaLeadForm != nil {
 		return json.Marshal(&src.MetaLeadForm)
 	}
 
-	if src.MapmapOfStringAny != nil {
-		return json.Marshal(&src.MapmapOfStringAny)
-	}
-
-	return nil, nil // no data in oneOf schemas
-}
-
-// Get the actual instance
-func (obj *GetLeadForm200ResponseForm) GetActualInstance() interface{} {
-	if obj == nil {
-		return nil
-	}
-	if obj.MetaLeadForm != nil {
-		return obj.MetaLeadForm
-	}
-
-	if obj.MapmapOfStringAny != nil {
-		return obj.MapmapOfStringAny
-	}
-
-	// all schemas are nil
-	return nil
-}
-
-// Get the actual instance value
-func (obj GetLeadForm200ResponseForm) GetActualInstanceValue() interface{} {
-	if obj.MetaLeadForm != nil {
-		return *obj.MetaLeadForm
-	}
-
-	if obj.MapmapOfStringAny != nil {
-		return *obj.MapmapOfStringAny
-	}
-
-	// all schemas are nil
-	return nil
+	return nil, nil // no data in anyOf schemas
 }
 
 type NullableGetLeadForm200ResponseForm struct {

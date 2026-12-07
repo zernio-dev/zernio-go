@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -20,10 +20,7 @@ var _ MappedNullable = &InlineObject3{}
 
 // InlineObject3 struct for InlineObject3
 type InlineObject3 struct {
-	Error *string `json:"error,omitempty"`
-	Code  *string `json:"code,omitempty"`
-	// The resource group the key needs for this operation. Absent on admin-plane and unclassified-path denials.
-	RequiredGroup *string `json:"required_group,omitempty"`
+	Data *InlineObject3Data `json:"data,omitempty"`
 }
 
 // NewInlineObject3 instantiates a new InlineObject3 object
@@ -43,100 +40,36 @@ func NewInlineObject3WithDefaults() *InlineObject3 {
 	return &this
 }
 
-// GetError returns the Error field value if set, zero value otherwise.
-func (o *InlineObject3) GetError() string {
-	if o == nil || IsNil(o.Error) {
-		var ret string
+// GetData returns the Data field value if set, zero value otherwise.
+func (o *InlineObject3) GetData() InlineObject3Data {
+	if o == nil || IsNil(o.Data) {
+		var ret InlineObject3Data
 		return ret
 	}
-	return *o.Error
+	return *o.Data
 }
 
-// GetErrorOk returns a tuple with the Error field value if set, nil otherwise
+// GetDataOk returns a tuple with the Data field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *InlineObject3) GetErrorOk() (*string, bool) {
-	if o == nil || IsNil(o.Error) {
+func (o *InlineObject3) GetDataOk() (*InlineObject3Data, bool) {
+	if o == nil || IsNil(o.Data) {
 		return nil, false
 	}
-	return o.Error, true
+	return o.Data, true
 }
 
-// HasError returns a boolean if a field has been set.
-func (o *InlineObject3) HasError() bool {
-	if o != nil && !IsNil(o.Error) {
+// HasData returns a boolean if a field has been set.
+func (o *InlineObject3) HasData() bool {
+	if o != nil && !IsNil(o.Data) {
 		return true
 	}
 
 	return false
 }
 
-// SetError gets a reference to the given string and assigns it to the Error field.
-func (o *InlineObject3) SetError(v string) {
-	o.Error = &v
-}
-
-// GetCode returns the Code field value if set, zero value otherwise.
-func (o *InlineObject3) GetCode() string {
-	if o == nil || IsNil(o.Code) {
-		var ret string
-		return ret
-	}
-	return *o.Code
-}
-
-// GetCodeOk returns a tuple with the Code field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *InlineObject3) GetCodeOk() (*string, bool) {
-	if o == nil || IsNil(o.Code) {
-		return nil, false
-	}
-	return o.Code, true
-}
-
-// HasCode returns a boolean if a field has been set.
-func (o *InlineObject3) HasCode() bool {
-	if o != nil && !IsNil(o.Code) {
-		return true
-	}
-
-	return false
-}
-
-// SetCode gets a reference to the given string and assigns it to the Code field.
-func (o *InlineObject3) SetCode(v string) {
-	o.Code = &v
-}
-
-// GetRequiredGroup returns the RequiredGroup field value if set, zero value otherwise.
-func (o *InlineObject3) GetRequiredGroup() string {
-	if o == nil || IsNil(o.RequiredGroup) {
-		var ret string
-		return ret
-	}
-	return *o.RequiredGroup
-}
-
-// GetRequiredGroupOk returns a tuple with the RequiredGroup field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *InlineObject3) GetRequiredGroupOk() (*string, bool) {
-	if o == nil || IsNil(o.RequiredGroup) {
-		return nil, false
-	}
-	return o.RequiredGroup, true
-}
-
-// HasRequiredGroup returns a boolean if a field has been set.
-func (o *InlineObject3) HasRequiredGroup() bool {
-	if o != nil && !IsNil(o.RequiredGroup) {
-		return true
-	}
-
-	return false
-}
-
-// SetRequiredGroup gets a reference to the given string and assigns it to the RequiredGroup field.
-func (o *InlineObject3) SetRequiredGroup(v string) {
-	o.RequiredGroup = &v
+// SetData gets a reference to the given InlineObject3Data and assigns it to the Data field.
+func (o *InlineObject3) SetData(v InlineObject3Data) {
+	o.Data = &v
 }
 
 func (o InlineObject3) MarshalJSON() ([]byte, error) {
@@ -149,14 +82,8 @@ func (o InlineObject3) MarshalJSON() ([]byte, error) {
 
 func (o InlineObject3) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Error) {
-		toSerialize["error"] = o.Error
-	}
-	if !IsNil(o.Code) {
-		toSerialize["code"] = o.Code
-	}
-	if !IsNil(o.RequiredGroup) {
-		toSerialize["required_group"] = o.RequiredGroup
+	if !IsNil(o.Data) {
+		toSerialize["data"] = o.Data
 	}
 	return toSerialize, nil
 }

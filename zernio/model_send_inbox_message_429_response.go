@@ -1,9 +1,9 @@
 /*
 Zernio API
 
-API reference for Zernio. Authenticate with a Bearer API key. Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
+API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261202.124036
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -14,57 +14,122 @@ package zernio
 import (
 	"encoding/json"
 	"fmt"
+	"gopkg.in/validator.v2"
 )
 
-// SendInboxMessage429Response struct for SendInboxMessage429Response
+// SendInboxMessage429Response - struct for SendInboxMessage429Response
 type SendInboxMessage429Response struct {
-	ErrorResponse               *ErrorResponse
-	WhatsAppTemplateLookupError *WhatsAppTemplateLookupError
+	ApiKeyRateLimitError               *ApiKeyRateLimitError
+	CreateInboxConversation502Response *CreateInboxConversation502Response
 }
 
-// Unmarshal JSON data into any of the pointers in the struct
+// ApiKeyRateLimitErrorAsSendInboxMessage429Response is a convenience function that returns ApiKeyRateLimitError wrapped in SendInboxMessage429Response
+func ApiKeyRateLimitErrorAsSendInboxMessage429Response(v *ApiKeyRateLimitError) SendInboxMessage429Response {
+	return SendInboxMessage429Response{
+		ApiKeyRateLimitError: v,
+	}
+}
+
+// CreateInboxConversation502ResponseAsSendInboxMessage429Response is a convenience function that returns CreateInboxConversation502Response wrapped in SendInboxMessage429Response
+func CreateInboxConversation502ResponseAsSendInboxMessage429Response(v *CreateInboxConversation502Response) SendInboxMessage429Response {
+	return SendInboxMessage429Response{
+		CreateInboxConversation502Response: v,
+	}
+}
+
+// Unmarshal JSON data into one of the pointers in the struct
 func (dst *SendInboxMessage429Response) UnmarshalJSON(data []byte) error {
 	var err error
-	// try to unmarshal JSON data into ErrorResponse
-	err = json.Unmarshal(data, &dst.ErrorResponse)
+	match := 0
+	// try to unmarshal data into ApiKeyRateLimitError
+	err = newStrictDecoder(data).Decode(&dst.ApiKeyRateLimitError)
 	if err == nil {
-		jsonErrorResponse, _ := json.Marshal(dst.ErrorResponse)
-		if string(jsonErrorResponse) == "{}" { // empty struct
-			dst.ErrorResponse = nil
+		jsonApiKeyRateLimitError, _ := json.Marshal(dst.ApiKeyRateLimitError)
+		if string(jsonApiKeyRateLimitError) == "{}" { // empty struct
+			dst.ApiKeyRateLimitError = nil
 		} else {
-			return nil // data stored in dst.ErrorResponse, return on the first match
+			if err = validator.Validate(dst.ApiKeyRateLimitError); err != nil {
+				dst.ApiKeyRateLimitError = nil
+			} else {
+				match++
+			}
 		}
 	} else {
-		dst.ErrorResponse = nil
+		dst.ApiKeyRateLimitError = nil
 	}
 
-	// try to unmarshal JSON data into WhatsAppTemplateLookupError
-	err = json.Unmarshal(data, &dst.WhatsAppTemplateLookupError)
+	// try to unmarshal data into CreateInboxConversation502Response
+	err = newStrictDecoder(data).Decode(&dst.CreateInboxConversation502Response)
 	if err == nil {
-		jsonWhatsAppTemplateLookupError, _ := json.Marshal(dst.WhatsAppTemplateLookupError)
-		if string(jsonWhatsAppTemplateLookupError) == "{}" { // empty struct
-			dst.WhatsAppTemplateLookupError = nil
+		jsonCreateInboxConversation502Response, _ := json.Marshal(dst.CreateInboxConversation502Response)
+		if string(jsonCreateInboxConversation502Response) == "{}" { // empty struct
+			dst.CreateInboxConversation502Response = nil
 		} else {
-			return nil // data stored in dst.WhatsAppTemplateLookupError, return on the first match
+			if err = validator.Validate(dst.CreateInboxConversation502Response); err != nil {
+				dst.CreateInboxConversation502Response = nil
+			} else {
+				match++
+			}
 		}
 	} else {
-		dst.WhatsAppTemplateLookupError = nil
+		dst.CreateInboxConversation502Response = nil
 	}
 
-	return fmt.Errorf("data failed to match schemas in anyOf(SendInboxMessage429Response)")
+	if match > 1 { // more than 1 match
+		// reset to nil
+		dst.ApiKeyRateLimitError = nil
+		dst.CreateInboxConversation502Response = nil
+
+		return fmt.Errorf("data matches more than one schema in oneOf(SendInboxMessage429Response)")
+	} else if match == 1 {
+		return nil // exactly one match
+	} else { // no match
+		return fmt.Errorf("data failed to match schemas in oneOf(SendInboxMessage429Response)")
+	}
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src SendInboxMessage429Response) MarshalJSON() ([]byte, error) {
-	if src.ErrorResponse != nil {
-		return json.Marshal(&src.ErrorResponse)
+	if src.ApiKeyRateLimitError != nil {
+		return json.Marshal(&src.ApiKeyRateLimitError)
 	}
 
-	if src.WhatsAppTemplateLookupError != nil {
-		return json.Marshal(&src.WhatsAppTemplateLookupError)
+	if src.CreateInboxConversation502Response != nil {
+		return json.Marshal(&src.CreateInboxConversation502Response)
 	}
 
-	return nil, nil // no data in anyOf schemas
+	return nil, nil // no data in oneOf schemas
+}
+
+// Get the actual instance
+func (obj *SendInboxMessage429Response) GetActualInstance() interface{} {
+	if obj == nil {
+		return nil
+	}
+	if obj.ApiKeyRateLimitError != nil {
+		return obj.ApiKeyRateLimitError
+	}
+
+	if obj.CreateInboxConversation502Response != nil {
+		return obj.CreateInboxConversation502Response
+	}
+
+	// all schemas are nil
+	return nil
+}
+
+// Get the actual instance value
+func (obj SendInboxMessage429Response) GetActualInstanceValue() interface{} {
+	if obj.ApiKeyRateLimitError != nil {
+		return *obj.ApiKeyRateLimitError
+	}
+
+	if obj.CreateInboxConversation502Response != nil {
+		return *obj.CreateInboxConversation502Response
+	}
+
+	// all schemas are nil
+	return nil
 }
 
 type NullableSendInboxMessage429Response struct {

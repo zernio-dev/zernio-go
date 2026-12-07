@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261205.200639
+API version: 1.20261207.121933
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,8 @@ var _ MappedNullable = &GetAd200Response{}
 
 // GetAd200Response struct for GetAd200Response
 type GetAd200Response struct {
-	Ad *AdWithIssues `json:"ad,omitempty"`
+	// Null only when `{adId}` is a Facebook ad dark post with no resolvable ad; `darkPost` then describes it.
+	Ad NullableSingleAdWithIssues `json:"ad,omitempty"`
 	// Google RSA details cache timestamp.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// Whether Google RSA details use the last successful cached response.
@@ -48,36 +49,47 @@ func NewGetAd200ResponseWithDefaults() *GetAd200Response {
 	return &this
 }
 
-// GetAd returns the Ad field value if set, zero value otherwise.
-func (o *GetAd200Response) GetAd() AdWithIssues {
-	if o == nil || IsNil(o.Ad) {
-		var ret AdWithIssues
+// GetAd returns the Ad field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetAd200Response) GetAd() SingleAdWithIssues {
+	if o == nil || IsNil(o.Ad.Get()) {
+		var ret SingleAdWithIssues
 		return ret
 	}
-	return *o.Ad
+	return *o.Ad.Get()
 }
 
 // GetAdOk returns a tuple with the Ad field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *GetAd200Response) GetAdOk() (*AdWithIssues, bool) {
-	if o == nil || IsNil(o.Ad) {
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAd200Response) GetAdOk() (*SingleAdWithIssues, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Ad, true
+	return o.Ad.Get(), o.Ad.IsSet()
 }
 
 // HasAd returns a boolean if a field has been set.
 func (o *GetAd200Response) HasAd() bool {
-	if o != nil && !IsNil(o.Ad) {
+	if o != nil && o.Ad.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetAd gets a reference to the given AdWithIssues and assigns it to the Ad field.
-func (o *GetAd200Response) SetAd(v AdWithIssues) {
-	o.Ad = &v
+// SetAd gets a reference to the given NullableSingleAdWithIssues and assigns it to the Ad field.
+func (o *GetAd200Response) SetAd(v SingleAdWithIssues) {
+	o.Ad.Set(&v)
+}
+
+// SetAdNil sets the value for Ad to be an explicit nil
+func (o *GetAd200Response) SetAdNil() {
+	o.Ad.Set(nil)
+}
+
+// UnsetAd ensures that no value is present for Ad, not even an explicit nil
+func (o *GetAd200Response) UnsetAd() {
+	o.Ad.Unset()
 }
 
 // GetCachedAt returns the CachedAt field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -240,8 +252,8 @@ func (o GetAd200Response) MarshalJSON() ([]byte, error) {
 
 func (o GetAd200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Ad) {
-		toSerialize["ad"] = o.Ad
+	if o.Ad.IsSet() {
+		toSerialize["ad"] = o.Ad.Get()
 	}
 	if o.CachedAt.IsSet() {
 		toSerialize["cachedAt"] = o.CachedAt.Get()
