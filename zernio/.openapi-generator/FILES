@@ -3044,6 +3044,7 @@ model_owned_phone_number.go
 model_owned_phone_number_features.go
 model_owned_phone_number_profile_id.go
 model_owned_phone_number_profile_id_one_of.go
+model_owned_phone_number_sms_inbound_while_off.go
 model_pagination.go
 model_pause_workflow_200_response.go
 model_payout_batch.go
