@@ -45,6 +45,82 @@ func main() {
 }
 ```
 
+## v2 API (`zerniov2`)
+
+Since `v0.2.0` the module also ships a client for the [Zernio API v2](https://docs.zernio.com) in the `zerniov2` package. The v1 package `zernio` is unchanged.
+
+```bash
+go get github.com/zernio-dev/zernio-go@v0.2.0
+```
+
+### Create the client
+
+```go
+import "github.com/zernio-dev/zernio-go/zerniov2"
+
+client := zerniov2.NewClient(zerniov2.ClientOptions{APIKey: os.Getenv("ZERNIO_API_KEY")})
+```
+
+`NewClient` sets the base URL `https://api.zernio.com/v2`, the Bearer API key, a 60 second timeout per attempt and the user agent `zernio-go/<version> (v2)`. `ClientOptions` also takes `BaseURL`, `Timeout`, `MaxRetries` (0 means 3, a negative value turns retries off) and `HTTPClient` (its transport is wrapped, not replaced).
+
+### List with a cursor
+
+```go
+page, _, err := client.AccountsAPI.ListAccounts(ctx).Limit(50).Execute()
+if err != nil {
+    return err
+}
+fmt.Println(len(page.Data), page.Pagination.GetHasMore(), page.Pagination.GetNextCursor())
+```
+
+`zerniov2.Paginate` walks every page (it follows `pagination.nextCursor` while `hasMore` is true and stops on a repeated cursor):
+
+```go
+listAccounts := func(ctx context.Context, cursor string) ([]zerniov2.Account, zerniov2.CursorPagination, error) {
+    request := client.AccountsAPI.ListAccounts(ctx).Limit(100)
+    if cursor != "" {
+        request = request.Cursor(cursor)
+    }
+    page, _, err := request.Execute()
+    if err != nil {
+        return nil, nil, err
+    }
+    return page.Data, &page.Pagination, nil
+}
+for account, err := range zerniov2.Paginate(ctx, listAccounts) {
+    if err != nil {
+        return err
+    }
+    fmt.Println(account.Id, account.Username)
+}
+```
+
+### Writes and idempotency keys
+
+Operations that require an `Idempotency-Key` get a UUID v4 automatically, and every retry of that call reuses the same key. Pass your own key with `.IdempotencyKey(...)` to deduplicate across processes.
+
+```go
+group, _, err := client.AccountGroupsAPI.CreateAccountGroup(ctx).
+    CreateAccountGroupRequest(*zerniov2.NewCreateAccountGroupRequest("Clients", []string{"acc_123"})).
+    Execute()
+```
+
+Reads and idempotent writes are retried up to 3 times on 429, 503, a `retryable` error or a lost connection, waiting `Retry-After` when the API sends it. Other writes are retried only when the API refused them before doing any work.
+
+### Errors
+
+Every non-2xx answer from a v2 call is a `*zerniov2.ZernioV2Error`, reachable with `errors.As`:
+
+```go
+_, _, err := client.AccountsAPI.GetAccount(ctx, "acc_missing").Execute()
+var apiErr *zerniov2.ZernioV2Error
+if errors.As(err, &apiErr) {
+    fmt.Println(apiErr.Status, apiErr.Code, apiErr.Type, apiErr.Message, apiErr.RequestID, apiErr.Retryable, apiErr.Details)
+}
+```
+
+A request that never got an answer has `Status` 0, `Type` `connection_error` and `Code` `timeout` or `network_error`.
+
 ## SDK Reference
 
 ### Posts

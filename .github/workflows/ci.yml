@@ -28,3 +28,5 @@ jobs:
 
       - name: Run tests
         run: go test ./...
+        env:
+          ZERNIO_V2_API_KEY: ${{ secrets.ZERNIO_V2_API_KEY }}

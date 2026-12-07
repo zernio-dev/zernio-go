@@ -98,6 +98,31 @@ jobs:
           rm -rf zernio/test
           echo "Generated SDK"
 
+      - name: Fetch v2 SDK spec
+        id: v2spec
+        env:
+          SDK_V2_URL: ${{ github.event.client_payload.sdkV2Url || 'https://zernio.com/openapi-v2.sdk.json' }}
+        run: |
+          if curl -f --retry 5 --retry-delay 2 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/openapi-v2.sdk.json" "$SDK_V2_URL"; then
+            echo "fetched=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not fetch $SDK_V2_URL, keeping the committed zerniov2 code"
+            echo "fetched=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download openapi-generator 7.23.0 for v2
+        if: steps.v2spec.outputs.fetched == 'true'
+        run: |
+          curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors --retry-max-time 600 --max-time 180 \
+            -o "$RUNNER_TEMP/openapi-generator-cli-7.23.0.jar" \
+            "https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/7.23.0/openapi-generator-cli-7.23.0.jar"
+
+      - name: Generate v2 SDK
+        if: steps.v2spec.outputs.fetched == 'true'
+        env:
+          OPENAPI_GENERATOR_JAR: ${{ runner.temp }}/openapi-generator-cli-7.23.0.jar
+        run: scripts/generate-v2.sh "$RUNNER_TEMP/openapi-v2.sdk.json"
+
       - name: Tidy modules
         run: go mod tidy
 
