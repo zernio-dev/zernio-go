@@ -1598,6 +1598,7 @@ model_food_menu_label.go
 model_food_menu_section.go
 model_forward_email_request.go
 model_forwarding_rule.go
+model_forwarding_rule_agent_policy.go
 model_forwarding_rule_event_value.go
 model_forwarding_rule_value_condition.go
 model_forwarding_rule_value_override.go

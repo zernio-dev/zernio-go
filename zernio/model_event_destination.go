@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.215048
+API version: 1.20261207.220412
 Contact: support@zernio.com
 */
 
@@ -42,7 +42,10 @@ type EventDestination struct {
 	ValueCondition *ForwardingRuleValueCondition `json:"valueCondition,omitempty"`
 	// The value each listed event is sent with; null sends every event with the value `valueOverride` gives it.
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
-	CreatedAt   *time.Time                          `json:"createdAt,omitempty"`
+	AgentPolicy *ForwardingRuleAgentPolicy          `json:"agentPolicy,omitempty"`
+	// The name a `rename` policy sends agent conversions under, `{event}` standing for the event name; null means `{event}_agent`.
+	AgentEventName *string    `json:"agentEventName,omitempty"`
+	CreatedAt      *time.Time `json:"createdAt,omitempty"`
 }
 
 // NewEventDestination instantiates a new EventDestination object
@@ -446,6 +449,70 @@ func (o *EventDestination) SetEventValues(v map[string]ForwardingRuleEventValue)
 	o.EventValues = v
 }
 
+// GetAgentPolicy returns the AgentPolicy field value if set, zero value otherwise.
+func (o *EventDestination) GetAgentPolicy() ForwardingRuleAgentPolicy {
+	if o == nil || IsNil(o.AgentPolicy) {
+		var ret ForwardingRuleAgentPolicy
+		return ret
+	}
+	return *o.AgentPolicy
+}
+
+// GetAgentPolicyOk returns a tuple with the AgentPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetAgentPolicyOk() (*ForwardingRuleAgentPolicy, bool) {
+	if o == nil || IsNil(o.AgentPolicy) {
+		return nil, false
+	}
+	return o.AgentPolicy, true
+}
+
+// HasAgentPolicy returns a boolean if a field has been set.
+func (o *EventDestination) HasAgentPolicy() bool {
+	if o != nil && !IsNil(o.AgentPolicy) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentPolicy gets a reference to the given ForwardingRuleAgentPolicy and assigns it to the AgentPolicy field.
+func (o *EventDestination) SetAgentPolicy(v ForwardingRuleAgentPolicy) {
+	o.AgentPolicy = &v
+}
+
+// GetAgentEventName returns the AgentEventName field value if set, zero value otherwise.
+func (o *EventDestination) GetAgentEventName() string {
+	if o == nil || IsNil(o.AgentEventName) {
+		var ret string
+		return ret
+	}
+	return *o.AgentEventName
+}
+
+// GetAgentEventNameOk returns a tuple with the AgentEventName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventDestination) GetAgentEventNameOk() (*string, bool) {
+	if o == nil || IsNil(o.AgentEventName) {
+		return nil, false
+	}
+	return o.AgentEventName, true
+}
+
+// HasAgentEventName returns a boolean if a field has been set.
+func (o *EventDestination) HasAgentEventName() bool {
+	if o != nil && !IsNil(o.AgentEventName) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentEventName gets a reference to the given string and assigns it to the AgentEventName field.
+func (o *EventDestination) SetAgentEventName(v string) {
+	o.AgentEventName = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
 func (o *EventDestination) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt) {
@@ -523,6 +590,12 @@ func (o EventDestination) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.EventValues) {
 		toSerialize["eventValues"] = o.EventValues
+	}
+	if !IsNil(o.AgentPolicy) {
+		toSerialize["agentPolicy"] = o.AgentPolicy
+	}
+	if !IsNil(o.AgentEventName) {
+		toSerialize["agentEventName"] = o.AgentEventName
 	}
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt

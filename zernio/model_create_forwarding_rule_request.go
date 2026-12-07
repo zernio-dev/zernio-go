@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.215048
+API version: 1.20261207.220412
 Contact: support@zernio.com
 */
 
@@ -35,6 +35,10 @@ type CreateForwardingRuleRequest struct {
 	ValueCondition NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
 	// The value this destination gets for each event name, keyed by the name as received (before `eventNameMap` renames it), such as a `Lead` worth 20 EUR and a `QualifiedLead` worth 150 EUR. An event listed here ignores `valueOverride`; events not listed keep it.  The dashboard's Value sent section (Ads, Conversions, a destination) sets this map.
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
+	// null sets it back to `send`.
+	AgentPolicy NullableForwardingRuleAgentPolicy `json:"agentPolicy,omitempty"`
+	// The name a `rename` policy sends agent conversions under, `{event}` standing for the event name. Defaults to `{event}_agent`.
+	AgentEventName *string `json:"agentEventName,omitempty"`
 	// Google Analytics streams only: the stream's Measurement Protocol API secret (GA4 Admin › Data streams). Optional when the connection has edit access, since Zernio then creates it. Checked against Google's validation server, stored encrypted, never returned. Change it with `PATCH /v1/events/forwarding-rules/{ruleId}`.
 	ApiSecret            *string `json:"apiSecret,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -338,6 +342,81 @@ func (o *CreateForwardingRuleRequest) SetEventValues(v map[string]ForwardingRule
 	o.EventValues = v
 }
 
+// GetAgentPolicy returns the AgentPolicy field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateForwardingRuleRequest) GetAgentPolicy() ForwardingRuleAgentPolicy {
+	if o == nil || IsNil(o.AgentPolicy.Get()) {
+		var ret ForwardingRuleAgentPolicy
+		return ret
+	}
+	return *o.AgentPolicy.Get()
+}
+
+// GetAgentPolicyOk returns a tuple with the AgentPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateForwardingRuleRequest) GetAgentPolicyOk() (*ForwardingRuleAgentPolicy, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AgentPolicy.Get(), o.AgentPolicy.IsSet()
+}
+
+// HasAgentPolicy returns a boolean if a field has been set.
+func (o *CreateForwardingRuleRequest) HasAgentPolicy() bool {
+	if o != nil && o.AgentPolicy.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentPolicy gets a reference to the given NullableForwardingRuleAgentPolicy and assigns it to the AgentPolicy field.
+func (o *CreateForwardingRuleRequest) SetAgentPolicy(v ForwardingRuleAgentPolicy) {
+	o.AgentPolicy.Set(&v)
+}
+
+// SetAgentPolicyNil sets the value for AgentPolicy to be an explicit nil
+func (o *CreateForwardingRuleRequest) SetAgentPolicyNil() {
+	o.AgentPolicy.Set(nil)
+}
+
+// UnsetAgentPolicy ensures that no value is present for AgentPolicy, not even an explicit nil
+func (o *CreateForwardingRuleRequest) UnsetAgentPolicy() {
+	o.AgentPolicy.Unset()
+}
+
+// GetAgentEventName returns the AgentEventName field value if set, zero value otherwise.
+func (o *CreateForwardingRuleRequest) GetAgentEventName() string {
+	if o == nil || IsNil(o.AgentEventName) {
+		var ret string
+		return ret
+	}
+	return *o.AgentEventName
+}
+
+// GetAgentEventNameOk returns a tuple with the AgentEventName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateForwardingRuleRequest) GetAgentEventNameOk() (*string, bool) {
+	if o == nil || IsNil(o.AgentEventName) {
+		return nil, false
+	}
+	return o.AgentEventName, true
+}
+
+// HasAgentEventName returns a boolean if a field has been set.
+func (o *CreateForwardingRuleRequest) HasAgentEventName() bool {
+	if o != nil && !IsNil(o.AgentEventName) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentEventName gets a reference to the given string and assigns it to the AgentEventName field.
+func (o *CreateForwardingRuleRequest) SetAgentEventName(v string) {
+	o.AgentEventName = &v
+}
+
 // GetApiSecret returns the ApiSecret field value if set, zero value otherwise.
 func (o *CreateForwardingRuleRequest) GetApiSecret() string {
 	if o == nil || IsNil(o.ApiSecret) {
@@ -401,6 +480,12 @@ func (o CreateForwardingRuleRequest) ToMap() (map[string]interface{}, error) {
 	if o.EventValues != nil {
 		toSerialize["eventValues"] = o.EventValues
 	}
+	if o.AgentPolicy.IsSet() {
+		toSerialize["agentPolicy"] = o.AgentPolicy.Get()
+	}
+	if !IsNil(o.AgentEventName) {
+		toSerialize["agentEventName"] = o.AgentEventName
+	}
 	if !IsNil(o.ApiSecret) {
 		toSerialize["apiSecret"] = o.ApiSecret
 	}
@@ -458,6 +543,8 @@ func (o *CreateForwardingRuleRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "valueOverride")
 		delete(additionalProperties, "valueCondition")
 		delete(additionalProperties, "eventValues")
+		delete(additionalProperties, "agentPolicy")
+		delete(additionalProperties, "agentEventName")
 		delete(additionalProperties, "apiSecret")
 		o.AdditionalProperties = additionalProperties
 	}

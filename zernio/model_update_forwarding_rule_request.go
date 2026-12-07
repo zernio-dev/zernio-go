@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.215048
+API version: 1.20261207.220412
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,10 @@ type UpdateForwardingRuleRequest struct {
 	ValueOverride  *ForwardingRuleValueOverride         `json:"valueOverride,omitempty"`
 	ValueCondition NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
 	// The value this destination gets for each event name, keyed by the name as received (before `eventNameMap` renames it), such as a `Lead` worth 20 EUR and a `QualifiedLead` worth 150 EUR. An event listed here ignores `valueOverride`; events not listed keep it.  The dashboard's Value sent section (Ads, Conversions, a destination) sets this map.
-	EventValues          map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
+	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
+	// null sets it back to `send`.
+	AgentPolicy          NullableForwardingRuleAgentPolicy `json:"agentPolicy,omitempty"`
+	AgentEventName       NullableString                    `json:"agentEventName,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -222,6 +225,92 @@ func (o *UpdateForwardingRuleRequest) SetEventValues(v map[string]ForwardingRule
 	o.EventValues = v
 }
 
+// GetAgentPolicy returns the AgentPolicy field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateForwardingRuleRequest) GetAgentPolicy() ForwardingRuleAgentPolicy {
+	if o == nil || IsNil(o.AgentPolicy.Get()) {
+		var ret ForwardingRuleAgentPolicy
+		return ret
+	}
+	return *o.AgentPolicy.Get()
+}
+
+// GetAgentPolicyOk returns a tuple with the AgentPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateForwardingRuleRequest) GetAgentPolicyOk() (*ForwardingRuleAgentPolicy, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AgentPolicy.Get(), o.AgentPolicy.IsSet()
+}
+
+// HasAgentPolicy returns a boolean if a field has been set.
+func (o *UpdateForwardingRuleRequest) HasAgentPolicy() bool {
+	if o != nil && o.AgentPolicy.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentPolicy gets a reference to the given NullableForwardingRuleAgentPolicy and assigns it to the AgentPolicy field.
+func (o *UpdateForwardingRuleRequest) SetAgentPolicy(v ForwardingRuleAgentPolicy) {
+	o.AgentPolicy.Set(&v)
+}
+
+// SetAgentPolicyNil sets the value for AgentPolicy to be an explicit nil
+func (o *UpdateForwardingRuleRequest) SetAgentPolicyNil() {
+	o.AgentPolicy.Set(nil)
+}
+
+// UnsetAgentPolicy ensures that no value is present for AgentPolicy, not even an explicit nil
+func (o *UpdateForwardingRuleRequest) UnsetAgentPolicy() {
+	o.AgentPolicy.Unset()
+}
+
+// GetAgentEventName returns the AgentEventName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateForwardingRuleRequest) GetAgentEventName() string {
+	if o == nil || IsNil(o.AgentEventName.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AgentEventName.Get()
+}
+
+// GetAgentEventNameOk returns a tuple with the AgentEventName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateForwardingRuleRequest) GetAgentEventNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AgentEventName.Get(), o.AgentEventName.IsSet()
+}
+
+// HasAgentEventName returns a boolean if a field has been set.
+func (o *UpdateForwardingRuleRequest) HasAgentEventName() bool {
+	if o != nil && o.AgentEventName.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentEventName gets a reference to the given NullableString and assigns it to the AgentEventName field.
+func (o *UpdateForwardingRuleRequest) SetAgentEventName(v string) {
+	o.AgentEventName.Set(&v)
+}
+
+// SetAgentEventNameNil sets the value for AgentEventName to be an explicit nil
+func (o *UpdateForwardingRuleRequest) SetAgentEventNameNil() {
+	o.AgentEventName.Set(nil)
+}
+
+// UnsetAgentEventName ensures that no value is present for AgentEventName, not even an explicit nil
+func (o *UpdateForwardingRuleRequest) UnsetAgentEventName() {
+	o.AgentEventName.Unset()
+}
+
 func (o UpdateForwardingRuleRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -246,6 +335,12 @@ func (o UpdateForwardingRuleRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EventValues != nil {
 		toSerialize["eventValues"] = o.EventValues
+	}
+	if o.AgentPolicy.IsSet() {
+		toSerialize["agentPolicy"] = o.AgentPolicy.Get()
+	}
+	if o.AgentEventName.IsSet() {
+		toSerialize["agentEventName"] = o.AgentEventName.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -274,6 +369,8 @@ func (o *UpdateForwardingRuleRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "valueOverride")
 		delete(additionalProperties, "valueCondition")
 		delete(additionalProperties, "eventValues")
+		delete(additionalProperties, "agentPolicy")
+		delete(additionalProperties, "agentEventName")
 		o.AdditionalProperties = additionalProperties
 	}
 

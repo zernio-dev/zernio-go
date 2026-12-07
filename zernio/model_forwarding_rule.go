@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.215048
+API version: 1.20261207.220412
 Contact: support@zernio.com
 */
 
@@ -42,7 +42,10 @@ type ForwardingRule struct {
 	ValueCondition NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
 	// The value each listed event is sent with; null sends every event with the value `valueOverride` gives it.
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
-	CreatedAt   *time.Time                          `json:"createdAt,omitempty"`
+	AgentPolicy *ForwardingRuleAgentPolicy          `json:"agentPolicy,omitempty"`
+	// The name a `rename` policy sends agent conversions under, `{event}` standing for the event name; null means `{event}_agent`.
+	AgentEventName NullableString `json:"agentEventName,omitempty"`
+	CreatedAt      *time.Time     `json:"createdAt,omitempty"`
 }
 
 // NewForwardingRule instantiates a new ForwardingRule object
@@ -460,6 +463,81 @@ func (o *ForwardingRule) SetEventValues(v map[string]ForwardingRuleEventValue) {
 	o.EventValues = v
 }
 
+// GetAgentPolicy returns the AgentPolicy field value if set, zero value otherwise.
+func (o *ForwardingRule) GetAgentPolicy() ForwardingRuleAgentPolicy {
+	if o == nil || IsNil(o.AgentPolicy) {
+		var ret ForwardingRuleAgentPolicy
+		return ret
+	}
+	return *o.AgentPolicy
+}
+
+// GetAgentPolicyOk returns a tuple with the AgentPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ForwardingRule) GetAgentPolicyOk() (*ForwardingRuleAgentPolicy, bool) {
+	if o == nil || IsNil(o.AgentPolicy) {
+		return nil, false
+	}
+	return o.AgentPolicy, true
+}
+
+// HasAgentPolicy returns a boolean if a field has been set.
+func (o *ForwardingRule) HasAgentPolicy() bool {
+	if o != nil && !IsNil(o.AgentPolicy) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentPolicy gets a reference to the given ForwardingRuleAgentPolicy and assigns it to the AgentPolicy field.
+func (o *ForwardingRule) SetAgentPolicy(v ForwardingRuleAgentPolicy) {
+	o.AgentPolicy = &v
+}
+
+// GetAgentEventName returns the AgentEventName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ForwardingRule) GetAgentEventName() string {
+	if o == nil || IsNil(o.AgentEventName.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AgentEventName.Get()
+}
+
+// GetAgentEventNameOk returns a tuple with the AgentEventName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ForwardingRule) GetAgentEventNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AgentEventName.Get(), o.AgentEventName.IsSet()
+}
+
+// HasAgentEventName returns a boolean if a field has been set.
+func (o *ForwardingRule) HasAgentEventName() bool {
+	if o != nil && o.AgentEventName.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentEventName gets a reference to the given NullableString and assigns it to the AgentEventName field.
+func (o *ForwardingRule) SetAgentEventName(v string) {
+	o.AgentEventName.Set(&v)
+}
+
+// SetAgentEventNameNil sets the value for AgentEventName to be an explicit nil
+func (o *ForwardingRule) SetAgentEventNameNil() {
+	o.AgentEventName.Set(nil)
+}
+
+// UnsetAgentEventName ensures that no value is present for AgentEventName, not even an explicit nil
+func (o *ForwardingRule) UnsetAgentEventName() {
+	o.AgentEventName.Unset()
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
 func (o *ForwardingRule) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt) {
@@ -537,6 +615,12 @@ func (o ForwardingRule) ToMap() (map[string]interface{}, error) {
 	}
 	if o.EventValues != nil {
 		toSerialize["eventValues"] = o.EventValues
+	}
+	if !IsNil(o.AgentPolicy) {
+		toSerialize["agentPolicy"] = o.AgentPolicy
+	}
+	if o.AgentEventName.IsSet() {
+		toSerialize["agentEventName"] = o.AgentEventName.Get()
 	}
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
