@@ -161,7 +161,8 @@ jobs:
         id: version
         run: |
           # Get latest tag or start at v0.1.0
-          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          LATEST_TAG=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          LATEST_TAG=${LATEST_TAG:-v0.0.0}
           # Bump patch version
           NEW_VERSION=$(echo $LATEST_TAG | awk -F. '{printf "v%d.%d.%d", $1, $2, $3+1}' | sed 's/vv/v/')
           echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
