@@ -50,14 +50,20 @@ func (api *fakeAPI) ServeHTTP(writer http.ResponseWriter, request *http.Request)
 	respond(writer)
 }
 
-func jsonResponse(status int, body string, headers map[string]string) func(http.ResponseWriter) {
+type cannedJSON struct {
+	status  int
+	body    string
+	headers map[string]string
+}
+
+func jsonResponse(canned cannedJSON) func(http.ResponseWriter) {
 	return func(writer http.ResponseWriter) {
-		for name, value := range headers {
+		for name, value := range canned.headers {
 			writer.Header().Set(name, value)
 		}
 		writer.Header().Set("Content-Type", "application/json")
-		writer.WriteHeader(status)
-		_, _ = io.WriteString(writer, body)
+		writer.WriteHeader(canned.status)
+		_, _ = io.WriteString(writer, canned.body)
 	}
 }
 
@@ -120,8 +126,8 @@ func createAccountGroup(client *APIClient) error {
 
 func TestIdempotencyKeyIsAddedOnceAndReusedOnRetry(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(503, `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`, nil),
-		jsonResponse(201, accountGroupBody, nil),
+		jsonResponse(cannedJSON{status: 503, body: `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`}),
+		jsonResponse(cannedJSON{status: 201, body: accountGroupBody}),
 	}}
 	client, waits := newTestClient(t, api)
 	if err := createAccountGroup(client); err != nil {
@@ -143,7 +149,7 @@ func TestIdempotencyKeyIsAddedOnceAndReusedOnRetry(t *testing.T) {
 }
 
 func TestEachCallGetsItsOwnIdempotencyKey(t *testing.T) {
-	api := &fakeAPI{responses: []func(http.ResponseWriter){jsonResponse(201, accountGroupBody, nil)}}
+	api := &fakeAPI{responses: []func(http.ResponseWriter){jsonResponse(cannedJSON{status: 201, body: accountGroupBody})}}
 	client, _ := newTestClient(t, api)
 	for range 2 {
 		if err := createAccountGroup(client); err != nil {
@@ -156,7 +162,7 @@ func TestEachCallGetsItsOwnIdempotencyKey(t *testing.T) {
 }
 
 func TestCallerIdempotencyKeyWins(t *testing.T) {
-	api := &fakeAPI{responses: []func(http.ResponseWriter){jsonResponse(201, accountGroupBody, nil)}}
+	api := &fakeAPI{responses: []func(http.ResponseWriter){jsonResponse(cannedJSON{status: 201, body: accountGroupBody})}}
 	client, _ := newTestClient(t, api)
 	_, _, err := client.AccountGroupsAPI.CreateAccountGroup(context.Background()).
 		CreateAccountGroupRequest(*NewCreateAccountGroupRequest("Team", []string{"acc_1"})).
@@ -171,7 +177,7 @@ func TestCallerIdempotencyKeyWins(t *testing.T) {
 }
 
 func TestReadsCarryNoIdempotencyKeyButCarryUserAgentAndBearer(t *testing.T) {
-	api := &fakeAPI{responses: []func(http.ResponseWriter){jsonResponse(200, `{"data":[],"pagination":{"hasMore":false,"nextCursor":null}}`, nil)}}
+	api := &fakeAPI{responses: []func(http.ResponseWriter){jsonResponse(cannedJSON{status: 200, body: `{"data":[],"pagination":{"hasMore":false,"nextCursor":null}}`})}}
 	client, _ := newTestClient(t, api)
 	if _, _, err := client.AccountsAPI.ListAccounts(context.Background()).Limit(2).Execute(); err != nil {
 		t.Fatalf("list accounts: %v", err)
@@ -190,7 +196,7 @@ func TestReadsCarryNoIdempotencyKeyButCarryUserAgentAndBearer(t *testing.T) {
 
 func TestNonIdempotentPostIsNotRetriedOn503(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(503, `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`, nil),
+		jsonResponse(cannedJSON{status: 503, body: `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`}),
 	}}
 	client, _ := newTestClient(t, api)
 	_, err := postDiscovery(client)
@@ -205,8 +211,8 @@ func TestNonIdempotentPostIsNotRetriedOn503(t *testing.T) {
 
 func TestRateLimitedPostWithScopeIsRetriedAfterRetryAfter(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(429, `{"error":{"code":"rate_limited","type":"rate_limit_error","message":"slow down","details":{"scope":"minute","limit":60,"retryAfterSeconds":7}}}`, map[string]string{"Retry-After": "2"}),
-		jsonResponse(200, `{}`, nil),
+		jsonResponse(cannedJSON{status: 429, body: `{"error":{"code":"rate_limited","type":"rate_limit_error","message":"slow down","details":{"scope":"minute","limit":60,"retryAfterSeconds":7}}}`, headers: map[string]string{"Retry-After": "2"}}),
+		jsonResponse(cannedJSON{status: 200, body: `{}`}),
 	}}
 	client, waits := newTestClient(t, api)
 	request, _ := http.NewRequest(http.MethodPost, client.GetConfig().Servers[0].URL+"/connections/imap/discovery", strings.NewReader(`{}`))
@@ -222,7 +228,7 @@ func TestRateLimitedPostWithScopeIsRetriedAfterRetryAfter(t *testing.T) {
 
 func TestRetriesStopAfterMaxRetries(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(503, `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`, nil),
+		jsonResponse(cannedJSON{status: 503, body: `{"error":{"code":"service_unavailable","type":"api_error","message":"busy","retryable":true}}`}),
 	}}
 	client, waits := newTestClient(t, api)
 	_, _, err := client.AccountsAPI.ListAccounts(context.Background()).Execute()
@@ -237,7 +243,7 @@ func TestRetriesStopAfterMaxRetries(t *testing.T) {
 
 func TestErrorEnvelopeIsParsedFromGeneratedCall(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(400, `{"error":{"code":"unknown_parameter","type":"invalid_request_error","message":"Unknown query parameter bogus","param":"bogus","issues":[{"path":"bogus","code":"unrecognized_keys","message":"not allowed"}],"accepted":["limit","cursor"],"requestId":"req_body","retryable":false,"docUrl":"https://docs.zernio.com/errors#unknown_parameter"}}`, map[string]string{"X-Request-Id": "req_header"}),
+		jsonResponse(cannedJSON{status: 400, body: `{"error":{"code":"unknown_parameter","type":"invalid_request_error","message":"Unknown query parameter bogus","param":"bogus","issues":[{"path":"bogus","code":"unrecognized_keys","message":"not allowed"}],"accepted":["limit","cursor"],"requestId":"req_body","retryable":false,"docUrl":"https://docs.zernio.com/errors#unknown_parameter"}}`, headers: map[string]string{"X-Request-Id": "req_header"}}),
 	}}
 	client, _ := newTestClient(t, api)
 	_, response, err := client.AccountsAPI.ListAccounts(context.Background()).Execute()
@@ -280,7 +286,7 @@ func TestErrorWithoutEnvelopeFallsBackToStatusAndHeaderRequestID(t *testing.T) {
 
 func TestDetailsAreExposed(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(409, `{"error":{"code":"duplicate_content","type":"conflict_error","message":"dup","retryable":false,"details":{"postId":"post_1"}}}`, nil),
+		jsonResponse(cannedJSON{status: 409, body: `{"error":{"code":"duplicate_content","type":"conflict_error","message":"dup","retryable":false,"details":{"postId":"post_1"}}}`}),
 	}}
 	client, _ := newTestClient(t, api)
 	err := createAccountGroup(client)
@@ -352,7 +358,7 @@ func TestDialFailureIsRetriedEvenForPostsThatAreNotReplaySafe(t *testing.T) {
 func TestTimedOutIdempotentPostIsRetriedWithTheSameKey(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
 		slowResponse(300 * time.Millisecond),
-		jsonResponse(201, accountGroupBody, nil),
+		jsonResponse(cannedJSON{status: 201, body: accountGroupBody}),
 	}}
 	client, waits := newTestClientWithTimeout(t, testClientSetup{api: api, timeout: 100 * time.Millisecond})
 	if err := createAccountGroup(client); err != nil {
@@ -368,7 +374,7 @@ func TestTimedOutIdempotentPostIsRetriedWithTheSameKey(t *testing.T) {
 
 func TestRetryAfterAboveSixtySecondsReturnsTheErrorWithoutWaiting(t *testing.T) {
 	api := &fakeAPI{responses: []func(http.ResponseWriter){
-		jsonResponse(429, `{"error":{"code":"rate_limited","type":"rate_limit_error","message":"slow down","details":{"scope":"minute","limit":60,"retryAfterSeconds":120}}}`, map[string]string{"Retry-After": "120"}),
+		jsonResponse(cannedJSON{status: 429, body: `{"error":{"code":"rate_limited","type":"rate_limit_error","message":"slow down","details":{"scope":"minute","limit":60,"retryAfterSeconds":120}}}`, headers: map[string]string{"Retry-After": "120"}}),
 	}}
 	client, waits := newTestClient(t, api)
 	_, _, err := client.AccountsAPI.ListAccounts(context.Background()).Execute()
