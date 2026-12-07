@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.121933
+API version: 1.20261207.124250
 Contact: support@zernio.com
 */
 
@@ -43,9 +43,8 @@ type UploadedOrDerivedAudience struct {
 	// Required for company_list audiences (LinkedIn only). Plain-text company rows for account targeting; each row needs at least one identifier.  - Not hashed: LinkedIn matches these against its own company graph. - LinkedIn recommends 1,000+ companies for a usable match rate and takes up to 48h to process the list. - Replace the list later with POST /v1/ads/audiences/{audienceId}/companies.
 	Companies []UploadedOrDerivedAudienceCompaniesInner `json:"companies,omitempty"`
 	// website: the Meta pixel, TikTok pixel, Pinterest tag or Reddit pixel id. Required on those four, rejected on Google.
-	PixelId *string `json:"pixelId,omitempty"`
-	// Required for website (Meta max 180, TikTok 7/14/30/60/90/180, Reddit max 90, Pinterest and Google max 540), meta_engagement (max 365) and tiktok_engagement (7/14/30/60/90/180; organic and live video and most business-account events only 7/14/30).
-	RetentionDays *int32 `json:"retentionDays,omitempty"`
+	PixelId       *string                                 `json:"pixelId,omitempty"`
+	RetentionDays *UploadedOrDerivedAudienceRetentionDays `json:"retentionDays,omitempty"`
 	// Required for meta_engagement audiences (Meta only): what people engaged with. `page` = a Facebook Page, `instagram` = an IG professional account, `video` = a video.
 	EngagementSource *string `json:"engagementSource,omitempty"`
 	// Required for meta_engagement: the Page / IG account / video id, as a string (a JSON number above 2^53 is rounded before it reaches Zernio). For `video` without a `rule` it must be all digits.
@@ -498,9 +497,9 @@ func (o *UploadedOrDerivedAudience) SetPixelId(v string) {
 }
 
 // GetRetentionDays returns the RetentionDays field value if set, zero value otherwise.
-func (o *UploadedOrDerivedAudience) GetRetentionDays() int32 {
+func (o *UploadedOrDerivedAudience) GetRetentionDays() UploadedOrDerivedAudienceRetentionDays {
 	if o == nil || IsNil(o.RetentionDays) {
-		var ret int32
+		var ret UploadedOrDerivedAudienceRetentionDays
 		return ret
 	}
 	return *o.RetentionDays
@@ -508,7 +507,7 @@ func (o *UploadedOrDerivedAudience) GetRetentionDays() int32 {
 
 // GetRetentionDaysOk returns a tuple with the RetentionDays field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UploadedOrDerivedAudience) GetRetentionDaysOk() (*int32, bool) {
+func (o *UploadedOrDerivedAudience) GetRetentionDaysOk() (*UploadedOrDerivedAudienceRetentionDays, bool) {
 	if o == nil || IsNil(o.RetentionDays) {
 		return nil, false
 	}
@@ -524,8 +523,8 @@ func (o *UploadedOrDerivedAudience) HasRetentionDays() bool {
 	return false
 }
 
-// SetRetentionDays gets a reference to the given int32 and assigns it to the RetentionDays field.
-func (o *UploadedOrDerivedAudience) SetRetentionDays(v int32) {
+// SetRetentionDays gets a reference to the given UploadedOrDerivedAudienceRetentionDays and assigns it to the RetentionDays field.
+func (o *UploadedOrDerivedAudience) SetRetentionDays(v UploadedOrDerivedAudienceRetentionDays) {
 	o.RetentionDays = &v
 }
 
