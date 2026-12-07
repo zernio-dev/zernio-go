@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,7 @@ var _ MappedNullable = &GetManagedAdsEnrollment200Response{}
 type GetManagedAdsEnrollment200Response struct {
 	// Null until the workspace applies.
 	Enrollment          NullableManagedAdsEnrollment                                 `json:"enrollment"`
+	Enrollments         []ManagedAdsEnrollment                                       `json:"enrollments"`
 	GoogleVerifications []GetManagedAdsEnrollment200ResponseGoogleVerificationsInner `json:"googleVerifications"`
 	Prefill             GetManagedAdsEnrollment200ResponsePrefill                    `json:"prefill"`
 }
@@ -34,9 +35,10 @@ type _GetManagedAdsEnrollment200Response GetManagedAdsEnrollment200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetManagedAdsEnrollment200Response(enrollment NullableManagedAdsEnrollment, googleVerifications []GetManagedAdsEnrollment200ResponseGoogleVerificationsInner, prefill GetManagedAdsEnrollment200ResponsePrefill) *GetManagedAdsEnrollment200Response {
+func NewGetManagedAdsEnrollment200Response(enrollment NullableManagedAdsEnrollment, enrollments []ManagedAdsEnrollment, googleVerifications []GetManagedAdsEnrollment200ResponseGoogleVerificationsInner, prefill GetManagedAdsEnrollment200ResponsePrefill) *GetManagedAdsEnrollment200Response {
 	this := GetManagedAdsEnrollment200Response{}
 	this.Enrollment = enrollment
+	this.Enrollments = enrollments
 	this.GoogleVerifications = googleVerifications
 	this.Prefill = prefill
 	return &this
@@ -74,6 +76,30 @@ func (o *GetManagedAdsEnrollment200Response) GetEnrollmentOk() (*ManagedAdsEnrol
 // SetEnrollment sets field value
 func (o *GetManagedAdsEnrollment200Response) SetEnrollment(v ManagedAdsEnrollment) {
 	o.Enrollment.Set(&v)
+}
+
+// GetEnrollments returns the Enrollments field value
+func (o *GetManagedAdsEnrollment200Response) GetEnrollments() []ManagedAdsEnrollment {
+	if o == nil {
+		var ret []ManagedAdsEnrollment
+		return ret
+	}
+
+	return o.Enrollments
+}
+
+// GetEnrollmentsOk returns a tuple with the Enrollments field value
+// and a boolean to check if the value has been set.
+func (o *GetManagedAdsEnrollment200Response) GetEnrollmentsOk() ([]ManagedAdsEnrollment, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Enrollments, true
+}
+
+// SetEnrollments sets field value
+func (o *GetManagedAdsEnrollment200Response) SetEnrollments(v []ManagedAdsEnrollment) {
+	o.Enrollments = v
 }
 
 // GetGoogleVerifications returns the GoogleVerifications field value
@@ -135,6 +161,7 @@ func (o GetManagedAdsEnrollment200Response) MarshalJSON() ([]byte, error) {
 func (o GetManagedAdsEnrollment200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["enrollment"] = o.Enrollment.Get()
+	toSerialize["enrollments"] = o.Enrollments
 	toSerialize["googleVerifications"] = o.GoogleVerifications
 	toSerialize["prefill"] = o.Prefill
 	return toSerialize, nil
@@ -146,6 +173,7 @@ func (o *GetManagedAdsEnrollment200Response) UnmarshalJSON(data []byte) (err err
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"enrollment",
+		"enrollments",
 		"googleVerifications",
 		"prefill",
 	}

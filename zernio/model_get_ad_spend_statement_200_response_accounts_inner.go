@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -22,10 +22,12 @@ var _ MappedNullable = &GetAdSpendStatement200ResponseAccountsInner{}
 
 // GetAdSpendStatement200ResponseAccountsInner struct for GetAdSpendStatement200ResponseAccountsInner
 type GetAdSpendStatement200ResponseAccountsInner struct {
-	ManagedAdAccountId string                                                 `json:"managedAdAccountId"`
-	SpendCents         int32                                                  `json:"spendCents"`
-	FeeCents           int32                                                  `json:"feeCents"`
-	Days               []GetAdSpendStatement200ResponseAccountsInnerDaysInner `json:"days"`
+	ManagedAdAccountId string `json:"managedAdAccountId"`
+	// The business the account was opened for.
+	EnrollmentId NullableString                                         `json:"enrollmentId"`
+	SpendCents   int32                                                  `json:"spendCents"`
+	FeeCents     int32                                                  `json:"feeCents"`
+	Days         []GetAdSpendStatement200ResponseAccountsInnerDaysInner `json:"days"`
 }
 
 type _GetAdSpendStatement200ResponseAccountsInner GetAdSpendStatement200ResponseAccountsInner
@@ -34,9 +36,10 @@ type _GetAdSpendStatement200ResponseAccountsInner GetAdSpendStatement200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetAdSpendStatement200ResponseAccountsInner(managedAdAccountId string, spendCents int32, feeCents int32, days []GetAdSpendStatement200ResponseAccountsInnerDaysInner) *GetAdSpendStatement200ResponseAccountsInner {
+func NewGetAdSpendStatement200ResponseAccountsInner(managedAdAccountId string, enrollmentId NullableString, spendCents int32, feeCents int32, days []GetAdSpendStatement200ResponseAccountsInnerDaysInner) *GetAdSpendStatement200ResponseAccountsInner {
 	this := GetAdSpendStatement200ResponseAccountsInner{}
 	this.ManagedAdAccountId = managedAdAccountId
+	this.EnrollmentId = enrollmentId
 	this.SpendCents = spendCents
 	this.FeeCents = feeCents
 	this.Days = days
@@ -73,6 +76,32 @@ func (o *GetAdSpendStatement200ResponseAccountsInner) GetManagedAdAccountIdOk() 
 // SetManagedAdAccountId sets field value
 func (o *GetAdSpendStatement200ResponseAccountsInner) SetManagedAdAccountId(v string) {
 	o.ManagedAdAccountId = v
+}
+
+// GetEnrollmentId returns the EnrollmentId field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *GetAdSpendStatement200ResponseAccountsInner) GetEnrollmentId() string {
+	if o == nil || o.EnrollmentId.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.EnrollmentId.Get()
+}
+
+// GetEnrollmentIdOk returns a tuple with the EnrollmentId field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdSpendStatement200ResponseAccountsInner) GetEnrollmentIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EnrollmentId.Get(), o.EnrollmentId.IsSet()
+}
+
+// SetEnrollmentId sets field value
+func (o *GetAdSpendStatement200ResponseAccountsInner) SetEnrollmentId(v string) {
+	o.EnrollmentId.Set(&v)
 }
 
 // GetSpendCents returns the SpendCents field value
@@ -158,6 +187,7 @@ func (o GetAdSpendStatement200ResponseAccountsInner) MarshalJSON() ([]byte, erro
 func (o GetAdSpendStatement200ResponseAccountsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["managedAdAccountId"] = o.ManagedAdAccountId
+	toSerialize["enrollmentId"] = o.EnrollmentId.Get()
 	toSerialize["spendCents"] = o.SpendCents
 	toSerialize["feeCents"] = o.FeeCents
 	toSerialize["days"] = o.Days
@@ -170,6 +200,7 @@ func (o *GetAdSpendStatement200ResponseAccountsInner) UnmarshalJSON(data []byte)
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"managedAdAccountId",
+		"enrollmentId",
 		"spendCents",
 		"feeCents",
 		"days",

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,8 @@ var _ MappedNullable = &CreateManagedAdsEnrollmentRequest{}
 type CreateManagedAdsEnrollmentRequest struct {
 	// Who applies: a `business`, or an `individual` (a sole trader, for example).
 	EntityType *string `json:"entityType,omitempty"`
+	// A profile of the workspace to link the business to (404 when it is not one).
+	ProfileId *string `json:"profileId,omitempty"`
 	// The business's registered name, or the person's full legal name with `entityType: individual`.
 	LegalName string `json:"legalName"`
 	// The business's website (http or https).
@@ -116,6 +118,38 @@ func (o *CreateManagedAdsEnrollmentRequest) HasEntityType() bool {
 // SetEntityType gets a reference to the given string and assigns it to the EntityType field.
 func (o *CreateManagedAdsEnrollmentRequest) SetEntityType(v string) {
 	o.EntityType = &v
+}
+
+// GetProfileId returns the ProfileId field value if set, zero value otherwise.
+func (o *CreateManagedAdsEnrollmentRequest) GetProfileId() string {
+	if o == nil || IsNil(o.ProfileId) {
+		var ret string
+		return ret
+	}
+	return *o.ProfileId
+}
+
+// GetProfileIdOk returns a tuple with the ProfileId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateManagedAdsEnrollmentRequest) GetProfileIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ProfileId) {
+		return nil, false
+	}
+	return o.ProfileId, true
+}
+
+// HasProfileId returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasProfileId() bool {
+	if o != nil && !IsNil(o.ProfileId) {
+		return true
+	}
+
+	return false
+}
+
+// SetProfileId gets a reference to the given string and assigns it to the ProfileId field.
+func (o *CreateManagedAdsEnrollmentRequest) SetProfileId(v string) {
+	o.ProfileId = &v
 }
 
 // GetLegalName returns the LegalName field value
@@ -586,6 +620,9 @@ func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.EntityType) {
 		toSerialize["entityType"] = o.EntityType
+	}
+	if !IsNil(o.ProfileId) {
+		toSerialize["profileId"] = o.ProfileId
 	}
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["website"] = o.Website

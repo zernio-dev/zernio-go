@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -20,6 +20,8 @@ var _ MappedNullable = &OpenedManagedAdAccountEnrollment{}
 
 // OpenedManagedAdAccountEnrollment struct for OpenedManagedAdAccountEnrollment
 type OpenedManagedAdAccountEnrollment struct {
+	// The business's application the account waits for. Null before applying.
+	Id NullableString `json:"id,omitempty"`
 	// The application's status, null before applying.
 	Status NullableString `json:"status,omitempty"`
 	// Where to apply: `POST /v1/ads/managed/enrollment`.
@@ -41,6 +43,49 @@ func NewOpenedManagedAdAccountEnrollment() *OpenedManagedAdAccountEnrollment {
 func NewOpenedManagedAdAccountEnrollmentWithDefaults() *OpenedManagedAdAccountEnrollment {
 	this := OpenedManagedAdAccountEnrollment{}
 	return &this
+}
+
+// GetId returns the Id field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OpenedManagedAdAccountEnrollment) GetId() string {
+	if o == nil || IsNil(o.Id.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Id.Get()
+}
+
+// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *OpenedManagedAdAccountEnrollment) GetIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Id.Get(), o.Id.IsSet()
+}
+
+// HasId returns a boolean if a field has been set.
+func (o *OpenedManagedAdAccountEnrollment) HasId() bool {
+	if o != nil && o.Id.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetId gets a reference to the given NullableString and assigns it to the Id field.
+func (o *OpenedManagedAdAccountEnrollment) SetId(v string) {
+	o.Id.Set(&v)
+}
+
+// SetIdNil sets the value for Id to be an explicit nil
+func (o *OpenedManagedAdAccountEnrollment) SetIdNil() {
+	o.Id.Set(nil)
+}
+
+// UnsetId ensures that no value is present for Id, not even an explicit nil
+func (o *OpenedManagedAdAccountEnrollment) UnsetId() {
+	o.Id.Unset()
 }
 
 // GetStatus returns the Status field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -128,6 +173,9 @@ func (o OpenedManagedAdAccountEnrollment) MarshalJSON() ([]byte, error) {
 
 func (o OpenedManagedAdAccountEnrollment) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.Id.IsSet() {
+		toSerialize["id"] = o.Id.Get()
+	}
 	if o.Status.IsSet() {
 		toSerialize["status"] = o.Status.Get()
 	}

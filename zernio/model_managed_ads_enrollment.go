@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,7 @@ import (
 // checks if the ManagedAdsEnrollment type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ManagedAdsEnrollment{}
 
-// ManagedAdsEnrollment The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts), as the applicant sees it.
+// ManagedAdsEnrollment One business's application for ad accounts by Zernio (Zernio-managed ad accounts), as the applicant sees it. A workspace (an agency, or a platform for its customers) holds one per business.
 type ManagedAdsEnrollment struct {
 	Id string `json:"id"`
 	// `awaiting_email_verification` until the code emailed to `contactEmail` is confirmed (`POST /v1/ads/managed/enrollment/verify-email`). Then `approved` when the checks passed, or `pending` while Zernio reviews it. `rejected` gives `decisionReason`.
@@ -70,6 +70,8 @@ type ManagedAdsEnrollment struct {
 	DecisionReason NullableString `json:"decisionReason"`
 	DecidedAt      NullableTime   `json:"decidedAt"`
 	CreatedAt      time.Time      `json:"createdAt"`
+	// The profile the business is linked to, if any. Set when the business applies (`profileId`).
+	ProfileId NullableString `json:"profileId,omitempty"`
 }
 
 type _ManagedAdsEnrollment ManagedAdsEnrollment
@@ -914,6 +916,49 @@ func (o *ManagedAdsEnrollment) SetCreatedAt(v time.Time) {
 	o.CreatedAt = v
 }
 
+// GetProfileId returns the ProfileId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ManagedAdsEnrollment) GetProfileId() string {
+	if o == nil || IsNil(o.ProfileId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ProfileId.Get()
+}
+
+// GetProfileIdOk returns a tuple with the ProfileId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ManagedAdsEnrollment) GetProfileIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ProfileId.Get(), o.ProfileId.IsSet()
+}
+
+// HasProfileId returns a boolean if a field has been set.
+func (o *ManagedAdsEnrollment) HasProfileId() bool {
+	if o != nil && o.ProfileId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetProfileId gets a reference to the given NullableString and assigns it to the ProfileId field.
+func (o *ManagedAdsEnrollment) SetProfileId(v string) {
+	o.ProfileId.Set(&v)
+}
+
+// SetProfileIdNil sets the value for ProfileId to be an explicit nil
+func (o *ManagedAdsEnrollment) SetProfileIdNil() {
+	o.ProfileId.Set(nil)
+}
+
+// UnsetProfileId ensures that no value is present for ProfileId, not even an explicit nil
+func (o *ManagedAdsEnrollment) UnsetProfileId() {
+	o.ProfileId.Unset()
+}
+
 func (o ManagedAdsEnrollment) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -965,6 +1010,9 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	toSerialize["decisionReason"] = o.DecisionReason.Get()
 	toSerialize["decidedAt"] = o.DecidedAt.Get()
 	toSerialize["createdAt"] = o.CreatedAt
+	if o.ProfileId.IsSet() {
+		toSerialize["profileId"] = o.ProfileId.Get()
+	}
 	return toSerialize, nil
 }
 

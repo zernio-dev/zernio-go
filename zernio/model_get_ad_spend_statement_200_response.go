@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -33,6 +33,8 @@ type GetAdSpendStatement200Response struct {
 	// Zernio fee charged in the period.
 	FeeCents int32                                         `json:"feeCents"`
 	Accounts []GetAdSpendStatement200ResponseAccountsInner `json:"accounts"`
+	// The same charges added up per business (application): one balance pays for every business of the workspace.
+	Businesses []GetAdSpendStatement200ResponseBusinessesInner `json:"businesses"`
 	// Only with `currency: usd`.
 	OwedCurrency *string `json:"owedCurrency,omitempty"`
 	// Only with `currency: usd`: what the balance is below zero now.
@@ -47,7 +49,7 @@ type _GetAdSpendStatement200Response GetAdSpendStatement200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetAdSpendStatement200Response(currency string, from time.Time, to time.Time, feeBps int32, spendCents int32, feeCents int32, accounts []GetAdSpendStatement200ResponseAccountsInner) *GetAdSpendStatement200Response {
+func NewGetAdSpendStatement200Response(currency string, from time.Time, to time.Time, feeBps int32, spendCents int32, feeCents int32, accounts []GetAdSpendStatement200ResponseAccountsInner, businesses []GetAdSpendStatement200ResponseBusinessesInner) *GetAdSpendStatement200Response {
 	this := GetAdSpendStatement200Response{}
 	this.Currency = currency
 	this.From = from
@@ -56,6 +58,7 @@ func NewGetAdSpendStatement200Response(currency string, from time.Time, to time.
 	this.SpendCents = spendCents
 	this.FeeCents = feeCents
 	this.Accounts = accounts
+	this.Businesses = businesses
 	return &this
 }
 
@@ -235,6 +238,30 @@ func (o *GetAdSpendStatement200Response) SetAccounts(v []GetAdSpendStatement200R
 	o.Accounts = v
 }
 
+// GetBusinesses returns the Businesses field value
+func (o *GetAdSpendStatement200Response) GetBusinesses() []GetAdSpendStatement200ResponseBusinessesInner {
+	if o == nil {
+		var ret []GetAdSpendStatement200ResponseBusinessesInner
+		return ret
+	}
+
+	return o.Businesses
+}
+
+// GetBusinessesOk returns a tuple with the Businesses field value
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200Response) GetBusinessesOk() ([]GetAdSpendStatement200ResponseBusinessesInner, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Businesses, true
+}
+
+// SetBusinesses sets field value
+func (o *GetAdSpendStatement200Response) SetBusinesses(v []GetAdSpendStatement200ResponseBusinessesInner) {
+	o.Businesses = v
+}
+
 // GetOwedCurrency returns the OwedCurrency field value if set, zero value otherwise.
 func (o *GetAdSpendStatement200Response) GetOwedCurrency() string {
 	if o == nil || IsNil(o.OwedCurrency) {
@@ -359,6 +386,7 @@ func (o GetAdSpendStatement200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize["spendCents"] = o.SpendCents
 	toSerialize["feeCents"] = o.FeeCents
 	toSerialize["accounts"] = o.Accounts
+	toSerialize["businesses"] = o.Businesses
 	if !IsNil(o.OwedCurrency) {
 		toSerialize["owedCurrency"] = o.OwedCurrency
 	}
@@ -383,6 +411,7 @@ func (o *GetAdSpendStatement200Response) UnmarshalJSON(data []byte) (err error) 
 		"spendCents",
 		"feeCents",
 		"accounts",
+		"businesses",
 	}
 
 	allProperties := make(map[string]interface{})

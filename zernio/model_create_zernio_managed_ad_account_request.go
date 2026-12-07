@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -25,8 +25,10 @@ type CreateZernioManagedAdAccountRequest struct {
 	ProfileId string `json:"profileId"`
 	// IANA time zone of the account, for example `Europe/Madrid`. Days of spend are counted in it.
 	TimeZone string `json:"timeZone"`
-	// The legal name of the business the ads are for.
-	CustomerLegalName string `json:"customerLegalName"`
+	// The business the account is for: the `id` of one of the workspace's applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when the workspace has one business.
+	EnrollmentId *string `json:"enrollmentId,omitempty"`
+	// The legal name of the business the ads are for. Without `enrollmentId`, it picks the business whose legal name matches exactly (case, punctuation and legal suffix aside). Required before the workspace has applied.
+	CustomerLegalName *string `json:"customerLegalName,omitempty"`
 	// The account's name.
 	Name *string `json:"name,omitempty"`
 	// Meta: the numeric id of your Facebook Page the ads are for.
@@ -44,11 +46,10 @@ type _CreateZernioManagedAdAccountRequest CreateZernioManagedAdAccountRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateZernioManagedAdAccountRequest(profileId string, timeZone string, customerLegalName string) *CreateZernioManagedAdAccountRequest {
+func NewCreateZernioManagedAdAccountRequest(profileId string, timeZone string) *CreateZernioManagedAdAccountRequest {
 	this := CreateZernioManagedAdAccountRequest{}
 	this.ProfileId = profileId
 	this.TimeZone = timeZone
-	this.CustomerLegalName = customerLegalName
 	return &this
 }
 
@@ -108,28 +109,68 @@ func (o *CreateZernioManagedAdAccountRequest) SetTimeZone(v string) {
 	o.TimeZone = v
 }
 
-// GetCustomerLegalName returns the CustomerLegalName field value
-func (o *CreateZernioManagedAdAccountRequest) GetCustomerLegalName() string {
-	if o == nil {
+// GetEnrollmentId returns the EnrollmentId field value if set, zero value otherwise.
+func (o *CreateZernioManagedAdAccountRequest) GetEnrollmentId() string {
+	if o == nil || IsNil(o.EnrollmentId) {
 		var ret string
 		return ret
 	}
-
-	return o.CustomerLegalName
+	return *o.EnrollmentId
 }
 
-// GetCustomerLegalNameOk returns a tuple with the CustomerLegalName field value
+// GetEnrollmentIdOk returns a tuple with the EnrollmentId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *CreateZernioManagedAdAccountRequest) GetCustomerLegalNameOk() (*string, bool) {
-	if o == nil {
+func (o *CreateZernioManagedAdAccountRequest) GetEnrollmentIdOk() (*string, bool) {
+	if o == nil || IsNil(o.EnrollmentId) {
 		return nil, false
 	}
-	return &o.CustomerLegalName, true
+	return o.EnrollmentId, true
 }
 
-// SetCustomerLegalName sets field value
+// HasEnrollmentId returns a boolean if a field has been set.
+func (o *CreateZernioManagedAdAccountRequest) HasEnrollmentId() bool {
+	if o != nil && !IsNil(o.EnrollmentId) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnrollmentId gets a reference to the given string and assigns it to the EnrollmentId field.
+func (o *CreateZernioManagedAdAccountRequest) SetEnrollmentId(v string) {
+	o.EnrollmentId = &v
+}
+
+// GetCustomerLegalName returns the CustomerLegalName field value if set, zero value otherwise.
+func (o *CreateZernioManagedAdAccountRequest) GetCustomerLegalName() string {
+	if o == nil || IsNil(o.CustomerLegalName) {
+		var ret string
+		return ret
+	}
+	return *o.CustomerLegalName
+}
+
+// GetCustomerLegalNameOk returns a tuple with the CustomerLegalName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateZernioManagedAdAccountRequest) GetCustomerLegalNameOk() (*string, bool) {
+	if o == nil || IsNil(o.CustomerLegalName) {
+		return nil, false
+	}
+	return o.CustomerLegalName, true
+}
+
+// HasCustomerLegalName returns a boolean if a field has been set.
+func (o *CreateZernioManagedAdAccountRequest) HasCustomerLegalName() bool {
+	if o != nil && !IsNil(o.CustomerLegalName) {
+		return true
+	}
+
+	return false
+}
+
+// SetCustomerLegalName gets a reference to the given string and assigns it to the CustomerLegalName field.
 func (o *CreateZernioManagedAdAccountRequest) SetCustomerLegalName(v string) {
-	o.CustomerLegalName = v
+	o.CustomerLegalName = &v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -272,7 +313,12 @@ func (o CreateZernioManagedAdAccountRequest) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["timeZone"] = o.TimeZone
-	toSerialize["customerLegalName"] = o.CustomerLegalName
+	if !IsNil(o.EnrollmentId) {
+		toSerialize["enrollmentId"] = o.EnrollmentId
+	}
+	if !IsNil(o.CustomerLegalName) {
+		toSerialize["customerLegalName"] = o.CustomerLegalName
+	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
@@ -300,7 +346,6 @@ func (o *CreateZernioManagedAdAccountRequest) UnmarshalJSON(data []byte) (err er
 	requiredProperties := []string{
 		"profileId",
 		"timeZone",
-		"customerLegalName",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -332,6 +377,7 @@ func (o *CreateZernioManagedAdAccountRequest) UnmarshalJSON(data []byte) (err er
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "profileId")
 		delete(additionalProperties, "timeZone")
+		delete(additionalProperties, "enrollmentId")
 		delete(additionalProperties, "customerLegalName")
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "endAdvertiserId")

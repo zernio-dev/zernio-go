@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.132915
+API version: 1.20261207.135619
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,8 @@ var _ MappedNullable = &VerifyManagedAdsContactEmailRequest{}
 type VerifyManagedAdsContactEmailRequest struct {
 	// The 6 digits from the confirmation email.
 	Code string `json:"code" validate:"regexp=^\\\\d{6}$"`
+	// Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.
+	EnrollmentId *string `json:"enrollmentId,omitempty"`
 }
 
 type _VerifyManagedAdsContactEmailRequest VerifyManagedAdsContactEmailRequest
@@ -70,6 +72,38 @@ func (o *VerifyManagedAdsContactEmailRequest) SetCode(v string) {
 	o.Code = v
 }
 
+// GetEnrollmentId returns the EnrollmentId field value if set, zero value otherwise.
+func (o *VerifyManagedAdsContactEmailRequest) GetEnrollmentId() string {
+	if o == nil || IsNil(o.EnrollmentId) {
+		var ret string
+		return ret
+	}
+	return *o.EnrollmentId
+}
+
+// GetEnrollmentIdOk returns a tuple with the EnrollmentId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerifyManagedAdsContactEmailRequest) GetEnrollmentIdOk() (*string, bool) {
+	if o == nil || IsNil(o.EnrollmentId) {
+		return nil, false
+	}
+	return o.EnrollmentId, true
+}
+
+// HasEnrollmentId returns a boolean if a field has been set.
+func (o *VerifyManagedAdsContactEmailRequest) HasEnrollmentId() bool {
+	if o != nil && !IsNil(o.EnrollmentId) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnrollmentId gets a reference to the given string and assigns it to the EnrollmentId field.
+func (o *VerifyManagedAdsContactEmailRequest) SetEnrollmentId(v string) {
+	o.EnrollmentId = &v
+}
+
 func (o VerifyManagedAdsContactEmailRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -81,6 +115,9 @@ func (o VerifyManagedAdsContactEmailRequest) MarshalJSON() ([]byte, error) {
 func (o VerifyManagedAdsContactEmailRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
+	if !IsNil(o.EnrollmentId) {
+		toSerialize["enrollmentId"] = o.EnrollmentId
+	}
 	return toSerialize, nil
 }
 
