@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.124250
+API version: 1.20261207.130533
 Contact: support@zernio.com
 */
 
@@ -14,122 +14,57 @@ package zernio
 import (
 	"encoding/json"
 	"fmt"
-	"gopkg.in/validator.v2"
 )
 
-// AmazonSponsoredDisplayAdDataAllOfValue - struct for AmazonSponsoredDisplayAdDataAllOfValue
+// AmazonSponsoredDisplayAdDataAllOfValue A string for a single-value clause, or the nested `{ type, value }` clauses of an audience clause (`views`, `purchases`, `audience`).
 type AmazonSponsoredDisplayAdDataAllOfValue struct {
-	ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner *[]AmazonSponsoredDisplayAdDataAllOfValueOneOfInner
+	ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner *[]AmazonSponsoredDisplayAdDataAllOfValueAnyOfInner
 	String                                                  *string
 }
 
-// []AmazonSponsoredDisplayAdDataAllOfValueOneOfInnerAsAmazonSponsoredDisplayAdDataAllOfValue is a convenience function that returns []AmazonSponsoredDisplayAdDataAllOfValueOneOfInner wrapped in AmazonSponsoredDisplayAdDataAllOfValue
-func ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInnerAsAmazonSponsoredDisplayAdDataAllOfValue(v *[]AmazonSponsoredDisplayAdDataAllOfValueOneOfInner) AmazonSponsoredDisplayAdDataAllOfValue {
-	return AmazonSponsoredDisplayAdDataAllOfValue{
-		ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner: v,
-	}
-}
-
-// stringAsAmazonSponsoredDisplayAdDataAllOfValue is a convenience function that returns string wrapped in AmazonSponsoredDisplayAdDataAllOfValue
-func StringAsAmazonSponsoredDisplayAdDataAllOfValue(v *string) AmazonSponsoredDisplayAdDataAllOfValue {
-	return AmazonSponsoredDisplayAdDataAllOfValue{
-		String: v,
-	}
-}
-
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into any of the pointers in the struct
 func (dst *AmazonSponsoredDisplayAdDataAllOfValue) UnmarshalJSON(data []byte) error {
 	var err error
-	match := 0
-	// try to unmarshal data into ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner
-	err = newStrictDecoder(data).Decode(&dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner)
+	// try to unmarshal JSON data into ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner
+	err = json.Unmarshal(data, &dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner)
 	if err == nil {
-		jsonArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner, _ := json.Marshal(dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner)
-		if string(jsonArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner) == "{}" { // empty struct
-			dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner = nil
+		jsonArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner, _ := json.Marshal(dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner)
+		if string(jsonArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner) == "{}" { // empty struct
+			dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner = nil
 		} else {
-			if err = validator.Validate(dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner); err != nil {
-				dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner = nil
-			} else {
-				match++
-			}
+			return nil // data stored in dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner, return on the first match
 		}
 	} else {
-		dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner = nil
+		dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner = nil
 	}
 
-	// try to unmarshal data into String
-	err = newStrictDecoder(data).Decode(&dst.String)
+	// try to unmarshal JSON data into String
+	err = json.Unmarshal(data, &dst.String)
 	if err == nil {
 		jsonString, _ := json.Marshal(dst.String)
 		if string(jsonString) == "{}" { // empty struct
 			dst.String = nil
 		} else {
-			if err = validator.Validate(dst.String); err != nil {
-				dst.String = nil
-			} else {
-				match++
-			}
+			return nil // data stored in dst.String, return on the first match
 		}
 	} else {
 		dst.String = nil
 	}
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner = nil
-		dst.String = nil
-
-		return fmt.Errorf("data matches more than one schema in oneOf(AmazonSponsoredDisplayAdDataAllOfValue)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
-		return fmt.Errorf("data failed to match schemas in oneOf(AmazonSponsoredDisplayAdDataAllOfValue)")
-	}
+	return fmt.Errorf("data failed to match schemas in anyOf(AmazonSponsoredDisplayAdDataAllOfValue)")
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON
 func (src AmazonSponsoredDisplayAdDataAllOfValue) MarshalJSON() ([]byte, error) {
-	if src.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner != nil {
-		return json.Marshal(&src.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner)
+	if src.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner != nil {
+		return json.Marshal(&src.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueAnyOfInner)
 	}
 
 	if src.String != nil {
 		return json.Marshal(&src.String)
 	}
 
-	return nil, nil // no data in oneOf schemas
-}
-
-// Get the actual instance
-func (obj *AmazonSponsoredDisplayAdDataAllOfValue) GetActualInstance() interface{} {
-	if obj == nil {
-		return nil
-	}
-	if obj.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner != nil {
-		return obj.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner
-	}
-
-	if obj.String != nil {
-		return obj.String
-	}
-
-	// all schemas are nil
-	return nil
-}
-
-// Get the actual instance value
-func (obj AmazonSponsoredDisplayAdDataAllOfValue) GetActualInstanceValue() interface{} {
-	if obj.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner != nil {
-		return *obj.ArrayOfAmazonSponsoredDisplayAdDataAllOfValueOneOfInner
-	}
-
-	if obj.String != nil {
-		return *obj.String
-	}
-
-	// all schemas are nil
-	return nil
+	return nil, nil // no data in anyOf schemas
 }
 
 type NullableAmazonSponsoredDisplayAdDataAllOfValue struct {
