@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.220412
+API version: 1.20261207.222546
 Contact: support@zernio.com
 */
 
@@ -42,13 +42,15 @@ func (r ConversionAuditAPIAuditConversionTrackingRequest) Execute() (*Conversion
 /*
 AuditConversionTracking Audit a site's ad conversion tracking
 
-Scan any public URL for ad-platform conversion tracking, score how much conversion signal it leaks before the ad platforms see it, and get a fix prompt to hand to a coding agent.
+Scan any public URL for ad-platform conversion tracking, score its conversion tracking setup, and get a fix prompt to hand to a coding agent.
 
 The API key is optional. Without one, a caller's IP address gets 20 scans a minute. The Zernio MCP server always needs a key, because its sign-in covers the whole connection.
 
-The scan fetches the page (SSRF-guarded) and its Google Tag Manager containers, and can render it in a headless browser. It finds every ad platform's browser pixel, checks for visible server-side (Conversions API) tracking, and estimates the signal lost to ad blockers, browser limits and short cookie windows.
+The scan fetches the page (SSRF-guarded) and its Google Tag Manager containers, and can render it in a headless browser. It finds every ad platform's browser pixel and checks for visible server-side (Conversions API) tracking.
 
-Visitors who decline consent are never counted as lost.
+It names the networks that depend on the browser alone, where ad blockers and browser privacy limits can stop conversions. It estimates no share of lost conversions.
+
+Visitors who decline consent are never treated as a leak.
 
 The scan reads the page only and changes nothing on the site. Like the free page, it publishes the result as the host's public report.
 
@@ -57,7 +59,7 @@ Reading the result:
 - `report.visibility: "limited"` means some pixels load through a tag manager or a store platform, so only part of the setup is visible from outside. It does not mean the tracking failed or is missing.
 - `status: "warn"` (browser-only) is the leak: the platform is tracked in the browser but not server-side.
 - `status: "good"` (server-side) means conversions reach the platform server-side, which recovers most of that signal.
-- `networks` and `topFixes` are the per-network setup, leak and ordered fixes exactly as the public report page
+- `networks` and `topFixes` are the per-network setup and ordered fixes exactly as the public report page
 computes them; read them instead of deriving your own from `report`.
 
 - `fixPrompt` is the same fix prompt the Conversion Leak Report page shows: this scan's findings, then the steps to send conversions server-side with `POST /v1/events` and to verify them.

@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.220412
+API version: 1.20261207.222546
 Contact: support@zernio.com
 */
 
@@ -28,7 +28,8 @@ type ConversionAuditAnswerNetworksInner struct {
 	Name string `json:"name"`
 	// How the network gets its conversions: `verified`, `likely` or `possible` server path, `not-visible` (browser pixel, no server path visible), `not-firing` (installed, sent nothing), `configured` (tag manager only, never seen firing, not at risk) or `missing`.
 	Setup string `json:"setup"`
-	// Share of this network's conversions at risk, 0-100 (0 once a server path is verified). Null when the network has no working browser pixel to measure.
+	// Deprecated: shown on no report, kept so existing integrations keep working. This network's share, 0-100, null without a working browser pixel, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.
+	// Deprecated
 	LeakPct NullableInt32 `json:"leakPct"`
 	// `zernio-tag` when the pixel comes from the Zernio site tag's settings (it loads the pixel after consent) rather than from the page itself, on a scan that read the page source only.
 	LoadedBy NullableString `json:"loadedBy"`
@@ -132,6 +133,7 @@ func (o *ConversionAuditAnswerNetworksInner) SetSetup(v string) {
 
 // GetLeakPct returns the LeakPct field value
 // If the value is explicit nil, the zero value for int32 will be returned
+// Deprecated
 func (o *ConversionAuditAnswerNetworksInner) GetLeakPct() int32 {
 	if o == nil || o.LeakPct.Get() == nil {
 		var ret int32
@@ -144,6 +146,7 @@ func (o *ConversionAuditAnswerNetworksInner) GetLeakPct() int32 {
 // GetLeakPctOk returns a tuple with the LeakPct field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
+// Deprecated
 func (o *ConversionAuditAnswerNetworksInner) GetLeakPctOk() (*int32, bool) {
 	if o == nil {
 		return nil, false
@@ -152,6 +155,7 @@ func (o *ConversionAuditAnswerNetworksInner) GetLeakPctOk() (*int32, bool) {
 }
 
 // SetLeakPct sets field value
+// Deprecated
 func (o *ConversionAuditAnswerNetworksInner) SetLeakPct(v int32) {
 	o.LeakPct.Set(&v)
 }

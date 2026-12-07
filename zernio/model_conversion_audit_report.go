@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.220412
+API version: 1.20261207.222546
 Contact: support@zernio.com
 */
 
@@ -26,14 +26,15 @@ type ConversionAuditReport struct {
 	Url string `json:"url"`
 	// The scanned host without `www.`.
 	Domain string `json:"domain"`
-	// Conversion tracking score, 0-100. Higher means a more complete setup and less signal at risk.
+	// Conversion tracking score, 0-100. Higher means a more complete setup: server paths, consent handling, firing tags and matching.
 	Score float32 `json:"score"`
 	// Letter grade for the score.
 	Grade      string                           `json:"grade"`
 	ScoreRange *ConversionAuditReportScoreRange `json:"scoreRange,omitempty"`
-	// Share of the conversions across every network that fires which is at risk if the networks without a verified server path run browser-only, 0-100. A verified network counts as 0. Consent checks and tags that never fire are not counted here; `gradeReason` says how they affect the grade.
+	// Deprecated: shown on no report, kept so existing integrations keep working. The per-network shares averaged over the networks that fire, 0-100, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.
+	// Deprecated
 	EstimatedSignalLossPct float32 `json:"estimatedSignalLossPct"`
-	// One plain line tying the grade to `estimatedSignalLossPct`: whether the grade comes mostly from the conversions at risk or from what that share leaves out (consent, tags not firing, matching), named. Absent when the score lost no points.
+	// One plain line naming what cost the grade points (networks with no verified server path, consent, tags not firing, matching). Absent when the score lost no points.
 	GradeReason *string `json:"gradeReason,omitempty"`
 	// One finding per ad platform the scan looked for.
 	Platforms []ConversionAuditReportPlatformsInner `json:"platforms"`
@@ -231,6 +232,7 @@ func (o *ConversionAuditReport) SetScoreRange(v ConversionAuditReportScoreRange)
 }
 
 // GetEstimatedSignalLossPct returns the EstimatedSignalLossPct field value
+// Deprecated
 func (o *ConversionAuditReport) GetEstimatedSignalLossPct() float32 {
 	if o == nil {
 		var ret float32
@@ -242,6 +244,7 @@ func (o *ConversionAuditReport) GetEstimatedSignalLossPct() float32 {
 
 // GetEstimatedSignalLossPctOk returns a tuple with the EstimatedSignalLossPct field value
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *ConversionAuditReport) GetEstimatedSignalLossPctOk() (*float32, bool) {
 	if o == nil {
 		return nil, false
@@ -250,6 +253,7 @@ func (o *ConversionAuditReport) GetEstimatedSignalLossPctOk() (*float32, bool) {
 }
 
 // SetEstimatedSignalLossPct sets field value
+// Deprecated
 func (o *ConversionAuditReport) SetEstimatedSignalLossPct(v float32) {
 	o.EstimatedSignalLossPct = v
 }
