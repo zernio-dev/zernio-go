@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261207.195417
+API version: 1.20261207.212214
 Contact: support@zernio.com
 */
 
@@ -19,7 +19,7 @@ import (
 // checks if the OwnedPhoneNumberSmsInboundWhileOff type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &OwnedPhoneNumberSmsInboundWhileOff{}
 
-// OwnedPhoneNumberSmsInboundWhileOff Present when texts reached this number while SMS was off. Those texts are not stored and cannot be recovered; turn on SMS to receive them. Holds no message content.
+// OwnedPhoneNumberSmsInboundWhileOff Present when texts reached this number while SMS was off. They are kept for 30 days and delivered to the Inbox (and the message.received webhook) once SMS is turned on, with their original time; the record clears then. Holds no message content.
 type OwnedPhoneNumberSmsInboundWhileOff struct {
 	// When the last such text arrived.
 	LastAt *time.Time `json:"lastAt,omitempty"`
