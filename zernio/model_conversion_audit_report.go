@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.1308
+API version: 1.20261208.11616
 Contact: support@zernio.com
 */
 
@@ -31,9 +31,6 @@ type ConversionAuditReport struct {
 	// Letter grade for the score.
 	Grade      string                           `json:"grade"`
 	ScoreRange *ConversionAuditReportScoreRange `json:"scoreRange,omitempty"`
-	// Deprecated: shown on no report, kept so existing integrations keep working. The per-network shares averaged over the networks that fire, 0-100, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.
-	// Deprecated
-	EstimatedSignalLossPct float32 `json:"estimatedSignalLossPct"`
 	// One plain line naming what cost the grade points (networks with no verified server path, consent, tags not firing, matching). Absent when the score lost no points.
 	GradeReason *string `json:"gradeReason,omitempty"`
 	// One finding per ad platform the scan looked for.
@@ -78,13 +75,12 @@ type _ConversionAuditReport ConversionAuditReport
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConversionAuditReport(url string, domain string, score float32, grade string, estimatedSignalLossPct float32, platforms []ConversionAuditReportPlatformsInner, browserOnly bool, consentManager NullableString, activePlatformCount int32, visibility string, siteSignals []string, summary string) *ConversionAuditReport {
+func NewConversionAuditReport(url string, domain string, score float32, grade string, platforms []ConversionAuditReportPlatformsInner, browserOnly bool, consentManager NullableString, activePlatformCount int32, visibility string, siteSignals []string, summary string) *ConversionAuditReport {
 	this := ConversionAuditReport{}
 	this.Url = url
 	this.Domain = domain
 	this.Score = score
 	this.Grade = grade
-	this.EstimatedSignalLossPct = estimatedSignalLossPct
 	this.Platforms = platforms
 	this.BrowserOnly = browserOnly
 	this.ConsentManager = consentManager
@@ -229,33 +225,6 @@ func (o *ConversionAuditReport) HasScoreRange() bool {
 // SetScoreRange gets a reference to the given ConversionAuditReportScoreRange and assigns it to the ScoreRange field.
 func (o *ConversionAuditReport) SetScoreRange(v ConversionAuditReportScoreRange) {
 	o.ScoreRange = &v
-}
-
-// GetEstimatedSignalLossPct returns the EstimatedSignalLossPct field value
-// Deprecated
-func (o *ConversionAuditReport) GetEstimatedSignalLossPct() float32 {
-	if o == nil {
-		var ret float32
-		return ret
-	}
-
-	return o.EstimatedSignalLossPct
-}
-
-// GetEstimatedSignalLossPctOk returns a tuple with the EstimatedSignalLossPct field value
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *ConversionAuditReport) GetEstimatedSignalLossPctOk() (*float32, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.EstimatedSignalLossPct, true
-}
-
-// SetEstimatedSignalLossPct sets field value
-// Deprecated
-func (o *ConversionAuditReport) SetEstimatedSignalLossPct(v float32) {
-	o.EstimatedSignalLossPct = v
 }
 
 // GetGradeReason returns the GradeReason field value if set, zero value otherwise.
@@ -861,7 +830,6 @@ func (o ConversionAuditReport) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ScoreRange) {
 		toSerialize["scoreRange"] = o.ScoreRange
 	}
-	toSerialize["estimatedSignalLossPct"] = o.EstimatedSignalLossPct
 	if !IsNil(o.GradeReason) {
 		toSerialize["gradeReason"] = o.GradeReason
 	}
@@ -920,7 +888,6 @@ func (o *ConversionAuditReport) UnmarshalJSON(data []byte) (err error) {
 		"domain",
 		"score",
 		"grade",
-		"estimatedSignalLossPct",
 		"platforms",
 		"browserOnly",
 		"consentManager",

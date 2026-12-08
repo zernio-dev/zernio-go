@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.1308
+API version: 1.20261208.11616
 Contact: support@zernio.com
 */
 
@@ -40,9 +40,6 @@ type ConversionAuditReportPlatformsInner struct {
 	ServerTool *string `json:"serverTool,omitempty"`
 	// `good`: server-side. `warn`: browser-only (the gap). `missing`: not tracked. `not-firing`: installed but sent nothing during a full visit. `configured`: only in a Google Tag Manager container and not seen firing on a visit where silence proves nothing, so not counted as tracked.
 	Status string `json:"status"`
-	// Deprecated: shown on no report, kept so existing integrations keep working. A per-network share, 0-1, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.
-	// Deprecated
-	EstimatedLossBrowserOnly float32 `json:"estimatedLossBrowserOnly"`
 	// Short explanation of the finding.
 	Note string `json:"note"`
 	// Pixel or tag ids found for this platform.
@@ -61,14 +58,13 @@ type _ConversionAuditReportPlatformsInner ConversionAuditReportPlatformsInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConversionAuditReportPlatformsInner(key string, name string, browserPixel bool, serverSide bool, status string, estimatedLossBrowserOnly float32, note string) *ConversionAuditReportPlatformsInner {
+func NewConversionAuditReportPlatformsInner(key string, name string, browserPixel bool, serverSide bool, status string, note string) *ConversionAuditReportPlatformsInner {
 	this := ConversionAuditReportPlatformsInner{}
 	this.Key = key
 	this.Name = name
 	this.BrowserPixel = browserPixel
 	this.ServerSide = serverSide
 	this.Status = status
-	this.EstimatedLossBrowserOnly = estimatedLossBrowserOnly
 	this.Note = note
 	return &this
 }
@@ -329,33 +325,6 @@ func (o *ConversionAuditReportPlatformsInner) SetStatus(v string) {
 	o.Status = v
 }
 
-// GetEstimatedLossBrowserOnly returns the EstimatedLossBrowserOnly field value
-// Deprecated
-func (o *ConversionAuditReportPlatformsInner) GetEstimatedLossBrowserOnly() float32 {
-	if o == nil {
-		var ret float32
-		return ret
-	}
-
-	return o.EstimatedLossBrowserOnly
-}
-
-// GetEstimatedLossBrowserOnlyOk returns a tuple with the EstimatedLossBrowserOnly field value
-// and a boolean to check if the value has been set.
-// Deprecated
-func (o *ConversionAuditReportPlatformsInner) GetEstimatedLossBrowserOnlyOk() (*float32, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.EstimatedLossBrowserOnly, true
-}
-
-// SetEstimatedLossBrowserOnly sets field value
-// Deprecated
-func (o *ConversionAuditReportPlatformsInner) SetEstimatedLossBrowserOnly(v float32) {
-	o.EstimatedLossBrowserOnly = v
-}
-
 // GetNote returns the Note field value
 func (o *ConversionAuditReportPlatformsInner) GetNote() string {
 	if o == nil {
@@ -535,7 +504,6 @@ func (o ConversionAuditReportPlatformsInner) ToMap() (map[string]interface{}, er
 		toSerialize["serverTool"] = o.ServerTool
 	}
 	toSerialize["status"] = o.Status
-	toSerialize["estimatedLossBrowserOnly"] = o.EstimatedLossBrowserOnly
 	toSerialize["note"] = o.Note
 	if !IsNil(o.Ids) {
 		toSerialize["ids"] = o.Ids
@@ -562,7 +530,6 @@ func (o *ConversionAuditReportPlatformsInner) UnmarshalJSON(data []byte) (err er
 		"browserPixel",
 		"serverSide",
 		"status",
-		"estimatedLossBrowserOnly",
 		"note",
 	}
 
