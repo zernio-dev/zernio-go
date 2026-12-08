@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.135735
+API version: 1.20261208.153007
 Contact: support@zernio.com
 */
 
@@ -34,6 +34,10 @@ type GetCampaignTargeting200Response struct {
 	AudienceInclude []string `json:"audienceInclude,omitempty"`
 	// Google Ads user list ids the campaign excludes (the value PUT `audienceExclude` replaces).
 	AudienceExclude []string `json:"audienceExclude,omitempty"`
+	// How the included user lists act: observation (bid only, the campaign keeps its reach) or targeting (the campaign shows only to people on them). Null when the campaign has no audience setting.
+	AudienceMode NullableString `json:"audienceMode,omitempty"`
+	// Whether PUT accepts `audienceMode` for this campaign. False on Performance Max, Demand Gen, App, Smart, Local, Local Services, Hotel and Travel campaigns, which have no audience setting.
+	AudienceModeEditable *bool `json:"audienceModeEditable,omitempty"`
 	// When this targeting was fetched from Google. Null when it was never served from cache.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read.
@@ -324,6 +328,81 @@ func (o *GetCampaignTargeting200Response) SetAudienceExclude(v []string) {
 	o.AudienceExclude = v
 }
 
+// GetAudienceMode returns the AudienceMode field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetCampaignTargeting200Response) GetAudienceMode() string {
+	if o == nil || IsNil(o.AudienceMode.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AudienceMode.Get()
+}
+
+// GetAudienceModeOk returns a tuple with the AudienceMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetCampaignTargeting200Response) GetAudienceModeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AudienceMode.Get(), o.AudienceMode.IsSet()
+}
+
+// HasAudienceMode returns a boolean if a field has been set.
+func (o *GetCampaignTargeting200Response) HasAudienceMode() bool {
+	if o != nil && o.AudienceMode.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceMode gets a reference to the given NullableString and assigns it to the AudienceMode field.
+func (o *GetCampaignTargeting200Response) SetAudienceMode(v string) {
+	o.AudienceMode.Set(&v)
+}
+
+// SetAudienceModeNil sets the value for AudienceMode to be an explicit nil
+func (o *GetCampaignTargeting200Response) SetAudienceModeNil() {
+	o.AudienceMode.Set(nil)
+}
+
+// UnsetAudienceMode ensures that no value is present for AudienceMode, not even an explicit nil
+func (o *GetCampaignTargeting200Response) UnsetAudienceMode() {
+	o.AudienceMode.Unset()
+}
+
+// GetAudienceModeEditable returns the AudienceModeEditable field value if set, zero value otherwise.
+func (o *GetCampaignTargeting200Response) GetAudienceModeEditable() bool {
+	if o == nil || IsNil(o.AudienceModeEditable) {
+		var ret bool
+		return ret
+	}
+	return *o.AudienceModeEditable
+}
+
+// GetAudienceModeEditableOk returns a tuple with the AudienceModeEditable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetCampaignTargeting200Response) GetAudienceModeEditableOk() (*bool, bool) {
+	if o == nil || IsNil(o.AudienceModeEditable) {
+		return nil, false
+	}
+	return o.AudienceModeEditable, true
+}
+
+// HasAudienceModeEditable returns a boolean if a field has been set.
+func (o *GetCampaignTargeting200Response) HasAudienceModeEditable() bool {
+	if o != nil && !IsNil(o.AudienceModeEditable) {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceModeEditable gets a reference to the given bool and assigns it to the AudienceModeEditable field.
+func (o *GetCampaignTargeting200Response) SetAudienceModeEditable(v bool) {
+	o.AudienceModeEditable = &v
+}
+
 // GetCachedAt returns the CachedAt field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *GetCampaignTargeting200Response) GetCachedAt() time.Time {
 	if o == nil || IsNil(o.CachedAt.Get()) {
@@ -432,6 +511,12 @@ func (o GetCampaignTargeting200Response) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.AudienceExclude) {
 		toSerialize["audienceExclude"] = o.AudienceExclude
+	}
+	if o.AudienceMode.IsSet() {
+		toSerialize["audienceMode"] = o.AudienceMode.Get()
+	}
+	if !IsNil(o.AudienceModeEditable) {
+		toSerialize["audienceModeEditable"] = o.AudienceModeEditable
 	}
 	if o.CachedAt.IsSet() {
 		toSerialize["cachedAt"] = o.CachedAt.Get()

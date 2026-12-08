@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.135735
+API version: 1.20261208.153007
 Contact: support@zernio.com
 */
 
@@ -29,6 +29,8 @@ type UpdateCampaignTargeting200Response struct {
 	AudienceInclude []string `json:"audienceInclude,omitempty"`
 	// User list ids the campaign excludes, read back from Google after the edit.
 	AudienceExclude []string `json:"audienceExclude,omitempty"`
+	// The audience mode read back from Google after the edit.
+	AudienceMode NullableString `json:"audienceMode,omitempty"`
 	// The value read back from Google after the edit.
 	LocationTargetingType NullableString                                  `json:"locationTargetingType,omitempty"`
 	Devices               []GetCampaignTargeting200ResponseDevicesInner   `json:"devices,omitempty"`
@@ -213,6 +215,49 @@ func (o *UpdateCampaignTargeting200Response) HasAudienceExclude() bool {
 // SetAudienceExclude gets a reference to the given []string and assigns it to the AudienceExclude field.
 func (o *UpdateCampaignTargeting200Response) SetAudienceExclude(v []string) {
 	o.AudienceExclude = v
+}
+
+// GetAudienceMode returns the AudienceMode field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateCampaignTargeting200Response) GetAudienceMode() string {
+	if o == nil || IsNil(o.AudienceMode.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AudienceMode.Get()
+}
+
+// GetAudienceModeOk returns a tuple with the AudienceMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateCampaignTargeting200Response) GetAudienceModeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AudienceMode.Get(), o.AudienceMode.IsSet()
+}
+
+// HasAudienceMode returns a boolean if a field has been set.
+func (o *UpdateCampaignTargeting200Response) HasAudienceMode() bool {
+	if o != nil && o.AudienceMode.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAudienceMode gets a reference to the given NullableString and assigns it to the AudienceMode field.
+func (o *UpdateCampaignTargeting200Response) SetAudienceMode(v string) {
+	o.AudienceMode.Set(&v)
+}
+
+// SetAudienceModeNil sets the value for AudienceMode to be an explicit nil
+func (o *UpdateCampaignTargeting200Response) SetAudienceModeNil() {
+	o.AudienceMode.Set(nil)
+}
+
+// UnsetAudienceMode ensures that no value is present for AudienceMode, not even an explicit nil
+func (o *UpdateCampaignTargeting200Response) UnsetAudienceMode() {
+	o.AudienceMode.Unset()
 }
 
 // GetLocationTargetingType returns the LocationTargetingType field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -410,6 +455,9 @@ func (o UpdateCampaignTargeting200Response) ToMap() (map[string]interface{}, err
 	}
 	if !IsNil(o.AudienceExclude) {
 		toSerialize["audienceExclude"] = o.AudienceExclude
+	}
+	if o.AudienceMode.IsSet() {
+		toSerialize["audienceMode"] = o.AudienceMode.Get()
 	}
 	if o.LocationTargetingType.IsSet() {
 		toSerialize["locationTargetingType"] = o.LocationTargetingType.Get()

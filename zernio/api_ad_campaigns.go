@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.135735
+API version: 1.20261208.153007
 Contact: support@zernio.com
 */
 
@@ -7593,9 +7593,9 @@ func (r AdCampaignsAPIGetCampaignTargetingRequest) Execute() (*GetCampaignTarget
 }
 
 /*
-GetCampaignTargeting Read a Google campaign's device, location, excluded location, and language targeting
+GetCampaignTargeting Read a Google campaign's device, location, excluded location, language, and user list targeting
 
-Shows a Google campaign's device, location, excluded location and language targeting so you can build an editor for it.
+Shows a Google campaign's device, location, excluded location, language and user list targeting, with its audience mode, so you can build an editor for it.
 
 Google Ads compliance requires geo, language, budget, and bidding targeting set at creation to stay editable afterwards. This reads the campaign state so an integrator can build an editor around it.
 
@@ -7616,6 +7616,16 @@ Google Ads compliance requires geo, language, budget, and bidding targeting set 
 `excludedLocations` lists the campaign's negative location criteria (the places it never serves in).
 
 `locations` still lists every location criterion, each flagged with `negative`, so a client reading the targeted set filters `negative: false`.
+
+### Audience mode
+
+`audienceMode` says how the included user lists act:
+
+- `observation` (Google's "bid only"): they only adjust bids, and the campaign keeps its reach.
+- `targeting`: the campaign shows only to people on them.
+- `null`: the campaign has no audience setting.
+
+`audienceModeEditable` is false on campaign types that have no such setting.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param campaignId Google platform campaign ID
@@ -16368,13 +16378,13 @@ func (r AdCampaignsAPIUpdateCampaignTargetingRequest) Execute() (*UpdateCampaign
 }
 
 /*
-UpdateCampaignTargeting Edit a Google campaign's device, location, excluded location, language, or user list targeting
+UpdateCampaignTargeting Edit a Google campaign's device, location, excluded location, language, user list, or audience mode targeting
 
-Changes a Google campaign's device, location, excluded location, language or user list targeting after it was created. Google only; every other platform returns 501.
+Changes a Google campaign's device, location, excluded location, language or user list targeting, or its audience mode, after it was created. Google only; every other platform returns 501.
 
 Google Ads compliance row M.10: geo and language targeting set at creation must stay editable afterwards.
 
-Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `locationTargetingType`, `audienceInclude`, `audienceExclude`. Each provided field REPLACES that field's existing criteria on the campaign (a full set, not a delta). Fields left out of the body are untouched.
+Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `locationTargetingType`, `audienceInclude`, `audienceExclude`, `audienceMode`. Each provided field REPLACES that field's existing criteria on the campaign (a full set, not a delta). Fields left out of the body are untouched.
 
 ### Fields
 
@@ -16382,7 +16392,7 @@ Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `
 - `locations`: see below.
 - `excludedLocations`: see below.
 - `languages`: an array of Google's language codes (ISO 639-1, plus variants such as `zh_CN`). An unknown code returns 400.
-- `audienceInclude` / `audienceExclude`: see below.
+- `audienceInclude` / `audienceExclude` / `audienceMode`: see below.
 - `locationTargetingType`: switches who the location targeting reaches. `presence` (people in or regularly in the locations) or `presence_or_interest` (also people searching for or interested in them). Example: `{ "platform": "google", "targeting": { "locationTargetingType": "presence" } }`.
 
 ### Locations
@@ -16408,17 +16418,34 @@ Example: `{ "platform": "google", "targeting": { "excludedLocations": { "countri
 
 - `[]` or `null` clears that side; a side left out is untouched.
 - A list cannot be both included and excluded: 400 before anything is written. Moving one between the sides in the same request is atomic.
-- On Search, an included list observes (adjusts bids) rather than restricts.
+- Whether an included list only adjusts bids or restricts who sees the ads depends on the campaign's audience mode, below.
 - Not available on Performance Max (asset group signals), Demand Gen or Display. Display takes user lists on the ad group: send them with `targeting` when creating it (`POST /v1/ads/create`, also with `existingCampaignId`).
 - GET returns the current sets as `audienceInclude` / `audienceExclude`, so a client can add one list to what is there.
 
 Example: `{ "platform": "google", "targeting": { "audienceExclude": ["9353377531"] } }`.
 
+### Audience mode
+
+`audienceMode` sets how every included list on the campaign acts:
+
+- `observation` (Google's "bid only"): the lists only adjust bids, and the campaign keeps its reach. The usual way to add lists.
+- `targeting`: the campaign shows only to people on its lists.
+
+Rules:
+
+- The mode is written before the lists, so a newly included list never narrows the campaign, not even for a moment.
+- `audienceInclude` with lists and no `audienceMode`: the campaign keeps its mode, and gets `observation` when it has none. A staged change stores that resolved mode, so its diff shows it.
+- Other targeting dimensions of the campaign's audience setting are kept as they are.
+- Not available on Performance Max, Demand Gen, App, Smart, Local, Local Services, Hotel and Travel campaigns, which have no audience setting: 400 on `targeting.audienceMode` before anything is written.
+- Google does not let the mode change on a campaign with Customer Match lists: 400 on `targeting.audienceMode`.
+
+Example: `{ "platform": "google", "targeting": { "audienceInclude": ["9353377651"], "audienceMode": "observation" } }`.
+
 ### Atomic writes and response
 
-The removes and the creates go out in ONE Google `googleAds:mutate`, so a failed edit leaves the campaign's previous set intact rather than a half-applied one.
+Within one field, the removes and the creates go out in ONE Google `googleAds:mutate`, so a failed edit leaves that field's previous set intact rather than a half-applied one. Each field is its own call: when one fails after others were written, the error says which were already applied.
 
-The response includes the refreshed `devices`/`locations`/`excludedLocations`/`languages`/`audienceInclude`/`audienceExclude` state read back from Google after the edit. It also invalidates the cached copy `GET` on this campaign would otherwise keep serving.
+The response includes the refreshed `devices`/`locations`/`excludedLocations`/`languages`/`audienceInclude`/`audienceExclude`/`audienceMode` state read back from Google after the edit. It also invalidates the cached copy `GET` on this campaign would otherwise keep serving.
 
 ### Demand Gen
 
@@ -16434,7 +16461,7 @@ Google keeps a Demand Gen campaign's locations and languages on its ad groups an
 
 Send `stage: true` to store the edit as an ad change of type `campaign_targeting` instead of applying it. The answer is `202` with the change.
 
-Its diff has one entry per value under `targeting`. `before` comes from the campaign's devices, locations, excluded locations, languages, location targeting type and user lists, read live from Google.
+Its diff has one entry per value under `targeting`. `before` comes from the campaign's devices, locations, excluded locations, languages, location targeting type, user lists and audience mode, read live from Google.
 
 Confirm reads them again and answers `409` if any of them changed.
 

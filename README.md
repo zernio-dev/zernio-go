@@ -689,7 +689,7 @@ A request that never got an answer has `Status` 0, `Type` `connection_error` and
 | `client.AdCampaignsAPI.GetCampaignAdSchedule(ctx)` | Read a campaign's ad schedule (dayparting) |
 | `client.AdCampaignsAPI.GetCampaignBidding(ctx)` | Read a campaign's current bidding |
 | `client.AdCampaignsAPI.GetCampaignConversionGoals(ctx)` | Get campaign conversion goals |
-| `client.AdCampaignsAPI.GetCampaignTargeting(ctx)` | Read a Google campaign's device, location, excluded location, and language targeting |
+| `client.AdCampaignsAPI.GetCampaignTargeting(ctx)` | Read a Google campaign's device, location, excluded location, language, and user list targeting |
 | `client.AdCampaignsAPI.GetGoogleAssetGroup(ctx)` | Get a Performance Max asset group |
 | `client.AdCampaignsAPI.GetTikTokSmartPlusAdReview(ctx)` | Review status of each creative in a TikTok Smart+ ad |
 | `client.AdCampaignsAPI.UpdateAd(ctx)` | Update ad |
@@ -704,7 +704,7 @@ A request that never got an answer has `Status` 0, `Type` `connection_error` and
 | `client.AdCampaignsAPI.UpdateCampaignAdSchedule(ctx)` | Replace a campaign's ad schedule (dayparting) |
 | `client.AdCampaignsAPI.UpdateCampaignAssets(ctx)` | Update campaign assets |
 | `client.AdCampaignsAPI.UpdateCampaignConversionGoals(ctx)` | Update campaign conversion goals |
-| `client.AdCampaignsAPI.UpdateCampaignTargeting(ctx)` | Edit a Google campaign's device, location, excluded location, language, or user list targeting |
+| `client.AdCampaignsAPI.UpdateCampaignTargeting(ctx)` | Edit a Google campaign's device, location, excluded location, language, user list, or audience mode targeting |
 | `client.AdCampaignsAPI.UpdateGoogleAssetGroup(ctx)` | Update a Performance Max asset group |
 | `client.AdCampaignsAPI.DeleteAd(ctx)` | Cancel an ad |
 | `client.AdCampaignsAPI.DeleteAdCampaign(ctx)` | Delete a campaign |
