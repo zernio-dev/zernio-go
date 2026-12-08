@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.30431
+API version: 1.20261208.50113
 Contact: support@zernio.com
 */
 
@@ -47,6 +47,8 @@ type TrackingSite struct {
 	CaptureLeads *bool `json:"captureLeads,omitempty"`
 	// The tag turns a booking or form submission in an embedded widget (Calendly, Cal.com, HubSpot, Typeform, Jotform) into a `Schedule` or `Lead`.
 	CaptureWidgets *bool `json:"captureWidgets,omitempty"`
+	// The site only uses Zernio tracking links and needs no tag: its install is not checked and setup reminders stop.
+	LinksOnly *bool `json:"linksOnly,omitempty"`
 	// The ad pixels the tag loads itself. In the EEA, UK and Switzerland none loads before the visitor accepts on the site's consent banner; elsewhere `consentMode` decides.
 	Pixels []TrackingSitePixel `json:"pixels,omitempty"`
 	// The tag writes the answer on the site's consent banner into Google Consent Mode v2: denied by default in the EEA, UK and Switzerland, then updated. On for sites created from November 2026.
@@ -619,6 +621,38 @@ func (o *TrackingSite) SetCaptureWidgets(v bool) {
 	o.CaptureWidgets = &v
 }
 
+// GetLinksOnly returns the LinksOnly field value if set, zero value otherwise.
+func (o *TrackingSite) GetLinksOnly() bool {
+	if o == nil || IsNil(o.LinksOnly) {
+		var ret bool
+		return ret
+	}
+	return *o.LinksOnly
+}
+
+// GetLinksOnlyOk returns a tuple with the LinksOnly field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TrackingSite) GetLinksOnlyOk() (*bool, bool) {
+	if o == nil || IsNil(o.LinksOnly) {
+		return nil, false
+	}
+	return o.LinksOnly, true
+}
+
+// HasLinksOnly returns a boolean if a field has been set.
+func (o *TrackingSite) HasLinksOnly() bool {
+	if o != nil && !IsNil(o.LinksOnly) {
+		return true
+	}
+
+	return false
+}
+
+// SetLinksOnly gets a reference to the given bool and assigns it to the LinksOnly field.
+func (o *TrackingSite) SetLinksOnly(v bool) {
+	o.LinksOnly = &v
+}
+
 // GetPixels returns the Pixels field value if set, zero value otherwise.
 func (o *TrackingSite) GetPixels() []TrackingSitePixel {
 	if o == nil || IsNil(o.Pixels) {
@@ -871,6 +905,9 @@ func (o TrackingSite) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CaptureWidgets) {
 		toSerialize["captureWidgets"] = o.CaptureWidgets
+	}
+	if !IsNil(o.LinksOnly) {
+		toSerialize["linksOnly"] = o.LinksOnly
 	}
 	if !IsNil(o.Pixels) {
 		toSerialize["pixels"] = o.Pixels
