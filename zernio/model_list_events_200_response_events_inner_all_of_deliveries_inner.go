@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.102506
+API version: 1.20261208.133430
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,8 @@ type ListEvents200ResponseEventsInnerAllOfDeliveriesInner struct {
 	Platform *string `json:"platform,omitempty"`
 	// `dropped`: not sent, the visitor did not consent.
 	Status *string `json:"status,omitempty"`
+	// The event name this destination got when its forwarding rule's `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.
+	EventNameSent NullableString `json:"eventNameSent,omitempty"`
 }
 
 // NewListEvents200ResponseEventsInnerAllOfDeliveriesInner instantiates a new ListEvents200ResponseEventsInnerAllOfDeliveriesInner object
@@ -107,6 +109,49 @@ func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) SetStatus(v strin
 	o.Status = &v
 }
 
+// GetEventNameSent returns the EventNameSent field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) GetEventNameSent() string {
+	if o == nil || IsNil(o.EventNameSent.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EventNameSent.Get()
+}
+
+// GetEventNameSentOk returns a tuple with the EventNameSent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) GetEventNameSentOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EventNameSent.Get(), o.EventNameSent.IsSet()
+}
+
+// HasEventNameSent returns a boolean if a field has been set.
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) HasEventNameSent() bool {
+	if o != nil && o.EventNameSent.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEventNameSent gets a reference to the given NullableString and assigns it to the EventNameSent field.
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) SetEventNameSent(v string) {
+	o.EventNameSent.Set(&v)
+}
+
+// SetEventNameSentNil sets the value for EventNameSent to be an explicit nil
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) SetEventNameSentNil() {
+	o.EventNameSent.Set(nil)
+}
+
+// UnsetEventNameSent ensures that no value is present for EventNameSent, not even an explicit nil
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) UnsetEventNameSent() {
+	o.EventNameSent.Unset()
+}
+
 func (o ListEvents200ResponseEventsInnerAllOfDeliveriesInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -122,6 +167,9 @@ func (o ListEvents200ResponseEventsInnerAllOfDeliveriesInner) ToMap() (map[strin
 	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
+	}
+	if o.EventNameSent.IsSet() {
+		toSerialize["eventNameSent"] = o.EventNameSent.Get()
 	}
 	return toSerialize, nil
 }

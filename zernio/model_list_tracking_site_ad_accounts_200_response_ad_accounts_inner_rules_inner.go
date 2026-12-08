@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.102506
+API version: 1.20261208.133430
 Contact: support@zernio.com
 */
 
@@ -33,6 +33,11 @@ type ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner struct {
 	SiteIds []string `json:"siteIds"`
 	// The value this destination gets for each event name, keyed by the name as received (before `eventNameMap` renames it), such as a `Lead` worth 20 EUR and a `QualifiedLead` worth 150 EUR. An event listed here ignores `valueOverride`; events not listed keep it.  The dashboard's Value sent section (Ads, Conversions, a destination) sets this map.
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues"`
+	// Renames: the event name as received, mapped to the name the destination gets. Null renames nothing.
+	EventNameMap map[string]string `json:"eventNameMap,omitempty"`
+	// Only events whose value as received meets it are sent; the others are not sent and get no delivery record. Null sends every value.
+	ValueCondition NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
+	ValueOverride  *ForwardingRuleValueOverride         `json:"valueOverride,omitempty"`
 }
 
 type _ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner
@@ -212,6 +217,113 @@ func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) SetEven
 	o.EventValues = v
 }
 
+// GetEventNameMap returns the EventNameMap field value if set, zero value otherwise.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) GetEventNameMap() map[string]string {
+	if o == nil || IsNil(o.EventNameMap) {
+		var ret map[string]string
+		return ret
+	}
+	return o.EventNameMap
+}
+
+// GetEventNameMapOk returns a tuple with the EventNameMap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) GetEventNameMapOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.EventNameMap) {
+		return map[string]string{}, false
+	}
+	return o.EventNameMap, true
+}
+
+// HasEventNameMap returns a boolean if a field has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) HasEventNameMap() bool {
+	if o != nil && !IsNil(o.EventNameMap) {
+		return true
+	}
+
+	return false
+}
+
+// SetEventNameMap gets a reference to the given map[string]string and assigns it to the EventNameMap field.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) SetEventNameMap(v map[string]string) {
+	o.EventNameMap = v
+}
+
+// GetValueCondition returns the ValueCondition field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) GetValueCondition() ForwardingRuleValueCondition {
+	if o == nil || IsNil(o.ValueCondition.Get()) {
+		var ret ForwardingRuleValueCondition
+		return ret
+	}
+	return *o.ValueCondition.Get()
+}
+
+// GetValueConditionOk returns a tuple with the ValueCondition field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) GetValueConditionOk() (*ForwardingRuleValueCondition, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ValueCondition.Get(), o.ValueCondition.IsSet()
+}
+
+// HasValueCondition returns a boolean if a field has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) HasValueCondition() bool {
+	if o != nil && o.ValueCondition.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetValueCondition gets a reference to the given NullableForwardingRuleValueCondition and assigns it to the ValueCondition field.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) SetValueCondition(v ForwardingRuleValueCondition) {
+	o.ValueCondition.Set(&v)
+}
+
+// SetValueConditionNil sets the value for ValueCondition to be an explicit nil
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) SetValueConditionNil() {
+	o.ValueCondition.Set(nil)
+}
+
+// UnsetValueCondition ensures that no value is present for ValueCondition, not even an explicit nil
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) UnsetValueCondition() {
+	o.ValueCondition.Unset()
+}
+
+// GetValueOverride returns the ValueOverride field value if set, zero value otherwise.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) GetValueOverride() ForwardingRuleValueOverride {
+	if o == nil || IsNil(o.ValueOverride) {
+		var ret ForwardingRuleValueOverride
+		return ret
+	}
+	return *o.ValueOverride
+}
+
+// GetValueOverrideOk returns a tuple with the ValueOverride field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) GetValueOverrideOk() (*ForwardingRuleValueOverride, bool) {
+	if o == nil || IsNil(o.ValueOverride) {
+		return nil, false
+	}
+	return o.ValueOverride, true
+}
+
+// HasValueOverride returns a boolean if a field has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) HasValueOverride() bool {
+	if o != nil && !IsNil(o.ValueOverride) {
+		return true
+	}
+
+	return false
+}
+
+// SetValueOverride gets a reference to the given ForwardingRuleValueOverride and assigns it to the ValueOverride field.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) SetValueOverride(v ForwardingRuleValueOverride) {
+	o.ValueOverride = &v
+}
+
 func (o ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -235,6 +347,15 @@ func (o ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) ToMap() 
 	}
 	if o.EventValues != nil {
 		toSerialize["eventValues"] = o.EventValues
+	}
+	if !IsNil(o.EventNameMap) {
+		toSerialize["eventNameMap"] = o.EventNameMap
+	}
+	if o.ValueCondition.IsSet() {
+		toSerialize["valueCondition"] = o.ValueCondition.Get()
+	}
+	if !IsNil(o.ValueOverride) {
+		toSerialize["valueOverride"] = o.ValueOverride
 	}
 	return toSerialize, nil
 }

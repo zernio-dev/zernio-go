@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.102506
+API version: 1.20261208.133430
 Contact: support@zernio.com
 */
 
@@ -22,8 +22,9 @@ var _ MappedNullable = &UpdateForwardingRuleRequest{}
 type UpdateForwardingRuleRequest struct {
 	ApiSecret *string `json:"apiSecret,omitempty"`
 	// Your event name to the name this destination gets, such as `{ \"Lead\": \"Purchase\" }`. Names not in the map are sent unchanged.  A target spelled like a standard event in another case or form (`purchase`, `generate_lead`) is saved as the standard name (`Purchase`, `Lead`), so each platform gets its own standard event.  `eventNames` and `valueCondition` are checked against the name and value as received, before renaming. The event id is never changed, so deduplication still works.
-	EventNameMap   map[string]string                    `json:"eventNameMap,omitempty"`
-	ValueOverride  *ForwardingRuleValueOverride         `json:"valueOverride,omitempty"`
+	EventNameMap  map[string]string            `json:"eventNameMap,omitempty"`
+	ValueOverride *ForwardingRuleValueOverride `json:"valueOverride,omitempty"`
+	// Only events whose value as received meets it are sent; the others are not sent and get no delivery record. Null sends every value.
 	ValueCondition NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
 	// The value this destination gets for each event name, keyed by the name as received (before `eventNameMap` renames it), such as a `Lead` worth 20 EUR and a `QualifiedLead` worth 150 EUR. An event listed here ignores `valueOverride`; events not listed keep it.  The dashboard's Value sent section (Ads, Conversions, a destination) sets this map.
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
