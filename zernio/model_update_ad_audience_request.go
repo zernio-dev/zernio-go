@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.153007
+API version: 1.20261208.154759
 Contact: support@zernio.com
 */
 
@@ -25,7 +25,12 @@ type UpdateAdAudienceRequest struct {
 	Name        *string `json:"name,omitempty"`
 	Description *string `json:"description,omitempty"`
 	// Full replacement for the stored targeting spec.
-	Spec NullableTargetingSpec `json:"spec,omitempty"`
+	Spec        NullableTargetingSpec                      `json:"spec,omitempty"`
+	UrlContains NullableUpdateAdAudienceRequestUrlContains `json:"urlContains,omitempty"`
+	// Google Ads website (rule-based) lists only, 1 to 540. How many days a visitor stays in the list. Omit it or send null to keep the window.  An audience read with GET can be sent back as the body: its stored value, sent with name or description, is ignored as before unless it is a new window of a Google website list.
+	RetentionDays NullableInt32 `json:"retentionDays,omitempty"`
+	// Google Ads combined (logical) lists only. The full new set of rules; a person who matches every rule is a member. To take a list out, send the rules without it.
+	CombinedListRules []UpdateAdAudienceRequestCombinedListRulesInner `json:"combinedListRules,omitempty"`
 }
 
 // NewUpdateAdAudienceRequest instantiates a new UpdateAdAudienceRequest object
@@ -184,6 +189,124 @@ func (o *UpdateAdAudienceRequest) UnsetSpec() {
 	o.Spec.Unset()
 }
 
+// GetUrlContains returns the UrlContains field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateAdAudienceRequest) GetUrlContains() UpdateAdAudienceRequestUrlContains {
+	if o == nil || IsNil(o.UrlContains.Get()) {
+		var ret UpdateAdAudienceRequestUrlContains
+		return ret
+	}
+	return *o.UrlContains.Get()
+}
+
+// GetUrlContainsOk returns a tuple with the UrlContains field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateAdAudienceRequest) GetUrlContainsOk() (*UpdateAdAudienceRequestUrlContains, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.UrlContains.Get(), o.UrlContains.IsSet()
+}
+
+// HasUrlContains returns a boolean if a field has been set.
+func (o *UpdateAdAudienceRequest) HasUrlContains() bool {
+	if o != nil && o.UrlContains.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetUrlContains gets a reference to the given NullableUpdateAdAudienceRequestUrlContains and assigns it to the UrlContains field.
+func (o *UpdateAdAudienceRequest) SetUrlContains(v UpdateAdAudienceRequestUrlContains) {
+	o.UrlContains.Set(&v)
+}
+
+// SetUrlContainsNil sets the value for UrlContains to be an explicit nil
+func (o *UpdateAdAudienceRequest) SetUrlContainsNil() {
+	o.UrlContains.Set(nil)
+}
+
+// UnsetUrlContains ensures that no value is present for UrlContains, not even an explicit nil
+func (o *UpdateAdAudienceRequest) UnsetUrlContains() {
+	o.UrlContains.Unset()
+}
+
+// GetRetentionDays returns the RetentionDays field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateAdAudienceRequest) GetRetentionDays() int32 {
+	if o == nil || IsNil(o.RetentionDays.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.RetentionDays.Get()
+}
+
+// GetRetentionDaysOk returns a tuple with the RetentionDays field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateAdAudienceRequest) GetRetentionDaysOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RetentionDays.Get(), o.RetentionDays.IsSet()
+}
+
+// HasRetentionDays returns a boolean if a field has been set.
+func (o *UpdateAdAudienceRequest) HasRetentionDays() bool {
+	if o != nil && o.RetentionDays.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRetentionDays gets a reference to the given NullableInt32 and assigns it to the RetentionDays field.
+func (o *UpdateAdAudienceRequest) SetRetentionDays(v int32) {
+	o.RetentionDays.Set(&v)
+}
+
+// SetRetentionDaysNil sets the value for RetentionDays to be an explicit nil
+func (o *UpdateAdAudienceRequest) SetRetentionDaysNil() {
+	o.RetentionDays.Set(nil)
+}
+
+// UnsetRetentionDays ensures that no value is present for RetentionDays, not even an explicit nil
+func (o *UpdateAdAudienceRequest) UnsetRetentionDays() {
+	o.RetentionDays.Unset()
+}
+
+// GetCombinedListRules returns the CombinedListRules field value if set, zero value otherwise.
+func (o *UpdateAdAudienceRequest) GetCombinedListRules() []UpdateAdAudienceRequestCombinedListRulesInner {
+	if o == nil || IsNil(o.CombinedListRules) {
+		var ret []UpdateAdAudienceRequestCombinedListRulesInner
+		return ret
+	}
+	return o.CombinedListRules
+}
+
+// GetCombinedListRulesOk returns a tuple with the CombinedListRules field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdAudienceRequest) GetCombinedListRulesOk() ([]UpdateAdAudienceRequestCombinedListRulesInner, bool) {
+	if o == nil || IsNil(o.CombinedListRules) {
+		return nil, false
+	}
+	return o.CombinedListRules, true
+}
+
+// HasCombinedListRules returns a boolean if a field has been set.
+func (o *UpdateAdAudienceRequest) HasCombinedListRules() bool {
+	if o != nil && !IsNil(o.CombinedListRules) {
+		return true
+	}
+
+	return false
+}
+
+// SetCombinedListRules gets a reference to the given []UpdateAdAudienceRequestCombinedListRulesInner and assigns it to the CombinedListRules field.
+func (o *UpdateAdAudienceRequest) SetCombinedListRules(v []UpdateAdAudienceRequestCombinedListRulesInner) {
+	o.CombinedListRules = v
+}
+
 func (o UpdateAdAudienceRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -205,6 +328,15 @@ func (o UpdateAdAudienceRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Spec.IsSet() {
 		toSerialize["spec"] = o.Spec.Get()
+	}
+	if o.UrlContains.IsSet() {
+		toSerialize["urlContains"] = o.UrlContains.Get()
+	}
+	if o.RetentionDays.IsSet() {
+		toSerialize["retentionDays"] = o.RetentionDays.Get()
+	}
+	if !IsNil(o.CombinedListRules) {
+		toSerialize["combinedListRules"] = o.CombinedListRules
 	}
 	return toSerialize, nil
 }
