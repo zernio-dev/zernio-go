@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.201012
+API version: 1.20261208.212628
 Contact: support@zernio.com
 */
 
@@ -27,6 +27,8 @@ type CommentAutomationAudience struct {
 	WhenUnknown *string `json:"whenUnknown,omitempty"`
 	// Instagram only. Send `followGate.message` with its button to EVERY commenter and deliver the real DM when they tap it, with no follow check at any point.  Cannot be combined with a `followerStatus` other than `any` or with `minFollowerCount` (400); `whenUnknown` is ignored. A PATCH that sends `audience` without this field clears it.
 	TapToUnlock *bool `json:"tapToUnlock,omitempty"`
+	// Instagram only. Send the follow gate DM (`followGate.message` with its confirm button) to commenters already known to follow too, instead of the real DM.  The tap re-checks the follow relationship live, as it does for unknown commenters, and delivers the real DM to a follower. A known non-follower still gets `followGate.notFollowingMessage` when set, and nothing otherwise.  Needs `followerStatus: follower` and `whenUnknown: verify`, and cannot be combined with `tapToUnlock` (400). A PATCH that sends `audience` without this field clears it.
+	GateEveryone *bool `json:"gateEveryone,omitempty"`
 }
 
 // NewCommentAutomationAudience instantiates a new CommentAutomationAudience object
@@ -41,6 +43,8 @@ func NewCommentAutomationAudience() *CommentAutomationAudience {
 	this.WhenUnknown = &whenUnknown
 	var tapToUnlock bool = false
 	this.TapToUnlock = &tapToUnlock
+	var gateEveryone bool = false
+	this.GateEveryone = &gateEveryone
 	return &this
 }
 
@@ -55,6 +59,8 @@ func NewCommentAutomationAudienceWithDefaults() *CommentAutomationAudience {
 	this.WhenUnknown = &whenUnknown
 	var tapToUnlock bool = false
 	this.TapToUnlock = &tapToUnlock
+	var gateEveryone bool = false
+	this.GateEveryone = &gateEveryone
 	return &this
 }
 
@@ -186,6 +192,38 @@ func (o *CommentAutomationAudience) SetTapToUnlock(v bool) {
 	o.TapToUnlock = &v
 }
 
+// GetGateEveryone returns the GateEveryone field value if set, zero value otherwise.
+func (o *CommentAutomationAudience) GetGateEveryone() bool {
+	if o == nil || IsNil(o.GateEveryone) {
+		var ret bool
+		return ret
+	}
+	return *o.GateEveryone
+}
+
+// GetGateEveryoneOk returns a tuple with the GateEveryone field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CommentAutomationAudience) GetGateEveryoneOk() (*bool, bool) {
+	if o == nil || IsNil(o.GateEveryone) {
+		return nil, false
+	}
+	return o.GateEveryone, true
+}
+
+// HasGateEveryone returns a boolean if a field has been set.
+func (o *CommentAutomationAudience) HasGateEveryone() bool {
+	if o != nil && !IsNil(o.GateEveryone) {
+		return true
+	}
+
+	return false
+}
+
+// SetGateEveryone gets a reference to the given bool and assigns it to the GateEveryone field.
+func (o *CommentAutomationAudience) SetGateEveryone(v bool) {
+	o.GateEveryone = &v
+}
+
 func (o CommentAutomationAudience) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -207,6 +245,9 @@ func (o CommentAutomationAudience) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.TapToUnlock) {
 		toSerialize["tapToUnlock"] = o.TapToUnlock
+	}
+	if !IsNil(o.GateEveryone) {
+		toSerialize["gateEveryone"] = o.GateEveryone
 	}
 	return toSerialize, nil
 }

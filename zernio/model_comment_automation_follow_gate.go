@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.201012
+API version: 1.20261208.212628
 Contact: support@zernio.com
 */
 
@@ -28,6 +28,8 @@ type CommentAutomationFollowGate struct {
 	ProfileButtonLabel *string `json:"profileButtonLabel,omitempty"`
 	// Sent to a commenter we know does not follow (followerStatus=follower), and after a confirm tap that does not unlock the DM.  - When following would unlock it, the message carries the confirm button so they can re-check once they follow. Above 640 characters it goes out as plain text without the button. - Omit to stay silent on a keyword comment. A confirm tap always gets an answer (a default message is used).
 	NotFollowingMessage *string `json:"notFollowingMessage,omitempty"`
+	// Optional. Labels the confirm button on the not-following messages (the one sent to a known non-follower and every one after a tap that does not unlock the DM), so it can read differently from the first gate DM's `buttonLabel`, e.g. \"I followed\". Omit to use `buttonLabel` on every message.
+	NotFollowingButtonLabel *string `json:"notFollowingButtonLabel,omitempty"`
 }
 
 // NewCommentAutomationFollowGate instantiates a new CommentAutomationFollowGate object
@@ -175,6 +177,38 @@ func (o *CommentAutomationFollowGate) SetNotFollowingMessage(v string) {
 	o.NotFollowingMessage = &v
 }
 
+// GetNotFollowingButtonLabel returns the NotFollowingButtonLabel field value if set, zero value otherwise.
+func (o *CommentAutomationFollowGate) GetNotFollowingButtonLabel() string {
+	if o == nil || IsNil(o.NotFollowingButtonLabel) {
+		var ret string
+		return ret
+	}
+	return *o.NotFollowingButtonLabel
+}
+
+// GetNotFollowingButtonLabelOk returns a tuple with the NotFollowingButtonLabel field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CommentAutomationFollowGate) GetNotFollowingButtonLabelOk() (*string, bool) {
+	if o == nil || IsNil(o.NotFollowingButtonLabel) {
+		return nil, false
+	}
+	return o.NotFollowingButtonLabel, true
+}
+
+// HasNotFollowingButtonLabel returns a boolean if a field has been set.
+func (o *CommentAutomationFollowGate) HasNotFollowingButtonLabel() bool {
+	if o != nil && !IsNil(o.NotFollowingButtonLabel) {
+		return true
+	}
+
+	return false
+}
+
+// SetNotFollowingButtonLabel gets a reference to the given string and assigns it to the NotFollowingButtonLabel field.
+func (o *CommentAutomationFollowGate) SetNotFollowingButtonLabel(v string) {
+	o.NotFollowingButtonLabel = &v
+}
+
 func (o CommentAutomationFollowGate) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -196,6 +230,9 @@ func (o CommentAutomationFollowGate) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.NotFollowingMessage) {
 		toSerialize["notFollowingMessage"] = o.NotFollowingMessage
+	}
+	if !IsNil(o.NotFollowingButtonLabel) {
+		toSerialize["notFollowingButtonLabel"] = o.NotFollowingButtonLabel
 	}
 	return toSerialize, nil
 }
