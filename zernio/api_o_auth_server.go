@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.154759
+API version: 1.20261208.155736
 Contact: support@zernio.com
 */
 
@@ -207,7 +207,7 @@ The token endpoint (RFC 6749). Send `application/x-www-form-urlencoded` (a JSON 
 - `authorization_code`: send `code`, the same `redirect_uri` as the authorization request, and `code_verifier`. A code is single-use and expires after 10 minutes.
 - `refresh_token`: send `refresh_token`. Every refresh returns a new refresh token and retires the one you sent. Pass `scope` to narrow the new tokens to a subset of the grant.
 - A retired refresh token keeps working for 60 seconds, and after that until its replacement is used, so concurrent refreshes or a lost response do not log the user out.
-- Refresh token reuse: a retired refresh token sent again after that, once its replacement has been used, revokes the whole grant (every access and refresh token of the authorization) and answers `invalid_grant` with `Refresh token reused; authorization revoked`. The user has to authorize the app again.
+- Refresh token reuse: a retired refresh token sent again after that, once its replacement has been used, answers `invalid_grant` with `Refresh token reused`. Only that token is refused: the grant and the current access and refresh tokens keep working.
 
 Responses are sent with `Cache-Control: no-store`.
 
