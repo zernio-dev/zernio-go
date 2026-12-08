@@ -98,6 +98,14 @@ jobs:
           rm -rf zernio/test
           echo "Generated SDK"
 
+      # The generator hardcodes User-Agent "OpenAPI-Generator/1.0.0/go". Point
+      # the default at userAgent() from the hand-written zernio/zz_user_agent.go
+      # (zernio-go/<module version>). Fails if the generated line changes shape.
+      - name: Set v1 SDK User-Agent
+        run: |
+          sed -E -i 's|^([[:space:]]*UserAgent:[[:space:]]*)"OpenAPI-Generator/[^"]*",|\1userAgent(),|' zernio/configuration.go
+          grep -Eq '^[[:space:]]*UserAgent:[[:space:]]*userAgent\(\),' zernio/configuration.go
+
       - name: Fetch v2 SDK spec
         id: v2spec
         env:
