@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.50113
+API version: 1.20261208.102506
 Contact: support@zernio.com
 */
 
@@ -22,9 +22,9 @@ var _ MappedNullable = &GoogleBusinessPlatformDataCallToAction{}
 
 // GoogleBusinessPlatformDataCallToAction Optional call-to-action button displayed on the post
 type GoogleBusinessPlatformDataCallToAction struct {
-	// Button action type: LEARN_MORE, BOOK, ORDER, SHOP, SIGN_UP, CALL
+	// Button action type: LEARN_MORE, BOOK, ORDER, SHOP, SIGN_UP, CALL. CALL dials the phone number of the listing and ignores url.
 	Type string `json:"type"`
-	// Destination URL for the CTA button (required when callToAction is provided)
+	// Destination URL for the CTA button. Ignored for CALL, which dials the phone number of the listing.
 	Url string `json:"url"`
 }
 

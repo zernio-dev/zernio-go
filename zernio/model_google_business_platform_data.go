@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.50113
+API version: 1.20261208.102506
 Contact: support@zernio.com
 */
 
@@ -24,7 +24,7 @@ type GoogleBusinessPlatformData struct {
 	LocationId *string `json:"locationId,omitempty"`
 	// BCP 47 language code (e.g. \"en\", \"de\", \"es\"). Auto-detected if omitted. Set explicitly for short or mixed-language posts.
 	LanguageCode *string `json:"languageCode,omitempty"`
-	// Post type. STANDARD is a regular update. EVENT requires the event object. OFFER requires the offer object. Defaults to STANDARD if omitted.
+	// Post type. STANDARD is a regular update. EVENT and OFFER both require the event object. OFFER also takes the optional offer object. Defaults to STANDARD if omitted.
 	TopicType    *string                                 `json:"topicType,omitempty"`
 	CallToAction *GoogleBusinessPlatformDataCallToAction `json:"callToAction,omitempty"`
 	Event        *GoogleBusinessPlatformDataEvent        `json:"event,omitempty"`
