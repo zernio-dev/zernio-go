@@ -3,7 +3,7 @@ Zernio API
 
 API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261208.133430
+API version: 1.20261208.135735
 Contact: support@zernio.com
 */
 
@@ -36,6 +36,8 @@ type ListTrackingSiteAdAccounts200ResponseAdAccountsInner struct {
 	Picked bool `json:"picked"`
 	// Why its destinations could not be read. Reconnect the account, then retry.
 	Error *string `json:"error,omitempty"`
+	// Why the profile's own events (website, stores, CRM) cannot reach this connection: it was connected by someone outside the profile's team. Its rules that take those events fail, and new ones are refused, until it is reconnected from an account in the team.
+	DeliveryProblem *string `json:"deliveryProblem,omitempty"`
 	// The forwarding rules sending this account conversions, one per destination linked.
 	Rules []ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner `json:"rules"`
 }
@@ -271,6 +273,38 @@ func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) SetError(v string
 	o.Error = &v
 }
 
+// GetDeliveryProblem returns the DeliveryProblem field value if set, zero value otherwise.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) GetDeliveryProblem() string {
+	if o == nil || IsNil(o.DeliveryProblem) {
+		var ret string
+		return ret
+	}
+	return *o.DeliveryProblem
+}
+
+// GetDeliveryProblemOk returns a tuple with the DeliveryProblem field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) GetDeliveryProblemOk() (*string, bool) {
+	if o == nil || IsNil(o.DeliveryProblem) {
+		return nil, false
+	}
+	return o.DeliveryProblem, true
+}
+
+// HasDeliveryProblem returns a boolean if a field has been set.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) HasDeliveryProblem() bool {
+	if o != nil && !IsNil(o.DeliveryProblem) {
+		return true
+	}
+
+	return false
+}
+
+// SetDeliveryProblem gets a reference to the given string and assigns it to the DeliveryProblem field.
+func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) SetDeliveryProblem(v string) {
+	o.DeliveryProblem = &v
+}
+
 // GetRules returns the Rules field value
 func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) GetRules() []ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner {
 	if o == nil {
@@ -314,6 +348,9 @@ func (o ListTrackingSiteAdAccounts200ResponseAdAccountsInner) ToMap() (map[strin
 	toSerialize["picked"] = o.Picked
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
+	}
+	if !IsNil(o.DeliveryProblem) {
+		toSerialize["deliveryProblem"] = o.DeliveryProblem
 	}
 	toSerialize["rules"] = o.Rules
 	return toSerialize, nil
