@@ -1,6 +1,6 @@
 # Zernio Go SDK
 
-Official Go client library for the [Zernio API](https://docs.zernio.com) - Schedule and manage social media posts across multiple platforms.
+Official Go client library for the [Zernio API](https://docs.zernio.com). Zernio is marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
 
 ## Installation
 
