@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.162634
+API version: 1.20261209.163223
 Contact: support@zernio.com
 */
 
@@ -28,8 +28,8 @@ type UpdateAdSetRequestPlatformSpecificData struct {
 	BillingEvent *string `json:"billingEvent,omitempty"`
 	// Ad set start_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
 	StartDate *string `json:"startDate,omitempty"`
-	// Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
-	EndDate *string `json:"endDate,omitempty"`
+	// Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.  `null` removes the end date, so the ad set runs until it is paused. Meta allows that only on a daily budget.  A lifetime budget needs an end date: the ad set's own, its campaign's under Advantage campaign budget, or one sent in the same request. `null` with one returns 400 with `param: platformSpecificData.endDate` and nothing is written.
+	EndDate NullableString `json:"endDate,omitempty"`
 	// Meta `daily_min_spend_target`: the least this ad set should spend per day, in whole currency units of the ad account.  It reserves a share of a CAMPAIGN budget for one ad set, so the campaign must use Advantage campaign budget (CBO). On an ad set that owns its budget (ABO) it returns 409; move the budget to the campaign with `PUT /v1/ads/campaigns/{campaignId}` first.  Meta treats it as a target, not a guarantee, and rejects a combined minimum of a campaign's ad sets above the campaign budget.  Mutually exclusive with `lifetimeMinSpendTarget` (400): the flavour must match the campaign budget type, so a daily budget takes a daily target.  Read it back with `GET /v1/ads/ad-sets/{adSetId}?fields=daily_min_spend_target`.
 	DailyMinSpendTarget *float32 `json:"dailyMinSpendTarget,omitempty"`
 	// Meta `lifetime_min_spend_target`: the lifetime-budget flavour of `dailyMinSpendTarget`, in whole currency units. Send this one when the campaign budget is a lifetime budget. Same rules and same rejections.
@@ -186,36 +186,47 @@ func (o *UpdateAdSetRequestPlatformSpecificData) SetStartDate(v string) {
 	o.StartDate = &v
 }
 
-// GetEndDate returns the EndDate field value if set, zero value otherwise.
+// GetEndDate returns the EndDate field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *UpdateAdSetRequestPlatformSpecificData) GetEndDate() string {
-	if o == nil || IsNil(o.EndDate) {
+	if o == nil || IsNil(o.EndDate.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.EndDate
+	return *o.EndDate.Get()
 }
 
 // GetEndDateOk returns a tuple with the EndDate field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *UpdateAdSetRequestPlatformSpecificData) GetEndDateOk() (*string, bool) {
-	if o == nil || IsNil(o.EndDate) {
+	if o == nil {
 		return nil, false
 	}
-	return o.EndDate, true
+	return o.EndDate.Get(), o.EndDate.IsSet()
 }
 
 // HasEndDate returns a boolean if a field has been set.
 func (o *UpdateAdSetRequestPlatformSpecificData) HasEndDate() bool {
-	if o != nil && !IsNil(o.EndDate) {
+	if o != nil && o.EndDate.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetEndDate gets a reference to the given string and assigns it to the EndDate field.
+// SetEndDate gets a reference to the given NullableString and assigns it to the EndDate field.
 func (o *UpdateAdSetRequestPlatformSpecificData) SetEndDate(v string) {
-	o.EndDate = &v
+	o.EndDate.Set(&v)
+}
+
+// SetEndDateNil sets the value for EndDate to be an explicit nil
+func (o *UpdateAdSetRequestPlatformSpecificData) SetEndDateNil() {
+	o.EndDate.Set(nil)
+}
+
+// UnsetEndDate ensures that no value is present for EndDate, not even an explicit nil
+func (o *UpdateAdSetRequestPlatformSpecificData) UnsetEndDate() {
+	o.EndDate.Unset()
 }
 
 // GetDailyMinSpendTarget returns the DailyMinSpendTarget field value if set, zero value otherwise.
@@ -400,8 +411,8 @@ func (o UpdateAdSetRequestPlatformSpecificData) ToMap() (map[string]interface{},
 	if !IsNil(o.StartDate) {
 		toSerialize["startDate"] = o.StartDate
 	}
-	if !IsNil(o.EndDate) {
-		toSerialize["endDate"] = o.EndDate
+	if o.EndDate.IsSet() {
+		toSerialize["endDate"] = o.EndDate.Get()
 	}
 	if !IsNil(o.DailyMinSpendTarget) {
 		toSerialize["dailyMinSpendTarget"] = o.DailyMinSpendTarget
