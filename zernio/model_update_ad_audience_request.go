@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.121321
+API version: 1.20261209.123952
 Contact: support@zernio.com
 */
 
@@ -31,6 +31,8 @@ type UpdateAdAudienceRequest struct {
 	RetentionDays NullableInt32 `json:"retentionDays,omitempty"`
 	// Google Ads combined (logical) lists only. The full new set of rules; a person who matches every rule is a member. To take a list out, send the rules without it.
 	CombinedListRules []UpdateAdAudienceRequestCombinedListRulesInner `json:"combinedListRules,omitempty"`
+	// Google Ads user lists only. `closed` stops the list from gaining members and from being used for targeting; `open` reopens it. The reversible alternative to a delete.
+	MembershipStatus *string `json:"membershipStatus,omitempty"`
 }
 
 // NewUpdateAdAudienceRequest instantiates a new UpdateAdAudienceRequest object
@@ -307,6 +309,38 @@ func (o *UpdateAdAudienceRequest) SetCombinedListRules(v []UpdateAdAudienceReque
 	o.CombinedListRules = v
 }
 
+// GetMembershipStatus returns the MembershipStatus field value if set, zero value otherwise.
+func (o *UpdateAdAudienceRequest) GetMembershipStatus() string {
+	if o == nil || IsNil(o.MembershipStatus) {
+		var ret string
+		return ret
+	}
+	return *o.MembershipStatus
+}
+
+// GetMembershipStatusOk returns a tuple with the MembershipStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdAudienceRequest) GetMembershipStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.MembershipStatus) {
+		return nil, false
+	}
+	return o.MembershipStatus, true
+}
+
+// HasMembershipStatus returns a boolean if a field has been set.
+func (o *UpdateAdAudienceRequest) HasMembershipStatus() bool {
+	if o != nil && !IsNil(o.MembershipStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetMembershipStatus gets a reference to the given string and assigns it to the MembershipStatus field.
+func (o *UpdateAdAudienceRequest) SetMembershipStatus(v string) {
+	o.MembershipStatus = &v
+}
+
 func (o UpdateAdAudienceRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -337,6 +371,9 @@ func (o UpdateAdAudienceRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CombinedListRules) {
 		toSerialize["combinedListRules"] = o.CombinedListRules
+	}
+	if !IsNil(o.MembershipStatus) {
+		toSerialize["membershipStatus"] = o.MembershipStatus
 	}
 	return toSerialize, nil
 }

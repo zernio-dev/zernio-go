@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.121321
+API version: 1.20261209.123952
 Contact: support@zernio.com
 */
 
@@ -529,6 +529,15 @@ A Google list made in Google Ads is deleted the same way: list its ad account (G
 
 With `stage: true`, the staged change shows the audience's live name, so the person who confirms sees which list goes.
 
+### Google lists still in use
+
+Google cannot bring a removed user list back through its API, so a Google list that is still used is not removed. A use is a campaign or ad group that includes or excludes the list, an Audience that includes or excludes it, or a combined list built from it.
+
+- Such a list returns 409 `audience_in_use`, at staging and again when a staged delete is confirmed.
+- `details.uses` lists each use (at most 100): `kind` (`campaign`, `ad_group`, `audience` or `combined_list`), `id`, `name`, `mode` (`include` or `exclude`), and for an ad group its `campaign`. `details.useCount` counts them all.
+- Remove the list from those first, or close it instead (PUT /v1/ads/audiences/{audienceId} with `membershipStatus: closed`), which can be undone.
+- If the check fails, nothing is removed: 502 `platform_api_error` (or Google's 503) when Google does not answer, 429 on a Google rate limit, and Google's own refusal (for example a permission error) as Google gave it.
+
 ### Failures and retries
 
 If the platform refuses, the error is returned and the Zernio record is kept, so a retry is safe. An audience the platform no longer has counts as removed.
@@ -665,6 +674,17 @@ func (a *AdAudiencesAPIService) DeleteAdAudienceExecute(r AdAudiencesAPIDeleteAd
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v ErrorResponse
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -678,6 +698,17 @@ func (a *AdAudiencesAPIService) DeleteAdAudienceExecute(r AdAudiencesAPIDeleteAd
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
 			var v InlineObject7
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
+			var v ErrorResponse
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -2021,7 +2052,7 @@ Ads already created from a saved_targeting audience are unaffected: they snapsho
 
 ### Platform audiences (uploaded/website/lookalike)
 
-- They accept `name` and `description`, updated on the platform first and then mirrored locally.
+- They accept `name` and `description` (and `membershipStatus` on Google Ads user lists, below), updated on the platform first and then mirrored locally.
 - `spec` returns 400 for them. Google Ads website and combined lists take their own rule fields (below).
 - Meta and Google Ads update them; other platforms return 501.
 
@@ -2030,6 +2061,9 @@ Ads already created from a saved_targeting audience are unaffected: they snapsho
 - A list made in Google Ads is updated the same way: list its ad account (GET /v1/ads/audiences) and send its `id` or its Google list id.
 - A name another list of the account already uses returns 400 on `name`.
 - A list Google keeps read-only (a Google system list, a list another account shares with this one, a lookalike list) returns 422 `feature_not_available`.
+- `membershipStatus` closes (`closed`) or reopens (`open`) the list. A closed list gains no new members and cannot be used for targeting, and it can be reopened, unlike a delete.
+- Google says campaigns and ad groups that target a closed list may stop serving.
+- Other platforms return 422 `feature_not_available` on `membershipStatus`, and a `saved_targeting` audience 400.
 
 ### Google Ads list rules
 
@@ -2047,7 +2081,7 @@ GET /v1/ads/audiences/{audienceId} shows the current rules in `platformData.webs
 - A field Google refuses returns 400 `invalid_field_value` on that field, with Google's reason.
 - Google does not document whether a list keeps its members after a rule change. It may count them again from the new rule.
 
-With `stage: true`, the staged change shows the audience's live name and description as the values the update replaces. For a Google list, it also shows the live `urlContains`, `retentionDays` or `combinedListRules`, and keeps Google's full rule in `googleRule`.
+With `stage: true`, the staged change shows the audience's live name and description as the values the update replaces. For a Google list, it also shows the live `membershipStatus` and the live `urlContains`, `retentionDays` or `combinedListRules`, and keeps Google's full rule in `googleRule`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param audienceId The Zernio audience id (the id field of GET /v1/ads/audiences). For a Google Ads user list, its Google list id (`platformAudienceId`, the id campaign targeting takes) works too, once GET /v1/ads/audiences has listed its ad account.
