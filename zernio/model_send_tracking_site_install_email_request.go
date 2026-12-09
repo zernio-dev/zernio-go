@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.123952
+API version: 1.20261209.140601
 Contact: support@zernio.com
 */
 
@@ -22,7 +22,9 @@ var _ MappedNullable = &SendTrackingSiteInstallEmailRequest{}
 // SendTrackingSiteInstallEmailRequest struct for SendTrackingSiteInstallEmailRequest
 type SendTrackingSiteInstallEmailRequest struct {
 	// The address to send the install line to.
-	To                   string `json:"to"`
+	To string `json:"to"`
+	// The site builder, so the email adds its install steps.
+	Platform             *string `json:"platform,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -70,6 +72,38 @@ func (o *SendTrackingSiteInstallEmailRequest) SetTo(v string) {
 	o.To = v
 }
 
+// GetPlatform returns the Platform field value if set, zero value otherwise.
+func (o *SendTrackingSiteInstallEmailRequest) GetPlatform() string {
+	if o == nil || IsNil(o.Platform) {
+		var ret string
+		return ret
+	}
+	return *o.Platform
+}
+
+// GetPlatformOk returns a tuple with the Platform field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendTrackingSiteInstallEmailRequest) GetPlatformOk() (*string, bool) {
+	if o == nil || IsNil(o.Platform) {
+		return nil, false
+	}
+	return o.Platform, true
+}
+
+// HasPlatform returns a boolean if a field has been set.
+func (o *SendTrackingSiteInstallEmailRequest) HasPlatform() bool {
+	if o != nil && !IsNil(o.Platform) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatform gets a reference to the given string and assigns it to the Platform field.
+func (o *SendTrackingSiteInstallEmailRequest) SetPlatform(v string) {
+	o.Platform = &v
+}
+
 func (o SendTrackingSiteInstallEmailRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -81,6 +115,9 @@ func (o SendTrackingSiteInstallEmailRequest) MarshalJSON() ([]byte, error) {
 func (o SendTrackingSiteInstallEmailRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["to"] = o.To
+	if !IsNil(o.Platform) {
+		toSerialize["platform"] = o.Platform
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -125,6 +162,7 @@ func (o *SendTrackingSiteInstallEmailRequest) UnmarshalJSON(data []byte) (err er
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "to")
+		delete(additionalProperties, "platform")
 		o.AdditionalProperties = additionalProperties
 	}
 

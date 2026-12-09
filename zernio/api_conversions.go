@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.123952
+API version: 1.20261209.140601
 Contact: support@zernio.com
 */
 
@@ -2790,7 +2790,14 @@ CreateTrackingSite Turn on server-side tracking for a website
 
 Creates a tracking site. With `storeAccountId`, Zernio installs its tag on the connected Shopify, WordPress (WooCommerce), Wix or Webflow store. With only `url`, paste the returned `install.snippet` into the site. Adding a `url` the profile already tracks returns that site and its snippet instead of creating a second one.
 
-The ad accounts you picked for each connection get a forwarding rule, so website conversions reach them at once. `checks` shows each step; `setup.status` turns `ready` when all have passed.
+Without `adAccounts`, the ad accounts you picked for each connection get a forwarding rule, so website conversions reach them at once. With `adAccounts`, the site sends its conversions to those ad accounts only:
+
+- Each one is checked before the site is created, so a refused one creates nothing.
+- The site's `destinationsMode` is `manual`, so no other ad account is linked to it.
+- A destination the profile already sends to keeps its rule and filters, and the new site joins it.
+- Adding a `url` the profile already tracks links the ad accounts to that site.
+
+`checks` shows each step; `setup.status` turns `ready` when all have passed.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPICreateTrackingSiteRequest
@@ -12056,7 +12063,9 @@ func (r ConversionsAPISendConversionsRequest) Execute() (*SendConversions200Resp
 /*
 SendConversions Send conversion events to one destination (legacy)
 
-Legacy: use [`POST /v1/events`](/conversions/send-events) instead. It sends each event once to every saved destination, retries failures, stores the event and reports what each platform answered. This endpoint keeps working and is not being removed.
+Deprecated: use [`POST /v1/events`](https://docs.zernio.com/conversions/send-events) instead. It sends each event once to every saved destination or to the `destinations` you name, retries failures, stores the event and reports what each platform answered. [Move from the old Conversions API](https://docs.zernio.com/products/conversions-api/migrate-to-events) maps every field.
+
+This endpoint keeps working for existing integrations. Every response carries `Deprecation: true` and a `Link` header (`rel="deprecation"`) to that guide.
 
 Sends conversion events, such as purchases or leads, from your server to one ad platform destination so it can attribute and optimize ads.
 
@@ -12235,6 +12244,8 @@ Pinterest name mapping:
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPISendConversionsRequest
+
+Deprecated
 */
 func (a *ConversionsAPIService) SendConversions(ctx context.Context) ConversionsAPISendConversionsRequest {
 	return ConversionsAPISendConversionsRequest{
@@ -12246,6 +12257,8 @@ func (a *ConversionsAPIService) SendConversions(ctx context.Context) Conversions
 // Execute executes the request
 //
 //	@return SendConversions200Response
+//
+// Deprecated
 func (a *ConversionsAPIService) SendConversionsExecute(r ConversionsAPISendConversionsRequest) (*SendConversions200Response, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost

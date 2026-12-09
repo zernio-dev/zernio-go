@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.123952
+API version: 1.20261209.140601
 Contact: support@zernio.com
 */
 
@@ -22,10 +22,14 @@ var _ MappedNullable = &ConnectedStore{}
 // ConnectedStore struct for ConnectedStore
 type ConnectedStore struct {
 	ProfileId string `json:"profileId"`
-	// A Shopify, WordPress, Wix or Webflow account connected to the profile.
+	// A Shopify, WordPress, Wix, Webflow or Google Tag Manager account connected to the profile.
 	StoreAccountId string `json:"storeAccountId"`
-	// The store's public address, when it differs from the one the store reports.
-	Url                  *string `json:"url,omitempty"`
+	// The store's public address, when it differs from the one the store reports. Required with a Google Tag Manager connection.
+	Url *string `json:"url,omitempty"`
+	// With a Google Tag Manager connection (required there, refused with any other store): the container the tag is published in, as `accounts/{accountId}/containers/{containerId}` (`path` from the containers list).
+	TagManagerContainer *string `json:"tagManagerContainer,omitempty" validate:"regexp=^accounts\\/\\\\d+\\/containers\\/\\\\d+$"`
+	// The ad accounts the new site sends its conversions to, named as `POST /v1/tracking-sites/ad-accounts/link` names them (from the ad accounts list). Each one is linked to this site only; each ad account and destination may appear once.
+	AdAccounts           []TrackingSiteAdAccountsInner `json:"adAccounts,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -130,6 +134,70 @@ func (o *ConnectedStore) SetUrl(v string) {
 	o.Url = &v
 }
 
+// GetTagManagerContainer returns the TagManagerContainer field value if set, zero value otherwise.
+func (o *ConnectedStore) GetTagManagerContainer() string {
+	if o == nil || IsNil(o.TagManagerContainer) {
+		var ret string
+		return ret
+	}
+	return *o.TagManagerContainer
+}
+
+// GetTagManagerContainerOk returns a tuple with the TagManagerContainer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectedStore) GetTagManagerContainerOk() (*string, bool) {
+	if o == nil || IsNil(o.TagManagerContainer) {
+		return nil, false
+	}
+	return o.TagManagerContainer, true
+}
+
+// HasTagManagerContainer returns a boolean if a field has been set.
+func (o *ConnectedStore) HasTagManagerContainer() bool {
+	if o != nil && !IsNil(o.TagManagerContainer) {
+		return true
+	}
+
+	return false
+}
+
+// SetTagManagerContainer gets a reference to the given string and assigns it to the TagManagerContainer field.
+func (o *ConnectedStore) SetTagManagerContainer(v string) {
+	o.TagManagerContainer = &v
+}
+
+// GetAdAccounts returns the AdAccounts field value if set, zero value otherwise.
+func (o *ConnectedStore) GetAdAccounts() []TrackingSiteAdAccountsInner {
+	if o == nil || IsNil(o.AdAccounts) {
+		var ret []TrackingSiteAdAccountsInner
+		return ret
+	}
+	return o.AdAccounts
+}
+
+// GetAdAccountsOk returns a tuple with the AdAccounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectedStore) GetAdAccountsOk() ([]TrackingSiteAdAccountsInner, bool) {
+	if o == nil || IsNil(o.AdAccounts) {
+		return nil, false
+	}
+	return o.AdAccounts, true
+}
+
+// HasAdAccounts returns a boolean if a field has been set.
+func (o *ConnectedStore) HasAdAccounts() bool {
+	if o != nil && !IsNil(o.AdAccounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdAccounts gets a reference to the given []TrackingSiteAdAccountsInner and assigns it to the AdAccounts field.
+func (o *ConnectedStore) SetAdAccounts(v []TrackingSiteAdAccountsInner) {
+	o.AdAccounts = v
+}
+
 func (o ConnectedStore) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -144,6 +212,12 @@ func (o ConnectedStore) ToMap() (map[string]interface{}, error) {
 	toSerialize["storeAccountId"] = o.StoreAccountId
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
+	}
+	if !IsNil(o.TagManagerContainer) {
+		toSerialize["tagManagerContainer"] = o.TagManagerContainer
+	}
+	if !IsNil(o.AdAccounts) {
+		toSerialize["adAccounts"] = o.AdAccounts
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -192,6 +266,8 @@ func (o *ConnectedStore) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "profileId")
 		delete(additionalProperties, "storeAccountId")
 		delete(additionalProperties, "url")
+		delete(additionalProperties, "tagManagerContainer")
+		delete(additionalProperties, "adAccounts")
 		o.AdditionalProperties = additionalProperties
 	}
 

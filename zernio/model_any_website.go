@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.123952
+API version: 1.20261209.140601
 Contact: support@zernio.com
 */
 
@@ -23,7 +23,9 @@ var _ MappedNullable = &AnyWebsite{}
 type AnyWebsite struct {
 	ProfileId string `json:"profileId"`
 	// The website, such as `https://brand.com`. A bare domain also allows its `www.` host.
-	Url                  string `json:"url"`
+	Url string `json:"url"`
+	// The ad accounts the new site sends its conversions to, named as `POST /v1/tracking-sites/ad-accounts/link` names them (from the ad accounts list). Each one is linked to this site only; each ad account and destination may appear once.
+	AdAccounts           []TrackingSiteAdAccountsInner `json:"adAccounts,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -96,6 +98,38 @@ func (o *AnyWebsite) SetUrl(v string) {
 	o.Url = v
 }
 
+// GetAdAccounts returns the AdAccounts field value if set, zero value otherwise.
+func (o *AnyWebsite) GetAdAccounts() []TrackingSiteAdAccountsInner {
+	if o == nil || IsNil(o.AdAccounts) {
+		var ret []TrackingSiteAdAccountsInner
+		return ret
+	}
+	return o.AdAccounts
+}
+
+// GetAdAccountsOk returns a tuple with the AdAccounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AnyWebsite) GetAdAccountsOk() ([]TrackingSiteAdAccountsInner, bool) {
+	if o == nil || IsNil(o.AdAccounts) {
+		return nil, false
+	}
+	return o.AdAccounts, true
+}
+
+// HasAdAccounts returns a boolean if a field has been set.
+func (o *AnyWebsite) HasAdAccounts() bool {
+	if o != nil && !IsNil(o.AdAccounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdAccounts gets a reference to the given []TrackingSiteAdAccountsInner and assigns it to the AdAccounts field.
+func (o *AnyWebsite) SetAdAccounts(v []TrackingSiteAdAccountsInner) {
+	o.AdAccounts = v
+}
+
 func (o AnyWebsite) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -108,6 +142,9 @@ func (o AnyWebsite) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["url"] = o.Url
+	if !IsNil(o.AdAccounts) {
+		toSerialize["adAccounts"] = o.AdAccounts
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -154,6 +191,7 @@ func (o *AnyWebsite) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "profileId")
 		delete(additionalProperties, "url")
+		delete(additionalProperties, "adAccounts")
 		o.AdditionalProperties = additionalProperties
 	}
 
