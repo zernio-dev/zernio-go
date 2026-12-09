@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.163223
+API version: 1.20261209.171139
 Contact: support@zernio.com
 */
 
@@ -18,7 +18,7 @@ import (
 // checks if the UpdateAdRequestCreative type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateAdRequestCreative{}
 
-// UpdateAdRequestCreative Replace or patch the ad's creative. Meta, TikTok, and LinkedIn.  **Meta**: patch-style.  - Pass any subset: omitted fields are preserved from the live creative, including media (`image_hash`/`video_id` reused, no re-upload) and `url_tags`. Sending the full set (`headline`, `body`, `callToAction`, `linkUrl`, `imageUrl`) rebuilds the creative from scratch.  - On lead ads, the instant form is kept through every edit, and `linkUrl` is ignored: Meta requires a lead ad's links to stay on its instant-form link. An edit that changes only `linkUrl` leaves the ad's creative as it is. - Partial patching reads the live `object_story_spec`, which Meta strips on SHARE / page-post / dark post creatives; those return 422 asking for the full set. A `videoUrl`/`videoId` on an image creative is a type change and also needs the full set. - Creatives with an `asset_feed_spec` (several text options, placement or language rules) take text, link, tracking and enhancement edits in place. The new creative is built from the live asset feed with the edited text, and every video, image, label and rule is kept. - On those, `body`, `headline` and `description` replace the one option of that kind. When the feed has several, send `bodies`, `headlines` or `descriptions` with one text per option, in order. `linkUrl` replaces the feed's only destination link. - Image, video and call-to-action changes on asset_feed creatives apply to the story spec (Multiple Text Options creatives). They return 422 when the feed itself holds the images, videos or call-to-action options. - The live creative's deprecated `standard_enhancements` setting (Meta subcode 3858504) is never sent back; every other enhancement setting is kept. - `existingCreativeId` repoints the ad at a creative from GET /v1/ads/creatives and ignores every other field. - `leadGenFormId` moves a lead ad to another instant form. `caption` sets the display link of a link ad. - In a dynamic creative ad set (`is_dynamic_creative`), only asset feed creatives run: a full rebuild, or `existingCreativeId` pointing at a creative without an asset feed, returns 422. Text edits update the feed. - Meta creatives are immutable: any change creates a new creative and repoints the ad. The old creative stays on the ad account for historical reporting. - `creativeFeatures` is Meta-only. Omitted settings are preserved from the live creative, including on full rebuilds; a supplied creativeFeatures map overrides individual existing keys.  - A `creative` object with no recognised field (`promotion` alone does not count) is a 400 `missing_required_field` when it is the only update, and is ignored (no creative rebuild) next to another updatable field.  **TikTok**: patch-style. Pass any subset.  - `headline` is ignored (no headline slot). - `body` becomes the in-feed `ad_text`; `videoUrl` triggers a fresh upload; `platformPostId` swaps the Spark post. - `callToAction`, `linkUrl` and `sparkAuthCode` return 400 `invalid_field_value`: TikTok's update cannot change them on an existing ad, so create a new ad in the same ad group instead. - `description`, `videoId` and `existingCreativeId` are Meta-only and return 400.  **LinkedIn**: requires new media (image via `imageUrl` or video via `videoUrl`); a text-only update returns 400.  - Uploads the media, creates a new inline media creative on the same campaign, and removes the old creative. `platformAdId` and `creative.creativeId` move to the new one. - The new creative keeps the old one's state. A `DRAFT` or `PAUSED` creative is re-created `DRAFT`, because LinkedIn refuses `PAUSED` before review is `APPROVED`. - If the old creative cannot be removed, the new one is deleted and the LinkedIn error is returned. - `videoId` and `existingCreativeId` are Meta-only and return 400.
+// UpdateAdRequestCreative Replace or patch the ad's creative. Meta, TikTok, and LinkedIn.  **Meta**: patch-style.  - Pass any subset: omitted fields are preserved from the live creative, including media (`image_hash`/`video_id` reused, no re-upload) and `url_tags`. Sending the full set (`headline`, `body`, `callToAction`, `linkUrl`, `imageUrl`) rebuilds the creative from scratch.  - On lead ads, the instant form is kept through every edit, and `linkUrl` is ignored: Meta requires a lead ad's links to stay on its instant-form link. An edit that changes only `linkUrl` leaves the ad's creative as it is. - Partial patching reads the live `object_story_spec`, which Meta strips on SHARE / page-post / dark post creatives; those return 422 asking for the full set. A `videoUrl`/`videoId` on an image creative is a type change and also needs the full set. - Creatives with an `asset_feed_spec` (several text options, placement or language rules) take text, link, tracking and enhancement edits in place. The new creative is built from the live asset feed with the edited text, and every video, image, label and rule is kept. - On those, `body`, `headline` and `description` replace the one option of that kind. When the feed has several, send `bodies`, `headlines` or `descriptions` with one text per option, in order. `linkUrl` replaces the feed's only destination link. - Image, video and call-to-action changes on asset_feed creatives apply to the story spec (Multiple Text Options creatives). They return 422 when the feed itself holds the images, videos or call-to-action options. Send `placementAssets` to replace a placement feed's media. - The live creative's deprecated `standard_enhancements` setting (Meta subcode 3858504) is never sent back; every other enhancement setting is kept. - `existingCreativeId` repoints the ad at a creative from GET /v1/ads/creatives and ignores every other field. - `leadGenFormId` moves a lead ad to another instant form. `caption` sets the display link of a link ad. - In a dynamic creative ad set (`is_dynamic_creative`), only asset feed creatives run: a full rebuild, or `existingCreativeId` pointing at a creative without an asset feed, returns 422. Text edits update the feed. - Meta creatives are immutable: any change creates a new creative and repoints the ad. The old creative stays on the ad account for historical reporting. - `creativeFeatures` is Meta-only. Omitted settings are preserved from the live creative, including on full rebuilds; a supplied creativeFeatures map overrides individual existing keys.  - A `creative` object with no recognised field (`promotion` alone does not count) is a 400 `missing_required_field` when it is the only update, and is ignored (no creative rebuild) next to another updatable field.  **TikTok**: patch-style. Pass any subset.  - `headline` is ignored (no headline slot). - `body` becomes the in-feed `ad_text`; `videoUrl` triggers a fresh upload; `platformPostId` swaps the Spark post. - `callToAction`, `linkUrl` and `sparkAuthCode` return 400 `invalid_field_value`: TikTok's update cannot change them on an existing ad, so create a new ad in the same ad group instead. - `description`, `videoId` and `existingCreativeId` are Meta-only and return 400.  **LinkedIn**: requires new media (image via `imageUrl` or video via `videoUrl`); a text-only update returns 400.  - Uploads the media, creates a new inline media creative on the same campaign, and removes the old creative. `platformAdId` and `creative.creativeId` move to the new one. - The new creative keeps the old one's state. A `DRAFT` or `PAUSED` creative is re-created `DRAFT`, because LinkedIn refuses `PAUSED` before review is `APPROVED`. - If the old creative cannot be removed, the new one is deleted and the LinkedIn error is returned. - `videoId` and `existingCreativeId` are Meta-only and return 400.
 type UpdateAdRequestCreative struct {
 	// Not supported. Send null or omit the field, and set the Promotion on the ad in Ads Manager. Any object is rejected with 400 invalid_field_value.  Meta validates creative_sourcing_spec.promotion_metadata_spec on the create call and then discards it, so a Promotion set through the Marketing API never reaches the creative. Verified on 2026-09-11 across Graph v19.0 to v25.0 and every write path.
 	Promotion map[string]interface{} `json:"promotion,omitempty"`
@@ -58,6 +58,8 @@ type UpdateAdRequestCreative struct {
 	LeadGenFormId *string `json:"leadGenFormId,omitempty" validate:"regexp=^\\\\d+$"`
 	// Meta only. The display link shown on link (image) ads, Meta link_data.caption. Returns 422 on video creatives and on asset feeds without a link.
 	Caption *string `json:"caption,omitempty"`
+	// Meta only. Replaces the ad's media with a placement asset feed (`optimization_type: PLACEMENT`), in the shape POST /v1/ads/create takes, and repoints the ad at the new creative. Works on an ad that already runs a placement feed and on a single image or video ad.  - The live creative's copy, link, call to action, instant form, Page, Instagram account, `url_tags` and enhancement settings are carried over. Its display link (`caption`) is not: a placement feed has no slot for it. - `headline`, `headlines`, `body`, `bodies`, `description`, `callToAction`, `linkUrl` and `leadGenFormId` sent beside it replace the carried values, as on create. Copy pinned to an old rule is not carried: pin it on the new rules. - The stored ad shows the default media as `imageUrl`, `videoUrl` or `videoId`. - 400 with `imageUrl`, `videoUrl`, `videoId`, `existingCreativeId`, `catalogFormat`, `descriptions`, `caption`, `callToActionLink` or `callToAction: GET_DIRECTIONS`, on the same block errors as create, and on other networks. - 422 on catalog, carousel, language, dynamic creative, click-to-message and call creatives, and in a dynamic creative ad set. - 422 when the live creative has several descriptions (send `description`), a `GET_DIRECTIONS` button (send `callToAction`), rules linking to different URLs (send `linkUrl`), or lacks copy create requires. - `validateOnly` returns 400, as for any rebuilt creative.
+	PlacementAssets *MetaPlacementAssets `json:"placementAssets,omitempty"`
 	// Meta only. The map location the `GET_DIRECTIONS` button opens, while the ad link stays as it is. Send it with `callToAction: GET_DIRECTIONS`.  - 400 with any other `callToAction`, with a value that is not an `fbgeo://` location, and on other networks. - 422 on video ads (their only link is the button, so change `linkUrl`), on lead ads, and on asset feed creatives that list their calls to action in the feed. - Required with `callToAction: GET_DIRECTIONS` on a full image creative (headline, body, callToAction, linkUrl, imageUrl), and on a partial edit of an image ad whose button has no location yet. Without it the request is a 400, and no other field of it reaches Meta.
 	CallToActionLink *string `json:"callToActionLink,omitempty"`
 }
@@ -752,6 +754,38 @@ func (o *UpdateAdRequestCreative) SetCaption(v string) {
 	o.Caption = &v
 }
 
+// GetPlacementAssets returns the PlacementAssets field value if set, zero value otherwise.
+func (o *UpdateAdRequestCreative) GetPlacementAssets() MetaPlacementAssets {
+	if o == nil || IsNil(o.PlacementAssets) {
+		var ret MetaPlacementAssets
+		return ret
+	}
+	return *o.PlacementAssets
+}
+
+// GetPlacementAssetsOk returns a tuple with the PlacementAssets field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateAdRequestCreative) GetPlacementAssetsOk() (*MetaPlacementAssets, bool) {
+	if o == nil || IsNil(o.PlacementAssets) {
+		return nil, false
+	}
+	return o.PlacementAssets, true
+}
+
+// HasPlacementAssets returns a boolean if a field has been set.
+func (o *UpdateAdRequestCreative) HasPlacementAssets() bool {
+	if o != nil && !IsNil(o.PlacementAssets) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlacementAssets gets a reference to the given MetaPlacementAssets and assigns it to the PlacementAssets field.
+func (o *UpdateAdRequestCreative) SetPlacementAssets(v MetaPlacementAssets) {
+	o.PlacementAssets = &v
+}
+
 // GetCallToActionLink returns the CallToActionLink field value if set, zero value otherwise.
 func (o *UpdateAdRequestCreative) GetCallToActionLink() string {
 	if o == nil || IsNil(o.CallToActionLink) {
@@ -856,6 +890,9 @@ func (o UpdateAdRequestCreative) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Caption) {
 		toSerialize["caption"] = o.Caption
+	}
+	if !IsNil(o.PlacementAssets) {
+		toSerialize["placementAssets"] = o.PlacementAssets
 	}
 	if !IsNil(o.CallToActionLink) {
 		toSerialize["callToActionLink"] = o.CallToActionLink
