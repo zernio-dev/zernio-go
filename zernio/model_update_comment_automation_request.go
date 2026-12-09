@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.145216
+API version: 1.20261209.151532
 Contact: support@zernio.com
 */
 
@@ -30,8 +30,10 @@ type UpdateCommentAutomationRequest struct {
 	ExcludeKeywords []string `json:"excludeKeywords,omitempty"`
 	// Only with matchMode=word: also fire on close misspellings of a keyword (one edit for 4-7 character keywords, two from 8 up). Keywords shorter than 4 characters are never fuzzy-matched.
 	TypoTolerance *bool `json:"typoTolerance,omitempty"`
-	// Re-binds the automation to another post: the platform media/post ID (or story media id when trigger=story_reply). 409 when another active automation already owns the new post.  postId, platformPostId and postTitle move as a unit:  - Sending any of them replaces all three; an omitted one is cleared. - All three null (or empty): account-wide (any post / any story). - All three omitted: keeps the current binding.
+	// Re-binds the automation to another post: the platform media/post ID (or story media id when trigger=story_reply, or the Meta ad id when targetType is ad). 409 when another active automation already owns the new post.  With targetType ad, pass the ad id itself: a post id that several ads share binds just one of them.  postId, platformPostId, targetType and postTitle move as a unit:  - Sending any of them replaces all four; an omitted one is cleared. - All four null (or empty): account-wide (any post / any story). - All four omitted: keeps the current binding.
 	PlatformPostId NullableString `json:"platformPostId,omitempty"`
+	// ad: platformPostId is a Meta ad id (platformAdId from GET /v1/ads), and a comment on any post of that ad fires the automation (placement and dynamic creative variants, its story and Instagram media).  Moves as a unit with platformPostId: a binding sent without it binds a post, except when platformPostId is the ad id the automation already holds.
+	TargetType NullableString `json:"targetType,omitempty"`
 	// Zernio post ID (24 hexadecimal characters); platform IDs return 400. Use it INSTEAD of platformPostId to bind to a not-yet-published Zernio post: the automation stays pending and arms itself when that post publishes. Moves as a unit with platformPostId and postTitle (see platformPostId).
 	PostId NullableString `json:"postId,omitempty" validate:"regexp=^[a-fA-F0-9]{24}$"`
 	// Post content snippet for display. Moves as a unit with platformPostId and postId (see platformPostId).
@@ -322,6 +324,49 @@ func (o *UpdateCommentAutomationRequest) SetPlatformPostIdNil() {
 // UnsetPlatformPostId ensures that no value is present for PlatformPostId, not even an explicit nil
 func (o *UpdateCommentAutomationRequest) UnsetPlatformPostId() {
 	o.PlatformPostId.Unset()
+}
+
+// GetTargetType returns the TargetType field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateCommentAutomationRequest) GetTargetType() string {
+	if o == nil || IsNil(o.TargetType.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TargetType.Get()
+}
+
+// GetTargetTypeOk returns a tuple with the TargetType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateCommentAutomationRequest) GetTargetTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TargetType.Get(), o.TargetType.IsSet()
+}
+
+// HasTargetType returns a boolean if a field has been set.
+func (o *UpdateCommentAutomationRequest) HasTargetType() bool {
+	if o != nil && o.TargetType.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTargetType gets a reference to the given NullableString and assigns it to the TargetType field.
+func (o *UpdateCommentAutomationRequest) SetTargetType(v string) {
+	o.TargetType.Set(&v)
+}
+
+// SetTargetTypeNil sets the value for TargetType to be an explicit nil
+func (o *UpdateCommentAutomationRequest) SetTargetTypeNil() {
+	o.TargetType.Set(nil)
+}
+
+// UnsetTargetType ensures that no value is present for TargetType, not even an explicit nil
+func (o *UpdateCommentAutomationRequest) UnsetTargetType() {
+	o.TargetType.Unset()
 }
 
 // GetPostId returns the PostId field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -1114,6 +1159,9 @@ func (o UpdateCommentAutomationRequest) ToMap() (map[string]interface{}, error) 
 	}
 	if o.PlatformPostId.IsSet() {
 		toSerialize["platformPostId"] = o.PlatformPostId.Get()
+	}
+	if o.TargetType.IsSet() {
+		toSerialize["targetType"] = o.TargetType.Get()
 	}
 	if o.PostId.IsSet() {
 		toSerialize["postId"] = o.PostId.Get()

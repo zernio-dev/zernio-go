@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.145216
+API version: 1.20261209.151532
 Contact: support@zernio.com
 */
 
@@ -27,8 +27,10 @@ type CreateCommentAutomationRequest struct {
 	AccountId string `json:"accountId"`
 	// What fires the automation:  - 'comment': keyword comment on a post. - 'live_comment': keyword comment on an Instagram live broadcast. - 'story_reply': keyword reply to an Instagram story. platformPostId is the story media id (omit for any story). - 'story_mention': a story mentioning the Instagram account.  Every trigger but 'comment' is Instagram only; reply-only platforms accept 'comment' only.
 	Trigger *string `json:"trigger,omitempty"`
-	// Platform media/post ID (or story media id when trigger=story_reply). Omit for an account-wide (any-post / any-story) automation.
+	// Platform media/post ID (or story media id when trigger=story_reply, or the Meta ad id when targetType is ad: pass the ad id itself, since a post id that several ads share binds just one of them). Omit for an account-wide (any-post / any-story) automation.
 	PlatformPostId *string `json:"platformPostId,omitempty"`
+	// ad: platformPostId is a Meta ad id (platformAdId from GET /v1/ads) of the profile's ad accounts, running on this account.  A comment on any post of that ad fires the automation: its placement and dynamic creative variants, its story and its Instagram media. Comment trigger on Instagram and Facebook only. postTitle defaults to the ad's name.
+	TargetType *string `json:"targetType,omitempty"`
 	// Zernio post ID (24 hexadecimal characters); platform IDs return 400. Optional and never required.  Use it INSTEAD of platformPostId to bind a per-post automation to a not-yet-published Zernio post: the automation stays pending and arms itself when that post publishes. For a post already live on the platform, pass platformPostId alone and omit this.
 	PostId *string `json:"postId,omitempty" validate:"regexp=^[a-fA-F0-9]{24}$"`
 	// Post content snippet for display
@@ -92,6 +94,8 @@ func NewCreateCommentAutomationRequest(profileId string, accountId string, name 
 	this.AccountId = accountId
 	var trigger string = "comment"
 	this.Trigger = &trigger
+	var targetType string = "post"
+	this.TargetType = &targetType
 	this.Name = name
 	var matchMode string = "contains"
 	this.MatchMode = &matchMode
@@ -113,6 +117,8 @@ func NewCreateCommentAutomationRequestWithDefaults() *CreateCommentAutomationReq
 	this := CreateCommentAutomationRequest{}
 	var trigger string = "comment"
 	this.Trigger = &trigger
+	var targetType string = "post"
+	this.TargetType = &targetType
 	var matchMode string = "contains"
 	this.MatchMode = &matchMode
 	var linkTracking bool = true
@@ -236,6 +242,38 @@ func (o *CreateCommentAutomationRequest) HasPlatformPostId() bool {
 // SetPlatformPostId gets a reference to the given string and assigns it to the PlatformPostId field.
 func (o *CreateCommentAutomationRequest) SetPlatformPostId(v string) {
 	o.PlatformPostId = &v
+}
+
+// GetTargetType returns the TargetType field value if set, zero value otherwise.
+func (o *CreateCommentAutomationRequest) GetTargetType() string {
+	if o == nil || IsNil(o.TargetType) {
+		var ret string
+		return ret
+	}
+	return *o.TargetType
+}
+
+// GetTargetTypeOk returns a tuple with the TargetType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateCommentAutomationRequest) GetTargetTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.TargetType) {
+		return nil, false
+	}
+	return o.TargetType, true
+}
+
+// HasTargetType returns a boolean if a field has been set.
+func (o *CreateCommentAutomationRequest) HasTargetType() bool {
+	if o != nil && !IsNil(o.TargetType) {
+		return true
+	}
+
+	return false
+}
+
+// SetTargetType gets a reference to the given string and assigns it to the TargetType field.
+func (o *CreateCommentAutomationRequest) SetTargetType(v string) {
+	o.TargetType = &v
 }
 
 // GetPostId returns the PostId field value if set, zero value otherwise.
@@ -1144,6 +1182,9 @@ func (o CreateCommentAutomationRequest) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.PlatformPostId) {
 		toSerialize["platformPostId"] = o.PlatformPostId
+	}
+	if !IsNil(o.TargetType) {
+		toSerialize["targetType"] = o.TargetType
 	}
 	if !IsNil(o.PostId) {
 		toSerialize["postId"] = o.PostId
