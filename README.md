@@ -778,7 +778,7 @@ A request that never got an answer has `Status` 0, `Type` `connection_error` and
 | `client.AdInsightsAPI.CreateAdInsightsReport(ctx)` | Submit async insights report |
 | `client.AdInsightsAPI.GetAdAnalytics(ctx)` | Get ad analytics |
 | `client.AdInsightsAPI.GetAdInsightsReport(ctx)` | Poll an async insights report run |
-| `client.AdInsightsAPI.GetAdsSearchTerms(ctx)` | Google Ads search terms report |
+| `client.AdInsightsAPI.GetAdsSearchTerms(ctx)` | Search terms report |
 | `client.AdInsightsAPI.GetCampaignAnalytics(ctx)` | Get campaign analytics |
 | `client.AdInsightsAPI.GetTikTokSmartPlusMaterialReport(ctx)` | Per-creative performance inside TikTok Smart+ ads |
 | `client.AdInsightsAPI.GenerateKeywordHistoricalMetrics(ctx)` | Get historical keyword metrics |

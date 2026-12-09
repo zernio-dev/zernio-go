@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.85501
+API version: 1.20261209.100109
 Contact: support@zernio.com
 */
 
@@ -50,7 +50,7 @@ func (r AdCampaignsAPIAddAdKeywordsRequest) Execute() (*AddAdKeywords201Response
 /*
 AddAdKeywords Add Search ad-group keywords
 
-Adds keywords, or negative keywords, to a Google Search ad group without replacing the ones already there.
+Adds keywords, or negative keywords, to a Google Search, Amazon Ads or Apple Ads ad group without replacing the ones already there.
 
 Adds one or more keyword criteria to an existing Google Search ad group,
 without touching the keywords already there (unlike the whole-set diff on
@@ -61,6 +61,10 @@ instead of positive keywords.
 ### Amazon
 
 On an Amazon Ads connection the keywords go to a Sponsored Products or Sponsored Brands ad group (a Sponsored Display ad group returns 422). Positives bid the ad group default. Negatives match exact or phrase: a negative sent without `matchType` is exact, and a broad negative returns 422.
+
+### Apple Ads
+
+On an Apple Ads connection the keywords go to the ad group in `adSetId` and bid its max CPT. Keywords and negatives match `exact` or `broad`: Apple has no phrase match.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdCampaignsAPIAddAdKeywordsRequest
@@ -8804,7 +8808,7 @@ func (r AdCampaignsAPIListAdKeywordsRequest) AccountId(accountId string) AdCampa
 	return r
 }
 
-// Platform ad account ID (Google customer ID). Mirrors the same filter on /v1/ads.
+// Platform ad account ID (Google customer ID, Amazon profile ID or Apple Ads ad account ID). Mirrors the same filter on /v1/ads.
 func (r AdCampaignsAPIListAdKeywordsRequest) AdAccountId(adAccountId string) AdCampaignsAPIListAdKeywordsRequest {
 	r.adAccountId = &adAccountId
 	return r
@@ -8859,11 +8863,11 @@ func (r AdCampaignsAPIListAdKeywordsRequest) Execute() (*ListAdKeywords200Respon
 /*
 ListAdKeywords List Search keywords
 
-Lists the keywords and negative keywords in your Google Search ad groups.
+Lists the keywords and negative keywords in your Google Search, Amazon Ads and Apple Ads ad groups.
 
 Returns the Google Search keyword criteria (positive and negative) synced from connected Google Ads accounts, one row per ad-group keyword.
 
-Campaign-level negative keywords are not included; only ad-group-level criteria are.
+On Google, campaign-level negative keywords are not included; only ad-group-level criteria are.
 
 ### Freshness
 
@@ -8875,6 +8879,10 @@ Keywords are refreshed about once a day per Google Ads customer (the keyword swe
 ### Amazon
 
 Amazon Sponsored Products and Sponsored Brands keywords and ad group negatives are listed too (`platform: amazon`), refreshed about every six hours with their trailing 30-day metrics from the targeting reports. `resourceName` is `{adGroupId}~{keywordId}` there. Campaign-level negatives are under `GET /v1/ads/campaigns/{campaignId}/negative-keywords`.
+
+### Apple Ads
+
+Apple Ads keywords, ad group negatives and campaign negatives are listed too (`platform: apple`; a campaign negative has an empty `adSetId`), with their trailing 30-day metrics from Apple's keyword report: `clicks` are taps and `conversions` installs. `cpcBid` is the keyword's own max CPT, or null when it bids its ad group's.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdCampaignsAPIListAdKeywordsRequest
@@ -12243,13 +12251,17 @@ func (r AdCampaignsAPIRemoveAdKeywordRequest) Execute() (*RemoveAdKeyword200Resp
 /*
 RemoveAdKeyword Remove a Search keyword
 
-Removes a single keyword or negative keyword from a Google Search ad group.
+Removes a single keyword or negative keyword from a Google Search, Amazon Ads or Apple Ads ad group.
 
 Removes one keyword criterion (positive or negative) from its ad group (M.140).
 
 ### Amazon
 
 On Amazon the keyword is archived, which is Amazon's delete: it stays in reports and can never be enabled again.
+
+### Apple Ads
+
+On Apple Ads the keyword, or an ad group or campaign negative, is deleted.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param keywordId Zernio keyword ID (`id`), or Google's native `{adSetId}~{platformCriterionId}` (the tail of `resourceName`, e.g. 1234567890~987654321). A bare criterion id is rejected because it is only unique within its ad group.
@@ -14572,7 +14584,7 @@ func (r AdCampaignsAPIUpdateAdKeywordRequest) Execute() (*UpdateAdKeyword200Resp
 /*
 UpdateAdKeyword Update a Search keyword
 
-Pauses, re-enables or sets the bid of a single Google Search keyword. Send `status`, `cpcBid` or both.
+Pauses, re-enables or sets the bid of a single Google Search, Amazon Ads or Apple Ads keyword. Send `status`, `cpcBid` or both.
 
 Changes `ad_group_criterion.status` (M.140) and `ad_group_criterion.cpc_bid_micros` for one keyword criterion.
 
@@ -14583,6 +14595,10 @@ Negative keywords have no status or bid on Google and cannot be paused, enabled 
 ### Amazon
 
 Amazon keywords take `status` and `cpcBid`. Amazon negative keywords take `status` only (a `cpcBid` on one returns 422), and a Sponsored Brands negative cannot be paused (422).
+
+### Apple Ads
+
+Apple keywords take `status` and `cpcBid`, their own max CPT in the ad account currency. Apple negative keywords take `status` only (a `cpcBid` on one returns 422).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param keywordId Zernio keyword ID (`id`), or Google's native `{adSetId}~{platformCriterionId}` (the tail of `resourceName`, e.g. 1234567890~987654321). A bare criterion id is rejected because it is only unique within its ad group.

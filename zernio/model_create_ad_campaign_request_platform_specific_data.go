@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.85501
+API version: 1.20261209.100109
 Contact: support@zernio.com
 */
 
@@ -17,10 +17,11 @@ import (
 	"gopkg.in/validator.v2"
 )
 
-// CreateAdCampaignRequestPlatformSpecificData - Amazon Ads (required there: the ad product and its campaign settings) and AppLovin (the campaign type, app or website, goal, bidding and tracking; its creative set fields do not apply here) only, 400 elsewhere.
+// CreateAdCampaignRequestPlatformSpecificData - Amazon Ads, AppLovin and Apple Ads only, 400 elsewhere.  - Amazon Ads (required): the ad product and its campaign settings. - AppLovin: the campaign type, app or website, goal, bidding and tracking; its creative set fields do not apply here. - Apple Ads (required): `appId`, the App Store id of the app (`AppleAdsCampaignPlatformData`); the ad group fields do not apply here.
 type CreateAdCampaignRequestPlatformSpecificData struct {
 	AmazonAdsCampaignPlatformData *AmazonAdsCampaignPlatformData
 	AppLovinAdsPlatformData       *AppLovinAdsPlatformData
+	AppleAdsCampaignPlatformData  *AppleAdsCampaignPlatformData
 }
 
 // AmazonAdsCampaignPlatformDataAsCreateAdCampaignRequestPlatformSpecificData is a convenience function that returns AmazonAdsCampaignPlatformData wrapped in CreateAdCampaignRequestPlatformSpecificData
@@ -34,6 +35,13 @@ func AmazonAdsCampaignPlatformDataAsCreateAdCampaignRequestPlatformSpecificData(
 func AppLovinAdsPlatformDataAsCreateAdCampaignRequestPlatformSpecificData(v *AppLovinAdsPlatformData) CreateAdCampaignRequestPlatformSpecificData {
 	return CreateAdCampaignRequestPlatformSpecificData{
 		AppLovinAdsPlatformData: v,
+	}
+}
+
+// AppleAdsCampaignPlatformDataAsCreateAdCampaignRequestPlatformSpecificData is a convenience function that returns AppleAdsCampaignPlatformData wrapped in CreateAdCampaignRequestPlatformSpecificData
+func AppleAdsCampaignPlatformDataAsCreateAdCampaignRequestPlatformSpecificData(v *AppleAdsCampaignPlatformData) CreateAdCampaignRequestPlatformSpecificData {
+	return CreateAdCampaignRequestPlatformSpecificData{
+		AppleAdsCampaignPlatformData: v,
 	}
 }
 
@@ -75,10 +83,28 @@ func (dst *CreateAdCampaignRequestPlatformSpecificData) UnmarshalJSON(data []byt
 		dst.AppLovinAdsPlatformData = nil
 	}
 
+	// try to unmarshal data into AppleAdsCampaignPlatformData
+	err = newStrictDecoder(data).Decode(&dst.AppleAdsCampaignPlatformData)
+	if err == nil {
+		jsonAppleAdsCampaignPlatformData, _ := json.Marshal(dst.AppleAdsCampaignPlatformData)
+		if string(jsonAppleAdsCampaignPlatformData) == "{}" { // empty struct
+			dst.AppleAdsCampaignPlatformData = nil
+		} else {
+			if err = validator.Validate(dst.AppleAdsCampaignPlatformData); err != nil {
+				dst.AppleAdsCampaignPlatformData = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.AppleAdsCampaignPlatformData = nil
+	}
+
 	if match > 1 { // more than 1 match
 		// reset to nil
 		dst.AmazonAdsCampaignPlatformData = nil
 		dst.AppLovinAdsPlatformData = nil
+		dst.AppleAdsCampaignPlatformData = nil
 
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateAdCampaignRequestPlatformSpecificData)")
 	} else if match == 1 {
@@ -98,6 +124,10 @@ func (src CreateAdCampaignRequestPlatformSpecificData) MarshalJSON() ([]byte, er
 		return json.Marshal(&src.AppLovinAdsPlatformData)
 	}
 
+	if src.AppleAdsCampaignPlatformData != nil {
+		return json.Marshal(&src.AppleAdsCampaignPlatformData)
+	}
+
 	return nil, nil // no data in oneOf schemas
 }
 
@@ -114,6 +144,10 @@ func (obj *CreateAdCampaignRequestPlatformSpecificData) GetActualInstance() inte
 		return obj.AppLovinAdsPlatformData
 	}
 
+	if obj.AppleAdsCampaignPlatformData != nil {
+		return obj.AppleAdsCampaignPlatformData
+	}
+
 	// all schemas are nil
 	return nil
 }
@@ -126,6 +160,10 @@ func (obj CreateAdCampaignRequestPlatformSpecificData) GetActualInstanceValue() 
 
 	if obj.AppLovinAdsPlatformData != nil {
 		return *obj.AppLovinAdsPlatformData
+	}
+
+	if obj.AppleAdsCampaignPlatformData != nil {
+		return *obj.AppleAdsCampaignPlatformData
 	}
 
 	// all schemas are nil

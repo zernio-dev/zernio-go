@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.85501
+API version: 1.20261209.100109
 Contact: support@zernio.com
 */
 
@@ -1044,13 +1044,13 @@ type AdInsightsAPIGetAdsSearchTermsRequest struct {
 	pageToken   *string
 }
 
-// Google ads SocialAccount id.
+// Google Ads or Apple Ads SocialAccount id.
 func (r AdInsightsAPIGetAdsSearchTermsRequest) AccountId(accountId string) AdInsightsAPIGetAdsSearchTermsRequest {
 	r.accountId = &accountId
 	return r
 }
 
-// Platform ad account ID (Google customer ID, digits only). Defaults to the account&#39;s connected customer.
+// Platform ad account ID: the Google customer ID (digits only), which defaults to the account&#39;s connected customer, or the Apple Ads ad account ID, required on Apple Ads.
 func (r AdInsightsAPIGetAdsSearchTermsRequest) AdAccountId(adAccountId string) AdInsightsAPIGetAdsSearchTermsRequest {
 	r.adAccountId = &adAccountId
 	return r
@@ -1075,13 +1075,13 @@ func (r AdInsightsAPIGetAdsSearchTermsRequest) ToDate(toDate string) AdInsightsA
 	return r
 }
 
-// Numeric Google campaign id filter.
+// Numeric campaign id filter.
 func (r AdInsightsAPIGetAdsSearchTermsRequest) CampaignId(campaignId string) AdInsightsAPIGetAdsSearchTermsRequest {
 	r.campaignId = &campaignId
 	return r
 }
 
-// Platform ad set ID (Google ad group). Same value as adSetId on listAdKeywords and /ad-sets/{adSetId}/assets.
+// Platform ad set ID (the ad group). Same value as adSetId on listAdKeywords and /ad-sets/{adSetId}/assets.
 func (r AdInsightsAPIGetAdsSearchTermsRequest) AdSetId(adSetId string) AdInsightsAPIGetAdsSearchTermsRequest {
 	r.adSetId = &adSetId
 	return r
@@ -1105,18 +1105,30 @@ func (r AdInsightsAPIGetAdsSearchTermsRequest) Execute() (*GetAdsSearchTerms200R
 }
 
 /*
-GetAdsSearchTerms Google Ads search terms report
+GetAdsSearchTerms Search terms report
 
-Shows the actual Google searches that triggered your ads, with spend and results, so you can spot wasted spend and add negative keywords.
+Shows the actual searches that triggered your Google Ads or Apple Ads ads, with spend and results, so you can spot wasted spend and add negative keywords.
 
 Each row is a search query with its matched-keyword status and spend metrics: the raw material for wasted-spend analysis and negative-keyword lists.
 
+Both networks default to the last 30 days.
+
+### Google Ads
+
 - Reads Google's `search_term_view`, cached for the quota window.
-- Defaults to the last 30 days.
 - Rows are ordered by cost, descending.
 - Draws on the shared Google Ads operations budget.
 
 The response carries `cachedAt` and `stale`, set when a quota-exhausted call falls back to the last-good copy instead of a live read.
+
+### Apple Ads
+
+On an Apple Ads connection the rows are App Store searches from Apple's search term report, read live per campaign and returned in one page: `cachedAt` is null, `stale` false and `paging.nextPageToken` null. `adAccountId` is required.
+
+- `status` is `ADDED` when the keyword that matched the search is the term itself, otherwise `NONE`.
+- `matchSource` is `TARGETED` (a keyword) or `AUTO` (Search Match).
+- `clicks` are taps and `conversions` installs.
+- Apple groups searches too rare to show into a row with no `searchTerm`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdInsightsAPIGetAdsSearchTermsRequest

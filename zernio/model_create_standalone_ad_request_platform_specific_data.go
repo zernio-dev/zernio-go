@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.85501
+API version: 1.20261209.100109
 Contact: support@zernio.com
 */
 
@@ -17,10 +17,11 @@ import (
 	"gopkg.in/validator.v2"
 )
 
-// CreateStandaloneAdRequestPlatformSpecificData - Platform-specific options. The platform is derived from `accountId`; options for a different platform return a 400. LinkedIn (campaign bidding and delivery controls), Meta (the bid trio), Amazon Ads (required: the ad product, products, creative and targeting), AppLovin (the campaign and creative set) and TikTok (`placements`, see `TikTokAdsPlatformData`) have options today.  **Amazon Ads**: see `AmazonAdsPlatformData`. Amazon has no dry run, so `validateOnly` returns a 501.  **AppLovin**  - Not available yet: AppLovin has not given Zernio access to its Campaign Management API, so an AppLovin create or change answers 403 `platform_not_available_yet`. - A new campaign needs `campaignType` (`APP` or `WEB`), the goal and, for an app, `os`, `packageName` and `tracking`. With `existingCampaignId`, only the creative set fields (`assets`, `languages`, `brandInfo`) apply. - Zernio checks every documented AppLovin rule (goal value limits, ROAS day targets, US-only regions and metros, the asset combination, brand info lengths) before calling AppLovin, because 100 refused calls in five minutes lock the AppLovin account for a day. `validateOnly` runs those checks and calls nothing.  **Meta**  - `bidStrategy`, `bidAmount` and `roasAverageFloor` may be sent here instead of at the root (the preferred home going forward). Sending them in BOTH places returns a 400 (`mutually_exclusive_fields`). - Sending any bid field in `adSetId` attach mode is a 400 (the ad set already has its bid). - `dailyMinSpendTarget` / `lifetimeMinSpendTarget` set the new ad set's minimum spend and live here only; also rejected in `adSetId` attach mode.
+// CreateStandaloneAdRequestPlatformSpecificData - Platform-specific options. The platform is derived from `accountId`; options for a different platform return a 400.  LinkedIn (campaign bidding and delivery controls), Meta (the bid trio), Amazon Ads (required: the ad product, products, creative and targeting), AppLovin (the campaign and creative set), Apple Ads (the app and the ad group's max CPT, Search Match and devices) and TikTok (`placements`, see `TikTokAdsPlatformData`) have options today.  **Amazon Ads**: see `AmazonAdsPlatformData`. Amazon has no dry run, so `validateOnly` returns a 501.  **Apple Ads**: see `AppleAdsPlatformData`. `defaultBid` is required, and `appId` too on a new campaign.  **AppLovin**  - Not available yet: AppLovin has not given Zernio access to its Campaign Management API, so an AppLovin create or change answers 403 `platform_not_available_yet`. - A new campaign needs `campaignType` (`APP` or `WEB`), the goal and, for an app, `os`, `packageName` and `tracking`. With `existingCampaignId`, only the creative set fields (`assets`, `languages`, `brandInfo`) apply. - Zernio checks every documented AppLovin rule (goal value limits, ROAS day targets, US-only regions and metros, the asset combination, brand info lengths) before calling AppLovin, because 100 refused calls in five minutes lock the AppLovin account for a day. `validateOnly` runs those checks and calls nothing.  **Meta**  - `bidStrategy`, `bidAmount` and `roasAverageFloor` may be sent here instead of at the root (the preferred home going forward). Sending them in BOTH places returns a 400 (`mutually_exclusive_fields`). - Sending any bid field in `adSetId` attach mode is a 400 (the ad set already has its bid). - `dailyMinSpendTarget` / `lifetimeMinSpendTarget` set the new ad set's minimum spend and live here only; also rejected in `adSetId` attach mode.
 type CreateStandaloneAdRequestPlatformSpecificData struct {
 	AmazonAdsPlatformData   *AmazonAdsPlatformData
 	AppLovinAdsPlatformData *AppLovinAdsPlatformData
+	AppleAdsPlatformData    *AppleAdsPlatformData
 	LinkedInAdsPlatformData *LinkedInAdsPlatformData
 	MetaAdsPlatformData     *MetaAdsPlatformData
 	TikTokAdsPlatformData   *TikTokAdsPlatformData
@@ -37,6 +38,13 @@ func AmazonAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *Ama
 func AppLovinAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *AppLovinAdsPlatformData) CreateStandaloneAdRequestPlatformSpecificData {
 	return CreateStandaloneAdRequestPlatformSpecificData{
 		AppLovinAdsPlatformData: v,
+	}
+}
+
+// AppleAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData is a convenience function that returns AppleAdsPlatformData wrapped in CreateStandaloneAdRequestPlatformSpecificData
+func AppleAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *AppleAdsPlatformData) CreateStandaloneAdRequestPlatformSpecificData {
+	return CreateStandaloneAdRequestPlatformSpecificData{
+		AppleAdsPlatformData: v,
 	}
 }
 
@@ -99,6 +107,23 @@ func (dst *CreateStandaloneAdRequestPlatformSpecificData) UnmarshalJSON(data []b
 		dst.AppLovinAdsPlatformData = nil
 	}
 
+	// try to unmarshal data into AppleAdsPlatformData
+	err = newStrictDecoder(data).Decode(&dst.AppleAdsPlatformData)
+	if err == nil {
+		jsonAppleAdsPlatformData, _ := json.Marshal(dst.AppleAdsPlatformData)
+		if string(jsonAppleAdsPlatformData) == "{}" { // empty struct
+			dst.AppleAdsPlatformData = nil
+		} else {
+			if err = validator.Validate(dst.AppleAdsPlatformData); err != nil {
+				dst.AppleAdsPlatformData = nil
+			} else {
+				match++
+			}
+		}
+	} else {
+		dst.AppleAdsPlatformData = nil
+	}
+
 	// try to unmarshal data into LinkedInAdsPlatformData
 	err = newStrictDecoder(data).Decode(&dst.LinkedInAdsPlatformData)
 	if err == nil {
@@ -154,6 +179,7 @@ func (dst *CreateStandaloneAdRequestPlatformSpecificData) UnmarshalJSON(data []b
 		// reset to nil
 		dst.AmazonAdsPlatformData = nil
 		dst.AppLovinAdsPlatformData = nil
+		dst.AppleAdsPlatformData = nil
 		dst.LinkedInAdsPlatformData = nil
 		dst.MetaAdsPlatformData = nil
 		dst.TikTokAdsPlatformData = nil
@@ -174,6 +200,10 @@ func (src CreateStandaloneAdRequestPlatformSpecificData) MarshalJSON() ([]byte, 
 
 	if src.AppLovinAdsPlatformData != nil {
 		return json.Marshal(&src.AppLovinAdsPlatformData)
+	}
+
+	if src.AppleAdsPlatformData != nil {
+		return json.Marshal(&src.AppleAdsPlatformData)
 	}
 
 	if src.LinkedInAdsPlatformData != nil {
@@ -204,6 +234,10 @@ func (obj *CreateStandaloneAdRequestPlatformSpecificData) GetActualInstance() in
 		return obj.AppLovinAdsPlatformData
 	}
 
+	if obj.AppleAdsPlatformData != nil {
+		return obj.AppleAdsPlatformData
+	}
+
 	if obj.LinkedInAdsPlatformData != nil {
 		return obj.LinkedInAdsPlatformData
 	}
@@ -228,6 +262,10 @@ func (obj CreateStandaloneAdRequestPlatformSpecificData) GetActualInstanceValue(
 
 	if obj.AppLovinAdsPlatformData != nil {
 		return *obj.AppLovinAdsPlatformData
+	}
+
+	if obj.AppleAdsPlatformData != nil {
+		return *obj.AppleAdsPlatformData
 	}
 
 	if obj.LinkedInAdsPlatformData != nil {
