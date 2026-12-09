@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.82910
+API version: 1.20261209.85501
 Contact: support@zernio.com
 */
 
@@ -4854,13 +4854,13 @@ type AdAccountsAPIDeleteAdCommentRequest struct {
 	until      *string
 }
 
-// Start date of the comment lookup window. Defaults to 30 days before until.
+// Start date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until.
 func (r AdAccountsAPIDeleteAdCommentRequest) Since(since string) AdAccountsAPIDeleteAdCommentRequest {
 	r.since = &since
 	return r
 }
 
-// End date of the comment lookup window. Defaults to today in UTC.
+// End date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC.
 func (r AdAccountsAPIDeleteAdCommentRequest) Until(until string) AdAccountsAPIDeleteAdCommentRequest {
 	r.until = &until
 	return r
@@ -7597,13 +7597,13 @@ func (r AdAccountsAPIGetAdCommentsRequest) Limit(limit int32) AdAccountsAPIGetAd
 	return r
 }
 
-// TikTok-only start date. Defaults to 30 days before until. Maximum window is 30 days.
+// TikTok-only start date, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until. Maximum window is 30 days. Other ads ignore it.
 func (r AdAccountsAPIGetAdCommentsRequest) Since(since string) AdAccountsAPIGetAdCommentsRequest {
 	r.since = &since
 	return r
 }
 
-// TikTok-only end date. Defaults to today in UTC.
+// TikTok-only end date, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC. Other ads ignore it.
 func (r AdAccountsAPIGetAdCommentsRequest) Until(until string) AdAccountsAPIGetAdCommentsRequest {
 	r.until = &until
 	return r
@@ -10219,13 +10219,13 @@ func (r AdAccountsAPIHideAdCommentRequest) HideAdCommentRequest(hideAdCommentReq
 	return r
 }
 
-// Start date of the comment lookup window. Defaults to 30 days before until.
+// Start date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until.
 func (r AdAccountsAPIHideAdCommentRequest) Since(since string) AdAccountsAPIHideAdCommentRequest {
 	r.since = &since
 	return r
 }
 
-// End date of the comment lookup window. Defaults to today in UTC.
+// End date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC.
 func (r AdAccountsAPIHideAdCommentRequest) Until(until string) AdAccountsAPIHideAdCommentRequest {
 	r.until = &until
 	return r
@@ -18314,13 +18314,13 @@ func (r AdAccountsAPIReplyToAdCommentRequest) ReplyToAdCommentRequest(replyToAdC
 	return r
 }
 
-// Start date of the comment lookup window. Defaults to 30 days before until.
+// Start date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until.
 func (r AdAccountsAPIReplyToAdCommentRequest) Since(since string) AdAccountsAPIReplyToAdCommentRequest {
 	r.since = &since
 	return r
 }
 
-// End date of the comment lookup window. Defaults to today in UTC.
+// End date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC.
 func (r AdAccountsAPIReplyToAdCommentRequest) Until(until string) AdAccountsAPIReplyToAdCommentRequest {
 	r.until = &until
 	return r
