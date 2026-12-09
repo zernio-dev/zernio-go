@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.140601
+API version: 1.20261209.145216
 Contact: support@zernio.com
 */
 
@@ -54,10 +54,14 @@ type TrackingSite struct {
 	// The tag writes the answer on the site's consent banner into Google Consent Mode v2: denied by default in the EEA, UK and Switzerland, then updated. On for sites created from November 2026.
 	ConsentModeBridge *bool `json:"consentModeBridge,omitempty"`
 	// One per setup step: `script` for the install, then one per ad account the site sends to, keyed by its platform and ids.
-	Checks    []TrackingSiteChecksInner `json:"checks,omitempty"`
-	Setup     *TrackingSiteSetup        `json:"setup,omitempty"`
-	CreatedAt *time.Time                `json:"createdAt,omitempty"`
-	UpdatedAt *time.Time                `json:"updatedAt,omitempty"`
+	Checks []TrackingSiteChecksInner `json:"checks,omitempty"`
+	Setup  *TrackingSiteSetup        `json:"setup,omitempty"`
+	// Whether the site's conversions reach an ad account. The first that applies:  - `tag_not_installed`: the tag has not been seen on the site yet (its `script` check has not passed). - `ready`: the tag was seen, and a forwarding rule sends the site's website events to an ad account on its profile. - `choose_ad_account`: one ad network has several ad accounts on the profile and none is linked: choose the one that gets the conversions. - `no_ad_account_linked`: the tag was seen, but no forwarding rule sends the site's events to an ad account.  Null for a live site Zernio has not evaluated yet (every site is evaluated at least hourly). `tracking_site.status_changed` fires when it changes.
+	TrackingStatus NullableString `json:"trackingStatus,omitempty"`
+	// `trackingStatus` in a sentence, with what to do next.
+	TrackingStatusDetail NullableString `json:"trackingStatusDetail,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time     `json:"updatedAt,omitempty"`
 }
 
 // NewTrackingSite instantiates a new TrackingSite object
@@ -781,6 +785,92 @@ func (o *TrackingSite) SetSetup(v TrackingSiteSetup) {
 	o.Setup = &v
 }
 
+// GetTrackingStatus returns the TrackingStatus field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *TrackingSite) GetTrackingStatus() string {
+	if o == nil || IsNil(o.TrackingStatus.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TrackingStatus.Get()
+}
+
+// GetTrackingStatusOk returns a tuple with the TrackingStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TrackingSite) GetTrackingStatusOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TrackingStatus.Get(), o.TrackingStatus.IsSet()
+}
+
+// HasTrackingStatus returns a boolean if a field has been set.
+func (o *TrackingSite) HasTrackingStatus() bool {
+	if o != nil && o.TrackingStatus.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTrackingStatus gets a reference to the given NullableString and assigns it to the TrackingStatus field.
+func (o *TrackingSite) SetTrackingStatus(v string) {
+	o.TrackingStatus.Set(&v)
+}
+
+// SetTrackingStatusNil sets the value for TrackingStatus to be an explicit nil
+func (o *TrackingSite) SetTrackingStatusNil() {
+	o.TrackingStatus.Set(nil)
+}
+
+// UnsetTrackingStatus ensures that no value is present for TrackingStatus, not even an explicit nil
+func (o *TrackingSite) UnsetTrackingStatus() {
+	o.TrackingStatus.Unset()
+}
+
+// GetTrackingStatusDetail returns the TrackingStatusDetail field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *TrackingSite) GetTrackingStatusDetail() string {
+	if o == nil || IsNil(o.TrackingStatusDetail.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TrackingStatusDetail.Get()
+}
+
+// GetTrackingStatusDetailOk returns a tuple with the TrackingStatusDetail field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TrackingSite) GetTrackingStatusDetailOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TrackingStatusDetail.Get(), o.TrackingStatusDetail.IsSet()
+}
+
+// HasTrackingStatusDetail returns a boolean if a field has been set.
+func (o *TrackingSite) HasTrackingStatusDetail() bool {
+	if o != nil && o.TrackingStatusDetail.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTrackingStatusDetail gets a reference to the given NullableString and assigns it to the TrackingStatusDetail field.
+func (o *TrackingSite) SetTrackingStatusDetail(v string) {
+	o.TrackingStatusDetail.Set(&v)
+}
+
+// SetTrackingStatusDetailNil sets the value for TrackingStatusDetail to be an explicit nil
+func (o *TrackingSite) SetTrackingStatusDetailNil() {
+	o.TrackingStatusDetail.Set(nil)
+}
+
+// UnsetTrackingStatusDetail ensures that no value is present for TrackingStatusDetail, not even an explicit nil
+func (o *TrackingSite) UnsetTrackingStatusDetail() {
+	o.TrackingStatusDetail.Unset()
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
 func (o *TrackingSite) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt) {
@@ -920,6 +1010,12 @@ func (o TrackingSite) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Setup) {
 		toSerialize["setup"] = o.Setup
+	}
+	if o.TrackingStatus.IsSet() {
+		toSerialize["trackingStatus"] = o.TrackingStatus.Get()
+	}
+	if o.TrackingStatusDetail.IsSet() {
+		toSerialize["trackingStatusDetail"] = o.TrackingStatusDetail.Get()
 	}
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
