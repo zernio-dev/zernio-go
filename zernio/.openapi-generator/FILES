@@ -2353,6 +2353,7 @@ model_initiate_whats_app_call_200_response.go
 model_initiate_whats_app_call_request.go
 model_inline_object.go
 model_inline_object_1.go
+model_inline_object_10.go
 model_inline_object_2.go
 model_inline_object_3.go
 model_inline_object_3_data.go
