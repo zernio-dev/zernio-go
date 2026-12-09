@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.180532
+API version: 1.20261209.192553
 Contact: support@zernio.com
 */
 
@@ -3863,6 +3863,224 @@ func (a *WebhookEventsAPIService) OnBillingPublishingUnblockedExecute(r WebhookE
 	}
 	// body params
 	localVarPostBody = r.webhookPayloadBillingPublishingUnblocked
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnBlogArticleFailedRequest struct {
+	ctx                             context.Context
+	ApiService                      *WebhookEventsAPIService
+	webhookPayloadBlogArticleFailed *WebhookPayloadBlogArticleFailed
+}
+
+func (r WebhookEventsAPIOnBlogArticleFailedRequest) WebhookPayloadBlogArticleFailed(webhookPayloadBlogArticleFailed WebhookPayloadBlogArticleFailed) WebhookEventsAPIOnBlogArticleFailedRequest {
+	r.webhookPayloadBlogArticleFailed = &webhookPayloadBlogArticleFailed
+	return r
+}
+
+func (r WebhookEventsAPIOnBlogArticleFailedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnBlogArticleFailedExecute(r)
+}
+
+/*
+OnBlogArticleFailed Blog article failed event
+
+A blog article scheduled through the API did not go live. `failure.reason` says why: still not published an hour after its publish time (`not_published`), gone from the platform (`not_found`), the platform answering errors for that hour (`platform_error`), or the account disconnected (`account_unavailable`).
+
+### When it fires
+
+`not_found` fires as soon as Zernio finds the article missing; the other reasons an hour after the publish time, the margin a WordPress site needs when its WP-Cron runs only on visits. Fires once per publish time: if the platform publishes the article later, no `blog.article.published` follows.
+
+### Deduplication
+
+Delivered once per article and publish time. Deduplicate on the event `id`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnBlogArticleFailedRequest
+*/
+func (a *WebhookEventsAPIService) OnBlogArticleFailed(ctx context.Context) WebhookEventsAPIOnBlogArticleFailedRequest {
+	return WebhookEventsAPIOnBlogArticleFailedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnBlogArticleFailedExecute(r WebhookEventsAPIOnBlogArticleFailedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnBlogArticleFailed")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/blog.article.failed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadBlogArticleFailed == nil {
+		return nil, reportError("webhookPayloadBlogArticleFailed is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadBlogArticleFailed
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnBlogArticlePublishedRequest struct {
+	ctx                                context.Context
+	ApiService                         *WebhookEventsAPIService
+	webhookPayloadBlogArticlePublished *WebhookPayloadBlogArticlePublished
+}
+
+func (r WebhookEventsAPIOnBlogArticlePublishedRequest) WebhookPayloadBlogArticlePublished(webhookPayloadBlogArticlePublished WebhookPayloadBlogArticlePublished) WebhookEventsAPIOnBlogArticlePublishedRequest {
+	r.webhookPayloadBlogArticlePublished = &webhookPayloadBlogArticlePublished
+	return r
+}
+
+func (r WebhookEventsAPIOnBlogArticlePublishedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnBlogArticlePublishedExecute(r)
+}
+
+/*
+OnBlogArticlePublished Blog article published event
+
+A blog article scheduled through the API (a future `publishDate`, or Shopify's future `publishedAt`) went live on the platform. `article.url` is its live address.
+
+### When it fires
+
+From its publish time, Zernio reads the article on the platform every few minutes until it is live, then fires this event once.
+
+- Only articles written through Zernio are followed.
+- An article published at once (`isPublished: true`, or a past `publishDate`) fires nothing: the create or update answer already confirms it.
+- An article rescheduled on the platform is followed to its new time; one taken back to draft fires nothing.
+
+### Deduplication
+
+Delivered once per article and publish time. Deduplicate on the event `id`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnBlogArticlePublishedRequest
+*/
+func (a *WebhookEventsAPIService) OnBlogArticlePublished(ctx context.Context) WebhookEventsAPIOnBlogArticlePublishedRequest {
+	return WebhookEventsAPIOnBlogArticlePublishedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnBlogArticlePublishedExecute(r WebhookEventsAPIOnBlogArticlePublishedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnBlogArticlePublished")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/blog.article.published"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadBlogArticlePublished == nil {
+		return nil, reportError("webhookPayloadBlogArticlePublished is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadBlogArticlePublished
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
