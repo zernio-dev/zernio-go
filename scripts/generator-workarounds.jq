@@ -8,8 +8,11 @@
 #    PATCH /audiences/{audienceId} urlContains ({string, 1..100}, shared with the
 #    nullable adAccountId of POST /tracking/ad-account-links) generated an
 #    `ArrayOf*string *[]*string` field. The type-array form is the same schema
-#    and is not simplified in place. A null default is dropped with it: the
-#    anyOf ignored it, the primitive would print it as a bare `null`.
+#    and is not simplified in place. The outer description and default win
+#    over the member's. A null default is dropped: the anyOf ignored it, the
+#    primitive would print it as a bare `null`. An enum keeps no null member;
+#    the generated Nullable types do not check enum values, and this spec only
+#    feeds the generator.
 #
 # 2. A default on an anyOf/oneOf the generator keeps as a wrapper struct is
 #    dropped. The generator writes the default as a bare literal
@@ -26,7 +29,7 @@ walk(
   if type == "object" and (.anyOf | type) == "array" and (.anyOf | length) == 2
      and (.anyOf | any(null_schema)) and (.anyOf | any(primitive))
   then (.anyOf | map(select(null_schema | not))[0]) as $member
-    | del(.anyOf) + $member + {type: [$member.type, "null"]}
+    | $member + del(.anyOf) + {type: [$member.type, "null"]}
     | if has("default") and .default == null then del(.default) else . end
   else . end
   | if type == "object" and has("default")

@@ -21,6 +21,12 @@ const postWithUnknownFields = `{
 		"publishedAt": "2026-12-10T14:00:03.000Z", "platformPostId": "1866412345678901234",
 		"platformPostUrl": "https://x.com/acme/status/1866412345678901234", "customContent": null,
 		"error": null, "deferral": null, "brandNewLegField": 7
+	}, {
+		"id": "65f1c0a9e2b5af0012ab34cf", "platform": "linkedin", "accountId": "64e1f0a9e2b5af0012ab34cf",
+		"profileId": "64f0a1b2c3d4e5f6a7b8c9d0", "status": "failed", "scheduledFor": null, "publishedAt": null,
+		"platformPostId": null, "platformPostUrl": null, "customContent": null,
+		"error": {"message": "The LinkedIn access token expired. Reconnect the account.", "category": "auth_expired", "source": "user"},
+		"deferral": null
 	}],
 	"createdAt": "2026-12-04T11:00:00.000Z", "updatedAt": "2026-12-10T14:00:05.000Z",
 	"brandNewPostField": {"a": 1}
@@ -41,8 +47,11 @@ func TestGetPostKeepsUnknownFields(t *testing.T) {
 	if _, ok := post.AdditionalProperties["brandNewPostField"]; !ok || len(post.AdditionalProperties) != 1 {
 		t.Fatalf("Post.AdditionalProperties = %v, want only brandNewPostField", post.AdditionalProperties)
 	}
-	if len(post.Platforms) != 1 || post.Platforms[0].TwitterPostLeg == nil {
-		t.Fatalf("platform leg = %+v, want a TwitterPostLeg", post.Platforms)
+	if len(post.Platforms) != 2 || post.Platforms[0].TwitterPostLeg == nil || post.Platforms[1].LinkedinPostLeg == nil {
+		t.Fatalf("platform legs = %+v, want a TwitterPostLeg and a LinkedinPostLeg", post.Platforms)
+	}
+	if post.Platforms[1].TwitterPostLeg != nil || post.Platforms[1].LinkedinPostLeg.Status != "failed" {
+		t.Fatalf("linkedin leg decoded wrong: %+v", post.Platforms[1])
 	}
 	leg := post.Platforms[0].TwitterPostLeg
 	if leg.PlatformPostId.Get() == nil || *leg.PlatformPostId.Get() != "1866412345678901234" {
