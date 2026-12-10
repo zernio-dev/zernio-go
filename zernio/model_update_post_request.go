@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261210.32132
+API version: 1.20261210.95851
 Contact: support@zernio.com
 */
 
@@ -28,7 +28,8 @@ type UpdatePostRequest struct {
 	// Target platforms and accounts for this post. Each item must include platform and accountId.
 	Platforms    []UpdatePostRequestPlatformsInner `json:"platforms,omitempty"`
 	ScheduledFor *time.Time                        `json:"scheduledFor,omitempty"`
-	PublishNow   *bool                             `json:"publishNow,omitempty"`
+	// Publishes the post now. Without `platforms`, the post's platforms are kept as they are: when every platform left to publish has failed, this returns 409 `invalid_resource_state` and changes nothing. Republish failed platforms with `POST /v1/posts/{postId}/retry`.
+	PublishNow *bool `json:"publishNow,omitempty"`
 	// When omitted, the post keeps its current draft status. Send `false` to promote a draft to scheduled (combined with `scheduledFor`, `publishNow`, or a queue).
 	IsDraft *bool `json:"isDraft,omitempty"`
 	// Send true on a draft to submit it for approval: it becomes pending_approval and publishes only after POST /v1/posts/{postId}/review approves it, and fires the post.pending_approval webhook. Cannot be combined with isDraft, publishNow, queuedFromProfile or queueId. Returns 409 when the post is not a draft.
