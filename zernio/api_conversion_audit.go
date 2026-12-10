@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261210.95851
+API version: 1.20261210.112914
 Contact: support@zernio.com
 */
 
@@ -27,11 +27,18 @@ type ConversionAuditAPIAuditConversionTrackingRequest struct {
 	ctx        context.Context
 	ApiService *ConversionAuditAPIService
 	url        *string
+	public     *bool
 }
 
 // The website address to audit. A bare domain is accepted and normalized to https.
 func (r ConversionAuditAPIAuditConversionTrackingRequest) Url(url string) ConversionAuditAPIAuditConversionTrackingRequest {
 	r.url = &url
+	return r
+}
+
+// &#x60;true&#x60; publishes the scan as the host&#39;s public report on is-bleeding.com. Defaults to &#x60;false&#x60; with an API key (the scan is private: nothing stored, no public page) and to &#x60;true&#x60; without one.
+func (r ConversionAuditAPIAuditConversionTrackingRequest) Public(public bool) ConversionAuditAPIAuditConversionTrackingRequest {
+	r.public = &public
 	return r
 }
 
@@ -52,7 +59,9 @@ It names the networks that depend on the browser alone, where ad blockers and br
 
 Visitors who decline consent are never treated as a gap.
 
-The scan reads the page only and changes nothing on the site. Like the free page, it publishes the result as the host's public report.
+The scan reads the page only and changes nothing on the site.
+
+A scan with an API key is private by default: nothing is stored and no public page is made for the host. Send `public=true` to publish it as the host's public report. A scan without a key publishes, unless it sends `public=false`.
 
 Reading the result:
 
@@ -64,7 +73,8 @@ computes them; read them instead of deriving your own from `report`.
 
 - `fixPrompt` is the same fix prompt the Conversion Tracking Report page shows: this scan's findings, then the steps to send conversions server-side with `POST /v1/events` and to verify them.
 - To fix the gap with Zernio, follow https://docs.zernio.com/products/server-side-tracking/fix-with-agent: a tracking site, its tag, a forwarding rule per network to the pixel the page runs, then a rescan. A network turns `good` once the site's events reached that pixel in the last 7 days.
-- `publicReport` links the host's public page on is-bleeding.com. A homepage scan that could read the site's pixels becomes that page's snapshot, the same as a scan on is-bleeding.com. Any other scan links the stored snapshot, taken at `scannedAt`, or returns null when the host has none.
+- `publicReport` links the host's public page on is-bleeding.com, and is null for a private scan.
+- A published homepage scan that could read the site's pixels becomes that page's snapshot, the same as a scan on is-bleeding.com. Any other published scan links the stored snapshot, taken at `scannedAt`, or returns null when the host has none.
 
 Without a key, each IP address also shares one hourly ceiling with every other keyless caller. With a key, a user gets 60 scans a minute.
 
@@ -110,6 +120,9 @@ func (a *ConversionAuditAPIService) AuditConversionTrackingExecute(r ConversionA
 	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "url", r.url, "form", "")
+	if r.public != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "public", r.public, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
