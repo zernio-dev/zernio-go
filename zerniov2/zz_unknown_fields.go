@@ -13,7 +13,16 @@ import (
 	"encoding/json"
 	"reflect"
 	"strings"
+
+	"gopkg.in/validator.v2"
 )
+
+// validateVariant is the validator the oneOf wrappers pass to fitVariant. The
+// generator imports validator in no model when useOneOfDiscriminatorLookup is
+// on (scripts/generate-v2.sh), so the wrappers cannot name it themselves.
+func validateVariant(value interface{}) error {
+	return validator.Validate(value)
+}
 
 // fitVariant decodes data into *dst and scores how well the variant fits:
 // -1 when it does not match, otherwise the number of top-level keys of data

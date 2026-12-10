@@ -53,10 +53,13 @@ func (dst *{{classname}}) UnmarshalJSON(data []byte) error {
 
 	{{/mappedModels}}
 	{{/discriminator}}
+	// With useOneOfDiscriminatorLookup (zerniov2) the generator does not
+	// import validator, so the variants validate through validateVariant in
+	// zz_unknown_fields.go.
 	{{/useOneOfDiscriminatorLookup}}
 	scores := []int{
 		{{#oneOf}}
-		fitVariant(data, &dst.{{#lambda.type-to-name}}{{{.}}}{{/lambda.type-to-name}}, validator.Validate),
+		fitVariant(data, &dst.{{#lambda.type-to-name}}{{{.}}}{{/lambda.type-to-name}}, {{#useOneOfDiscriminatorLookup}}validateVariant{{/useOneOfDiscriminatorLookup}}{{^useOneOfDiscriminatorLookup}}validator.Validate{{/useOneOfDiscriminatorLookup}}),
 		{{/oneOf}}
 	}
 	winner, ambiguous := bestFit(scores, false)

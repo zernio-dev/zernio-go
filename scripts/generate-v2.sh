@@ -9,8 +9,13 @@ target="$root/zerniov2"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-jq -f "$root/scripts/inline-map-alias-refs.jq" "$spec" | jq -f "$root/scripts/tolerate-unknown-fields.jq" > "$work/spec.json"
+jq -f "$root/scripts/inline-map-alias-refs.jq" "$spec" \
+  | jq -f "$root/scripts/tolerate-unknown-fields.jq" \
+  | jq -f "$root/scripts/generator-workarounds.jq" > "$work/spec.json"
 
+# useOneOfDiscriminatorLookup: a oneOf with a discriminator (Post.platforms
+# legs, which differ only by their platform const) is decoded by that value;
+# matched by fit alone, every leg fits a payload equally and the decode fails.
 "$java_bin" ${JAVA_OPTS:--Xmx2500m} -jar "$jar" generate \
   -i "$work/spec.json" \
   -g go \
@@ -18,7 +23,7 @@ jq -f "$root/scripts/inline-map-alias-refs.jq" "$spec" | jq -f "$root/scripts/to
   -t "$root/templates/go" \
   --skip-validate-spec \
   --global-property apiTests=false,modelTests=false,apiDocs=false,modelDocs=false \
-  --additional-properties=packageName=zerniov2,structPrefix=true,enumClassPrefix=true,withGoMod=false,disallowAdditionalPropertiesIfNotPresent=false \
+  --additional-properties=packageName=zerniov2,structPrefix=true,enumClassPrefix=true,withGoMod=false,disallowAdditionalPropertiesIfNotPresent=false,useOneOfDiscriminatorLookup=true \
   --git-user-id=zernio-dev \
   --git-repo-id=zernio-go > "$work/generator.log" 2>&1 || { cat "$work/generator.log"; exit 1; }
 
