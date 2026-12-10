@@ -28,6 +28,10 @@ type CreateInboxConversation502Response struct {
 // top-level keys it does not know wins (the first one on a tie), so a field
 // the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *CreateInboxConversation502Response) UnmarshalJSON(data []byte) error {
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
 	scores := []int{
 		fitVariant(data, &dst.ErrorResponse, nil),
 		fitVariant(data, &dst.WhatsAppTemplateLookupError, nil),

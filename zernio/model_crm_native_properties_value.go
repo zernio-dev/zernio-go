@@ -34,6 +34,10 @@ func (dst *CrmNativePropertiesValue) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
 	scores := []int{
 		fitVariant(data, &dst.Bool, nil),
 		fitVariant(data, &dst.Float32, nil),

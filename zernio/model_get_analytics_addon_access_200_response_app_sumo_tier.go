@@ -33,6 +33,10 @@ func (dst *GetAnalyticsAddonAccess200ResponseAppSumoTier) UnmarshalJSON(data []b
 		return nil
 	}
 
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
 	scores := []int{
 		fitVariant(data, &dst.Int32, nil),
 		fitVariant(data, &dst.String, nil),

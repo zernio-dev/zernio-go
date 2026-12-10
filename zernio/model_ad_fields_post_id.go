@@ -33,6 +33,10 @@ func (dst *AdFieldsPostId) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
 	scores := []int{
 		fitVariant(data, &dst.AdFieldsPostIdAnyOf, nil),
 		fitVariant(data, &dst.String, nil),

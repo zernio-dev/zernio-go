@@ -145,3 +145,36 @@ func TestGetPostToleratesUnknownFields(t *testing.T) {
 		t.Errorf("platformSpecificData = %v", target.GetPlatformSpecificData())
 	}
 }
+
+// anyOf: the best fit wins, a tie goes to the first variant as before, and
+// null decodes to an empty wrapper as json.Unmarshal into the pointers did.
+func TestAnyOfPicksBestFit(t *testing.T) {
+	cases := []struct {
+		name    string
+		payload string
+		google  bool
+	}{
+		{"google label with a new key", `{"id":"1","resourceName":"customers/1/labels/1","name":"x","newKey":1}`, true},
+		{"meta label with a new key", `{"id":"1","name":"x","created_time":"2026-12-10","newKey":1}`, false},
+		{"tie goes to the first variant", `{"id":"1","name":"x"}`, true},
+	}
+	for _, c := range cases {
+		var got ListAdLabels200ResponseDataInner
+		if err := json.Unmarshal([]byte(c.payload), &got); err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if (got.GoogleAdLabel != nil) != c.google || (got.ListAdLabels200ResponseDataInnerAnyOf != nil) == c.google {
+			t.Errorf("%s: google=%v meta=%v", c.name, got.GoogleAdLabel != nil, got.ListAdLabels200ResponseDataInnerAnyOf != nil)
+		}
+	}
+}
+
+func TestAnyOfNullStaysEmpty(t *testing.T) {
+	var got []ListAdLabels200ResponseDataInner
+	if err := json.Unmarshal([]byte(`[null]`), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(got) != 1 || got[0].GoogleAdLabel != nil || got[0].ListAdLabels200ResponseDataInnerAnyOf != nil {
+		t.Fatalf("got %+v, want one empty wrapper", got)
+	}
+}
