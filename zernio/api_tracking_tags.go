@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261210.190158
+API version: 1.20261210.202317
 Contact: support@zernio.com
 */
 
@@ -1733,7 +1733,7 @@ func (r TrackingTagsAPIGetTrackingTagStatsRequest) AdAccountId(adAccountId strin
 	return r
 }
 
-// Meta only (400 on other platforms): aggregation dimension. Defaults to &#x60;event&#x60;.
+// Meta only: aggregation dimension. Omit it for every other platform (sending it there is a 400). When omitted on Meta, the server uses &#x60;event&#x60;.
 func (r TrackingTagsAPIGetTrackingTagStatsRequest) Aggregation(aggregation string) TrackingTagsAPIGetTrackingTagStatsRequest {
 	r.aggregation = &aggregation
 	return r
@@ -1856,10 +1856,6 @@ func (a *TrackingTagsAPIService) GetTrackingTagStatsExecute(r TrackingTagsAPIGet
 	}
 	if r.aggregation != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "aggregation", r.aggregation, "form", "")
-	} else {
-		var defaultValue string = "event"
-		parameterAddToHeaderOrQuery(localVarQueryParams, "aggregation", defaultValue, "form", "")
-		r.aggregation = &defaultValue
 	}
 	if r.startTime != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "startTime", r.startTime, "form", "")
