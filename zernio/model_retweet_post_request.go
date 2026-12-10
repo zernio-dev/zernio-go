@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type RetweetPostRequest struct {
 	// The account ID
 	AccountId string `json:"accountId"`
 	// The ID of the tweet to retweet
-	TweetId string `json:"tweetId"`
+	TweetId              string `json:"tweetId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RetweetPostRequest RetweetPostRequest
@@ -109,6 +109,11 @@ func (o RetweetPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["tweetId"] = o.TweetId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *RetweetPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRetweetPostRequest := _RetweetPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRetweetPostRequest)
+	err = json.Unmarshal(data, &varRetweetPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RetweetPostRequest(varRetweetPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "tweetId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

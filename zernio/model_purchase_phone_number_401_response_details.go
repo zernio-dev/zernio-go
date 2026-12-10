@@ -20,9 +20,12 @@ var _ MappedNullable = &PurchasePhoneNumber401ResponseDetails{}
 
 // PurchasePhoneNumber401ResponseDetails struct for PurchasePhoneNumber401ResponseDetails
 type PurchasePhoneNumber401ResponseDetails struct {
-	ClaimId  *string `json:"claimId,omitempty"`
-	ClaimUrl *string `json:"claimUrl,omitempty"`
+	ClaimId              *string `json:"claimId,omitempty"`
+	ClaimUrl             *string `json:"claimUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchasePhoneNumber401ResponseDetails PurchasePhoneNumber401ResponseDetails
 
 // NewPurchasePhoneNumber401ResponseDetails instantiates a new PurchasePhoneNumber401ResponseDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PurchasePhoneNumber401ResponseDetails) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ClaimUrl) {
 		toSerialize["claimUrl"] = o.ClaimUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchasePhoneNumber401ResponseDetails) UnmarshalJSON(data []byte) (err error) {
+	varPurchasePhoneNumber401ResponseDetails := _PurchasePhoneNumber401ResponseDetails{}
+
+	err = json.Unmarshal(data, &varPurchasePhoneNumber401ResponseDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchasePhoneNumber401ResponseDetails(varPurchasePhoneNumber401ResponseDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "claimId")
+		delete(additionalProperties, "claimUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchasePhoneNumber401ResponseDetails struct {

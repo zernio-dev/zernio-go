@@ -22,8 +22,11 @@ var _ MappedNullable = &ReplyToPhoneNumberReviewer200Response{}
 type ReplyToPhoneNumberReviewer200Response struct {
 	Posted *bool `json:"posted,omitempty"`
 	// Number of attachments uploaded.
-	Attachments *int32 `json:"attachments,omitempty"`
+	Attachments          *int32 `json:"attachments,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplyToPhoneNumberReviewer200Response ReplyToPhoneNumberReviewer200Response
 
 // NewReplyToPhoneNumberReviewer200Response instantiates a new ReplyToPhoneNumberReviewer200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ReplyToPhoneNumberReviewer200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Attachments) {
 		toSerialize["attachments"] = o.Attachments
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplyToPhoneNumberReviewer200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplyToPhoneNumberReviewer200Response := _ReplyToPhoneNumberReviewer200Response{}
+
+	err = json.Unmarshal(data, &varReplyToPhoneNumberReviewer200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplyToPhoneNumberReviewer200Response(varReplyToPhoneNumberReviewer200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "posted")
+		delete(additionalProperties, "attachments")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplyToPhoneNumberReviewer200Response struct {

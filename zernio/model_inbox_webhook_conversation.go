@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type InboxWebhookConversation struct {
 	ParticipantPicture     *string `json:"participantPicture,omitempty"`
 	Status                 string  `json:"status"`
 	// Zernio CRM Contact ID for the participant, when one exists. Resolved by joining `participantId` to the ContactChannel collection. Best-effort: omitted when no channel matches or `participantId` is absent.  Lets integrators join any inbox webhook back to the CRM Contact without looking at the sender, which matters for outgoing and delivery-status events whose sender is the business.
-	ContactId *string `json:"contactId,omitempty"`
+	ContactId            *string `json:"contactId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxWebhookConversation InboxWebhookConversation
@@ -317,6 +317,11 @@ func (o InboxWebhookConversation) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContactId) {
 		toSerialize["contactId"] = o.ContactId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -346,15 +351,27 @@ func (o *InboxWebhookConversation) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxWebhookConversation := _InboxWebhookConversation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxWebhookConversation)
+	err = json.Unmarshal(data, &varInboxWebhookConversation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxWebhookConversation(varInboxWebhookConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platformConversationId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "participantUsername")
+		delete(additionalProperties, "participantPicture")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "contactId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

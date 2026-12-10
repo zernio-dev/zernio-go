@@ -40,8 +40,11 @@ type GetYoutubeCaptions200Response struct {
 	// Raw SubRip body. Present when format is srt.
 	Srt *string `json:"srt,omitempty"`
 	// Every track on the video, so you can re-request another language. On a cached read this is the listing as it stood when we downloaded, so a language added to the video since then appears only after a `refresh=true` or when you request that language directly.
-	AvailableTracks []GetYoutubeCaptions200ResponseAvailableTracksInner `json:"availableTracks,omitempty"`
+	AvailableTracks      []GetYoutubeCaptions200ResponseAvailableTracksInner `json:"availableTracks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYoutubeCaptions200Response GetYoutubeCaptions200Response
 
 // NewGetYoutubeCaptions200Response instantiates a new GetYoutubeCaptions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -455,7 +458,43 @@ func (o GetYoutubeCaptions200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AvailableTracks) {
 		toSerialize["availableTracks"] = o.AvailableTracks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYoutubeCaptions200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetYoutubeCaptions200Response := _GetYoutubeCaptions200Response{}
+
+	err = json.Unmarshal(data, &varGetYoutubeCaptions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYoutubeCaptions200Response(varGetYoutubeCaptions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "trackId")
+		delete(additionalProperties, "trackKind")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "fetchedAt")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "cues")
+		delete(additionalProperties, "srt")
+		delete(additionalProperties, "availableTracks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYoutubeCaptions200Response struct {

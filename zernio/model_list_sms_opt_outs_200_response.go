@@ -20,9 +20,12 @@ var _ MappedNullable = &ListSmsOptOuts200Response{}
 
 // ListSmsOptOuts200Response struct for ListSmsOptOuts200Response
 type ListSmsOptOuts200Response struct {
-	OptOuts []ListSmsOptOuts200ResponseOptOutsInner `json:"optOuts,omitempty"`
-	Count   *int32                                  `json:"count,omitempty"`
+	OptOuts              []ListSmsOptOuts200ResponseOptOutsInner `json:"optOuts,omitempty"`
+	Count                *int32                                  `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsOptOuts200Response ListSmsOptOuts200Response
 
 // NewListSmsOptOuts200Response instantiates a new ListSmsOptOuts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListSmsOptOuts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsOptOuts200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSmsOptOuts200Response := _ListSmsOptOuts200Response{}
+
+	err = json.Unmarshal(data, &varListSmsOptOuts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsOptOuts200Response(varListSmsOptOuts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "optOuts")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsOptOuts200Response struct {

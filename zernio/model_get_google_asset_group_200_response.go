@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,9 +22,10 @@ var _ MappedNullable = &GetGoogleAssetGroup200Response{}
 
 // GetGoogleAssetGroup200Response struct for GetGoogleAssetGroup200Response
 type GetGoogleAssetGroup200Response struct {
-	AssetGroup GooglePmaxAssetGroupDetail `json:"assetGroup"`
-	CachedAt   NullableTime               `json:"cachedAt"`
-	Stale      bool                       `json:"stale"`
+	AssetGroup           GooglePmaxAssetGroupDetail `json:"assetGroup"`
+	CachedAt             NullableTime               `json:"cachedAt"`
+	Stale                bool                       `json:"stale"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetGoogleAssetGroup200Response GetGoogleAssetGroup200Response
@@ -137,6 +137,11 @@ func (o GetGoogleAssetGroup200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize["assetGroup"] = o.AssetGroup
 	toSerialize["cachedAt"] = o.CachedAt.Get()
 	toSerialize["stale"] = o.Stale
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *GetGoogleAssetGroup200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varGetGoogleAssetGroup200Response := _GetGoogleAssetGroup200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetGoogleAssetGroup200Response)
+	err = json.Unmarshal(data, &varGetGoogleAssetGroup200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetGoogleAssetGroup200Response(varGetGoogleAssetGroup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetGroup")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

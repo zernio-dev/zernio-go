@@ -24,9 +24,12 @@ type ListCommentAutomationLogs200ResponseMissesSamplesInner struct {
 	CommentText   NullableString `json:"commentText,omitempty"`
 	CommenterName NullableString `json:"commenterName,omitempty"`
 	// Set when an exclusion keyword vetoed an otherwise matching comment
-	ExcludedBy *string    `json:"excludedBy,omitempty"`
-	At         *time.Time `json:"at,omitempty"`
+	ExcludedBy           *string    `json:"excludedBy,omitempty"`
+	At                   *time.Time `json:"at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCommentAutomationLogs200ResponseMissesSamplesInner ListCommentAutomationLogs200ResponseMissesSamplesInner
 
 // NewListCommentAutomationLogs200ResponseMissesSamplesInner instantiates a new ListCommentAutomationLogs200ResponseMissesSamplesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -217,7 +220,36 @@ func (o ListCommentAutomationLogs200ResponseMissesSamplesInner) ToMap() (map[str
 	if !IsNil(o.At) {
 		toSerialize["at"] = o.At
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCommentAutomationLogs200ResponseMissesSamplesInner) UnmarshalJSON(data []byte) (err error) {
+	varListCommentAutomationLogs200ResponseMissesSamplesInner := _ListCommentAutomationLogs200ResponseMissesSamplesInner{}
+
+	err = json.Unmarshal(data, &varListCommentAutomationLogs200ResponseMissesSamplesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCommentAutomationLogs200ResponseMissesSamplesInner(varListCommentAutomationLogs200ResponseMissesSamplesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "commentText")
+		delete(additionalProperties, "commenterName")
+		delete(additionalProperties, "excludedBy")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCommentAutomationLogs200ResponseMissesSamplesInner struct {

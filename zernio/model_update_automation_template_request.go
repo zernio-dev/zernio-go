@@ -22,11 +22,14 @@ var _ MappedNullable = &UpdateAutomationTemplateRequest{}
 type UpdateAutomationTemplateRequest struct {
 	From *AutomationTemplateContentFrom `json:"from,omitempty"`
 	// Automation definitions, each checked like a `POST /v1/automations` body. Ad accounts, a trigger's profile and accounts, and alert destinations become inputs.
-	Automations []AutomationDefinition `json:"automations,omitempty"`
-	Name        *string                `json:"name,omitempty"`
-	Description *string                `json:"description,omitempty"`
-	Visibility  *string                `json:"visibility,omitempty"`
+	Automations          []AutomationDefinition `json:"automations,omitempty"`
+	Name                 *string                `json:"name,omitempty"`
+	Description          *string                `json:"description,omitempty"`
+	Visibility           *string                `json:"visibility,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAutomationTemplateRequest UpdateAutomationTemplateRequest
 
 // NewUpdateAutomationTemplateRequest instantiates a new UpdateAutomationTemplateRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateAutomationTemplateRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Visibility) {
 		toSerialize["visibility"] = o.Visibility
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAutomationTemplateRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAutomationTemplateRequest := _UpdateAutomationTemplateRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAutomationTemplateRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAutomationTemplateRequest(varUpdateAutomationTemplateRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "automations")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "visibility")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAutomationTemplateRequest struct {

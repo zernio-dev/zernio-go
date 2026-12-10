@@ -20,10 +20,13 @@ var _ MappedNullable = &AdRuleAutomationCheckSubjectsInner{}
 
 // AdRuleAutomationCheckSubjectsInner struct for AdRuleAutomationCheckSubjectsInner
 type AdRuleAutomationCheckSubjectsInner struct {
-	Subject    *AdRuleAutomationCheckSubjectsInnerSubject `json:"subject,omitempty"`
-	Matched    *bool                                      `json:"matched,omitempty"`
-	Conditions []map[string]interface{}                   `json:"conditions,omitempty"`
+	Subject              *AdRuleAutomationCheckSubjectsInnerSubject `json:"subject,omitempty"`
+	Matched              *bool                                      `json:"matched,omitempty"`
+	Conditions           []map[string]interface{}                   `json:"conditions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleAutomationCheckSubjectsInner AdRuleAutomationCheckSubjectsInner
 
 // NewAdRuleAutomationCheckSubjectsInner instantiates a new AdRuleAutomationCheckSubjectsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AdRuleAutomationCheckSubjectsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Conditions) {
 		toSerialize["conditions"] = o.Conditions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleAutomationCheckSubjectsInner) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleAutomationCheckSubjectsInner := _AdRuleAutomationCheckSubjectsInner{}
+
+	err = json.Unmarshal(data, &varAdRuleAutomationCheckSubjectsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleAutomationCheckSubjectsInner(varAdRuleAutomationCheckSubjectsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "conditions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleAutomationCheckSubjectsInner struct {

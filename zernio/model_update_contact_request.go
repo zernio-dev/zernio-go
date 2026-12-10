@@ -20,15 +20,18 @@ var _ MappedNullable = &UpdateContactRequest{}
 
 // UpdateContactRequest struct for UpdateContactRequest
 type UpdateContactRequest struct {
-	Name         *string  `json:"name,omitempty"`
-	Email        *string  `json:"email,omitempty"`
-	Company      *string  `json:"company,omitempty"`
-	AvatarUrl    *string  `json:"avatarUrl,omitempty"`
-	Tags         []string `json:"tags,omitempty"`
-	IsSubscribed *bool    `json:"isSubscribed,omitempty"`
-	IsBlocked    *bool    `json:"isBlocked,omitempty"`
-	Notes        *string  `json:"notes,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Email                *string  `json:"email,omitempty"`
+	Company              *string  `json:"company,omitempty"`
+	AvatarUrl            *string  `json:"avatarUrl,omitempty"`
+	Tags                 []string `json:"tags,omitempty"`
+	IsSubscribed         *bool    `json:"isSubscribed,omitempty"`
+	IsBlocked            *bool    `json:"isBlocked,omitempty"`
+	Notes                *string  `json:"notes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateContactRequest UpdateContactRequest
 
 // NewUpdateContactRequest instantiates a new UpdateContactRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -337,7 +340,40 @@ func (o UpdateContactRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Notes) {
 		toSerialize["notes"] = o.Notes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateContactRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateContactRequest := _UpdateContactRequest{}
+
+	err = json.Unmarshal(data, &varUpdateContactRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateContactRequest(varUpdateContactRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "avatarUrl")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "isBlocked")
+		delete(additionalProperties, "notes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateContactRequest struct {

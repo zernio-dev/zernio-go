@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AutomationTemplateAutomation struct {
 	// A `POST /v1/automations` body without `status`, in which every value tied to one account is an input reference such as `{ \"$input\": \"adAccount\" }`. Campaign ids, id filters, start and end dates and approval steps are not kept.
 	Definition map[string]interface{} `json:"definition"`
 	// The same automation as the graph the editor opens and saves, input references kept in place. Read only: always present in responses, null only for an automation that cannot be read as a graph.
-	Graph NullableAutomationGraph `json:"graph,omitempty"`
+	Graph                NullableAutomationGraph `json:"graph,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateAutomation AutomationTemplateAutomation
@@ -157,6 +157,11 @@ func (o AutomationTemplateAutomation) ToMap() (map[string]interface{}, error) {
 	if o.Graph.IsSet() {
 		toSerialize["graph"] = o.Graph.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -185,15 +190,22 @@ func (o *AutomationTemplateAutomation) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationTemplateAutomation := _AutomationTemplateAutomation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateAutomation)
+	err = json.Unmarshal(data, &varAutomationTemplateAutomation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateAutomation(varAutomationTemplateAutomation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "definition")
+		delete(additionalProperties, "graph")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

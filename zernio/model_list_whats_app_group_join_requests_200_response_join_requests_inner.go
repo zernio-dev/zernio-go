@@ -23,8 +23,11 @@ type ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner struct {
 	// Phone number
 	User *string `json:"user,omitempty"`
 	// UNIX timestamp of request
-	Timestamp *int32 `json:"timestamp,omitempty"`
+	Timestamp            *int32 `json:"timestamp,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner
 
 // NewListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner instantiates a new ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner) ToMap() (map[
 	if !IsNil(o.Timestamp) {
 		toSerialize["timestamp"] = o.Timestamp
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner := _ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner(varListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "user")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner struct {

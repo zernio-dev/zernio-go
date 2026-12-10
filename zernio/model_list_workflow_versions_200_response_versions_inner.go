@@ -30,9 +30,12 @@ type ListWorkflowVersions200ResponseVersionsInner struct {
 	// Denormalized email so the history UI can render without a join
 	CreatedByEmail NullableString `json:"createdByEmail,omitempty"`
 	// When non-null, this snapshot was created by restoring that version
-	RestoredFromVersion NullableInt32 `json:"restoredFromVersion,omitempty"`
-	CreatedAt           *time.Time    `json:"createdAt,omitempty"`
+	RestoredFromVersion  NullableInt32 `json:"restoredFromVersion,omitempty"`
+	CreatedAt            *time.Time    `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowVersions200ResponseVersionsInner ListWorkflowVersions200ResponseVersionsInner
 
 // NewListWorkflowVersions200ResponseVersionsInner instantiates a new ListWorkflowVersions200ResponseVersionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -350,7 +353,39 @@ func (o ListWorkflowVersions200ResponseVersionsInner) ToMap() (map[string]interf
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowVersions200ResponseVersionsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowVersions200ResponseVersionsInner := _ListWorkflowVersions200ResponseVersionsInner{}
+
+	err = json.Unmarshal(data, &varListWorkflowVersions200ResponseVersionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowVersions200ResponseVersionsInner(varListWorkflowVersions200ResponseVersionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "createdByEmail")
+		delete(additionalProperties, "restoredFromVersion")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowVersions200ResponseVersionsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &ListAdsInstagramPosts200ResponsePaging{}
 // ListAdsInstagramPosts200ResponsePaging struct for ListAdsInstagramPosts200ResponsePaging
 type ListAdsInstagramPosts200ResponsePaging struct {
 	// Cursor for the next page, or null when this is the last one.
-	After NullableString `json:"after"`
+	After                NullableString `json:"after"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsInstagramPosts200ResponsePaging ListAdsInstagramPosts200ResponsePaging
@@ -83,6 +83,11 @@ func (o ListAdsInstagramPosts200ResponsePaging) MarshalJSON() ([]byte, error) {
 func (o ListAdsInstagramPosts200ResponsePaging) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["after"] = o.After.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -110,15 +115,20 @@ func (o *ListAdsInstagramPosts200ResponsePaging) UnmarshalJSON(data []byte) (err
 
 	varListAdsInstagramPosts200ResponsePaging := _ListAdsInstagramPosts200ResponsePaging{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramPosts200ResponsePaging)
+	err = json.Unmarshal(data, &varListAdsInstagramPosts200ResponsePaging)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramPosts200ResponsePaging(varListAdsInstagramPosts200ResponsePaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "after")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

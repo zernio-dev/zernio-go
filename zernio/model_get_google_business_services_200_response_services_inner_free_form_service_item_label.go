@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessServices200ResponseServicesInnerFreeFor
 
 // GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel struct for GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel
 type GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel struct {
-	DisplayName *string `json:"displayName,omitempty"`
-	Description *string `json:"description,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel
 
 // NewGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel instantiates a new GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabe
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel := _GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel(varGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel struct {

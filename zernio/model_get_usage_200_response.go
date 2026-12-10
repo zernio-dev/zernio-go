@@ -37,55 +37,35 @@ func UsageStatsAsGetUsage200Response(v *UsageStats) GetUsage200Response {
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *GetUsage200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into UsageMetering
-	err = newStrictDecoder(data).Decode(&dst.UsageMetering)
-	if err == nil {
-		jsonUsageMetering, _ := json.Marshal(dst.UsageMetering)
-		if string(jsonUsageMetering) == "{}" { // empty struct
-			dst.UsageMetering = nil
-		} else {
-			if err = validator.Validate(dst.UsageMetering); err != nil {
-				dst.UsageMetering = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.UsageMetering, validator.Validate),
+		fitVariant(data, &dst.UsageStats, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.UsageMetering = nil
 	}
-
-	// try to unmarshal data into UsageStats
-	err = newStrictDecoder(data).Decode(&dst.UsageStats)
-	if err == nil {
-		jsonUsageStats, _ := json.Marshal(dst.UsageStats)
-		if string(jsonUsageStats) == "{}" { // empty struct
-			dst.UsageStats = nil
-		} else {
-			if err = validator.Validate(dst.UsageStats); err != nil {
-				dst.UsageStats = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.UsageStats = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.UsageMetering = nil
-		dst.UsageStats = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(GetUsage200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(GetUsage200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type DiscordPlatformDataEmbedsInnerFieldsInner struct {
 	// Field value (max 1,024 chars)
 	Value string `json:"value"`
 	// Display fields side-by-side
-	Inline *bool `json:"inline,omitempty"`
+	Inline               *bool `json:"inline,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DiscordPlatformDataEmbedsInnerFieldsInner DiscordPlatformDataEmbedsInnerFieldsInner
@@ -146,6 +146,11 @@ func (o DiscordPlatformDataEmbedsInnerFieldsInner) ToMap() (map[string]interface
 	if !IsNil(o.Inline) {
 		toSerialize["inline"] = o.Inline
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *DiscordPlatformDataEmbedsInnerFieldsInner) UnmarshalJSON(data []byte) (
 
 	varDiscordPlatformDataEmbedsInnerFieldsInner := _DiscordPlatformDataEmbedsInnerFieldsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDiscordPlatformDataEmbedsInnerFieldsInner)
+	err = json.Unmarshal(data, &varDiscordPlatformDataEmbedsInnerFieldsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DiscordPlatformDataEmbedsInnerFieldsInner(varDiscordPlatformDataEmbedsInnerFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "inline")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

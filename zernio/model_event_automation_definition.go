@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type EventAutomationDefinition struct {
 	Status  *string                `json:"status,omitempty"`
 	Trigger AutomationEventTrigger `json:"trigger"`
 	// May be empty: an automation with no steps only records each event it matches as a check with outcome `triggered` and no action. `limits.cooldown` and `limits.maxChangesPerDay` count actions, so they do nothing for it.
-	Steps  []EventAutomationDefinitionStepsInner `json:"steps"`
-	Limits *AutomationEventLimits                `json:"limits,omitempty"`
+	Steps                []EventAutomationDefinitionStepsInner `json:"steps"`
+	Limits               *AutomationEventLimits                `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EventAutomationDefinition EventAutomationDefinition
@@ -212,6 +212,11 @@ func (o EventAutomationDefinition) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -241,15 +246,24 @@ func (o *EventAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varEventAutomationDefinition := _EventAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEventAutomationDefinition)
+	err = json.Unmarshal(data, &varEventAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EventAutomationDefinition(varEventAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

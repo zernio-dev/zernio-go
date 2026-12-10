@@ -29,7 +29,10 @@ type ListCampaignAssets200ResponseCallAssetsInner struct {
 	AdSchedule                []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
 	AssetResourceName         *string                         `json:"assetResourceName,omitempty"`
 	CampaignAssetResourceName *string                         `json:"campaignAssetResourceName,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseCallAssetsInner ListCampaignAssets200ResponseCallAssetsInner
 
 // NewListCampaignAssets200ResponseCallAssetsInner instantiates a new ListCampaignAssets200ResponseCallAssetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o ListCampaignAssets200ResponseCallAssetsInner) ToMap() (map[string]interf
 	if !IsNil(o.CampaignAssetResourceName) {
 		toSerialize["campaignAssetResourceName"] = o.CampaignAssetResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseCallAssetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseCallAssetsInner := _ListCampaignAssets200ResponseCallAssetsInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseCallAssetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseCallAssetsInner(varListCampaignAssets200ResponseCallAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "conversionReportingState")
+		delete(additionalProperties, "conversionAction")
+		delete(additionalProperties, "adSchedule")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "campaignAssetResourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseCallAssetsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &CreatorPortalReferralTotals{}
 type CreatorPortalReferralTotals struct {
 	Orders int32 `json:"orders"`
 	// Sales net of refunds.
-	SalesCents      int32 `json:"salesCents"`
-	CommissionCents int32 `json:"commissionCents"`
+	SalesCents           int32 `json:"salesCents"`
+	CommissionCents      int32 `json:"commissionCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalReferralTotals CreatorPortalReferralTotals
@@ -135,6 +135,11 @@ func (o CreatorPortalReferralTotals) ToMap() (map[string]interface{}, error) {
 	toSerialize["orders"] = o.Orders
 	toSerialize["salesCents"] = o.SalesCents
 	toSerialize["commissionCents"] = o.CommissionCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *CreatorPortalReferralTotals) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalReferralTotals := _CreatorPortalReferralTotals{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalReferralTotals)
+	err = json.Unmarshal(data, &varCreatorPortalReferralTotals)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalReferralTotals(varCreatorPortalReferralTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "orders")
+		delete(additionalProperties, "salesCents")
+		delete(additionalProperties, "commissionCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

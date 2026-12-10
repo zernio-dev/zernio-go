@@ -20,9 +20,12 @@ var _ MappedNullable = &GetDsaDefaults200Response{}
 
 // GetDsaDefaults200Response struct for GetDsaDefaults200Response
 type GetDsaDefaults200Response struct {
-	AdAccountId *string                                `json:"adAccountId,omitempty"`
-	DsaDefaults *UpdateAdAccount200ResponseDsaDefaults `json:"dsaDefaults,omitempty"`
+	AdAccountId          *string                                `json:"adAccountId,omitempty"`
+	DsaDefaults          *UpdateAdAccount200ResponseDsaDefaults `json:"dsaDefaults,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDsaDefaults200Response GetDsaDefaults200Response
 
 // NewGetDsaDefaults200Response instantiates a new GetDsaDefaults200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetDsaDefaults200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DsaDefaults) {
 		toSerialize["dsaDefaults"] = o.DsaDefaults
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDsaDefaults200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetDsaDefaults200Response := _GetDsaDefaults200Response{}
+
+	err = json.Unmarshal(data, &varGetDsaDefaults200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDsaDefaults200Response(varGetDsaDefaults200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "dsaDefaults")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDsaDefaults200Response struct {

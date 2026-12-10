@@ -20,11 +20,14 @@ var _ MappedNullable = &EmailCleanForwarded{}
 
 // EmailCleanForwarded struct for EmailCleanForwarded
 type EmailCleanForwarded struct {
-	From    NullableString `json:"from,omitempty"`
-	To      NullableString `json:"to,omitempty"`
-	Date    NullableString `json:"date,omitempty"`
-	Subject NullableString `json:"subject,omitempty"`
+	From                 NullableString `json:"from,omitempty"`
+	To                   NullableString `json:"to,omitempty"`
+	Date                 NullableString `json:"date,omitempty"`
+	Subject              NullableString `json:"subject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCleanForwarded EmailCleanForwarded
 
 // NewEmailCleanForwarded instantiates a new EmailCleanForwarded object
 // This constructor will assign default values to properties that have it defined,
@@ -237,7 +240,36 @@ func (o EmailCleanForwarded) ToMap() (map[string]interface{}, error) {
 	if o.Subject.IsSet() {
 		toSerialize["subject"] = o.Subject.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCleanForwarded) UnmarshalJSON(data []byte) (err error) {
+	varEmailCleanForwarded := _EmailCleanForwarded{}
+
+	err = json.Unmarshal(data, &varEmailCleanForwarded)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCleanForwarded(varEmailCleanForwarded)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "subject")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCleanForwarded struct {

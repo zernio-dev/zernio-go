@@ -20,9 +20,12 @@ var _ MappedNullable = &AdsAlertFix{}
 
 // AdsAlertFix Where to fix it: a page on the platform, or for connection_lost the Zernio dashboard path (starting with /) where the connection is reconnected.
 type AdsAlertFix struct {
-	Label *string `json:"label,omitempty"`
-	Url   *string `json:"url,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsAlertFix AdsAlertFix
 
 // NewAdsAlertFix instantiates a new AdsAlertFix object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AdsAlertFix) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsAlertFix) UnmarshalJSON(data []byte) (err error) {
+	varAdsAlertFix := _AdsAlertFix{}
+
+	err = json.Unmarshal(data, &varAdsAlertFix)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsAlertFix(varAdsAlertFix)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsAlertFix struct {

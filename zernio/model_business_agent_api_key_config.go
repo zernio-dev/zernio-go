@@ -20,10 +20,13 @@ var _ MappedNullable = &BusinessAgentApiKeyConfig{}
 
 // BusinessAgentApiKeyConfig Where the connector injects the API key on each call.
 type BusinessAgentApiKeyConfig struct {
-	Headers     []BusinessAgentApiKeyParamsInner `json:"headers,omitempty"`
-	QueryParams []BusinessAgentApiKeyParamsInner `json:"query_params,omitempty"`
-	BodyParams  []BusinessAgentApiKeyParamsInner `json:"body_params,omitempty"`
+	Headers              []BusinessAgentApiKeyParamsInner `json:"headers,omitempty"`
+	QueryParams          []BusinessAgentApiKeyParamsInner `json:"query_params,omitempty"`
+	BodyParams           []BusinessAgentApiKeyParamsInner `json:"body_params,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessAgentApiKeyConfig BusinessAgentApiKeyConfig
 
 // NewBusinessAgentApiKeyConfig instantiates a new BusinessAgentApiKeyConfig object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BusinessAgentApiKeyConfig) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BodyParams) {
 		toSerialize["body_params"] = o.BodyParams
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentApiKeyConfig) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentApiKeyConfig := _BusinessAgentApiKeyConfig{}
+
+	err = json.Unmarshal(data, &varBusinessAgentApiKeyConfig)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentApiKeyConfig(varBusinessAgentApiKeyConfig)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headers")
+		delete(additionalProperties, "query_params")
+		delete(additionalProperties, "body_params")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentApiKeyConfig struct {

@@ -22,9 +22,12 @@ var _ MappedNullable = &GoogleBusinessReviewReviewReply{}
 // GoogleBusinessReviewReviewReply struct for GoogleBusinessReviewReviewReply
 type GoogleBusinessReviewReviewReply struct {
 	// Business owner reply
-	Comment    *string    `json:"comment,omitempty"`
-	UpdateTime *time.Time `json:"updateTime,omitempty"`
+	Comment              *string    `json:"comment,omitempty"`
+	UpdateTime           *time.Time `json:"updateTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessReviewReviewReply GoogleBusinessReviewReviewReply
 
 // NewGoogleBusinessReviewReviewReply instantiates a new GoogleBusinessReviewReviewReply object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GoogleBusinessReviewReviewReply) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.UpdateTime) {
 		toSerialize["updateTime"] = o.UpdateTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessReviewReviewReply) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessReviewReviewReply := _GoogleBusinessReviewReviewReply{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessReviewReviewReply)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessReviewReviewReply(varGoogleBusinessReviewReviewReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "comment")
+		delete(additionalProperties, "updateTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessReviewReviewReply struct {

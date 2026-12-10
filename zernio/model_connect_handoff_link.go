@@ -26,8 +26,11 @@ type ConnectHandoffLink struct {
 	// Short link to encode in the QR code. It opens the welcome screen on the phone.
 	Url *string `json:"url,omitempty"`
 	// When `url` stops working (30 minutes).
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectHandoffLink ConnectHandoffLink
 
 // NewConnectHandoffLink instantiates a new ConnectHandoffLink object
 // This constructor will assign default values to properties that have it defined,
@@ -161,7 +164,35 @@ func (o ConnectHandoffLink) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expiresAt"] = o.ExpiresAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectHandoffLink) UnmarshalJSON(data []byte) (err error) {
+	varConnectHandoffLink := _ConnectHandoffLink{}
+
+	err = json.Unmarshal(data, &varConnectHandoffLink)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectHandoffLink(varConnectHandoffLink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectHandoffLink struct {

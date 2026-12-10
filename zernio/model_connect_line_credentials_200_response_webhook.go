@@ -31,8 +31,11 @@ type ConnectLineCredentials200ResponseWebhook struct {
 	// What LINE answered when the setup or the test did not succeed.
 	Detail *string `json:"detail,omitempty"`
 	// Present when the channel pointed at another webhook URL before this connect. LINE allows one webhook URL per channel, so that URL stopped receiving events once Zernio set its own; `nextSteps` says so too.
-	PreviousUrl *string `json:"previousUrl,omitempty"`
+	PreviousUrl          *string `json:"previousUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectLineCredentials200ResponseWebhook ConnectLineCredentials200ResponseWebhook
 
 // NewConnectLineCredentials200ResponseWebhook instantiates a new ConnectLineCredentials200ResponseWebhook object
 // This constructor will assign default values to properties that have it defined,
@@ -282,7 +285,38 @@ func (o ConnectLineCredentials200ResponseWebhook) ToMap() (map[string]interface{
 	if !IsNil(o.PreviousUrl) {
 		toSerialize["previousUrl"] = o.PreviousUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectLineCredentials200ResponseWebhook) UnmarshalJSON(data []byte) (err error) {
+	varConnectLineCredentials200ResponseWebhook := _ConnectLineCredentials200ResponseWebhook{}
+
+	err = json.Unmarshal(data, &varConnectLineCredentials200ResponseWebhook)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectLineCredentials200ResponseWebhook(varConnectLineCredentials200ResponseWebhook)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "configured")
+		delete(additionalProperties, "testSucceeded")
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "previousUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectLineCredentials200ResponseWebhook struct {

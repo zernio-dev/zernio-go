@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GetAccountPosts200ResponsePagination struct {
 	// True when older posts remain.
 	HasMore bool `json:"hasMore"`
 	// Send back as `cursor` for the next page; null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAccountPosts200ResponsePagination GetAccountPosts200ResponsePagination
@@ -111,6 +111,11 @@ func (o GetAccountPosts200ResponsePagination) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["hasMore"] = o.HasMore
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -139,15 +144,21 @@ func (o *GetAccountPosts200ResponsePagination) UnmarshalJSON(data []byte) (err e
 
 	varGetAccountPosts200ResponsePagination := _GetAccountPosts200ResponsePagination{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAccountPosts200ResponsePagination)
+	err = json.Unmarshal(data, &varGetAccountPosts200ResponsePagination)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAccountPosts200ResponsePagination(varGetAccountPosts200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

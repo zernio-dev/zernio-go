@@ -27,9 +27,12 @@ type StoredEventAd struct {
 	// Google only.
 	AdGroupId NullableString `json:"adGroupId,omitempty"`
 	// Meta only.
-	AdSetId NullableString `json:"adSetId,omitempty"`
-	AdId    NullableString `json:"adId,omitempty"`
+	AdSetId              NullableString `json:"adSetId,omitempty"`
+	AdId                 NullableString `json:"adId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StoredEventAd StoredEventAd
 
 // NewStoredEventAd instantiates a new StoredEventAd object
 // This constructor will assign default values to properties that have it defined,
@@ -312,7 +315,38 @@ func (o StoredEventAd) ToMap() (map[string]interface{}, error) {
 	if o.AdId.IsSet() {
 		toSerialize["adId"] = o.AdId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StoredEventAd) UnmarshalJSON(data []byte) (err error) {
+	varStoredEventAd := _StoredEventAd{}
+
+	err = json.Unmarshal(data, &varStoredEventAd)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StoredEventAd(varStoredEventAd)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "adId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStoredEventAd struct {

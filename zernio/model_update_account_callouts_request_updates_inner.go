@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UpdateAccountCalloutsRequestUpdatesInner{}
 // UpdateAccountCalloutsRequestUpdatesInner Provide at least one field belonging to this asset type.
 type UpdateAccountCalloutsRequestUpdatesInner struct {
 	// Asset resource name returned by a list operation. Must belong to the selected customer.
-	AssetResourceName string                                                `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
-	CalloutAsset      *UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset `json:"calloutAsset,omitempty"`
+	AssetResourceName    string                                                `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
+	CalloutAsset         *UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset `json:"calloutAsset,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAccountCalloutsRequestUpdatesInner UpdateAccountCalloutsRequestUpdatesInner
@@ -117,6 +117,11 @@ func (o UpdateAccountCalloutsRequestUpdatesInner) ToMap() (map[string]interface{
 	if !IsNil(o.CalloutAsset) {
 		toSerialize["calloutAsset"] = o.CalloutAsset
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *UpdateAccountCalloutsRequestUpdatesInner) UnmarshalJSON(data []byte) (e
 
 	varUpdateAccountCalloutsRequestUpdatesInner := _UpdateAccountCalloutsRequestUpdatesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAccountCalloutsRequestUpdatesInner)
+	err = json.Unmarshal(data, &varUpdateAccountCalloutsRequestUpdatesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAccountCalloutsRequestUpdatesInner(varUpdateAccountCalloutsRequestUpdatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "calloutAsset")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,6 +26,7 @@ type WhatsAppFooterComponent struct {
 	Text *string `json:"text,omitempty"`
 	// OTP code expiry in minutes (authentication templates only)
 	CodeExpirationMinutes *int32 `json:"code_expiration_minutes,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _WhatsAppFooterComponent WhatsAppFooterComponent
@@ -154,6 +154,11 @@ func (o WhatsAppFooterComponent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CodeExpirationMinutes) {
 		toSerialize["code_expiration_minutes"] = o.CodeExpirationMinutes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *WhatsAppFooterComponent) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppFooterComponent := _WhatsAppFooterComponent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppFooterComponent)
+	err = json.Unmarshal(data, &varWhatsAppFooterComponent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppFooterComponent(varWhatsAppFooterComponent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "code_expiration_minutes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

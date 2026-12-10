@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -44,8 +43,9 @@ type AutomationOneOf3 struct {
 	Template    *AutomationRecordTemplate `json:"template,omitempty"`
 	Graph       *AutomationGraph          `json:"graph,omitempty"`
 	// The account's platform. On `whatsapp` every step sends a template.
-	Platform    string                           `json:"platform"`
-	Enrollments AutomationOneOf3AllOfEnrollments `json:"enrollments"`
+	Platform             string                           `json:"platform"`
+	Enrollments          AutomationOneOf3AllOfEnrollments `json:"enrollments"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationOneOf3 AutomationOneOf3
@@ -555,6 +555,11 @@ func (o AutomationOneOf3) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["platform"] = o.Platform
 	toSerialize["enrollments"] = o.Enrollments
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -594,15 +599,36 @@ func (o *AutomationOneOf3) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationOneOf3 := _AutomationOneOf3{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationOneOf3)
+	err = json.Unmarshal(data, &varAutomationOneOf3)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationOneOf3(varAutomationOneOf3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lastCheckAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "graph")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "enrollments")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

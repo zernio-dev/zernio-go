@@ -37,8 +37,11 @@ type GetEventsOverviewDaily200ResponseTotals struct {
 	// The period's events that count as campaign results, the ones looked up for a campaign.
 	Counted *int32 `json:"counted,omitempty"`
 	// Of the counted events, those that came from an ad: they named a campaign or carried a UTM campaign, a Google click id or a Zernio ad id (`zrn`), their own or the website visit's behind them. `matched` over `fromAds` is the share tied to a campaign.
-	FromAds *int32 `json:"fromAds,omitempty"`
+	FromAds              *int32 `json:"fromAds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseTotals GetEventsOverviewDaily200ResponseTotals
 
 // NewGetEventsOverviewDaily200ResponseTotals instantiates a new GetEventsOverviewDaily200ResponseTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -393,7 +396,41 @@ func (o GetEventsOverviewDaily200ResponseTotals) ToMap() (map[string]interface{}
 	if !IsNil(o.FromAds) {
 		toSerialize["fromAds"] = o.FromAds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseTotals) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseTotals := _GetEventsOverviewDaily200ResponseTotals{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseTotals(varGetEventsOverviewDaily200ResponseTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "valueSent")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "accepted")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "counted")
+		delete(additionalProperties, "fromAds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseTotals struct {

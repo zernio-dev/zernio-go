@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CommentAutomationRepeatPolicy{}
 type CommentAutomationRepeatPolicy struct {
 	Mode string `json:"mode"`
 	// every_comment only (400 with once). Hours after a DM during which the same person is not DMed again.
-	CooldownHours *int32 `json:"cooldownHours,omitempty"`
+	CooldownHours        *int32 `json:"cooldownHours,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationRepeatPolicy CommentAutomationRepeatPolicy
@@ -119,6 +119,11 @@ func (o CommentAutomationRepeatPolicy) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CooldownHours) {
 		toSerialize["cooldownHours"] = o.CooldownHours
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -146,15 +151,21 @@ func (o *CommentAutomationRepeatPolicy) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationRepeatPolicy := _CommentAutomationRepeatPolicy{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationRepeatPolicy)
+	err = json.Unmarshal(data, &varCommentAutomationRepeatPolicy)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationRepeatPolicy(varCommentAutomationRepeatPolicy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "cooldownHours")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

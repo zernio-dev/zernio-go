@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type AmazonSponsoredBrandsAdDataAllOfAdOneOf1 struct {
 	BrandLogoAssetId *string `json:"brandLogoAssetId,omitempty"`
 	Headline         *string `json:"headline,omitempty"`
 	// The Store home page the ad lands on.
-	StoreUrl string                                                  `json:"storeUrl"`
-	Subpages []AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner `json:"subpages"`
+	StoreUrl             string                                                  `json:"storeUrl"`
+	Subpages             []AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner `json:"subpages"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsAdDataAllOfAdOneOf1 AmazonSponsoredBrandsAdDataAllOfAdOneOf1
@@ -234,6 +234,11 @@ func (o AmazonSponsoredBrandsAdDataAllOfAdOneOf1) ToMap() (map[string]interface{
 	}
 	toSerialize["storeUrl"] = o.StoreUrl
 	toSerialize["subpages"] = o.Subpages
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -264,15 +269,25 @@ func (o *AmazonSponsoredBrandsAdDataAllOfAdOneOf1) UnmarshalJSON(data []byte) (e
 
 	varAmazonSponsoredBrandsAdDataAllOfAdOneOf1 := _AmazonSponsoredBrandsAdDataAllOfAdOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsAdDataAllOfAdOneOf1)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsAdDataAllOfAdOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsAdDataAllOfAdOneOf1(varAmazonSponsoredBrandsAdDataAllOfAdOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "brandLogoAssetId")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "storeUrl")
+		delete(additionalProperties, "subpages")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

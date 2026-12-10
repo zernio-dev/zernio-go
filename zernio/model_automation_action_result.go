@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type AutomationActionResult struct {
 	Type   string `json:"type"`
 	Status string `json:"status"`
 	// Why it was skipped or failed, such as `already_paused`, `daily_limit_reached` or `awaiting_approval`.
-	Reason   NullableString         `json:"reason"`
-	Previous AutomationChangedValue `json:"previous"`
-	Target   AutomationChangedValue `json:"target"`
+	Reason               NullableString         `json:"reason"`
+	Previous             AutomationChangedValue `json:"previous"`
+	Target               AutomationChangedValue `json:"target"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationActionResult AutomationActionResult
@@ -219,6 +219,11 @@ func (o AutomationActionResult) ToMap() (map[string]interface{}, error) {
 	toSerialize["reason"] = o.Reason.Get()
 	toSerialize["previous"] = o.Previous
 	toSerialize["target"] = o.Target
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,25 @@ func (o *AutomationActionResult) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationActionResult := _AutomationActionResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationActionResult)
+	err = json.Unmarshal(data, &varAutomationActionResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationActionResult(varAutomationActionResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "step")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "target")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -54,9 +54,12 @@ type PlatformTarget struct {
 	// Error category for programmatic handling:  - `auth_expired`: token expired/revoked - `user_content`: wrong format/too long - `user_abuse`: rate limits/spam - `account_issue`: config problems - `platform_rejected`: policy violation - `platform_error`: 5xx/maintenance - `platform_rate_limit`: platform throttling. Retried for a few minutes before the entry fails, except Facebook's Page anti-spam block (code 368, subcode 1390008), which fails at once. Retry a failed entry later. - `quota_exhausted`: a shared quota pool the integration draws on is empty, including our own capacity gate in front of one. Not caused by your content or account, and safe to retry once the pool frees up. - `system_error`: Zernio infra - `unknown`
 	ErrorCategory *string `json:"errorCategory,omitempty"`
 	// Who caused the error: user (fix content/reconnect), platform (outage/API change), system (Zernio issue, rare)
-	ErrorSource   *string            `json:"errorSource,omitempty"`
-	PlatformError *PostPlatformError `json:"platformError,omitempty"`
+	ErrorSource          *string            `json:"errorSource,omitempty"`
+	PlatformError        *PostPlatformError `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PlatformTarget PlatformTarget
 
 // NewPlatformTarget instantiates a new PlatformTarget object
 // This constructor will assign default values to properties that have it defined,
@@ -783,7 +786,51 @@ func (o PlatformTarget) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PlatformTarget) UnmarshalJSON(data []byte) (err error) {
+	varPlatformTarget := _PlatformTarget{}
+
+	err = json.Unmarshal(data, &varPlatformTarget)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PlatformTarget(varPlatformTarget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "customContent")
+		delete(additionalProperties, "customMedia")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "platformSpecificData")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "removedFromPlatformAt")
+		delete(additionalProperties, "isTrialReel")
+		delete(additionalProperties, "trialGraduationStrategy")
+		delete(additionalProperties, "publishAttempts")
+		delete(additionalProperties, "publishRetries")
+		delete(additionalProperties, "errorMessage")
+		delete(additionalProperties, "errorCategory")
+		delete(additionalProperties, "errorSource")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePlatformTarget struct {

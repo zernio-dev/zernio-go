@@ -24,7 +24,10 @@ type PreviewCampaignPayoutBatchRequest struct {
 	ParticipantIds []string `json:"participantIds,omitempty"`
 	// Leave these participants out.
 	ExcludeParticipantIds []string `json:"excludeParticipantIds,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _PreviewCampaignPayoutBatchRequest PreviewCampaignPayoutBatchRequest
 
 // NewPreviewCampaignPayoutBatchRequest instantiates a new PreviewCampaignPayoutBatchRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o PreviewCampaignPayoutBatchRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ExcludeParticipantIds) {
 		toSerialize["excludeParticipantIds"] = o.ExcludeParticipantIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PreviewCampaignPayoutBatchRequest) UnmarshalJSON(data []byte) (err error) {
+	varPreviewCampaignPayoutBatchRequest := _PreviewCampaignPayoutBatchRequest{}
+
+	err = json.Unmarshal(data, &varPreviewCampaignPayoutBatchRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PreviewCampaignPayoutBatchRequest(varPreviewCampaignPayoutBatchRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participantIds")
+		delete(additionalProperties, "excludeParticipantIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePreviewCampaignPayoutBatchRequest struct {

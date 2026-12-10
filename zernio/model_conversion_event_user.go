@@ -53,9 +53,12 @@ type ConversionEventUser struct {
 	// Meta lead ID from a Lead Ad submission, as a string. Required for Conversion Leads CRM events: send it with `actionSource: 'crm'` and `platformData: { event_source: 'crm', lead_event_source: '<CRM name>' }`. Forwarded unhashed to Meta's `user_data.lead_id`. Meta only.
 	LeadId *string `json:"leadId,omitempty"`
 	// The Zernio tag's visitor id, from the `_zid` cookie the tag sets on your site. Zernio adds the click ids and browser ids of that visit that the event lacks, before storing and forwarding it.  Without it, Zernio finds the visit by the `email`, `phone` or `externalId` the tag saw. Ids you send always win. Never sent to a platform. Read only by `POST /v1/events`, for a profile with a tracking site.
-	VisitorId *string                      `json:"visitorId,omitempty"`
-	ClickIds  *ConversionEventUserClickIds `json:"clickIds,omitempty"`
+	VisitorId            *string                      `json:"visitorId,omitempty"`
+	ClickIds             *ConversionEventUserClickIds `json:"clickIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConversionEventUser ConversionEventUser
 
 // NewConversionEventUser instantiates a new ConversionEventUser object
 // This constructor will assign default values to properties that have it defined,
@@ -714,7 +717,50 @@ func (o ConversionEventUser) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ClickIds) {
 		toSerialize["clickIds"] = o.ClickIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConversionEventUser) UnmarshalJSON(data []byte) (err error) {
+	varConversionEventUser := _ConversionEventUser{}
+
+	err = json.Unmarshal(data, &varConversionEventUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConversionEventUser(varConversionEventUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "emailSha256")
+		delete(additionalProperties, "phoneSha256")
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "ipAddress")
+		delete(additionalProperties, "userAgent")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "zip")
+		delete(additionalProperties, "dob")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "leadId")
+		delete(additionalProperties, "visitorId")
+		delete(additionalProperties, "clickIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConversionEventUser struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListManagedAdReviews200Response{}
 
 // ListManagedAdReviews200Response struct for ListManagedAdReviews200Response
 type ListManagedAdReviews200Response struct {
-	Reviews []ListManagedAdReviews200ResponseReviewsInner `json:"reviews"`
+	Reviews              []ListManagedAdReviews200ResponseReviewsInner `json:"reviews"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListManagedAdReviews200Response ListManagedAdReviews200Response
@@ -80,6 +80,11 @@ func (o ListManagedAdReviews200Response) MarshalJSON() ([]byte, error) {
 func (o ListManagedAdReviews200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["reviews"] = o.Reviews
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListManagedAdReviews200Response) UnmarshalJSON(data []byte) (err error)
 
 	varListManagedAdReviews200Response := _ListManagedAdReviews200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListManagedAdReviews200Response)
+	err = json.Unmarshal(data, &varListManagedAdReviews200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListManagedAdReviews200Response(varListManagedAdReviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reviews")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

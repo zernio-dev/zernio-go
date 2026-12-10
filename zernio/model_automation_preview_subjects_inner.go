@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,10 +23,11 @@ var _ MappedNullable = &AutomationPreviewSubjectsInner{}
 type AutomationPreviewSubjectsInner struct {
 	Subject AutomationPreviewSubjectsInnerSubject `json:"subject"`
 	// The group it was judged in, when the rule has `subjects.groups`.
-	Group      *string                                       `json:"group,omitempty"`
-	Matched    bool                                          `json:"matched"`
-	Conditions []AutomationConditionResult                   `json:"conditions"`
-	WouldRun   []AutomationPreviewSubjectsInnerWouldRunInner `json:"wouldRun"`
+	Group                *string                                       `json:"group,omitempty"`
+	Matched              bool                                          `json:"matched"`
+	Conditions           []AutomationConditionResult                   `json:"conditions"`
+	WouldRun             []AutomationPreviewSubjectsInnerWouldRunInner `json:"wouldRun"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationPreviewSubjectsInner AutomationPreviewSubjectsInner
@@ -198,6 +198,11 @@ func (o AutomationPreviewSubjectsInner) ToMap() (map[string]interface{}, error) 
 	toSerialize["matched"] = o.Matched
 	toSerialize["conditions"] = o.Conditions
 	toSerialize["wouldRun"] = o.WouldRun
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -228,15 +233,24 @@ func (o *AutomationPreviewSubjectsInner) UnmarshalJSON(data []byte) (err error) 
 
 	varAutomationPreviewSubjectsInner := _AutomationPreviewSubjectsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationPreviewSubjectsInner)
+	err = json.Unmarshal(data, &varAutomationPreviewSubjectsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationPreviewSubjectsInner(varAutomationPreviewSubjectsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "group")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "wouldRun")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

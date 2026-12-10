@@ -22,8 +22,11 @@ var _ MappedNullable = &CreateValueRuleSet201Response{}
 type CreateValueRuleSet201Response struct {
 	AdAccountId *string `json:"adAccountId,omitempty"`
 	// The new rule set id. Meta does not document the create response body, so this is null on the (unobserved) case where it omits the id.
-	ValueRuleSetId NullableString `json:"valueRuleSetId,omitempty"`
+	ValueRuleSetId       NullableString `json:"valueRuleSetId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateValueRuleSet201Response CreateValueRuleSet201Response
 
 // NewCreateValueRuleSet201Response instantiates a new CreateValueRuleSet201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o CreateValueRuleSet201Response) ToMap() (map[string]interface{}, error) {
 	if o.ValueRuleSetId.IsSet() {
 		toSerialize["valueRuleSetId"] = o.ValueRuleSetId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateValueRuleSet201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateValueRuleSet201Response := _CreateValueRuleSet201Response{}
+
+	err = json.Unmarshal(data, &varCreateValueRuleSet201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateValueRuleSet201Response(varCreateValueRuleSet201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "valueRuleSetId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateValueRuleSet201Response struct {

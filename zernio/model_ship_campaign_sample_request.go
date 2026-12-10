@@ -21,8 +21,11 @@ var _ MappedNullable = &ShipCampaignSampleRequest{}
 // ShipCampaignSampleRequest struct for ShipCampaignSampleRequest
 type ShipCampaignSampleRequest struct {
 	// The carrier tracking link, shown to the creator.
-	TrackingUrl *string `json:"trackingUrl,omitempty"`
+	TrackingUrl          *string `json:"trackingUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ShipCampaignSampleRequest ShipCampaignSampleRequest
 
 // NewShipCampaignSampleRequest instantiates a new ShipCampaignSampleRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o ShipCampaignSampleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TrackingUrl) {
 		toSerialize["trackingUrl"] = o.TrackingUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ShipCampaignSampleRequest) UnmarshalJSON(data []byte) (err error) {
+	varShipCampaignSampleRequest := _ShipCampaignSampleRequest{}
+
+	err = json.Unmarshal(data, &varShipCampaignSampleRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ShipCampaignSampleRequest(varShipCampaignSampleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "trackingUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableShipCampaignSampleRequest struct {

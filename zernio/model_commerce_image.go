@@ -21,10 +21,13 @@ var _ MappedNullable = &CommerceImage{}
 // CommerceImage struct for CommerceImage
 type CommerceImage struct {
 	// Media id, used to reorder or remove images. Null for collection images.
-	Id      NullableString `json:"id,omitempty"`
-	Url     *string        `json:"url,omitempty"`
-	AltText NullableString `json:"altText,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Url                  *string        `json:"url,omitempty"`
+	AltText              NullableString `json:"altText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceImage CommerceImage
 
 // NewCommerceImage instantiates a new CommerceImage object
 // This constructor will assign default values to properties that have it defined,
@@ -180,7 +183,35 @@ func (o CommerceImage) ToMap() (map[string]interface{}, error) {
 	if o.AltText.IsSet() {
 		toSerialize["altText"] = o.AltText.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceImage) UnmarshalJSON(data []byte) (err error) {
+	varCommerceImage := _CommerceImage{}
+
+	err = json.Unmarshal(data, &varCommerceImage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceImage(varCommerceImage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "altText")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceImage struct {

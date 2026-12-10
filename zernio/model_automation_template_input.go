@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type AutomationTemplateInput struct {
 	// True when only whole numbers are accepted.
 	Integer *bool `json:"integer,omitempty"`
 	// What a `choice` input offers.
-	Options []AutomationTemplateInputOptionsInner `json:"options,omitempty"`
+	Options              []AutomationTemplateInputOptionsInner `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateInput AutomationTemplateInput
@@ -392,6 +392,11 @@ func (o AutomationTemplateInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -421,15 +426,29 @@ func (o *AutomationTemplateInput) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationTemplateInput := _AutomationTemplateInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateInput)
+	err = json.Unmarshal(data, &varAutomationTemplateInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateInput(varAutomationTemplateInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "optional")
+		delete(additionalProperties, "default")
+		delete(additionalProperties, "min")
+		delete(additionalProperties, "exclusiveMin")
+		delete(additionalProperties, "max")
+		delete(additionalProperties, "integer")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type BillingDetailsTaxIdsInner struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
 	// Stripe's check of the number (VIES for an EU VAT number). Null when Stripe does not check this type.
-	Verification NullableString `json:"verification"`
+	Verification         NullableString `json:"verification"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BillingDetailsTaxIdsInner BillingDetailsTaxIdsInner
@@ -138,6 +138,11 @@ func (o BillingDetailsTaxIdsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["type"] = o.Type
 	toSerialize["value"] = o.Value
 	toSerialize["verification"] = o.Verification.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -167,15 +172,22 @@ func (o *BillingDetailsTaxIdsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varBillingDetailsTaxIdsInner := _BillingDetailsTaxIdsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBillingDetailsTaxIdsInner)
+	err = json.Unmarshal(data, &varBillingDetailsTaxIdsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BillingDetailsTaxIdsInner(varBillingDetailsTaxIdsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "verification")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

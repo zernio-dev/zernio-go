@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,8 +22,9 @@ var _ MappedNullable = &MetaDatasetAuditWindow{}
 
 // MetaDatasetAuditWindow struct for MetaDatasetAuditWindow
 type MetaDatasetAuditWindow struct {
-	From time.Time `json:"from"`
-	To   time.Time `json:"to"`
+	From                 time.Time `json:"from"`
+	To                   time.Time `json:"to"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditWindow MetaDatasetAuditWindow
@@ -108,6 +108,11 @@ func (o MetaDatasetAuditWindow) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["from"] = o.From
 	toSerialize["to"] = o.To
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *MetaDatasetAuditWindow) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaDatasetAuditWindow := _MetaDatasetAuditWindow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditWindow)
+	err = json.Unmarshal(data, &varMetaDatasetAuditWindow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditWindow(varMetaDatasetAuditWindow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

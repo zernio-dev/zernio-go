@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -46,7 +45,8 @@ type AutoRecharge struct {
 	// True while auto top-up is on but will not charge the saved card until the billing owner adds funds once (paying from the dashboard funding step, which shows the auto top-up line, also counts). Until then a balance at $0 answers 402 `insufficient_balance`.
 	AwaitsFirstPayment bool `json:"awaitsFirstPayment"`
 	// True while the rule is the default every account starts with, on but never turned on or agreed to by the billing owner (`awaitsFirstPayment` is true too). It charges nothing until a funding step asks, so the dashboard shows auto top-up as off.
-	UntouchedDefault bool `json:"untouchedDefault"`
+	UntouchedDefault     bool `json:"untouchedDefault"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutoRecharge AutoRecharge
@@ -400,6 +400,11 @@ func (o AutoRecharge) ToMap() (map[string]interface{}, error) {
 	toSerialize["monthRechargedCents"] = o.MonthRechargedCents
 	toSerialize["awaitsFirstPayment"] = o.AwaitsFirstPayment
 	toSerialize["untouchedDefault"] = o.UntouchedDefault
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -438,15 +443,31 @@ func (o *AutoRecharge) UnmarshalJSON(data []byte) (err error) {
 
 	varAutoRecharge := _AutoRecharge{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutoRecharge)
+	err = json.Unmarshal(data, &varAutoRecharge)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutoRecharge(varAutoRecharge)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "belowCents")
+		delete(additionalProperties, "toCents")
+		delete(additionalProperties, "monthlyLimitCents")
+		delete(additionalProperties, "alertBelowCents")
+		delete(additionalProperties, "disabledReason")
+		delete(additionalProperties, "disabledCause")
+		delete(additionalProperties, "retryCount")
+		delete(additionalProperties, "nextRetryAt")
+		delete(additionalProperties, "monthRechargedCents")
+		delete(additionalProperties, "awaitsFirstPayment")
+		delete(additionalProperties, "untouchedDefault")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

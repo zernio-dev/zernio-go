@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,8 +24,9 @@ var _ MappedNullable = &GetBalance200ResponsePendingReleasesInner{}
 type GetBalance200ResponsePendingReleasesInner struct {
 	TopupId string `json:"topupId"`
 	// Net amount that moves to availableCents.
-	AmountCents int32     `json:"amountCents"`
-	AvailableAt time.Time `json:"availableAt"`
+	AmountCents          int32     `json:"amountCents"`
+	AvailableAt          time.Time `json:"availableAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetBalance200ResponsePendingReleasesInner GetBalance200ResponsePendingReleasesInner
@@ -136,6 +136,11 @@ func (o GetBalance200ResponsePendingReleasesInner) ToMap() (map[string]interface
 	toSerialize["topupId"] = o.TopupId
 	toSerialize["amountCents"] = o.AmountCents
 	toSerialize["availableAt"] = o.AvailableAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GetBalance200ResponsePendingReleasesInner) UnmarshalJSON(data []byte) (
 
 	varGetBalance200ResponsePendingReleasesInner := _GetBalance200ResponsePendingReleasesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetBalance200ResponsePendingReleasesInner)
+	err = json.Unmarshal(data, &varGetBalance200ResponsePendingReleasesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetBalance200ResponsePendingReleasesInner(varGetBalance200ResponsePendingReleasesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "topupId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "availableAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

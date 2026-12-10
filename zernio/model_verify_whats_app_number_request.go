@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &VerifyWhatsAppNumberRequest{}
 // VerifyWhatsAppNumberRequest struct for VerifyWhatsAppNumberRequest
 type VerifyWhatsAppNumberRequest struct {
 	// The 6-digit code Meta sent to the phone. Non-digit separators (e.g. \"749-456\") are stripped automatically.
-	Code string `json:"code"`
+	Code                 string `json:"code"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyWhatsAppNumberRequest VerifyWhatsAppNumberRequest
@@ -81,6 +81,11 @@ func (o VerifyWhatsAppNumberRequest) MarshalJSON() ([]byte, error) {
 func (o VerifyWhatsAppNumberRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *VerifyWhatsAppNumberRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyWhatsAppNumberRequest := _VerifyWhatsAppNumberRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyWhatsAppNumberRequest)
+	err = json.Unmarshal(data, &varVerifyWhatsAppNumberRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyWhatsAppNumberRequest(varVerifyWhatsAppNumberRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

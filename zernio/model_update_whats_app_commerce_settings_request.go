@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &UpdateWhatsAppCommerceSettingsRequest{}
 // UpdateWhatsAppCommerceSettingsRequest struct for UpdateWhatsAppCommerceSettingsRequest
 type UpdateWhatsAppCommerceSettingsRequest struct {
 	// WhatsApp account ID
-	AccountId        string  `json:"accountId"`
-	CatalogAccountId *string `json:"catalogAccountId,omitempty"`
-	IsCartEnabled    *bool   `json:"isCartEnabled,omitempty"`
-	IsCatalogVisible *bool   `json:"isCatalogVisible,omitempty"`
+	AccountId            string  `json:"accountId"`
+	CatalogAccountId     *string `json:"catalogAccountId,omitempty"`
+	IsCartEnabled        *bool   `json:"isCartEnabled,omitempty"`
+	IsCatalogVisible     *bool   `json:"isCatalogVisible,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateWhatsAppCommerceSettingsRequest UpdateWhatsAppCommerceSettingsRequest
@@ -189,6 +189,11 @@ func (o UpdateWhatsAppCommerceSettingsRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.IsCatalogVisible) {
 		toSerialize["isCatalogVisible"] = o.IsCatalogVisible
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -216,15 +221,23 @@ func (o *UpdateWhatsAppCommerceSettingsRequest) UnmarshalJSON(data []byte) (err 
 
 	varUpdateWhatsAppCommerceSettingsRequest := _UpdateWhatsAppCommerceSettingsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateWhatsAppCommerceSettingsRequest)
+	err = json.Unmarshal(data, &varUpdateWhatsAppCommerceSettingsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateWhatsAppCommerceSettingsRequest(varUpdateWhatsAppCommerceSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "isCartEnabled")
+		delete(additionalProperties, "isCatalogVisible")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &BusinessAgentConnectorInputUserAuthInjectionConfig{}
 
 // BusinessAgentConnectorInputUserAuthInjectionConfig struct for BusinessAgentConnectorInputUserAuthInjectionConfig
 type BusinessAgentConnectorInputUserAuthInjectionConfig struct {
-	Location  string  `json:"location"`
-	FieldName string  `json:"field_name"`
-	Prefix    *string `json:"prefix,omitempty"`
+	Location             string  `json:"location"`
+	FieldName            string  `json:"field_name"`
+	Prefix               *string `json:"prefix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentConnectorInputUserAuthInjectionConfig BusinessAgentConnectorInputUserAuthInjectionConfig
@@ -143,6 +143,11 @@ func (o BusinessAgentConnectorInputUserAuthInjectionConfig) ToMap() (map[string]
 	if !IsNil(o.Prefix) {
 		toSerialize["prefix"] = o.Prefix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *BusinessAgentConnectorInputUserAuthInjectionConfig) UnmarshalJSON(data 
 
 	varBusinessAgentConnectorInputUserAuthInjectionConfig := _BusinessAgentConnectorInputUserAuthInjectionConfig{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentConnectorInputUserAuthInjectionConfig)
+	err = json.Unmarshal(data, &varBusinessAgentConnectorInputUserAuthInjectionConfig)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentConnectorInputUserAuthInjectionConfig(varBusinessAgentConnectorInputUserAuthInjectionConfig)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "field_name")
+		delete(additionalProperties, "prefix")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

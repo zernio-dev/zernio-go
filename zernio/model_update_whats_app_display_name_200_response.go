@@ -20,10 +20,13 @@ var _ MappedNullable = &UpdateWhatsAppDisplayName200Response{}
 
 // UpdateWhatsAppDisplayName200Response struct for UpdateWhatsAppDisplayName200Response
 type UpdateWhatsAppDisplayName200Response struct {
-	Success     *bool                                            `json:"success,omitempty"`
-	Message     *string                                          `json:"message,omitempty"`
-	DisplayName *UpdateWhatsAppDisplayName200ResponseDisplayName `json:"displayName,omitempty"`
+	Success              *bool                                            `json:"success,omitempty"`
+	Message              *string                                          `json:"message,omitempty"`
+	DisplayName          *UpdateWhatsAppDisplayName200ResponseDisplayName `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWhatsAppDisplayName200Response UpdateWhatsAppDisplayName200Response
 
 // NewUpdateWhatsAppDisplayName200Response instantiates a new UpdateWhatsAppDisplayName200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UpdateWhatsAppDisplayName200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWhatsAppDisplayName200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWhatsAppDisplayName200Response := _UpdateWhatsAppDisplayName200Response{}
+
+	err = json.Unmarshal(data, &varUpdateWhatsAppDisplayName200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWhatsAppDisplayName200Response(varUpdateWhatsAppDisplayName200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWhatsAppDisplayName200Response struct {

@@ -23,37 +23,32 @@ type GetInboxPostComments200ResponsePost struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *GetInboxPostComments200ResponsePost) UnmarshalJSON(data []byte) error {
-	var err error
 	// this object is nullable so check if the payload is null or empty string
 	if string(data) == "" || string(data) == "{}" {
 		return nil
 	}
 
-	// try to unmarshal JSON data into FacebookOrInstagramPost
-	err = json.Unmarshal(data, &dst.FacebookOrInstagramPost)
-	if err == nil {
-		jsonFacebookOrInstagramPost, _ := json.Marshal(dst.FacebookOrInstagramPost)
-		if string(jsonFacebookOrInstagramPost) == "{}" { // empty struct
-			dst.FacebookOrInstagramPost = nil
-		} else {
-			return nil // data stored in dst.FacebookOrInstagramPost, return on the first match
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.FacebookOrInstagramPost, nil),
+		fitVariant(data, &dst.RedditPost, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.FacebookOrInstagramPost = nil
 	}
-
-	// try to unmarshal JSON data into RedditPost
-	err = json.Unmarshal(data, &dst.RedditPost)
-	if err == nil {
-		jsonRedditPost, _ := json.Marshal(dst.RedditPost)
-		if string(jsonRedditPost) == "{}" { // empty struct
-			dst.RedditPost = nil
-		} else {
-			return nil // data stored in dst.RedditPost, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.RedditPost = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(GetInboxPostComments200ResponsePost)")

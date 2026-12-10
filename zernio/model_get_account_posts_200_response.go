@@ -21,11 +21,14 @@ var _ MappedNullable = &GetAccountPosts200Response{}
 
 // GetAccountPosts200Response struct for GetAccountPosts200Response
 type GetAccountPosts200Response struct {
-	Status      *string                                `json:"status,omitempty"`
-	Posts       []GetAccountPosts200ResponsePostsInner `json:"posts,omitempty"`
-	Pagination  *GetAccountPosts200ResponsePagination  `json:"pagination,omitempty"`
-	LastUpdated *time.Time                             `json:"lastUpdated,omitempty"`
+	Status               *string                                `json:"status,omitempty"`
+	Posts                []GetAccountPosts200ResponsePostsInner `json:"posts,omitempty"`
+	Pagination           *GetAccountPosts200ResponsePagination  `json:"pagination,omitempty"`
+	LastUpdated          *time.Time                             `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountPosts200Response GetAccountPosts200Response
 
 // NewGetAccountPosts200Response instantiates a new GetAccountPosts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetAccountPosts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountPosts200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountPosts200Response := _GetAccountPosts200Response{}
+
+	err = json.Unmarshal(data, &varGetAccountPosts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountPosts200Response(varGetAccountPosts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountPosts200Response struct {

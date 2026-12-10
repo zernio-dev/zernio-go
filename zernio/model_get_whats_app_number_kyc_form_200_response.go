@@ -25,8 +25,11 @@ type GetWhatsAppNumberKycForm200Response struct {
 	Fields     []GetWhatsAppNumberKycForm200ResponseFieldsInner `json:"fields,omitempty"`
 	Reusable   *GetPhoneNumberKycForm200ResponseReusable        `json:"reusable,omitempty"`
 	// true when this account already has a number for this country in regulatory review (status pending_regulatory).  Scope is the whole account across all profiles, and the country only (any number type), so it is not a per-end-client signal on a multi-tenant setup. Informational only: it never blocks a submission, and several same-country numbers may sit in review at once.  For a per-end-client view, call GET /v1/phone-numbers with `profileId` and `status=pending_regulatory`; it also lists numbers declined in the last 30 days.
-	PendingReview *bool `json:"pendingReview,omitempty"`
+	PendingReview        *bool `json:"pendingReview,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppNumberKycForm200Response GetWhatsAppNumberKycForm200Response
 
 // NewGetWhatsAppNumberKycForm200Response instantiates a new GetWhatsAppNumberKycForm200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetWhatsAppNumberKycForm200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.PendingReview) {
 		toSerialize["pendingReview"] = o.PendingReview
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppNumberKycForm200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppNumberKycForm200Response := _GetWhatsAppNumberKycForm200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppNumberKycForm200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppNumberKycForm200Response(varGetWhatsAppNumberKycForm200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "fields")
+		delete(additionalProperties, "reusable")
+		delete(additionalProperties, "pendingReview")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppNumberKycForm200Response struct {

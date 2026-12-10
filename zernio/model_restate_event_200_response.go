@@ -20,10 +20,13 @@ var _ MappedNullable = &RestateEvent200Response{}
 
 // RestateEvent200Response struct for RestateEvent200Response
 type RestateEvent200Response struct {
-	EventId      *string           `json:"eventId,omitempty"`
-	Value        *float32          `json:"value,omitempty"`
-	Destinations []EventCorrection `json:"destinations,omitempty"`
+	EventId              *string           `json:"eventId,omitempty"`
+	Value                *float32          `json:"value,omitempty"`
+	Destinations         []EventCorrection `json:"destinations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RestateEvent200Response RestateEvent200Response
 
 // NewRestateEvent200Response instantiates a new RestateEvent200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o RestateEvent200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RestateEvent200Response) UnmarshalJSON(data []byte) (err error) {
+	varRestateEvent200Response := _RestateEvent200Response{}
+
+	err = json.Unmarshal(data, &varRestateEvent200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RestateEvent200Response(varRestateEvent200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "destinations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRestateEvent200Response struct {

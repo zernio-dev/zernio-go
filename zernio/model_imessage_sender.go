@@ -32,9 +32,12 @@ type ImessageSender struct {
 	// Delivery provider backing this sender (e.g. loopmessage)
 	Provider *string `json:"provider,omitempty"`
 	// Whether the provider confirmed the sender as active at registration time
-	SenderVerified *bool `json:"senderVerified,omitempty"`
-	IsActive       *bool `json:"isActive,omitempty"`
+	SenderVerified       *bool `json:"senderVerified,omitempty"`
+	IsActive             *bool `json:"isActive,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImessageSender ImessageSender
 
 // NewImessageSender instantiates a new ImessageSender object
 // This constructor will assign default values to properties that have it defined,
@@ -400,7 +403,41 @@ func (o ImessageSender) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsActive) {
 		toSerialize["isActive"] = o.IsActive
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImessageSender) UnmarshalJSON(data []byte) (err error) {
+	varImessageSender := _ImessageSender{}
+
+	err = json.Unmarshal(data, &varImessageSender)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImessageSender(varImessageSender)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "optInLink")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "senderVerified")
+		delete(additionalProperties, "isActive")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImessageSender struct {

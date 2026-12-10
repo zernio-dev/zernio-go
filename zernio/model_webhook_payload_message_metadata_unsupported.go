@@ -27,8 +27,11 @@ type WebhookPayloadMessageMetadataUnsupported struct {
 	// Meta's human-readable error detail string.
 	Details *string `json:"details,omitempty"`
 	// Meta's name for the content WhatsApp could not deliver, e.g. view_once, poll_creation, group_invite, edit. Absent when Meta sends none.
-	Type *string `json:"type,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataUnsupported WebhookPayloadMessageMetadataUnsupported
 
 // NewWebhookPayloadMessageMetadataUnsupported instantiates a new WebhookPayloadMessageMetadataUnsupported object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o WebhookPayloadMessageMetadataUnsupported) ToMap() (map[string]interface{
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataUnsupported) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataUnsupported := _WebhookPayloadMessageMetadataUnsupported{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataUnsupported)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataUnsupported(varWebhookPayloadMessageMetadataUnsupported)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataUnsupported struct {

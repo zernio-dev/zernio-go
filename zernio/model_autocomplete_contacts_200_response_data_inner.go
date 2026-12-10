@@ -29,8 +29,11 @@ type AutocompleteContacts200ResponseDataInner struct {
 	JobTitle NullableString `json:"jobTitle,omitempty"`
 	PhotoUrl NullableString `json:"photoUrl,omitempty"`
 	// contacts = saved contacts, other = people the user mailed, directory = the organization.
-	Source *string `json:"source,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutocompleteContacts200ResponseDataInner AutocompleteContacts200ResponseDataInner
 
 // NewAutocompleteContacts200ResponseDataInner instantiates a new AutocompleteContacts200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -383,7 +386,40 @@ func (o AutocompleteContacts200ResponseDataInner) ToMap() (map[string]interface{
 	if !IsNil(o.Source) {
 		toSerialize["source"] = o.Source
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutocompleteContacts200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varAutocompleteContacts200ResponseDataInner := _AutocompleteContacts200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varAutocompleteContacts200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutocompleteContacts200ResponseDataInner(varAutocompleteContacts200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "emails")
+		delete(additionalProperties, "phones")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "jobTitle")
+		delete(additionalProperties, "photoUrl")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutocompleteContacts200ResponseDataInner struct {

@@ -27,8 +27,11 @@ type GetMediaPresignedUrl200Response struct {
 	// Storage key/path of the file
 	Key *string `json:"key,omitempty"`
 	// Seconds until the presigned uploadUrl expires (always 3600)
-	ExpiresIn *int32 `json:"expiresIn,omitempty"`
+	ExpiresIn            *int32 `json:"expiresIn,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetMediaPresignedUrl200Response GetMediaPresignedUrl200Response
 
 // NewGetMediaPresignedUrl200Response instantiates a new GetMediaPresignedUrl200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetMediaPresignedUrl200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.ExpiresIn) {
 		toSerialize["expiresIn"] = o.ExpiresIn
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetMediaPresignedUrl200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetMediaPresignedUrl200Response := _GetMediaPresignedUrl200Response{}
+
+	err = json.Unmarshal(data, &varGetMediaPresignedUrl200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetMediaPresignedUrl200Response(varGetMediaPresignedUrl200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploadUrl")
+		delete(additionalProperties, "publicUrl")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "expiresIn")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetMediaPresignedUrl200Response struct {

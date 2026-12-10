@@ -21,8 +21,11 @@ var _ MappedNullable = &AutomationApprovalDecision{}
 // AutomationApprovalDecision struct for AutomationApprovalDecision
 type AutomationApprovalDecision struct {
 	// The token from the emailed approval link. When sent, the decision counts only if the link was sent to you. Leave it out when deciding from the API.
-	Token *string `json:"token,omitempty"`
+	Token                *string `json:"token,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationApprovalDecision AutomationApprovalDecision
 
 // NewAutomationApprovalDecision instantiates a new AutomationApprovalDecision object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o AutomationApprovalDecision) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Token) {
 		toSerialize["token"] = o.Token
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationApprovalDecision) UnmarshalJSON(data []byte) (err error) {
+	varAutomationApprovalDecision := _AutomationApprovalDecision{}
+
+	err = json.Unmarshal(data, &varAutomationApprovalDecision)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationApprovalDecision(varAutomationApprovalDecision)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "token")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationApprovalDecision struct {

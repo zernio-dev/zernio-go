@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type DmButton struct {
 	// Postback payload delivered via the messaging_postbacks webhook (required when type is postback)
 	Payload *string `json:"payload,omitempty"`
 	// Phone number, e.g. +14155551234 (required when type is phone; Facebook only)
-	Phone *string `json:"phone,omitempty"`
+	Phone                *string `json:"phone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DmButton DmButton
@@ -219,6 +219,11 @@ func (o DmButton) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Phone) {
 		toSerialize["phone"] = o.Phone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -247,15 +252,24 @@ func (o *DmButton) UnmarshalJSON(data []byte) (err error) {
 
 	varDmButton := _DmButton{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDmButton)
+	err = json.Unmarshal(data, &varDmButton)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DmButton(varDmButton)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -35,8 +35,11 @@ type UpdateGohighlevelSettingsRequest struct {
 	// Create or update a LeadConnector contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
 	SyncAdLeads *bool `json:"syncAdLeads,omitempty"`
 	// Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a LeadConnector user reads and answers them there. Off logs them as notes.
-	MirrorConversations *bool `json:"mirrorConversations,omitempty"`
+	MirrorConversations  *bool `json:"mirrorConversations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGohighlevelSettingsRequest UpdateGohighlevelSettingsRequest
 
 // NewUpdateGohighlevelSettingsRequest instantiates a new UpdateGohighlevelSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o UpdateGohighlevelSettingsRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.MirrorConversations) {
 		toSerialize["mirrorConversations"] = o.MirrorConversations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGohighlevelSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGohighlevelSettingsRequest := _UpdateGohighlevelSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateGohighlevelSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGohighlevelSettingsRequest(varUpdateGohighlevelSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "relayConversions")
+		delete(additionalProperties, "writeBackAttribution")
+		delete(additionalProperties, "reportToAds")
+		delete(additionalProperties, "syncContacts")
+		delete(additionalProperties, "logMessages")
+		delete(additionalProperties, "logDeliveryStatus")
+		delete(additionalProperties, "syncAdLeads")
+		delete(additionalProperties, "mirrorConversations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGohighlevelSettingsRequest struct {

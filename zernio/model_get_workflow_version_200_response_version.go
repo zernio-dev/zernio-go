@@ -21,20 +21,23 @@ var _ MappedNullable = &GetWorkflowVersion200ResponseVersion{}
 
 // GetWorkflowVersion200ResponseVersion struct for GetWorkflowVersion200ResponseVersion
 type GetWorkflowVersion200ResponseVersion struct {
-	Version             *int32         `json:"version,omitempty"`
-	Name                *string        `json:"name,omitempty"`
-	Description         NullableString `json:"description,omitempty"`
-	EntryNodeId         NullableString `json:"entryNodeId,omitempty"`
-	Nodes               []WorkflowNode `json:"nodes,omitempty"`
-	Edges               []WorkflowEdge `json:"edges,omitempty"`
-	Platform            *string        `json:"platform,omitempty"`
-	AccountId           *string        `json:"accountId,omitempty"`
-	ProfileId           *string        `json:"profileId,omitempty"`
-	CreatedBy           NullableString `json:"createdBy,omitempty"`
-	CreatedByEmail      NullableString `json:"createdByEmail,omitempty"`
-	RestoredFromVersion NullableInt32  `json:"restoredFromVersion,omitempty"`
-	CreatedAt           *time.Time     `json:"createdAt,omitempty"`
+	Version              *int32         `json:"version,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Description          NullableString `json:"description,omitempty"`
+	EntryNodeId          NullableString `json:"entryNodeId,omitempty"`
+	Nodes                []WorkflowNode `json:"nodes,omitempty"`
+	Edges                []WorkflowEdge `json:"edges,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	ProfileId            *string        `json:"profileId,omitempty"`
+	CreatedBy            NullableString `json:"createdBy,omitempty"`
+	CreatedByEmail       NullableString `json:"createdByEmail,omitempty"`
+	RestoredFromVersion  NullableInt32  `json:"restoredFromVersion,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWorkflowVersion200ResponseVersion GetWorkflowVersion200ResponseVersion
 
 // NewGetWorkflowVersion200ResponseVersion instantiates a new GetWorkflowVersion200ResponseVersion object
 // This constructor will assign default values to properties that have it defined,
@@ -573,7 +576,45 @@ func (o GetWorkflowVersion200ResponseVersion) ToMap() (map[string]interface{}, e
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWorkflowVersion200ResponseVersion) UnmarshalJSON(data []byte) (err error) {
+	varGetWorkflowVersion200ResponseVersion := _GetWorkflowVersion200ResponseVersion{}
+
+	err = json.Unmarshal(data, &varGetWorkflowVersion200ResponseVersion)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWorkflowVersion200ResponseVersion(varGetWorkflowVersion200ResponseVersion)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "nodes")
+		delete(additionalProperties, "edges")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "createdByEmail")
+		delete(additionalProperties, "restoredFromVersion")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWorkflowVersion200ResponseVersion struct {

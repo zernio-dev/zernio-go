@@ -20,11 +20,14 @@ var _ MappedNullable = &CommerceDiscountAppliesTo{}
 
 // CommerceDiscountAppliesTo struct for CommerceDiscountAppliesTo
 type CommerceDiscountAppliesTo struct {
-	Type          *string  `json:"type,omitempty"`
-	ProductIds    []string `json:"productIds,omitempty"`
-	VariantIds    []string `json:"variantIds,omitempty"`
-	CollectionIds []string `json:"collectionIds,omitempty"`
+	Type                 *string  `json:"type,omitempty"`
+	ProductIds           []string `json:"productIds,omitempty"`
+	VariantIds           []string `json:"variantIds,omitempty"`
+	CollectionIds        []string `json:"collectionIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceDiscountAppliesTo CommerceDiscountAppliesTo
 
 // NewCommerceDiscountAppliesTo instantiates a new CommerceDiscountAppliesTo object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CommerceDiscountAppliesTo) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CollectionIds) {
 		toSerialize["collectionIds"] = o.CollectionIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceDiscountAppliesTo) UnmarshalJSON(data []byte) (err error) {
+	varCommerceDiscountAppliesTo := _CommerceDiscountAppliesTo{}
+
+	err = json.Unmarshal(data, &varCommerceDiscountAppliesTo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceDiscountAppliesTo(varCommerceDiscountAppliesTo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "productIds")
+		delete(additionalProperties, "variantIds")
+		delete(additionalProperties, "collectionIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceDiscountAppliesTo struct {

@@ -24,9 +24,12 @@ type BulkCreateContacts200Response struct {
 	Created *int32 `json:"created,omitempty"`
 	Skipped *int32 `json:"skipped,omitempty"`
 	// Per-contact failures, e.g. an identifier that is not a valid phone number
-	Errors []string `json:"errors,omitempty"`
-	Total  *int32   `json:"total,omitempty"`
+	Errors               []string `json:"errors,omitempty"`
+	Total                *int32   `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkCreateContacts200Response BulkCreateContacts200Response
 
 // NewBulkCreateContacts200Response instantiates a new BulkCreateContacts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o BulkCreateContacts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkCreateContacts200Response) UnmarshalJSON(data []byte) (err error) {
+	varBulkCreateContacts200Response := _BulkCreateContacts200Response{}
+
+	err = json.Unmarshal(data, &varBulkCreateContacts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkCreateContacts200Response(varBulkCreateContacts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "errors")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkCreateContacts200Response struct {

@@ -23,13 +23,16 @@ type BillingSnapshot struct {
 	BillingSystem *string              `json:"billingSystem,omitempty"`
 	Plan          *BillingSnapshotPlan `json:"plan,omitempty"`
 	// myshopify.com domain owning the subscription; present only when billingSystem is shopify.
-	ShopifyShopDomain NullableString          `json:"shopifyShopDomain,omitempty"`
-	Period            *BillingSnapshotPeriod  `json:"period,omitempty"`
-	Balance           *BillingSnapshotBalance `json:"balance,omitempty"`
-	Caps              *BillingSnapshotCaps    `json:"caps,omitempty"`
-	Status            *BillingSnapshotStatus  `json:"status,omitempty"`
-	Legacy            *BillingSnapshotLegacy  `json:"legacy,omitempty"`
+	ShopifyShopDomain    NullableString          `json:"shopifyShopDomain,omitempty"`
+	Period               *BillingSnapshotPeriod  `json:"period,omitempty"`
+	Balance              *BillingSnapshotBalance `json:"balance,omitempty"`
+	Caps                 *BillingSnapshotCaps    `json:"caps,omitempty"`
+	Status               *BillingSnapshotStatus  `json:"status,omitempty"`
+	Legacy               *BillingSnapshotLegacy  `json:"legacy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshot BillingSnapshot
 
 // NewBillingSnapshot instantiates a new BillingSnapshot object
 // This constructor will assign default values to properties that have it defined,
@@ -349,7 +352,40 @@ func (o BillingSnapshot) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Legacy) {
 		toSerialize["legacy"] = o.Legacy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshot) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshot := _BillingSnapshot{}
+
+	err = json.Unmarshal(data, &varBillingSnapshot)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshot(varBillingSnapshot)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "billingSystem")
+		delete(additionalProperties, "plan")
+		delete(additionalProperties, "shopifyShopDomain")
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "balance")
+		delete(additionalProperties, "caps")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "legacy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshot struct {

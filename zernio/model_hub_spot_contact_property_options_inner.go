@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &HubSpotContactPropertyOptionsInner{}
 
 // HubSpotContactPropertyOptionsInner struct for HubSpotContactPropertyOptionsInner
 type HubSpotContactPropertyOptionsInner struct {
-	Label string `json:"label"`
-	Value string `json:"value"`
+	Label                string `json:"label"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HubSpotContactPropertyOptionsInner HubSpotContactPropertyOptionsInner
@@ -107,6 +107,11 @@ func (o HubSpotContactPropertyOptionsInner) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["label"] = o.Label
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *HubSpotContactPropertyOptionsInner) UnmarshalJSON(data []byte) (err err
 
 	varHubSpotContactPropertyOptionsInner := _HubSpotContactPropertyOptionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHubSpotContactPropertyOptionsInner)
+	err = json.Unmarshal(data, &varHubSpotContactPropertyOptionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HubSpotContactPropertyOptionsInner(varHubSpotContactPropertyOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

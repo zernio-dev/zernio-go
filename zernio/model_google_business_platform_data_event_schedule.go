@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &GoogleBusinessPlatformDataEventSchedule{}
 
 // GoogleBusinessPlatformDataEventSchedule Event date/time range. Uses Google's date format (NOT ISO 8601).
 type GoogleBusinessPlatformDataEventSchedule struct {
-	StartDate GoogleBusinessPlatformDataEventScheduleStartDate  `json:"startDate"`
-	StartTime *GoogleBusinessPlatformDataEventScheduleStartTime `json:"startTime,omitempty"`
-	EndDate   GoogleBusinessPlatformDataEventScheduleStartDate  `json:"endDate"`
-	EndTime   *GoogleBusinessPlatformDataEventScheduleStartTime `json:"endTime,omitempty"`
+	StartDate            GoogleBusinessPlatformDataEventScheduleStartDate  `json:"startDate"`
+	StartTime            *GoogleBusinessPlatformDataEventScheduleStartTime `json:"startTime,omitempty"`
+	EndDate              GoogleBusinessPlatformDataEventScheduleStartDate  `json:"endDate"`
+	EndTime              *GoogleBusinessPlatformDataEventScheduleStartTime `json:"endTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleBusinessPlatformDataEventSchedule GoogleBusinessPlatformDataEventSchedule
@@ -179,6 +179,11 @@ func (o GoogleBusinessPlatformDataEventSchedule) ToMap() (map[string]interface{}
 	if !IsNil(o.EndTime) {
 		toSerialize["endTime"] = o.EndTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *GoogleBusinessPlatformDataEventSchedule) UnmarshalJSON(data []byte) (er
 
 	varGoogleBusinessPlatformDataEventSchedule := _GoogleBusinessPlatformDataEventSchedule{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleBusinessPlatformDataEventSchedule)
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformDataEventSchedule)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleBusinessPlatformDataEventSchedule(varGoogleBusinessPlatformDataEventSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "endTime")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

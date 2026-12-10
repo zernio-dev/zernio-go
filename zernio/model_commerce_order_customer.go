@@ -21,12 +21,15 @@ var _ MappedNullable = &CommerceOrderCustomer{}
 // CommerceOrderCustomer struct for CommerceOrderCustomer
 type CommerceOrderCustomer struct {
 	// Null for guest checkouts.
-	Id        NullableString `json:"id,omitempty"`
-	Email     NullableString `json:"email,omitempty"`
-	Phone     NullableString `json:"phone,omitempty"`
-	FirstName NullableString `json:"firstName,omitempty"`
-	LastName  NullableString `json:"lastName,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Email                NullableString `json:"email,omitempty"`
+	Phone                NullableString `json:"phone,omitempty"`
+	FirstName            NullableString `json:"firstName,omitempty"`
+	LastName             NullableString `json:"lastName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderCustomer CommerceOrderCustomer
 
 // NewCommerceOrderCustomer instantiates a new CommerceOrderCustomer object
 // This constructor will assign default values to properties that have it defined,
@@ -285,7 +288,37 @@ func (o CommerceOrderCustomer) ToMap() (map[string]interface{}, error) {
 	if o.LastName.IsSet() {
 		toSerialize["lastName"] = o.LastName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderCustomer) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderCustomer := _CommerceOrderCustomer{}
+
+	err = json.Unmarshal(data, &varCommerceOrderCustomer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderCustomer(varCommerceOrderCustomer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderCustomer struct {

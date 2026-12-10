@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ApplyGoogleRecommendations200Response{}
 
 // ApplyGoogleRecommendations200Response struct for ApplyGoogleRecommendations200Response
 type ApplyGoogleRecommendations200Response struct {
-	AdAccountId string                       `json:"adAccountId"`
-	Results     []GoogleRecommendationResult `json:"results"`
+	AdAccountId          string                       `json:"adAccountId"`
+	Results              []GoogleRecommendationResult `json:"results"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApplyGoogleRecommendations200Response ApplyGoogleRecommendations200Response
@@ -107,6 +107,11 @@ func (o ApplyGoogleRecommendations200Response) ToMap() (map[string]interface{}, 
 	toSerialize := map[string]interface{}{}
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["results"] = o.Results
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ApplyGoogleRecommendations200Response) UnmarshalJSON(data []byte) (err 
 
 	varApplyGoogleRecommendations200Response := _ApplyGoogleRecommendations200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApplyGoogleRecommendations200Response)
+	err = json.Unmarshal(data, &varApplyGoogleRecommendations200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApplyGoogleRecommendations200Response(varApplyGoogleRecommendations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

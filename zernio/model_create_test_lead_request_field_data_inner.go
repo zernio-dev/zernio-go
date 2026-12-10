@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateTestLeadRequestFieldDataInner{}
 
 // CreateTestLeadRequestFieldDataInner struct for CreateTestLeadRequestFieldDataInner
 type CreateTestLeadRequestFieldDataInner struct {
-	Name   string   `json:"name"`
-	Values []string `json:"values"`
+	Name                 string   `json:"name"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTestLeadRequestFieldDataInner CreateTestLeadRequestFieldDataInner
@@ -107,6 +107,11 @@ func (o CreateTestLeadRequestFieldDataInner) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateTestLeadRequestFieldDataInner) UnmarshalJSON(data []byte) (err er
 
 	varCreateTestLeadRequestFieldDataInner := _CreateTestLeadRequestFieldDataInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTestLeadRequestFieldDataInner)
+	err = json.Unmarshal(data, &varCreateTestLeadRequestFieldDataInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTestLeadRequestFieldDataInner(varCreateTestLeadRequestFieldDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

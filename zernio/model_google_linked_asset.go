@@ -30,8 +30,11 @@ type GoogleLinkedAsset struct {
 	// Text of a text asset. Null for other asset types.
 	Text NullableString `json:"text,omitempty"`
 	// Google-hosted copy of an image asset. Null for other asset types.
-	ImageUrl NullableString `json:"imageUrl,omitempty"`
+	ImageUrl             NullableString `json:"imageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleLinkedAsset GoogleLinkedAsset
 
 // NewGoogleLinkedAsset instantiates a new GoogleLinkedAsset object
 // This constructor will assign default values to properties that have it defined,
@@ -349,7 +352,39 @@ func (o GoogleLinkedAsset) ToMap() (map[string]interface{}, error) {
 	if o.ImageUrl.IsSet() {
 		toSerialize["imageUrl"] = o.ImageUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleLinkedAsset) UnmarshalJSON(data []byte) (err error) {
+	varGoogleLinkedAsset := _GoogleLinkedAsset{}
+
+	err = json.Unmarshal(data, &varGoogleLinkedAsset)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleLinkedAsset(varGoogleLinkedAsset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "assetType")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleLinkedAsset struct {

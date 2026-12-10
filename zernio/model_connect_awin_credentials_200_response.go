@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectAwinCredentials200Response{}
 
 // ConnectAwinCredentials200Response struct for ConnectAwinCredentials200Response
 type ConnectAwinCredentials200Response struct {
-	AccountId    *string `json:"accountId,omitempty"`
-	AdvertiserId *string `json:"advertiserId,omitempty"`
-	AccountName  *string `json:"accountName,omitempty"`
-	RedirectUrl  *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdvertiserId         *string `json:"advertiserId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectAwinCredentials200Response ConnectAwinCredentials200Response
 
 // NewConnectAwinCredentials200Response instantiates a new ConnectAwinCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectAwinCredentials200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectAwinCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectAwinCredentials200Response := _ConnectAwinCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectAwinCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectAwinCredentials200Response(varConnectAwinCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "advertiserId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectAwinCredentials200Response struct {

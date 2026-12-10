@@ -30,9 +30,12 @@ type GetCampaignBidding200Response struct {
 	// When this data was fetched from Google. Null when it was never served from cache.
 	CachedAt *time.Time `json:"cachedAt,omitempty"`
 	// True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read.
-	Stale      *bool   `json:"stale,omitempty"`
-	CampaignId *string `json:"campaignId,omitempty"`
+	Stale                *bool   `json:"stale,omitempty"`
+	CampaignId           *string `json:"campaignId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignBidding200Response GetCampaignBidding200Response
 
 // NewGetCampaignBidding200Response instantiates a new GetCampaignBidding200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -306,7 +309,39 @@ func (o GetCampaignBidding200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CampaignId) {
 		toSerialize["campaignId"] = o.CampaignId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignBidding200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignBidding200Response := _GetCampaignBidding200Response{}
+
+	err = json.Unmarshal(data, &varGetCampaignBidding200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignBidding200Response(varGetCampaignBidding200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "biddingStrategyType")
+		delete(additionalProperties, "bidSpec")
+		delete(additionalProperties, "portfolio")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignBidding200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CreateAccountGroupRequest struct {
 	AccountIds []string `json:"accountIds"`
 	// Deprecated. Accepted for backward compatibility but ignored. Groups are no longer scoped to a single profile.
 	// Deprecated
-	ProfileId *string `json:"profileId,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAccountGroupRequest CreateAccountGroupRequest
@@ -148,6 +148,11 @@ func (o CreateAccountGroupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -176,15 +181,22 @@ func (o *CreateAccountGroupRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAccountGroupRequest := _CreateAccountGroupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAccountGroupRequest)
+	err = json.Unmarshal(data, &varCreateAccountGroupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAccountGroupRequest(varCreateAccountGroupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountIds")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

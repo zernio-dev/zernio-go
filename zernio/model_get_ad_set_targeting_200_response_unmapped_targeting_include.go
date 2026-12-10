@@ -20,8 +20,11 @@ var _ MappedNullable = &GetAdSetTargeting200ResponseUnmappedTargetingInclude{}
 
 // GetAdSetTargeting200ResponseUnmappedTargetingInclude struct for GetAdSetTargeting200ResponseUnmappedTargetingInclude
 type GetAdSetTargeting200ResponseUnmappedTargetingInclude struct {
-	And []GetAdSetTargeting200ResponseUnmappedTargetingIncludeAndInner `json:"and,omitempty"`
+	And                  []GetAdSetTargeting200ResponseUnmappedTargetingIncludeAndInner `json:"and,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdSetTargeting200ResponseUnmappedTargetingInclude GetAdSetTargeting200ResponseUnmappedTargetingInclude
 
 // NewGetAdSetTargeting200ResponseUnmappedTargetingInclude instantiates a new GetAdSetTargeting200ResponseUnmappedTargetingInclude object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetAdSetTargeting200ResponseUnmappedTargetingInclude) ToMap() (map[strin
 	if !IsNil(o.And) {
 		toSerialize["and"] = o.And
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdSetTargeting200ResponseUnmappedTargetingInclude) UnmarshalJSON(data []byte) (err error) {
+	varGetAdSetTargeting200ResponseUnmappedTargetingInclude := _GetAdSetTargeting200ResponseUnmappedTargetingInclude{}
+
+	err = json.Unmarshal(data, &varGetAdSetTargeting200ResponseUnmappedTargetingInclude)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdSetTargeting200ResponseUnmappedTargetingInclude(varGetAdSetTargeting200ResponseUnmappedTargetingInclude)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "and")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdSetTargeting200ResponseUnmappedTargetingInclude struct {

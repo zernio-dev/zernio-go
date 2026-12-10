@@ -22,8 +22,11 @@ var _ MappedNullable = &GetFacebookDemographics200ResponseDemographicsCountryInn
 type GetFacebookDemographics200ResponseDemographicsCountryInner struct {
 	Dimension *string `json:"dimension,omitempty"`
 	// Followers
-	Value *int32 `json:"value,omitempty"`
+	Value                *int32 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookDemographics200ResponseDemographicsCountryInner GetFacebookDemographics200ResponseDemographicsCountryInner
 
 // NewGetFacebookDemographics200ResponseDemographicsCountryInner instantiates a new GetFacebookDemographics200ResponseDemographicsCountryInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetFacebookDemographics200ResponseDemographicsCountryInner) ToMap() (map
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookDemographics200ResponseDemographicsCountryInner) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookDemographics200ResponseDemographicsCountryInner := _GetFacebookDemographics200ResponseDemographicsCountryInner{}
+
+	err = json.Unmarshal(data, &varGetFacebookDemographics200ResponseDemographicsCountryInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookDemographics200ResponseDemographicsCountryInner(varGetFacebookDemographics200ResponseDemographicsCountryInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dimension")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookDemographics200ResponseDemographicsCountryInner struct {

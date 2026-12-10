@@ -33,8 +33,11 @@ type OnBrandedCallingIdentityActionRequiredRequest struct {
 	Identity  *OnBrandedCallingIdentityStatusUpdatedRequestIdentity `json:"identity,omitempty"`
 	Reason    *string                                               `json:"reason,omitempty"`
 	// What to do, in words.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnBrandedCallingIdentityActionRequiredRequest OnBrandedCallingIdentityActionRequiredRequest
 
 // NewOnBrandedCallingIdentityActionRequiredRequest instantiates a new OnBrandedCallingIdentityActionRequiredRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -343,7 +346,40 @@ func (o OnBrandedCallingIdentityActionRequiredRequest) ToMap() (map[string]inter
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnBrandedCallingIdentityActionRequiredRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnBrandedCallingIdentityActionRequiredRequest := _OnBrandedCallingIdentityActionRequiredRequest{}
+
+	err = json.Unmarshal(data, &varOnBrandedCallingIdentityActionRequiredRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnBrandedCallingIdentityActionRequiredRequest(varOnBrandedCallingIdentityActionRequiredRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "identity")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnBrandedCallingIdentityActionRequiredRequest struct {

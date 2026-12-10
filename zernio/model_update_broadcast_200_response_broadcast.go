@@ -21,12 +21,15 @@ var _ MappedNullable = &UpdateBroadcast200ResponseBroadcast{}
 
 // UpdateBroadcast200ResponseBroadcast struct for UpdateBroadcast200ResponseBroadcast
 type UpdateBroadcast200ResponseBroadcast struct {
-	Id          *string    `json:"id,omitempty"`
-	Name        *string    `json:"name,omitempty"`
-	Description *string    `json:"description,omitempty"`
-	Status      *string    `json:"status,omitempty"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Description          *string    `json:"description,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBroadcast200ResponseBroadcast UpdateBroadcast200ResponseBroadcast
 
 // NewUpdateBroadcast200ResponseBroadcast instantiates a new UpdateBroadcast200ResponseBroadcast object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateBroadcast200ResponseBroadcast) ToMap() (map[string]interface{}, er
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBroadcast200ResponseBroadcast) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBroadcast200ResponseBroadcast := _UpdateBroadcast200ResponseBroadcast{}
+
+	err = json.Unmarshal(data, &varUpdateBroadcast200ResponseBroadcast)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBroadcast200ResponseBroadcast(varUpdateBroadcast200ResponseBroadcast)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBroadcast200ResponseBroadcast struct {

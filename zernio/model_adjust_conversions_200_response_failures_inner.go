@@ -21,10 +21,13 @@ var _ MappedNullable = &AdjustConversions200ResponseFailuresInner{}
 // AdjustConversions200ResponseFailuresInner struct for AdjustConversions200ResponseFailuresInner
 type AdjustConversions200ResponseFailuresInner struct {
 	// Index into the submitted adjustments array.
-	AdjustmentIndex *int32                                     `json:"adjustmentIndex,omitempty"`
-	Message         *string                                    `json:"message,omitempty"`
-	Code            *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
+	AdjustmentIndex      *int32                                     `json:"adjustmentIndex,omitempty"`
+	Message              *string                                    `json:"message,omitempty"`
+	Code                 *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdjustConversions200ResponseFailuresInner AdjustConversions200ResponseFailuresInner
 
 // NewAdjustConversions200ResponseFailuresInner instantiates a new AdjustConversions200ResponseFailuresInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o AdjustConversions200ResponseFailuresInner) ToMap() (map[string]interface
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdjustConversions200ResponseFailuresInner) UnmarshalJSON(data []byte) (err error) {
+	varAdjustConversions200ResponseFailuresInner := _AdjustConversions200ResponseFailuresInner{}
+
+	err = json.Unmarshal(data, &varAdjustConversions200ResponseFailuresInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdjustConversions200ResponseFailuresInner(varAdjustConversions200ResponseFailuresInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adjustmentIndex")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdjustConversions200ResponseFailuresInner struct {

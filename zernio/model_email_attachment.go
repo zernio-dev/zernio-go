@@ -20,13 +20,16 @@ var _ MappedNullable = &EmailAttachment{}
 
 // EmailAttachment struct for EmailAttachment
 type EmailAttachment struct {
-	Id          *string        `json:"id,omitempty"`
-	Filename    *string        `json:"filename,omitempty"`
-	ContentType *string        `json:"contentType,omitempty"`
-	Size        *int32         `json:"size,omitempty"`
-	IsInline    *bool          `json:"isInline,omitempty"`
-	ContentId   NullableString `json:"contentId,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Filename             *string        `json:"filename,omitempty"`
+	ContentType          *string        `json:"contentType,omitempty"`
+	Size                 *int32         `json:"size,omitempty"`
+	IsInline             *bool          `json:"isInline,omitempty"`
+	ContentId            NullableString `json:"contentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailAttachment EmailAttachment
 
 // NewEmailAttachment instantiates a new EmailAttachment object
 // This constructor will assign default values to properties that have it defined,
@@ -276,7 +279,38 @@ func (o EmailAttachment) ToMap() (map[string]interface{}, error) {
 	if o.ContentId.IsSet() {
 		toSerialize["contentId"] = o.ContentId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailAttachment) UnmarshalJSON(data []byte) (err error) {
+	varEmailAttachment := _EmailAttachment{}
+
+	err = json.Unmarshal(data, &varEmailAttachment)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailAttachment(varEmailAttachment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "isInline")
+		delete(additionalProperties, "contentId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailAttachment struct {

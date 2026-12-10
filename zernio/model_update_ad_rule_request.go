@@ -31,11 +31,14 @@ type UpdateAdRuleRequest struct {
 	Lifecycle  NullableAdRuleLifecycle `json:"lifecycle,omitempty"`
 	Conditions *AdRuleConditions       `json:"conditions,omitempty"`
 	// Each type at most once, and at most one of `pause`, `activate`, `adjust_budget`, `adjust_bid`, `adjust_target`, `reallocate_budget`, `duplicate` and `edit_name`.
-	Actions         []AdRuleAction  `json:"actions,omitempty"`
-	Schedule        *AdRuleSchedule `json:"schedule,omitempty"`
-	CooldownMinutes *int32          `json:"cooldownMinutes,omitempty"`
-	Enabled         *bool           `json:"enabled,omitempty"`
+	Actions              []AdRuleAction  `json:"actions,omitempty"`
+	Schedule             *AdRuleSchedule `json:"schedule,omitempty"`
+	CooldownMinutes      *int32          `json:"cooldownMinutes,omitempty"`
+	Enabled              *bool           `json:"enabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdRuleRequest UpdateAdRuleRequest
 
 // NewUpdateAdRuleRequest instantiates a new UpdateAdRuleRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -462,7 +465,43 @@ func (o UpdateAdRuleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdRuleRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdRuleRequest := _UpdateAdRuleRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAdRuleRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdRuleRequest(varUpdateAdRuleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "campaignIds")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "lifecycle")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "cooldownMinutes")
+		delete(additionalProperties, "enabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdRuleRequest struct {

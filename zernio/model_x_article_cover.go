@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &XArticleCover{}
 // XArticleCover struct for XArticleCover
 type XArticleCover struct {
 	// Public JPG, JPEG, PNG, or WebP URL. GIF, MP4, AVIF, extensionless URLs, and caller-supplied native media IDs are rejected.
-	Url     string  `json:"url" validate:"regexp=^https?:\\/\\/.+\\\\.(?:[jJ][pP][eE]?[gG]|[pP][nN][gG]|[wW][eE][bB][pP])(?:[?#].*)?$"`
-	AltText *string `json:"altText,omitempty"`
+	Url                  string  `json:"url" validate:"regexp=^https?:\\/\\/.+\\\\.(?:[jJ][pP][eE]?[gG]|[pP][nN][gG]|[wW][eE][bB][pP])(?:[?#].*)?$"`
+	AltText              *string `json:"altText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleCover XArticleCover
@@ -117,6 +117,11 @@ func (o XArticleCover) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AltText) {
 		toSerialize["altText"] = o.AltText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *XArticleCover) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleCover := _XArticleCover{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleCover)
+	err = json.Unmarshal(data, &varXArticleCover)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleCover(varXArticleCover)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "altText")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

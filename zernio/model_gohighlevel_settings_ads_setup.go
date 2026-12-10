@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type GohighlevelSettingsAdsSetup struct {
 	// The profile has an ad account that can receive conversions. Always true while ruleTakesGohighlevel is true.
 	HasAdAccount bool `json:"hasAdAccount"`
 	// The ad accounts of each platform where the profile has several and no forwarding rule yet: pick one with a forwarding rule (createForwardingRule). Empty while ruleTakesGohighlevel is true.
-	AdAccountsToChoose []GohighlevelSettingsAdsSetupAdAccountsToChooseInner `json:"adAccountsToChoose"`
+	AdAccountsToChoose   []GohighlevelSettingsAdsSetupAdAccountsToChooseInner `json:"adAccountsToChoose"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelSettingsAdsSetup GohighlevelSettingsAdsSetup
@@ -137,6 +137,11 @@ func (o GohighlevelSettingsAdsSetup) ToMap() (map[string]interface{}, error) {
 	toSerialize["ruleTakesGohighlevel"] = o.RuleTakesGohighlevel
 	toSerialize["hasAdAccount"] = o.HasAdAccount
 	toSerialize["adAccountsToChoose"] = o.AdAccountsToChoose
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *GohighlevelSettingsAdsSetup) UnmarshalJSON(data []byte) (err error) {
 
 	varGohighlevelSettingsAdsSetup := _GohighlevelSettingsAdsSetup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelSettingsAdsSetup)
+	err = json.Unmarshal(data, &varGohighlevelSettingsAdsSetup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelSettingsAdsSetup(varGohighlevelSettingsAdsSetup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ruleTakesGohighlevel")
+		delete(additionalProperties, "hasAdAccount")
+		delete(additionalProperties, "adAccountsToChoose")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

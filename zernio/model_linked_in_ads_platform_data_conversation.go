@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,9 +30,10 @@ type LinkedInAdsPlatformDataConversation struct {
 	// Terms shown at the bottom of the message.
 	Footer *string `json:"footer,omitempty"`
 	// Conversation headline. Defaults to the first message's first line.
-	Headline       *string                                            `json:"headline,omitempty"`
-	FirstMessageId string                                             `json:"firstMessageId"`
-	Messages       []LinkedInAdsPlatformDataConversationMessagesInner `json:"messages"`
+	Headline             *string                                            `json:"headline,omitempty"`
+	FirstMessageId       string                                             `json:"firstMessageId"`
+	Messages             []LinkedInAdsPlatformDataConversationMessagesInner `json:"messages"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataConversation LinkedInAdsPlatformDataConversation
@@ -283,6 +283,11 @@ func (o LinkedInAdsPlatformDataConversation) ToMap() (map[string]interface{}, er
 	}
 	toSerialize["firstMessageId"] = o.FirstMessageId
 	toSerialize["messages"] = o.Messages
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -312,15 +317,26 @@ func (o *LinkedInAdsPlatformDataConversation) UnmarshalJSON(data []byte) (err er
 
 	varLinkedInAdsPlatformDataConversation := _LinkedInAdsPlatformDataConversation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataConversation)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataConversation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataConversation(varLinkedInAdsPlatformDataConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "footer")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "firstMessageId")
+		delete(additionalProperties, "messages")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

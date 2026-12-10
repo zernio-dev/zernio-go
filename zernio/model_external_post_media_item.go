@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type ExternalPostMediaItem struct {
 	// unavailable means the media file could not be retrieved (url is null or, for LinkedIn videos, a cover image standing in for the file). available or absent means the file is available at url (older synced items omit the field).
 	MediaStatus *string `json:"mediaStatus,omitempty"`
 	// Why the file is missing. platform_withheld means the platform declined to return it and retrying will not help.
-	UnavailableReason *string `json:"unavailableReason,omitempty"`
+	UnavailableReason    *string `json:"unavailableReason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ExternalPostMediaItem ExternalPostMediaItem
@@ -221,6 +221,11 @@ func (o ExternalPostMediaItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UnavailableReason) {
 		toSerialize["unavailableReason"] = o.UnavailableReason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -249,15 +254,24 @@ func (o *ExternalPostMediaItem) UnmarshalJSON(data []byte) (err error) {
 
 	varExternalPostMediaItem := _ExternalPostMediaItem{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varExternalPostMediaItem)
+	err = json.Unmarshal(data, &varExternalPostMediaItem)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ExternalPostMediaItem(varExternalPostMediaItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnail")
+		delete(additionalProperties, "mediaStatus")
+		delete(additionalProperties, "unavailableReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

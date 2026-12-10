@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectImpactCredentials200Response{}
 
 // ConnectImpactCredentials200Response struct for ConnectImpactCredentials200Response
 type ConnectImpactCredentials200Response struct {
-	AccountId     *string `json:"accountId,omitempty"`
-	DestinationId *string `json:"destinationId,omitempty"`
-	AccountName   *string `json:"accountName,omitempty"`
-	RedirectUrl   *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	DestinationId        *string `json:"destinationId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectImpactCredentials200Response ConnectImpactCredentials200Response
 
 // NewConnectImpactCredentials200Response instantiates a new ConnectImpactCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectImpactCredentials200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectImpactCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectImpactCredentials200Response := _ConnectImpactCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectImpactCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectImpactCredentials200Response(varConnectImpactCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectImpactCredentials200Response struct {

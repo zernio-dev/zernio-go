@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdSetTargeting200ResponseUnmappedTargeting{}
 
 // GetAdSetTargeting200ResponseUnmappedTargeting LinkedIn only. Live targeting facets `targeting` cannot express, in LinkedIn's targetingCriteria shape (`include.and` OR clauses, `exclude.or`). Null when everything maps.
 type GetAdSetTargeting200ResponseUnmappedTargeting struct {
-	Include *GetAdSetTargeting200ResponseUnmappedTargetingInclude         `json:"include,omitempty"`
-	Exclude *GetAdSetTargeting200ResponseUnmappedTargetingIncludeAndInner `json:"exclude,omitempty"`
+	Include              *GetAdSetTargeting200ResponseUnmappedTargetingInclude         `json:"include,omitempty"`
+	Exclude              *GetAdSetTargeting200ResponseUnmappedTargetingIncludeAndInner `json:"exclude,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdSetTargeting200ResponseUnmappedTargeting GetAdSetTargeting200ResponseUnmappedTargeting
 
 // NewGetAdSetTargeting200ResponseUnmappedTargeting instantiates a new GetAdSetTargeting200ResponseUnmappedTargeting object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdSetTargeting200ResponseUnmappedTargeting) ToMap() (map[string]inter
 	if !IsNil(o.Exclude) {
 		toSerialize["exclude"] = o.Exclude
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdSetTargeting200ResponseUnmappedTargeting) UnmarshalJSON(data []byte) (err error) {
+	varGetAdSetTargeting200ResponseUnmappedTargeting := _GetAdSetTargeting200ResponseUnmappedTargeting{}
+
+	err = json.Unmarshal(data, &varGetAdSetTargeting200ResponseUnmappedTargeting)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdSetTargeting200ResponseUnmappedTargeting(varGetAdSetTargeting200ResponseUnmappedTargeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "include")
+		delete(additionalProperties, "exclude")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdSetTargeting200ResponseUnmappedTargeting struct {

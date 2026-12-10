@@ -23,9 +23,12 @@ var _ MappedNullable = &GetInboxConversationMessages200ResponseMessagesInnerReac
 type GetInboxConversationMessages200ResponseMessagesInnerReactionsInner struct {
 	Emoji *string `json:"emoji,omitempty"`
 	// true if the connected account reacted, false if the contact did.
-	FromMe    *bool      `json:"fromMe,omitempty"`
-	ReactedAt *time.Time `json:"reactedAt,omitempty"`
+	FromMe               *bool      `json:"fromMe,omitempty"`
+	ReactedAt            *time.Time `json:"reactedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationMessages200ResponseMessagesInnerReactionsInner GetInboxConversationMessages200ResponseMessagesInnerReactionsInner
 
 // NewGetInboxConversationMessages200ResponseMessagesInnerReactionsInner instantiates a new GetInboxConversationMessages200ResponseMessagesInnerReactionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetInboxConversationMessages200ResponseMessagesInnerReactionsInner) ToMa
 	if !IsNil(o.ReactedAt) {
 		toSerialize["reactedAt"] = o.ReactedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationMessages200ResponseMessagesInnerReactionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationMessages200ResponseMessagesInnerReactionsInner := _GetInboxConversationMessages200ResponseMessagesInnerReactionsInner{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationMessages200ResponseMessagesInnerReactionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationMessages200ResponseMessagesInnerReactionsInner(varGetInboxConversationMessages200ResponseMessagesInnerReactionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "emoji")
+		delete(additionalProperties, "fromMe")
+		delete(additionalProperties, "reactedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationMessages200ResponseMessagesInnerReactionsInner struct {

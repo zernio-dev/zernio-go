@@ -21,21 +21,24 @@ var _ MappedNullable = &CommerceCustomer{}
 
 // CommerceCustomer struct for CommerceCustomer
 type CommerceCustomer struct {
-	Id             *string                 `json:"id,omitempty"`
-	AccountId      *string                 `json:"accountId,omitempty"`
-	Platform       *string                 `json:"platform,omitempty"`
-	FirstName      NullableString          `json:"firstName,omitempty"`
-	LastName       NullableString          `json:"lastName,omitempty"`
-	Email          NullableString          `json:"email,omitempty"`
-	Phone          NullableString          `json:"phone,omitempty"`
-	OrdersCount    *int32                  `json:"ordersCount,omitempty"`
-	TotalSpent     *CommerceMoney          `json:"totalSpent,omitempty"`
-	Tags           []string                `json:"tags,omitempty"`
-	Note           NullableString          `json:"note,omitempty"`
-	CreatedAt      *time.Time              `json:"createdAt,omitempty"`
-	UpdatedAt      *time.Time              `json:"updatedAt,omitempty"`
-	DefaultAddress NullableCommerceAddress `json:"defaultAddress,omitempty"`
+	Id                   *string                 `json:"id,omitempty"`
+	AccountId            *string                 `json:"accountId,omitempty"`
+	Platform             *string                 `json:"platform,omitempty"`
+	FirstName            NullableString          `json:"firstName,omitempty"`
+	LastName             NullableString          `json:"lastName,omitempty"`
+	Email                NullableString          `json:"email,omitempty"`
+	Phone                NullableString          `json:"phone,omitempty"`
+	OrdersCount          *int32                  `json:"ordersCount,omitempty"`
+	TotalSpent           *CommerceMoney          `json:"totalSpent,omitempty"`
+	Tags                 []string                `json:"tags,omitempty"`
+	Note                 NullableString          `json:"note,omitempty"`
+	CreatedAt            *time.Time              `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time              `json:"updatedAt,omitempty"`
+	DefaultAddress       NullableCommerceAddress `json:"defaultAddress,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceCustomer CommerceCustomer
 
 // NewCommerceCustomer instantiates a new CommerceCustomer object
 // This constructor will assign default values to properties that have it defined,
@@ -620,7 +623,46 @@ func (o CommerceCustomer) ToMap() (map[string]interface{}, error) {
 	if o.DefaultAddress.IsSet() {
 		toSerialize["defaultAddress"] = o.DefaultAddress.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceCustomer) UnmarshalJSON(data []byte) (err error) {
+	varCommerceCustomer := _CommerceCustomer{}
+
+	err = json.Unmarshal(data, &varCommerceCustomer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceCustomer(varCommerceCustomer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "ordersCount")
+		delete(additionalProperties, "totalSpent")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "defaultAddress")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceCustomer struct {

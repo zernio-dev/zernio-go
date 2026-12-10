@@ -20,12 +20,15 @@ var _ MappedNullable = &CreateImapAccountRequestImap{}
 
 // CreateImapAccountRequestImap Leave out to use discovery. username defaults to the email.
 type CreateImapAccountRequestImap struct {
-	Host     *string `json:"host,omitempty"`
-	Port     *int32  `json:"port,omitempty"`
-	Security *string `json:"security,omitempty"`
-	Username *string `json:"username,omitempty"`
-	Password *string `json:"password,omitempty"`
+	Host                 *string `json:"host,omitempty"`
+	Port                 *int32  `json:"port,omitempty"`
+	Security             *string `json:"security,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	Password             *string `json:"password,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateImapAccountRequestImap CreateImapAccountRequestImap
 
 // NewCreateImapAccountRequestImap instantiates a new CreateImapAccountRequestImap object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o CreateImapAccountRequestImap) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Password) {
 		toSerialize["password"] = o.Password
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateImapAccountRequestImap) UnmarshalJSON(data []byte) (err error) {
+	varCreateImapAccountRequestImap := _CreateImapAccountRequestImap{}
+
+	err = json.Unmarshal(data, &varCreateImapAccountRequestImap)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateImapAccountRequestImap(varCreateImapAccountRequestImap)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "port")
+		delete(additionalProperties, "security")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "password")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateImapAccountRequestImap struct {

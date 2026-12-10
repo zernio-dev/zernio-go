@@ -22,8 +22,11 @@ var _ MappedNullable = &GoogleAnalyticsReportMetricHeadersInner{}
 type GoogleAnalyticsReportMetricHeadersInner struct {
 	Name *string `json:"name,omitempty"`
 	// Google metric type, e.g. TYPE_INTEGER, TYPE_FLOAT, TYPE_SECONDS, TYPE_CURRENCY.
-	Type *string `json:"type,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAnalyticsReportMetricHeadersInner GoogleAnalyticsReportMetricHeadersInner
 
 // NewGoogleAnalyticsReportMetricHeadersInner instantiates a new GoogleAnalyticsReportMetricHeadersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GoogleAnalyticsReportMetricHeadersInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAnalyticsReportMetricHeadersInner) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAnalyticsReportMetricHeadersInner := _GoogleAnalyticsReportMetricHeadersInner{}
+
+	err = json.Unmarshal(data, &varGoogleAnalyticsReportMetricHeadersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAnalyticsReportMetricHeadersInner(varGoogleAnalyticsReportMetricHeadersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAnalyticsReportMetricHeadersInner struct {

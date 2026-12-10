@@ -37,55 +37,35 @@ func LinkedInLeadFormPlatformDataQuestionsInnerOneOf1AsLinkedInLeadFormPlatformD
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *LinkedInLeadFormPlatformDataQuestionsInner) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into LinkedInLeadFormPlatformDataQuestionsInnerOneOf
-	err = newStrictDecoder(data).Decode(&dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf)
-	if err == nil {
-		jsonLinkedInLeadFormPlatformDataQuestionsInnerOneOf, _ := json.Marshal(dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf)
-		if string(jsonLinkedInLeadFormPlatformDataQuestionsInnerOneOf) == "{}" { // empty struct
-			dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf = nil
-		} else {
-			if err = validator.Validate(dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf); err != nil {
-				dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf, validator.Validate),
+		fitVariant(data, &dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf = nil
 	}
-
-	// try to unmarshal data into LinkedInLeadFormPlatformDataQuestionsInnerOneOf1
-	err = newStrictDecoder(data).Decode(&dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1)
-	if err == nil {
-		jsonLinkedInLeadFormPlatformDataQuestionsInnerOneOf1, _ := json.Marshal(dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1)
-		if string(jsonLinkedInLeadFormPlatformDataQuestionsInnerOneOf1) == "{}" { // empty struct
-			dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1); err != nil {
-				dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf = nil
-		dst.LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(LinkedInLeadFormPlatformDataQuestionsInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(LinkedInLeadFormPlatformDataQuestionsInner)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateAccountCallouts200Response{}
 
 // UpdateAccountCallouts200Response struct for UpdateAccountCallouts200Response
 type UpdateAccountCallouts200Response struct {
-	Updated    *int32  `json:"updated,omitempty"`
-	CustomerId *string `json:"customerId,omitempty"`
+	Updated              *int32  `json:"updated,omitempty"`
+	CustomerId           *string `json:"customerId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAccountCallouts200Response UpdateAccountCallouts200Response
 
 // NewUpdateAccountCallouts200Response instantiates a new UpdateAccountCallouts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateAccountCallouts200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.CustomerId) {
 		toSerialize["customerId"] = o.CustomerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAccountCallouts200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAccountCallouts200Response := _UpdateAccountCallouts200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAccountCallouts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAccountCallouts200Response(varUpdateAccountCallouts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "customerId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAccountCallouts200Response struct {

@@ -31,9 +31,12 @@ type UpdateHubSpotSettingsRequest struct {
 	// Send each deal that becomes closed won as a Purchase to the profile's event destinations, about every 15 minutes. Requires the portal to have granted `crm.objects.deals.read`; otherwise 400. Deals closed before it was turned on are not sent.
 	ReportDeals *bool `json:"reportDeals,omitempty"`
 	// Count each closed-won deal as a sale with its amount on the ad campaign that brought its contact, in `GET /v1/ads/campaign-results` and ad rules. Requires `crm.objects.deals.read`; otherwise 400. Turning it on fills in the deals of the last 90 days, never sent to the ad platforms.
-	UseDealsAsResults *bool                                       `json:"useDealsAsResults,omitempty"`
-	QualifiedLeads    *UpdateHubSpotSettingsRequestQualifiedLeads `json:"qualifiedLeads,omitempty"`
+	UseDealsAsResults    *bool                                       `json:"useDealsAsResults,omitempty"`
+	QualifiedLeads       *UpdateHubSpotSettingsRequestQualifiedLeads `json:"qualifiedLeads,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateHubSpotSettingsRequest UpdateHubSpotSettingsRequest
 
 // NewUpdateHubSpotSettingsRequest instantiates a new UpdateHubSpotSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -307,7 +310,39 @@ func (o UpdateHubSpotSettingsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.QualifiedLeads) {
 		toSerialize["qualifiedLeads"] = o.QualifiedLeads
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateHubSpotSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateHubSpotSettingsRequest := _UpdateHubSpotSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateHubSpotSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateHubSpotSettingsRequest(varUpdateHubSpotSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "syncContacts")
+		delete(additionalProperties, "logMessages")
+		delete(additionalProperties, "logDeliveryStatus")
+		delete(additionalProperties, "contactDefaults")
+		delete(additionalProperties, "reportDeals")
+		delete(additionalProperties, "useDealsAsResults")
+		delete(additionalProperties, "qualifiedLeads")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateHubSpotSettingsRequest struct {

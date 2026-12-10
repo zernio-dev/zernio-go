@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,6 +36,7 @@ type GetAnalyticsAddonAccess200Response struct {
 	Analytics      GetAnalyticsAddonAccess200ResponseAnalytics `json:"analytics"`
 	// Access comes from the team or workspace owner.
 	InheritedFromRootUser bool `json:"inheritedFromRootUser"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _GetAnalyticsAddonAccess200Response GetAnalyticsAddonAccess200Response
@@ -339,6 +339,11 @@ func (o GetAnalyticsAddonAccess200Response) ToMap() (map[string]interface{}, err
 	toSerialize["plan"] = o.Plan
 	toSerialize["analytics"] = o.Analytics
 	toSerialize["inheritedFromRootUser"] = o.InheritedFromRootUser
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -374,15 +379,29 @@ func (o *GetAnalyticsAddonAccess200Response) UnmarshalJSON(data []byte) (err err
 
 	varGetAnalyticsAddonAccess200Response := _GetAnalyticsAddonAccess200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAnalyticsAddonAccess200Response)
+	err = json.Unmarshal(data, &varGetAnalyticsAddonAccess200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAnalyticsAddonAccess200Response(varGetAnalyticsAddonAccess200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasAccess")
+		delete(additionalProperties, "required")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "canAddToSubscription")
+		delete(additionalProperties, "isAppSumoUser")
+		delete(additionalProperties, "appSumoTier")
+		delete(additionalProperties, "trialAvailable")
+		delete(additionalProperties, "plan")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "inheritedFromRootUser")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateTransferRequestReference{}
 
 // CreateTransferRequestReference struct for CreateTransferRequestReference
 type CreateTransferRequestReference struct {
-	Type string `json:"type"`
-	Id   string `json:"id"`
+	Type                 string `json:"type"`
+	Id                   string `json:"id"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTransferRequestReference CreateTransferRequestReference
@@ -107,6 +107,11 @@ func (o CreateTransferRequestReference) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["id"] = o.Id
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateTransferRequestReference) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateTransferRequestReference := _CreateTransferRequestReference{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTransferRequestReference)
+	err = json.Unmarshal(data, &varCreateTransferRequestReference)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTransferRequestReference(varCreateTransferRequestReference)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit struct {
 	// Daily budgets running on Google now, summed.
 	AppliedCents *int32 `json:"appliedCents,omitempty"`
 	// Your own daily budgets, summed.
-	RequestedCents *int32 `json:"requestedCents,omitempty"`
+	RequestedCents       *int32 `json:"requestedCents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit
 
 // NewGetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit instantiates a new GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit) ToMap(
 	if !IsNil(o.RequestedCents) {
 		toSerialize["requestedCents"] = o.RequestedCents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit) UnmarshalJSON(data []byte) (err error) {
+	varGetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit := _GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit{}
+
+	err = json.Unmarshal(data, &varGetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit(varGetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "appliedCents")
+		delete(additionalProperties, "requestedCents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit struct {

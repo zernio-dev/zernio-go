@@ -23,32 +23,27 @@ type UpdateAdSetRequestRegionalRegulationIdentitiesValue struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *UpdateAdSetRequestRegionalRegulationIdentitiesValue) UnmarshalJSON(data []byte) error {
-	var err error
-	// try to unmarshal JSON data into Int32
-	err = json.Unmarshal(data, &dst.Int32)
-	if err == nil {
-		jsonInt32, _ := json.Marshal(dst.Int32)
-		if string(jsonInt32) == "{}" { // empty struct
-			dst.Int32 = nil
-		} else {
-			return nil // data stored in dst.Int32, return on the first match
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.Int32, nil),
+		fitVariant(data, &dst.String, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.Int32 = nil
 	}
-
-	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
-	if err == nil {
-		jsonString, _ := json.Marshal(dst.String)
-		if string(jsonString) == "{}" { // empty struct
-			dst.String = nil
-		} else {
-			return nil // data stored in dst.String, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.String = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(UpdateAdSetRequestRegionalRegulationIdentitiesValue)")

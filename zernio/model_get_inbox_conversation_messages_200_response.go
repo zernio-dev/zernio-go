@@ -24,10 +24,13 @@ type GetInboxConversationMessages200Response struct {
 	Status     *string                                          `json:"status,omitempty"`
 	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
 	// Sort order actually applied to the returned page. May differ from the requested `sortOrder` for Facebook and Bluesky (always `desc` regardless of request).
-	SortOrderApplied *string                                                `json:"sortOrderApplied,omitempty"`
-	Messages         []GetInboxConversationMessages200ResponseMessagesInner `json:"messages,omitempty"`
-	LastUpdated      *time.Time                                             `json:"lastUpdated,omitempty"`
+	SortOrderApplied     *string                                                `json:"sortOrderApplied,omitempty"`
+	Messages             []GetInboxConversationMessages200ResponseMessagesInner `json:"messages,omitempty"`
+	LastUpdated          *time.Time                                             `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationMessages200Response GetInboxConversationMessages200Response
 
 // NewGetInboxConversationMessages200Response instantiates a new GetInboxConversationMessages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o GetInboxConversationMessages200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationMessages200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationMessages200Response := _GetInboxConversationMessages200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationMessages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationMessages200Response(varGetInboxConversationMessages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "sortOrderApplied")
+		delete(additionalProperties, "messages")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationMessages200Response struct {

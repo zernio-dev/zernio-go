@@ -21,13 +21,16 @@ var _ MappedNullable = &InlineObject3Data{}
 // InlineObject3Data struct for InlineObject3Data
 type InlineObject3Data struct {
 	// The account id to use with every email, calendar, files and contacts endpoint.
-	Id              *string `json:"_id,omitempty"`
-	Platform        *string `json:"platform,omitempty"`
-	Username        *string `json:"username,omitempty"`
-	DisplayName     *string `json:"displayName,omitempty"`
-	ProfileId       *string `json:"profileId,omitempty"`
-	OrgConnectionId *string `json:"orgConnectionId,omitempty"`
+	Id                   *string `json:"_id,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	OrgConnectionId      *string `json:"orgConnectionId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject3Data InlineObject3Data
 
 // NewInlineObject3Data instantiates a new InlineObject3Data object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o InlineObject3Data) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OrgConnectionId) {
 		toSerialize["orgConnectionId"] = o.OrgConnectionId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject3Data) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject3Data := _InlineObject3Data{}
+
+	err = json.Unmarshal(data, &varInlineObject3Data)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject3Data(varInlineObject3Data)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "orgConnectionId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject3Data struct {

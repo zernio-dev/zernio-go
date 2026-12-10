@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type EmailMessagePatch struct {
 	// Labels to add, by id or name (case-insensitive). The message stays where it is. On Outlook these are category names; a name not yet in the mailbox is created on the message.
 	AddLabels []string `json:"addLabels,omitempty"`
 	// Labels to remove, by id or name. A label cannot be both added and removed in one request.
-	RemoveLabels []string `json:"removeLabels,omitempty"`
+	RemoveLabels         []string `json:"removeLabels,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EmailMessagePatch EmailMessagePatch
@@ -263,6 +263,11 @@ func (o EmailMessagePatch) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RemoveLabels) {
 		toSerialize["removeLabels"] = o.RemoveLabels
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -290,15 +295,25 @@ func (o *EmailMessagePatch) UnmarshalJSON(data []byte) (err error) {
 
 	varEmailMessagePatch := _EmailMessagePatch{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEmailMessagePatch)
+	err = json.Unmarshal(data, &varEmailMessagePatch)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EmailMessagePatch(varEmailMessagePatch)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "unread")
+		delete(additionalProperties, "starred")
+		delete(additionalProperties, "folder")
+		delete(additionalProperties, "addLabels")
+		delete(additionalProperties, "removeLabels")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

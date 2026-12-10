@@ -20,10 +20,13 @@ var _ MappedNullable = &BrandedCallingIdentityReviewRequest{}
 
 // BrandedCallingIdentityReviewRequest The open change request as points; answer each by id in reviewAnswers on PATCH.
 type BrandedCallingIdentityReviewRequest struct {
-	Id     *string                                          `json:"id,omitempty"`
-	Intro  *string                                          `json:"intro,omitempty"`
-	Points []BrandedCallingIdentityReviewRequestPointsInner `json:"points,omitempty"`
+	Id                   *string                                          `json:"id,omitempty"`
+	Intro                *string                                          `json:"intro,omitempty"`
+	Points               []BrandedCallingIdentityReviewRequestPointsInner `json:"points,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentityReviewRequest BrandedCallingIdentityReviewRequest
 
 // NewBrandedCallingIdentityReviewRequest instantiates a new BrandedCallingIdentityReviewRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BrandedCallingIdentityReviewRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Points) {
 		toSerialize["points"] = o.Points
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentityReviewRequest) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentityReviewRequest := _BrandedCallingIdentityReviewRequest{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentityReviewRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentityReviewRequest(varBrandedCallingIdentityReviewRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "intro")
+		delete(additionalProperties, "points")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentityReviewRequest struct {

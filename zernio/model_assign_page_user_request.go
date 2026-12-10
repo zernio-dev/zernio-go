@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,8 +30,9 @@ type AssignPageUserRequest struct {
 	// Business portfolio the user belongs to.
 	BusinessId string `json:"businessId"`
 	// Business-scoped user id from GET /v1/ads/businesses/users.
-	UserId string   `json:"userId"`
-	Tasks  []string `json:"tasks"`
+	UserId               string   `json:"userId"`
+	Tasks                []string `json:"tasks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AssignPageUserRequest AssignPageUserRequest
@@ -229,6 +229,11 @@ func (o AssignPageUserRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["businessId"] = o.BusinessId
 	toSerialize["userId"] = o.UserId
 	toSerialize["tasks"] = o.Tasks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -260,15 +265,25 @@ func (o *AssignPageUserRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAssignPageUserRequest := _AssignPageUserRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAssignPageUserRequest)
+	err = json.Unmarshal(data, &varAssignPageUserRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AssignPageUserRequest(varAssignPageUserRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "tasks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

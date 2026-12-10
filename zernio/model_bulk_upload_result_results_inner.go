@@ -27,8 +27,11 @@ type BulkUploadResultResultsInner struct {
 	// ID of the created post. Present only when `ok` is true and not a dry run.
 	CreatedPostId *string `json:"createdPostId,omitempty"`
 	// Machine-readable failure codes for this row. Present only when `ok` is false. Examples: `unknown_profile:<id>`, `no_account_for_platform:<platform>`, `schedule_time_missing`, `rate_limited:<platform>:@<username>:<remaining>`.
-	Errors []string `json:"errors,omitempty"`
+	Errors               []string `json:"errors,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkUploadResultResultsInner BulkUploadResultResultsInner
 
 // NewBulkUploadResultResultsInner instantiates a new BulkUploadResultResultsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o BulkUploadResultResultsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Errors) {
 		toSerialize["errors"] = o.Errors
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkUploadResultResultsInner) UnmarshalJSON(data []byte) (err error) {
+	varBulkUploadResultResultsInner := _BulkUploadResultResultsInner{}
+
+	err = json.Unmarshal(data, &varBulkUploadResultResultsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkUploadResultResultsInner(varBulkUploadResultResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "rowIndex")
+		delete(additionalProperties, "ok")
+		delete(additionalProperties, "createdPostId")
+		delete(additionalProperties, "errors")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkUploadResultResultsInner struct {

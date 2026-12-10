@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -49,8 +48,9 @@ type SubmitWhatsAppNumberKycRequest struct {
 	// requirementId → textual value
 	Values map[string]string `json:"values,omitempty"`
 	// One per document requirement. Each is EITHER inline base64 OR a `documentId` returned by POST /v1/whatsapp/phone-numbers/kyc/upload-document (use the upload endpoint for large files to stay under the request-size limit).
-	Documents []RemediatePhoneNumberRequestDocumentsInner `json:"documents,omitempty"`
-	Address   *SubmitPhoneNumberKycRequestAddress         `json:"address,omitempty"`
+	Documents            []RemediatePhoneNumberRequestDocumentsInner `json:"documents,omitempty"`
+	Address              *SubmitPhoneNumberKycRequestAddress         `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitWhatsAppNumberKycRequest SubmitWhatsAppNumberKycRequest
@@ -628,6 +628,11 @@ func (o SubmitWhatsAppNumberKycRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -656,15 +661,35 @@ func (o *SubmitWhatsAppNumberKycRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSubmitWhatsAppNumberKycRequest := _SubmitWhatsAppNumberKycRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitWhatsAppNumberKycRequest)
+	err = json.Unmarshal(data, &varSubmitWhatsAppNumberKycRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitWhatsAppNumberKycRequest(varSubmitWhatsAppNumberKycRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "submissionId")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "reuse")
+		delete(additionalProperties, "reuseOptionId")
+		delete(additionalProperties, "reuseFrom")
+		delete(additionalProperties, "areaCode")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "preOrder")
+		delete(additionalProperties, "endUserFirstName")
+		delete(additionalProperties, "endUserLastName")
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "documents")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

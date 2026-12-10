@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &FetchGoogleBusinessVerificationOptionsRequest{}
 type FetchGoogleBusinessVerificationOptionsRequest struct {
 	LanguageCode string `json:"languageCode"`
 	// ServiceBusinessContext. Required for service-area businesses (must include the service address).
-	Context map[string]interface{} `json:"context,omitempty"`
+	Context              map[string]interface{} `json:"context,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FetchGoogleBusinessVerificationOptionsRequest FetchGoogleBusinessVerificationOptionsRequest
@@ -117,6 +117,11 @@ func (o FetchGoogleBusinessVerificationOptionsRequest) ToMap() (map[string]inter
 	if !IsNil(o.Context) {
 		toSerialize["context"] = o.Context
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *FetchGoogleBusinessVerificationOptionsRequest) UnmarshalJSON(data []byt
 
 	varFetchGoogleBusinessVerificationOptionsRequest := _FetchGoogleBusinessVerificationOptionsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFetchGoogleBusinessVerificationOptionsRequest)
+	err = json.Unmarshal(data, &varFetchGoogleBusinessVerificationOptionsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FetchGoogleBusinessVerificationOptionsRequest(varFetchGoogleBusinessVerificationOptionsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "context")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

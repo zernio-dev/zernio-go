@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &GoogleDemandGenAudienceAgeRangesInner{}
 type GoogleDemandGenAudienceAgeRangesInner struct {
 	Min int32 `json:"min"`
 	// Omit for no upper bound.
-	Max *int32 `json:"max,omitempty"`
+	Max                  *int32 `json:"max,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleDemandGenAudienceAgeRangesInner GoogleDemandGenAudienceAgeRangesInner
@@ -117,6 +117,11 @@ func (o GoogleDemandGenAudienceAgeRangesInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Max) {
 		toSerialize["max"] = o.Max
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *GoogleDemandGenAudienceAgeRangesInner) UnmarshalJSON(data []byte) (err 
 
 	varGoogleDemandGenAudienceAgeRangesInner := _GoogleDemandGenAudienceAgeRangesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleDemandGenAudienceAgeRangesInner)
+	err = json.Unmarshal(data, &varGoogleDemandGenAudienceAgeRangesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleDemandGenAudienceAgeRangesInner(varGoogleDemandGenAudienceAgeRangesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "min")
+		delete(additionalProperties, "max")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

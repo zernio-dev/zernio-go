@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &XArticleInlineStyleRange{}
 
 // XArticleInlineStyleRange The offset plus length must not exceed the containing block's text length.
 type XArticleInlineStyleRange struct {
-	Offset int32  `json:"offset"`
-	Length int32  `json:"length"`
-	Style  string `json:"style"`
+	Offset               int32  `json:"offset"`
+	Length               int32  `json:"length"`
+	Style                string `json:"style"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleInlineStyleRange XArticleInlineStyleRange
@@ -134,6 +134,11 @@ func (o XArticleInlineStyleRange) ToMap() (map[string]interface{}, error) {
 	toSerialize["offset"] = o.Offset
 	toSerialize["length"] = o.Length
 	toSerialize["style"] = o.Style
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *XArticleInlineStyleRange) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleInlineStyleRange := _XArticleInlineStyleRange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleInlineStyleRange)
+	err = json.Unmarshal(data, &varXArticleInlineStyleRange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleInlineStyleRange(varXArticleInlineStyleRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "length")
+		delete(additionalProperties, "style")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

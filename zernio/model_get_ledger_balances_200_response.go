@@ -24,8 +24,11 @@ type GetLedgerBalances200Response struct {
 	ScopeId   *string `json:"scopeId,omitempty"`
 	Currency  *string `json:"currency,omitempty"`
 	// Bucket name to balance in cents (credits minus debits)
-	Balances map[string]int32 `json:"balances,omitempty"`
+	Balances             map[string]int32 `json:"balances,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLedgerBalances200Response GetLedgerBalances200Response
 
 // NewGetLedgerBalances200Response instantiates a new GetLedgerBalances200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetLedgerBalances200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Balances) {
 		toSerialize["balances"] = o.Balances
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLedgerBalances200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLedgerBalances200Response := _GetLedgerBalances200Response{}
+
+	err = json.Unmarshal(data, &varGetLedgerBalances200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLedgerBalances200Response(varGetLedgerBalances200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "scopeType")
+		delete(additionalProperties, "scopeId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "balances")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLedgerBalances200Response struct {

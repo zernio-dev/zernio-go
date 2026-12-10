@@ -31,11 +31,14 @@ type WebhookPayloadCallRecordingReadyCall struct {
 	// Consumer wa_id / E.164
 	From *string `json:"from,omitempty"`
 	// Business number (E.164)
-	To             *string `json:"to,omitempty"`
-	ContactId      *string `json:"contactId,omitempty"`
-	ConversationId *string `json:"conversationId,omitempty"`
-	IsVoicemail    *bool   `json:"isVoicemail,omitempty"`
+	To                   *string `json:"to,omitempty"`
+	ContactId            *string `json:"contactId,omitempty"`
+	ConversationId       *string `json:"conversationId,omitempty"`
+	IsVoicemail          *bool   `json:"isVoicemail,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallRecordingReadyCall WebhookPayloadCallRecordingReadyCall
 
 // NewWebhookPayloadCallRecordingReadyCall instantiates a new WebhookPayloadCallRecordingReadyCall object
 // This constructor will assign default values to properties that have it defined,
@@ -425,7 +428,42 @@ func (o WebhookPayloadCallRecordingReadyCall) ToMap() (map[string]interface{}, e
 	if !IsNil(o.IsVoicemail) {
 		toSerialize["isVoicemail"] = o.IsVoicemail
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallRecordingReadyCall) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallRecordingReadyCall := _WebhookPayloadCallRecordingReadyCall{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallRecordingReadyCall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallRecordingReadyCall(varWebhookPayloadCallRecordingReadyCall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "metaCallId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "isVoicemail")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallRecordingReadyCall struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &OnBrandedCallingIdentityStatusUpdatedRequestIdentity{}
 
 // OnBrandedCallingIdentityStatusUpdatedRequestIdentity struct for OnBrandedCallingIdentityStatusUpdatedRequestIdentity
 type OnBrandedCallingIdentityStatusUpdatedRequestIdentity struct {
-	Id          *string `json:"id,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
-	Status      *string `json:"status,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnBrandedCallingIdentityStatusUpdatedRequestIdentity OnBrandedCallingIdentityStatusUpdatedRequestIdentity
 
 // NewOnBrandedCallingIdentityStatusUpdatedRequestIdentity instantiates a new OnBrandedCallingIdentityStatusUpdatedRequestIdentity object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o OnBrandedCallingIdentityStatusUpdatedRequestIdentity) ToMap() (map[strin
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnBrandedCallingIdentityStatusUpdatedRequestIdentity) UnmarshalJSON(data []byte) (err error) {
+	varOnBrandedCallingIdentityStatusUpdatedRequestIdentity := _OnBrandedCallingIdentityStatusUpdatedRequestIdentity{}
+
+	err = json.Unmarshal(data, &varOnBrandedCallingIdentityStatusUpdatedRequestIdentity)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnBrandedCallingIdentityStatusUpdatedRequestIdentity(varOnBrandedCallingIdentityStatusUpdatedRequestIdentity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnBrandedCallingIdentityStatusUpdatedRequestIdentity struct {

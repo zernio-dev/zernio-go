@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CtwaAdRequestBodyZipsInner{}
 
 // CtwaAdRequestBodyZipsInner struct for CtwaAdRequestBodyZipsInner
 type CtwaAdRequestBodyZipsInner struct {
-	Key  string  `json:"key"`
-	Name *string `json:"name,omitempty"`
+	Key                  string  `json:"key"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaAdRequestBodyZipsInner CtwaAdRequestBodyZipsInner
@@ -116,6 +116,11 @@ func (o CtwaAdRequestBodyZipsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *CtwaAdRequestBodyZipsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varCtwaAdRequestBodyZipsInner := _CtwaAdRequestBodyZipsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBodyZipsInner)
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyZipsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBodyZipsInner(varCtwaAdRequestBodyZipsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

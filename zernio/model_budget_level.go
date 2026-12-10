@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &BudgetLevel{}
 
 // BudgetLevel Where the budget sits: on the campaign (Meta CBO, every Google campaign) or on each ad set (ABO). An object whose budget level is unknown never passes.
 type BudgetLevel struct {
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value string `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BudgetLevel BudgetLevel
@@ -134,6 +134,11 @@ func (o BudgetLevel) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *BudgetLevel) UnmarshalJSON(data []byte) (err error) {
 
 	varBudgetLevel := _BudgetLevel{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBudgetLevel)
+	err = json.Unmarshal(data, &varBudgetLevel)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BudgetLevel(varBudgetLevel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

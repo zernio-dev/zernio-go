@@ -22,9 +22,12 @@ var _ MappedNullable = &SelectSnapchatProfile200Response{}
 type SelectSnapchatProfile200Response struct {
 	Message *string `json:"message,omitempty"`
 	// Redirect URL with connection params (if provided in request)
-	RedirectUrl *string                                  `json:"redirect_url,omitempty"`
-	Account     *SelectSnapchatProfile200ResponseAccount `json:"account,omitempty"`
+	RedirectUrl          *string                                  `json:"redirect_url,omitempty"`
+	Account              *SelectSnapchatProfile200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectSnapchatProfile200Response SelectSnapchatProfile200Response
 
 // NewSelectSnapchatProfile200Response instantiates a new SelectSnapchatProfile200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o SelectSnapchatProfile200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectSnapchatProfile200Response) UnmarshalJSON(data []byte) (err error) {
+	varSelectSnapchatProfile200Response := _SelectSnapchatProfile200Response{}
+
+	err = json.Unmarshal(data, &varSelectSnapchatProfile200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectSnapchatProfile200Response(varSelectSnapchatProfile200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectSnapchatProfile200Response struct {

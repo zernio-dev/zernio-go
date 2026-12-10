@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type ProfileCallLimit struct {
 	// What is left before the limit; null when there is no limit.
 	Remaining NullableFloat32 `json:"remaining"`
 	// `concurrent` counts calls in progress now; the rolling windows end now.
-	Window string `json:"window"`
+	Window               string `json:"window"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ProfileCallLimit ProfileCallLimit
@@ -169,6 +169,11 @@ func (o ProfileCallLimit) ToMap() (map[string]interface{}, error) {
 	toSerialize["used"] = o.Used
 	toSerialize["remaining"] = o.Remaining.Get()
 	toSerialize["window"] = o.Window
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *ProfileCallLimit) UnmarshalJSON(data []byte) (err error) {
 
 	varProfileCallLimit := _ProfileCallLimit{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varProfileCallLimit)
+	err = json.Unmarshal(data, &varProfileCallLimit)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ProfileCallLimit(varProfileCallLimit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "used")
+		delete(additionalProperties, "remaining")
+		delete(additionalProperties, "window")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

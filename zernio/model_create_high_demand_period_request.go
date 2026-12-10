@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type CreateHighDemandPeriodRequest struct {
 	TimeEnd        int32   `json:"timeEnd"`
 	RecurrenceType *string `json:"recurrenceType,omitempty"`
 	// Optional. The ABSOLUTE amount is always read in the ad account's currency, taken from Meta; a currency that would convert it differently (one zero-decimal, the other not) is a 400. Ignored for MULTIPLIER.
-	Currency *string `json:"currency,omitempty"`
+	Currency             *string `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateHighDemandPeriodRequest CreateHighDemandPeriodRequest
@@ -376,6 +376,11 @@ func (o CreateHighDemandPeriodRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -407,15 +412,29 @@ func (o *CreateHighDemandPeriodRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateHighDemandPeriodRequest := _CreateHighDemandPeriodRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateHighDemandPeriodRequest)
+	err = json.Unmarshal(data, &varCreateHighDemandPeriodRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateHighDemandPeriodRequest(varCreateHighDemandPeriodRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "budgetValue")
+		delete(additionalProperties, "budgetValueType")
+		delete(additionalProperties, "timeStart")
+		delete(additionalProperties, "timeEnd")
+		delete(additionalProperties, "recurrenceType")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpdateGoogleBusinessServicesRequestServiceItemsInnerFree
 
 // UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel struct for UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel
 type UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel struct {
-	DisplayName  string  `json:"displayName"`
-	Description  *string `json:"description,omitempty"`
-	LanguageCode *string `json:"languageCode,omitempty"`
+	DisplayName          string  `json:"displayName"`
+	Description          *string `json:"description,omitempty"`
+	LanguageCode         *string `json:"languageCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel
@@ -152,6 +152,11 @@ func (o UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemL
 	if !IsNil(o.LanguageCode) {
 		toSerialize["languageCode"] = o.LanguageCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem
 
 	varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel := _UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel(varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "languageCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

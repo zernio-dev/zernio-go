@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectedAccount{}
 
 // ConnectedAccount struct for ConnectedAccount
 type ConnectedAccount struct {
-	Id          *string `json:"_id,omitempty"`
-	Platform    *string `json:"platform,omitempty"`
-	Username    *string `json:"username,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
+	Id                   *string `json:"_id,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectedAccount ConnectedAccount
 
 // NewConnectedAccount instantiates a new ConnectedAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectedAccount) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectedAccount) UnmarshalJSON(data []byte) (err error) {
+	varConnectedAccount := _ConnectedAccount{}
+
+	err = json.Unmarshal(data, &varConnectedAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectedAccount(varConnectedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectedAccount struct {

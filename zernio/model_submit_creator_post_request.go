@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SubmitCreatorPostRequest struct {
 	// The public link to the post.
 	Url string `json:"url"`
 	// The approved draft this post publishes. Required when the campaign has `requireDraftApproval`: it must be one of the creator's own drafts, `approved`, and not used by another post yet (each draft backs one post only).
-	DraftId *string `json:"draftId,omitempty"`
+	DraftId              *string `json:"draftId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitCreatorPostRequest SubmitCreatorPostRequest
@@ -118,6 +118,11 @@ func (o SubmitCreatorPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DraftId) {
 		toSerialize["draftId"] = o.DraftId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *SubmitCreatorPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSubmitCreatorPostRequest := _SubmitCreatorPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitCreatorPostRequest)
+	err = json.Unmarshal(data, &varSubmitCreatorPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitCreatorPostRequest(varSubmitCreatorPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "draftId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,11 +20,14 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestRegularHoursPe
 
 // UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner struct for UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner
 type UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner struct {
-	OpenDay   *string `json:"openDay,omitempty"`
-	OpenTime  *string `json:"openTime,omitempty"`
-	CloseDay  *string `json:"closeDay,omitempty"`
-	CloseTime *string `json:"closeTime,omitempty"`
+	OpenDay              *string `json:"openDay,omitempty"`
+	OpenTime             *string `json:"openTime,omitempty"`
+	CloseDay             *string `json:"closeDay,omitempty"`
+	CloseTime            *string `json:"closeTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner
 
 // NewUpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner instantiates a new UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner) ToMa
 	if !IsNil(o.CloseTime) {
 		toSerialize["closeTime"] = o.CloseTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner := _UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner(varUpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "openDay")
+		delete(additionalProperties, "openTime")
+		delete(additionalProperties, "closeDay")
+		delete(additionalProperties, "closeTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner struct {

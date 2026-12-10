@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdAccountLiveEntities200ResponsePaging{}
 
 // GetAdAccountLiveEntities200ResponsePaging One entry per level read. `after` is null on the last page.
 type GetAdAccountLiveEntities200ResponsePaging struct {
-	Campaigns *GetAdInsightsReport200ResponsePaging `json:"campaigns,omitempty"`
-	AdSets    *GetAdInsightsReport200ResponsePaging `json:"adSets,omitempty"`
+	Campaigns            *GetAdInsightsReport200ResponsePaging `json:"campaigns,omitempty"`
+	AdSets               *GetAdInsightsReport200ResponsePaging `json:"adSets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountLiveEntities200ResponsePaging GetAdAccountLiveEntities200ResponsePaging
 
 // NewGetAdAccountLiveEntities200ResponsePaging instantiates a new GetAdAccountLiveEntities200ResponsePaging object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdAccountLiveEntities200ResponsePaging) ToMap() (map[string]interface
 	if !IsNil(o.AdSets) {
 		toSerialize["adSets"] = o.AdSets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountLiveEntities200ResponsePaging) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountLiveEntities200ResponsePaging := _GetAdAccountLiveEntities200ResponsePaging{}
+
+	err = json.Unmarshal(data, &varGetAdAccountLiveEntities200ResponsePaging)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountLiveEntities200ResponsePaging(varGetAdAccountLiveEntities200ResponsePaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaigns")
+		delete(additionalProperties, "adSets")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountLiveEntities200ResponsePaging struct {

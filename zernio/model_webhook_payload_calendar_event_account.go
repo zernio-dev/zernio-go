@@ -20,12 +20,15 @@ var _ MappedNullable = &WebhookPayloadCalendarEventAccount{}
 
 // WebhookPayloadCalendarEventAccount struct for WebhookPayloadCalendarEventAccount
 type WebhookPayloadCalendarEventAccount struct {
-	AccountId   *string        `json:"accountId,omitempty"`
-	ProfileId   *string        `json:"profileId,omitempty"`
-	Platform    *string        `json:"platform,omitempty"`
-	Username    *string        `json:"username,omitempty"`
-	DisplayName NullableString `json:"displayName,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	ProfileId            *string        `json:"profileId,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	Username             *string        `json:"username,omitempty"`
+	DisplayName          NullableString `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCalendarEventAccount WebhookPayloadCalendarEventAccount
 
 // NewWebhookPayloadCalendarEventAccount instantiates a new WebhookPayloadCalendarEventAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -240,7 +243,37 @@ func (o WebhookPayloadCalendarEventAccount) ToMap() (map[string]interface{}, err
 	if o.DisplayName.IsSet() {
 		toSerialize["displayName"] = o.DisplayName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCalendarEventAccount) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCalendarEventAccount := _WebhookPayloadCalendarEventAccount{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCalendarEventAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCalendarEventAccount(varWebhookPayloadCalendarEventAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCalendarEventAccount struct {

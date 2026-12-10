@@ -20,9 +20,12 @@ var _ MappedNullable = &SendDiscordDirectMessage200ResponseRecipient{}
 
 // SendDiscordDirectMessage200ResponseRecipient struct for SendDiscordDirectMessage200ResponseRecipient
 type SendDiscordDirectMessage200ResponseRecipient struct {
-	UserId   *string `json:"userId,omitempty"`
-	Platform *string `json:"platform,omitempty"`
+	UserId               *string `json:"userId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendDiscordDirectMessage200ResponseRecipient SendDiscordDirectMessage200ResponseRecipient
 
 // NewSendDiscordDirectMessage200ResponseRecipient instantiates a new SendDiscordDirectMessage200ResponseRecipient object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SendDiscordDirectMessage200ResponseRecipient) ToMap() (map[string]interf
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendDiscordDirectMessage200ResponseRecipient) UnmarshalJSON(data []byte) (err error) {
+	varSendDiscordDirectMessage200ResponseRecipient := _SendDiscordDirectMessage200ResponseRecipient{}
+
+	err = json.Unmarshal(data, &varSendDiscordDirectMessage200ResponseRecipient)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendDiscordDirectMessage200ResponseRecipient(varSendDiscordDirectMessage200ResponseRecipient)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendDiscordDirectMessage200ResponseRecipient struct {

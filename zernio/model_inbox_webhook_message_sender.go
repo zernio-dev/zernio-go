@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,8 +35,9 @@ type InboxWebhookMessageSender struct {
 	// WhatsApp only. Parent BSUID for businesses with linked business portfolios. Omitted for standalone portfolios.
 	ParentBusinessScopedUserId *string `json:"parentBusinessScopedUserId,omitempty"`
 	// WhatsApp only. User's WhatsApp username (e.g. `jane.shop`). Not a stable identifier, because users can change it. Useful for display, not recommended as an identity anchor.
-	WhatsappUsername *string                                             `json:"whatsappUsername,omitempty"`
-	InstagramProfile *WebhookPayloadCommentCommentAuthorInstagramProfile `json:"instagramProfile,omitempty"`
+	WhatsappUsername     *string                                             `json:"whatsappUsername,omitempty"`
+	InstagramProfile     *WebhookPayloadCommentCommentAuthorInstagramProfile `json:"instagramProfile,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxWebhookMessageSender InboxWebhookMessageSender
@@ -421,6 +421,11 @@ func (o InboxWebhookMessageSender) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InstagramProfile) {
 		toSerialize["instagramProfile"] = o.InstagramProfile
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -448,15 +453,29 @@ func (o *InboxWebhookMessageSender) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxWebhookMessageSender := _InboxWebhookMessageSender{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxWebhookMessageSender)
+	err = json.Unmarshal(data, &varInboxWebhookMessageSender)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxWebhookMessageSender(varInboxWebhookMessageSender)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "businessScopedUserId")
+		delete(additionalProperties, "parentBusinessScopedUserId")
+		delete(additionalProperties, "whatsappUsername")
+		delete(additionalProperties, "instagramProfile")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

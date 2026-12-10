@@ -31,8 +31,11 @@ type ListFacebookPages200ResponsePagesInner struct {
 	// Page category
 	Category *string `json:"category,omitempty"`
 	// User permissions for this page
-	Tasks []string `json:"tasks,omitempty"`
+	Tasks                []string `json:"tasks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListFacebookPages200ResponsePagesInner ListFacebookPages200ResponsePagesInner
 
 // NewListFacebookPages200ResponsePagesInner instantiates a new ListFacebookPages200ResponsePagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o ListFacebookPages200ResponsePagesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Tasks) {
 		toSerialize["tasks"] = o.Tasks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListFacebookPages200ResponsePagesInner) UnmarshalJSON(data []byte) (err error) {
+	varListFacebookPages200ResponsePagesInner := _ListFacebookPages200ResponsePagesInner{}
+
+	err = json.Unmarshal(data, &varListFacebookPages200ResponsePagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListFacebookPages200ResponsePagesInner(varListFacebookPages200ResponsePagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "access_token")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "tasks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListFacebookPages200ResponsePagesInner struct {

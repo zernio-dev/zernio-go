@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectWechatCredentials200ResponseServer{}
 
 // ConnectWechatCredentials200ResponseServer Values to paste into Server Configuration in the Official Accounts Platform.
 type ConnectWechatCredentials200ResponseServer struct {
-	Url            *string `json:"url,omitempty"`
-	Token          *string `json:"token,omitempty"`
-	EncodingAESKey *string `json:"encodingAESKey,omitempty"`
-	EncryptionMode *string `json:"encryptionMode,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	Token                *string `json:"token,omitempty"`
+	EncodingAESKey       *string `json:"encodingAESKey,omitempty"`
+	EncryptionMode       *string `json:"encryptionMode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectWechatCredentials200ResponseServer ConnectWechatCredentials200ResponseServer
 
 // NewConnectWechatCredentials200ResponseServer instantiates a new ConnectWechatCredentials200ResponseServer object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectWechatCredentials200ResponseServer) ToMap() (map[string]interface
 	if !IsNil(o.EncryptionMode) {
 		toSerialize["encryptionMode"] = o.EncryptionMode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectWechatCredentials200ResponseServer) UnmarshalJSON(data []byte) (err error) {
+	varConnectWechatCredentials200ResponseServer := _ConnectWechatCredentials200ResponseServer{}
+
+	err = json.Unmarshal(data, &varConnectWechatCredentials200ResponseServer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectWechatCredentials200ResponseServer(varConnectWechatCredentials200ResponseServer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "encodingAESKey")
+		delete(additionalProperties, "encryptionMode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectWechatCredentials200ResponseServer struct {

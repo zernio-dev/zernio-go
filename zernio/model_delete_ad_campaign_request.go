@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type DeleteAdCampaignRequest struct {
 	// Zernio SocialAccount id owning the ad account. Required only to delete an EMPTY campaign (zero ads), which has no local Ad documents to resolve a token from.
 	AccountId *string `json:"accountId,omitempty"`
 	// X only, for an EMPTY campaign that was never synced: the X ad account id the campaign belongs to (lowercase letters and digits). The synced campaign's ad account wins when there is one. Also accepted on the query string.
-	AdAccountId *string `json:"adAccountId,omitempty" validate:"regexp=^[0-9a-z]{1,32}$"`
+	AdAccountId          *string `json:"adAccountId,omitempty" validate:"regexp=^[0-9a-z]{1,32}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeleteAdCampaignRequest DeleteAdCampaignRequest
@@ -191,6 +191,11 @@ func (o DeleteAdCampaignRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdAccountId) {
 		toSerialize["adAccountId"] = o.AdAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -218,15 +223,23 @@ func (o *DeleteAdCampaignRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varDeleteAdCampaignRequest := _DeleteAdCampaignRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeleteAdCampaignRequest)
+	err = json.Unmarshal(data, &varDeleteAdCampaignRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeleteAdCampaignRequest(varDeleteAdCampaignRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

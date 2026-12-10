@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AttachBrandedCallingNumbersRequestSignature struct {
 	// The signer's drawn signature as a PNG, base64 (a data:image/png;base64 prefix is accepted).
 	ImageBase64 string `json:"imageBase64"`
 	// Printed under the signature. Defaults to the business contact's name.
-	SignerName *string `json:"signerName,omitempty"`
+	SignerName           *string `json:"signerName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AttachBrandedCallingNumbersRequestSignature AttachBrandedCallingNumbersRequestSignature
@@ -118,6 +118,11 @@ func (o AttachBrandedCallingNumbersRequestSignature) ToMap() (map[string]interfa
 	if !IsNil(o.SignerName) {
 		toSerialize["signerName"] = o.SignerName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *AttachBrandedCallingNumbersRequestSignature) UnmarshalJSON(data []byte)
 
 	varAttachBrandedCallingNumbersRequestSignature := _AttachBrandedCallingNumbersRequestSignature{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAttachBrandedCallingNumbersRequestSignature)
+	err = json.Unmarshal(data, &varAttachBrandedCallingNumbersRequestSignature)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AttachBrandedCallingNumbersRequestSignature(varAttachBrandedCallingNumbersRequestSignature)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageBase64")
+		delete(additionalProperties, "signerName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

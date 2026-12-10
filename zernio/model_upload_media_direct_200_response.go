@@ -27,8 +27,11 @@ type UploadMediaDirect200Response struct {
 	// MIME type of the file
 	ContentType *string `json:"contentType,omitempty"`
 	// File size in bytes
-	Size *int32 `json:"size,omitempty"`
+	Size                 *int32 `json:"size,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadMediaDirect200Response UploadMediaDirect200Response
 
 // NewUploadMediaDirect200Response instantiates a new UploadMediaDirect200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o UploadMediaDirect200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Size) {
 		toSerialize["size"] = o.Size
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadMediaDirect200Response) UnmarshalJSON(data []byte) (err error) {
+	varUploadMediaDirect200Response := _UploadMediaDirect200Response{}
+
+	err = json.Unmarshal(data, &varUploadMediaDirect200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadMediaDirect200Response(varUploadMediaDirect200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "size")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadMediaDirect200Response struct {

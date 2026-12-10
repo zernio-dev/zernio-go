@@ -34,7 +34,10 @@ type CampaignAnalyticsResponseAnalytics struct {
 	// TikTok only: TikTok metric names TikTok refused for a breakdown, keyed by the requested breakdown (e.g. total_purchase and total_purchase_value have no relation to platform, ac or language). Absent when no metric was refused.  Every row value derived from a refused metric is null in that breakdown (purchaseValue and roas, or the matching actions and actionValues entries), never a number computed without it.
 	BreakdownDroppedMetrics map[string][]string                        `json:"breakdownDroppedMetrics,omitempty"`
 	BreakdownsRange         *GetAnalyticsDashboard200ResponseDateRange `json:"breakdownsRange,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _CampaignAnalyticsResponseAnalytics CampaignAnalyticsResponseAnalytics
 
 // NewCampaignAnalyticsResponseAnalytics instantiates a new CampaignAnalyticsResponseAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o CampaignAnalyticsResponseAnalytics) ToMap() (map[string]interface{}, err
 	if !IsNil(o.BreakdownsRange) {
 		toSerialize["breakdownsRange"] = o.BreakdownsRange
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignAnalyticsResponseAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varCampaignAnalyticsResponseAnalytics := _CampaignAnalyticsResponseAnalytics{}
+
+	err = json.Unmarshal(data, &varCampaignAnalyticsResponseAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignAnalyticsResponseAnalytics(varCampaignAnalyticsResponseAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "impressionShareCache")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "breakdowns")
+		delete(additionalProperties, "unsupportedBreakdowns")
+		delete(additionalProperties, "breakdownHints")
+		delete(additionalProperties, "breakdownErrors")
+		delete(additionalProperties, "breakdownDroppedMetrics")
+		delete(additionalProperties, "breakdownsRange")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignAnalyticsResponseAnalytics struct {

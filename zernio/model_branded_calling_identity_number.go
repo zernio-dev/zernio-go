@@ -24,11 +24,14 @@ type BrandedCallingIdentityNumber struct {
 	PhoneNumberId *string `json:"phoneNumberId,omitempty"`
 	PhoneNumber   *string `json:"phoneNumber,omitempty"`
 	// verified = the identity shows on calls from this number. permanently_rejected cannot be attached again anywhere.
-	Status          *string                                      `json:"status,omitempty"`
-	RejectionReason *BrandedCallingIdentityNumberRejectionReason `json:"rejectionReason,omitempty"`
-	VerifiedAt      NullableTime                                 `json:"verifiedAt,omitempty"`
-	AddedAt         NullableTime                                 `json:"addedAt,omitempty"`
+	Status               *string                                      `json:"status,omitempty"`
+	RejectionReason      *BrandedCallingIdentityNumberRejectionReason `json:"rejectionReason,omitempty"`
+	VerifiedAt           NullableTime                                 `json:"verifiedAt,omitempty"`
+	AddedAt              NullableTime                                 `json:"addedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentityNumber BrandedCallingIdentityNumber
 
 // NewBrandedCallingIdentityNumber instantiates a new BrandedCallingIdentityNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -289,7 +292,38 @@ func (o BrandedCallingIdentityNumber) ToMap() (map[string]interface{}, error) {
 	if o.AddedAt.IsSet() {
 		toSerialize["addedAt"] = o.AddedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentityNumber) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentityNumber := _BrandedCallingIdentityNumber{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentityNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentityNumber(varBrandedCallingIdentityNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "rejectionReason")
+		delete(additionalProperties, "verifiedAt")
+		delete(additionalProperties, "addedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentityNumber struct {

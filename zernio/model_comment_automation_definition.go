@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,9 +25,10 @@ type CommentAutomationDefinition struct {
 	Status  *string                            `json:"status,omitempty"`
 	Trigger CommentAutomationDefinitionTrigger `json:"trigger"`
 	// A DM with the same keywords also starts it (`dm.keyword`), at the decision and with no comment to act on. Comment triggers with keywords only.
-	OrTriggers []CommentAutomationDefinitionOrTriggersInner `json:"orTriggers,omitempty"`
-	Graph      CommentAutomationDefinitionGraph             `json:"graph"`
-	Limits     CommentAutomationDefinitionLimits            `json:"limits"`
+	OrTriggers           []CommentAutomationDefinitionOrTriggersInner `json:"orTriggers,omitempty"`
+	Graph                CommentAutomationDefinitionGraph             `json:"graph"`
+	Limits               CommentAutomationDefinitionLimits            `json:"limits"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinition CommentAutomationDefinition
@@ -238,6 +238,11 @@ func (o CommentAutomationDefinition) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["graph"] = o.Graph
 	toSerialize["limits"] = o.Limits
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -268,15 +273,25 @@ func (o *CommentAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationDefinition := _CommentAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinition)
+	err = json.Unmarshal(data, &varCommentAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinition(varCommentAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "orTriggers")
+		delete(additionalProperties, "graph")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

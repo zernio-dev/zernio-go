@@ -20,8 +20,11 @@ var _ MappedNullable = &ListApiKeys200Response{}
 
 // ListApiKeys200Response struct for ListApiKeys200Response
 type ListApiKeys200Response struct {
-	ApiKeys []ApiKey `json:"apiKeys,omitempty"`
+	ApiKeys              []ApiKey `json:"apiKeys,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListApiKeys200Response ListApiKeys200Response
 
 // NewListApiKeys200Response instantiates a new ListApiKeys200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListApiKeys200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ApiKeys) {
 		toSerialize["apiKeys"] = o.ApiKeys
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListApiKeys200Response) UnmarshalJSON(data []byte) (err error) {
+	varListApiKeys200Response := _ListApiKeys200Response{}
+
+	err = json.Unmarshal(data, &varListApiKeys200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListApiKeys200Response(varListApiKeys200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "apiKeys")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListApiKeys200Response struct {

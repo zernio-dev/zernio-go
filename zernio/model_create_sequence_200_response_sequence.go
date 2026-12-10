@@ -21,14 +21,17 @@ var _ MappedNullable = &CreateSequence200ResponseSequence{}
 
 // CreateSequence200ResponseSequence struct for CreateSequence200ResponseSequence
 type CreateSequence200ResponseSequence struct {
-	Id          *string        `json:"id,omitempty"`
-	Name        *string        `json:"name,omitempty"`
-	Description NullableString `json:"description,omitempty"`
-	Platform    *string        `json:"platform,omitempty"`
-	Status      *string        `json:"status,omitempty"`
-	StepsCount  *int32         `json:"stepsCount,omitempty"`
-	CreatedAt   *time.Time     `json:"createdAt,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Description          NullableString `json:"description,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	StepsCount           *int32         `json:"stepsCount,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateSequence200ResponseSequence CreateSequence200ResponseSequence
 
 // NewCreateSequence200ResponseSequence instantiates a new CreateSequence200ResponseSequence object
 // This constructor will assign default values to properties that have it defined,
@@ -313,7 +316,39 @@ func (o CreateSequence200ResponseSequence) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateSequence200ResponseSequence) UnmarshalJSON(data []byte) (err error) {
+	varCreateSequence200ResponseSequence := _CreateSequence200ResponseSequence{}
+
+	err = json.Unmarshal(data, &varCreateSequence200ResponseSequence)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSequence200ResponseSequence(varCreateSequence200ResponseSequence)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "stepsCount")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateSequence200ResponseSequence struct {

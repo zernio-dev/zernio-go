@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,14 +21,15 @@ var _ MappedNullable = &UpdateCommerceProductRequest{}
 
 // UpdateCommerceProductRequest struct for UpdateCommerceProductRequest
 type UpdateCommerceProductRequest struct {
-	AccountId       string                       `json:"accountId"`
-	Title           *string                      `json:"title,omitempty"`
-	DescriptionHtml *string                      `json:"descriptionHtml,omitempty"`
-	Handle          *string                      `json:"handle,omitempty"`
-	Vendor          *string                      `json:"vendor,omitempty"`
-	ProductType     *string                      `json:"productType,omitempty"`
-	Tags            []string                     `json:"tags,omitempty"`
-	Seo             *CreateBlogArticleRequestSeo `json:"seo,omitempty"`
+	AccountId            string                       `json:"accountId"`
+	Title                *string                      `json:"title,omitempty"`
+	DescriptionHtml      *string                      `json:"descriptionHtml,omitempty"`
+	Handle               *string                      `json:"handle,omitempty"`
+	Vendor               *string                      `json:"vendor,omitempty"`
+	ProductType          *string                      `json:"productType,omitempty"`
+	Tags                 []string                     `json:"tags,omitempty"`
+	Seo                  *CreateBlogArticleRequestSeo `json:"seo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceProductRequest UpdateCommerceProductRequest
@@ -332,6 +332,11 @@ func (o UpdateCommerceProductRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Seo) {
 		toSerialize["seo"] = o.Seo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -359,15 +364,27 @@ func (o *UpdateCommerceProductRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateCommerceProductRequest := _UpdateCommerceProductRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceProductRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceProductRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceProductRequest(varUpdateCommerceProductRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "vendor")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "seo")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

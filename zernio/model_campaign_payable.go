@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CampaignPayable struct {
 	// The participant's whole payable balance.
 	PayableCents int32 `json:"payableCents"`
 	// Ids of the newest ledger entries into payable that add up to the balance (up to 200).
-	Entries []string `json:"entries"`
+	Entries              []string `json:"entries"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignPayable CampaignPayable
@@ -163,6 +163,11 @@ func (o CampaignPayable) ToMap() (map[string]interface{}, error) {
 	toSerialize["creator"] = o.Creator
 	toSerialize["payableCents"] = o.PayableCents
 	toSerialize["entries"] = o.Entries
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *CampaignPayable) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignPayable := _CampaignPayable{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignPayable)
+	err = json.Unmarshal(data, &varCampaignPayable)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignPayable(varCampaignPayable)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "payableCents")
+		delete(additionalProperties, "entries")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

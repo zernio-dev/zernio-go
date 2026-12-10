@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadCampaignStatusChangedStatus struct {
 	// The platform's status before.
 	Previous string `json:"previous"`
 	// The platform's status now.
-	Current string `json:"current"`
+	Current              string `json:"current"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignStatusChangedStatus WebhookPayloadCampaignStatusChangedStatus
@@ -109,6 +109,11 @@ func (o WebhookPayloadCampaignStatusChangedStatus) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["previous"] = o.Previous
 	toSerialize["current"] = o.Current
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadCampaignStatusChangedStatus) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadCampaignStatusChangedStatus := _WebhookPayloadCampaignStatusChangedStatus{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignStatusChangedStatus)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignStatusChangedStatus)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignStatusChangedStatus(varWebhookPayloadCampaignStatusChangedStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "current")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type WebhookPayloadWhatsAppAccountQualityUpdated struct {
 	Account   WebhookPayloadWhatsAppAccountQualityUpdatedAccount `json:"account"`
 	Quality   WebhookPayloadWhatsAppAccountQualityUpdatedQuality `json:"quality"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppAccountQualityUpdated WebhookPayloadWhatsAppAccountQualityUpdated
@@ -302,6 +302,11 @@ func (o WebhookPayloadWhatsAppAccountQualityUpdated) ToMap() (map[string]interfa
 	toSerialize["account"] = o.Account
 	toSerialize["quality"] = o.Quality
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -333,15 +338,27 @@ func (o *WebhookPayloadWhatsAppAccountQualityUpdated) UnmarshalJSON(data []byte)
 
 	varWebhookPayloadWhatsAppAccountQualityUpdated := _WebhookPayloadWhatsAppAccountQualityUpdated{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppAccountQualityUpdated)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppAccountQualityUpdated)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppAccountQualityUpdated(varWebhookPayloadWhatsAppAccountQualityUpdated)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "quality")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type AdRuleObjectEvaluation struct {
 	Group      *string                                 `json:"group,omitempty"`
 	Conditions []AdRuleObjectEvaluationConditionsInner `json:"conditions"`
 	// On a matched object: spend, impressions and clicks over each window its conditions read, and the other search impression shares when a condition reads one. Left out where a condition already reads the value.
-	Readings []AdRuleObjectEvaluationReadingsInner `json:"readings,omitempty"`
+	Readings             []AdRuleObjectEvaluationReadingsInner `json:"readings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleObjectEvaluation AdRuleObjectEvaluation
@@ -315,6 +315,11 @@ func (o AdRuleObjectEvaluation) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Readings) {
 		toSerialize["readings"] = o.Readings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -346,15 +351,27 @@ func (o *AdRuleObjectEvaluation) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleObjectEvaluation := _AdRuleObjectEvaluation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleObjectEvaluation)
+	err = json.Unmarshal(data, &varAdRuleObjectEvaluation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleObjectEvaluation(varAdRuleObjectEvaluation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "group")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "readings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

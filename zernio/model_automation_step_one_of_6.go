@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationStepOneOf6{}
 
 // AutomationStepOneOf6 Sets a Meta ad set's bid cap or cost cap, in the ad account currency.
 type AutomationStepOneOf6 struct {
-	Id     *string `json:"id,omitempty"`
-	Type   string  `json:"type"`
-	Amount float32 `json:"amount"`
+	Id                   *string `json:"id,omitempty"`
+	Type                 string  `json:"type"`
+	Amount               float32 `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf6 AutomationStepOneOf6
@@ -143,6 +143,11 @@ func (o AutomationStepOneOf6) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["type"] = o.Type
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *AutomationStepOneOf6) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf6 := _AutomationStepOneOf6{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf6)
+	err = json.Unmarshal(data, &varAutomationStepOneOf6)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf6(varAutomationStepOneOf6)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

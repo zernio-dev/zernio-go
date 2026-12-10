@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CreateAdInsightsReportRequestFilteringInner{}
 
 // CreateAdInsightsReportRequestFilteringInner struct for CreateAdInsightsReportRequestFilteringInner
 type CreateAdInsightsReportRequestFilteringInner struct {
-	Field    string      `json:"field"`
-	Operator string      `json:"operator"`
-	Value    interface{} `json:"value,omitempty"`
+	Field                string      `json:"field"`
+	Operator             string      `json:"operator"`
+	Value                interface{} `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdInsightsReportRequestFilteringInner CreateAdInsightsReportRequestFilteringInner
@@ -144,6 +144,11 @@ func (o CreateAdInsightsReportRequestFilteringInner) ToMap() (map[string]interfa
 	if o.Value != nil {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *CreateAdInsightsReportRequestFilteringInner) UnmarshalJSON(data []byte)
 
 	varCreateAdInsightsReportRequestFilteringInner := _CreateAdInsightsReportRequestFilteringInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdInsightsReportRequestFilteringInner)
+	err = json.Unmarshal(data, &varCreateAdInsightsReportRequestFilteringInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdInsightsReportRequestFilteringInner(varCreateAdInsightsReportRequestFilteringInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "operator")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

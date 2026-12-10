@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,7 +33,8 @@ type ListPaymentMethods200ResponsePaymentMethodsInner struct {
 	// The card charged when no `paymentMethodId` is given.
 	IsDefault bool `json:"isDefault"`
 	// True for the card on the payer's own wallet that pays a workspace paid from it.
-	PayerWallet *bool `json:"payerWallet,omitempty"`
+	PayerWallet          *bool `json:"payerWallet,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListPaymentMethods200ResponsePaymentMethodsInner ListPaymentMethods200ResponsePaymentMethodsInner
@@ -309,6 +309,11 @@ func (o ListPaymentMethods200ResponsePaymentMethodsInner) ToMap() (map[string]in
 	if !IsNil(o.PayerWallet) {
 		toSerialize["payerWallet"] = o.PayerWallet
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -341,15 +346,27 @@ func (o *ListPaymentMethods200ResponsePaymentMethodsInner) UnmarshalJSON(data []
 
 	varListPaymentMethods200ResponsePaymentMethodsInner := _ListPaymentMethods200ResponsePaymentMethodsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListPaymentMethods200ResponsePaymentMethodsInner)
+	err = json.Unmarshal(data, &varListPaymentMethods200ResponsePaymentMethodsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListPaymentMethods200ResponsePaymentMethodsInner(varListPaymentMethods200ResponsePaymentMethodsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "last4")
+		delete(additionalProperties, "expMonth")
+		delete(additionalProperties, "expYear")
+		delete(additionalProperties, "linkEmail")
+		delete(additionalProperties, "isDefault")
+		delete(additionalProperties, "payerWallet")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

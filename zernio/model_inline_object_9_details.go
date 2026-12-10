@@ -32,7 +32,10 @@ type InlineObject9Details struct {
 	VerificationAmountCents *int32 `json:"verification_amount_cents,omitempty"`
 	// The negotiated connected-account cap from the team's enterprise contract. Self-service teams have no cap and never receive this reason. Only set when reason=enterprise_required.
 	EffectiveAccountLimit *int32 `json:"effective_account_limit,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _InlineObject9Details InlineObject9Details
 
 // NewInlineObject9Details instantiates a new InlineObject9Details object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o InlineObject9Details) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EffectiveAccountLimit) {
 		toSerialize["effective_account_limit"] = o.EffectiveAccountLimit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject9Details) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject9Details := _InlineObject9Details{}
+
+	err = json.Unmarshal(data, &varInlineObject9Details)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject9Details(varInlineObject9Details)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "free_tier_account_limit")
+		delete(additionalProperties, "current_account_count")
+		delete(additionalProperties, "has_payment_method")
+		delete(additionalProperties, "can_add_card")
+		delete(additionalProperties, "verification_amount_cents")
+		delete(additionalProperties, "effective_account_limit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject9Details struct {

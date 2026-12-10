@@ -22,8 +22,11 @@ var _ MappedNullable = &ListAdAudiences200Response{}
 type ListAdAudiences200Response struct {
 	Audiences []ListAdAudiences200ResponseAudiencesInner `json:"audiences,omitempty"`
 	// Meta only. True when the ad account has more than 1,000 custom audiences and the list stops at the first 1,000.
-	Truncated *bool `json:"truncated,omitempty"`
+	Truncated            *bool `json:"truncated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdAudiences200Response ListAdAudiences200Response
 
 // NewListAdAudiences200Response instantiates a new ListAdAudiences200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ListAdAudiences200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Truncated) {
 		toSerialize["truncated"] = o.Truncated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdAudiences200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdAudiences200Response := _ListAdAudiences200Response{}
+
+	err = json.Unmarshal(data, &varListAdAudiences200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdAudiences200Response(varListAdAudiences200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "audiences")
+		delete(additionalProperties, "truncated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdAudiences200Response struct {

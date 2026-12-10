@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type EmailAttachmentInput struct {
 	Url    *string `json:"url,omitempty"`
 	Base64 *string `json:"base64,omitempty"`
 	// Makes the attachment inline (`cid:` reference in the html).
-	ContentId *string `json:"contentId,omitempty"`
+	ContentId            *string `json:"contentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EmailAttachmentInput EmailAttachmentInput
@@ -217,6 +217,11 @@ func (o EmailAttachmentInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContentId) {
 		toSerialize["contentId"] = o.ContentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -245,15 +250,24 @@ func (o *EmailAttachmentInput) UnmarshalJSON(data []byte) (err error) {
 
 	varEmailAttachmentInput := _EmailAttachmentInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEmailAttachmentInput)
+	err = json.Unmarshal(data, &varEmailAttachmentInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EmailAttachmentInput(varEmailAttachmentInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "base64")
+		delete(additionalProperties, "contentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

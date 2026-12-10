@@ -25,9 +25,12 @@ type PurchasePhoneNumber202Response struct {
 	// The type that will be ordered after KYC approval.
 	NumberType *string `json:"numberType,omitempty"`
 	// Echo of the purchaseIntentId you sent. Pass it to the KYC submission (or the KYC share link) so the resulting numbers and their whatsapp.number.* webhooks carry it.
-	PurchaseIntentId *string `json:"purchaseIntentId,omitempty"`
-	KycUrl           *string `json:"kycUrl,omitempty"`
+	PurchaseIntentId     *string `json:"purchaseIntentId,omitempty"`
+	KycUrl               *string `json:"kycUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchasePhoneNumber202Response PurchasePhoneNumber202Response
 
 // NewPurchasePhoneNumber202Response instantiates a new PurchasePhoneNumber202Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o PurchasePhoneNumber202Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.KycUrl) {
 		toSerialize["kycUrl"] = o.KycUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchasePhoneNumber202Response) UnmarshalJSON(data []byte) (err error) {
+	varPurchasePhoneNumber202Response := _PurchasePhoneNumber202Response{}
+
+	err = json.Unmarshal(data, &varPurchasePhoneNumber202Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchasePhoneNumber202Response(varPurchasePhoneNumber202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "kycUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchasePhoneNumber202Response struct {

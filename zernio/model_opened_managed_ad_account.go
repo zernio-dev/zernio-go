@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,8 +31,9 @@ type OpenedManagedAdAccount struct {
 	// True when opening takes longer than usual; `message` says so.
 	TakingLonger *bool `json:"takingLonger,omitempty"`
 	// The sentence to show.
-	Message    *string                           `json:"message,omitempty"`
-	Enrollment *OpenedManagedAdAccountEnrollment `json:"enrollment,omitempty"`
+	Message              *string                           `json:"message,omitempty"`
+	Enrollment           *OpenedManagedAdAccountEnrollment `json:"enrollment,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OpenedManagedAdAccount OpenedManagedAdAccount
@@ -318,6 +318,11 @@ func (o OpenedManagedAdAccount) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enrollment) {
 		toSerialize["enrollment"] = o.Enrollment
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -347,15 +352,27 @@ func (o *OpenedManagedAdAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varOpenedManagedAdAccount := _OpenedManagedAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOpenedManagedAdAccount)
+	err = json.Unmarshal(data, &varOpenedManagedAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OpenedManagedAdAccount(varOpenedManagedAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "managedByZernio")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "takingLonger")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "enrollment")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

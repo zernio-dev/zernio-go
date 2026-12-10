@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type GoogleCallAssetScheduleWindow struct {
 	StartHour   int32  `json:"startHour"`
 	StartMinute *int32 `json:"startMinute,omitempty"`
 	// 24 means midnight at the end of the day, and then endMinute must be 0.
-	EndHour   int32  `json:"endHour"`
-	EndMinute *int32 `json:"endMinute,omitempty"`
+	EndHour              int32  `json:"endHour"`
+	EndMinute            *int32 `json:"endMinute,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleCallAssetScheduleWindow GoogleCallAssetScheduleWindow
@@ -215,6 +215,11 @@ func (o GoogleCallAssetScheduleWindow) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EndMinute) {
 		toSerialize["endMinute"] = o.EndMinute
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -244,15 +249,24 @@ func (o *GoogleCallAssetScheduleWindow) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleCallAssetScheduleWindow := _GoogleCallAssetScheduleWindow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleCallAssetScheduleWindow)
+	err = json.Unmarshal(data, &varGoogleCallAssetScheduleWindow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleCallAssetScheduleWindow(varGoogleCallAssetScheduleWindow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "startHour")
+		delete(additionalProperties, "startMinute")
+		delete(additionalProperties, "endHour")
+		delete(additionalProperties, "endMinute")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

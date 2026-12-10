@@ -24,8 +24,11 @@ type PreflightSmsRegistration200Response struct {
 	Advisories []PreflightSmsRegistration200ResponseAdvisoriesInner `json:"advisories,omitempty"`
 	Verdict    *string                                              `json:"verdict,omitempty"`
 	// True when the AI portion of the check could not run; advisories then contain only deterministic findings.
-	AiUnavailable *bool `json:"aiUnavailable,omitempty"`
+	AiUnavailable        *bool `json:"aiUnavailable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PreflightSmsRegistration200Response PreflightSmsRegistration200Response
 
 // NewPreflightSmsRegistration200Response instantiates a new PreflightSmsRegistration200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o PreflightSmsRegistration200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.AiUnavailable) {
 		toSerialize["aiUnavailable"] = o.AiUnavailable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PreflightSmsRegistration200Response) UnmarshalJSON(data []byte) (err error) {
+	varPreflightSmsRegistration200Response := _PreflightSmsRegistration200Response{}
+
+	err = json.Unmarshal(data, &varPreflightSmsRegistration200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PreflightSmsRegistration200Response(varPreflightSmsRegistration200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "composed")
+		delete(additionalProperties, "advisories")
+		delete(additionalProperties, "verdict")
+		delete(additionalProperties, "aiUnavailable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePreflightSmsRegistration200Response struct {

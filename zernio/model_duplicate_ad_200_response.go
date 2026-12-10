@@ -23,9 +23,12 @@ type DuplicateAd200Response struct {
 	// Platform ID of the new ad
 	CopiedAdId *string `json:"copiedAdId,omitempty"`
 	// The copy exists on the platform in all three cases.  - `triggered`: an ads sync started and runs after this response, so the copy may not be readable through Zernio yet. - `skipped`: no sync started, so the copy appears on a later scheduled sync. - `failed`: the sync could not start. A sync that errors after the response is not reported here.
-	Discovery *string                `json:"discovery,omitempty"`
-	Raw       map[string]interface{} `json:"raw,omitempty"`
+	Discovery            *string                `json:"discovery,omitempty"`
+	Raw                  map[string]interface{} `json:"raw,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DuplicateAd200Response DuplicateAd200Response
 
 // NewDuplicateAd200Response instantiates a new DuplicateAd200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o DuplicateAd200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Raw) {
 		toSerialize["raw"] = o.Raw
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DuplicateAd200Response) UnmarshalJSON(data []byte) (err error) {
+	varDuplicateAd200Response := _DuplicateAd200Response{}
+
+	err = json.Unmarshal(data, &varDuplicateAd200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DuplicateAd200Response(varDuplicateAd200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "copiedAdId")
+		delete(additionalProperties, "discovery")
+		delete(additionalProperties, "raw")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDuplicateAd200Response struct {

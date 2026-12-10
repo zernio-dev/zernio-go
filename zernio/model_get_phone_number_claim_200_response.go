@@ -25,8 +25,11 @@ type GetPhoneNumberClaim200Response struct {
 	Type map[string]interface{}              `json:"type,omitempty"`
 	Area *GetPhoneNumberClaim200ResponseArea `json:"area,omitempty"`
 	// E.164, or null for an any-number claim.
-	PhoneNumber NullableString `json:"phoneNumber,omitempty"`
+	PhoneNumber          NullableString `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberClaim200Response GetPhoneNumberClaim200Response
 
 // NewGetPhoneNumberClaim200Response instantiates a new GetPhoneNumberClaim200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -206,7 +209,36 @@ func (o GetPhoneNumberClaim200Response) ToMap() (map[string]interface{}, error) 
 	if o.PhoneNumber.IsSet() {
 		toSerialize["phoneNumber"] = o.PhoneNumber.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberClaim200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberClaim200Response := _GetPhoneNumberClaim200Response{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberClaim200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberClaim200Response(varGetPhoneNumberClaim200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "area")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberClaim200Response struct {

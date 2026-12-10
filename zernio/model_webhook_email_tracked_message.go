@@ -23,9 +23,12 @@ type WebhookEmailTrackedMessage struct {
 	MessageId *string `json:"messageId,omitempty"`
 	ThreadId  *string `json:"threadId,omitempty"`
 	// Also returned as `data.trackingId` by the send.
-	TrackingId *string           `json:"trackingId,omitempty"`
-	Metadata   map[string]string `json:"metadata,omitempty"`
+	TrackingId           *string           `json:"trackingId,omitempty"`
+	Metadata             map[string]string `json:"metadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookEmailTrackedMessage WebhookEmailTrackedMessage
 
 // NewWebhookEmailTrackedMessage instantiates a new WebhookEmailTrackedMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o WebhookEmailTrackedMessage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookEmailTrackedMessage) UnmarshalJSON(data []byte) (err error) {
+	varWebhookEmailTrackedMessage := _WebhookEmailTrackedMessage{}
+
+	err = json.Unmarshal(data, &varWebhookEmailTrackedMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookEmailTrackedMessage(varWebhookEmailTrackedMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "trackingId")
+		delete(additionalProperties, "metadata")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookEmailTrackedMessage struct {

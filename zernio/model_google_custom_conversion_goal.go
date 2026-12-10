@@ -20,12 +20,15 @@ var _ MappedNullable = &GoogleCustomConversionGoal{}
 
 // GoogleCustomConversionGoal struct for GoogleCustomConversionGoal
 type GoogleCustomConversionGoal struct {
-	Id                  *string  `json:"id,omitempty"`
-	ResourceName        *string  `json:"resourceName,omitempty"`
-	Name                *string  `json:"name,omitempty"`
-	Status              *string  `json:"status,omitempty"`
-	ConversionActionIds []string `json:"conversionActionIds,omitempty"`
+	Id                   *string  `json:"id,omitempty"`
+	ResourceName         *string  `json:"resourceName,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Status               *string  `json:"status,omitempty"`
+	ConversionActionIds  []string `json:"conversionActionIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleCustomConversionGoal GoogleCustomConversionGoal
 
 // NewGoogleCustomConversionGoal instantiates a new GoogleCustomConversionGoal object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GoogleCustomConversionGoal) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConversionActionIds) {
 		toSerialize["conversionActionIds"] = o.ConversionActionIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleCustomConversionGoal) UnmarshalJSON(data []byte) (err error) {
+	varGoogleCustomConversionGoal := _GoogleCustomConversionGoal{}
+
+	err = json.Unmarshal(data, &varGoogleCustomConversionGoal)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleCustomConversionGoal(varGoogleCustomConversionGoal)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "conversionActionIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleCustomConversionGoal struct {

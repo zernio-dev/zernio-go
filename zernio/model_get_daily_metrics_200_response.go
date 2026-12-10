@@ -20,10 +20,13 @@ var _ MappedNullable = &GetDailyMetrics200Response{}
 
 // GetDailyMetrics200Response struct for GetDailyMetrics200Response
 type GetDailyMetrics200Response struct {
-	DailyData         []GetDailyMetrics200ResponseDailyDataInner         `json:"dailyData,omitempty"`
-	PlatformBreakdown []GetDailyMetrics200ResponsePlatformBreakdownInner `json:"platformBreakdown,omitempty"`
-	Totals            *GetDailyMetrics200ResponseTotals                  `json:"totals,omitempty"`
+	DailyData            []GetDailyMetrics200ResponseDailyDataInner         `json:"dailyData,omitempty"`
+	PlatformBreakdown    []GetDailyMetrics200ResponsePlatformBreakdownInner `json:"platformBreakdown,omitempty"`
+	Totals               *GetDailyMetrics200ResponseTotals                  `json:"totals,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDailyMetrics200Response GetDailyMetrics200Response
 
 // NewGetDailyMetrics200Response instantiates a new GetDailyMetrics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetDailyMetrics200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Totals) {
 		toSerialize["totals"] = o.Totals
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDailyMetrics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetDailyMetrics200Response := _GetDailyMetrics200Response{}
+
+	err = json.Unmarshal(data, &varGetDailyMetrics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDailyMetrics200Response(varGetDailyMetrics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dailyData")
+		delete(additionalProperties, "platformBreakdown")
+		delete(additionalProperties, "totals")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDailyMetrics200Response struct {

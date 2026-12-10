@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &AdWriteValidationResult{}
 // AdWriteValidationResult struct for AdWriteValidationResult
 type AdWriteValidationResult struct {
 	// The object Meta validated.
-	Node   string `json:"node"`
-	Status string `json:"status"`
+	Node                 string `json:"node"`
+	Status               string `json:"status"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdWriteValidationResult AdWriteValidationResult
@@ -108,6 +108,11 @@ func (o AdWriteValidationResult) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["node"] = o.Node
 	toSerialize["status"] = o.Status
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AdWriteValidationResult) UnmarshalJSON(data []byte) (err error) {
 
 	varAdWriteValidationResult := _AdWriteValidationResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdWriteValidationResult)
+	err = json.Unmarshal(data, &varAdWriteValidationResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdWriteValidationResult(varAdWriteValidationResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "node")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

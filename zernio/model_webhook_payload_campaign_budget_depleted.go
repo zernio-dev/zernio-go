@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadCampaignBudgetDepleted struct {
 	AdObject  WebhookPayloadCampaignCreatedAdObject      `json:"adObject"`
 	Budget    WebhookPayloadCampaignBudgetDepletedBudget `json:"budget"`
 	// UTC time at which Zernio generated this event.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignBudgetDepleted WebhookPayloadCampaignBudgetDepleted
@@ -329,6 +329,11 @@ func (o WebhookPayloadCampaignBudgetDepleted) ToMap() (map[string]interface{}, e
 	toSerialize["adObject"] = o.AdObject
 	toSerialize["budget"] = o.Budget
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadCampaignBudgetDepleted) UnmarshalJSON(data []byte) (err e
 
 	varWebhookPayloadCampaignBudgetDepleted := _WebhookPayloadCampaignBudgetDepleted{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignBudgetDepleted)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignBudgetDepleted)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignBudgetDepleted(varWebhookPayloadCampaignBudgetDepleted)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "adObject")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

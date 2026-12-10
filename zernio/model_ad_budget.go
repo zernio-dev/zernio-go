@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AdBudget{}
 
 // AdBudget Budget amount in the ad account's native currency (see the campaign's `currency` field for the code).
 type AdBudget struct {
-	Amount float32 `json:"amount"`
-	Type   string  `json:"type"`
+	Amount               float32 `json:"amount"`
+	Type                 string  `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdBudget AdBudget
@@ -107,6 +107,11 @@ func (o AdBudget) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amount"] = o.Amount
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AdBudget) UnmarshalJSON(data []byte) (err error) {
 
 	varAdBudget := _AdBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdBudget)
+	err = json.Unmarshal(data, &varAdBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdBudget(varAdBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

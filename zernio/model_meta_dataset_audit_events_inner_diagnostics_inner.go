@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &MetaDatasetAuditEventsInnerDiagnosticsInner{}
 
 // MetaDatasetAuditEventsInnerDiagnosticsInner struct for MetaDatasetAuditEventsInnerDiagnosticsInner
 type MetaDatasetAuditEventsInnerDiagnosticsInner struct {
-	Title          string  `json:"title"`
-	Description    string  `json:"description"`
-	Solution       string  `json:"solution"`
-	AffectedPct    float32 `json:"affectedPct"`
-	AffectedEvents int32   `json:"affectedEvents"`
-	TotalEvents    int32   `json:"totalEvents"`
+	Title                string  `json:"title"`
+	Description          string  `json:"description"`
+	Solution             string  `json:"solution"`
+	AffectedPct          float32 `json:"affectedPct"`
+	AffectedEvents       int32   `json:"affectedEvents"`
+	TotalEvents          int32   `json:"totalEvents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditEventsInnerDiagnosticsInner MetaDatasetAuditEventsInnerDiagnosticsInner
@@ -215,6 +215,11 @@ func (o MetaDatasetAuditEventsInnerDiagnosticsInner) ToMap() (map[string]interfa
 	toSerialize["affectedPct"] = o.AffectedPct
 	toSerialize["affectedEvents"] = o.AffectedEvents
 	toSerialize["totalEvents"] = o.TotalEvents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -247,15 +252,25 @@ func (o *MetaDatasetAuditEventsInnerDiagnosticsInner) UnmarshalJSON(data []byte)
 
 	varMetaDatasetAuditEventsInnerDiagnosticsInner := _MetaDatasetAuditEventsInnerDiagnosticsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditEventsInnerDiagnosticsInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditEventsInnerDiagnosticsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditEventsInnerDiagnosticsInner(varMetaDatasetAuditEventsInnerDiagnosticsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "solution")
+		delete(additionalProperties, "affectedPct")
+		delete(additionalProperties, "affectedEvents")
+		delete(additionalProperties, "totalEvents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

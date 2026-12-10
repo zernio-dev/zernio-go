@@ -22,8 +22,11 @@ var _ MappedNullable = &DeleteDiscordScheduledEvent200Response{}
 type DeleteDiscordScheduledEvent200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// The deleted event's snowflake.
-	Deleted *string `json:"deleted,omitempty"`
+	Deleted              *string `json:"deleted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteDiscordScheduledEvent200Response DeleteDiscordScheduledEvent200Response
 
 // NewDeleteDiscordScheduledEvent200Response instantiates a new DeleteDiscordScheduledEvent200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DeleteDiscordScheduledEvent200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Deleted) {
 		toSerialize["deleted"] = o.Deleted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteDiscordScheduledEvent200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteDiscordScheduledEvent200Response := _DeleteDiscordScheduledEvent200Response{}
+
+	err = json.Unmarshal(data, &varDeleteDiscordScheduledEvent200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteDiscordScheduledEvent200Response(varDeleteDiscordScheduledEvent200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "deleted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteDiscordScheduledEvent200Response struct {

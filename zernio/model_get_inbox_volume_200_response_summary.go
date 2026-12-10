@@ -20,12 +20,15 @@ var _ MappedNullable = &GetInboxVolume200ResponseSummary{}
 
 // GetInboxVolume200ResponseSummary struct for GetInboxVolume200ResponseSummary
 type GetInboxVolume200ResponseSummary struct {
-	Received            *int32 `json:"received,omitempty"`
-	Sent                *int32 `json:"sent,omitempty"`
-	Read                *int32 `json:"read,omitempty"`
-	Failed              *int32 `json:"failed,omitempty"`
-	UniqueConversations *int32 `json:"uniqueConversations,omitempty"`
+	Received             *int32 `json:"received,omitempty"`
+	Sent                 *int32 `json:"sent,omitempty"`
+	Read                 *int32 `json:"read,omitempty"`
+	Failed               *int32 `json:"failed,omitempty"`
+	UniqueConversations  *int32 `json:"uniqueConversations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxVolume200ResponseSummary GetInboxVolume200ResponseSummary
 
 // NewGetInboxVolume200ResponseSummary instantiates a new GetInboxVolume200ResponseSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetInboxVolume200ResponseSummary) ToMap() (map[string]interface{}, error
 	if !IsNil(o.UniqueConversations) {
 		toSerialize["uniqueConversations"] = o.UniqueConversations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxVolume200ResponseSummary) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxVolume200ResponseSummary := _GetInboxVolume200ResponseSummary{}
+
+	err = json.Unmarshal(data, &varGetInboxVolume200ResponseSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxVolume200ResponseSummary(varGetInboxVolume200ResponseSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "uniqueConversations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxVolume200ResponseSummary struct {

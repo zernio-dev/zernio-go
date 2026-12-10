@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type StoreSettings struct {
 	Id       string `json:"_id"`
 	Platform string `json:"platform"`
 	// Whether the store's paid orders go to the profile's forwarding rules.
-	ForwardOrders bool `json:"forwardOrders"`
+	ForwardOrders        bool `json:"forwardOrders"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StoreSettings StoreSettings
@@ -136,6 +136,11 @@ func (o StoreSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize["_id"] = o.Id
 	toSerialize["platform"] = o.Platform
 	toSerialize["forwardOrders"] = o.ForwardOrders
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *StoreSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varStoreSettings := _StoreSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStoreSettings)
+	err = json.Unmarshal(data, &varStoreSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StoreSettings(varStoreSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "forwardOrders")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

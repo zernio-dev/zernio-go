@@ -27,9 +27,12 @@ type GetCampaignAdSchedule200Response struct {
 	ServesAroundTheClock *bool        `json:"servesAroundTheClock,omitempty"`
 	CachedAt             NullableTime `json:"cachedAt,omitempty"`
 	// True when a quota-exhausted read served the last-good copy.
-	Stale       *bool                                        `json:"stale,omitempty"`
-	Performance *GetCampaignAdSchedule200ResponsePerformance `json:"performance,omitempty"`
+	Stale                *bool                                        `json:"stale,omitempty"`
+	Performance          *GetCampaignAdSchedule200ResponsePerformance `json:"performance,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignAdSchedule200Response GetCampaignAdSchedule200Response
 
 // NewGetCampaignAdSchedule200Response instantiates a new GetCampaignAdSchedule200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o GetCampaignAdSchedule200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Performance) {
 		toSerialize["performance"] = o.Performance
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignAdSchedule200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignAdSchedule200Response := _GetCampaignAdSchedule200Response{}
+
+	err = json.Unmarshal(data, &varGetCampaignAdSchedule200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignAdSchedule200Response(varGetCampaignAdSchedule200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "servesAroundTheClock")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "performance")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignAdSchedule200Response struct {

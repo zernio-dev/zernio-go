@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,13 +24,14 @@ type AccountMetricsResponseMeta struct {
 	// True when the analytics backend was over capacity and part of this answer came from a stored copy instead of a live read.
 	Stale bool `json:"stale"`
 	// With stale=true: when the oldest stored copy used stopped being fresh.
-	StaleSince  string `json:"staleSince"`
-	Entity      string `json:"entity"`
-	Granularity string `json:"granularity"`
-	GroupBy     string `json:"groupBy"`
-	Attribution string `json:"attribution"`
-	FromDate    string `json:"fromDate"`
-	ToDate      string `json:"toDate"`
+	StaleSince           string `json:"staleSince"`
+	Entity               string `json:"entity"`
+	Granularity          string `json:"granularity"`
+	GroupBy              string `json:"groupBy"`
+	Attribution          string `json:"attribution"`
+	FromDate             string `json:"fromDate"`
+	ToDate               string `json:"toDate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountMetricsResponseMeta AccountMetricsResponseMeta
@@ -271,6 +271,11 @@ func (o AccountMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	toSerialize["attribution"] = o.Attribution
 	toSerialize["fromDate"] = o.FromDate
 	toSerialize["toDate"] = o.ToDate
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -305,15 +310,27 @@ func (o *AccountMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountMetricsResponseMeta := _AccountMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountMetricsResponseMeta)
+	err = json.Unmarshal(data, &varAccountMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountMetricsResponseMeta(varAccountMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "attribution")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

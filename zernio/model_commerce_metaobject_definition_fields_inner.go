@@ -20,11 +20,14 @@ var _ MappedNullable = &CommerceMetaobjectDefinitionFieldsInner{}
 
 // CommerceMetaobjectDefinitionFieldsInner struct for CommerceMetaobjectDefinitionFieldsInner
 type CommerceMetaobjectDefinitionFieldsInner struct {
-	Key      *string `json:"key,omitempty"`
-	Name     *string `json:"name,omitempty"`
-	Type     *string `json:"type,omitempty"`
-	Required *bool   `json:"required,omitempty"`
+	Key                  *string `json:"key,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Required             *bool   `json:"required,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceMetaobjectDefinitionFieldsInner CommerceMetaobjectDefinitionFieldsInner
 
 // NewCommerceMetaobjectDefinitionFieldsInner instantiates a new CommerceMetaobjectDefinitionFieldsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CommerceMetaobjectDefinitionFieldsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Required) {
 		toSerialize["required"] = o.Required
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceMetaobjectDefinitionFieldsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceMetaobjectDefinitionFieldsInner := _CommerceMetaobjectDefinitionFieldsInner{}
+
+	err = json.Unmarshal(data, &varCommerceMetaobjectDefinitionFieldsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceMetaobjectDefinitionFieldsInner(varCommerceMetaobjectDefinitionFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "required")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceMetaobjectDefinitionFieldsInner struct {

@@ -25,8 +25,11 @@ type MetaLeadFormPlatformDataContextCard struct {
 	Style      *string  `json:"style,omitempty"`
 	ButtonText *string  `json:"buttonText,omitempty"`
 	// Direct public JPEG or PNG image URL, up to 5 MB. Uploaded as an unpublished Page photo and attached to the form. Redirects, Ad Image hashes and IDs are not supported.
-	CoverPhoto *string `json:"coverPhoto,omitempty"`
+	CoverPhoto           *string `json:"coverPhoto,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaLeadFormPlatformDataContextCard MetaLeadFormPlatformDataContextCard
 
 // NewMetaLeadFormPlatformDataContextCard instantiates a new MetaLeadFormPlatformDataContextCard object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o MetaLeadFormPlatformDataContextCard) ToMap() (map[string]interface{}, er
 	if !IsNil(o.CoverPhoto) {
 		toSerialize["coverPhoto"] = o.CoverPhoto
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaLeadFormPlatformDataContextCard) UnmarshalJSON(data []byte) (err error) {
+	varMetaLeadFormPlatformDataContextCard := _MetaLeadFormPlatformDataContextCard{}
+
+	err = json.Unmarshal(data, &varMetaLeadFormPlatformDataContextCard)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadFormPlatformDataContextCard(varMetaLeadFormPlatformDataContextCard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "style")
+		delete(additionalProperties, "buttonText")
+		delete(additionalProperties, "coverPhoto")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaLeadFormPlatformDataContextCard struct {

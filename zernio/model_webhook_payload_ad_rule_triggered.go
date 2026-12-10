@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type WebhookPayloadAdRuleTriggered struct {
 	// The objects this run acted on, at the rule's `level` (campaigns, ad sets, ads, keywords or search terms), including those whose action failed. Objects still in cooldown are left out.
 	Objects []WebhookPayloadAdRuleTriggeredObjectsInner `json:"objects"`
 	// UTC time at which Zernio generated this event.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdRuleTriggered WebhookPayloadAdRuleTriggered
@@ -357,6 +357,11 @@ func (o WebhookPayloadAdRuleTriggered) ToMap() (map[string]interface{}, error) {
 	toSerialize["run"] = o.Run
 	toSerialize["objects"] = o.Objects
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -390,15 +395,29 @@ func (o *WebhookPayloadAdRuleTriggered) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadAdRuleTriggered := _WebhookPayloadAdRuleTriggered{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdRuleTriggered)
+	err = json.Unmarshal(data, &varWebhookPayloadAdRuleTriggered)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdRuleTriggered(varWebhookPayloadAdRuleTriggered)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "rule")
+		delete(additionalProperties, "run")
+		delete(additionalProperties, "objects")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

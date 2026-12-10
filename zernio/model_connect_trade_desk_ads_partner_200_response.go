@@ -24,9 +24,12 @@ type ConnectTradeDeskAdsPartner200Response struct {
 	PartnerId   *string `json:"partnerId,omitempty"`
 	AccountName *string `json:"accountName,omitempty"`
 	// Every advertiser the token reaches under the partner, whatever adAccountIds keeps.
-	Advertisers []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"advertisers,omitempty"`
-	RedirectUrl *string                                                 `json:"redirectUrl,omitempty"`
+	Advertisers          []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"advertisers,omitempty"`
+	RedirectUrl          *string                                                 `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectTradeDeskAdsPartner200Response ConnectTradeDeskAdsPartner200Response
 
 // NewConnectTradeDeskAdsPartner200Response instantiates a new ConnectTradeDeskAdsPartner200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ConnectTradeDeskAdsPartner200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectTradeDeskAdsPartner200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectTradeDeskAdsPartner200Response := _ConnectTradeDeskAdsPartner200Response{}
+
+	err = json.Unmarshal(data, &varConnectTradeDeskAdsPartner200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectTradeDeskAdsPartner200Response(varConnectTradeDeskAdsPartner200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "partnerId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "advertisers")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectTradeDeskAdsPartner200Response struct {

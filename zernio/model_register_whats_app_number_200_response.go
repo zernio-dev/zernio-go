@@ -20,10 +20,13 @@ var _ MappedNullable = &RegisterWhatsAppNumber200Response{}
 
 // RegisterWhatsAppNumber200Response struct for RegisterWhatsAppNumber200Response
 type RegisterWhatsAppNumber200Response struct {
-	Registered    *bool   `json:"registered,omitempty"`
-	AccountId     *string `json:"accountId,omitempty"`
-	PhoneNumberId *string `json:"phoneNumberId,omitempty"`
+	Registered           *bool   `json:"registered,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	PhoneNumberId        *string `json:"phoneNumberId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RegisterWhatsAppNumber200Response RegisterWhatsAppNumber200Response
 
 // NewRegisterWhatsAppNumber200Response instantiates a new RegisterWhatsAppNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o RegisterWhatsAppNumber200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.PhoneNumberId) {
 		toSerialize["phoneNumberId"] = o.PhoneNumberId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RegisterWhatsAppNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varRegisterWhatsAppNumber200Response := _RegisterWhatsAppNumber200Response{}
+
+	err = json.Unmarshal(data, &varRegisterWhatsAppNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RegisterWhatsAppNumber200Response(varRegisterWhatsAppNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registered")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRegisterWhatsAppNumber200Response struct {

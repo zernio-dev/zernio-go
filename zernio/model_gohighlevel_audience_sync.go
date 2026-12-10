@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type GohighlevelAudienceSync struct {
 	Tag    string `json:"tag"`
 	Status string `json:"status"`
 	// Contacts with the tag uploaded to the audiences so far.
-	MemberCount int32                                   `json:"memberCount"`
-	LastError   NullableString                          `json:"lastError"`
-	Audiences   []GohighlevelAudienceSyncAudiencesInner `json:"audiences"`
+	MemberCount          int32                                   `json:"memberCount"`
+	LastError            NullableString                          `json:"lastError"`
+	Audiences            []GohighlevelAudienceSyncAudiencesInner `json:"audiences"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelAudienceSync GohighlevelAudienceSync
@@ -219,6 +219,11 @@ func (o GohighlevelAudienceSync) ToMap() (map[string]interface{}, error) {
 	toSerialize["memberCount"] = o.MemberCount
 	toSerialize["lastError"] = o.LastError.Get()
 	toSerialize["audiences"] = o.Audiences
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,25 @@ func (o *GohighlevelAudienceSync) UnmarshalJSON(data []byte) (err error) {
 
 	varGohighlevelAudienceSync := _GohighlevelAudienceSync{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelAudienceSync)
+	err = json.Unmarshal(data, &varGohighlevelAudienceSync)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelAudienceSync(varGohighlevelAudienceSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "tag")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "memberCount")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "audiences")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

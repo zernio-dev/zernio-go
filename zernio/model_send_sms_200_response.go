@@ -23,9 +23,12 @@ type SendSms200Response struct {
 	// Message ID
 	Id *string `json:"id,omitempty"`
 	// Inbox conversation the message was threaded into.
-	ConversationId *string `json:"conversationId,omitempty"`
-	Status         *string `json:"status,omitempty"`
+	ConversationId       *string `json:"conversationId,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendSms200Response SendSms200Response
 
 // NewSendSms200Response instantiates a new SendSms200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o SendSms200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendSms200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendSms200Response := _SendSms200Response{}
+
+	err = json.Unmarshal(data, &varSendSms200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendSms200Response(varSendSms200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendSms200Response struct {

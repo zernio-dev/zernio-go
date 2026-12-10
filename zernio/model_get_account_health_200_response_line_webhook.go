@@ -26,8 +26,11 @@ type GetAccountHealth200ResponseLineWebhook struct {
 	// Where the channel's webhook URL points.  - `zernio`: the URL Zernio set for this account. - `another_zernio_account`: another Zernio account connected to the same channel, which receives its events instead. - `other`: another integration's URL (reconnect the account to point it back). - `missing`: no URL is set. - `null`: LINE could not be read.
 	Destination NullableString `json:"destination,omitempty"`
 	// When this live read ran (always the current request; never cached)
-	CheckedAt *time.Time `json:"checkedAt,omitempty"`
+	CheckedAt            *time.Time `json:"checkedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponseLineWebhook GetAccountHealth200ResponseLineWebhook
 
 // NewGetAccountHealth200ResponseLineWebhook instantiates a new GetAccountHealth200ResponseLineWebhook object
 // This constructor will assign default values to properties that have it defined,
@@ -183,7 +186,35 @@ func (o GetAccountHealth200ResponseLineWebhook) ToMap() (map[string]interface{},
 	if !IsNil(o.CheckedAt) {
 		toSerialize["checkedAt"] = o.CheckedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponseLineWebhook) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponseLineWebhook := _GetAccountHealth200ResponseLineWebhook{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponseLineWebhook)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponseLineWebhook(varGetAccountHealth200ResponseLineWebhook)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "destination")
+		delete(additionalProperties, "checkedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponseLineWebhook struct {

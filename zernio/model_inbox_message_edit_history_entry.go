@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,9 +22,10 @@ var _ MappedNullable = &InboxMessageEditHistoryEntry{}
 
 // InboxMessageEditHistoryEntry One prior version of an edited message.
 type InboxMessageEditHistoryEntry struct {
-	Text        NullableString               `json:"text"`
-	Attachments []InboxMessageEditAttachment `json:"attachments"`
-	EditedAt    time.Time                    `json:"editedAt"`
+	Text                 NullableString               `json:"text"`
+	Attachments          []InboxMessageEditAttachment `json:"attachments"`
+	EditedAt             time.Time                    `json:"editedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxMessageEditHistoryEntry InboxMessageEditHistoryEntry
@@ -137,6 +137,11 @@ func (o InboxMessageEditHistoryEntry) ToMap() (map[string]interface{}, error) {
 	toSerialize["text"] = o.Text.Get()
 	toSerialize["attachments"] = o.Attachments
 	toSerialize["editedAt"] = o.EditedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *InboxMessageEditHistoryEntry) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxMessageEditHistoryEntry := _InboxMessageEditHistoryEntry{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxMessageEditHistoryEntry)
+	err = json.Unmarshal(data, &varInboxMessageEditHistoryEntry)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxMessageEditHistoryEntry(varInboxMessageEditHistoryEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "editedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

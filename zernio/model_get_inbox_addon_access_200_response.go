@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,6 +37,7 @@ type GetInboxAddonAccess200Response struct {
 	Inbox          GetAnalyticsAddonAccess200ResponseAnalytics `json:"inbox"`
 	// Access comes from the team or workspace owner.
 	InheritedFromRootUser bool `json:"inheritedFromRootUser"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _GetInboxAddonAccess200Response GetInboxAddonAccess200Response
@@ -375,6 +375,11 @@ func (o GetInboxAddonAccess200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize["plan"] = o.Plan
 	toSerialize["inbox"] = o.Inbox
 	toSerialize["inheritedFromRootUser"] = o.InheritedFromRootUser
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -410,15 +415,30 @@ func (o *GetInboxAddonAccess200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varGetInboxAddonAccess200Response := _GetInboxAddonAccess200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetInboxAddonAccess200Response)
+	err = json.Unmarshal(data, &varGetInboxAddonAccess200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetInboxAddonAccess200Response(varGetInboxAddonAccess200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasAccess")
+		delete(additionalProperties, "required")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "canAddToSubscription")
+		delete(additionalProperties, "isAppSumoUser")
+		delete(additionalProperties, "appSumoTier")
+		delete(additionalProperties, "trialAvailable")
+		delete(additionalProperties, "subscription")
+		delete(additionalProperties, "plan")
+		delete(additionalProperties, "inbox")
+		delete(additionalProperties, "inheritedFromRootUser")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

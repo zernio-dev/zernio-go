@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type ListAdRuleTemplates200ResponseTemplatesInner struct {
 	// Narrows the objects the rule checks. Every filter must hold. A campaign rule reads `name`, `campaign_id`, `goal`, `days_live`, `days_since_change`, `budget_level` and `channel_type`; an ad set rule all but `days_since_change`, plus `campaign_name` and `adset_id`; an ad rule also `adset_name` and `ad_id`.  A keyword rule reads `name` (the keyword text), `campaign_name`, `adset_name`, `campaign_id`, `adset_id`, `match_type` and `blocked_by_negative`. A search term rule reads those (`name` is the term) plus `search_term_status`.
 	Filters []AdRuleFiltersInner `json:"filters,omitempty"`
 	// Always true when present. Present only on templates that act on every delivering campaign of the ad account: pick the campaigns (`campaignIds`) before saving the rule.
-	AsksForCampaigns *bool `json:"asksForCampaigns,omitempty"`
+	AsksForCampaigns     *bool `json:"asksForCampaigns,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdRuleTemplates200ResponseTemplatesInner ListAdRuleTemplates200ResponseTemplatesInner
@@ -403,6 +403,11 @@ func (o ListAdRuleTemplates200ResponseTemplatesInner) ToMap() (map[string]interf
 	if !IsNil(o.AsksForCampaigns) {
 		toSerialize["asksForCampaigns"] = o.AsksForCampaigns
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -439,15 +444,31 @@ func (o *ListAdRuleTemplates200ResponseTemplatesInner) UnmarshalJSON(data []byte
 
 	varListAdRuleTemplates200ResponseTemplatesInner := _ListAdRuleTemplates200ResponseTemplatesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdRuleTemplates200ResponseTemplatesInner)
+	err = json.Unmarshal(data, &varListAdRuleTemplates200ResponseTemplatesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdRuleTemplates200ResponseTemplatesInner(varListAdRuleTemplates200ResponseTemplatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "cooldownMinutes")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "asksForCampaigns")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

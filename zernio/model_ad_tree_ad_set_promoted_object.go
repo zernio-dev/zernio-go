@@ -20,10 +20,13 @@ var _ MappedNullable = &AdTreeAdSetPromotedObject{}
 
 // AdTreeAdSetPromotedObject Meta promoted object for this ad set (conversion event details)
 type AdTreeAdSetPromotedObject struct {
-	CustomEventType *string `json:"custom_event_type,omitempty"`
-	PixelId         *string `json:"pixel_id,omitempty"`
-	PageId          *string `json:"page_id,omitempty"`
+	CustomEventType      *string `json:"custom_event_type,omitempty"`
+	PixelId              *string `json:"pixel_id,omitempty"`
+	PageId               *string `json:"page_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdTreeAdSetPromotedObject AdTreeAdSetPromotedObject
 
 // NewAdTreeAdSetPromotedObject instantiates a new AdTreeAdSetPromotedObject object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AdTreeAdSetPromotedObject) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PageId) {
 		toSerialize["page_id"] = o.PageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdTreeAdSetPromotedObject) UnmarshalJSON(data []byte) (err error) {
+	varAdTreeAdSetPromotedObject := _AdTreeAdSetPromotedObject{}
+
+	err = json.Unmarshal(data, &varAdTreeAdSetPromotedObject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdTreeAdSetPromotedObject(varAdTreeAdSetPromotedObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "custom_event_type")
+		delete(additionalProperties, "pixel_id")
+		delete(additionalProperties, "page_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdTreeAdSetPromotedObject struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &DiscoverImapSettings200Response{}
 
 // DiscoverImapSettings200Response struct for DiscoverImapSettings200Response
 type DiscoverImapSettings200Response struct {
-	Data *ImapDiscovery `json:"data,omitempty"`
+	Data                 *ImapDiscovery `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscoverImapSettings200Response DiscoverImapSettings200Response
 
 // NewDiscoverImapSettings200Response instantiates a new DiscoverImapSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o DiscoverImapSettings200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscoverImapSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varDiscoverImapSettings200Response := _DiscoverImapSettings200Response{}
+
+	err = json.Unmarshal(data, &varDiscoverImapSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscoverImapSettings200Response(varDiscoverImapSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscoverImapSettings200Response struct {

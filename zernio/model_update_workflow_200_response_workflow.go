@@ -21,14 +21,17 @@ var _ MappedNullable = &UpdateWorkflow200ResponseWorkflow{}
 
 // UpdateWorkflow200ResponseWorkflow struct for UpdateWorkflow200ResponseWorkflow
 type UpdateWorkflow200ResponseWorkflow struct {
-	Id          *string        `json:"id,omitempty"`
-	Name        *string        `json:"name,omitempty"`
-	Description NullableString `json:"description,omitempty"`
-	Status      *string        `json:"status,omitempty"`
-	EntryNodeId NullableString `json:"entryNodeId,omitempty"`
-	NodeCount   *int32         `json:"nodeCount,omitempty"`
-	UpdatedAt   *time.Time     `json:"updatedAt,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Description          NullableString `json:"description,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	EntryNodeId          NullableString `json:"entryNodeId,omitempty"`
+	NodeCount            *int32         `json:"nodeCount,omitempty"`
+	UpdatedAt            *time.Time     `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWorkflow200ResponseWorkflow UpdateWorkflow200ResponseWorkflow
 
 // NewUpdateWorkflow200ResponseWorkflow instantiates a new UpdateWorkflow200ResponseWorkflow object
 // This constructor will assign default values to properties that have it defined,
@@ -324,7 +327,39 @@ func (o UpdateWorkflow200ResponseWorkflow) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWorkflow200ResponseWorkflow) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWorkflow200ResponseWorkflow := _UpdateWorkflow200ResponseWorkflow{}
+
+	err = json.Unmarshal(data, &varUpdateWorkflow200ResponseWorkflow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWorkflow200ResponseWorkflow(varUpdateWorkflow200ResponseWorkflow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "nodeCount")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWorkflow200ResponseWorkflow struct {

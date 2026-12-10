@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectOutbrainAdsCredentials200Response{}
 
 // ConnectOutbrainAdsCredentials200Response struct for ConnectOutbrainAdsCredentials200Response
 type ConnectOutbrainAdsCredentials200Response struct {
-	AccountId          *string `json:"accountId,omitempty"`
-	OutbrainMarketerId *string `json:"outbrainMarketerId,omitempty"`
-	AccountName        *string `json:"accountName,omitempty"`
-	RedirectUrl        *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	OutbrainMarketerId   *string `json:"outbrainMarketerId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectOutbrainAdsCredentials200Response ConnectOutbrainAdsCredentials200Response
 
 // NewConnectOutbrainAdsCredentials200Response instantiates a new ConnectOutbrainAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectOutbrainAdsCredentials200Response) ToMap() (map[string]interface{
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectOutbrainAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectOutbrainAdsCredentials200Response := _ConnectOutbrainAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectOutbrainAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectOutbrainAdsCredentials200Response(varConnectOutbrainAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "outbrainMarketerId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectOutbrainAdsCredentials200Response struct {

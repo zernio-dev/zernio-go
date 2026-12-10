@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessSearchKeywords200ResponseMonthRange{}
 
 // GetGoogleBusinessSearchKeywords200ResponseMonthRange struct for GetGoogleBusinessSearchKeywords200ResponseMonthRange
 type GetGoogleBusinessSearchKeywords200ResponseMonthRange struct {
-	StartMonth *string `json:"startMonth,omitempty"`
-	EndMonth   *string `json:"endMonth,omitempty"`
+	StartMonth           *string `json:"startMonth,omitempty"`
+	EndMonth             *string `json:"endMonth,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessSearchKeywords200ResponseMonthRange GetGoogleBusinessSearchKeywords200ResponseMonthRange
 
 // NewGetGoogleBusinessSearchKeywords200ResponseMonthRange instantiates a new GetGoogleBusinessSearchKeywords200ResponseMonthRange object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessSearchKeywords200ResponseMonthRange) ToMap() (map[strin
 	if !IsNil(o.EndMonth) {
 		toSerialize["endMonth"] = o.EndMonth
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessSearchKeywords200ResponseMonthRange) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessSearchKeywords200ResponseMonthRange := _GetGoogleBusinessSearchKeywords200ResponseMonthRange{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessSearchKeywords200ResponseMonthRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessSearchKeywords200ResponseMonthRange(varGetGoogleBusinessSearchKeywords200ResponseMonthRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startMonth")
+		delete(additionalProperties, "endMonth")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessSearchKeywords200ResponseMonthRange struct {

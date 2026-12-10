@@ -20,9 +20,12 @@ var _ MappedNullable = &ListImessageAvailableNumbers200Response{}
 
 // ListImessageAvailableNumbers200Response struct for ListImessageAvailableNumbers200Response
 type ListImessageAvailableNumbers200Response struct {
-	Numbers []ListImessageAvailableNumbers200ResponseNumbersInner `json:"numbers,omitempty"`
-	Region  NullableString                                        `json:"region,omitempty"`
+	Numbers              []ListImessageAvailableNumbers200ResponseNumbersInner `json:"numbers,omitempty"`
+	Region               NullableString                                        `json:"region,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListImessageAvailableNumbers200Response ListImessageAvailableNumbers200Response
 
 // NewListImessageAvailableNumbers200Response instantiates a new ListImessageAvailableNumbers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o ListImessageAvailableNumbers200Response) ToMap() (map[string]interface{}
 	if o.Region.IsSet() {
 		toSerialize["region"] = o.Region.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListImessageAvailableNumbers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListImessageAvailableNumbers200Response := _ListImessageAvailableNumbers200Response{}
+
+	err = json.Unmarshal(data, &varListImessageAvailableNumbers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListImessageAvailableNumbers200Response(varListImessageAvailableNumbers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "region")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListImessageAvailableNumbers200Response struct {

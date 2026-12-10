@@ -26,12 +26,15 @@ type ListGoogleBusinessMedia200ResponseMediaItemsInner struct {
 	MediaFormat *string `json:"mediaFormat,omitempty"`
 	SourceUrl   *string `json:"sourceUrl,omitempty"`
 	// Google-hosted URL
-	GoogleUrl           *string                                                               `json:"googleUrl,omitempty"`
-	ThumbnailUrl        *string                                                               `json:"thumbnailUrl,omitempty"`
-	Description         *string                                                               `json:"description,omitempty"`
-	CreateTime          *time.Time                                                            `json:"createTime,omitempty"`
-	LocationAssociation *ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation `json:"locationAssociation,omitempty"`
+	GoogleUrl            *string                                                               `json:"googleUrl,omitempty"`
+	ThumbnailUrl         *string                                                               `json:"thumbnailUrl,omitempty"`
+	Description          *string                                                               `json:"description,omitempty"`
+	CreateTime           *time.Time                                                            `json:"createTime,omitempty"`
+	LocationAssociation  *ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation `json:"locationAssociation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessMedia200ResponseMediaItemsInner ListGoogleBusinessMedia200ResponseMediaItemsInner
 
 // NewListGoogleBusinessMedia200ResponseMediaItemsInner instantiates a new ListGoogleBusinessMedia200ResponseMediaItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -340,7 +343,40 @@ func (o ListGoogleBusinessMedia200ResponseMediaItemsInner) ToMap() (map[string]i
 	if !IsNil(o.LocationAssociation) {
 		toSerialize["locationAssociation"] = o.LocationAssociation
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessMedia200ResponseMediaItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessMedia200ResponseMediaItemsInner := _ListGoogleBusinessMedia200ResponseMediaItemsInner{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessMedia200ResponseMediaItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessMedia200ResponseMediaItemsInner(varListGoogleBusinessMedia200ResponseMediaItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "mediaFormat")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "googleUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "createTime")
+		delete(additionalProperties, "locationAssociation")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessMedia200ResponseMediaItemsInner struct {

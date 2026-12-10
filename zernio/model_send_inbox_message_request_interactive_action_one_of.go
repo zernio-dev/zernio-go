@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SendInboxMessageRequestInteractiveActionOneOf struct {
 	// CTA label that opens the list (max ~20 chars).
 	Button string `json:"button"`
 	// 1-10 sections. Total rows across all sections cannot exceed 10.
-	Sections []SendInboxMessageRequestInteractiveActionOneOfSectionsInner `json:"sections"`
+	Sections             []SendInboxMessageRequestInteractiveActionOneOfSectionsInner `json:"sections"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf SendInboxMessageRequestInteractiveActionOneOf
@@ -109,6 +109,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["button"] = o.Button
 	toSerialize["sections"] = o.Sections
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf) UnmarshalJSON(data []byt
 
 	varSendInboxMessageRequestInteractiveActionOneOf := _SendInboxMessageRequestInteractiveActionOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf(varSendInboxMessageRequestInteractiveActionOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "button")
+		delete(additionalProperties, "sections")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

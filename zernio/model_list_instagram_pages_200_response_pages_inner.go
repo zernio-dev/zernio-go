@@ -27,7 +27,10 @@ type ListInstagramPages200ResponsePagesInner struct {
 	// Page-specific access token
 	AccessToken              *string                                                          `json:"access_token,omitempty"`
 	InstagramBusinessAccount *ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount `json:"instagram_business_account,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _ListInstagramPages200ResponsePagesInner ListInstagramPages200ResponsePagesInner
 
 // NewListInstagramPages200ResponsePagesInner instantiates a new ListInstagramPages200ResponsePagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o ListInstagramPages200ResponsePagesInner) ToMap() (map[string]interface{}
 	if !IsNil(o.InstagramBusinessAccount) {
 		toSerialize["instagram_business_account"] = o.InstagramBusinessAccount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInstagramPages200ResponsePagesInner) UnmarshalJSON(data []byte) (err error) {
+	varListInstagramPages200ResponsePagesInner := _ListInstagramPages200ResponsePagesInner{}
+
+	err = json.Unmarshal(data, &varListInstagramPages200ResponsePagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInstagramPages200ResponsePagesInner(varListInstagramPages200ResponsePagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "access_token")
+		delete(additionalProperties, "instagram_business_account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInstagramPages200ResponsePagesInner struct {

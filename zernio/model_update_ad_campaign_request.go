@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -52,6 +51,7 @@ type UpdateAdCampaignRequest struct {
 	// Rename the campaign. Every network except Microsoft and OpenAI (501 there).
 	Name                 *string                                      `json:"name,omitempty"`
 	PlatformSpecificData *UpdateAdCampaignRequestPlatformSpecificData `json:"platformSpecificData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdCampaignRequest UpdateAdCampaignRequest
@@ -684,6 +684,11 @@ func (o UpdateAdCampaignRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformSpecificData) {
 		toSerialize["platformSpecificData"] = o.PlatformSpecificData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -711,15 +716,36 @@ func (o *UpdateAdCampaignRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdCampaignRequest := _UpdateAdCampaignRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdCampaignRequest)
+	err = json.Unmarshal(data, &varUpdateAdCampaignRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdCampaignRequest(varUpdateAdCampaignRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "portfolioBidStrategyId")
+		delete(additionalProperties, "allowSharedBudgetUpdate")
+		delete(additionalProperties, "targetImpressionShare")
+		delete(additionalProperties, "manualCpc")
+		delete(additionalProperties, "networkSettings")
+		delete(additionalProperties, "trackingUrlTemplate")
+		delete(additionalProperties, "finalUrlSuffix")
+		delete(additionalProperties, "sharedBudgetId")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platformSpecificData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

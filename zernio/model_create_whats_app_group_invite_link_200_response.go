@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateWhatsAppGroupInviteLink200Response{}
 
 // CreateWhatsAppGroupInviteLink200Response struct for CreateWhatsAppGroupInviteLink200Response
 type CreateWhatsAppGroupInviteLink200Response struct {
-	Success    *bool   `json:"success,omitempty"`
-	InviteLink *string `json:"inviteLink,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	InviteLink           *string `json:"inviteLink,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppGroupInviteLink200Response CreateWhatsAppGroupInviteLink200Response
 
 // NewCreateWhatsAppGroupInviteLink200Response instantiates a new CreateWhatsAppGroupInviteLink200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateWhatsAppGroupInviteLink200Response) ToMap() (map[string]interface{
 	if !IsNil(o.InviteLink) {
 		toSerialize["inviteLink"] = o.InviteLink
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppGroupInviteLink200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppGroupInviteLink200Response := _CreateWhatsAppGroupInviteLink200Response{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppGroupInviteLink200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppGroupInviteLink200Response(varCreateWhatsAppGroupInviteLink200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "inviteLink")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppGroupInviteLink200Response struct {

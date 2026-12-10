@@ -20,12 +20,15 @@ var _ MappedNullable = &RequestWhatsAppVerificationCode200Response{}
 
 // RequestWhatsAppVerificationCode200Response struct for RequestWhatsAppVerificationCode200Response
 type RequestWhatsAppVerificationCode200Response struct {
-	Requested     *bool   `json:"requested,omitempty"`
-	AlreadyActive *bool   `json:"alreadyActive,omitempty"`
-	Method        *string `json:"method,omitempty"`
-	AccountId     *string `json:"accountId,omitempty"`
-	PhoneNumberId *string `json:"phoneNumberId,omitempty"`
+	Requested            *bool   `json:"requested,omitempty"`
+	AlreadyActive        *bool   `json:"alreadyActive,omitempty"`
+	Method               *string `json:"method,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	PhoneNumberId        *string `json:"phoneNumberId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RequestWhatsAppVerificationCode200Response RequestWhatsAppVerificationCode200Response
 
 // NewRequestWhatsAppVerificationCode200Response instantiates a new RequestWhatsAppVerificationCode200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o RequestWhatsAppVerificationCode200Response) ToMap() (map[string]interfac
 	if !IsNil(o.PhoneNumberId) {
 		toSerialize["phoneNumberId"] = o.PhoneNumberId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RequestWhatsAppVerificationCode200Response) UnmarshalJSON(data []byte) (err error) {
+	varRequestWhatsAppVerificationCode200Response := _RequestWhatsAppVerificationCode200Response{}
+
+	err = json.Unmarshal(data, &varRequestWhatsAppVerificationCode200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RequestWhatsAppVerificationCode200Response(varRequestWhatsAppVerificationCode200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requested")
+		delete(additionalProperties, "alreadyActive")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRequestWhatsAppVerificationCode200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type AutomationGraphEdgesInner struct {
 	Source string `json:"source"`
 	Target string `json:"target"`
 	// Null when followed whatever the step's outcome; `matched` after a condition.
-	SourceHandle NullableString `json:"sourceHandle"`
+	SourceHandle         NullableString `json:"sourceHandle"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationGraphEdgesInner AutomationGraphEdgesInner
@@ -164,6 +164,11 @@ func (o AutomationGraphEdgesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["source"] = o.Source
 	toSerialize["target"] = o.Target
 	toSerialize["sourceHandle"] = o.SourceHandle.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *AutomationGraphEdgesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationGraphEdgesInner := _AutomationGraphEdgesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationGraphEdgesInner)
+	err = json.Unmarshal(data, &varAutomationGraphEdgesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationGraphEdgesInner(varAutomationGraphEdgesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "sourceHandle")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

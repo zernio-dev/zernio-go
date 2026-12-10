@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type CreateCustomConversionRequest struct {
 	// Meta custom_event_type, e.g. LEAD, PURCHASE, OTHER.
 	CustomEventType string `json:"customEventType"`
 	// Meta conversion rule, forwarded verbatim.
-	Rule map[string]interface{} `json:"rule"`
+	Rule                 map[string]interface{} `json:"rule"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCustomConversionRequest CreateCustomConversionRequest
@@ -193,6 +193,11 @@ func (o CreateCustomConversionRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["pixelId"] = o.PixelId
 	toSerialize["customEventType"] = o.CustomEventType
 	toSerialize["rule"] = o.Rule
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -224,15 +229,24 @@ func (o *CreateCustomConversionRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCustomConversionRequest := _CreateCustomConversionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCustomConversionRequest)
+	err = json.Unmarshal(data, &varCreateCustomConversionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCustomConversionRequest(varCreateCustomConversionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "customEventType")
+		delete(additionalProperties, "rule")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

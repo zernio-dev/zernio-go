@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,11 +22,12 @@ var _ MappedNullable = &WebhookPayloadPostTrackingCompletedWindow{}
 
 // WebhookPayloadPostTrackingCompletedWindow struct for WebhookPayloadPostTrackingCompletedWindow
 type WebhookPayloadPostTrackingCompletedWindow struct {
-	Id               string    `json:"id"`
-	StartsAt         time.Time `json:"startsAt"`
-	EndsAt           time.Time `json:"endsAt"`
-	FinalReadAt      time.Time `json:"finalReadAt"`
-	CompletionReason string    `json:"completionReason"`
+	Id                   string    `json:"id"`
+	StartsAt             time.Time `json:"startsAt"`
+	EndsAt               time.Time `json:"endsAt"`
+	FinalReadAt          time.Time `json:"finalReadAt"`
+	CompletionReason     string    `json:"completionReason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostTrackingCompletedWindow WebhookPayloadPostTrackingCompletedWindow
@@ -189,6 +189,11 @@ func (o WebhookPayloadPostTrackingCompletedWindow) ToMap() (map[string]interface
 	toSerialize["endsAt"] = o.EndsAt
 	toSerialize["finalReadAt"] = o.FinalReadAt
 	toSerialize["completionReason"] = o.CompletionReason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,24 @@ func (o *WebhookPayloadPostTrackingCompletedWindow) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadPostTrackingCompletedWindow := _WebhookPayloadPostTrackingCompletedWindow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostTrackingCompletedWindow)
+	err = json.Unmarshal(data, &varWebhookPayloadPostTrackingCompletedWindow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostTrackingCompletedWindow(varWebhookPayloadPostTrackingCompletedWindow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "finalReadAt")
+		delete(additionalProperties, "completionReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreatorPortalParticipantAccountsInner struct {
 	DisplayName NullableString `json:"displayName"`
 	AvatarUrl   NullableString `json:"avatarUrl"`
 	// False for an account connected past `maxAccountsPerParticipant`: posts from it are refused until another account is removed.
-	Counts bool `json:"counts"`
+	Counts               bool `json:"counts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalParticipantAccountsInner CreatorPortalParticipantAccountsInner
@@ -221,6 +221,11 @@ func (o CreatorPortalParticipantAccountsInner) ToMap() (map[string]interface{}, 
 	toSerialize["displayName"] = o.DisplayName.Get()
 	toSerialize["avatarUrl"] = o.AvatarUrl.Get()
 	toSerialize["counts"] = o.Counts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -253,15 +258,25 @@ func (o *CreatorPortalParticipantAccountsInner) UnmarshalJSON(data []byte) (err 
 
 	varCreatorPortalParticipantAccountsInner := _CreatorPortalParticipantAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalParticipantAccountsInner)
+	err = json.Unmarshal(data, &varCreatorPortalParticipantAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalParticipantAccountsInner(varCreatorPortalParticipantAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "avatarUrl")
+		delete(additionalProperties, "counts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

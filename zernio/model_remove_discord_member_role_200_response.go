@@ -20,12 +20,15 @@ var _ MappedNullable = &RemoveDiscordMemberRole200Response{}
 
 // RemoveDiscordMemberRole200Response struct for RemoveDiscordMemberRole200Response
 type RemoveDiscordMemberRole200Response struct {
-	Success   *bool   `json:"success,omitempty"`
-	Operation *string `json:"operation,omitempty"`
-	GuildId   *string `json:"guildId,omitempty"`
-	UserId    *string `json:"userId,omitempty"`
-	RoleId    *string `json:"roleId,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Operation            *string `json:"operation,omitempty"`
+	GuildId              *string `json:"guildId,omitempty"`
+	UserId               *string `json:"userId,omitempty"`
+	RoleId               *string `json:"roleId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveDiscordMemberRole200Response RemoveDiscordMemberRole200Response
 
 // NewRemoveDiscordMemberRole200Response instantiates a new RemoveDiscordMemberRole200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o RemoveDiscordMemberRole200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.RoleId) {
 		toSerialize["roleId"] = o.RoleId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveDiscordMemberRole200Response) UnmarshalJSON(data []byte) (err error) {
+	varRemoveDiscordMemberRole200Response := _RemoveDiscordMemberRole200Response{}
+
+	err = json.Unmarshal(data, &varRemoveDiscordMemberRole200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveDiscordMemberRole200Response(varRemoveDiscordMemberRole200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "guildId")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "roleId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveDiscordMemberRole200Response struct {

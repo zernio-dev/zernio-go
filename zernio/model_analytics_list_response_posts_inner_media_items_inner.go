@@ -26,8 +26,11 @@ type AnalyticsListResponsePostsInnerMediaItemsInner struct {
 	// Thumbnail URL (same as url for images)
 	Thumbnail NullableString `json:"thumbnail,omitempty"`
 	// Accessibility alt text set on the media, when present.
-	AltText *string `json:"altText,omitempty"`
+	AltText              *string `json:"altText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsListResponsePostsInnerMediaItemsInner AnalyticsListResponsePostsInnerMediaItemsInner
 
 // NewAnalyticsListResponsePostsInnerMediaItemsInner instantiates a new AnalyticsListResponsePostsInnerMediaItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -218,7 +221,36 @@ func (o AnalyticsListResponsePostsInnerMediaItemsInner) ToMap() (map[string]inte
 	if !IsNil(o.AltText) {
 		toSerialize["altText"] = o.AltText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsListResponsePostsInnerMediaItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsListResponsePostsInnerMediaItemsInner := _AnalyticsListResponsePostsInnerMediaItemsInner{}
+
+	err = json.Unmarshal(data, &varAnalyticsListResponsePostsInnerMediaItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsListResponsePostsInnerMediaItemsInner(varAnalyticsListResponsePostsInnerMediaItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnail")
+		delete(additionalProperties, "altText")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsListResponsePostsInnerMediaItemsInner struct {

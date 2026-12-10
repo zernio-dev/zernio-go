@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type GetWhatsAppSdkConfig200Response struct {
 	// Meta app id
 	AppId string `json:"appId"`
 	// Embedded Signup configuration id
-	ConfigId string                                  `json:"configId"`
-	Branding GetWhatsAppSdkConfig200ResponseBranding `json:"branding"`
+	ConfigId             string                                  `json:"configId"`
+	Branding             GetWhatsAppSdkConfig200ResponseBranding `json:"branding"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWhatsAppSdkConfig200Response GetWhatsAppSdkConfig200Response
@@ -136,6 +136,11 @@ func (o GetWhatsAppSdkConfig200Response) ToMap() (map[string]interface{}, error)
 	toSerialize["appId"] = o.AppId
 	toSerialize["configId"] = o.ConfigId
 	toSerialize["branding"] = o.Branding
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GetWhatsAppSdkConfig200Response) UnmarshalJSON(data []byte) (err error)
 
 	varGetWhatsAppSdkConfig200Response := _GetWhatsAppSdkConfig200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWhatsAppSdkConfig200Response)
+	err = json.Unmarshal(data, &varGetWhatsAppSdkConfig200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWhatsAppSdkConfig200Response(varGetWhatsAppSdkConfig200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "appId")
+		delete(additionalProperties, "configId")
+		delete(additionalProperties, "branding")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

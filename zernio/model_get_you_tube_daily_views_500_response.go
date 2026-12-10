@@ -20,9 +20,12 @@ var _ MappedNullable = &GetYouTubeDailyViews500Response{}
 
 // GetYouTubeDailyViews500Response struct for GetYouTubeDailyViews500Response
 type GetYouTubeDailyViews500Response struct {
-	Success *bool   `json:"success,omitempty"`
-	Error   *string `json:"error,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYouTubeDailyViews500Response GetYouTubeDailyViews500Response
 
 // NewGetYouTubeDailyViews500Response instantiates a new GetYouTubeDailyViews500Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetYouTubeDailyViews500Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYouTubeDailyViews500Response) UnmarshalJSON(data []byte) (err error) {
+	varGetYouTubeDailyViews500Response := _GetYouTubeDailyViews500Response{}
+
+	err = json.Unmarshal(data, &varGetYouTubeDailyViews500Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYouTubeDailyViews500Response(varGetYouTubeDailyViews500Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYouTubeDailyViews500Response struct {

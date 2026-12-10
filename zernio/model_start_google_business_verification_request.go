@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type StartGoogleBusinessVerificationRequest struct {
 	EmailAddress  *string                                              `json:"emailAddress,omitempty"`
 	MailerContact *StartGoogleBusinessVerificationRequestMailerContact `json:"mailerContact,omitempty"`
 	// ServiceBusinessContext (e.g. service address). Required for service-area businesses.
-	Context map[string]interface{} `json:"context,omitempty"`
+	Context              map[string]interface{} `json:"context,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartGoogleBusinessVerificationRequest StartGoogleBusinessVerificationRequest
@@ -264,6 +264,11 @@ func (o StartGoogleBusinessVerificationRequest) ToMap() (map[string]interface{},
 	if !IsNil(o.Context) {
 		toSerialize["context"] = o.Context
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -291,15 +296,25 @@ func (o *StartGoogleBusinessVerificationRequest) UnmarshalJSON(data []byte) (err
 
 	varStartGoogleBusinessVerificationRequest := _StartGoogleBusinessVerificationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartGoogleBusinessVerificationRequest)
+	err = json.Unmarshal(data, &varStartGoogleBusinessVerificationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartGoogleBusinessVerificationRequest(varStartGoogleBusinessVerificationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "emailAddress")
+		delete(additionalProperties, "mailerContact")
+		delete(additionalProperties, "context")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

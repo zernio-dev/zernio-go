@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessPerformance400Response{}
 
 // GetGoogleBusinessPerformance400Response struct for GetGoogleBusinessPerformance400Response
 type GetGoogleBusinessPerformance400Response struct {
-	Error        *string  `json:"error,omitempty"`
-	ValidMetrics []string `json:"validMetrics,omitempty"`
+	Error                *string  `json:"error,omitempty"`
+	ValidMetrics         []string `json:"validMetrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessPerformance400Response GetGoogleBusinessPerformance400Response
 
 // NewGetGoogleBusinessPerformance400Response instantiates a new GetGoogleBusinessPerformance400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessPerformance400Response) ToMap() (map[string]interface{}
 	if !IsNil(o.ValidMetrics) {
 		toSerialize["validMetrics"] = o.ValidMetrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessPerformance400Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessPerformance400Response := _GetGoogleBusinessPerformance400Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessPerformance400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessPerformance400Response(varGetGoogleBusinessPerformance400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "validMetrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessPerformance400Response struct {

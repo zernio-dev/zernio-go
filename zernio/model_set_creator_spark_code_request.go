@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SetCreatorSparkCodeRequest{}
 // SetCreatorSparkCodeRequest struct for SetCreatorSparkCodeRequest
 type SetCreatorSparkCodeRequest struct {
 	// The Spark code, or null to clear it.
-	SparkAuthCode NullableString `json:"sparkAuthCode"`
+	SparkAuthCode        NullableString `json:"sparkAuthCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCreatorSparkCodeRequest SetCreatorSparkCodeRequest
@@ -83,6 +83,11 @@ func (o SetCreatorSparkCodeRequest) MarshalJSON() ([]byte, error) {
 func (o SetCreatorSparkCodeRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["sparkAuthCode"] = o.SparkAuthCode.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -110,15 +115,20 @@ func (o *SetCreatorSparkCodeRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetCreatorSparkCodeRequest := _SetCreatorSparkCodeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCreatorSparkCodeRequest)
+	err = json.Unmarshal(data, &varSetCreatorSparkCodeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCreatorSparkCodeRequest(varSetCreatorSparkCodeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sparkAuthCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,7 +23,10 @@ type GetGoogleBusinessLocationDetails200ResponseServiceItemsInner struct {
 	StructuredServiceItem *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem `json:"structuredServiceItem,omitempty"`
 	FreeFormServiceItem   *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItem   `json:"freeFormServiceItem,omitempty"`
 	Price                 *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice                 `json:"price,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseServiceItemsInner GetGoogleBusinessLocationDetails200ResponseServiceItemsInner
 
 // NewGetGoogleBusinessLocationDetails200ResponseServiceItemsInner instantiates a new GetGoogleBusinessLocationDetails200ResponseServiceItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetGoogleBusinessLocationDetails200ResponseServiceItemsInner) ToMap() (m
 	if !IsNil(o.Price) {
 		toSerialize["price"] = o.Price
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseServiceItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseServiceItemsInner := _GetGoogleBusinessLocationDetails200ResponseServiceItemsInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseServiceItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseServiceItemsInner(varGetGoogleBusinessLocationDetails200ResponseServiceItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "structuredServiceItem")
+		delete(additionalProperties, "freeFormServiceItem")
+		delete(additionalProperties, "price")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseServiceItemsInner struct {

@@ -21,10 +21,13 @@ var _ MappedNullable = &XApiPricingTiersInner{}
 // XApiPricingTiersInner struct for XApiPricingTiersInner
 type XApiPricingTiersInner struct {
 	// Tier key derived from price (e.g. `x_api_005` for $0.005, `x_api_200` for $0.200). The first three keys map to the legacy `xApiCalls` aggregate; new tiers (e.g. `x_api_200` for the URL tier added April 2026) are surfaced here but not in the legacy shape.
-	Tier            *string  `json:"tier,omitempty"`
-	PricePerCallUsd *float32 `json:"pricePerCallUsd,omitempty"`
-	OperationCount  *int32   `json:"operationCount,omitempty"`
+	Tier                 *string  `json:"tier,omitempty"`
+	PricePerCallUsd      *float32 `json:"pricePerCallUsd,omitempty"`
+	OperationCount       *int32   `json:"operationCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _XApiPricingTiersInner XApiPricingTiersInner
 
 // NewXApiPricingTiersInner instantiates a new XApiPricingTiersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o XApiPricingTiersInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OperationCount) {
 		toSerialize["operationCount"] = o.OperationCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *XApiPricingTiersInner) UnmarshalJSON(data []byte) (err error) {
+	varXApiPricingTiersInner := _XApiPricingTiersInner{}
+
+	err = json.Unmarshal(data, &varXApiPricingTiersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = XApiPricingTiersInner(varXApiPricingTiersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "pricePerCallUsd")
+		delete(additionalProperties, "operationCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableXApiPricingTiersInner struct {

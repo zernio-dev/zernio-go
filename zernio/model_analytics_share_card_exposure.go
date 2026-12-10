@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AnalyticsShareCardExposure{}
 
 // AnalyticsShareCardExposure The sum of each platform's views, or impressions where a platform reports no views. `mixed` when it adds views of some platforms to impressions of others.
 type AnalyticsShareCardExposure struct {
-	Metric string `json:"metric"`
-	Value  int32  `json:"value"`
+	Metric               string `json:"metric"`
+	Value                int32  `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardExposure AnalyticsShareCardExposure
@@ -107,6 +107,11 @@ func (o AnalyticsShareCardExposure) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["metric"] = o.Metric
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AnalyticsShareCardExposure) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsShareCardExposure := _AnalyticsShareCardExposure{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardExposure)
+	err = json.Unmarshal(data, &varAnalyticsShareCardExposure)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardExposure(varAnalyticsShareCardExposure)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

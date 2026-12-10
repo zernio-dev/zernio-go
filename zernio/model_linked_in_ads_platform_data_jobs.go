@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,6 +27,7 @@ type LinkedInAdsPlatformDataJobs struct {
 	OrganizationName *string                                 `json:"organizationName,omitempty"`
 	// Defaults to true.
 	ShowMemberProfilePhoto *bool `json:"showMemberProfilePhoto,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataJobs LinkedInAdsPlatformDataJobs
@@ -216,6 +216,11 @@ func (o LinkedInAdsPlatformDataJobs) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ShowMemberProfilePhoto) {
 		toSerialize["showMemberProfilePhoto"] = o.ShowMemberProfilePhoto
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -244,15 +249,24 @@ func (o *LinkedInAdsPlatformDataJobs) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInAdsPlatformDataJobs := _LinkedInAdsPlatformDataJobs{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataJobs)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataJobs)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataJobs(varLinkedInAdsPlatformDataJobs)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "buttonLabel")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "organizationName")
+		delete(additionalProperties, "showMemberProfilePhoto")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

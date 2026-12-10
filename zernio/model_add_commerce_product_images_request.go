@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AddCommerceProductImagesRequest{}
 
 // AddCommerceProductImagesRequest struct for AddCommerceProductImagesRequest
 type AddCommerceProductImagesRequest struct {
-	AccountId string                          `json:"accountId"`
-	Images    []CreateBlogArticleRequestImage `json:"images"`
+	AccountId            string                          `json:"accountId"`
+	Images               []CreateBlogArticleRequestImage `json:"images"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddCommerceProductImagesRequest AddCommerceProductImagesRequest
@@ -107,6 +107,11 @@ func (o AddCommerceProductImagesRequest) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["images"] = o.Images
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AddCommerceProductImagesRequest) UnmarshalJSON(data []byte) (err error)
 
 	varAddCommerceProductImagesRequest := _AddCommerceProductImagesRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddCommerceProductImagesRequest)
+	err = json.Unmarshal(data, &varAddCommerceProductImagesRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddCommerceProductImagesRequest(varAddCommerceProductImagesRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "images")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

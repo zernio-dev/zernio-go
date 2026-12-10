@@ -25,8 +25,11 @@ type SearchTikTokLocations200ResponseLocationsInner struct {
 	// The value to send as locationName
 	Name *string `json:"name,omitempty"`
 	// Address or region TikTok shows for the place, for disambiguation
-	Address *string `json:"address,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchTikTokLocations200ResponseLocationsInner SearchTikTokLocations200ResponseLocationsInner
 
 // NewSearchTikTokLocations200ResponseLocationsInner instantiates a new SearchTikTokLocations200ResponseLocationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o SearchTikTokLocations200ResponseLocationsInner) ToMap() (map[string]inte
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchTikTokLocations200ResponseLocationsInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchTikTokLocations200ResponseLocationsInner := _SearchTikTokLocations200ResponseLocationsInner{}
+
+	err = json.Unmarshal(data, &varSearchTikTokLocations200ResponseLocationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchTikTokLocations200ResponseLocationsInner(varSearchTikTokLocations200ResponseLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchTikTokLocations200ResponseLocationsInner struct {

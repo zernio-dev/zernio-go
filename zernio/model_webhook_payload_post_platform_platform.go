@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type WebhookPayloadPostPlatformPlatform struct {
 	// Who must act on the failure: user (fix content or reconnect), platform (outage or policy), system (Zernio). Present on `failed` only.
 	ErrorSource *string `json:"errorSource,omitempty"`
 	// When the platform-side deletion was detected by Zernio sync (ISO 8601). Present only on `post.platform.deleted`.
-	DeletedAt *time.Time `json:"deletedAt,omitempty"`
+	DeletedAt            *time.Time `json:"deletedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostPlatformPlatform WebhookPayloadPostPlatformPlatform
@@ -332,6 +332,11 @@ func (o WebhookPayloadPostPlatformPlatform) ToMap() (map[string]interface{}, err
 	if !IsNil(o.DeletedAt) {
 		toSerialize["deletedAt"] = o.DeletedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -360,15 +365,27 @@ func (o *WebhookPayloadPostPlatformPlatform) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadPostPlatformPlatform := _WebhookPayloadPostPlatformPlatform{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostPlatformPlatform)
+	err = json.Unmarshal(data, &varWebhookPayloadPostPlatformPlatform)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostPlatformPlatform(varWebhookPayloadPostPlatformPlatform)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "publishedUrl")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCategory")
+		delete(additionalProperties, "errorSource")
+		delete(additionalProperties, "deletedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

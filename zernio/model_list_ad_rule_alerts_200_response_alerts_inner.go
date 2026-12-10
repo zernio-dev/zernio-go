@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,9 +31,10 @@ type ListAdRuleAlerts200ResponseAlertsInner struct {
 	OpenedAt           NullableTime   `json:"openedAt"`
 	LastMatchedAt      time.Time      `json:"lastMatchedAt"`
 	// When a run last evaluated the object of this alert. Older than the latest run means that run did not evaluate it.
-	LastEvaluatedAt time.Time      `json:"lastEvaluatedAt"`
-	ResolvedAt      NullableTime   `json:"resolvedAt"`
-	ResolvedReason  NullableString `json:"resolvedReason"`
+	LastEvaluatedAt      time.Time      `json:"lastEvaluatedAt"`
+	ResolvedAt           NullableTime   `json:"resolvedAt"`
+	ResolvedReason       NullableString `json:"resolvedReason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdRuleAlerts200ResponseAlertsInner ListAdRuleAlerts200ResponseAlertsInner
@@ -334,6 +334,11 @@ func (o ListAdRuleAlerts200ResponseAlertsInner) ToMap() (map[string]interface{},
 	toSerialize["lastEvaluatedAt"] = o.LastEvaluatedAt
 	toSerialize["resolvedAt"] = o.ResolvedAt.Get()
 	toSerialize["resolvedReason"] = o.ResolvedReason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -370,15 +375,29 @@ func (o *ListAdRuleAlerts200ResponseAlertsInner) UnmarshalJSON(data []byte) (err
 
 	varListAdRuleAlerts200ResponseAlertsInner := _ListAdRuleAlerts200ResponseAlertsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdRuleAlerts200ResponseAlertsInner)
+	err = json.Unmarshal(data, &varListAdRuleAlerts200ResponseAlertsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdRuleAlerts200ResponseAlertsInner(varListAdRuleAlerts200ResponseAlertsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "consecutiveMatches")
+		delete(additionalProperties, "openedAt")
+		delete(additionalProperties, "lastMatchedAt")
+		delete(additionalProperties, "lastEvaluatedAt")
+		delete(additionalProperties, "resolvedAt")
+		delete(additionalProperties, "resolvedReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

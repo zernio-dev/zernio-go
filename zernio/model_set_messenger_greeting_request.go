@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SetMessengerGreetingRequest{}
 // SetMessengerGreetingRequest struct for SetMessengerGreetingRequest
 type SetMessengerGreetingRequest struct {
 	// One entry per locale; one must use locale `default`.
-	Greeting []MessengerGreeting `json:"greeting"`
+	Greeting             []MessengerGreeting `json:"greeting"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetMessengerGreetingRequest SetMessengerGreetingRequest
@@ -81,6 +81,11 @@ func (o SetMessengerGreetingRequest) MarshalJSON() ([]byte, error) {
 func (o SetMessengerGreetingRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["greeting"] = o.Greeting
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SetMessengerGreetingRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetMessengerGreetingRequest := _SetMessengerGreetingRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetMessengerGreetingRequest)
+	err = json.Unmarshal(data, &varSetMessengerGreetingRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetMessengerGreetingRequest(varSetMessengerGreetingRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "greeting")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

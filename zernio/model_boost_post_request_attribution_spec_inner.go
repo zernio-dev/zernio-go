@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &BoostPostRequestAttributionSpecInner{}
 
 // BoostPostRequestAttributionSpecInner struct for BoostPostRequestAttributionSpecInner
 type BoostPostRequestAttributionSpecInner struct {
-	EventType  string `json:"eventType"`
-	WindowDays int32  `json:"windowDays"`
+	EventType            string `json:"eventType"`
+	WindowDays           int32  `json:"windowDays"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BoostPostRequestAttributionSpecInner BoostPostRequestAttributionSpecInner
@@ -107,6 +107,11 @@ func (o BoostPostRequestAttributionSpecInner) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["eventType"] = o.EventType
 	toSerialize["windowDays"] = o.WindowDays
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *BoostPostRequestAttributionSpecInner) UnmarshalJSON(data []byte) (err e
 
 	varBoostPostRequestAttributionSpecInner := _BoostPostRequestAttributionSpecInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequestAttributionSpecInner)
+	err = json.Unmarshal(data, &varBoostPostRequestAttributionSpecInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequestAttributionSpecInner(varBoostPostRequestAttributionSpecInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventType")
+		delete(additionalProperties, "windowDays")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

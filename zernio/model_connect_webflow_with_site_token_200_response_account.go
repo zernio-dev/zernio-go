@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type ConnectWebflowWithSiteToken200ResponseAccount struct {
 	// Hostname of the connected Webflow site.
 	Username string `json:"username"`
 	// Webflow site name.
-	DisplayName string `json:"displayName"`
-	ProfileId   string `json:"profileId"`
+	DisplayName          string `json:"displayName"`
+	ProfileId            string `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWebflowWithSiteToken200ResponseAccount ConnectWebflowWithSiteToken200ResponseAccount
@@ -190,6 +190,11 @@ func (o ConnectWebflowWithSiteToken200ResponseAccount) ToMap() (map[string]inter
 	toSerialize["username"] = o.Username
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["profileId"] = o.ProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -221,15 +226,24 @@ func (o *ConnectWebflowWithSiteToken200ResponseAccount) UnmarshalJSON(data []byt
 
 	varConnectWebflowWithSiteToken200ResponseAccount := _ConnectWebflowWithSiteToken200ResponseAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWebflowWithSiteToken200ResponseAccount)
+	err = json.Unmarshal(data, &varConnectWebflowWithSiteToken200ResponseAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWebflowWithSiteToken200ResponseAccount(varConnectWebflowWithSiteToken200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

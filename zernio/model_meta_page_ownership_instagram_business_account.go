@@ -20,9 +20,12 @@ var _ MappedNullable = &MetaPageOwnershipInstagramBusinessAccount{}
 
 // MetaPageOwnershipInstagramBusinessAccount Instagram professional account linked to the Page; null when none is linked.
 type MetaPageOwnershipInstagramBusinessAccount struct {
-	Id       *string `json:"id,omitempty"`
-	Username *string `json:"username,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaPageOwnershipInstagramBusinessAccount MetaPageOwnershipInstagramBusinessAccount
 
 // NewMetaPageOwnershipInstagramBusinessAccount instantiates a new MetaPageOwnershipInstagramBusinessAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o MetaPageOwnershipInstagramBusinessAccount) ToMap() (map[string]interface
 	if !IsNil(o.Username) {
 		toSerialize["username"] = o.Username
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaPageOwnershipInstagramBusinessAccount) UnmarshalJSON(data []byte) (err error) {
+	varMetaPageOwnershipInstagramBusinessAccount := _MetaPageOwnershipInstagramBusinessAccount{}
+
+	err = json.Unmarshal(data, &varMetaPageOwnershipInstagramBusinessAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaPageOwnershipInstagramBusinessAccount(varMetaPageOwnershipInstagramBusinessAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaPageOwnershipInstagramBusinessAccount struct {

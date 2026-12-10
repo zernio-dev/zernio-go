@@ -30,8 +30,11 @@ type CreateCrmContactRequest struct {
 	// Native fields by internal name (HubSpot `lifecyclestage`, Salesforce `LeadSource` or `Industry__c`). On LeadConnector, a record field (`source`, an opportunity `status`) or else a custom field id or key. A unified field of the same request wins over its native twin. `null` clears a field.
 	Properties map[string]CrmNativePropertiesValue `json:"properties,omitempty"`
 	// Salesforce only. Defaults to the connection's `createAs` setting. Ignored on HubSpot and LeadConnector.
-	CreateAs *string `json:"createAs,omitempty"`
+	CreateAs             *string `json:"createAs,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCrmContactRequest CreateCrmContactRequest
 
 // NewCreateCrmContactRequest instantiates a new CreateCrmContactRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -340,7 +343,40 @@ func (o CreateCrmContactRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreateAs) {
 		toSerialize["createAs"] = o.CreateAs
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCrmContactRequest) UnmarshalJSON(data []byte) (err error) {
+	varCreateCrmContactRequest := _CreateCrmContactRequest{}
+
+	err = json.Unmarshal(data, &varCreateCrmContactRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCrmContactRequest(varCreateCrmContactRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "ownerId")
+		delete(additionalProperties, "properties")
+		delete(additionalProperties, "createAs")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCrmContactRequest struct {

@@ -20,13 +20,16 @@ var _ MappedNullable = &TriggerWorkflow200ResponseExecution{}
 
 // TriggerWorkflow200ResponseExecution struct for TriggerWorkflow200ResponseExecution
 type TriggerWorkflow200ResponseExecution struct {
-	Id             *string                `json:"id,omitempty"`
-	Status         *string                `json:"status,omitempty"`
-	CurrentNodeId  NullableString         `json:"currentNodeId,omitempty"`
-	WaitingFor     map[string]interface{} `json:"waitingFor,omitempty"`
-	Variables      map[string]interface{} `json:"variables,omitempty"`
-	ConversationId *string                `json:"conversationId,omitempty"`
+	Id                   *string                `json:"id,omitempty"`
+	Status               *string                `json:"status,omitempty"`
+	CurrentNodeId        NullableString         `json:"currentNodeId,omitempty"`
+	WaitingFor           map[string]interface{} `json:"waitingFor,omitempty"`
+	Variables            map[string]interface{} `json:"variables,omitempty"`
+	ConversationId       *string                `json:"conversationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TriggerWorkflow200ResponseExecution TriggerWorkflow200ResponseExecution
 
 // NewTriggerWorkflow200ResponseExecution instantiates a new TriggerWorkflow200ResponseExecution object
 // This constructor will assign default values to properties that have it defined,
@@ -277,7 +280,38 @@ func (o TriggerWorkflow200ResponseExecution) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ConversationId) {
 		toSerialize["conversationId"] = o.ConversationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TriggerWorkflow200ResponseExecution) UnmarshalJSON(data []byte) (err error) {
+	varTriggerWorkflow200ResponseExecution := _TriggerWorkflow200ResponseExecution{}
+
+	err = json.Unmarshal(data, &varTriggerWorkflow200ResponseExecution)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TriggerWorkflow200ResponseExecution(varTriggerWorkflow200ResponseExecution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "currentNodeId")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "variables")
+		delete(additionalProperties, "conversationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTriggerWorkflow200ResponseExecution struct {

@@ -25,10 +25,13 @@ type CreateVoiceWebSession200Response struct {
 	// Login token for the browser WebRTC SDK.
 	Token *string `json:"token,omitempty"`
 	// Pass to POST /v1/voice/calls/web/dial once the browser is registered.
-	CredentialId *string    `json:"credentialId,omitempty"`
-	ExpiresAt    *time.Time `json:"expiresAt,omitempty"`
-	Sdk          *string    `json:"sdk,omitempty"`
+	CredentialId         *string    `json:"credentialId,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	Sdk                  *string    `json:"sdk,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateVoiceWebSession200Response CreateVoiceWebSession200Response
 
 // NewCreateVoiceWebSession200Response instantiates a new CreateVoiceWebSession200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o CreateVoiceWebSession200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Sdk) {
 		toSerialize["sdk"] = o.Sdk
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateVoiceWebSession200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateVoiceWebSession200Response := _CreateVoiceWebSession200Response{}
+
+	err = json.Unmarshal(data, &varCreateVoiceWebSession200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateVoiceWebSession200Response(varCreateVoiceWebSession200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "credentialId")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "sdk")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateVoiceWebSession200Response struct {

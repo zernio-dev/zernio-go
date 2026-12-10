@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type LinkTrackingSiteAdAccount201Response struct {
 	RuleId      string                                                                `json:"ruleId"`
 	Destination ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner `json:"destination"`
 	// Only when the destination needs a tracking tag Zernio could not set up. The rule is saved, but its events fail until the tag exists.
-	TrackingTagProblem *string `json:"trackingTagProblem,omitempty"`
+	TrackingTagProblem   *string `json:"trackingTagProblem,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkTrackingSiteAdAccount201Response LinkTrackingSiteAdAccount201Response
@@ -145,6 +145,11 @@ func (o LinkTrackingSiteAdAccount201Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.TrackingTagProblem) {
 		toSerialize["trackingTagProblem"] = o.TrackingTagProblem
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *LinkTrackingSiteAdAccount201Response) UnmarshalJSON(data []byte) (err e
 
 	varLinkTrackingSiteAdAccount201Response := _LinkTrackingSiteAdAccount201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkTrackingSiteAdAccount201Response)
+	err = json.Unmarshal(data, &varLinkTrackingSiteAdAccount201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkTrackingSiteAdAccount201Response(varLinkTrackingSiteAdAccount201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ruleId")
+		delete(additionalProperties, "destination")
+		delete(additionalProperties, "trackingTagProblem")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

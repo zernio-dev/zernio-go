@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -34,8 +33,9 @@ type MetaDatasetAudit struct {
 	// Problems the numbers show, most damaging first.
 	Findings []MetaDatasetAuditFindingsInner `json:"findings"`
 	// What the audit could not read, and why.
-	Unavailable []MetaDatasetAuditUnavailableInner `json:"unavailable"`
-	CheckedAt   time.Time                          `json:"checkedAt"`
+	Unavailable          []MetaDatasetAuditUnavailableInner `json:"unavailable"`
+	CheckedAt            time.Time                          `json:"checkedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAudit MetaDatasetAudit
@@ -303,6 +303,11 @@ func (o MetaDatasetAudit) ToMap() (map[string]interface{}, error) {
 	toSerialize["findings"] = o.Findings
 	toSerialize["unavailable"] = o.Unavailable
 	toSerialize["checkedAt"] = o.CheckedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -338,15 +343,28 @@ func (o *MetaDatasetAudit) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaDatasetAudit := _MetaDatasetAudit{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAudit)
+	err = json.Unmarshal(data, &varMetaDatasetAudit)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAudit(varMetaDatasetAudit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "dataset")
+		delete(additionalProperties, "datasets")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "findings")
+		delete(additionalProperties, "unavailable")
+		delete(additionalProperties, "checkedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

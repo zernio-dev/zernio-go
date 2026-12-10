@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type CreateQueueSlotRequest struct {
 	// Queue name (e.g., Evening Posts)
 	Name string `json:"name"`
 	// IANA timezone
-	Timezone string      `json:"timezone"`
-	Slots    []QueueSlot `json:"slots"`
-	Active   *bool       `json:"active,omitempty"`
+	Timezone             string      `json:"timezone"`
+	Slots                []QueueSlot `json:"slots"`
+	Active               *bool       `json:"active,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateQueueSlotRequest CreateQueueSlotRequest
@@ -204,6 +204,11 @@ func (o CreateQueueSlotRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Active) {
 		toSerialize["active"] = o.Active
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -234,15 +239,24 @@ func (o *CreateQueueSlotRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateQueueSlotRequest := _CreateQueueSlotRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateQueueSlotRequest)
+	err = json.Unmarshal(data, &varCreateQueueSlotRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateQueueSlotRequest(varCreateQueueSlotRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "slots")
+		delete(additionalProperties, "active")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

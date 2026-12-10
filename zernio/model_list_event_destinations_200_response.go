@@ -20,8 +20,11 @@ var _ MappedNullable = &ListEventDestinations200Response{}
 
 // ListEventDestinations200Response struct for ListEventDestinations200Response
 type ListEventDestinations200Response struct {
-	Destinations []EventDestination `json:"destinations,omitempty"`
+	Destinations         []EventDestination `json:"destinations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEventDestinations200Response ListEventDestinations200Response
 
 // NewListEventDestinations200Response instantiates a new ListEventDestinations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListEventDestinations200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEventDestinations200Response) UnmarshalJSON(data []byte) (err error) {
+	varListEventDestinations200Response := _ListEventDestinations200Response{}
+
+	err = json.Unmarshal(data, &varListEventDestinations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEventDestinations200Response(varListEventDestinations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "destinations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEventDestinations200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadReaction struct {
 	Conversation InboxWebhookConversation       `json:"conversation"`
 	Account      InboxWebhookAccount            `json:"account"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadReaction WebhookPayloadReaction
@@ -329,6 +329,11 @@ func (o WebhookPayloadReaction) ToMap() (map[string]interface{}, error) {
 	toSerialize["conversation"] = o.Conversation
 	toSerialize["account"] = o.Account
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadReaction) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadReaction := _WebhookPayloadReaction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadReaction)
+	err = json.Unmarshal(data, &varWebhookPayloadReaction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadReaction(varWebhookPayloadReaction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "reaction")
+		delete(additionalProperties, "conversation")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

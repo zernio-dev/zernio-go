@@ -58,8 +58,11 @@ type GetInboxPostComments200ResponseCommentsInner struct {
 	// Bluesky root post URI
 	RootUri NullableString `json:"rootUri,omitempty"`
 	// Bluesky root post CID
-	RootCid NullableString `json:"rootCid,omitempty"`
+	RootCid              NullableString `json:"rootCid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxPostComments200ResponseCommentsInner GetInboxPostComments200ResponseCommentsInner
 
 // NewGetInboxPostComments200ResponseCommentsInner instantiates a new GetInboxPostComments200ResponseCommentsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -924,7 +927,54 @@ func (o GetInboxPostComments200ResponseCommentsInner) ToMap() (map[string]interf
 	if o.RootCid.IsSet() {
 		toSerialize["rootCid"] = o.RootCid.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxPostComments200ResponseCommentsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxPostComments200ResponseCommentsInner := _GetInboxPostComments200ResponseCommentsInner{}
+
+	err = json.Unmarshal(data, &varGetInboxPostComments200ResponseCommentsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxPostComments200ResponseCommentsInner(varGetInboxPostComments200ResponseCommentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "replyCount")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "replies")
+		delete(additionalProperties, "repliesHasMore")
+		delete(additionalProperties, "canReply")
+		delete(additionalProperties, "canDelete")
+		delete(additionalProperties, "canHide")
+		delete(additionalProperties, "canLike")
+		delete(additionalProperties, "isHidden")
+		delete(additionalProperties, "isLiked")
+		delete(additionalProperties, "attachment")
+		delete(additionalProperties, "likeUri")
+		delete(additionalProperties, "cid")
+		delete(additionalProperties, "parentId")
+		delete(additionalProperties, "rootUri")
+		delete(additionalProperties, "rootCid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxPostComments200ResponseCommentsInner struct {

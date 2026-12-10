@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type AccountsListResponse struct {
 	// Only when an unpaged API request was cut at 500 accounts: how to list the rest with cursor paging.
 	Warning *string `json:"warning,omitempty"`
 	// Only with profileIds and perProfile. Accounts matching the filters per profile ID; a profile with none is absent.
-	ProfileTotals map[string]int32                  `json:"profileTotals,omitempty"`
-	StatusCounts  *AccountsListResponseStatusCounts `json:"statusCounts,omitempty"`
+	ProfileTotals        map[string]int32                  `json:"profileTotals,omitempty"`
+	StatusCounts         *AccountsListResponseStatusCounts `json:"statusCounts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountsListResponse AccountsListResponse
@@ -254,6 +254,11 @@ func (o AccountsListResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StatusCounts) {
 		toSerialize["statusCounts"] = o.StatusCounts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -282,15 +287,25 @@ func (o *AccountsListResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountsListResponse := _AccountsListResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountsListResponse)
+	err = json.Unmarshal(data, &varAccountsListResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountsListResponse(varAccountsListResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "hasAnalyticsAccess")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "warning")
+		delete(additionalProperties, "profileTotals")
+		delete(additionalProperties, "statusCounts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

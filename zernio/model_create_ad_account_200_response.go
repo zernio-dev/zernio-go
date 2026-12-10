@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreateAdAccount200Response struct {
 	Platform          string `json:"platform"`
 	ManagerCustomerId string `json:"managerCustomerId"`
 	// Always true on a 200.
-	ValidateOnly bool `json:"validateOnly"`
+	ValidateOnly         bool `json:"validateOnly"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdAccount200Response CreateAdAccount200Response
@@ -135,6 +135,11 @@ func (o CreateAdAccount200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["platform"] = o.Platform
 	toSerialize["managerCustomerId"] = o.ManagerCustomerId
 	toSerialize["validateOnly"] = o.ValidateOnly
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *CreateAdAccount200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdAccount200Response := _CreateAdAccount200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdAccount200Response)
+	err = json.Unmarshal(data, &varCreateAdAccount200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdAccount200Response(varCreateAdAccount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

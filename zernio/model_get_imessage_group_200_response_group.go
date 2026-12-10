@@ -22,12 +22,15 @@ var _ MappedNullable = &GetImessageGroup200ResponseGroup{}
 // GetImessageGroup200ResponseGroup struct for GetImessageGroup200ResponseGroup
 type GetImessageGroup200ResponseGroup struct {
 	// Provider group id
-	Id           *string        `json:"id,omitempty"`
-	Name         NullableString `json:"name,omitempty"`
-	Participants []string       `json:"participants,omitempty"`
-	Channel      NullableString `json:"channel,omitempty"`
-	CreatedAt    NullableTime   `json:"createdAt,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	Participants         []string       `json:"participants,omitempty"`
+	Channel              NullableString `json:"channel,omitempty"`
+	CreatedAt            NullableTime   `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetImessageGroup200ResponseGroup GetImessageGroup200ResponseGroup
 
 // NewGetImessageGroup200ResponseGroup instantiates a new GetImessageGroup200ResponseGroup object
 // This constructor will assign default values to properties that have it defined,
@@ -264,7 +267,37 @@ func (o GetImessageGroup200ResponseGroup) ToMap() (map[string]interface{}, error
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetImessageGroup200ResponseGroup) UnmarshalJSON(data []byte) (err error) {
+	varGetImessageGroup200ResponseGroup := _GetImessageGroup200ResponseGroup{}
+
+	err = json.Unmarshal(data, &varGetImessageGroup200ResponseGroup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetImessageGroup200ResponseGroup(varGetImessageGroup200ResponseGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetImessageGroup200ResponseGroup struct {

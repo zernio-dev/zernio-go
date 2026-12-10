@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type ChannelPickerChannelsInner struct {
 	Name      string `json:"name"`
 	IsPrivate bool   `json:"isPrivate"`
 	// Whether the Zernio bot is already a member of the channel
-	IsMember bool `json:"isMember"`
+	IsMember             bool `json:"isMember"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChannelPickerChannelsInner ChannelPickerChannelsInner
@@ -163,6 +163,11 @@ func (o ChannelPickerChannelsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name
 	toSerialize["isPrivate"] = o.IsPrivate
 	toSerialize["isMember"] = o.IsMember
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *ChannelPickerChannelsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varChannelPickerChannelsInner := _ChannelPickerChannelsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChannelPickerChannelsInner)
+	err = json.Unmarshal(data, &varChannelPickerChannelsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChannelPickerChannelsInner(varChannelPickerChannelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "isPrivate")
+		delete(additionalProperties, "isMember")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

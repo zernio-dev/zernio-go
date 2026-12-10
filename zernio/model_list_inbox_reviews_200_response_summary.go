@@ -23,8 +23,11 @@ type ListInboxReviews200ResponseSummary struct {
 	// Includes reviews without a star rating.
 	TotalReviews *int32 `json:"totalReviews,omitempty"`
 	// Mean star rating rounded to one decimal, leaving out reviews without a star rating. Null when none has one.
-	AverageRating NullableFloat32 `json:"averageRating,omitempty"`
+	AverageRating        NullableFloat32 `json:"averageRating,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200ResponseSummary ListInboxReviews200ResponseSummary
 
 // NewListInboxReviews200ResponseSummary instantiates a new ListInboxReviews200ResponseSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o ListInboxReviews200ResponseSummary) ToMap() (map[string]interface{}, err
 	if o.AverageRating.IsSet() {
 		toSerialize["averageRating"] = o.AverageRating.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200ResponseSummary) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200ResponseSummary := _ListInboxReviews200ResponseSummary{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200ResponseSummary(varListInboxReviews200ResponseSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "totalReviews")
+		delete(additionalProperties, "averageRating")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200ResponseSummary struct {

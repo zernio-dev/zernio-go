@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type UploadFileRequest struct {
 	ParentId *string `json:"parentId,omitempty"`
 	Url      string  `json:"url"`
 	// Google Drive only: import the bytes as a Docs, Sheets or Slides file (a text or Office file becomes an editable document). OneDrive answers 400.
-	ConvertTo *string `json:"convertTo,omitempty"`
+	ConvertTo            *string `json:"convertTo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadFileRequest UploadFileRequest
@@ -235,6 +235,11 @@ func (o UploadFileRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConvertTo) {
 		toSerialize["convertTo"] = o.ConvertTo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -265,15 +270,25 @@ func (o *UploadFileRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUploadFileRequest := _UploadFileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadFileRequest)
+	err = json.Unmarshal(data, &varUploadFileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadFileRequest(varUploadFileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "parentId")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "convertTo")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &GetTweet200Response{}
 
 // GetTweet200Response struct for GetTweet200Response
 type GetTweet200Response struct {
-	Status *string                             `json:"status,omitempty"`
-	Tweet  *SearchTweets200ResponseTweetsInner `json:"tweet,omitempty"`
+	Status               *string                             `json:"status,omitempty"`
+	Tweet                *SearchTweets200ResponseTweetsInner `json:"tweet,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTweet200Response GetTweet200Response
 
 // NewGetTweet200Response instantiates a new GetTweet200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetTweet200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Tweet) {
 		toSerialize["tweet"] = o.Tweet
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTweet200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTweet200Response := _GetTweet200Response{}
+
+	err = json.Unmarshal(data, &varGetTweet200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTweet200Response(varGetTweet200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tweet")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTweet200Response struct {

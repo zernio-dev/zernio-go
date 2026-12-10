@@ -20,9 +20,12 @@ var _ MappedNullable = &ListCommerceCustomers200Response{}
 
 // ListCommerceCustomers200Response struct for ListCommerceCustomers200Response
 type ListCommerceCustomers200Response struct {
-	Customers  []CommerceCustomer `json:"customers,omitempty"`
-	NextCursor NullableString     `json:"nextCursor,omitempty"`
+	Customers            []CommerceCustomer `json:"customers,omitempty"`
+	NextCursor           NullableString     `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCommerceCustomers200Response ListCommerceCustomers200Response
 
 // NewListCommerceCustomers200Response instantiates a new ListCommerceCustomers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o ListCommerceCustomers200Response) ToMap() (map[string]interface{}, error
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCommerceCustomers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCommerceCustomers200Response := _ListCommerceCustomers200Response{}
+
+	err = json.Unmarshal(data, &varListCommerceCustomers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCommerceCustomers200Response(varListCommerceCustomers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customers")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCommerceCustomers200Response struct {

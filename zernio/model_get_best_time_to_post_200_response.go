@@ -20,8 +20,11 @@ var _ MappedNullable = &GetBestTimeToPost200Response{}
 
 // GetBestTimeToPost200Response struct for GetBestTimeToPost200Response
 type GetBestTimeToPost200Response struct {
-	Slots []GetBestTimeToPost200ResponseSlotsInner `json:"slots,omitempty"`
+	Slots                []GetBestTimeToPost200ResponseSlotsInner `json:"slots,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBestTimeToPost200Response GetBestTimeToPost200Response
 
 // NewGetBestTimeToPost200Response instantiates a new GetBestTimeToPost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetBestTimeToPost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Slots) {
 		toSerialize["slots"] = o.Slots
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBestTimeToPost200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBestTimeToPost200Response := _GetBestTimeToPost200Response{}
+
+	err = json.Unmarshal(data, &varGetBestTimeToPost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBestTimeToPost200Response(varGetBestTimeToPost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "slots")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBestTimeToPost200Response struct {

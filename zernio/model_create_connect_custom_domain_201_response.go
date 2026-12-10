@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateConnectCustomDomain201Response{}
 
 // CreateConnectCustomDomain201Response struct for CreateConnectCustomDomain201Response
 type CreateConnectCustomDomain201Response struct {
-	CustomDomain ConnectCustomDomain `json:"customDomain"`
+	CustomDomain         ConnectCustomDomain `json:"customDomain"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateConnectCustomDomain201Response CreateConnectCustomDomain201Response
@@ -80,6 +80,11 @@ func (o CreateConnectCustomDomain201Response) MarshalJSON() ([]byte, error) {
 func (o CreateConnectCustomDomain201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["customDomain"] = o.CustomDomain
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateConnectCustomDomain201Response) UnmarshalJSON(data []byte) (err e
 
 	varCreateConnectCustomDomain201Response := _CreateConnectCustomDomain201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateConnectCustomDomain201Response)
+	err = json.Unmarshal(data, &varCreateConnectCustomDomain201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateConnectCustomDomain201Response(varCreateConnectCustomDomain201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customDomain")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

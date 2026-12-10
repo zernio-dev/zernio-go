@@ -44,9 +44,12 @@ type ForwardingRule struct {
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
 	AgentPolicy *ForwardingRuleAgentPolicy          `json:"agentPolicy,omitempty"`
 	// The name a `rename` policy sends agent conversions under, `{event}` standing for the event name; null means `{event}_agent`.
-	AgentEventName NullableString `json:"agentEventName,omitempty"`
-	CreatedAt      *time.Time     `json:"createdAt,omitempty"`
+	AgentEventName       NullableString `json:"agentEventName,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ForwardingRule ForwardingRule
 
 // NewForwardingRule instantiates a new ForwardingRule object
 // This constructor will assign default values to properties that have it defined,
@@ -625,7 +628,47 @@ func (o ForwardingRule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ForwardingRule) UnmarshalJSON(data []byte) (err error) {
+	varForwardingRule := _ForwardingRule{}
+
+	err = json.Unmarshal(data, &varForwardingRule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ForwardingRule(varForwardingRule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "eventNames")
+		delete(additionalProperties, "sources")
+		delete(additionalProperties, "apiSecretVerified")
+		delete(additionalProperties, "trackingTagProblem")
+		delete(additionalProperties, "eventNameMap")
+		delete(additionalProperties, "valueOverride")
+		delete(additionalProperties, "valueCondition")
+		delete(additionalProperties, "eventValues")
+		delete(additionalProperties, "agentPolicy")
+		delete(additionalProperties, "agentEventName")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableForwardingRule struct {

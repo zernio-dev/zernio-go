@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,12 +34,13 @@ type CreateBrandedCallingEnterpriseRequest struct {
 	// US Federal Employer Identification Number (NN-NNNNNNN) or the Canadian equivalent. Stored encrypted; only the last four digits are ever returned.
 	Fein string `json:"fein"`
 	// One of the carrier industry labels, e.g. technology, healthcare, retail, finance, legal, insurance, real estate, logistics, education.
-	Industry            string                `json:"industry"`
-	NumberOfEmployees   string                `json:"numberOfEmployees"`
-	OrganizationContact BrandedCallingContact `json:"organizationContact"`
-	BillingContact      BrandedCallingContact `json:"billingContact"`
-	PhysicalAddress     BrandedCallingAddress `json:"physicalAddress"`
-	BillingAddress      BrandedCallingAddress `json:"billingAddress"`
+	Industry             string                `json:"industry"`
+	NumberOfEmployees    string                `json:"numberOfEmployees"`
+	OrganizationContact  BrandedCallingContact `json:"organizationContact"`
+	BillingContact       BrandedCallingContact `json:"billingContact"`
+	PhysicalAddress      BrandedCallingAddress `json:"physicalAddress"`
+	BillingAddress       BrandedCallingAddress `json:"billingAddress"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateBrandedCallingEnterpriseRequest CreateBrandedCallingEnterpriseRequest
@@ -436,6 +436,11 @@ func (o CreateBrandedCallingEnterpriseRequest) ToMap() (map[string]interface{}, 
 	toSerialize["billingContact"] = o.BillingContact
 	toSerialize["physicalAddress"] = o.PhysicalAddress
 	toSerialize["billingAddress"] = o.BillingAddress
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -476,15 +481,33 @@ func (o *CreateBrandedCallingEnterpriseRequest) UnmarshalJSON(data []byte) (err 
 
 	varCreateBrandedCallingEnterpriseRequest := _CreateBrandedCallingEnterpriseRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateBrandedCallingEnterpriseRequest)
+	err = json.Unmarshal(data, &varCreateBrandedCallingEnterpriseRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateBrandedCallingEnterpriseRequest(varCreateBrandedCallingEnterpriseRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "doingBusinessAs")
+		delete(additionalProperties, "organizationType")
+		delete(additionalProperties, "organizationLegalType")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "jurisdictionOfIncorporation")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "fein")
+		delete(additionalProperties, "industry")
+		delete(additionalProperties, "numberOfEmployees")
+		delete(additionalProperties, "organizationContact")
+		delete(additionalProperties, "billingContact")
+		delete(additionalProperties, "physicalAddress")
+		delete(additionalProperties, "billingAddress")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

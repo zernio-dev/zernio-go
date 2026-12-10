@@ -23,8 +23,11 @@ type GetInboxConversationMessages200ResponseMessagesInnerStoryReply struct {
 	// The Instagram story ID the user replied to.
 	StoryId *string `json:"storyId,omitempty"`
 	// Meta CDN URL for the story media. Expires roughly 24 hours after the story posted; fetch promptly or treat 404s as expected.
-	StoryUrl *string `json:"storyUrl,omitempty"`
+	StoryUrl             *string `json:"storyUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationMessages200ResponseMessagesInnerStoryReply GetInboxConversationMessages200ResponseMessagesInnerStoryReply
 
 // NewGetInboxConversationMessages200ResponseMessagesInnerStoryReply instantiates a new GetInboxConversationMessages200ResponseMessagesInnerStoryReply object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetInboxConversationMessages200ResponseMessagesInnerStoryReply) ToMap() 
 	if !IsNil(o.StoryUrl) {
 		toSerialize["storyUrl"] = o.StoryUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationMessages200ResponseMessagesInnerStoryReply) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationMessages200ResponseMessagesInnerStoryReply := _GetInboxConversationMessages200ResponseMessagesInnerStoryReply{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationMessages200ResponseMessagesInnerStoryReply)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationMessages200ResponseMessagesInnerStoryReply(varGetInboxConversationMessages200ResponseMessagesInnerStoryReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storyId")
+		delete(additionalProperties, "storyUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationMessages200ResponseMessagesInnerStoryReply struct {

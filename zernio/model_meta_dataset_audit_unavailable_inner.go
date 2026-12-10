@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &MetaDatasetAuditUnavailableInner{}
 
 // MetaDatasetAuditUnavailableInner struct for MetaDatasetAuditUnavailableInner
 type MetaDatasetAuditUnavailableInner struct {
-	Id     string `json:"id"`
-	Reason string `json:"reason"`
+	Id                   string `json:"id"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditUnavailableInner MetaDatasetAuditUnavailableInner
@@ -107,6 +107,11 @@ func (o MetaDatasetAuditUnavailableInner) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *MetaDatasetAuditUnavailableInner) UnmarshalJSON(data []byte) (err error
 
 	varMetaDatasetAuditUnavailableInner := _MetaDatasetAuditUnavailableInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditUnavailableInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditUnavailableInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditUnavailableInner(varMetaDatasetAuditUnavailableInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

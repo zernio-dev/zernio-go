@@ -27,9 +27,12 @@ type GetAdInsightsReport200Response struct {
 	DateStart         *string `json:"dateStart,omitempty"`
 	DateStop          *string `json:"dateStop,omitempty"`
 	// Present only when status is Job Completed.
-	Data   []map[string]interface{}              `json:"data,omitempty"`
-	Paging *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	Data                 []map[string]interface{}              `json:"data,omitempty"`
+	Paging               *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdInsightsReport200Response GetAdInsightsReport200Response
 
 // NewGetAdInsightsReport200Response instantiates a new GetAdInsightsReport200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o GetAdInsightsReport200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdInsightsReport200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdInsightsReport200Response := _GetAdInsightsReport200Response{}
+
+	err = json.Unmarshal(data, &varGetAdInsightsReport200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdInsightsReport200Response(varGetAdInsightsReport200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reportRunId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "percentCompletion")
+		delete(additionalProperties, "dateStart")
+		delete(additionalProperties, "dateStop")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdInsightsReport200Response struct {

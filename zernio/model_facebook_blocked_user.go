@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type FacebookBlockedUser struct {
 	// The id Meta lists the blocked person under.
 	Id string `json:"id"`
 	// The person's name, null when Meta leaves it out.
-	Name NullableString `json:"name"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookBlockedUser FacebookBlockedUser
@@ -111,6 +111,11 @@ func (o FacebookBlockedUser) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -139,15 +144,21 @@ func (o *FacebookBlockedUser) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookBlockedUser := _FacebookBlockedUser{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookBlockedUser)
+	err = json.Unmarshal(data, &varFacebookBlockedUser)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookBlockedUser(varFacebookBlockedUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

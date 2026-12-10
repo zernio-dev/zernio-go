@@ -37,7 +37,10 @@ type GetAd200ResponseDarkPost struct {
 	PlatformAdAccountIds []string   `json:"platformAdAccountIds,omitempty"`
 	FirstSeenAt          *time.Time `json:"firstSeenAt,omitempty"`
 	LastActivityAt       *time.Time `json:"lastActivityAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAd200ResponseDarkPost GetAd200ResponseDarkPost
 
 // NewGetAd200ResponseDarkPost instantiates a new GetAd200ResponseDarkPost object
 // This constructor will assign default values to properties that have it defined,
@@ -438,7 +441,42 @@ func (o GetAd200ResponseDarkPost) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastActivityAt) {
 		toSerialize["lastActivityAt"] = o.LastActivityAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAd200ResponseDarkPost) UnmarshalJSON(data []byte) (err error) {
+	varGetAd200ResponseDarkPost := _GetAd200ResponseDarkPost{}
+
+	err = json.Unmarshal(data, &varGetAd200ResponseDarkPost)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAd200ResponseDarkPost(varGetAd200ResponseDarkPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "isDarkPost")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "facebookAccountId")
+		delete(additionalProperties, "platformAdAccountIds")
+		delete(additionalProperties, "firstSeenAt")
+		delete(additionalProperties, "lastActivityAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAd200ResponseDarkPost struct {

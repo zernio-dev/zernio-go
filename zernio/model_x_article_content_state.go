@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &XArticleContentState{}
 
 // XArticleContentState X's snake_case content-state shape. Standard DraftJS camelCase fields such as entityMap, inlineStyleRanges, and entityRanges are rejected.
 type XArticleContentState struct {
-	Blocks   []XArticleBlock  `json:"blocks"`
-	Entities []XArticleEntity `json:"entities"`
+	Blocks               []XArticleBlock  `json:"blocks"`
+	Entities             []XArticleEntity `json:"entities"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleContentState XArticleContentState
@@ -107,6 +107,11 @@ func (o XArticleContentState) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["blocks"] = o.Blocks
 	toSerialize["entities"] = o.Entities
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *XArticleContentState) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleContentState := _XArticleContentState{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleContentState)
+	err = json.Unmarshal(data, &varXArticleContentState)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleContentState(varXArticleContentState)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "blocks")
+		delete(additionalProperties, "entities")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

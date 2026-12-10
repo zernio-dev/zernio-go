@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type RequestSmsSenderIdLimitIncreaseRequest struct {
 	// Desired daily message cap. Must exceed the current cap.
 	RequestedCap int32 `json:"requestedCap"`
 	// Use case and audience (what you send, to whom, opt-in status).
-	Reason string `json:"reason"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RequestSmsSenderIdLimitIncreaseRequest RequestSmsSenderIdLimitIncreaseRequest
@@ -109,6 +109,11 @@ func (o RequestSmsSenderIdLimitIncreaseRequest) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["requestedCap"] = o.RequestedCap
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *RequestSmsSenderIdLimitIncreaseRequest) UnmarshalJSON(data []byte) (err
 
 	varRequestSmsSenderIdLimitIncreaseRequest := _RequestSmsSenderIdLimitIncreaseRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRequestSmsSenderIdLimitIncreaseRequest)
+	err = json.Unmarshal(data, &varRequestSmsSenderIdLimitIncreaseRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RequestSmsSenderIdLimitIncreaseRequest(varRequestSmsSenderIdLimitIncreaseRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requestedCap")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

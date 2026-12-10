@@ -23,8 +23,11 @@ type MetaLeadFormLegalContent struct {
 	Id            *string                                `json:"id,omitempty"`
 	PrivacyPolicy *MetaLeadFormLegalContentPrivacyPolicy `json:"privacy_policy,omitempty"`
 	// Set in Meta form builder only; there is no create parameter for it.
-	CustomDisclaimer map[string]interface{} `json:"custom_disclaimer,omitempty"`
+	CustomDisclaimer     map[string]interface{} `json:"custom_disclaimer,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaLeadFormLegalContent MetaLeadFormLegalContent
 
 // NewMetaLeadFormLegalContent instantiates a new MetaLeadFormLegalContent object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o MetaLeadFormLegalContent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomDisclaimer) {
 		toSerialize["custom_disclaimer"] = o.CustomDisclaimer
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaLeadFormLegalContent) UnmarshalJSON(data []byte) (err error) {
+	varMetaLeadFormLegalContent := _MetaLeadFormLegalContent{}
+
+	err = json.Unmarshal(data, &varMetaLeadFormLegalContent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadFormLegalContent(varMetaLeadFormLegalContent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "privacy_policy")
+		delete(additionalProperties, "custom_disclaimer")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaLeadFormLegalContent struct {

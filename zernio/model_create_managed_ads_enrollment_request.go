@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -55,7 +54,8 @@ type CreateManagedAdsEnrollmentRequest struct {
 	// Must be true: accepts the Zernio fee on media spend.
 	AcceptFee bool `json:"acceptFee"`
 	// True to switch a per-seat workspace to usage-based billing in the same request.
-	SwitchBilling *bool `json:"switchBilling,omitempty"`
+	SwitchBilling        *bool `json:"switchBilling,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateManagedAdsEnrollmentRequest CreateManagedAdsEnrollmentRequest
@@ -658,6 +658,11 @@ func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.SwitchBilling) {
 		toSerialize["switchBilling"] = o.SwitchBilling
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -691,15 +696,37 @@ func (o *CreateManagedAdsEnrollmentRequest) UnmarshalJSON(data []byte) (err erro
 
 	varCreateManagedAdsEnrollmentRequest := _CreateManagedAdsEnrollmentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateManagedAdsEnrollmentRequest)
+	err = json.Unmarshal(data, &varCreateManagedAdsEnrollmentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateManagedAdsEnrollmentRequest(varCreateManagedAdsEnrollmentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entityType")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "industry")
+		delete(additionalProperties, "vatId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "contactName")
+		delete(additionalProperties, "contactEmail")
+		delete(additionalProperties, "contactPhone")
+		delete(additionalProperties, "registeredAddress")
+		delete(additionalProperties, "registrationDocumentKey")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "applyingFor")
+		delete(additionalProperties, "clientNote")
+		delete(additionalProperties, "acceptFee")
+		delete(additionalProperties, "switchBilling")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

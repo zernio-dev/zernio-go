@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateAdCatalogFeed201Response{}
 
 // CreateAdCatalogFeed201Response struct for CreateAdCatalogFeed201Response
 type CreateAdCatalogFeed201Response struct {
-	Feed *MetaProductFeed `json:"feed,omitempty"`
+	Feed                 *MetaProductFeed `json:"feed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateAdCatalogFeed201Response CreateAdCatalogFeed201Response
 
 // NewCreateAdCatalogFeed201Response instantiates a new CreateAdCatalogFeed201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateAdCatalogFeed201Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Feed) {
 		toSerialize["feed"] = o.Feed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateAdCatalogFeed201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateAdCatalogFeed201Response := _CreateAdCatalogFeed201Response{}
+
+	err = json.Unmarshal(data, &varCreateAdCatalogFeed201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAdCatalogFeed201Response(varCreateAdCatalogFeed201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "feed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateAdCatalogFeed201Response struct {

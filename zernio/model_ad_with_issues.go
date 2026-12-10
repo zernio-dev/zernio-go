@@ -127,8 +127,11 @@ type AdWithIssues struct {
 	// The ad id.
 	Id *string `json:"_id,omitempty"`
 	// Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.  It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.  Returned by `GET /v1/ads`, `GET /v1/ads/{adId}`, the ad of the boost and update responses and the ads of `POST /v1/ads/create`. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.  `null` when that read found no issues, when no read has stored them yet, and on every other network.  The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.  A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
-	IssuesInfo []AdIssuesIssuesInfoInner `json:"issuesInfo,omitempty"`
+	IssuesInfo           []AdIssuesIssuesInfoInner `json:"issuesInfo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdWithIssues AdWithIssues
 
 // NewAdWithIssues instantiates a new AdWithIssues object
 // This constructor will assign default values to properties that have it defined,
@@ -2364,7 +2367,94 @@ func (o AdWithIssues) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IssuesInfo) {
 		toSerialize["issuesInfo"] = o.IssuesInfo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdWithIssues) UnmarshalJSON(data []byte) (err error) {
+	varAdWithIssues := _AdWithIssues{}
+
+	err = json.Unmarshal(data, &varAdWithIssues)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdWithIssues(varAdWithIssues)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "configuredStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "adType")
+		delete(additionalProperties, "creativeType")
+		delete(additionalProperties, "platformCreativeType")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "isExternal")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "platformObjective")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "costType")
+		delete(additionalProperties, "servingStatuses")
+		delete(additionalProperties, "platformAdAccountName")
+		delete(additionalProperties, "platformCreatedAt")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "creative")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "rejectionReason")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "workflowId")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "campaignIssuesInfo")
+		delete(additionalProperties, "advertisingChannelType")
+		delete(additionalProperties, "isSmartPlus")
+		delete(additionalProperties, "campaignBudget")
+		delete(additionalProperties, "adSetBudget")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "isBudgetScheduleEnabled")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "adSetLearning")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "initialBackfillCounted")
+		delete(additionalProperties, "nextSyncDueAt")
+		delete(additionalProperties, "adsSyncFailureCount")
+		delete(additionalProperties, "deletionCheckCount")
+		delete(additionalProperties, "lastAdsSyncError")
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "issuesInfo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdWithIssues struct {

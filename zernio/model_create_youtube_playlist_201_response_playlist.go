@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &CreateYoutubePlaylist201ResponsePlaylist{}
 
 // CreateYoutubePlaylist201ResponsePlaylist struct for CreateYoutubePlaylist201ResponsePlaylist
 type CreateYoutubePlaylist201ResponsePlaylist struct {
-	Id           string `json:"id"`
-	Title        string `json:"title"`
-	Description  string `json:"description"`
-	Privacy      string `json:"privacy"`
-	ItemCount    int32  `json:"itemCount"`
-	ThumbnailUrl string `json:"thumbnailUrl"`
+	Id                   string `json:"id"`
+	Title                string `json:"title"`
+	Description          string `json:"description"`
+	Privacy              string `json:"privacy"`
+	ItemCount            int32  `json:"itemCount"`
+	ThumbnailUrl         string `json:"thumbnailUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateYoutubePlaylist201ResponsePlaylist CreateYoutubePlaylist201ResponsePlaylist
@@ -215,6 +215,11 @@ func (o CreateYoutubePlaylist201ResponsePlaylist) ToMap() (map[string]interface{
 	toSerialize["privacy"] = o.Privacy
 	toSerialize["itemCount"] = o.ItemCount
 	toSerialize["thumbnailUrl"] = o.ThumbnailUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -247,15 +252,25 @@ func (o *CreateYoutubePlaylist201ResponsePlaylist) UnmarshalJSON(data []byte) (e
 
 	varCreateYoutubePlaylist201ResponsePlaylist := _CreateYoutubePlaylist201ResponsePlaylist{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateYoutubePlaylist201ResponsePlaylist)
+	err = json.Unmarshal(data, &varCreateYoutubePlaylist201ResponsePlaylist)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateYoutubePlaylist201ResponsePlaylist(varCreateYoutubePlaylist201ResponsePlaylist)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "privacy")
+		delete(additionalProperties, "itemCount")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

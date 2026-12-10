@@ -45,73 +45,40 @@ func AppleAdsCampaignPlatformDataAsCreateAdCampaignRequestPlatformSpecificData(v
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateAdCampaignRequestPlatformSpecificData) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AmazonAdsCampaignPlatformData
-	err = newStrictDecoder(data).Decode(&dst.AmazonAdsCampaignPlatformData)
-	if err == nil {
-		jsonAmazonAdsCampaignPlatformData, _ := json.Marshal(dst.AmazonAdsCampaignPlatformData)
-		if string(jsonAmazonAdsCampaignPlatformData) == "{}" { // empty struct
-			dst.AmazonAdsCampaignPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.AmazonAdsCampaignPlatformData); err != nil {
-				dst.AmazonAdsCampaignPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AmazonAdsCampaignPlatformData, validator.Validate),
+		fitVariant(data, &dst.AppLovinAdsPlatformData, validator.Validate),
+		fitVariant(data, &dst.AppleAdsCampaignPlatformData, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AmazonAdsCampaignPlatformData = nil
 	}
-
-	// try to unmarshal data into AppLovinAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.AppLovinAdsPlatformData)
-	if err == nil {
-		jsonAppLovinAdsPlatformData, _ := json.Marshal(dst.AppLovinAdsPlatformData)
-		if string(jsonAppLovinAdsPlatformData) == "{}" { // empty struct
-			dst.AppLovinAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.AppLovinAdsPlatformData); err != nil {
-				dst.AppLovinAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AppLovinAdsPlatformData = nil
 	}
-
-	// try to unmarshal data into AppleAdsCampaignPlatformData
-	err = newStrictDecoder(data).Decode(&dst.AppleAdsCampaignPlatformData)
-	if err == nil {
-		jsonAppleAdsCampaignPlatformData, _ := json.Marshal(dst.AppleAdsCampaignPlatformData)
-		if string(jsonAppleAdsCampaignPlatformData) == "{}" { // empty struct
-			dst.AppleAdsCampaignPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.AppleAdsCampaignPlatformData); err != nil {
-				dst.AppleAdsCampaignPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AppleAdsCampaignPlatformData = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AmazonAdsCampaignPlatformData = nil
-		dst.AppLovinAdsPlatformData = nil
-		dst.AppleAdsCampaignPlatformData = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateAdCampaignRequestPlatformSpecificData)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateAdCampaignRequestPlatformSpecificData)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

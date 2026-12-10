@@ -20,10 +20,13 @@ var _ MappedNullable = &CreateRfPrediction201Response{}
 
 // CreateRfPrediction201Response struct for CreateRfPrediction201Response
 type CreateRfPrediction201Response struct {
-	AdAccountId *string       `json:"adAccountId,omitempty"`
-	Currency    *string       `json:"currency,omitempty"`
-	Prediction  *RfPrediction `json:"prediction,omitempty"`
+	AdAccountId          *string       `json:"adAccountId,omitempty"`
+	Currency             *string       `json:"currency,omitempty"`
+	Prediction           *RfPrediction `json:"prediction,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateRfPrediction201Response CreateRfPrediction201Response
 
 // NewCreateRfPrediction201Response instantiates a new CreateRfPrediction201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreateRfPrediction201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Prediction) {
 		toSerialize["prediction"] = o.Prediction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateRfPrediction201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateRfPrediction201Response := _CreateRfPrediction201Response{}
+
+	err = json.Unmarshal(data, &varCreateRfPrediction201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateRfPrediction201Response(varCreateRfPrediction201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "prediction")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateRfPrediction201Response struct {

@@ -22,8 +22,11 @@ var _ MappedNullable = &GetInboxPostComments200ResponsePagination{}
 type GetInboxPostComments200ResponsePagination struct {
 	HasMore *bool `json:"hasMore,omitempty"`
 	// Only present when hasMore is true. Absent on the last page, so treat its absence as the end of the thread.
-	Cursor NullableString `json:"cursor,omitempty"`
+	Cursor               NullableString `json:"cursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxPostComments200ResponsePagination GetInboxPostComments200ResponsePagination
 
 // NewGetInboxPostComments200ResponsePagination instantiates a new GetInboxPostComments200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o GetInboxPostComments200ResponsePagination) ToMap() (map[string]interface
 	if o.Cursor.IsSet() {
 		toSerialize["cursor"] = o.Cursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxPostComments200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxPostComments200ResponsePagination := _GetInboxPostComments200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varGetInboxPostComments200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxPostComments200ResponsePagination(varGetInboxPostComments200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "cursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxPostComments200ResponsePagination struct {

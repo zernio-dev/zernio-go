@@ -20,12 +20,15 @@ var _ MappedNullable = &UpdateRcsAgentRequest{}
 
 // UpdateRcsAgentRequest struct for UpdateRcsAgentRequest
 type UpdateRcsAgentRequest struct {
-	DisplayName     *string          `json:"displayName,omitempty"`
-	UseCase         *string          `json:"useCase,omitempty"`
-	Profile         *RcsAgentProfile `json:"profile,omitempty"`
-	Brand           *RcsBrandInput   `json:"brand,omitempty"`
-	SmsFallbackFrom NullableString   `json:"smsFallbackFrom,omitempty"`
+	DisplayName          *string          `json:"displayName,omitempty"`
+	UseCase              *string          `json:"useCase,omitempty"`
+	Profile              *RcsAgentProfile `json:"profile,omitempty"`
+	Brand                *RcsBrandInput   `json:"brand,omitempty"`
+	SmsFallbackFrom      NullableString   `json:"smsFallbackFrom,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateRcsAgentRequest UpdateRcsAgentRequest
 
 // NewUpdateRcsAgentRequest instantiates a new UpdateRcsAgentRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -240,7 +243,37 @@ func (o UpdateRcsAgentRequest) ToMap() (map[string]interface{}, error) {
 	if o.SmsFallbackFrom.IsSet() {
 		toSerialize["smsFallbackFrom"] = o.SmsFallbackFrom.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateRcsAgentRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateRcsAgentRequest := _UpdateRcsAgentRequest{}
+
+	err = json.Unmarshal(data, &varUpdateRcsAgentRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateRcsAgentRequest(varUpdateRcsAgentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "useCase")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "smsFallbackFrom")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateRcsAgentRequest struct {

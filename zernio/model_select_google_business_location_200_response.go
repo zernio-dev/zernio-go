@@ -27,8 +27,11 @@ type SelectGoogleBusinessLocation200Response struct {
 	// locations with two or more distinct entries only. The connected accounts, same shape as `account`. The redirect_url then carries `accountIds` (comma-separated) and `accountId` of the first.
 	Accounts []map[string]interface{} `json:"accounts,omitempty"`
 	// locations only. The locations that could not be connected while the others were.
-	Failed []SelectFacebookPage200ResponseFailedInner `json:"failed,omitempty"`
+	Failed               []SelectFacebookPage200ResponseFailedInner `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectGoogleBusinessLocation200Response SelectGoogleBusinessLocation200Response
 
 // NewSelectGoogleBusinessLocation200Response instantiates a new SelectGoogleBusinessLocation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o SelectGoogleBusinessLocation200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectGoogleBusinessLocation200Response) UnmarshalJSON(data []byte) (err error) {
+	varSelectGoogleBusinessLocation200Response := _SelectGoogleBusinessLocation200Response{}
+
+	err = json.Unmarshal(data, &varSelectGoogleBusinessLocation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectGoogleBusinessLocation200Response(varSelectGoogleBusinessLocation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectGoogleBusinessLocation200Response struct {

@@ -23,9 +23,12 @@ type UpdatePostMetadata200Response struct {
 	Success *bool   `json:"success,omitempty"`
 	Message *string `json:"message,omitempty"`
 	// Only present in direct video ID mode
-	VideoId       *string  `json:"videoId,omitempty"`
-	UpdatedFields []string `json:"updatedFields,omitempty"`
+	VideoId              *string  `json:"videoId,omitempty"`
+	UpdatedFields        []string `json:"updatedFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdatePostMetadata200Response UpdatePostMetadata200Response
 
 // NewUpdatePostMetadata200Response instantiates a new UpdatePostMetadata200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o UpdatePostMetadata200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedFields) {
 		toSerialize["updatedFields"] = o.UpdatedFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdatePostMetadata200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdatePostMetadata200Response := _UpdatePostMetadata200Response{}
+
+	err = json.Unmarshal(data, &varUpdatePostMetadata200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdatePostMetadata200Response(varUpdatePostMetadata200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "updatedFields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdatePostMetadata200Response struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &AttachNumberToSipTrunk200Response{}
 
 // AttachNumberToSipTrunk200Response struct for AttachNumberToSipTrunk200Response
 type AttachNumberToSipTrunk200Response struct {
-	Attached    *bool   `json:"attached,omitempty"`
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
-	TrunkId     *string `json:"trunkId,omitempty"`
+	Attached             *bool   `json:"attached,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	TrunkId              *string `json:"trunkId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AttachNumberToSipTrunk200Response AttachNumberToSipTrunk200Response
 
 // NewAttachNumberToSipTrunk200Response instantiates a new AttachNumberToSipTrunk200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AttachNumberToSipTrunk200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.TrunkId) {
 		toSerialize["trunkId"] = o.TrunkId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AttachNumberToSipTrunk200Response) UnmarshalJSON(data []byte) (err error) {
+	varAttachNumberToSipTrunk200Response := _AttachNumberToSipTrunk200Response{}
+
+	err = json.Unmarshal(data, &varAttachNumberToSipTrunk200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AttachNumberToSipTrunk200Response(varAttachNumberToSipTrunk200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "attached")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "trunkId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAttachNumberToSipTrunk200Response struct {

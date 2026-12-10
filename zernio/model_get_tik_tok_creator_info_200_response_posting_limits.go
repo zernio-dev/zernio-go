@@ -21,9 +21,12 @@ var _ MappedNullable = &GetTikTokCreatorInfo200ResponsePostingLimits{}
 // GetTikTokCreatorInfo200ResponsePostingLimits struct for GetTikTokCreatorInfo200ResponsePostingLimits
 type GetTikTokCreatorInfo200ResponsePostingLimits struct {
 	// Maximum video duration in seconds
-	MaxVideoDurationSec *int32                                                           `json:"maxVideoDurationSec,omitempty"`
-	InteractionSettings *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings `json:"interactionSettings,omitempty"`
+	MaxVideoDurationSec  *int32                                                           `json:"maxVideoDurationSec,omitempty"`
+	InteractionSettings  *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings `json:"interactionSettings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200ResponsePostingLimits GetTikTokCreatorInfo200ResponsePostingLimits
 
 // NewGetTikTokCreatorInfo200ResponsePostingLimits instantiates a new GetTikTokCreatorInfo200ResponsePostingLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetTikTokCreatorInfo200ResponsePostingLimits) ToMap() (map[string]interf
 	if !IsNil(o.InteractionSettings) {
 		toSerialize["interactionSettings"] = o.InteractionSettings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200ResponsePostingLimits) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200ResponsePostingLimits := _GetTikTokCreatorInfo200ResponsePostingLimits{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200ResponsePostingLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200ResponsePostingLimits(varGetTikTokCreatorInfo200ResponsePostingLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "maxVideoDurationSec")
+		delete(additionalProperties, "interactionSettings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200ResponsePostingLimits struct {

@@ -21,8 +21,11 @@ var _ MappedNullable = &InboxWebhookMessageAttachmentsInnerPayload{}
 // InboxWebhookMessageAttachmentsInnerPayload Additional attachment metadata
 type InboxWebhookMessageAttachmentsInnerPayload struct {
 	// WhatsApp audio only. True for a voice note recorded in the WhatsApp client, false for an audio file.
-	Voice *bool `json:"voice,omitempty"`
+	Voice                *bool `json:"voice,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InboxWebhookMessageAttachmentsInnerPayload InboxWebhookMessageAttachmentsInnerPayload
 
 // NewInboxWebhookMessageAttachmentsInnerPayload instantiates a new InboxWebhookMessageAttachmentsInnerPayload object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o InboxWebhookMessageAttachmentsInnerPayload) ToMap() (map[string]interfac
 	if !IsNil(o.Voice) {
 		toSerialize["voice"] = o.Voice
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InboxWebhookMessageAttachmentsInnerPayload) UnmarshalJSON(data []byte) (err error) {
+	varInboxWebhookMessageAttachmentsInnerPayload := _InboxWebhookMessageAttachmentsInnerPayload{}
+
+	err = json.Unmarshal(data, &varInboxWebhookMessageAttachmentsInnerPayload)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InboxWebhookMessageAttachmentsInnerPayload(varInboxWebhookMessageAttachmentsInnerPayload)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "voice")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInboxWebhookMessageAttachmentsInnerPayload struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,8 +30,9 @@ type WebhookPayloadCampaignDraftDraft struct {
 	MediaType  string         `json:"mediaType"`
 	Caption    string         `json:"caption"`
 	// The revision note or the rejection reason.
-	ReviewNote NullableString                    `json:"reviewNote"`
-	Comments   []CreatorPortalDraftCommentsInner `json:"comments"`
+	ReviewNote           NullableString                    `json:"reviewNote"`
+	Comments             []CreatorPortalDraftCommentsInner `json:"comments"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignDraftDraft WebhookPayloadCampaignDraftDraft
@@ -328,6 +328,11 @@ func (o WebhookPayloadCampaignDraftDraft) ToMap() (map[string]interface{}, error
 	toSerialize["caption"] = o.Caption
 	toSerialize["reviewNote"] = o.ReviewNote.Get()
 	toSerialize["comments"] = o.Comments
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -364,15 +369,29 @@ func (o *WebhookPayloadCampaignDraftDraft) UnmarshalJSON(data []byte) (err error
 
 	varWebhookPayloadCampaignDraftDraft := _WebhookPayloadCampaignDraftDraft{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignDraftDraft)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignDraftDraft)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignDraftDraft(varWebhookPayloadCampaignDraftDraft)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "chainId")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "revisionOf")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "reviewNote")
+		delete(additionalProperties, "comments")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

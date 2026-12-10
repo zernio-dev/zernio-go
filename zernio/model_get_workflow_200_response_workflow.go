@@ -21,22 +21,25 @@ var _ MappedNullable = &GetWorkflow200ResponseWorkflow{}
 
 // GetWorkflow200ResponseWorkflow struct for GetWorkflow200ResponseWorkflow
 type GetWorkflow200ResponseWorkflow struct {
-	Id             *string        `json:"id,omitempty"`
-	Name           *string        `json:"name,omitempty"`
-	Description    NullableString `json:"description,omitempty"`
-	Platform       *string        `json:"platform,omitempty"`
-	AccountId      *string        `json:"accountId,omitempty"`
-	ProfileId      *string        `json:"profileId,omitempty"`
-	Status         *string        `json:"status,omitempty"`
-	EntryNodeId    NullableString `json:"entryNodeId,omitempty"`
-	Nodes          []WorkflowNode `json:"nodes,omitempty"`
-	Edges          []WorkflowEdge `json:"edges,omitempty"`
-	TotalStarted   *int32         `json:"totalStarted,omitempty"`
-	TotalCompleted *int32         `json:"totalCompleted,omitempty"`
-	TotalExited    *int32         `json:"totalExited,omitempty"`
-	CreatedAt      *time.Time     `json:"createdAt,omitempty"`
-	UpdatedAt      *time.Time     `json:"updatedAt,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Description          NullableString `json:"description,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	ProfileId            *string        `json:"profileId,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	EntryNodeId          NullableString `json:"entryNodeId,omitempty"`
+	Nodes                []WorkflowNode `json:"nodes,omitempty"`
+	Edges                []WorkflowEdge `json:"edges,omitempty"`
+	TotalStarted         *int32         `json:"totalStarted,omitempty"`
+	TotalCompleted       *int32         `json:"totalCompleted,omitempty"`
+	TotalExited          *int32         `json:"totalExited,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time     `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWorkflow200ResponseWorkflow GetWorkflow200ResponseWorkflow
 
 // NewGetWorkflow200ResponseWorkflow instantiates a new GetWorkflow200ResponseWorkflow object
 // This constructor will assign default values to properties that have it defined,
@@ -612,7 +615,47 @@ func (o GetWorkflow200ResponseWorkflow) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWorkflow200ResponseWorkflow) UnmarshalJSON(data []byte) (err error) {
+	varGetWorkflow200ResponseWorkflow := _GetWorkflow200ResponseWorkflow{}
+
+	err = json.Unmarshal(data, &varGetWorkflow200ResponseWorkflow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWorkflow200ResponseWorkflow(varGetWorkflow200ResponseWorkflow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "nodes")
+		delete(additionalProperties, "edges")
+		delete(additionalProperties, "totalStarted")
+		delete(additionalProperties, "totalCompleted")
+		delete(additionalProperties, "totalExited")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWorkflow200ResponseWorkflow struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GetBalance200ResponseNegativeBreakdown struct {
 	// Spend of ad accounts by Zernio and its fee, in USD cents, including spend the ad network reported after your ads paused.
 	AdSpendCents int32 `json:"adSpendCents"`
 	// Everything else, in USD cents: pay-per-use such as X API, SMS, calls and phone numbers, and any refunded or disputed payment into the balance.
-	OtherUsageCents int32 `json:"otherUsageCents"`
+	OtherUsageCents      int32 `json:"otherUsageCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetBalance200ResponseNegativeBreakdown GetBalance200ResponseNegativeBreakdown
@@ -109,6 +109,11 @@ func (o GetBalance200ResponseNegativeBreakdown) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["adSpendCents"] = o.AdSpendCents
 	toSerialize["otherUsageCents"] = o.OtherUsageCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *GetBalance200ResponseNegativeBreakdown) UnmarshalJSON(data []byte) (err
 
 	varGetBalance200ResponseNegativeBreakdown := _GetBalance200ResponseNegativeBreakdown{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetBalance200ResponseNegativeBreakdown)
+	err = json.Unmarshal(data, &varGetBalance200ResponseNegativeBreakdown)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetBalance200ResponseNegativeBreakdown(varGetBalance200ResponseNegativeBreakdown)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adSpendCents")
+		delete(additionalProperties, "otherUsageCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

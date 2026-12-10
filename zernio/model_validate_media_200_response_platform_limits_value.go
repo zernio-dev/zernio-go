@@ -21,10 +21,13 @@ var _ MappedNullable = &ValidateMedia200ResponsePlatformLimitsValue{}
 // ValidateMedia200ResponsePlatformLimitsValue struct for ValidateMedia200ResponsePlatformLimitsValue
 type ValidateMedia200ResponsePlatformLimitsValue struct {
 	// Platform size limit in bytes
-	Limit          *int32  `json:"limit,omitempty"`
-	LimitFormatted *string `json:"limitFormatted,omitempty"`
-	WithinLimit    *bool   `json:"withinLimit,omitempty"`
+	Limit                *int32  `json:"limit,omitempty"`
+	LimitFormatted       *string `json:"limitFormatted,omitempty"`
+	WithinLimit          *bool   `json:"withinLimit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidateMedia200ResponsePlatformLimitsValue ValidateMedia200ResponsePlatformLimitsValue
 
 // NewValidateMedia200ResponsePlatformLimitsValue instantiates a new ValidateMedia200ResponsePlatformLimitsValue object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ValidateMedia200ResponsePlatformLimitsValue) ToMap() (map[string]interfa
 	if !IsNil(o.WithinLimit) {
 		toSerialize["withinLimit"] = o.WithinLimit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidateMedia200ResponsePlatformLimitsValue) UnmarshalJSON(data []byte) (err error) {
+	varValidateMedia200ResponsePlatformLimitsValue := _ValidateMedia200ResponsePlatformLimitsValue{}
+
+	err = json.Unmarshal(data, &varValidateMedia200ResponsePlatformLimitsValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidateMedia200ResponsePlatformLimitsValue(varValidateMedia200ResponsePlatformLimitsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "limitFormatted")
+		delete(additionalProperties, "withinLimit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidateMedia200ResponsePlatformLimitsValue struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type StartCreatorPayoutsRequest struct {
 	// ISO 3166-1 alpha-2 country the creator lives in. Required on the first call.
 	Country *string `json:"country,omitempty" validate:"regexp=^[A-Za-z]{2}$"`
 	// Where to send the creator after Stripe: a URL on one of the campaign's `creatorReturnOrigins`, which gets `zernio_payouts=complete` (details submitted) or `zernio_payouts=pending`. Stripe itself returns to Zernio first, which renews an expired link and checks the origin again. Any other URL answers 400 `invalid_field_value` (`param: returnUrl`).
-	ReturnUrl *string `json:"returnUrl,omitempty"`
+	ReturnUrl            *string `json:"returnUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartCreatorPayoutsRequest StartCreatorPayoutsRequest
@@ -154,6 +154,11 @@ func (o StartCreatorPayoutsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReturnUrl) {
 		toSerialize["returnUrl"] = o.ReturnUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *StartCreatorPayoutsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varStartCreatorPayoutsRequest := _StartCreatorPayoutsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartCreatorPayoutsRequest)
+	err = json.Unmarshal(data, &varStartCreatorPayoutsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartCreatorPayoutsRequest(varStartCreatorPayoutsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "returnUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

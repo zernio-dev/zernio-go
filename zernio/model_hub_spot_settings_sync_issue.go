@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,9 +24,10 @@ var _ MappedNullable = &HubSpotSettingsSyncIssue{}
 type HubSpotSettingsSyncIssue struct {
 	Code string `json:"code"`
 	// The required contact properties HubSpot named.
-	Properties []string  `json:"properties"`
-	Message    string    `json:"message"`
-	At         time.Time `json:"at"`
+	Properties           []string  `json:"properties"`
+	Message              string    `json:"message"`
+	At                   time.Time `json:"at"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HubSpotSettingsSyncIssue HubSpotSettingsSyncIssue
@@ -163,6 +163,11 @@ func (o HubSpotSettingsSyncIssue) ToMap() (map[string]interface{}, error) {
 	toSerialize["properties"] = o.Properties
 	toSerialize["message"] = o.Message
 	toSerialize["at"] = o.At
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *HubSpotSettingsSyncIssue) UnmarshalJSON(data []byte) (err error) {
 
 	varHubSpotSettingsSyncIssue := _HubSpotSettingsSyncIssue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHubSpotSettingsSyncIssue)
+	err = json.Unmarshal(data, &varHubSpotSettingsSyncIssue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HubSpotSettingsSyncIssue(varHubSpotSettingsSyncIssue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "properties")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

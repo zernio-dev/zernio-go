@@ -23,8 +23,11 @@ type ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError struct {
 	// TikTok's error code, verbatim.
 	TiktokCode NullableInt32 `json:"tiktokCode,omitempty"`
 	// TikTok's error message, verbatim.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError
 
 // NewListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError instantiates a new ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError) ToMap
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError := _ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError(varListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tiktokCode")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError struct {

@@ -39,8 +39,11 @@ type UpdateBlogArticleRequest struct {
 	// ISO 8601 datetime with offset (or Z). A future date schedules publication natively on the platform.
 	PublishDate *time.Time `json:"publishDate,omitempty"`
 	// Webflow only (other platforms answer 400). The collection's own fields that the Blogs API does not map, keyed by field slug, in Webflow's value format (a Reference is an item id, an Image is { url, alt }).  - Required by collections with required fields of their own. A create that leaves one empty answers 400 listing them. - A slug the API already fills (name, slug, body, summary, image, tags, author, date) or one the collection lacks answers 400.
-	FieldData map[string]interface{} `json:"fieldData,omitempty"`
+	FieldData            map[string]interface{} `json:"fieldData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBlogArticleRequest UpdateBlogArticleRequest
 
 // NewUpdateBlogArticleRequest instantiates a new UpdateBlogArticleRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -454,7 +457,43 @@ func (o UpdateBlogArticleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FieldData) {
 		toSerialize["fieldData"] = o.FieldData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBlogArticleRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBlogArticleRequest := _UpdateBlogArticleRequest{}
+
+	err = json.Unmarshal(data, &varUpdateBlogArticleRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBlogArticleRequest(varUpdateBlogArticleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "bodyHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "excerpt")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "isPublished")
+		delete(additionalProperties, "publishDate")
+		delete(additionalProperties, "fieldData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBlogArticleRequest struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &RemoveUser200ResponseRemovedUser{}
 
 // RemoveUser200ResponseRemovedUser struct for RemoveUser200ResponseRemovedUser
 type RemoveUser200ResponseRemovedUser struct {
-	Id    *string        `json:"id,omitempty"`
-	Name  NullableString `json:"name,omitempty"`
-	Email *string        `json:"email,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	Email                *string        `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveUser200ResponseRemovedUser RemoveUser200ResponseRemovedUser
 
 // NewRemoveUser200ResponseRemovedUser instantiates a new RemoveUser200ResponseRemovedUser object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o RemoveUser200ResponseRemovedUser) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveUser200ResponseRemovedUser) UnmarshalJSON(data []byte) (err error) {
+	varRemoveUser200ResponseRemovedUser := _RemoveUser200ResponseRemovedUser{}
+
+	err = json.Unmarshal(data, &varRemoveUser200ResponseRemovedUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveUser200ResponseRemovedUser(varRemoveUser200ResponseRemovedUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveUser200ResponseRemovedUser struct {

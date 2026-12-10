@@ -22,8 +22,11 @@ var _ MappedNullable = &AutocompleteContacts200ResponseMeta{}
 type AutocompleteContacts200ResponseMeta struct {
 	AccountId *string `json:"accountId,omitempty"`
 	// Each source searched. A source the provider refused, such as the directory of a personal Google account, has searched false and an error.
-	Sources []AutocompleteContacts200ResponseMetaSourcesInner `json:"sources,omitempty"`
+	Sources              []AutocompleteContacts200ResponseMetaSourcesInner `json:"sources,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutocompleteContacts200ResponseMeta AutocompleteContacts200ResponseMeta
 
 // NewAutocompleteContacts200ResponseMeta instantiates a new AutocompleteContacts200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o AutocompleteContacts200ResponseMeta) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Sources) {
 		toSerialize["sources"] = o.Sources
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutocompleteContacts200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varAutocompleteContacts200ResponseMeta := _AutocompleteContacts200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varAutocompleteContacts200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutocompleteContacts200ResponseMeta(varAutocompleteContacts200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "sources")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutocompleteContacts200ResponseMeta struct {

@@ -24,11 +24,14 @@ type ListLocalServicesLeadConversations200ResponseDataInner struct {
 	// PHONE_CALL / MESSAGE / SMS / EMAIL / WHATSAPP / ADS_API.
 	Channel NullableString `json:"channel,omitempty"`
 	// ADVERTISER or CONSUMER.
-	ParticipantType NullableString                                                   `json:"participantType,omitempty"`
-	EventDateTime   NullableString                                                   `json:"eventDateTime,omitempty"`
-	PhoneCall       *ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall `json:"phoneCall,omitempty"`
-	Message         *ListLocalServicesLeadConversations200ResponseDataInnerMessage   `json:"message,omitempty"`
+	ParticipantType      NullableString                                                   `json:"participantType,omitempty"`
+	EventDateTime        NullableString                                                   `json:"eventDateTime,omitempty"`
+	PhoneCall            *ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall `json:"phoneCall,omitempty"`
+	Message              *ListLocalServicesLeadConversations200ResponseDataInnerMessage   `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLocalServicesLeadConversations200ResponseDataInner ListLocalServicesLeadConversations200ResponseDataInner
 
 // NewListLocalServicesLeadConversations200ResponseDataInner instantiates a new ListLocalServicesLeadConversations200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -311,7 +314,38 @@ func (o ListLocalServicesLeadConversations200ResponseDataInner) ToMap() (map[str
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeadConversations200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeadConversations200ResponseDataInner := _ListLocalServicesLeadConversations200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeadConversations200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeadConversations200ResponseDataInner(varListLocalServicesLeadConversations200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "participantType")
+		delete(additionalProperties, "eventDateTime")
+		delete(additionalProperties, "phoneCall")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeadConversations200ResponseDataInner struct {

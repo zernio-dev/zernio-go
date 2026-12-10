@@ -24,14 +24,17 @@ type ImessageAudienceContact struct {
 	ConversationId *string `json:"conversationId,omitempty"`
 	AccountId      *string `json:"accountId,omitempty"`
 	// The contact handle (E.164 phone or email)
-	Contact       *string                       `json:"contact,omitempty"`
-	Name          NullableString                `json:"name,omitempty"`
-	Subscribed    *bool                         `json:"subscribed,omitempty"`
-	LastMessage   NullableString                `json:"lastMessage,omitempty"`
-	LastMessageAt NullableTime                  `json:"lastMessageAt,omitempty"`
-	FirstSeenAt   NullableTime                  `json:"firstSeenAt,omitempty"`
-	OptIn         *ImessageAudienceContactOptIn `json:"optIn,omitempty"`
+	Contact              *string                       `json:"contact,omitempty"`
+	Name                 NullableString                `json:"name,omitempty"`
+	Subscribed           *bool                         `json:"subscribed,omitempty"`
+	LastMessage          NullableString                `json:"lastMessage,omitempty"`
+	LastMessageAt        NullableTime                  `json:"lastMessageAt,omitempty"`
+	FirstSeenAt          NullableTime                  `json:"firstSeenAt,omitempty"`
+	OptIn                *ImessageAudienceContactOptIn `json:"optIn,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImessageAudienceContact ImessageAudienceContact
 
 // NewImessageAudienceContact instantiates a new ImessageAudienceContact object
 // This constructor will assign default values to properties that have it defined,
@@ -419,7 +422,41 @@ func (o ImessageAudienceContact) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OptIn) {
 		toSerialize["optIn"] = o.OptIn
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImessageAudienceContact) UnmarshalJSON(data []byte) (err error) {
+	varImessageAudienceContact := _ImessageAudienceContact{}
+
+	err = json.Unmarshal(data, &varImessageAudienceContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImessageAudienceContact(varImessageAudienceContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "subscribed")
+		delete(additionalProperties, "lastMessage")
+		delete(additionalProperties, "lastMessageAt")
+		delete(additionalProperties, "firstSeenAt")
+		delete(additionalProperties, "optIn")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImessageAudienceContact struct {

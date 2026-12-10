@@ -20,10 +20,13 @@ var _ MappedNullable = &RestoreWorkflowVersion200Response{}
 
 // RestoreWorkflowVersion200Response struct for RestoreWorkflowVersion200Response
 type RestoreWorkflowVersion200Response struct {
-	Success             *bool                                      `json:"success,omitempty"`
-	Workflow            *RestoreWorkflowVersion200ResponseWorkflow `json:"workflow,omitempty"`
-	RestoredFromVersion *int32                                     `json:"restoredFromVersion,omitempty"`
+	Success              *bool                                      `json:"success,omitempty"`
+	Workflow             *RestoreWorkflowVersion200ResponseWorkflow `json:"workflow,omitempty"`
+	RestoredFromVersion  *int32                                     `json:"restoredFromVersion,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RestoreWorkflowVersion200Response RestoreWorkflowVersion200Response
 
 // NewRestoreWorkflowVersion200Response instantiates a new RestoreWorkflowVersion200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o RestoreWorkflowVersion200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.RestoredFromVersion) {
 		toSerialize["restoredFromVersion"] = o.RestoredFromVersion
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RestoreWorkflowVersion200Response) UnmarshalJSON(data []byte) (err error) {
+	varRestoreWorkflowVersion200Response := _RestoreWorkflowVersion200Response{}
+
+	err = json.Unmarshal(data, &varRestoreWorkflowVersion200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RestoreWorkflowVersion200Response(varRestoreWorkflowVersion200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "workflow")
+		delete(additionalProperties, "restoredFromVersion")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRestoreWorkflowVersion200Response struct {

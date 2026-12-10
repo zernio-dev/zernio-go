@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &SupportRunUsage{}
 
 // SupportRunUsage struct for SupportRunUsage
 type SupportRunUsage struct {
-	InputTokens      int32 `json:"inputTokens"`
-	OutputTokens     int32 `json:"outputTokens"`
-	CacheReadTokens  int32 `json:"cacheReadTokens"`
-	CacheWriteTokens int32 `json:"cacheWriteTokens"`
+	InputTokens          int32 `json:"inputTokens"`
+	OutputTokens         int32 `json:"outputTokens"`
+	CacheReadTokens      int32 `json:"cacheReadTokens"`
+	CacheWriteTokens     int32 `json:"cacheWriteTokens"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SupportRunUsage SupportRunUsage
@@ -161,6 +161,11 @@ func (o SupportRunUsage) ToMap() (map[string]interface{}, error) {
 	toSerialize["outputTokens"] = o.OutputTokens
 	toSerialize["cacheReadTokens"] = o.CacheReadTokens
 	toSerialize["cacheWriteTokens"] = o.CacheWriteTokens
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *SupportRunUsage) UnmarshalJSON(data []byte) (err error) {
 
 	varSupportRunUsage := _SupportRunUsage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSupportRunUsage)
+	err = json.Unmarshal(data, &varSupportRunUsage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SupportRunUsage(varSupportRunUsage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "inputTokens")
+		delete(additionalProperties, "outputTokens")
+		delete(additionalProperties, "cacheReadTokens")
+		delete(additionalProperties, "cacheWriteTokens")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

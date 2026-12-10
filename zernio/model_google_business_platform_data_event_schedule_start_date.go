@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GoogleBusinessPlatformDataEventScheduleStartDate{}
 
 // GoogleBusinessPlatformDataEventScheduleStartDate Event start date as { year, month, day }
 type GoogleBusinessPlatformDataEventScheduleStartDate struct {
-	Year  int32 `json:"year"`
-	Month int32 `json:"month"`
-	Day   int32 `json:"day"`
+	Year                 int32 `json:"year"`
+	Month                int32 `json:"month"`
+	Day                  int32 `json:"day"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleBusinessPlatformDataEventScheduleStartDate GoogleBusinessPlatformDataEventScheduleStartDate
@@ -134,6 +134,11 @@ func (o GoogleBusinessPlatformDataEventScheduleStartDate) ToMap() (map[string]in
 	toSerialize["year"] = o.Year
 	toSerialize["month"] = o.Month
 	toSerialize["day"] = o.Day
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *GoogleBusinessPlatformDataEventScheduleStartDate) UnmarshalJSON(data []
 
 	varGoogleBusinessPlatformDataEventScheduleStartDate := _GoogleBusinessPlatformDataEventScheduleStartDate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleBusinessPlatformDataEventScheduleStartDate)
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformDataEventScheduleStartDate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleBusinessPlatformDataEventScheduleStartDate(varGoogleBusinessPlatformDataEventScheduleStartDate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "year")
+		delete(additionalProperties, "month")
+		delete(additionalProperties, "day")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

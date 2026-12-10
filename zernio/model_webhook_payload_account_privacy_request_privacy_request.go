@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type WebhookPayloadAccountPrivacyRequestPrivacyRequest struct {
 	// The Shopify order ids the request covers. Empty for shop_redact.
 	OrderIds []string `json:"orderIds"`
 	// Shopify's id for a customer_data_request.
-	DataRequestId NullableString `json:"dataRequestId"`
+	DataRequestId        NullableString `json:"dataRequestId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountPrivacyRequestPrivacyRequest WebhookPayloadAccountPrivacyRequestPrivacyRequest
@@ -222,6 +222,11 @@ func (o WebhookPayloadAccountPrivacyRequestPrivacyRequest) ToMap() (map[string]i
 	toSerialize["customer"] = o.Customer
 	toSerialize["orderIds"] = o.OrderIds
 	toSerialize["dataRequestId"] = o.DataRequestId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,25 @@ func (o *WebhookPayloadAccountPrivacyRequestPrivacyRequest) UnmarshalJSON(data [
 
 	varWebhookPayloadAccountPrivacyRequestPrivacyRequest := _WebhookPayloadAccountPrivacyRequestPrivacyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountPrivacyRequestPrivacyRequest)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountPrivacyRequestPrivacyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountPrivacyRequestPrivacyRequest(varWebhookPayloadAccountPrivacyRequestPrivacyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "shopDomain")
+		delete(additionalProperties, "shopId")
+		delete(additionalProperties, "customer")
+		delete(additionalProperties, "orderIds")
+		delete(additionalProperties, "dataRequestId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

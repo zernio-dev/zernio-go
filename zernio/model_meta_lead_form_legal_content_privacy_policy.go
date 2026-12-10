@@ -20,9 +20,12 @@ var _ MappedNullable = &MetaLeadFormLegalContentPrivacyPolicy{}
 
 // MetaLeadFormLegalContentPrivacyPolicy struct for MetaLeadFormLegalContentPrivacyPolicy
 type MetaLeadFormLegalContentPrivacyPolicy struct {
-	Url      *string `json:"url,omitempty"`
-	LinkText *string `json:"link_text,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	LinkText             *string `json:"link_text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaLeadFormLegalContentPrivacyPolicy MetaLeadFormLegalContentPrivacyPolicy
 
 // NewMetaLeadFormLegalContentPrivacyPolicy instantiates a new MetaLeadFormLegalContentPrivacyPolicy object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o MetaLeadFormLegalContentPrivacyPolicy) ToMap() (map[string]interface{}, 
 	if !IsNil(o.LinkText) {
 		toSerialize["link_text"] = o.LinkText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaLeadFormLegalContentPrivacyPolicy) UnmarshalJSON(data []byte) (err error) {
+	varMetaLeadFormLegalContentPrivacyPolicy := _MetaLeadFormLegalContentPrivacyPolicy{}
+
+	err = json.Unmarshal(data, &varMetaLeadFormLegalContentPrivacyPolicy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadFormLegalContentPrivacyPolicy(varMetaLeadFormLegalContentPrivacyPolicy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "link_text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaLeadFormLegalContentPrivacyPolicy struct {

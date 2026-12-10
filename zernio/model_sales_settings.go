@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,7 +28,8 @@ type SalesSettings struct {
 	// Whether the account's sales go to the profile's forwarding rules.
 	ForwardSales bool `json:"forwardSales"`
 	// When forwarding was turned on. Only sales paid from then on are sent; null while it is off.
-	ForwardSalesSince NullableTime `json:"forwardSalesSince"`
+	ForwardSalesSince    NullableTime `json:"forwardSalesSince"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SalesSettings SalesSettings
@@ -167,6 +167,11 @@ func (o SalesSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize["platform"] = o.Platform
 	toSerialize["forwardSales"] = o.ForwardSales
 	toSerialize["forwardSalesSince"] = o.ForwardSalesSince.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *SalesSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varSalesSettings := _SalesSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSalesSettings)
+	err = json.Unmarshal(data, &varSalesSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SalesSettings(varSalesSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "forwardSales")
+		delete(additionalProperties, "forwardSalesSince")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

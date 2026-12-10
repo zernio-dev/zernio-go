@@ -20,10 +20,13 @@ var _ MappedNullable = &EventAutomationCheckSubject{}
 
 // EventAutomationCheckSubject What the event was about.
 type EventAutomationCheckSubject struct {
-	Kind      *string `json:"kind,omitempty"`
-	Id        *string `json:"id,omitempty"`
-	AccountId *string `json:"accountId,omitempty"`
+	Kind                 *string `json:"kind,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EventAutomationCheckSubject EventAutomationCheckSubject
 
 // NewEventAutomationCheckSubject instantiates a new EventAutomationCheckSubject object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o EventAutomationCheckSubject) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EventAutomationCheckSubject) UnmarshalJSON(data []byte) (err error) {
+	varEventAutomationCheckSubject := _EventAutomationCheckSubject{}
+
+	err = json.Unmarshal(data, &varEventAutomationCheckSubject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EventAutomationCheckSubject(varEventAutomationCheckSubject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEventAutomationCheckSubject struct {

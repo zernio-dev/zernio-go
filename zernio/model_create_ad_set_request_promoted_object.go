@@ -23,8 +23,11 @@ type CreateAdSetRequestPromotedObject struct {
 	// Reddit pixel id. Defaults to the ad account's first pixel.
 	PixelId *string `json:"pixelId,omitempty"`
 	// Conversion event (PURCHASE, LEAD, SIGN_UP, ADD_TO_CART, PAGE_VISIT). Required on a conversions campaign.
-	CustomEventType *string `json:"customEventType,omitempty"`
+	CustomEventType      *string `json:"customEventType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateAdSetRequestPromotedObject CreateAdSetRequestPromotedObject
 
 // NewCreateAdSetRequestPromotedObject instantiates a new CreateAdSetRequestPromotedObject object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o CreateAdSetRequestPromotedObject) ToMap() (map[string]interface{}, error
 	if !IsNil(o.CustomEventType) {
 		toSerialize["customEventType"] = o.CustomEventType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateAdSetRequestPromotedObject) UnmarshalJSON(data []byte) (err error) {
+	varCreateAdSetRequestPromotedObject := _CreateAdSetRequestPromotedObject{}
+
+	err = json.Unmarshal(data, &varCreateAdSetRequestPromotedObject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAdSetRequestPromotedObject(varCreateAdSetRequestPromotedObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "customEventType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateAdSetRequestPromotedObject struct {

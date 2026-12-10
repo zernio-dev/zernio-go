@@ -22,10 +22,13 @@ var _ MappedNullable = &GetAdCatalogBatch200ResponseBatch{}
 type GetAdCatalogBatch200ResponseBatch struct {
 	Handle *string `json:"handle,omitempty"`
 	// Meta's status, e.g. initial, in_progress, finished
-	Status           *string                                        `json:"status,omitempty"`
-	ErrorsTotalCount *int32                                         `json:"errorsTotalCount,omitempty"`
-	Errors           []GetAdCatalogBatch200ResponseBatchErrorsInner `json:"errors,omitempty"`
+	Status               *string                                        `json:"status,omitempty"`
+	ErrorsTotalCount     *int32                                         `json:"errorsTotalCount,omitempty"`
+	Errors               []GetAdCatalogBatch200ResponseBatchErrorsInner `json:"errors,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdCatalogBatch200ResponseBatch GetAdCatalogBatch200ResponseBatch
 
 // NewGetAdCatalogBatch200ResponseBatch instantiates a new GetAdCatalogBatch200ResponseBatch object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetAdCatalogBatch200ResponseBatch) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Errors) {
 		toSerialize["errors"] = o.Errors
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdCatalogBatch200ResponseBatch) UnmarshalJSON(data []byte) (err error) {
+	varGetAdCatalogBatch200ResponseBatch := _GetAdCatalogBatch200ResponseBatch{}
+
+	err = json.Unmarshal(data, &varGetAdCatalogBatch200ResponseBatch)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdCatalogBatch200ResponseBatch(varGetAdCatalogBatch200ResponseBatch)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "errorsTotalCount")
+		delete(additionalProperties, "errors")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdCatalogBatch200ResponseBatch struct {

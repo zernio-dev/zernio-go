@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UploadCampaignResultsRequest{}
 
 // UploadCampaignResultsRequest struct for UploadCampaignResultsRequest
 type UploadCampaignResultsRequest struct {
-	Rows []UploadCampaignResultsRequestRowsInner `json:"rows"`
+	Rows                 []UploadCampaignResultsRequestRowsInner `json:"rows"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadCampaignResultsRequest UploadCampaignResultsRequest
@@ -80,6 +80,11 @@ func (o UploadCampaignResultsRequest) MarshalJSON() ([]byte, error) {
 func (o UploadCampaignResultsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["rows"] = o.Rows
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UploadCampaignResultsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUploadCampaignResultsRequest := _UploadCampaignResultsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadCampaignResultsRequest)
+	err = json.Unmarshal(data, &varUploadCampaignResultsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadCampaignResultsRequest(varUploadCampaignResultsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

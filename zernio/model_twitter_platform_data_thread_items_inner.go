@@ -20,9 +20,12 @@ var _ MappedNullable = &TwitterPlatformDataThreadItemsInner{}
 
 // TwitterPlatformDataThreadItemsInner struct for TwitterPlatformDataThreadItemsInner
 type TwitterPlatformDataThreadItemsInner struct {
-	Content    *string     `json:"content,omitempty"`
-	MediaItems []MediaItem `json:"mediaItems,omitempty"`
+	Content              *string     `json:"content,omitempty"`
+	MediaItems           []MediaItem `json:"mediaItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TwitterPlatformDataThreadItemsInner TwitterPlatformDataThreadItemsInner
 
 // NewTwitterPlatformDataThreadItemsInner instantiates a new TwitterPlatformDataThreadItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o TwitterPlatformDataThreadItemsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.MediaItems) {
 		toSerialize["mediaItems"] = o.MediaItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TwitterPlatformDataThreadItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varTwitterPlatformDataThreadItemsInner := _TwitterPlatformDataThreadItemsInner{}
+
+	err = json.Unmarshal(data, &varTwitterPlatformDataThreadItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TwitterPlatformDataThreadItemsInner(varTwitterPlatformDataThreadItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "mediaItems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTwitterPlatformDataThreadItemsInner struct {

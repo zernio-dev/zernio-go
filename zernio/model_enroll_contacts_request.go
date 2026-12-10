@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &EnrollContactsRequest{}
 type EnrollContactsRequest struct {
 	ContactIds []string `json:"contactIds"`
 	// Optional. Auto-detected if not provided.
-	ChannelIds []string `json:"channelIds,omitempty"`
+	ChannelIds           []string `json:"channelIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EnrollContactsRequest EnrollContactsRequest
@@ -117,6 +117,11 @@ func (o EnrollContactsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ChannelIds) {
 		toSerialize["channelIds"] = o.ChannelIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *EnrollContactsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varEnrollContactsRequest := _EnrollContactsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEnrollContactsRequest)
+	err = json.Unmarshal(data, &varEnrollContactsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EnrollContactsRequest(varEnrollContactsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contactIds")
+		delete(additionalProperties, "channelIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

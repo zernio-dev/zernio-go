@@ -23,8 +23,11 @@ type GoogleNetworkSettings struct {
 	// campaign.network_settings.target_search_network
 	SearchPartners *bool `json:"searchPartners,omitempty"`
 	// campaign.network_settings.target_content_network (Search with Display expansion)
-	DisplayNetwork *bool `json:"displayNetwork,omitempty"`
+	DisplayNetwork       *bool `json:"displayNetwork,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleNetworkSettings GoogleNetworkSettings
 
 // NewGoogleNetworkSettings instantiates a new GoogleNetworkSettings object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GoogleNetworkSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisplayNetwork) {
 		toSerialize["displayNetwork"] = o.DisplayNetwork
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleNetworkSettings) UnmarshalJSON(data []byte) (err error) {
+	varGoogleNetworkSettings := _GoogleNetworkSettings{}
+
+	err = json.Unmarshal(data, &varGoogleNetworkSettings)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleNetworkSettings(varGoogleNetworkSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "searchPartners")
+		delete(additionalProperties, "displayNetwork")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleNetworkSettings struct {

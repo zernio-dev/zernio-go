@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateMicrosoftOrgConnectionRequest struct {
 	// Addresses or `@domain` entries mailboxes must match. Omit for every mailbox.
 	AllowedEmails []string `json:"allowedEmails,omitempty"`
 	// Where Microsoft sends the administrator after consent.
-	RedirectUrl *string `json:"redirectUrl,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateMicrosoftOrgConnectionRequest CreateMicrosoftOrgConnectionRequest
@@ -181,6 +181,11 @@ func (o CreateMicrosoftOrgConnectionRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -209,15 +214,23 @@ func (o *CreateMicrosoftOrgConnectionRequest) UnmarshalJSON(data []byte) (err er
 
 	varCreateMicrosoftOrgConnectionRequest := _CreateMicrosoftOrgConnectionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateMicrosoftOrgConnectionRequest)
+	err = json.Unmarshal(data, &varCreateMicrosoftOrgConnectionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateMicrosoftOrgConnectionRequest(varCreateMicrosoftOrgConnectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "allowedEmails")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

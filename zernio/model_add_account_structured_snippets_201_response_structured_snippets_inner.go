@@ -20,10 +20,13 @@ var _ MappedNullable = &AddAccountStructuredSnippets201ResponseStructuredSnippet
 
 // AddAccountStructuredSnippets201ResponseStructuredSnippetsInner struct for AddAccountStructuredSnippets201ResponseStructuredSnippetsInner
 type AddAccountStructuredSnippets201ResponseStructuredSnippetsInner struct {
-	AssetId *string  `json:"assetId,omitempty"`
-	Header  *string  `json:"header,omitempty"`
-	Values  []string `json:"values,omitempty"`
+	AssetId              *string  `json:"assetId,omitempty"`
+	Header               *string  `json:"header,omitempty"`
+	Values               []string `json:"values,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAccountStructuredSnippets201ResponseStructuredSnippetsInner AddAccountStructuredSnippets201ResponseStructuredSnippetsInner
 
 // NewAddAccountStructuredSnippets201ResponseStructuredSnippetsInner instantiates a new AddAccountStructuredSnippets201ResponseStructuredSnippetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AddAccountStructuredSnippets201ResponseStructuredSnippetsInner) ToMap() 
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAccountStructuredSnippets201ResponseStructuredSnippetsInner) UnmarshalJSON(data []byte) (err error) {
+	varAddAccountStructuredSnippets201ResponseStructuredSnippetsInner := _AddAccountStructuredSnippets201ResponseStructuredSnippetsInner{}
+
+	err = json.Unmarshal(data, &varAddAccountStructuredSnippets201ResponseStructuredSnippetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAccountStructuredSnippets201ResponseStructuredSnippetsInner(varAddAccountStructuredSnippets201ResponseStructuredSnippetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAccountStructuredSnippets201ResponseStructuredSnippetsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type AddAccountSitelinksRequest struct {
 	AdAccountId *string `json:"adAccountId,omitempty" validate:"regexp=^\\\\d+$"`
 	// Alias of adAccountId, kept for existing callers
 	// Deprecated
-	CustomerId *string          `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
-	Sitelinks  []GoogleSitelink `json:"sitelinks"`
+	CustomerId           *string          `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	Sitelinks            []GoogleSitelink `json:"sitelinks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddAccountSitelinksRequest AddAccountSitelinksRequest
@@ -223,6 +223,11 @@ func (o AddAccountSitelinksRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["customerId"] = o.CustomerId
 	}
 	toSerialize["sitelinks"] = o.Sitelinks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *AddAccountSitelinksRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddAccountSitelinksRequest := _AddAccountSitelinksRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddAccountSitelinksRequest)
+	err = json.Unmarshal(data, &varAddAccountSitelinksRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddAccountSitelinksRequest(varAddAccountSitelinksRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "sitelinks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

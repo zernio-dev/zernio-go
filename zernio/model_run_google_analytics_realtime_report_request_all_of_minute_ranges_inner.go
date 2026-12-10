@@ -20,10 +20,13 @@ var _ MappedNullable = &RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRanges
 
 // RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner struct for RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner
 type RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner struct {
-	StartMinutesAgo *int32  `json:"startMinutesAgo,omitempty"`
-	EndMinutesAgo   *int32  `json:"endMinutesAgo,omitempty"`
-	Name            *string `json:"name,omitempty"`
+	StartMinutesAgo      *int32  `json:"startMinutesAgo,omitempty"`
+	EndMinutesAgo        *int32  `json:"endMinutesAgo,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner
 
 // NewRunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner instantiates a new RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner) ToMap() (
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner) UnmarshalJSON(data []byte) (err error) {
+	varRunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner := _RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner{}
+
+	err = json.Unmarshal(data, &varRunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner(varRunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startMinutesAgo")
+		delete(additionalProperties, "endMinutesAgo")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner struct {

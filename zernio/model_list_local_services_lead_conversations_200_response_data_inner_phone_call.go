@@ -20,9 +20,12 @@ var _ MappedNullable = &ListLocalServicesLeadConversations200ResponseDataInnerPh
 
 // ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall Only on PHONE_CALL entries.
 type ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall struct {
-	CallDurationMillis NullableInt32  `json:"callDurationMillis,omitempty"`
-	CallRecordingUrl   NullableString `json:"callRecordingUrl,omitempty"`
+	CallDurationMillis   NullableInt32  `json:"callDurationMillis,omitempty"`
+	CallRecordingUrl     NullableString `json:"callRecordingUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall
 
 // NewListLocalServicesLeadConversations200ResponseDataInnerPhoneCall instantiates a new ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall object
 // This constructor will assign default values to properties that have it defined,
@@ -143,7 +146,34 @@ func (o ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall) ToMap()
 	if o.CallRecordingUrl.IsSet() {
 		toSerialize["callRecordingUrl"] = o.CallRecordingUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeadConversations200ResponseDataInnerPhoneCall := _ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeadConversations200ResponseDataInnerPhoneCall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeadConversations200ResponseDataInnerPhoneCall(varListLocalServicesLeadConversations200ResponseDataInnerPhoneCall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "callDurationMillis")
+		delete(additionalProperties, "callRecordingUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeadConversations200ResponseDataInnerPhoneCall struct {

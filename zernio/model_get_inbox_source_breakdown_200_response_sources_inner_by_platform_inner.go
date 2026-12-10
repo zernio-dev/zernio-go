@@ -20,11 +20,14 @@ var _ MappedNullable = &GetInboxSourceBreakdown200ResponseSourcesInnerByPlatform
 
 // GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner struct for GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner
 type GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner struct {
-	Platform *string `json:"platform,omitempty"`
-	Received *int32  `json:"received,omitempty"`
-	Sent     *int32  `json:"sent,omitempty"`
-	Read     *int32  `json:"read,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Received             *int32  `json:"received,omitempty"`
+	Sent                 *int32  `json:"sent,omitempty"`
+	Read                 *int32  `json:"read,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner
 
 // NewGetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner instantiates a new GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner) ToMap() (
 	if !IsNil(o.Read) {
 		toSerialize["read"] = o.Read
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner := _GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner{}
+
+	err = json.Unmarshal(data, &varGetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner(varGetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "read")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner struct {

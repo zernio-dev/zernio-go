@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,9 +23,10 @@ var _ MappedNullable = &ScheduledAutomationCheckActionsInner{}
 type ScheduledAutomationCheckActionsInner struct {
 	Type string `json:"type"`
 	// `unknown` when the platform never answered, so the outcome is not known.
-	Status string  `json:"status"`
-	Reason string  `json:"reason"`
-	PostId *string `json:"postId,omitempty"`
+	Status               string  `json:"status"`
+	Reason               string  `json:"reason"`
+	PostId               *string `json:"postId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ScheduledAutomationCheckActionsInner ScheduledAutomationCheckActionsInner
@@ -171,6 +171,11 @@ func (o ScheduledAutomationCheckActionsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.PostId) {
 		toSerialize["postId"] = o.PostId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *ScheduledAutomationCheckActionsInner) UnmarshalJSON(data []byte) (err e
 
 	varScheduledAutomationCheckActionsInner := _ScheduledAutomationCheckActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varScheduledAutomationCheckActionsInner)
+	err = json.Unmarshal(data, &varScheduledAutomationCheckActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ScheduledAutomationCheckActionsInner(varScheduledAutomationCheckActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "postId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type BulkCreateContactsRequest struct {
 	// Required when contacts carry channel data (platformIdentifier or a row-level accountId). Omit for a plain CRM import with no channels.
 	AccountId *string `json:"accountId,omitempty"`
 	// Ignored when accountId is set: the platform is derived from the resolved account. Only relevant to disambiguate accountId lookup; a mismatch 404s.
-	Platform *string                                  `json:"platform,omitempty"`
-	Contacts []BulkCreateContactsRequestContactsInner `json:"contacts"`
+	Platform             *string                                  `json:"platform,omitempty"`
+	Contacts             []BulkCreateContactsRequestContactsInner `json:"contacts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BulkCreateContactsRequest BulkCreateContactsRequest
@@ -181,6 +181,11 @@ func (o BulkCreateContactsRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["platform"] = o.Platform
 	}
 	toSerialize["contacts"] = o.Contacts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -209,15 +214,23 @@ func (o *BulkCreateContactsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varBulkCreateContactsRequest := _BulkCreateContactsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBulkCreateContactsRequest)
+	err = json.Unmarshal(data, &varBulkCreateContactsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BulkCreateContactsRequest(varBulkCreateContactsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "contacts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

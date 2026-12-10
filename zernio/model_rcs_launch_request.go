@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,6 +29,7 @@ type RcsLaunchRequest struct {
 	// Public video of a test phone sending START, STOP and HELP plus one example conversation.
 	TestVideoUrl          string  `json:"testVideoUrl"`
 	AdditionalInformation *string `json:"additionalInformation,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _RcsLaunchRequest RcsLaunchRequest
@@ -252,6 +252,11 @@ func (o RcsLaunchRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdditionalInformation) {
 		toSerialize["additionalInformation"] = o.AdditionalInformation
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,26 @@ func (o *RcsLaunchRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsLaunchRequest := _RcsLaunchRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsLaunchRequest)
+	err = json.Unmarshal(data, &varRcsLaunchRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsLaunchRequest(varRcsLaunchRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "companyOverview")
+		delete(additionalProperties, "agentOverview")
+		delete(additionalProperties, "interactions")
+		delete(additionalProperties, "messageExamples")
+		delete(additionalProperties, "consent")
+		delete(additionalProperties, "testVideoUrl")
+		delete(additionalProperties, "additionalInformation")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

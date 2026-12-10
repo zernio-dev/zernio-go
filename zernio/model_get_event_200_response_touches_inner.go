@@ -32,8 +32,11 @@ type GetEvent200ResponseTouchesInner struct {
 	CampaignName NullableString                         `json:"campaignName,omitempty"`
 	Detail       *GetEvent200ResponseTouchesInnerDetail `json:"detail,omitempty"`
 	// The share of the event (0 to 1) this touch gets per model: first_touch, last_non_direct, linear, position_based, time_decay, w_shaped.
-	Credit map[string]float32 `json:"credit,omitempty"`
+	Credit               map[string]float32 `json:"credit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEvent200ResponseTouchesInner GetEvent200ResponseTouchesInner
 
 // NewGetEvent200ResponseTouchesInner instantiates a new GetEvent200ResponseTouchesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -386,7 +389,40 @@ func (o GetEvent200ResponseTouchesInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Credit) {
 		toSerialize["credit"] = o.Credit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEvent200ResponseTouchesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEvent200ResponseTouchesInner := _GetEvent200ResponseTouchesInner{}
+
+	err = json.Unmarshal(data, &varGetEvent200ResponseTouchesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEvent200ResponseTouchesInner(varGetEvent200ResponseTouchesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "at")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "credit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEvent200ResponseTouchesInner struct {

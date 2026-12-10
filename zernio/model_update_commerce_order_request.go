@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UpdateCommerceOrderRequest{}
 // UpdateCommerceOrderRequest struct for UpdateCommerceOrderRequest
 type UpdateCommerceOrderRequest struct {
 	// Connected store SocialAccount id.
-	AccountId       string                                    `json:"accountId"`
-	ShippingAddress UpdateCommerceOrderRequestShippingAddress `json:"shippingAddress"`
+	AccountId            string                                    `json:"accountId"`
+	ShippingAddress      UpdateCommerceOrderRequestShippingAddress `json:"shippingAddress"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceOrderRequest UpdateCommerceOrderRequest
@@ -108,6 +108,11 @@ func (o UpdateCommerceOrderRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["shippingAddress"] = o.ShippingAddress
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UpdateCommerceOrderRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateCommerceOrderRequest := _UpdateCommerceOrderRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceOrderRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceOrderRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceOrderRequest(varUpdateCommerceOrderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "shippingAddress")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

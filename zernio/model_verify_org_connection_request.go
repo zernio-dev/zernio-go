@@ -21,8 +21,11 @@ var _ MappedNullable = &VerifyOrgConnectionRequest{}
 // VerifyOrgConnectionRequest struct for VerifyOrgConnectionRequest
 type VerifyOrgConnectionRequest struct {
 	// Google only. Any mailbox in the domain.
-	Email *string `json:"email,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VerifyOrgConnectionRequest VerifyOrgConnectionRequest
 
 // NewVerifyOrgConnectionRequest instantiates a new VerifyOrgConnectionRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o VerifyOrgConnectionRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VerifyOrgConnectionRequest) UnmarshalJSON(data []byte) (err error) {
+	varVerifyOrgConnectionRequest := _VerifyOrgConnectionRequest{}
+
+	err = json.Unmarshal(data, &varVerifyOrgConnectionRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VerifyOrgConnectionRequest(varVerifyOrgConnectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVerifyOrgConnectionRequest struct {

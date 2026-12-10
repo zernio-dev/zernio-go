@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,6 +31,7 @@ type CreatorCampaignEconomicsRetainer struct {
 	RequiredApprovedPosts int32                           `json:"requiredApprovedPosts"`
 	Commission            *CreatorCampaignCommissionTerms `json:"commission,omitempty"`
 	BudgetCents           int32                           `json:"budgetCents"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreatorCampaignEconomicsRetainer CreatorCampaignEconomicsRetainer
@@ -267,6 +267,11 @@ func (o CreatorCampaignEconomicsRetainer) ToMap() (map[string]interface{}, error
 		toSerialize["commission"] = o.Commission
 	}
 	toSerialize["budgetCents"] = o.BudgetCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -298,15 +303,26 @@ func (o *CreatorCampaignEconomicsRetainer) UnmarshalJSON(data []byte) (err error
 
 	varCreatorCampaignEconomicsRetainer := _CreatorCampaignEconomicsRetainer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignEconomicsRetainer)
+	err = json.Unmarshal(data, &varCreatorCampaignEconomicsRetainer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignEconomicsRetainer(varCreatorCampaignEconomicsRetainer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "requiredApprovedPosts")
+		delete(additionalProperties, "commission")
+		delete(additionalProperties, "budgetCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -26,8 +26,11 @@ type GetEventsOverview200ResponsePlatformsInnerWarningsInner struct {
 	// What happened and how to fix it.
 	Message *string `json:"message,omitempty"`
 	// Where to fix it, or `null`.
-	FixUrl NullableString `json:"fixUrl,omitempty"`
+	FixUrl               NullableString `json:"fixUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponsePlatformsInnerWarningsInner GetEventsOverview200ResponsePlatformsInnerWarningsInner
 
 // NewGetEventsOverview200ResponsePlatformsInnerWarningsInner instantiates a new GetEventsOverview200ResponsePlatformsInnerWarningsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -207,7 +210,36 @@ func (o GetEventsOverview200ResponsePlatformsInnerWarningsInner) ToMap() (map[st
 	if o.FixUrl.IsSet() {
 		toSerialize["fixUrl"] = o.FixUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponsePlatformsInnerWarningsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponsePlatformsInnerWarningsInner := _GetEventsOverview200ResponsePlatformsInnerWarningsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponsePlatformsInnerWarningsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponsePlatformsInnerWarningsInner(varGetEventsOverview200ResponsePlatformsInnerWarningsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "fixUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponsePlatformsInnerWarningsInner struct {

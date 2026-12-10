@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,9 +34,10 @@ type ConnectCustomDomain struct {
 	// True once the TXT record was found.
 	OwnershipVerified bool `json:"ownershipVerified"`
 	// The DNS records to add at your DNS provider.
-	Records     []ConnectCustomDomainRecordsInner `json:"records"`
-	ActivatedAt NullableTime                      `json:"activatedAt"`
-	CreatedAt   time.Time                         `json:"createdAt"`
+	Records              []ConnectCustomDomainRecordsInner `json:"records"`
+	ActivatedAt          NullableTime                      `json:"activatedAt"`
+	CreatedAt            time.Time                         `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectCustomDomain ConnectCustomDomain
@@ -305,6 +305,11 @@ func (o ConnectCustomDomain) ToMap() (map[string]interface{}, error) {
 	toSerialize["records"] = o.Records
 	toSerialize["activatedAt"] = o.ActivatedAt.Get()
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -340,15 +345,28 @@ func (o *ConnectCustomDomain) UnmarshalJSON(data []byte) (err error) {
 
 	varConnectCustomDomain := _ConnectCustomDomain{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectCustomDomain)
+	err = json.Unmarshal(data, &varConnectCustomDomain)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectCustomDomain(varConnectCustomDomain)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "hostname")
+		delete(additionalProperties, "zone")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "connectEnabled")
+		delete(additionalProperties, "ownershipVerified")
+		delete(additionalProperties, "records")
+		delete(additionalProperties, "activatedAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

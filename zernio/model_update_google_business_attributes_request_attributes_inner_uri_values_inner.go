@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateGoogleBusinessAttributesRequestAttributesInnerUriV
 
 // UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner struct for UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner
 type UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner struct {
-	Uri string `json:"uri"`
+	Uri                  string `json:"uri"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner
@@ -80,6 +80,11 @@ func (o UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner) Mars
 func (o UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["uri"] = o.Uri
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner) Unm
 
 	varUpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner := _UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner(varUpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -45,8 +45,11 @@ type GetLinkedInPostAnalytics200ResponseAnalytics struct {
 	// Video views (video posts only)
 	Views *int32 `json:"views,omitempty"`
 	// Engagement rate, as a percentage rounded to 2 decimals: (likes + comments + shares + clicks + saves + sends) / impressions * 100.  Unlike PostAnalytics.engagementRate on GET /v1/analytics, this one DOES count clicks and has no fallback denominator, so it is 0 whenever impressions is 0.  For organization accounts the value is the rate LinkedIn returns, not one computed here.
-	EngagementRate *float32 `json:"engagementRate,omitempty"`
+	EngagementRate       *float32 `json:"engagementRate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostAnalytics200ResponseAnalytics GetLinkedInPostAnalytics200ResponseAnalytics
 
 // NewGetLinkedInPostAnalytics200ResponseAnalytics instantiates a new GetLinkedInPostAnalytics200ResponseAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -530,7 +533,45 @@ func (o GetLinkedInPostAnalytics200ResponseAnalytics) ToMap() (map[string]interf
 	if !IsNil(o.EngagementRate) {
 		toSerialize["engagementRate"] = o.EngagementRate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostAnalytics200ResponseAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostAnalytics200ResponseAnalytics := _GetLinkedInPostAnalytics200ResponseAnalytics{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostAnalytics200ResponseAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostAnalytics200ResponseAnalytics(varGetLinkedInPostAnalytics200ResponseAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "sends")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "profileViews")
+		delete(additionalProperties, "follows")
+		delete(additionalProperties, "premiumCtaClicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "engagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostAnalytics200ResponseAnalytics struct {

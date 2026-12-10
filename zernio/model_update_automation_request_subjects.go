@@ -37,55 +37,35 @@ func AutomationSubjectsAsUpdateAutomationRequestSubjects(v *AutomationSubjects) 
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *UpdateAutomationRequestSubjects) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AutomationPostSubjects
-	err = newStrictDecoder(data).Decode(&dst.AutomationPostSubjects)
-	if err == nil {
-		jsonAutomationPostSubjects, _ := json.Marshal(dst.AutomationPostSubjects)
-		if string(jsonAutomationPostSubjects) == "{}" { // empty struct
-			dst.AutomationPostSubjects = nil
-		} else {
-			if err = validator.Validate(dst.AutomationPostSubjects); err != nil {
-				dst.AutomationPostSubjects = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AutomationPostSubjects, validator.Validate),
+		fitVariant(data, &dst.AutomationSubjects, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AutomationPostSubjects = nil
 	}
-
-	// try to unmarshal data into AutomationSubjects
-	err = newStrictDecoder(data).Decode(&dst.AutomationSubjects)
-	if err == nil {
-		jsonAutomationSubjects, _ := json.Marshal(dst.AutomationSubjects)
-		if string(jsonAutomationSubjects) == "{}" { // empty struct
-			dst.AutomationSubjects = nil
-		} else {
-			if err = validator.Validate(dst.AutomationSubjects); err != nil {
-				dst.AutomationSubjects = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationSubjects = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AutomationPostSubjects = nil
-		dst.AutomationSubjects = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(UpdateAutomationRequestSubjects)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(UpdateAutomationRequestSubjects)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

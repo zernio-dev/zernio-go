@@ -20,8 +20,11 @@ var _ MappedNullable = &ReorderCommerceProductImages200Response{}
 
 // ReorderCommerceProductImages200Response struct for ReorderCommerceProductImages200Response
 type ReorderCommerceProductImages200Response struct {
-	Pending *bool `json:"pending,omitempty"`
+	Pending              *bool `json:"pending,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReorderCommerceProductImages200Response ReorderCommerceProductImages200Response
 
 // NewReorderCommerceProductImages200Response instantiates a new ReorderCommerceProductImages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ReorderCommerceProductImages200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Pending) {
 		toSerialize["pending"] = o.Pending
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReorderCommerceProductImages200Response) UnmarshalJSON(data []byte) (err error) {
+	varReorderCommerceProductImages200Response := _ReorderCommerceProductImages200Response{}
+
+	err = json.Unmarshal(data, &varReorderCommerceProductImages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReorderCommerceProductImages200Response(varReorderCommerceProductImages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pending")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReorderCommerceProductImages200Response struct {

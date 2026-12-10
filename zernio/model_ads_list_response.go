@@ -23,8 +23,11 @@ type AdsListResponse struct {
 	Ads        []AdWithIssues `json:"ads,omitempty"`
 	Pagination *Pagination    `json:"pagination,omitempty"`
 	// Meta only. Present and true while historical data is being backfilled.
-	BackfillPending *bool `json:"backfillPending,omitempty"`
+	BackfillPending      *bool `json:"backfillPending,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsListResponse AdsListResponse
 
 // NewAdsListResponse instantiates a new AdsListResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o AdsListResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BackfillPending) {
 		toSerialize["backfillPending"] = o.BackfillPending
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsListResponse) UnmarshalJSON(data []byte) (err error) {
+	varAdsListResponse := _AdsListResponse{}
+
+	err = json.Unmarshal(data, &varAdsListResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsListResponse(varAdsListResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "backfillPending")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsListResponse struct {

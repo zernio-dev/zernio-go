@@ -20,8 +20,11 @@ var _ MappedNullable = &ValidatePhoneNumberKycAddress400ResponseDetails{}
 
 // ValidatePhoneNumberKycAddress400ResponseDetails struct for ValidatePhoneNumberKycAddress400ResponseDetails
 type ValidatePhoneNumberKycAddress400ResponseDetails struct {
-	AddressSuggestions []ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner `json:"addressSuggestions,omitempty"`
+	AddressSuggestions   []ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner `json:"addressSuggestions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePhoneNumberKycAddress400ResponseDetails ValidatePhoneNumberKycAddress400ResponseDetails
 
 // NewValidatePhoneNumberKycAddress400ResponseDetails instantiates a new ValidatePhoneNumberKycAddress400ResponseDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ValidatePhoneNumberKycAddress400ResponseDetails) ToMap() (map[string]int
 	if !IsNil(o.AddressSuggestions) {
 		toSerialize["addressSuggestions"] = o.AddressSuggestions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePhoneNumberKycAddress400ResponseDetails) UnmarshalJSON(data []byte) (err error) {
+	varValidatePhoneNumberKycAddress400ResponseDetails := _ValidatePhoneNumberKycAddress400ResponseDetails{}
+
+	err = json.Unmarshal(data, &varValidatePhoneNumberKycAddress400ResponseDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePhoneNumberKycAddress400ResponseDetails(varValidatePhoneNumberKycAddress400ResponseDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "addressSuggestions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePhoneNumberKycAddress400ResponseDetails struct {

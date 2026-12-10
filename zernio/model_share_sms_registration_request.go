@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &ShareSmsRegistrationRequest{}
 // ShareSmsRegistrationRequest struct for ShareSmsRegistrationRequest
 type ShareSmsRegistrationRequest struct {
 	// Your phone number's ID (from GET /v1/phone-numbers).
-	NumberId string `json:"numberId"`
+	NumberId             string `json:"numberId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ShareSmsRegistrationRequest ShareSmsRegistrationRequest
@@ -81,6 +81,11 @@ func (o ShareSmsRegistrationRequest) MarshalJSON() ([]byte, error) {
 func (o ShareSmsRegistrationRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["numberId"] = o.NumberId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *ShareSmsRegistrationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varShareSmsRegistrationRequest := _ShareSmsRegistrationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varShareSmsRegistrationRequest)
+	err = json.Unmarshal(data, &varShareSmsRegistrationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ShareSmsRegistrationRequest(varShareSmsRegistrationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "numberId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

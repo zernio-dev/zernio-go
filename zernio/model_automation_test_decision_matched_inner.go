@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationTestDecisionMatchedInner{}
 
 // AutomationTestDecisionMatchedInner struct for AutomationTestDecisionMatchedInner
 type AutomationTestDecisionMatchedInner struct {
-	Type  string `json:"type"`
-	Value string `json:"value"`
+	Type                 string `json:"type"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTestDecisionMatchedInner AutomationTestDecisionMatchedInner
@@ -107,6 +107,11 @@ func (o AutomationTestDecisionMatchedInner) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AutomationTestDecisionMatchedInner) UnmarshalJSON(data []byte) (err err
 
 	varAutomationTestDecisionMatchedInner := _AutomationTestDecisionMatchedInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTestDecisionMatchedInner)
+	err = json.Unmarshal(data, &varAutomationTestDecisionMatchedInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTestDecisionMatchedInner(varAutomationTestDecisionMatchedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type TriggerWorkflowRequest struct {
 	// An existing conversation to run in (required for non-WhatsApp workflows)
 	ConversationId *string `json:"conversationId,omitempty"`
 	// Simulated inbound text, seeded as the run's lastMessage variable
-	Text *string `json:"text,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TriggerWorkflowRequest TriggerWorkflowRequest
 
 // NewTriggerWorkflowRequest instantiates a new TriggerWorkflowRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o TriggerWorkflowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TriggerWorkflowRequest) UnmarshalJSON(data []byte) (err error) {
+	varTriggerWorkflowRequest := _TriggerWorkflowRequest{}
+
+	err = json.Unmarshal(data, &varTriggerWorkflowRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TriggerWorkflowRequest(varTriggerWorkflowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTriggerWorkflowRequest struct {

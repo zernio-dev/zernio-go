@@ -25,8 +25,11 @@ type CreatorCampaignCommissionTerms struct {
 	// A flat amount per credited order.
 	PerOrderCents *int32 `json:"perOrderCents,omitempty"`
 	// How an order is credited: the creator's discount code, the last click on their tracking link, or both with the code winning.
-	Attribution *string `json:"attribution,omitempty"`
+	Attribution          *string `json:"attribution,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatorCampaignCommissionTerms CreatorCampaignCommissionTerms
 
 // NewCreatorCampaignCommissionTerms instantiates a new CreatorCampaignCommissionTerms object
 // This constructor will assign default values to properties that have it defined,
@@ -164,7 +167,35 @@ func (o CreatorCampaignCommissionTerms) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Attribution) {
 		toSerialize["attribution"] = o.Attribution
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatorCampaignCommissionTerms) UnmarshalJSON(data []byte) (err error) {
+	varCreatorCampaignCommissionTerms := _CreatorCampaignCommissionTerms{}
+
+	err = json.Unmarshal(data, &varCreatorCampaignCommissionTerms)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatorCampaignCommissionTerms(varCreatorCampaignCommissionTerms)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "percentOfSalesBps")
+		delete(additionalProperties, "perOrderCents")
+		delete(additionalProperties, "attribution")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatorCampaignCommissionTerms struct {

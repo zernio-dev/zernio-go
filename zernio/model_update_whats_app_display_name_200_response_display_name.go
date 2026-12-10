@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateWhatsAppDisplayName200ResponseDisplayName{}
 
 // UpdateWhatsAppDisplayName200ResponseDisplayName struct for UpdateWhatsAppDisplayName200ResponseDisplayName
 type UpdateWhatsAppDisplayName200ResponseDisplayName struct {
-	Name   *string `json:"name,omitempty"`
-	Status *string `json:"status,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWhatsAppDisplayName200ResponseDisplayName UpdateWhatsAppDisplayName200ResponseDisplayName
 
 // NewUpdateWhatsAppDisplayName200ResponseDisplayName instantiates a new UpdateWhatsAppDisplayName200ResponseDisplayName object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateWhatsAppDisplayName200ResponseDisplayName) ToMap() (map[string]int
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWhatsAppDisplayName200ResponseDisplayName) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWhatsAppDisplayName200ResponseDisplayName := _UpdateWhatsAppDisplayName200ResponseDisplayName{}
+
+	err = json.Unmarshal(data, &varUpdateWhatsAppDisplayName200ResponseDisplayName)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWhatsAppDisplayName200ResponseDisplayName(varUpdateWhatsAppDisplayName200ResponseDisplayName)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWhatsAppDisplayName200ResponseDisplayName struct {

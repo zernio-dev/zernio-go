@@ -25,7 +25,10 @@ type GetGoogleBusinessSearchKeywords200ResponseKeywordsInner struct {
 	Impressions *int32 `json:"impressions,omitempty"`
 	// Set when Google reports only that impressions were below this value. null when impressions is exact.
 	ImpressionsThreshold NullableInt32 `json:"impressionsThreshold,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessSearchKeywords200ResponseKeywordsInner GetGoogleBusinessSearchKeywords200ResponseKeywordsInner
 
 // NewGetGoogleBusinessSearchKeywords200ResponseKeywordsInner instantiates a new GetGoogleBusinessSearchKeywords200ResponseKeywordsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o GetGoogleBusinessSearchKeywords200ResponseKeywordsInner) ToMap() (map[st
 	if o.ImpressionsThreshold.IsSet() {
 		toSerialize["impressionsThreshold"] = o.ImpressionsThreshold.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessSearchKeywords200ResponseKeywordsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessSearchKeywords200ResponseKeywordsInner := _GetGoogleBusinessSearchKeywords200ResponseKeywordsInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessSearchKeywords200ResponseKeywordsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessSearchKeywords200ResponseKeywordsInner(varGetGoogleBusinessSearchKeywords200ResponseKeywordsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keyword")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "impressionsThreshold")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessSearchKeywords200ResponseKeywordsInner struct {

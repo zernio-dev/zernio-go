@@ -22,8 +22,11 @@ var _ MappedNullable = &GetSubredditRules200Response{}
 type GetSubredditRules200Response struct {
 	Rules []GetSubredditRules200ResponseRulesInner `json:"rules,omitempty"`
 	// Reddit's site-wide content policy rules
-	SiteRules []string `json:"siteRules,omitempty"`
+	SiteRules            []string `json:"siteRules,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSubredditRules200Response GetSubredditRules200Response
 
 // NewGetSubredditRules200Response instantiates a new GetSubredditRules200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetSubredditRules200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SiteRules) {
 		toSerialize["siteRules"] = o.SiteRules
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSubredditRules200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetSubredditRules200Response := _GetSubredditRules200Response{}
+
+	err = json.Unmarshal(data, &varGetSubredditRules200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSubredditRules200Response(varGetSubredditRules200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "rules")
+		delete(additionalProperties, "siteRules")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSubredditRules200Response struct {

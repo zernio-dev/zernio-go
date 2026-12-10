@@ -20,8 +20,11 @@ var _ MappedNullable = &CheckPhoneNumberPortability200Response{}
 
 // CheckPhoneNumberPortability200Response struct for CheckPhoneNumberPortability200Response
 type CheckPhoneNumberPortability200Response struct {
-	Results []CheckPhoneNumberPortability200ResponseResultsInner `json:"results,omitempty"`
+	Results              []CheckPhoneNumberPortability200ResponseResultsInner `json:"results,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberPortability200Response CheckPhoneNumberPortability200Response
 
 // NewCheckPhoneNumberPortability200Response instantiates a new CheckPhoneNumberPortability200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CheckPhoneNumberPortability200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Results) {
 		toSerialize["results"] = o.Results
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberPortability200Response) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberPortability200Response := _CheckPhoneNumberPortability200Response{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberPortability200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberPortability200Response(varCheckPhoneNumberPortability200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberPortability200Response struct {

@@ -21,10 +21,13 @@ var _ MappedNullable = &ListHighDemandPeriods200Response{}
 // ListHighDemandPeriods200Response struct for ListHighDemandPeriods200Response
 type ListHighDemandPeriods200Response struct {
 	// The campaign / ad set id the schedules belong to.
-	ObjectId *string                               `json:"objectId,omitempty"`
-	Data     []map[string]interface{}              `json:"data,omitempty"`
-	Paging   *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	ObjectId             *string                               `json:"objectId,omitempty"`
+	Data                 []map[string]interface{}              `json:"data,omitempty"`
+	Paging               *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListHighDemandPeriods200Response ListHighDemandPeriods200Response
 
 // NewListHighDemandPeriods200Response instantiates a new ListHighDemandPeriods200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ListHighDemandPeriods200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListHighDemandPeriods200Response) UnmarshalJSON(data []byte) (err error) {
+	varListHighDemandPeriods200Response := _ListHighDemandPeriods200Response{}
+
+	err = json.Unmarshal(data, &varListHighDemandPeriods200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListHighDemandPeriods200Response(varListHighDemandPeriods200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListHighDemandPeriods200Response struct {

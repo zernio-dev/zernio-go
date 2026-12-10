@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AutomationStepOneOf4 struct {
 	Id   *string `json:"id,omitempty"`
 	Type string  `json:"type"`
 	// The daily budget to set, in the ad account currency.
-	Amount float32 `json:"amount"`
+	Amount               float32 `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf4 AutomationStepOneOf4
@@ -144,6 +144,11 @@ func (o AutomationStepOneOf4) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["type"] = o.Type
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *AutomationStepOneOf4) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf4 := _AutomationStepOneOf4{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf4)
+	err = json.Unmarshal(data, &varAutomationStepOneOf4)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf4(varAutomationStepOneOf4)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

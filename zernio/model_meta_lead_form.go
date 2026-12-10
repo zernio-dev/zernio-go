@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -44,11 +43,12 @@ type MetaLeadForm struct {
 	// Whether the form can also be submitted from an organic Page post.
 	AllowOrganicLead *bool `json:"allow_organic_lead,omitempty"`
 	// Custom key/value pairs attached to every lead of this form.
-	TrackingParameters []BoostPostRequestTrackingUrlTagsInner `json:"tracking_parameters,omitempty"`
-	LegalContent       *MetaLeadFormLegalContent              `json:"legal_content,omitempty"`
-	ContextCard        *MetaLeadFormContextCard               `json:"context_card,omitempty"`
-	ThankYouPage       *MetaLeadFormThankYouPage              `json:"thank_you_page,omitempty"`
-	Questions          []MetaLeadFormQuestionsInner           `json:"questions,omitempty"`
+	TrackingParameters   []BoostPostRequestTrackingUrlTagsInner `json:"tracking_parameters,omitempty"`
+	LegalContent         *MetaLeadFormLegalContent              `json:"legal_content,omitempty"`
+	ContextCard          *MetaLeadFormContextCard               `json:"context_card,omitempty"`
+	ThankYouPage         *MetaLeadFormThankYouPage              `json:"thank_you_page,omitempty"`
+	Questions            []MetaLeadFormQuestionsInner           `json:"questions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaLeadForm MetaLeadForm
@@ -806,6 +806,11 @@ func (o MetaLeadForm) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Questions) {
 		toSerialize["questions"] = o.Questions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -833,15 +838,40 @@ func (o *MetaLeadForm) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaLeadForm := _MetaLeadForm{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaLeadForm)
+	err = json.Unmarshal(data, &varMetaLeadForm)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaLeadForm(varMetaLeadForm)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "created_time")
+		delete(additionalProperties, "page_id")
+		delete(additionalProperties, "leads_count")
+		delete(additionalProperties, "organic_leads_count")
+		delete(additionalProperties, "expired_leads_count")
+		delete(additionalProperties, "privacy_policy_url")
+		delete(additionalProperties, "follow_up_action_url")
+		delete(additionalProperties, "follow_up_action_text")
+		delete(additionalProperties, "question_page_custom_headline")
+		delete(additionalProperties, "is_optimized_for_quality")
+		delete(additionalProperties, "block_display_for_non_targeted_viewer")
+		delete(additionalProperties, "allow_organic_lead")
+		delete(additionalProperties, "tracking_parameters")
+		delete(additionalProperties, "legal_content")
+		delete(additionalProperties, "context_card")
+		delete(additionalProperties, "thank_you_page")
+		delete(additionalProperties, "questions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

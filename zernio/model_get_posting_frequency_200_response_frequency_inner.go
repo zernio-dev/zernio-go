@@ -28,8 +28,11 @@ type GetPostingFrequency200ResponseFrequencyInner struct {
 	// Average raw engagement (likes+comments+shares+saves)
 	AvgEngagement *float32 `json:"avg_engagement,omitempty"`
 	// Number of calendar weeks observed at this frequency
-	WeeksCount *int32 `json:"weeks_count,omitempty"`
+	WeeksCount           *int32 `json:"weeks_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPostingFrequency200ResponseFrequencyInner GetPostingFrequency200ResponseFrequencyInner
 
 // NewGetPostingFrequency200ResponseFrequencyInner instantiates a new GetPostingFrequency200ResponseFrequencyInner object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o GetPostingFrequency200ResponseFrequencyInner) ToMap() (map[string]interf
 	if !IsNil(o.WeeksCount) {
 		toSerialize["weeks_count"] = o.WeeksCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPostingFrequency200ResponseFrequencyInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPostingFrequency200ResponseFrequencyInner := _GetPostingFrequency200ResponseFrequencyInner{}
+
+	err = json.Unmarshal(data, &varGetPostingFrequency200ResponseFrequencyInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPostingFrequency200ResponseFrequencyInner(varGetPostingFrequency200ResponseFrequencyInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "posts_per_week")
+		delete(additionalProperties, "avg_engagement_rate")
+		delete(additionalProperties, "avg_engagement")
+		delete(additionalProperties, "weeks_count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPostingFrequency200ResponseFrequencyInner struct {

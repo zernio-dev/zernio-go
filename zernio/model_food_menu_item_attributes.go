@@ -32,8 +32,11 @@ type FoodMenuItemAttributes struct {
 	// Preparation methods (e.g. GRILLED, FRIED)
 	PreparationMethods []string `json:"preparationMethods,omitempty"`
 	// Media references for item photos
-	MediaKeys []string `json:"mediaKeys,omitempty"`
+	MediaKeys            []string `json:"mediaKeys,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FoodMenuItemAttributes FoodMenuItemAttributes
 
 // NewFoodMenuItemAttributes instantiates a new FoodMenuItemAttributes object
 // This constructor will assign default values to properties that have it defined,
@@ -307,7 +310,39 @@ func (o FoodMenuItemAttributes) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MediaKeys) {
 		toSerialize["mediaKeys"] = o.MediaKeys
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FoodMenuItemAttributes) UnmarshalJSON(data []byte) (err error) {
+	varFoodMenuItemAttributes := _FoodMenuItemAttributes{}
+
+	err = json.Unmarshal(data, &varFoodMenuItemAttributes)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FoodMenuItemAttributes(varFoodMenuItemAttributes)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "spiciness")
+		delete(additionalProperties, "allergen")
+		delete(additionalProperties, "dietaryRestriction")
+		delete(additionalProperties, "servesNumPeople")
+		delete(additionalProperties, "preparationMethods")
+		delete(additionalProperties, "mediaKeys")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFoodMenuItemAttributes struct {

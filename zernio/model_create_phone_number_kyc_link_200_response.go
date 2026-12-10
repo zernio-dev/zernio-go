@@ -22,10 +22,13 @@ var _ MappedNullable = &CreatePhoneNumberKycLink200Response{}
 // CreatePhoneNumberKycLink200Response struct for CreatePhoneNumberKycLink200Response
 type CreatePhoneNumberKycLink200Response struct {
 	// The hosted link to send your end customer.
-	Url       *string    `json:"url,omitempty"`
-	Token     *string    `json:"token,omitempty"`
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	Url                  *string    `json:"url,omitempty"`
+	Token                *string    `json:"token,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePhoneNumberKycLink200Response CreatePhoneNumberKycLink200Response
 
 // NewCreatePhoneNumberKycLink200Response instantiates a new CreatePhoneNumberKycLink200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o CreatePhoneNumberKycLink200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expiresAt"] = o.ExpiresAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePhoneNumberKycLink200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreatePhoneNumberKycLink200Response := _CreatePhoneNumberKycLink200Response{}
+
+	err = json.Unmarshal(data, &varCreatePhoneNumberKycLink200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePhoneNumberKycLink200Response(varCreatePhoneNumberKycLink200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePhoneNumberKycLink200Response struct {

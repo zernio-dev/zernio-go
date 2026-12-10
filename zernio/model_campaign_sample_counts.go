@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CampaignSampleCounts{}
 
 // CampaignSampleCounts Sample requests by status.
 type CampaignSampleCounts struct {
-	Pending  int32 `json:"pending"`
-	Approved int32 `json:"approved"`
-	Shipped  int32 `json:"shipped"`
-	Declined int32 `json:"declined"`
+	Pending              int32 `json:"pending"`
+	Approved             int32 `json:"approved"`
+	Shipped              int32 `json:"shipped"`
+	Declined             int32 `json:"declined"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSampleCounts CampaignSampleCounts
@@ -161,6 +161,11 @@ func (o CampaignSampleCounts) ToMap() (map[string]interface{}, error) {
 	toSerialize["approved"] = o.Approved
 	toSerialize["shipped"] = o.Shipped
 	toSerialize["declined"] = o.Declined
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *CampaignSampleCounts) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSampleCounts := _CampaignSampleCounts{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSampleCounts)
+	err = json.Unmarshal(data, &varCampaignSampleCounts)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSampleCounts(varCampaignSampleCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pending")
+		delete(additionalProperties, "approved")
+		delete(additionalProperties, "shipped")
+		delete(additionalProperties, "declined")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

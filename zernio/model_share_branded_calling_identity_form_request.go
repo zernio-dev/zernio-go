@@ -23,8 +23,11 @@ type ShareBrandedCallingIdentityFormRequest struct {
 	// A registered business the identity belongs to.
 	EnterpriseId *string `json:"enterpriseId,omitempty"`
 	// An identity in review to complete. Not with enterpriseId.
-	IdentityId *string `json:"identityId,omitempty"`
+	IdentityId           *string `json:"identityId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ShareBrandedCallingIdentityFormRequest ShareBrandedCallingIdentityFormRequest
 
 // NewShareBrandedCallingIdentityFormRequest instantiates a new ShareBrandedCallingIdentityFormRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ShareBrandedCallingIdentityFormRequest) ToMap() (map[string]interface{},
 	if !IsNil(o.IdentityId) {
 		toSerialize["identityId"] = o.IdentityId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ShareBrandedCallingIdentityFormRequest) UnmarshalJSON(data []byte) (err error) {
+	varShareBrandedCallingIdentityFormRequest := _ShareBrandedCallingIdentityFormRequest{}
+
+	err = json.Unmarshal(data, &varShareBrandedCallingIdentityFormRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ShareBrandedCallingIdentityFormRequest(varShareBrandedCallingIdentityFormRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enterpriseId")
+		delete(additionalProperties, "identityId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableShareBrandedCallingIdentityFormRequest struct {

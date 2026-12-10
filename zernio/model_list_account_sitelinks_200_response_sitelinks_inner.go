@@ -28,7 +28,10 @@ type ListAccountSitelinks200ResponseSitelinksInner struct {
 	LinkUrl                   *string `json:"linkUrl,omitempty"`
 	Description1              *string `json:"description1,omitempty"`
 	Description2              *string `json:"description2,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListAccountSitelinks200ResponseSitelinksInner ListAccountSitelinks200ResponseSitelinksInner
 
 // NewListAccountSitelinks200ResponseSitelinksInner instantiates a new ListAccountSitelinks200ResponseSitelinksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -337,7 +340,40 @@ func (o ListAccountSitelinks200ResponseSitelinksInner) ToMap() (map[string]inter
 	if !IsNil(o.Description2) {
 		toSerialize["description2"] = o.Description2
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountSitelinks200ResponseSitelinksInner) UnmarshalJSON(data []byte) (err error) {
+	varListAccountSitelinks200ResponseSitelinksInner := _ListAccountSitelinks200ResponseSitelinksInner{}
+
+	err = json.Unmarshal(data, &varListAccountSitelinks200ResponseSitelinksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountSitelinks200ResponseSitelinksInner(varListAccountSitelinks200ResponseSitelinksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "customerAssetResourceName")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "description1")
+		delete(additionalProperties, "description2")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountSitelinks200ResponseSitelinksInner struct {

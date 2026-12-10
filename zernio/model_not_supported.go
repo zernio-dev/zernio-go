@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &NotSupported{}
 // NotSupported struct for NotSupported
 type NotSupported struct {
 	// Always `false`.
-	Supported bool `json:"supported"`
+	Supported            bool `json:"supported"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _NotSupported NotSupported
@@ -81,6 +81,11 @@ func (o NotSupported) MarshalJSON() ([]byte, error) {
 func (o NotSupported) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["supported"] = o.Supported
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *NotSupported) UnmarshalJSON(data []byte) (err error) {
 
 	varNotSupported := _NotSupported{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varNotSupported)
+	err = json.Unmarshal(data, &varNotSupported)
 
 	if err != nil {
 		return err
 	}
 
 	*o = NotSupported(varNotSupported)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "supported")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SendInboxMessageRequestInteractiveActionOneOf7 struct {
 	// Meta catalog ID connected to the WhatsApp Business Account.
 	CatalogId string `json:"catalog_id"`
 	// 1-10 sections. Total products across all sections cannot exceed 30.
-	Sections []SendInboxMessageRequestInteractiveActionOneOf7SectionsInner `json:"sections"`
+	Sections             []SendInboxMessageRequestInteractiveActionOneOf7SectionsInner `json:"sections"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf7 SendInboxMessageRequestInteractiveActionOneOf7
@@ -109,6 +109,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf7) ToMap() (map[string]inte
 	toSerialize := map[string]interface{}{}
 	toSerialize["catalog_id"] = o.CatalogId
 	toSerialize["sections"] = o.Sections
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf7) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf7 := _SendInboxMessageRequestInteractiveActionOneOf7{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf7)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf7)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf7(varSendInboxMessageRequestInteractiveActionOneOf7)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "catalog_id")
+		delete(additionalProperties, "sections")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

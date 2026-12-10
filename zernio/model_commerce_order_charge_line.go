@@ -23,10 +23,13 @@ type CommerceOrderChargeLine struct {
 	Id    *string `json:"id,omitempty"`
 	Title *string `json:"title,omitempty"`
 	// Before discounts.
-	Amount        *CommerceMoney    `json:"amount,omitempty"`
-	DiscountTotal *CommerceMoney    `json:"discountTotal,omitempty"`
-	TaxLines      []CommerceTaxLine `json:"taxLines,omitempty"`
+	Amount               *CommerceMoney    `json:"amount,omitempty"`
+	DiscountTotal        *CommerceMoney    `json:"discountTotal,omitempty"`
+	TaxLines             []CommerceTaxLine `json:"taxLines,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderChargeLine CommerceOrderChargeLine
 
 // NewCommerceOrderChargeLine instantiates a new CommerceOrderChargeLine object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o CommerceOrderChargeLine) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TaxLines) {
 		toSerialize["taxLines"] = o.TaxLines
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderChargeLine) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderChargeLine := _CommerceOrderChargeLine{}
+
+	err = json.Unmarshal(data, &varCommerceOrderChargeLine)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderChargeLine(varCommerceOrderChargeLine)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "discountTotal")
+		delete(additionalProperties, "taxLines")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderChargeLine struct {

@@ -59,8 +59,11 @@ type GetPostTimeline200ResponseTimelineInner struct {
 	// Facebook Reels only: plays that were replays, as of this date; 0 elsewhere
 	Replays *int32 `json:"replays,omitempty"`
 	// Share of viewers still watching at each second of playback, as fractions 0 to 1. Filled for Facebook Reels and the TikTok business lane; empty object for other media and platforms. Values are as of this date.  **Facebook Reels** (Meta post_video_retention_graph):  - The base is a subset of plays that Meta selects and does not expose. On small Reels it can be far below views (6 of 51 measured), so a value is a share of that subset, not of all plays. - Keys are whole seconds from the start of a play (\"3\" is the share still watching at 3 s). - Loops count as continued playback, so a short Reels curve runs past its length (an 8 s Reel has keys \"0\" to \"12\"). - Meta returns at most 41 points, so a long Reel covers only its first 40 s.  **TikTok** accounts connected through the TikTok for Business app: from TikTok video_view_retention, at each whole second, at most 61 points, thinned evenly on videos longer than 60 s.
-	RetentionCurve map[string]float32 `json:"retentionCurve,omitempty"`
+	RetentionCurve       map[string]float32 `json:"retentionCurve,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPostTimeline200ResponseTimelineInner GetPostTimeline200ResponseTimelineInner
 
 // NewGetPostTimeline200ResponseTimelineInner instantiates a new GetPostTimeline200ResponseTimelineInner object
 // This constructor will assign default values to properties that have it defined,
@@ -800,7 +803,52 @@ func (o GetPostTimeline200ResponseTimelineInner) ToMap() (map[string]interface{}
 	if !IsNil(o.RetentionCurve) {
 		toSerialize["retentionCurve"] = o.RetentionCurve
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPostTimeline200ResponseTimelineInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPostTimeline200ResponseTimelineInner := _GetPostTimeline200ResponseTimelineInner{}
+
+	err = json.Unmarshal(data, &varGetPostTimeline200ResponseTimelineInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPostTimeline200ResponseTimelineInner(varGetPostTimeline200ResponseTimelineInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "follows")
+		delete(additionalProperties, "completionRate")
+		delete(additionalProperties, "profileViews")
+		delete(additionalProperties, "websiteClicks")
+		delete(additionalProperties, "impressionSources")
+		delete(additionalProperties, "audienceTypes")
+		delete(additionalProperties, "audienceCountries")
+		delete(additionalProperties, "replays")
+		delete(additionalProperties, "retentionCurve")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPostTimeline200ResponseTimelineInner struct {

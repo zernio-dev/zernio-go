@@ -20,9 +20,12 @@ var _ MappedNullable = &RegisterImessageSender200Response{}
 
 // RegisterImessageSender200Response struct for RegisterImessageSender200Response
 type RegisterImessageSender200Response struct {
-	Success *bool           `json:"success,omitempty"`
-	Account *ImessageSender `json:"account,omitempty"`
+	Success              *bool           `json:"success,omitempty"`
+	Account              *ImessageSender `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RegisterImessageSender200Response RegisterImessageSender200Response
 
 // NewRegisterImessageSender200Response instantiates a new RegisterImessageSender200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o RegisterImessageSender200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RegisterImessageSender200Response) UnmarshalJSON(data []byte) (err error) {
+	varRegisterImessageSender200Response := _RegisterImessageSender200Response{}
+
+	err = json.Unmarshal(data, &varRegisterImessageSender200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RegisterImessageSender200Response(varRegisterImessageSender200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRegisterImessageSender200Response struct {

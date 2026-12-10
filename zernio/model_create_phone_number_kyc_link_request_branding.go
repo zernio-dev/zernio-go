@@ -25,8 +25,11 @@ type CreatePhoneNumberKycLinkRequestBranding struct {
 	// Logo shown above the form.
 	LogoUrl *string `json:"logoUrl,omitempty"`
 	// Hex color (e.g. #1a73e8) used as a brand accent on the page.
-	BrandColor *string `json:"brandColor,omitempty" validate:"regexp=^#[0-9a-fA-F]{6}$"`
+	BrandColor           *string `json:"brandColor,omitempty" validate:"regexp=^#[0-9a-fA-F]{6}$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePhoneNumberKycLinkRequestBranding CreatePhoneNumberKycLinkRequestBranding
 
 // NewCreatePhoneNumberKycLinkRequestBranding instantiates a new CreatePhoneNumberKycLinkRequestBranding object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CreatePhoneNumberKycLinkRequestBranding) ToMap() (map[string]interface{}
 	if !IsNil(o.BrandColor) {
 		toSerialize["brandColor"] = o.BrandColor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePhoneNumberKycLinkRequestBranding) UnmarshalJSON(data []byte) (err error) {
+	varCreatePhoneNumberKycLinkRequestBranding := _CreatePhoneNumberKycLinkRequestBranding{}
+
+	err = json.Unmarshal(data, &varCreatePhoneNumberKycLinkRequestBranding)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePhoneNumberKycLinkRequestBranding(varCreatePhoneNumberKycLinkRequestBranding)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "companyName")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "brandColor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePhoneNumberKycLinkRequestBranding struct {

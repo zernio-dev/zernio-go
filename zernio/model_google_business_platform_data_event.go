@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &GoogleBusinessPlatformDataEvent{}
 // GoogleBusinessPlatformDataEvent Name and dates of the event or offer. Required when topicType is EVENT or OFFER: Google rejects those posts without it, so the post fails to publish.
 type GoogleBusinessPlatformDataEvent struct {
 	// Event name (displayed as the event heading on Google Search and Maps)
-	Title    string                                  `json:"title"`
-	Schedule GoogleBusinessPlatformDataEventSchedule `json:"schedule"`
+	Title                string                                  `json:"title"`
+	Schedule             GoogleBusinessPlatformDataEventSchedule `json:"schedule"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleBusinessPlatformDataEvent GoogleBusinessPlatformDataEvent
@@ -108,6 +108,11 @@ func (o GoogleBusinessPlatformDataEvent) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["title"] = o.Title
 	toSerialize["schedule"] = o.Schedule
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *GoogleBusinessPlatformDataEvent) UnmarshalJSON(data []byte) (err error)
 
 	varGoogleBusinessPlatformDataEvent := _GoogleBusinessPlatformDataEvent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleBusinessPlatformDataEvent)
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformDataEvent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleBusinessPlatformDataEvent(varGoogleBusinessPlatformDataEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "schedule")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

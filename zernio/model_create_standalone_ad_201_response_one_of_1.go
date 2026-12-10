@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type CreateStandaloneAd201ResponseOneOf1 struct {
 	RecoveredWrites []MetaRecoveredWritesInner `json:"recoveredWrites,omitempty"`
 	ManagedReview   *ManagedAdReview           `json:"managedReview,omitempty"`
 	// Meta only, present only when needed.  An `activation_failed:` entry means Meta refused the final switch to ACTIVE for the ads it names (or for their ad set or campaign). The entry names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAd201ResponseOneOf1 CreateStandaloneAd201ResponseOneOf1
@@ -334,6 +334,11 @@ func (o CreateStandaloneAd201ResponseOneOf1) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,27 @@ func (o *CreateStandaloneAd201ResponseOneOf1) UnmarshalJSON(data []byte) (err er
 
 	varCreateStandaloneAd201ResponseOneOf1 := _CreateStandaloneAd201ResponseOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAd201ResponseOneOf1)
+	err = json.Unmarshal(data, &varCreateStandaloneAd201ResponseOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAd201ResponseOneOf1(varCreateStandaloneAd201ResponseOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "appliedDefaults")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "recoveredWrites")
+		delete(additionalProperties, "managedReview")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

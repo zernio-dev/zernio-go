@@ -33,8 +33,11 @@ type DiscordPlatformDataEmbedsInner struct {
 	Footer    *DiscordPlatformDataEmbedsInnerFooter `json:"footer,omitempty"`
 	Author    *DiscordPlatformDataEmbedsInnerAuthor `json:"author,omitempty"`
 	// Up to 25 fields per embed
-	Fields []DiscordPlatformDataEmbedsInnerFieldsInner `json:"fields,omitempty"`
+	Fields               []DiscordPlatformDataEmbedsInnerFieldsInner `json:"fields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordPlatformDataEmbedsInner DiscordPlatformDataEmbedsInner
 
 // NewDiscordPlatformDataEmbedsInner instantiates a new DiscordPlatformDataEmbedsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o DiscordPlatformDataEmbedsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Fields) {
 		toSerialize["fields"] = o.Fields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordPlatformDataEmbedsInner) UnmarshalJSON(data []byte) (err error) {
+	varDiscordPlatformDataEmbedsInner := _DiscordPlatformDataEmbedsInner{}
+
+	err = json.Unmarshal(data, &varDiscordPlatformDataEmbedsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordPlatformDataEmbedsInner(varDiscordPlatformDataEmbedsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "thumbnail")
+		delete(additionalProperties, "footer")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordPlatformDataEmbedsInner struct {

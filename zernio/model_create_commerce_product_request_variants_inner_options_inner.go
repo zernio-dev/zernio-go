@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateCommerceProductRequestVariantsInnerOptionsInner{}
 
 // CreateCommerceProductRequestVariantsInnerOptionsInner struct for CreateCommerceProductRequestVariantsInnerOptionsInner
 type CreateCommerceProductRequestVariantsInnerOptionsInner struct {
-	Name  string `json:"name"`
-	Value string `json:"value"`
+	Name                 string `json:"name"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceProductRequestVariantsInnerOptionsInner CreateCommerceProductRequestVariantsInnerOptionsInner
@@ -107,6 +107,11 @@ func (o CreateCommerceProductRequestVariantsInnerOptionsInner) ToMap() (map[stri
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateCommerceProductRequestVariantsInnerOptionsInner) UnmarshalJSON(da
 
 	varCreateCommerceProductRequestVariantsInnerOptionsInner := _CreateCommerceProductRequestVariantsInnerOptionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceProductRequestVariantsInnerOptionsInner)
+	err = json.Unmarshal(data, &varCreateCommerceProductRequestVariantsInnerOptionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceProductRequestVariantsInnerOptionsInner(varCreateCommerceProductRequestVariantsInnerOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

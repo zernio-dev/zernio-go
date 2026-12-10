@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type SendRcsMessageRequest struct {
 	Content      *RcsContent `json:"content,omitempty"`
 	FallbackText *string     `json:"fallbackText,omitempty"`
 	// Seconds before an undelivered message expires.
-	TtlSeconds *int32 `json:"ttlSeconds,omitempty"`
+	TtlSeconds           *int32 `json:"ttlSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendRcsMessageRequest SendRcsMessageRequest
@@ -253,6 +253,11 @@ func (o SendRcsMessageRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TtlSeconds) {
 		toSerialize["ttlSeconds"] = o.TtlSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -281,15 +286,25 @@ func (o *SendRcsMessageRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendRcsMessageRequest := _SendRcsMessageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendRcsMessageRequest)
+	err = json.Unmarshal(data, &varSendRcsMessageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendRcsMessageRequest(varSendRcsMessageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "agentId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "fallbackText")
+		delete(additionalProperties, "ttlSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

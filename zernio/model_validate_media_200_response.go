@@ -42,8 +42,11 @@ type ValidateMedia200Response struct {
 	// How deeply the content was verified. decoded: every pixel decoded. header: file signature and header verified (videos, PDFs, HEIC/AVIF, images over 32 MB).
 	Inspection *string `json:"inspection,omitempty"`
 	// Per-platform size limit comparison (only present when size and type are known)
-	PlatformLimits map[string]ValidateMedia200ResponsePlatformLimitsValue `json:"platformLimits,omitempty"`
+	PlatformLimits       map[string]ValidateMedia200ResponsePlatformLimitsValue `json:"platformLimits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidateMedia200Response ValidateMedia200Response
 
 // NewValidateMedia200Response instantiates a new ValidateMedia200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -538,7 +541,45 @@ func (o ValidateMedia200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformLimits) {
 		toSerialize["platformLimits"] = o.PlatformLimits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidateMedia200Response) UnmarshalJSON(data []byte) (err error) {
+	varValidateMedia200Response := _ValidateMedia200Response{}
+
+	err = json.Unmarshal(data, &varValidateMedia200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidateMedia200Response(varValidateMedia200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "valid")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "sizeFormatted")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "width")
+		delete(additionalProperties, "height")
+		delete(additionalProperties, "inspection")
+		delete(additionalProperties, "platformLimits")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidateMedia200Response struct {

@@ -20,11 +20,14 @@ var _ MappedNullable = &BookmarkPost200Response{}
 
 // BookmarkPost200Response struct for BookmarkPost200Response
 type BookmarkPost200Response struct {
-	Status     *string `json:"status,omitempty"`
-	TweetId    *string `json:"tweetId,omitempty"`
-	Bookmarked *bool   `json:"bookmarked,omitempty"`
-	Platform   *string `json:"platform,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	TweetId              *string `json:"tweetId,omitempty"`
+	Bookmarked           *bool   `json:"bookmarked,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BookmarkPost200Response BookmarkPost200Response
 
 // NewBookmarkPost200Response instantiates a new BookmarkPost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o BookmarkPost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BookmarkPost200Response) UnmarshalJSON(data []byte) (err error) {
+	varBookmarkPost200Response := _BookmarkPost200Response{}
+
+	err = json.Unmarshal(data, &varBookmarkPost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BookmarkPost200Response(varBookmarkPost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tweetId")
+		delete(additionalProperties, "bookmarked")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBookmarkPost200Response struct {

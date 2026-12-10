@@ -23,8 +23,11 @@ type GetCampaignTargeting200ResponseDevicesInner struct {
 	Device   *string `json:"device,omitempty"`
 	Included *bool   `json:"included,omitempty"`
 	// Google's bid adjustment for this device: null when it has none, 0 when the device is switched off, otherwise 0.1 to 10.
-	BidModifier NullableFloat32 `json:"bidModifier,omitempty"`
+	BidModifier          NullableFloat32 `json:"bidModifier,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignTargeting200ResponseDevicesInner GetCampaignTargeting200ResponseDevicesInner
 
 // NewGetCampaignTargeting200ResponseDevicesInner instantiates a new GetCampaignTargeting200ResponseDevicesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o GetCampaignTargeting200ResponseDevicesInner) ToMap() (map[string]interfa
 	if o.BidModifier.IsSet() {
 		toSerialize["bidModifier"] = o.BidModifier.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignTargeting200ResponseDevicesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignTargeting200ResponseDevicesInner := _GetCampaignTargeting200ResponseDevicesInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignTargeting200ResponseDevicesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignTargeting200ResponseDevicesInner(varGetCampaignTargeting200ResponseDevicesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "device")
+		delete(additionalProperties, "included")
+		delete(additionalProperties, "bidModifier")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignTargeting200ResponseDevicesInner struct {

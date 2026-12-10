@@ -20,9 +20,12 @@ var _ MappedNullable = &ValidatePostLength200Response{}
 
 // ValidatePostLength200Response struct for ValidatePostLength200Response
 type ValidatePostLength200Response struct {
-	Text      *string                                                `json:"text,omitempty"`
-	Platforms map[string]ValidatePostLength200ResponsePlatformsValue `json:"platforms,omitempty"`
+	Text                 *string                                                `json:"text,omitempty"`
+	Platforms            map[string]ValidatePostLength200ResponsePlatformsValue `json:"platforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePostLength200Response ValidatePostLength200Response
 
 // NewValidatePostLength200Response instantiates a new ValidatePostLength200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ValidatePostLength200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platforms) {
 		toSerialize["platforms"] = o.Platforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePostLength200Response) UnmarshalJSON(data []byte) (err error) {
+	varValidatePostLength200Response := _ValidatePostLength200Response{}
+
+	err = json.Unmarshal(data, &varValidatePostLength200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePostLength200Response(varValidatePostLength200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "platforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePostLength200Response struct {

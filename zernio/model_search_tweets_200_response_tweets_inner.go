@@ -26,15 +26,18 @@ type SearchTweets200ResponseTweetsInner struct {
 	Created        *time.Time `json:"created,omitempty"`
 	ConversationId *string    `json:"conversationId,omitempty"`
 	// Parent tweet ID when the result is itself a reply
-	InReplyToTweetId NullableString                            `json:"inReplyToTweetId,omitempty"`
-	Lang             *string                                   `json:"lang,omitempty"`
-	Author           *SearchTweets200ResponseTweetsInnerAuthor `json:"author,omitempty"`
-	LikeCount        *int32                                    `json:"likeCount,omitempty"`
-	ReplyCount       *int32                                    `json:"replyCount,omitempty"`
-	RetweetCount     *int32                                    `json:"retweetCount,omitempty"`
-	QuoteCount       *int32                                    `json:"quoteCount,omitempty"`
-	Platform         *string                                   `json:"platform,omitempty"`
+	InReplyToTweetId     NullableString                            `json:"inReplyToTweetId,omitempty"`
+	Lang                 *string                                   `json:"lang,omitempty"`
+	Author               *SearchTweets200ResponseTweetsInnerAuthor `json:"author,omitempty"`
+	LikeCount            *int32                                    `json:"likeCount,omitempty"`
+	ReplyCount           *int32                                    `json:"replyCount,omitempty"`
+	RetweetCount         *int32                                    `json:"retweetCount,omitempty"`
+	QuoteCount           *int32                                    `json:"quoteCount,omitempty"`
+	Platform             *string                                   `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchTweets200ResponseTweetsInner SearchTweets200ResponseTweetsInner
 
 // NewSearchTweets200ResponseTweetsInner instantiates a new SearchTweets200ResponseTweetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -494,7 +497,44 @@ func (o SearchTweets200ResponseTweetsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchTweets200ResponseTweetsInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchTweets200ResponseTweetsInner := _SearchTweets200ResponseTweetsInner{}
+
+	err = json.Unmarshal(data, &varSearchTweets200ResponseTweetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchTweets200ResponseTweetsInner(varSearchTweets200ResponseTweetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "inReplyToTweetId")
+		delete(additionalProperties, "lang")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "replyCount")
+		delete(additionalProperties, "retweetCount")
+		delete(additionalProperties, "quoteCount")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchTweets200ResponseTweetsInner struct {

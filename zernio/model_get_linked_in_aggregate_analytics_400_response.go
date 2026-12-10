@@ -23,9 +23,12 @@ type GetLinkedInAggregateAnalytics400Response struct {
 	Error *string `json:"error,omitempty"`
 	Code  *string `json:"code,omitempty"`
 	// The query parameter at fault on a validation failure
-	Param *string `json:"param,omitempty"`
-	Type  *string `json:"type,omitempty"`
+	Param                *string `json:"param,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInAggregateAnalytics400Response GetLinkedInAggregateAnalytics400Response
 
 // NewGetLinkedInAggregateAnalytics400Response instantiates a new GetLinkedInAggregateAnalytics400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetLinkedInAggregateAnalytics400Response) ToMap() (map[string]interface{
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInAggregateAnalytics400Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInAggregateAnalytics400Response := _GetLinkedInAggregateAnalytics400Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInAggregateAnalytics400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInAggregateAnalytics400Response(varGetLinkedInAggregateAnalytics400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInAggregateAnalytics400Response struct {

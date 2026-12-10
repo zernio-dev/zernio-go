@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &TrackingSitePixel{}
 type TrackingSitePixel struct {
 	Platform string `json:"platform"`
 	// The id the platform's own snippet loads, such as a Meta pixel id, `AW-123456789` or `G-XXXXXXXXXX` for Google, a TikTok pixel code, a LinkedIn partner id or a Microsoft UET tag id.
-	Id string `json:"id"`
+	Id                   string `json:"id"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingSitePixel TrackingSitePixel
@@ -108,6 +108,11 @@ func (o TrackingSitePixel) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["platform"] = o.Platform
 	toSerialize["id"] = o.Id
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *TrackingSitePixel) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingSitePixel := _TrackingSitePixel{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingSitePixel)
+	err = json.Unmarshal(data, &varTrackingSitePixel)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingSitePixel(varTrackingSitePixel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -40,9 +40,12 @@ type GetAdAccountLiveEntities200ResponseCampaignsInner struct {
 	// Campaign spending limit in whole units of `currency` (Meta `spend_cap`; Pinterest's spend cap on a campaign without campaign budget optimization). Null when none is set, and always on TikTok.
 	SpendCap NullableFloat32 `json:"spendCap,omitempty"`
 	// Meta `bid_strategy`, set on campaigns with a campaign budget. Null on TikTok and Pinterest.
-	BidStrategy NullableString                            `json:"bidStrategy,omitempty"`
-	Schedule    *ListAdSets200ResponseAdSetsInnerSchedule `json:"schedule,omitempty"`
+	BidStrategy          NullableString                            `json:"bidStrategy,omitempty"`
+	Schedule             *ListAdSets200ResponseAdSetsInnerSchedule `json:"schedule,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountLiveEntities200ResponseCampaignsInner GetAdAccountLiveEntities200ResponseCampaignsInner
 
 // NewGetAdAccountLiveEntities200ResponseCampaignsInner instantiates a new GetAdAccountLiveEntities200ResponseCampaignsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -625,7 +628,45 @@ func (o GetAdAccountLiveEntities200ResponseCampaignsInner) ToMap() (map[string]i
 	if !IsNil(o.Schedule) {
 		toSerialize["schedule"] = o.Schedule
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountLiveEntities200ResponseCampaignsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountLiveEntities200ResponseCampaignsInner := _GetAdAccountLiveEntities200ResponseCampaignsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountLiveEntities200ResponseCampaignsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountLiveEntities200ResponseCampaignsInner(varGetAdAccountLiveEntities200ResponseCampaignsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "configuredStatus")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "dailyBudget")
+		delete(additionalProperties, "lifetimeBudget")
+		delete(additionalProperties, "budgetMode")
+		delete(additionalProperties, "budgetRemaining")
+		delete(additionalProperties, "spendCap")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "schedule")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountLiveEntities200ResponseCampaignsInner struct {

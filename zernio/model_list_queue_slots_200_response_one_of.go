@@ -20,9 +20,12 @@ var _ MappedNullable = &ListQueueSlots200ResponseOneOf{}
 
 // ListQueueSlots200ResponseOneOf All queues response (when all=true)
 type ListQueueSlots200ResponseOneOf struct {
-	Queues []QueueSchedule `json:"queues,omitempty"`
-	Count  *int32          `json:"count,omitempty"`
+	Queues               []QueueSchedule `json:"queues,omitempty"`
+	Count                *int32          `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListQueueSlots200ResponseOneOf ListQueueSlots200ResponseOneOf
 
 // NewListQueueSlots200ResponseOneOf instantiates a new ListQueueSlots200ResponseOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListQueueSlots200ResponseOneOf) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListQueueSlots200ResponseOneOf) UnmarshalJSON(data []byte) (err error) {
+	varListQueueSlots200ResponseOneOf := _ListQueueSlots200ResponseOneOf{}
+
+	err = json.Unmarshal(data, &varListQueueSlots200ResponseOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListQueueSlots200ResponseOneOf(varListQueueSlots200ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "queues")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListQueueSlots200ResponseOneOf struct {

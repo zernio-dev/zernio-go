@@ -21,10 +21,13 @@ var _ MappedNullable = &DiscordPlatformDataEmbedsInnerAuthor{}
 // DiscordPlatformDataEmbedsInnerAuthor struct for DiscordPlatformDataEmbedsInnerAuthor
 type DiscordPlatformDataEmbedsInnerAuthor struct {
 	// Author name (max 256 chars)
-	Name    *string `json:"name,omitempty"`
-	Url     *string `json:"url,omitempty"`
-	IconUrl *string `json:"icon_url,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	IconUrl              *string `json:"icon_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordPlatformDataEmbedsInnerAuthor DiscordPlatformDataEmbedsInnerAuthor
 
 // NewDiscordPlatformDataEmbedsInnerAuthor instantiates a new DiscordPlatformDataEmbedsInnerAuthor object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o DiscordPlatformDataEmbedsInnerAuthor) ToMap() (map[string]interface{}, e
 	if !IsNil(o.IconUrl) {
 		toSerialize["icon_url"] = o.IconUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordPlatformDataEmbedsInnerAuthor) UnmarshalJSON(data []byte) (err error) {
+	varDiscordPlatformDataEmbedsInnerAuthor := _DiscordPlatformDataEmbedsInnerAuthor{}
+
+	err = json.Unmarshal(data, &varDiscordPlatformDataEmbedsInnerAuthor)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordPlatformDataEmbedsInnerAuthor(varDiscordPlatformDataEmbedsInnerAuthor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "icon_url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordPlatformDataEmbedsInnerAuthor struct {

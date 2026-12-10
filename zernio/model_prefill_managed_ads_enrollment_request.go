@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type PrefillManagedAdsEnrollmentRequest struct {
 	// UK only: the Companies House company number.
 	CompanyNumber *string `json:"companyNumber,omitempty"`
 	// The website your ads link to, to check it.
-	Website *string `json:"website,omitempty"`
+	Website              *string `json:"website,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PrefillManagedAdsEnrollmentRequest PrefillManagedAdsEnrollmentRequest
@@ -192,6 +192,11 @@ func (o PrefillManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Website) {
 		toSerialize["website"] = o.Website
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *PrefillManagedAdsEnrollmentRequest) UnmarshalJSON(data []byte) (err err
 
 	varPrefillManagedAdsEnrollmentRequest := _PrefillManagedAdsEnrollmentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPrefillManagedAdsEnrollmentRequest)
+	err = json.Unmarshal(data, &varPrefillManagedAdsEnrollmentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PrefillManagedAdsEnrollmentRequest(varPrefillManagedAdsEnrollmentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "vatId")
+		delete(additionalProperties, "companyNumber")
+		delete(additionalProperties, "website")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

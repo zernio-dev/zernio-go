@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &ReviewWebhookReviewReviewer{}
 // ReviewWebhookReviewReviewer struct for ReviewWebhookReviewReviewer
 type ReviewWebhookReviewReviewer struct {
 	// Platform reviewer ID. Null when the platform does not expose it (common on Google Business Profile anonymous reviews).
-	Id           NullableString `json:"id"`
-	Name         string         `json:"name"`
-	ProfileImage NullableString `json:"profileImage"`
+	Id                   NullableString `json:"id"`
+	Name                 string         `json:"name"`
+	ProfileImage         NullableString `json:"profileImage"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReviewWebhookReviewReviewer ReviewWebhookReviewReviewer
@@ -139,6 +139,11 @@ func (o ReviewWebhookReviewReviewer) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id.Get()
 	toSerialize["name"] = o.Name
 	toSerialize["profileImage"] = o.ProfileImage.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -168,15 +173,22 @@ func (o *ReviewWebhookReviewReviewer) UnmarshalJSON(data []byte) (err error) {
 
 	varReviewWebhookReviewReviewer := _ReviewWebhookReviewReviewer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReviewWebhookReviewReviewer)
+	err = json.Unmarshal(data, &varReviewWebhookReviewReviewer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReviewWebhookReviewReviewer(varReviewWebhookReviewReviewer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profileImage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

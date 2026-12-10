@@ -20,10 +20,13 @@ var _ MappedNullable = &TransferVoiceCall200Response{}
 
 // TransferVoiceCall200Response struct for TransferVoiceCall200Response
 type TransferVoiceCall200Response struct {
-	Success       *bool   `json:"success,omitempty"`
-	CallId        *string `json:"callId,omitempty"`
-	TransferredTo *string `json:"transferredTo,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	CallId               *string `json:"callId,omitempty"`
+	TransferredTo        *string `json:"transferredTo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TransferVoiceCall200Response TransferVoiceCall200Response
 
 // NewTransferVoiceCall200Response instantiates a new TransferVoiceCall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o TransferVoiceCall200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TransferredTo) {
 		toSerialize["transferredTo"] = o.TransferredTo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TransferVoiceCall200Response) UnmarshalJSON(data []byte) (err error) {
+	varTransferVoiceCall200Response := _TransferVoiceCall200Response{}
+
+	err = json.Unmarshal(data, &varTransferVoiceCall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TransferVoiceCall200Response(varTransferVoiceCall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "callId")
+		delete(additionalProperties, "transferredTo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTransferVoiceCall200Response struct {

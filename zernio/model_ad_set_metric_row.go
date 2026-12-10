@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type AdSetMetricRow struct {
 	// With granularity=day, one point per day with delivery, each carrying date and the asked metrics.
 	Daily []CampaignMetricRowDailyInner `json:"daily,omitempty"`
 	// When the newest daily row of the ad set was synced.
-	LastSyncedAt NullableString `json:"lastSyncedAt"`
+	LastSyncedAt         NullableString `json:"lastSyncedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdSetMetricRow AdSetMetricRow
@@ -318,6 +318,11 @@ func (o AdSetMetricRow) ToMap() (map[string]interface{}, error) {
 		toSerialize["daily"] = o.Daily
 	}
 	toSerialize["lastSyncedAt"] = o.LastSyncedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -352,15 +357,28 @@ func (o *AdSetMetricRow) UnmarshalJSON(data []byte) (err error) {
 
 	varAdSetMetricRow := _AdSetMetricRow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdSetMetricRow)
+	err = json.Unmarshal(data, &varAdSetMetricRow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdSetMetricRow(varAdSetMetricRow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "lastSyncedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &GetYoutubePlaylists200Response{}
 
 // GetYoutubePlaylists200Response struct for GetYoutubePlaylists200Response
 type GetYoutubePlaylists200Response struct {
-	Playlists         []GetYoutubePlaylists200ResponsePlaylistsInner `json:"playlists,omitempty"`
-	DefaultPlaylistId NullableString                                 `json:"defaultPlaylistId,omitempty"`
+	Playlists            []GetYoutubePlaylists200ResponsePlaylistsInner `json:"playlists,omitempty"`
+	DefaultPlaylistId    NullableString                                 `json:"defaultPlaylistId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYoutubePlaylists200Response GetYoutubePlaylists200Response
 
 // NewGetYoutubePlaylists200Response instantiates a new GetYoutubePlaylists200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o GetYoutubePlaylists200Response) ToMap() (map[string]interface{}, error) 
 	if o.DefaultPlaylistId.IsSet() {
 		toSerialize["defaultPlaylistId"] = o.DefaultPlaylistId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYoutubePlaylists200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetYoutubePlaylists200Response := _GetYoutubePlaylists200Response{}
+
+	err = json.Unmarshal(data, &varGetYoutubePlaylists200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYoutubePlaylists200Response(varGetYoutubePlaylists200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "playlists")
+		delete(additionalProperties, "defaultPlaylistId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYoutubePlaylists200Response struct {

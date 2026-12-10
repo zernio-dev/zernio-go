@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type RegisterImessageSenderRequest struct {
 	Sender      string  `json:"sender"`
 	DisplayName *string `json:"displayName,omitempty"`
 	// Delivery provider. Defaults to the platform default.
-	Provider *string `json:"provider,omitempty"`
+	Provider             *string `json:"provider,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RegisterImessageSenderRequest RegisterImessageSenderRequest
@@ -182,6 +182,11 @@ func (o RegisterImessageSenderRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Provider) {
 		toSerialize["provider"] = o.Provider
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *RegisterImessageSenderRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRegisterImessageSenderRequest := _RegisterImessageSenderRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRegisterImessageSenderRequest)
+	err = json.Unmarshal(data, &varRegisterImessageSenderRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RegisterImessageSenderRequest(varRegisterImessageSenderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "provider")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

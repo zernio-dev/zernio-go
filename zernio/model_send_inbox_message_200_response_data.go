@@ -27,9 +27,12 @@ type SendInboxMessage200ResponseData struct {
 	// Echo of the sent attachment with its resolved public URL, when one is available (Facebook, Instagram, Telegram, WhatsApp).
 	Attachments []SendInboxMessage200ResponseDataAttachmentsInner `json:"attachments,omitempty"`
 	// Facebook/Instagram only. Present when an attachment and text were both requested: Meta has no single body shape for both, so the send is two Meta messages under the hood. First element === messageId (the attachment); second is the follow-up text.
-	MessageIds     []string                                       `json:"messageIds,omitempty"`
-	PartialFailure *SendInboxMessage200ResponseDataPartialFailure `json:"partialFailure,omitempty"`
+	MessageIds           []string                                       `json:"messageIds,omitempty"`
+	PartialFailure       *SendInboxMessage200ResponseDataPartialFailure `json:"partialFailure,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage200ResponseData SendInboxMessage200ResponseData
 
 // NewSendInboxMessage200ResponseData instantiates a new SendInboxMessage200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o SendInboxMessage200ResponseData) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.PartialFailure) {
 		toSerialize["partialFailure"] = o.PartialFailure
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage200ResponseData := _SendInboxMessage200ResponseData{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage200ResponseData(varSendInboxMessage200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "messageIds")
+		delete(additionalProperties, "partialFailure")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage200ResponseData struct {

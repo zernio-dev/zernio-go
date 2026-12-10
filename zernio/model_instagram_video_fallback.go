@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type InstagramVideoFallback struct {
 	// True when the ad still references the original Instagram post and keeps its engagement. The ad's creative may still report an effective_instagram_media_id and permalink different from the boosted media: Instagram's boosted rendition of the same post, which shares its likes and comments.
 	LinkedToOriginalPost bool `json:"linkedToOriginalPost"`
 	// The Facebook-side ad video Zernio made.  - instagram_video_reuploaded: the copy in the ad account video library (possibly one made by an earlier boost of the same media, reused). The creative carries it as video_id, unless Meta accepted the plain post reference once the copy existed; then the copy is kept for that reference. - instagram_video_rehosted_copy: the new upload the creative uses (an unused copy made by this request is deleted).
-	VideoId       string                              `json:"videoId"`
-	PlatformError InstagramVideoFallbackPlatformError `json:"platformError"`
+	VideoId              string                              `json:"videoId"`
+	PlatformError        InstagramVideoFallbackPlatformError `json:"platformError"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramVideoFallback InstagramVideoFallback
@@ -163,6 +163,11 @@ func (o InstagramVideoFallback) ToMap() (map[string]interface{}, error) {
 	toSerialize["linkedToOriginalPost"] = o.LinkedToOriginalPost
 	toSerialize["videoId"] = o.VideoId
 	toSerialize["platformError"] = o.PlatformError
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *InstagramVideoFallback) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramVideoFallback := _InstagramVideoFallback{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramVideoFallback)
+	err = json.Unmarshal(data, &varInstagramVideoFallback)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramVideoFallback(varInstagramVideoFallback)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "linkedToOriginalPost")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type GetInboxPostComments200ResponseMetaAdComments struct {
 	// Internal Zernio ad ID
 	AdId *string `json:"adId,omitempty"`
 	// Path to fetch the ad's comments (GET /v1/ads/{adId}/comments)
-	AdCommentsUrl *string `json:"adCommentsUrl,omitempty"`
+	AdCommentsUrl        *string `json:"adCommentsUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxPostComments200ResponseMetaAdComments GetInboxPostComments200ResponseMetaAdComments
 
 // NewGetInboxPostComments200ResponseMetaAdComments instantiates a new GetInboxPostComments200ResponseMetaAdComments object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetInboxPostComments200ResponseMetaAdComments) ToMap() (map[string]inter
 	if !IsNil(o.AdCommentsUrl) {
 		toSerialize["adCommentsUrl"] = o.AdCommentsUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxPostComments200ResponseMetaAdComments) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxPostComments200ResponseMetaAdComments := _GetInboxPostComments200ResponseMetaAdComments{}
+
+	err = json.Unmarshal(data, &varGetInboxPostComments200ResponseMetaAdComments)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxPostComments200ResponseMetaAdComments(varGetInboxPostComments200ResponseMetaAdComments)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "adCommentsUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxPostComments200ResponseMetaAdComments struct {

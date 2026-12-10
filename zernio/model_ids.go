@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &Ids{}
 
 // Ids Picks (`in`) or leaves out (`not_in`) campaigns, ad sets or ads by their platform ids.
 type Ids struct {
-	Field  string   `json:"field"`
-	Op     string   `json:"op"`
-	Values []string `json:"values"`
+	Field                string   `json:"field"`
+	Op                   string   `json:"op"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Ids Ids
@@ -134,6 +134,11 @@ func (o Ids) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *Ids) UnmarshalJSON(data []byte) (err error) {
 
 	varIds := _Ids{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varIds)
+	err = json.Unmarshal(data, &varIds)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Ids(varIds)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

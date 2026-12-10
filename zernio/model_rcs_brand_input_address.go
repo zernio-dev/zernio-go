@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type RcsBrandInputAddress struct {
 	State      *string `json:"state,omitempty"`
 	PostalCode string  `json:"postalCode"`
 	// ISO 3166-1 alpha-2. Sets the launch market of agents under this brand. Spain (ES) is accepted but launches are paused at the carriers.
-	Country string `json:"country"`
+	Country              string `json:"country"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsBrandInputAddress RcsBrandInputAddress
@@ -235,6 +235,11 @@ func (o RcsBrandInputAddress) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["postalCode"] = o.PostalCode
 	toSerialize["country"] = o.Country
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -265,15 +270,25 @@ func (o *RcsBrandInputAddress) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsBrandInputAddress := _RcsBrandInputAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsBrandInputAddress)
+	err = json.Unmarshal(data, &varRcsBrandInputAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsBrandInputAddress(varRcsBrandInputAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

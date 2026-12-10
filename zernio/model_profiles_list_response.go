@@ -26,8 +26,11 @@ type ProfilesListResponse struct {
 	// Offset applied. Present only when limit or skip was passed.
 	Skip *int32 `json:"skip,omitempty"`
 	// Echo of the limit query param. Present only when it was passed.
-	Limit *int32 `json:"limit,omitempty"`
+	Limit                *int32 `json:"limit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ProfilesListResponse ProfilesListResponse
 
 // NewProfilesListResponse instantiates a new ProfilesListResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o ProfilesListResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limit) {
 		toSerialize["limit"] = o.Limit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ProfilesListResponse) UnmarshalJSON(data []byte) (err error) {
+	varProfilesListResponse := _ProfilesListResponse{}
+
+	err = json.Unmarshal(data, &varProfilesListResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ProfilesListResponse(varProfilesListResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "skip")
+		delete(additionalProperties, "limit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProfilesListResponse struct {

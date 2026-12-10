@@ -23,8 +23,11 @@ type UnblockWhatsAppUsers200Response struct {
 	// Users successfully unblocked.
 	Unblocked []BlockWhatsAppUsers200ResponseBlockedInner `json:"unblocked,omitempty"`
 	// Users that could not be unblocked, with reasons.
-	Failed []BlockWhatsAppUsers200ResponseFailedInner `json:"failed,omitempty"`
+	Failed               []BlockWhatsAppUsers200ResponseFailedInner `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnblockWhatsAppUsers200Response UnblockWhatsAppUsers200Response
 
 // NewUnblockWhatsAppUsers200Response instantiates a new UnblockWhatsAppUsers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o UnblockWhatsAppUsers200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnblockWhatsAppUsers200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnblockWhatsAppUsers200Response := _UnblockWhatsAppUsers200Response{}
+
+	err = json.Unmarshal(data, &varUnblockWhatsAppUsers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnblockWhatsAppUsers200Response(varUnblockWhatsAppUsers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "unblocked")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnblockWhatsAppUsers200Response struct {

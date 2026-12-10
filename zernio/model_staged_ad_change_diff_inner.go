@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type StagedAdChangeDiffInner struct {
 	// Only on a list of plain values (strings or numbers) with `beforeAvailable` true: the values in `after` that are not in `before`. Order is ignored.
 	Added []interface{} `json:"added,omitempty"`
 	// Only on a list of plain values (strings or numbers) with `beforeAvailable` true: the values in `before` that are not in `after`. Order is ignored.
-	Removed []interface{} `json:"removed,omitempty"`
+	Removed              []interface{} `json:"removed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StagedAdChangeDiffInner StagedAdChangeDiffInner
@@ -245,6 +245,11 @@ func (o StagedAdChangeDiffInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Removed) {
 		toSerialize["removed"] = o.Removed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -275,15 +280,25 @@ func (o *StagedAdChangeDiffInner) UnmarshalJSON(data []byte) (err error) {
 
 	varStagedAdChangeDiffInner := _StagedAdChangeDiffInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStagedAdChangeDiffInner)
+	err = json.Unmarshal(data, &varStagedAdChangeDiffInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StagedAdChangeDiffInner(varStagedAdChangeDiffInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "before")
+		delete(additionalProperties, "after")
+		delete(additionalProperties, "beforeAvailable")
+		delete(additionalProperties, "added")
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

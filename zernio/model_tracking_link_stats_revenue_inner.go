@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &TrackingLinkStatsRevenueInner{}
 // TrackingLinkStatsRevenueInner struct for TrackingLinkStatsRevenueInner
 type TrackingLinkStatsRevenueInner struct {
 	// ISO 4217 code, empty for conversions sent without a value.
-	Currency    string  `json:"currency"`
-	Amount      float32 `json:"amount"`
-	Conversions int32   `json:"conversions"`
+	Currency             string  `json:"currency"`
+	Amount               float32 `json:"amount"`
+	Conversions          int32   `json:"conversions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingLinkStatsRevenueInner TrackingLinkStatsRevenueInner
@@ -135,6 +135,11 @@ func (o TrackingLinkStatsRevenueInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["currency"] = o.Currency
 	toSerialize["amount"] = o.Amount
 	toSerialize["conversions"] = o.Conversions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *TrackingLinkStatsRevenueInner) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingLinkStatsRevenueInner := _TrackingLinkStatsRevenueInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingLinkStatsRevenueInner)
+	err = json.Unmarshal(data, &varTrackingLinkStatsRevenueInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingLinkStatsRevenueInner(varTrackingLinkStatsRevenueInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "conversions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

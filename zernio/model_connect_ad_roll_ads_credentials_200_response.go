@@ -20,12 +20,15 @@ var _ MappedNullable = &ConnectAdRollAdsCredentials200Response{}
 
 // ConnectAdRollAdsCredentials200Response struct for ConnectAdRollAdsCredentials200Response
 type ConnectAdRollAdsCredentials200Response struct {
-	AccountId       *string `json:"accountId,omitempty"`
-	AdvertisableEid *string `json:"advertisableEid,omitempty"`
-	PixelEid        *string `json:"pixelEid,omitempty"`
-	AccountName     *string `json:"accountName,omitempty"`
-	RedirectUrl     *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdvertisableEid      *string `json:"advertisableEid,omitempty"`
+	PixelEid             *string `json:"pixelEid,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectAdRollAdsCredentials200Response ConnectAdRollAdsCredentials200Response
 
 // NewConnectAdRollAdsCredentials200Response instantiates a new ConnectAdRollAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ConnectAdRollAdsCredentials200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectAdRollAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectAdRollAdsCredentials200Response := _ConnectAdRollAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectAdRollAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectAdRollAdsCredentials200Response(varConnectAdRollAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "advertisableEid")
+		delete(additionalProperties, "pixelEid")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectAdRollAdsCredentials200Response struct {

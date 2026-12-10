@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SetMessengerIceBreakersRequest{}
 // SetMessengerIceBreakersRequest struct for SetMessengerIceBreakersRequest
 type SetMessengerIceBreakersRequest struct {
 	// One entry per locale; one must use locale `default`.
-	IceBreakers []MessengerIceBreakerLocale `json:"ice_breakers"`
+	IceBreakers          []MessengerIceBreakerLocale `json:"ice_breakers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetMessengerIceBreakersRequest SetMessengerIceBreakersRequest
@@ -81,6 +81,11 @@ func (o SetMessengerIceBreakersRequest) MarshalJSON() ([]byte, error) {
 func (o SetMessengerIceBreakersRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["ice_breakers"] = o.IceBreakers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SetMessengerIceBreakersRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSetMessengerIceBreakersRequest := _SetMessengerIceBreakersRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetMessengerIceBreakersRequest)
+	err = json.Unmarshal(data, &varSetMessengerIceBreakersRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetMessengerIceBreakersRequest(varSetMessengerIceBreakersRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ice_breakers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

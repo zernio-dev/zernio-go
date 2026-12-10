@@ -42,7 +42,10 @@ type GetContact200ResponseContact struct {
 	ConversationIds       []string               `json:"conversationIds,omitempty"`
 	CreatedAt             *time.Time             `json:"createdAt,omitempty"`
 	UpdatedAt             *time.Time             `json:"updatedAt,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _GetContact200ResponseContact GetContact200ResponseContact
 
 // NewGetContact200ResponseContact instantiates a new GetContact200ResponseContact object
 // This constructor will assign default values to properties that have it defined,
@@ -688,7 +691,49 @@ func (o GetContact200ResponseContact) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetContact200ResponseContact) UnmarshalJSON(data []byte) (err error) {
+	varGetContact200ResponseContact := _GetContact200ResponseContact{}
+
+	err = json.Unmarshal(data, &varGetContact200ResponseContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetContact200ResponseContact(varGetContact200ResponseContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "avatarUrl")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "isBlocked")
+		delete(additionalProperties, "messagesSentCount")
+		delete(additionalProperties, "messagesReceivedCount")
+		delete(additionalProperties, "lastMessageSentAt")
+		delete(additionalProperties, "lastMessageReceivedAt")
+		delete(additionalProperties, "customFields")
+		delete(additionalProperties, "notes")
+		delete(additionalProperties, "conversationIds")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetContact200ResponseContact struct {

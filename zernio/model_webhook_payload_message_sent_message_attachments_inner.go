@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadMessageSentMessageAttachmentsInner struct {
 	// Where to fetch the attachment. For outgoing messages this is the media URL as sent. On WhatsApp it is the URL you supplied when publishing (WhatsApp sends media by link), not a Zernio endpoint, and it needs no Zernio credentials.  Contrast the inbound direction: `message.received` attachment URLs on WhatsApp point at the authenticated `GET /v1/whatsapp/media/{mediaId}`.  As on `message.received`, webhook attachments carry no `refreshUrl`: that field is stamped only on the REST read. Resolve Instagram and Facebook media through `GET /v1/inbox/conversations/{conversationId}/messages/{messageId}/attachments/{index}?accountId={accountId}`.
 	Url string `json:"url"`
 	// Additional attachment metadata
-	Payload map[string]interface{} `json:"payload,omitempty"`
+	Payload              map[string]interface{} `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageSentMessageAttachmentsInner WebhookPayloadMessageSentMessageAttachmentsInner
@@ -183,6 +183,11 @@ func (o WebhookPayloadMessageSentMessageAttachmentsInner) ToMap() (map[string]in
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *WebhookPayloadMessageSentMessageAttachmentsInner) UnmarshalJSON(data []
 
 	varWebhookPayloadMessageSentMessageAttachmentsInner := _WebhookPayloadMessageSentMessageAttachmentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageSentMessageAttachmentsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageSentMessageAttachmentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageSentMessageAttachmentsInner(varWebhookPayloadMessageSentMessageAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "originalType")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

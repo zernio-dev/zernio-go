@@ -20,11 +20,14 @@ var _ MappedNullable = &BrandedCallingIdentityNumberRejectionReason{}
 
 // BrandedCallingIdentityNumberRejectionReason struct for BrandedCallingIdentityNumberRejectionReason
 type BrandedCallingIdentityNumberRejectionReason struct {
-	Code    *string        `json:"code,omitempty"`
-	Title   *string        `json:"title,omitempty"`
-	Detail  *string        `json:"detail,omitempty"`
-	Message NullableString `json:"message,omitempty"`
+	Code                 *string        `json:"code,omitempty"`
+	Title                *string        `json:"title,omitempty"`
+	Detail               *string        `json:"detail,omitempty"`
+	Message              NullableString `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentityNumberRejectionReason BrandedCallingIdentityNumberRejectionReason
 
 // NewBrandedCallingIdentityNumberRejectionReason instantiates a new BrandedCallingIdentityNumberRejectionReason object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o BrandedCallingIdentityNumberRejectionReason) ToMap() (map[string]interfa
 	if o.Message.IsSet() {
 		toSerialize["message"] = o.Message.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentityNumberRejectionReason) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentityNumberRejectionReason := _BrandedCallingIdentityNumberRejectionReason{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentityNumberRejectionReason)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentityNumberRejectionReason(varBrandedCallingIdentityNumberRejectionReason)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentityNumberRejectionReason struct {

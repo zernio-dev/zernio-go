@@ -25,8 +25,11 @@ type UpdateBroadcastRequest struct {
 	Message     *CreateBroadcastRequestMessage  `json:"message,omitempty"`
 	Template    *UpdateBroadcastRequestTemplate `json:"template,omitempty"`
 	// Recipient segment filters (tags, channels, subscription state).
-	SegmentFilters map[string]interface{} `json:"segmentFilters,omitempty"`
+	SegmentFilters       map[string]interface{} `json:"segmentFilters,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBroadcastRequest UpdateBroadcastRequest
 
 // NewUpdateBroadcastRequest instantiates a new UpdateBroadcastRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateBroadcastRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SegmentFilters) {
 		toSerialize["segmentFilters"] = o.SegmentFilters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBroadcastRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBroadcastRequest := _UpdateBroadcastRequest{}
+
+	err = json.Unmarshal(data, &varUpdateBroadcastRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBroadcastRequest(varUpdateBroadcastRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "segmentFilters")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBroadcastRequest struct {

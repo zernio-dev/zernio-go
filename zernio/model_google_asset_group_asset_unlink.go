@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &GoogleAssetGroupAssetUnlink{}
 type GoogleAssetGroupAssetUnlink struct {
 	FieldType string `json:"fieldType"`
 	// Asset id or resource name, as returned in the asset group's assets.
-	Asset string `json:"asset"`
+	Asset                string `json:"asset"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAssetGroupAssetUnlink GoogleAssetGroupAssetUnlink
@@ -108,6 +108,11 @@ func (o GoogleAssetGroupAssetUnlink) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["fieldType"] = o.FieldType
 	toSerialize["asset"] = o.Asset
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *GoogleAssetGroupAssetUnlink) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleAssetGroupAssetUnlink := _GoogleAssetGroupAssetUnlink{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAssetGroupAssetUnlink)
+	err = json.Unmarshal(data, &varGoogleAssetGroupAssetUnlink)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAssetGroupAssetUnlink(varGoogleAssetGroupAssetUnlink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "asset")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

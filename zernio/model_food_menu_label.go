@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type FoodMenuLabel struct {
 	// Optional description
 	Description *string `json:"description,omitempty"`
 	// BCP-47 language code (e.g. en, es)
-	LanguageCode *string `json:"languageCode,omitempty"`
+	LanguageCode         *string `json:"languageCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FoodMenuLabel FoodMenuLabel
@@ -155,6 +155,11 @@ func (o FoodMenuLabel) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LanguageCode) {
 		toSerialize["languageCode"] = o.LanguageCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *FoodMenuLabel) UnmarshalJSON(data []byte) (err error) {
 
 	varFoodMenuLabel := _FoodMenuLabel{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFoodMenuLabel)
+	err = json.Unmarshal(data, &varFoodMenuLabel)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FoodMenuLabel(varFoodMenuLabel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "languageCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

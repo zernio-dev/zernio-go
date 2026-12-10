@@ -21,15 +21,18 @@ var _ MappedNullable = &UpdateGoogleAssetGroupRequest{}
 // UpdateGoogleAssetGroupRequest struct for UpdateGoogleAssetGroupRequest
 type UpdateGoogleAssetGroupRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
-	Stage           *bool          `json:"stage,omitempty"`
-	Name            *string        `json:"name,omitempty"`
-	Status          *string        `json:"status,omitempty"`
-	FinalUrls       []string       `json:"finalUrls,omitempty"`
-	FinalMobileUrls []string       `json:"finalMobileUrls,omitempty"`
-	Path1           NullableString `json:"path1,omitempty"`
-	Path2           NullableString `json:"path2,omitempty"`
-	ValidateOnly    *bool          `json:"validateOnly,omitempty"`
+	Stage                *bool          `json:"stage,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	FinalUrls            []string       `json:"finalUrls,omitempty"`
+	FinalMobileUrls      []string       `json:"finalMobileUrls,omitempty"`
+	Path1                NullableString `json:"path1,omitempty"`
+	Path2                NullableString `json:"path2,omitempty"`
+	ValidateOnly         *bool          `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleAssetGroupRequest UpdateGoogleAssetGroupRequest
 
 // NewUpdateGoogleAssetGroupRequest instantiates a new UpdateGoogleAssetGroupRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -364,7 +367,40 @@ func (o UpdateGoogleAssetGroupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleAssetGroupRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleAssetGroupRequest := _UpdateGoogleAssetGroupRequest{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleAssetGroupRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleAssetGroupRequest(varUpdateGoogleAssetGroupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "finalMobileUrls")
+		delete(additionalProperties, "path1")
+		delete(additionalProperties, "path2")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleAssetGroupRequest struct {

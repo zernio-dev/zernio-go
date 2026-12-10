@@ -30,8 +30,11 @@ type BulkUpdateAdCampaignStatus200ResponseResultsInner struct {
 	// Stable machine-readable reason for `error`, present on failed rows: `rate_limited` when the platform throttled the change, `not_found`, `reconnect_required`, `platform_api_error`, or `update_failed` when no finer code applies. New values may be added.
 	ErrorCode *string `json:"errorCode,omitempty"`
 	// Seconds to wait before resending this row. Present on throttled rows (`errorCode: rate_limited`) and other retryable failures.
-	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
+	RetryAfterSeconds    *int32 `json:"retryAfterSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkUpdateAdCampaignStatus200ResponseResultsInner BulkUpdateAdCampaignStatus200ResponseResultsInner
 
 // NewBulkUpdateAdCampaignStatus200ResponseResultsInner instantiates a new BulkUpdateAdCampaignStatus200ResponseResultsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -351,7 +354,40 @@ func (o BulkUpdateAdCampaignStatus200ResponseResultsInner) ToMap() (map[string]i
 	if !IsNil(o.RetryAfterSeconds) {
 		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkUpdateAdCampaignStatus200ResponseResultsInner) UnmarshalJSON(data []byte) (err error) {
+	varBulkUpdateAdCampaignStatus200ResponseResultsInner := _BulkUpdateAdCampaignStatus200ResponseResultsInner{}
+
+	err = json.Unmarshal(data, &varBulkUpdateAdCampaignStatus200ResponseResultsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkUpdateAdCampaignStatus200ResponseResultsInner(varBulkUpdateAdCampaignStatus200ResponseResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCode")
+		delete(additionalProperties, "retryAfterSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkUpdateAdCampaignStatus200ResponseResultsInner struct {

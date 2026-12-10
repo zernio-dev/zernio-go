@@ -27,8 +27,11 @@ type ListSlackMembers200ResponseMembersInner struct {
 	// Slack handle
 	Username NullableString `json:"username,omitempty"`
 	// Avatar URL
-	Picture NullableString `json:"picture,omitempty"`
+	Picture              NullableString `json:"picture,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSlackMembers200ResponseMembersInner ListSlackMembers200ResponseMembersInner
 
 // NewListSlackMembers200ResponseMembersInner instantiates a new ListSlackMembers200ResponseMembersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -219,7 +222,36 @@ func (o ListSlackMembers200ResponseMembersInner) ToMap() (map[string]interface{}
 	if o.Picture.IsSet() {
 		toSerialize["picture"] = o.Picture.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSlackMembers200ResponseMembersInner) UnmarshalJSON(data []byte) (err error) {
+	varListSlackMembers200ResponseMembersInner := _ListSlackMembers200ResponseMembersInner{}
+
+	err = json.Unmarshal(data, &varListSlackMembers200ResponseMembersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSlackMembers200ResponseMembersInner(varListSlackMembers200ResponseMembersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "picture")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSlackMembers200ResponseMembersInner struct {

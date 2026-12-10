@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type DialVoiceWebCallRequest struct {
 	FromNumber     *string `json:"fromNumber,omitempty" validate:"regexp=^\\\\+\\\\d{6,15}$"`
 	RecordOverride *bool   `json:"recordOverride,omitempty"`
 	// Seconds to let the callee's phone ring before the call ends as no_answer. The destination carrier can end it sooner.
-	RingTimeoutSeconds *int32 `json:"ringTimeoutSeconds,omitempty"`
+	RingTimeoutSeconds   *int32 `json:"ringTimeoutSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DialVoiceWebCallRequest DialVoiceWebCallRequest
@@ -223,6 +223,11 @@ func (o DialVoiceWebCallRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RingTimeoutSeconds) {
 		toSerialize["ringTimeoutSeconds"] = o.RingTimeoutSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *DialVoiceWebCallRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varDialVoiceWebCallRequest := _DialVoiceWebCallRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDialVoiceWebCallRequest)
+	err = json.Unmarshal(data, &varDialVoiceWebCallRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DialVoiceWebCallRequest(varDialVoiceWebCallRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "credentialId")
+		delete(additionalProperties, "fromNumber")
+		delete(additionalProperties, "recordOverride")
+		delete(additionalProperties, "ringTimeoutSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

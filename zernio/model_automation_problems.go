@@ -20,8 +20,11 @@ var _ MappedNullable = &AutomationProblems{}
 
 // AutomationProblems Every problem with the automation, each at a JSON path such as `steps[0].by`. The first one also fills `error` and `param`.
 type AutomationProblems struct {
-	Problems []AutomationProblemsProblemsInner `json:"problems,omitempty"`
+	Problems             []AutomationProblemsProblemsInner `json:"problems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationProblems AutomationProblems
 
 // NewAutomationProblems instantiates a new AutomationProblems object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AutomationProblems) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Problems) {
 		toSerialize["problems"] = o.Problems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationProblems) UnmarshalJSON(data []byte) (err error) {
+	varAutomationProblems := _AutomationProblems{}
+
+	err = json.Unmarshal(data, &varAutomationProblems)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationProblems(varAutomationProblems)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "problems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationProblems struct {

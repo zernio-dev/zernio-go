@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,6 +22,7 @@ var _ MappedNullable = &DeleteOAuthApp200Response{}
 // DeleteOAuthApp200Response struct for DeleteOAuthApp200Response
 type DeleteOAuthApp200Response struct {
 	DisconnectedAccounts int32 `json:"disconnectedAccounts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeleteOAuthApp200Response DeleteOAuthApp200Response
@@ -80,6 +80,11 @@ func (o DeleteOAuthApp200Response) MarshalJSON() ([]byte, error) {
 func (o DeleteOAuthApp200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["disconnectedAccounts"] = o.DisconnectedAccounts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *DeleteOAuthApp200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varDeleteOAuthApp200Response := _DeleteOAuthApp200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeleteOAuthApp200Response)
+	err = json.Unmarshal(data, &varDeleteOAuthApp200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeleteOAuthApp200Response(varDeleteOAuthApp200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "disconnectedAccounts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

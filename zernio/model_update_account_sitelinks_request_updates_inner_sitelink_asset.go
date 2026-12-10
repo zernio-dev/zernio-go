@@ -24,8 +24,11 @@ type UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset struct {
 	Description1 *string `json:"description1,omitempty"`
 	Description2 *string `json:"description2,omitempty"`
 	// Alias for finalUrls with one URL. Do not supply both.
-	LinkUrl *string `json:"linkUrl,omitempty"`
+	LinkUrl              *string `json:"linkUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset
 
 // NewUpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset instantiates a new UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset) ToMap() (map[str
 	if !IsNil(o.LinkUrl) {
 		toSerialize["linkUrl"] = o.LinkUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset := _UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset{}
+
+	err = json.Unmarshal(data, &varUpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset(varUpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "linkText")
+		delete(additionalProperties, "description1")
+		delete(additionalProperties, "description2")
+		delete(additionalProperties, "linkUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset struct {

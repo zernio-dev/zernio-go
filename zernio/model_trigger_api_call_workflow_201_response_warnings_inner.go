@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -26,7 +25,8 @@ type TriggerApiCallWorkflow201ResponseWarningsInner struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 	// When the person last wrote, or null when they never did
-	LastIncomingAt NullableTime `json:"lastIncomingAt"`
+	LastIncomingAt       NullableTime `json:"lastIncomingAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TriggerApiCallWorkflow201ResponseWarningsInner TriggerApiCallWorkflow201ResponseWarningsInner
@@ -138,6 +138,11 @@ func (o TriggerApiCallWorkflow201ResponseWarningsInner) ToMap() (map[string]inte
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
 	toSerialize["lastIncomingAt"] = o.LastIncomingAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -167,15 +172,22 @@ func (o *TriggerApiCallWorkflow201ResponseWarningsInner) UnmarshalJSON(data []by
 
 	varTriggerApiCallWorkflow201ResponseWarningsInner := _TriggerApiCallWorkflow201ResponseWarningsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTriggerApiCallWorkflow201ResponseWarningsInner)
+	err = json.Unmarshal(data, &varTriggerApiCallWorkflow201ResponseWarningsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TriggerApiCallWorkflow201ResponseWarningsInner(varTriggerApiCallWorkflow201ResponseWarningsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "lastIncomingAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

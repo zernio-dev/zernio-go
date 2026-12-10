@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -40,8 +39,9 @@ type InstagramTaggedMedia struct {
 	// Instagram handle of the account that posted the media and tagged yours.
 	Username NullableString `json:"username"`
 	// Null when the owner hides like counts.
-	LikeCount     NullableInt32 `json:"likeCount"`
-	CommentsCount NullableInt32 `json:"commentsCount"`
+	LikeCount            NullableInt32 `json:"likeCount"`
+	CommentsCount        NullableInt32 `json:"commentsCount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramTaggedMedia InstagramTaggedMedia
@@ -379,6 +379,11 @@ func (o InstagramTaggedMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize["username"] = o.Username.Get()
 	toSerialize["likeCount"] = o.LikeCount.Get()
 	toSerialize["commentsCount"] = o.CommentsCount.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -416,15 +421,30 @@ func (o *InstagramTaggedMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramTaggedMedia := _InstagramTaggedMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramTaggedMedia)
+	err = json.Unmarshal(data, &varInstagramTaggedMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramTaggedMedia(varInstagramTaggedMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "commentsCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

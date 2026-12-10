@@ -31,15 +31,18 @@ type ListInboxConversationAnalytics200ResponseItemsInner struct {
 	ParticipantUsername NullableString `json:"participantUsername,omitempty"`
 	ParticipantPicture  NullableString `json:"participantPicture,omitempty"`
 	// Cached preview from the Conversation doc
-	LastMessage    NullableString `json:"lastMessage,omitempty"`
-	TotalMessages  *int32         `json:"totalMessages,omitempty"`
-	Received       *int32         `json:"received,omitempty"`
-	Sent           *int32         `json:"sent,omitempty"`
-	Read           *int32         `json:"read,omitempty"`
-	Failed         *int32         `json:"failed,omitempty"`
-	FirstMessageAt *time.Time     `json:"firstMessageAt,omitempty"`
-	LastMessageAt  *time.Time     `json:"lastMessageAt,omitempty"`
+	LastMessage          NullableString `json:"lastMessage,omitempty"`
+	TotalMessages        *int32         `json:"totalMessages,omitempty"`
+	Received             *int32         `json:"received,omitempty"`
+	Sent                 *int32         `json:"sent,omitempty"`
+	Read                 *int32         `json:"read,omitempty"`
+	Failed               *int32         `json:"failed,omitempty"`
+	FirstMessageAt       *time.Time     `json:"firstMessageAt,omitempty"`
+	LastMessageAt        *time.Time     `json:"lastMessageAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversationAnalytics200ResponseItemsInner ListInboxConversationAnalytics200ResponseItemsInner
 
 // NewListInboxConversationAnalytics200ResponseItemsInner instantiates a new ListInboxConversationAnalytics200ResponseItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -648,7 +651,47 @@ func (o ListInboxConversationAnalytics200ResponseItemsInner) ToMap() (map[string
 	if !IsNil(o.LastMessageAt) {
 		toSerialize["lastMessageAt"] = o.LastMessageAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversationAnalytics200ResponseItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversationAnalytics200ResponseItemsInner := _ListInboxConversationAnalytics200ResponseItemsInner{}
+
+	err = json.Unmarshal(data, &varListInboxConversationAnalytics200ResponseItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversationAnalytics200ResponseItemsInner(varListInboxConversationAnalytics200ResponseItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "mongoId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "participantUsername")
+		delete(additionalProperties, "participantPicture")
+		delete(additionalProperties, "lastMessage")
+		delete(additionalProperties, "totalMessages")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "firstMessageAt")
+		delete(additionalProperties, "lastMessageAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversationAnalytics200ResponseItemsInner struct {

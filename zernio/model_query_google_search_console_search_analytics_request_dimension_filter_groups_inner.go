@@ -23,8 +23,11 @@ type QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner st
 	GroupType *string                                                                                `json:"groupType,omitempty"`
 	Filters   []QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInnerFiltersInner `json:"filters,omitempty"`
 	// Matches a row whose value is any of the expressions. A dimension goes in filters or in filterLists, not both.
-	FilterLists []QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInnerFilterListsInner `json:"filterLists,omitempty"`
+	FilterLists          []QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInnerFilterListsInner `json:"filterLists,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner
 
 // NewQueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner instantiates a new QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner
 	if !IsNil(o.FilterLists) {
 		toSerialize["filterLists"] = o.FilterLists
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner) UnmarshalJSON(data []byte) (err error) {
+	varQueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner := _QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner{}
+
+	err = json.Unmarshal(data, &varQueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner(varQueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "groupType")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "filterLists")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryGoogleSearchConsoleSearchAnalyticsRequestDimensionFilterGroupsInner struct {

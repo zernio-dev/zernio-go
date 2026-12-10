@@ -36,8 +36,11 @@ type GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner struct
 	Filename   NullableString `json:"filename,omitempty"`
 	PreviewUrl NullableString `json:"previewUrl,omitempty"`
 	// Template content (title, subtitle, image, buttons) when type is template
-	Payload map[string]interface{} `json:"payload,omitempty"`
+	Payload              map[string]interface{} `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner
 
 // NewGetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner instantiates a new GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -449,7 +452,42 @@ func (o GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) To
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner := _GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner(varGetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "originalType")
+		delete(additionalProperties, "mimeType")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "unavailableReason")
+		delete(additionalProperties, "refreshUrl")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "previewUrl")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationMessages200ResponseMessagesInnerAttachmentsInner struct {

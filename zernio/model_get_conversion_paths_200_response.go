@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GetConversionPaths200Response{}
 
 // GetConversionPaths200Response struct for GetConversionPaths200Response
 type GetConversionPaths200Response struct {
-	FromDate string                                    `json:"fromDate"`
-	ToDate   string                                    `json:"toDate"`
-	Paths    []GetConversionPaths200ResponsePathsInner `json:"paths"`
+	FromDate             string                                    `json:"fromDate"`
+	ToDate               string                                    `json:"toDate"`
+	Paths                []GetConversionPaths200ResponsePathsInner `json:"paths"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetConversionPaths200Response GetConversionPaths200Response
@@ -134,6 +134,11 @@ func (o GetConversionPaths200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["fromDate"] = o.FromDate
 	toSerialize["toDate"] = o.ToDate
 	toSerialize["paths"] = o.Paths
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *GetConversionPaths200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetConversionPaths200Response := _GetConversionPaths200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetConversionPaths200Response)
+	err = json.Unmarshal(data, &varGetConversionPaths200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetConversionPaths200Response(varGetConversionPaths200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "paths")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

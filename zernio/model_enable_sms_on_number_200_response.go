@@ -42,8 +42,11 @@ type EnableSmsOnNumber200Response struct {
 	RegistrationStatus NullableString                        `json:"registrationStatus,omitempty"`
 	Reusable           *EnableSmsOnNumber200ResponseReusable `json:"reusable,omitempty"`
 	// Human-readable explanation when `enabled` is false.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnableSmsOnNumber200Response EnableSmsOnNumber200Response
 
 // NewEnableSmsOnNumber200Response instantiates a new EnableSmsOnNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -619,7 +622,47 @@ func (o EnableSmsOnNumber200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableSmsOnNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varEnableSmsOnNumber200Response := _EnableSmsOnNumber200Response{}
+
+	err = json.Unmarshal(data, &varEnableSmsOnNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableSmsOnNumber200Response(varEnableSmsOnNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "smsCapable")
+		delete(additionalProperties, "mmsCapable")
+		delete(additionalProperties, "domesticOnly")
+		delete(additionalProperties, "notReady")
+		delete(additionalProperties, "pending")
+		delete(additionalProperties, "needsRegistration")
+		delete(additionalProperties, "alreadyRegistered")
+		delete(additionalProperties, "registrationStatus")
+		delete(additionalProperties, "reusable")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableSmsOnNumber200Response struct {

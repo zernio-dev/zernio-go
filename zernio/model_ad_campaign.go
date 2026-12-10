@@ -79,8 +79,11 @@ type AdCampaign struct {
 	// Creation time of the oldest ad in the campaign. On a campaign with no ads (`includeEmpty`), the campaign creation time on the platform, or null when the platform reports none.
 	EarliestAd NullableTime `json:"earliestAd,omitempty"`
 	// Creation time of the newest ad in the campaign. On a campaign with no ads (`includeEmpty`), the campaign creation time on the platform, or null when the platform reports none.
-	LatestAd NullableTime `json:"latestAd,omitempty"`
+	LatestAd             NullableTime `json:"latestAd,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdCampaign AdCampaign
 
 // NewAdCampaign instantiates a new AdCampaign object
 // This constructor will assign default values to properties that have it defined,
@@ -1480,7 +1483,66 @@ func (o AdCampaign) ToMap() (map[string]interface{}, error) {
 	if o.LatestAd.IsSet() {
 		toSerialize["latestAd"] = o.LatestAd.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdCampaign) UnmarshalJSON(data []byte) (err error) {
+	varAdCampaign := _AdCampaign{}
+
+	err = json.Unmarshal(data, &varAdCampaign)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdCampaign(varAdCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "statusReadAt")
+		delete(additionalProperties, "nativeSettings")
+		delete(additionalProperties, "configReadAt")
+		delete(additionalProperties, "campaignIssuesInfo")
+		delete(additionalProperties, "adCount")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "campaignBudget")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "isBudgetScheduleEnabled")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "platformAdAccountName")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "isSmartPlus")
+		delete(additionalProperties, "advertisingChannelType")
+		delete(additionalProperties, "platformObjective")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "earliestAd")
+		delete(additionalProperties, "latestAd")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdCampaign struct {

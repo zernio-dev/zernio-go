@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ChannelType{}
 
 // ChannelType Picks (`in`) or leaves out (`not_in`) objects by their Google campaign type. Google rules only.
 type ChannelType struct {
-	Field  string   `json:"field"`
-	Op     string   `json:"op"`
-	Values []string `json:"values"`
+	Field                string   `json:"field"`
+	Op                   string   `json:"op"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChannelType ChannelType
@@ -134,6 +134,11 @@ func (o ChannelType) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ChannelType) UnmarshalJSON(data []byte) (err error) {
 
 	varChannelType := _ChannelType{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChannelType)
+	err = json.Unmarshal(data, &varChannelType)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChannelType(varChannelType)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

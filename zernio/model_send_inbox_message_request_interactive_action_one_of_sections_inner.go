@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOfSectionsInn
 // SendInboxMessageRequestInteractiveActionOneOfSectionsInner struct for SendInboxMessageRequestInteractiveActionOneOfSectionsInner
 type SendInboxMessageRequestInteractiveActionOneOfSectionsInner struct {
 	// Optional section header (max 24 chars).
-	Title *string                                                               `json:"title,omitempty"`
-	Rows  []SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner `json:"rows"`
+	Title                *string                                                               `json:"title,omitempty"`
+	Rows                 []SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner `json:"rows"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOfSectionsInner SendInboxMessageRequestInteractiveActionOneOfSectionsInner
@@ -117,6 +117,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOfSectionsInner) ToMap() (map
 		toSerialize["title"] = o.Title
 	}
 	toSerialize["rows"] = o.Rows
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOfSectionsInner) UnmarshalJS
 
 	varSendInboxMessageRequestInteractiveActionOneOfSectionsInner := _SendInboxMessageRequestInteractiveActionOneOfSectionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOfSectionsInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOfSectionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOfSectionsInner(varSendInboxMessageRequestInteractiveActionOneOfSectionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

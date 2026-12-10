@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,6 +26,7 @@ type ConversionAuditReportServerSide struct {
 	Note    string                                        `json:"note"`
 	// The server-side path that collects on the site's own domain, when the scan saw one.
 	FirstPartyCollection *string `json:"firstPartyCollection,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportServerSide ConversionAuditReportServerSide
@@ -171,6 +171,11 @@ func (o ConversionAuditReportServerSide) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.FirstPartyCollection) {
 		toSerialize["firstPartyCollection"] = o.FirstPartyCollection
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *ConversionAuditReportServerSide) UnmarshalJSON(data []byte) (err error)
 
 	varConversionAuditReportServerSide := _ConversionAuditReportServerSide{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportServerSide)
+	err = json.Unmarshal(data, &varConversionAuditReportServerSide)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportServerSide(varConversionAuditReportServerSide)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "signals")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "firstPartyCollection")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

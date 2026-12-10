@@ -37,55 +37,35 @@ func GraphAutomationDefinitionAsCreateAutomationRequest(v *GraphAutomationDefini
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateAutomationRequest) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.AutomationDefinition)
-	if err == nil {
-		jsonAutomationDefinition, _ := json.Marshal(dst.AutomationDefinition)
-		if string(jsonAutomationDefinition) == "{}" { // empty struct
-			dst.AutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.AutomationDefinition); err != nil {
-				dst.AutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AutomationDefinition, validator.Validate),
+		fitVariant(data, &dst.GraphAutomationDefinition, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AutomationDefinition = nil
 	}
-
-	// try to unmarshal data into GraphAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.GraphAutomationDefinition)
-	if err == nil {
-		jsonGraphAutomationDefinition, _ := json.Marshal(dst.GraphAutomationDefinition)
-		if string(jsonGraphAutomationDefinition) == "{}" { // empty struct
-			dst.GraphAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.GraphAutomationDefinition); err != nil {
-				dst.GraphAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.GraphAutomationDefinition = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AutomationDefinition = nil
-		dst.GraphAutomationDefinition = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateAutomationRequest)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateAutomationRequest)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

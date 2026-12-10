@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadPhoneNumberStockAvailableStockTypesInner struct {
 	// local, mobile, national or toll_free.
 	NumberType string `json:"numberType"`
 	// Deliverable numbers at sweep time; first come, first served.
-	AvailableCount int32 `json:"availableCount"`
+	AvailableCount       int32 `json:"availableCount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPhoneNumberStockAvailableStockTypesInner WebhookPayloadPhoneNumberStockAvailableStockTypesInner
@@ -109,6 +109,11 @@ func (o WebhookPayloadPhoneNumberStockAvailableStockTypesInner) ToMap() (map[str
 	toSerialize := map[string]interface{}{}
 	toSerialize["numberType"] = o.NumberType
 	toSerialize["availableCount"] = o.AvailableCount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadPhoneNumberStockAvailableStockTypesInner) UnmarshalJSON(d
 
 	varWebhookPayloadPhoneNumberStockAvailableStockTypesInner := _WebhookPayloadPhoneNumberStockAvailableStockTypesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPhoneNumberStockAvailableStockTypesInner)
+	err = json.Unmarshal(data, &varWebhookPayloadPhoneNumberStockAvailableStockTypesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPhoneNumberStockAvailableStockTypesInner(varWebhookPayloadPhoneNumberStockAvailableStockTypesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "availableCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

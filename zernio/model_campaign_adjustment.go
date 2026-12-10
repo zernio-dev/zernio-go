@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -27,10 +26,11 @@ type CampaignAdjustment struct {
 	Kind          string `json:"kind"`
 	ParticipantId string `json:"participantId"`
 	// Positive credits the participant, negative claws back.
-	AmountCents int32     `json:"amountCents"`
-	Cause       string    `json:"cause"`
-	Actor       string    `json:"actor"`
-	CreatedAt   time.Time `json:"createdAt"`
+	AmountCents          int32     `json:"amountCents"`
+	Cause                string    `json:"cause"`
+	Actor                string    `json:"actor"`
+	CreatedAt            time.Time `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignAdjustment CampaignAdjustment
@@ -244,6 +244,11 @@ func (o CampaignAdjustment) ToMap() (map[string]interface{}, error) {
 	toSerialize["cause"] = o.Cause
 	toSerialize["actor"] = o.Actor
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -277,15 +282,26 @@ func (o *CampaignAdjustment) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignAdjustment := _CampaignAdjustment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignAdjustment)
+	err = json.Unmarshal(data, &varCampaignAdjustment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignAdjustment(varCampaignAdjustment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "cause")
+		delete(additionalProperties, "actor")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

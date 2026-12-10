@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &InsightMetricsResponseMetaUnavailableMetricsInner{}
 
 // InsightMetricsResponseMetaUnavailableMetricsInner struct for InsightMetricsResponseMetaUnavailableMetricsInner
 type InsightMetricsResponseMetaUnavailableMetricsInner struct {
-	Metric  string `json:"metric"`
-	Reason  string `json:"reason"`
-	Message string `json:"message"`
+	Metric               string `json:"metric"`
+	Reason               string `json:"reason"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InsightMetricsResponseMetaUnavailableMetricsInner InsightMetricsResponseMetaUnavailableMetricsInner
@@ -134,6 +134,11 @@ func (o InsightMetricsResponseMetaUnavailableMetricsInner) ToMap() (map[string]i
 	toSerialize["metric"] = o.Metric
 	toSerialize["reason"] = o.Reason
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *InsightMetricsResponseMetaUnavailableMetricsInner) UnmarshalJSON(data [
 
 	varInsightMetricsResponseMetaUnavailableMetricsInner := _InsightMetricsResponseMetaUnavailableMetricsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightMetricsResponseMetaUnavailableMetricsInner)
+	err = json.Unmarshal(data, &varInsightMetricsResponseMetaUnavailableMetricsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightMetricsResponseMetaUnavailableMetricsInner(varInsightMetricsResponseMetaUnavailableMetricsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type ImapDiscoverySmtp struct {
 	Host *string `json:"host,omitempty"`
 	Port *int32  `json:"port,omitempty"`
 	// tls from the first byte (993, 465) or STARTTLS on a plain port (143, 587).
-	Security *string `json:"security,omitempty"`
+	Security             *string `json:"security,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscoverySmtp ImapDiscoverySmtp
 
 // NewImapDiscoverySmtp instantiates a new ImapDiscoverySmtp object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ImapDiscoverySmtp) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Security) {
 		toSerialize["security"] = o.Security
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscoverySmtp) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscoverySmtp := _ImapDiscoverySmtp{}
+
+	err = json.Unmarshal(data, &varImapDiscoverySmtp)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscoverySmtp(varImapDiscoverySmtp)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "port")
+		delete(additionalProperties, "security")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscoverySmtp struct {

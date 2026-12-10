@@ -20,9 +20,12 @@ var _ MappedNullable = &CalendarEventReminders{}
 
 // CalendarEventReminders struct for CalendarEventReminders
 type CalendarEventReminders struct {
-	UseDefault *bool                                  `json:"useDefault,omitempty"`
-	Overrides  []CalendarEventRemindersOverridesInner `json:"overrides,omitempty"`
+	UseDefault           *bool                                  `json:"useDefault,omitempty"`
+	Overrides            []CalendarEventRemindersOverridesInner `json:"overrides,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarEventReminders CalendarEventReminders
 
 // NewCalendarEventReminders instantiates a new CalendarEventReminders object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CalendarEventReminders) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Overrides) {
 		toSerialize["overrides"] = o.Overrides
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarEventReminders) UnmarshalJSON(data []byte) (err error) {
+	varCalendarEventReminders := _CalendarEventReminders{}
+
+	err = json.Unmarshal(data, &varCalendarEventReminders)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarEventReminders(varCalendarEventReminders)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "useDefault")
+		delete(additionalProperties, "overrides")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarEventReminders struct {

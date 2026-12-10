@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type CreatorCampaignAdResults struct {
 	// Posts that run as ads or had a launch, biggest spend first. An ad belongs to the post it was launched from, else to the post it runs (boosted post, effective Instagram media, Spark item).
 	Submissions []CreatorCampaignAdResultsSubmissionsInner `json:"submissions"`
 	// Creators whose posts run as ads, ranked by `rankBy`.
-	Creators     []CreatorCampaignAdResultsCreatorsInner `json:"creators"`
-	Capabilities CreatorCampaignAdResultsCapabilities    `json:"capabilities"`
+	Creators             []CreatorCampaignAdResultsCreatorsInner `json:"creators"`
+	Capabilities         CreatorCampaignAdResultsCapabilities    `json:"capabilities"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResults CreatorCampaignAdResults
@@ -190,6 +190,11 @@ func (o CreatorCampaignAdResults) ToMap() (map[string]interface{}, error) {
 	toSerialize["submissions"] = o.Submissions
 	toSerialize["creators"] = o.Creators
 	toSerialize["capabilities"] = o.Capabilities
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -221,15 +226,24 @@ func (o *CreatorCampaignAdResults) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignAdResults := _CreatorCampaignAdResults{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResults)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResults)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResults(varCreatorCampaignAdResults)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "submissions")
+		delete(additionalProperties, "creators")
+		delete(additionalProperties, "capabilities")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

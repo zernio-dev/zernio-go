@@ -24,8 +24,11 @@ type EmailCapabilitiesDrafts struct {
 	// Edits the user makes in their mail client show up in the draft you read back.
 	ClientEditsVisible *bool `json:"clientEditsVisible,omitempty"`
 	// Drafts carry a `version` for `If-Match`.
-	Versioned *bool `json:"versioned,omitempty"`
+	Versioned            *bool `json:"versioned,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesDrafts EmailCapabilitiesDrafts
 
 // NewEmailCapabilitiesDrafts instantiates a new EmailCapabilitiesDrafts object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o EmailCapabilitiesDrafts) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Versioned) {
 		toSerialize["versioned"] = o.Versioned
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesDrafts) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesDrafts := _EmailCapabilitiesDrafts{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesDrafts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesDrafts(varEmailCapabilitiesDrafts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "supported")
+		delete(additionalProperties, "clientEditsVisible")
+		delete(additionalProperties, "versioned")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesDrafts struct {

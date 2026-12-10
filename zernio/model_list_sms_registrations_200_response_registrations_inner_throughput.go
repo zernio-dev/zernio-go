@@ -20,10 +20,13 @@ var _ MappedNullable = &ListSmsRegistrations200ResponseRegistrationsInnerThrough
 
 // ListSmsRegistrations200ResponseRegistrationsInnerThroughput Carrier throughput tier derived from the trust score.
 type ListSmsRegistrations200ResponseRegistrationsInnerThroughput struct {
-	Label        *string  `json:"label,omitempty"`
-	SmsPerMinute *float32 `json:"smsPerMinute,omitempty"`
-	SmsPerDay    *float32 `json:"smsPerDay,omitempty"`
+	Label                *string  `json:"label,omitempty"`
+	SmsPerMinute         *float32 `json:"smsPerMinute,omitempty"`
+	SmsPerDay            *float32 `json:"smsPerDay,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsRegistrations200ResponseRegistrationsInnerThroughput ListSmsRegistrations200ResponseRegistrationsInnerThroughput
 
 // NewListSmsRegistrations200ResponseRegistrationsInnerThroughput instantiates a new ListSmsRegistrations200ResponseRegistrationsInnerThroughput object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListSmsRegistrations200ResponseRegistrationsInnerThroughput) ToMap() (ma
 	if !IsNil(o.SmsPerDay) {
 		toSerialize["smsPerDay"] = o.SmsPerDay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsRegistrations200ResponseRegistrationsInnerThroughput) UnmarshalJSON(data []byte) (err error) {
+	varListSmsRegistrations200ResponseRegistrationsInnerThroughput := _ListSmsRegistrations200ResponseRegistrationsInnerThroughput{}
+
+	err = json.Unmarshal(data, &varListSmsRegistrations200ResponseRegistrationsInnerThroughput)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsRegistrations200ResponseRegistrationsInnerThroughput(varListSmsRegistrations200ResponseRegistrationsInnerThroughput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "smsPerMinute")
+		delete(additionalProperties, "smsPerDay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsRegistrations200ResponseRegistrationsInnerThroughput struct {

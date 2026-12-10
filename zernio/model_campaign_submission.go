@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -78,9 +77,10 @@ type CampaignSubmission struct {
 	// Approved cents whose hold is over, so payable or already paid out. 0 unless approved.
 	ReleasedCents int32 `json:"releasedCents"`
 	// What rejecting this post could not take back now: releasedCents beyond the creator's payable balance. It stays paid; the dashboard warns before such a reject.
-	PaidOutCents int32                    `json:"paidOutCents"`
-	Window       CampaignSubmissionWindow `json:"window"`
-	Post         CampaignSubmissionPost   `json:"post"`
+	PaidOutCents         int32                    `json:"paidOutCents"`
+	Window               CampaignSubmissionWindow `json:"window"`
+	Post                 CampaignSubmissionPost   `json:"post"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmission CampaignSubmission
@@ -1247,6 +1247,11 @@ func (o CampaignSubmission) ToMap() (map[string]interface{}, error) {
 	toSerialize["paidOutCents"] = o.PaidOutCents
 	toSerialize["window"] = o.Window
 	toSerialize["post"] = o.Post
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1314,15 +1319,61 @@ func (o *CampaignSubmission) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSubmission := _CampaignSubmission{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmission)
+	err = json.Unmarshal(data, &varCampaignSubmission)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmission(varCampaignSubmission)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creatorId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "hasSparkCode")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "externalPostId")
+		delete(additionalProperties, "trackingWindowId")
+		delete(additionalProperties, "mediaHash")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "postPublishedAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "rejectReason")
+		delete(additionalProperties, "reviewRound")
+		delete(additionalProperties, "reviewedBy")
+		delete(additionalProperties, "reviewedAt")
+		delete(additionalProperties, "viewsAtSubmission")
+		delete(additionalProperties, "viewsLatest")
+		delete(additionalProperties, "viewsEligible")
+		delete(additionalProperties, "engagementsLatest")
+		delete(additionalProperties, "viewsPaid")
+		delete(additionalProperties, "paidViewsReadAt")
+		delete(additionalProperties, "lastAccruedViews")
+		delete(additionalProperties, "accruedCents")
+		delete(additionalProperties, "approvedCents")
+		delete(additionalProperties, "viewBonusCents")
+		delete(additionalProperties, "authenticityScore")
+		delete(additionalProperties, "authenticityConfidence")
+		delete(additionalProperties, "flags")
+		delete(additionalProperties, "draftId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "authenticity")
+		delete(additionalProperties, "earnedCents")
+		delete(additionalProperties, "releasedCents")
+		delete(additionalProperties, "paidOutCents")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "post")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

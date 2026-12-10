@@ -41,8 +41,11 @@ type CalendarEventFields struct {
 	// String pairs stored on the event and returned on reads, on Google and Microsoft.
 	Metadata map[string]string `json:"metadata,omitempty"`
 	// Who gets an invitation or update email for this write: everyone, only guests outside the organizer's domain, or nobody. Google only; Outlook always notifies, so `external` and `none` answer 400 `unsupported_for_provider` on a Microsoft account.
-	NotifyParticipants *string `json:"notifyParticipants,omitempty"`
+	NotifyParticipants   *string `json:"notifyParticipants,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarEventFields CalendarEventFields
 
 // NewCalendarEventFields instantiates a new CalendarEventFields object
 // This constructor will assign default values to properties that have it defined,
@@ -600,7 +603,47 @@ func (o CalendarEventFields) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NotifyParticipants) {
 		toSerialize["notifyParticipants"] = o.NotifyParticipants
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarEventFields) UnmarshalJSON(data []byte) (err error) {
+	varCalendarEventFields := _CalendarEventFields{}
+
+	err = json.Unmarshal(data, &varCalendarEventFields)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarEventFields(varCalendarEventFields)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "allDay")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "recurrence")
+		delete(additionalProperties, "reminders")
+		delete(additionalProperties, "conferencing")
+		delete(additionalProperties, "busy")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "notifyParticipants")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarEventFields struct {

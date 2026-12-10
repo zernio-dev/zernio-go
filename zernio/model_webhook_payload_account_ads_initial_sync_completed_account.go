@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,6 +36,7 @@ type WebhookPayloadAccountAdsInitialSyncCompletedAccount struct {
 	PlatformAdAccountId *string `json:"platformAdAccountId,omitempty"`
 	// Every ad-account ID that the connected token could see at discovery time. Useful for \"we synced ads from these accounts\" UX without a follow-up API call. Empty array when the token had no ad-account visibility.
 	PlatformAdAccountIds []string `json:"platformAdAccountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountAdsInitialSyncCompletedAccount WebhookPayloadAccountAdsInitialSyncCompletedAccount
@@ -369,6 +369,11 @@ func (o WebhookPayloadAccountAdsInitialSyncCompletedAccount) ToMap() (map[string
 	if !IsNil(o.PlatformAdAccountIds) {
 		toSerialize["platformAdAccountIds"] = o.PlatformAdAccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -399,15 +404,28 @@ func (o *WebhookPayloadAccountAdsInitialSyncCompletedAccount) UnmarshalJSON(data
 
 	varWebhookPayloadAccountAdsInitialSyncCompletedAccount := _WebhookPayloadAccountAdsInitialSyncCompletedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountAdsInitialSyncCompletedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountAdsInitialSyncCompletedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountAdsInitialSyncCompletedAccount(varWebhookPayloadAccountAdsInitialSyncCompletedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "platformUserId")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "platformAdAccountIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type GetCampaignAdSchedule200ResponsePerformance struct {
 	// One entry per day that delivered, Monday first.
 	ByDayOfWeek []GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner `json:"byDayOfWeek,omitempty"`
 	// One entry per hour that delivered, 0-23 in the account time zone.
-	ByHour []GetCampaignAdSchedule200ResponsePerformanceByHourInner `json:"byHour,omitempty"`
+	ByHour               []GetCampaignAdSchedule200ResponsePerformanceByHourInner `json:"byHour,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignAdSchedule200ResponsePerformance GetCampaignAdSchedule200ResponsePerformance
 
 // NewGetCampaignAdSchedule200ResponsePerformance instantiates a new GetCampaignAdSchedule200ResponsePerformance object
 // This constructor will assign default values to properties that have it defined,
@@ -171,7 +174,35 @@ func (o GetCampaignAdSchedule200ResponsePerformance) ToMap() (map[string]interfa
 	if !IsNil(o.ByHour) {
 		toSerialize["byHour"] = o.ByHour
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignAdSchedule200ResponsePerformance) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignAdSchedule200ResponsePerformance := _GetCampaignAdSchedule200ResponsePerformance{}
+
+	err = json.Unmarshal(data, &varGetCampaignAdSchedule200ResponsePerformance)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignAdSchedule200ResponsePerformance(varGetCampaignAdSchedule200ResponsePerformance)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "windowDays")
+		delete(additionalProperties, "byDayOfWeek")
+		delete(additionalProperties, "byHour")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignAdSchedule200ResponsePerformance struct {

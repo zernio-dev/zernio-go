@@ -20,9 +20,12 @@ var _ MappedNullable = &ListEmailSendAs200Response{}
 
 // ListEmailSendAs200Response struct for ListEmailSendAs200Response
 type ListEmailSendAs200Response struct {
-	Data []EmailSendAs                   `json:"data,omitempty"`
-	Meta *ListEmailSendAs200ResponseMeta `json:"meta,omitempty"`
+	Data                 []EmailSendAs                   `json:"data,omitempty"`
+	Meta                 *ListEmailSendAs200ResponseMeta `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEmailSendAs200Response ListEmailSendAs200Response
 
 // NewListEmailSendAs200Response instantiates a new ListEmailSendAs200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListEmailSendAs200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEmailSendAs200Response) UnmarshalJSON(data []byte) (err error) {
+	varListEmailSendAs200Response := _ListEmailSendAs200Response{}
+
+	err = json.Unmarshal(data, &varListEmailSendAs200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEmailSendAs200Response(varListEmailSendAs200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEmailSendAs200Response struct {

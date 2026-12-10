@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type PostPublishIncompleteResponsePlatformResultsInner struct {
 	// Per-platform status: pending, processing, published, failed, cancelled, uploading.
 	Status string `json:"status"`
 	// Failure detail for this platform, or null when it did not fail.
-	Error NullableString `json:"error"`
+	Error                NullableString `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostPublishIncompleteResponsePlatformResultsInner PostPublishIncompleteResponsePlatformResultsInner
@@ -139,6 +139,11 @@ func (o PostPublishIncompleteResponsePlatformResultsInner) ToMap() (map[string]i
 	toSerialize["platform"] = o.Platform
 	toSerialize["status"] = o.Status
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -168,15 +173,22 @@ func (o *PostPublishIncompleteResponsePlatformResultsInner) UnmarshalJSON(data [
 
 	varPostPublishIncompleteResponsePlatformResultsInner := _PostPublishIncompleteResponsePlatformResultsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostPublishIncompleteResponsePlatformResultsInner)
+	err = json.Unmarshal(data, &varPostPublishIncompleteResponsePlatformResultsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostPublishIncompleteResponsePlatformResultsInner(varPostPublishIncompleteResponsePlatformResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

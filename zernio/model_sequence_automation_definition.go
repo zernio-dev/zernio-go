@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,8 +27,9 @@ type SequenceAutomationDefinition struct {
 	Status  *string                             `json:"status,omitempty"`
 	Trigger SequenceAutomationDefinitionTrigger `json:"trigger"`
 	// At least one step for an active sequence. Steps change only while it is a draft or paused.
-	Steps  []AutomationSequenceStep            `json:"steps"`
-	Limits *SequenceAutomationDefinitionLimits `json:"limits,omitempty"`
+	Steps                []AutomationSequenceStep            `json:"steps"`
+	Limits               *SequenceAutomationDefinitionLimits `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SequenceAutomationDefinition SequenceAutomationDefinition
@@ -248,6 +248,11 @@ func (o SequenceAutomationDefinition) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -277,15 +282,25 @@ func (o *SequenceAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varSequenceAutomationDefinition := _SequenceAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSequenceAutomationDefinition)
+	err = json.Unmarshal(data, &varSequenceAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SequenceAutomationDefinition(varSequenceAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

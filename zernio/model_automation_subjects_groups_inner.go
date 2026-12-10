@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &AutomationSubjectsGroupsInner{}
 // AutomationSubjectsGroupsInner struct for AutomationSubjectsGroupsInner
 type AutomationSubjectsGroupsInner struct {
 	// Unique within the rule.
-	Name    string               `json:"name"`
-	Filters []AutomationAdFilter `json:"filters"`
+	Name                 string               `json:"name"`
+	Filters              []AutomationAdFilter `json:"filters"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationSubjectsGroupsInner AutomationSubjectsGroupsInner
@@ -108,6 +108,11 @@ func (o AutomationSubjectsGroupsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["filters"] = o.Filters
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AutomationSubjectsGroupsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationSubjectsGroupsInner := _AutomationSubjectsGroupsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationSubjectsGroupsInner)
+	err = json.Unmarshal(data, &varAutomationSubjectsGroupsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationSubjectsGroupsInner(varAutomationSubjectsGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "filters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

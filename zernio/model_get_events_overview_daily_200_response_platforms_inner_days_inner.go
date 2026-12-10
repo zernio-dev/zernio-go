@@ -20,10 +20,13 @@ var _ MappedNullable = &GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner
 
 // GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner struct for GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner
 type GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner struct {
-	Day      *string `json:"day,omitempty"`
-	Sent     *int32  `json:"sent,omitempty"`
-	Accepted *int32  `json:"accepted,omitempty"`
+	Day                  *string `json:"day,omitempty"`
+	Sent                 *int32  `json:"sent,omitempty"`
+	Accepted             *int32  `json:"accepted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner
 
 // NewGetEventsOverviewDaily200ResponsePlatformsInnerDaysInner instantiates a new GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner) ToMap() (map[s
 	if !IsNil(o.Accepted) {
 		toSerialize["accepted"] = o.Accepted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponsePlatformsInnerDaysInner := _GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponsePlatformsInnerDaysInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner(varGetEventsOverviewDaily200ResponsePlatformsInnerDaysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "accepted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponsePlatformsInnerDaysInner struct {

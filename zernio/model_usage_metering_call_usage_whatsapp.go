@@ -20,9 +20,12 @@ var _ MappedNullable = &UsageMeteringCallUsageWhatsapp{}
 
 // UsageMeteringCallUsageWhatsapp struct for UsageMeteringCallUsageWhatsapp
 type UsageMeteringCallUsageWhatsapp struct {
-	Count   *int32 `json:"count,omitempty"`
-	Minutes *int32 `json:"minutes,omitempty"`
+	Count                *int32 `json:"count,omitempty"`
+	Minutes              *int32 `json:"minutes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringCallUsageWhatsapp UsageMeteringCallUsageWhatsapp
 
 // NewUsageMeteringCallUsageWhatsapp instantiates a new UsageMeteringCallUsageWhatsapp object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UsageMeteringCallUsageWhatsapp) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Minutes) {
 		toSerialize["minutes"] = o.Minutes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringCallUsageWhatsapp) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringCallUsageWhatsapp := _UsageMeteringCallUsageWhatsapp{}
+
+	err = json.Unmarshal(data, &varUsageMeteringCallUsageWhatsapp)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringCallUsageWhatsapp(varUsageMeteringCallUsageWhatsapp)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "minutes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringCallUsageWhatsapp struct {

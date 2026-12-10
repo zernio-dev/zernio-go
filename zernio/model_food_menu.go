@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type FoodMenu struct {
 	// Cuisine types (e.g. AMERICAN, ITALIAN, JAPANESE)
 	Cuisines []string `json:"cuisines,omitempty"`
 	// URL of the original menu source
-	SourceUrl *string `json:"sourceUrl,omitempty"`
+	SourceUrl            *string `json:"sourceUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FoodMenu FoodMenu
@@ -190,6 +190,11 @@ func (o FoodMenu) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SourceUrl) {
 		toSerialize["sourceUrl"] = o.SourceUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -217,15 +222,23 @@ func (o *FoodMenu) UnmarshalJSON(data []byte) (err error) {
 
 	varFoodMenu := _FoodMenu{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFoodMenu)
+	err = json.Unmarshal(data, &varFoodMenu)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FoodMenu(varFoodMenu)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "sections")
+		delete(additionalProperties, "cuisines")
+		delete(additionalProperties, "sourceUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

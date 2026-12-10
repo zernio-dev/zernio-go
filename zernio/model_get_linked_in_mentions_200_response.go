@@ -31,8 +31,11 @@ type GetLinkedInMentions200Response struct {
 	// The vanity name/slug (only for organization mentions)
 	VanityName *string `json:"vanityName,omitempty"`
 	// Only present for person mentions when displayName was not provided and the real name could not be resolved from LinkedIn
-	Warning *string `json:"warning,omitempty"`
+	Warning              *string `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInMentions200Response GetLinkedInMentions200Response
 
 // NewGetLinkedInMentions200Response instantiates a new GetLinkedInMentions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o GetLinkedInMentions200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInMentions200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInMentions200Response := _GetLinkedInMentions200Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInMentions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInMentions200Response(varGetLinkedInMentions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "urn")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "mentionFormat")
+		delete(additionalProperties, "vanityName")
+		delete(additionalProperties, "warning")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInMentions200Response struct {

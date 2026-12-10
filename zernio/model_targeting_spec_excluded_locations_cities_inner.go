@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type TargetingSpecExcludedLocationsCitiesInner struct {
 	// Radius around the excluded city. Requires distanceUnit.
 	Radius *float32 `json:"radius,omitempty"`
 	// Required if radius is set.
-	DistanceUnit *string `json:"distanceUnit,omitempty"`
+	DistanceUnit         *string `json:"distanceUnit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TargetingSpecExcludedLocationsCitiesInner TargetingSpecExcludedLocationsCitiesInner
@@ -154,6 +154,11 @@ func (o TargetingSpecExcludedLocationsCitiesInner) ToMap() (map[string]interface
 	if !IsNil(o.DistanceUnit) {
 		toSerialize["distanceUnit"] = o.DistanceUnit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *TargetingSpecExcludedLocationsCitiesInner) UnmarshalJSON(data []byte) (
 
 	varTargetingSpecExcludedLocationsCitiesInner := _TargetingSpecExcludedLocationsCitiesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTargetingSpecExcludedLocationsCitiesInner)
+	err = json.Unmarshal(data, &varTargetingSpecExcludedLocationsCitiesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TargetingSpecExcludedLocationsCitiesInner(varTargetingSpecExcludedLocationsCitiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "radius")
+		delete(additionalProperties, "distanceUnit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

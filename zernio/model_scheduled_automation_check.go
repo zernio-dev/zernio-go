@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,9 +32,10 @@ type ScheduledAutomationCheck struct {
 	// The oldest analytics sync among the posts judged: their numbers are as of then.
 	AnalyticsSyncedAt NullableTime `json:"analyticsSyncedAt"`
 	// Up to 20 matching posts.
-	Matched []ScheduledAutomationCheckMatchedInner `json:"matched"`
-	Actions []ScheduledAutomationCheckActionsInner `json:"actions"`
-	Error   NullableString                         `json:"error"`
+	Matched              []ScheduledAutomationCheckMatchedInner `json:"matched"`
+	Actions              []ScheduledAutomationCheckActionsInner `json:"actions"`
+	Error                NullableString                         `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ScheduledAutomationCheck ScheduledAutomationCheck
@@ -305,6 +305,11 @@ func (o ScheduledAutomationCheck) ToMap() (map[string]interface{}, error) {
 	toSerialize["matched"] = o.Matched
 	toSerialize["actions"] = o.Actions
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -340,15 +345,28 @@ func (o *ScheduledAutomationCheck) UnmarshalJSON(data []byte) (err error) {
 
 	varScheduledAutomationCheck := _ScheduledAutomationCheck{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varScheduledAutomationCheck)
+	err = json.Unmarshal(data, &varScheduledAutomationCheck)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ScheduledAutomationCheck(varScheduledAutomationCheck)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "evaluated")
+		delete(additionalProperties, "analyticsSyncedAt")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

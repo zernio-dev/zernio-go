@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,6 +36,7 @@ type AdMetricRow struct {
 	BreakdownsRange         interface{}            `json:"breakdownsRange,omitempty"`
 	BreakdownErrors         []interface{}          `json:"breakdownErrors,omitempty"`
 	BreakdownDroppedMetrics map[string][]string    `json:"breakdownDroppedMetrics,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _AdMetricRow AdMetricRow
@@ -472,6 +472,11 @@ func (o AdMetricRow) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BreakdownDroppedMetrics) {
 		toSerialize["breakdownDroppedMetrics"] = o.BreakdownDroppedMetrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -504,15 +509,32 @@ func (o *AdMetricRow) UnmarshalJSON(data []byte) (err error) {
 
 	varAdMetricRow := _AdMetricRow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdMetricRow)
+	err = json.Unmarshal(data, &varAdMetricRow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdMetricRow(varAdMetricRow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "breakdowns")
+		delete(additionalProperties, "unsupportedBreakdowns")
+		delete(additionalProperties, "breakdownHints")
+		delete(additionalProperties, "breakdownsRange")
+		delete(additionalProperties, "breakdownErrors")
+		delete(additionalProperties, "breakdownDroppedMetrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

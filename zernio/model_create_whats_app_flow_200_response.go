@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateWhatsAppFlow200Response{}
 
 // CreateWhatsAppFlow200Response struct for CreateWhatsAppFlow200Response
 type CreateWhatsAppFlow200Response struct {
-	Success *bool                              `json:"success,omitempty"`
-	Flow    *CreateWhatsAppFlow200ResponseFlow `json:"flow,omitempty"`
+	Success              *bool                              `json:"success,omitempty"`
+	Flow                 *CreateWhatsAppFlow200ResponseFlow `json:"flow,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppFlow200Response CreateWhatsAppFlow200Response
 
 // NewCreateWhatsAppFlow200Response instantiates a new CreateWhatsAppFlow200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateWhatsAppFlow200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Flow) {
 		toSerialize["flow"] = o.Flow
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppFlow200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppFlow200Response := _CreateWhatsAppFlow200Response{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppFlow200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppFlow200Response(varCreateWhatsAppFlow200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "flow")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppFlow200Response struct {

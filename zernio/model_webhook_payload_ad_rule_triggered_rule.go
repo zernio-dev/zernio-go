@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type WebhookPayloadAdRuleTriggeredRule struct {
 	// Whether the rule evaluates campaigns, ad sets, ads, Google keywords or Google search terms.
 	Level string `json:"level"`
 	// Platform-native ad account ID the rule watches.
-	PlatformAdAccountId string `json:"platformAdAccountId"`
+	PlatformAdAccountId  string `json:"platformAdAccountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdRuleTriggeredRule WebhookPayloadAdRuleTriggeredRule
@@ -164,6 +164,11 @@ func (o WebhookPayloadAdRuleTriggeredRule) ToMap() (map[string]interface{}, erro
 	toSerialize["name"] = o.Name
 	toSerialize["level"] = o.Level
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *WebhookPayloadAdRuleTriggeredRule) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadAdRuleTriggeredRule := _WebhookPayloadAdRuleTriggeredRule{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdRuleTriggeredRule)
+	err = json.Unmarshal(data, &varWebhookPayloadAdRuleTriggeredRule)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdRuleTriggeredRule(varWebhookPayloadAdRuleTriggeredRule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "platformAdAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,9 +37,10 @@ type ListCampaignOrders200ResponseOrdersInner struct {
 	SalesCents       int32          `json:"salesCents"`
 	RefundedCents    int32          `json:"refundedCents"`
 	// Commission the order holds now, net of refunds.
-	CommissionCents int32        `json:"commissionCents"`
-	OrderCreatedAt  time.Time    `json:"orderCreatedAt"`
-	ApprovedAt      NullableTime `json:"approvedAt"`
+	CommissionCents      int32        `json:"commissionCents"`
+	OrderCreatedAt       time.Time    `json:"orderCreatedAt"`
+	ApprovedAt           NullableTime `json:"approvedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignOrders200ResponseOrdersInner ListCampaignOrders200ResponseOrdersInner
@@ -474,6 +474,11 @@ func (o ListCampaignOrders200ResponseOrdersInner) ToMap() (map[string]interface{
 	toSerialize["commissionCents"] = o.CommissionCents
 	toSerialize["orderCreatedAt"] = o.OrderCreatedAt
 	toSerialize["approvedAt"] = o.ApprovedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -515,15 +520,34 @@ func (o *ListCampaignOrders200ResponseOrdersInner) UnmarshalJSON(data []byte) (e
 
 	varListCampaignOrders200ResponseOrdersInner := _ListCampaignOrders200ResponseOrdersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignOrders200ResponseOrdersInner)
+	err = json.Unmarshal(data, &varListCampaignOrders200ResponseOrdersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignOrders200ResponseOrdersInner(varListCampaignOrders200ResponseOrdersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platformOrderId")
+		delete(additionalProperties, "orderNumber")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creatorName")
+		delete(additionalProperties, "creatorAvatarUrl")
+		delete(additionalProperties, "matchedBy")
+		delete(additionalProperties, "discountCode")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "salesCents")
+		delete(additionalProperties, "refundedCents")
+		delete(additionalProperties, "commissionCents")
+		delete(additionalProperties, "orderCreatedAt")
+		delete(additionalProperties, "approvedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

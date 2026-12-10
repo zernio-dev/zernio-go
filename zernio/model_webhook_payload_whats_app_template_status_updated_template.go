@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate struct {
 	// New status. Forwarded verbatim from Meta's `event` field. `PENDING_DELETION` is the 24h-grace state after a delete request before the template is actually removed.
 	Status string `json:"status"`
 	// Meta's free-form reason for the transition. `\"NONE\"` on approval; an explanation string on rejection.
-	Reason string `json:"reason"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate
@@ -193,6 +193,11 @@ func (o WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate) ToMap() (map[string
 	toSerialize["language"] = o.Language
 	toSerialize["status"] = o.Status
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -224,15 +229,24 @@ func (o *WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate) UnmarshalJSON(data
 
 	varWebhookPayloadWhatsAppTemplateStatusUpdatedTemplate := _WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppTemplateStatusUpdatedTemplate)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppTemplateStatusUpdatedTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppTemplateStatusUpdatedTemplate(varWebhookPayloadWhatsAppTemplateStatusUpdatedTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "templateId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

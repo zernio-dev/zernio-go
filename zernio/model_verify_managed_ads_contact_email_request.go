@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type VerifyManagedAdsContactEmailRequest struct {
 	// The 6 digits from the confirmation email.
 	Code string `json:"code" validate:"regexp=^\\\\d{6}$"`
 	// Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.
-	EnrollmentId *string `json:"enrollmentId,omitempty"`
+	EnrollmentId         *string `json:"enrollmentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyManagedAdsContactEmailRequest VerifyManagedAdsContactEmailRequest
@@ -118,6 +118,11 @@ func (o VerifyManagedAdsContactEmailRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.EnrollmentId) {
 		toSerialize["enrollmentId"] = o.EnrollmentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *VerifyManagedAdsContactEmailRequest) UnmarshalJSON(data []byte) (err er
 
 	varVerifyManagedAdsContactEmailRequest := _VerifyManagedAdsContactEmailRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyManagedAdsContactEmailRequest)
+	err = json.Unmarshal(data, &varVerifyManagedAdsContactEmailRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyManagedAdsContactEmailRequest(varVerifyManagedAdsContactEmailRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "enrollmentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

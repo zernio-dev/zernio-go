@@ -20,12 +20,15 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseSpecialHoursS
 
 // GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner struct for GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner
 type GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner struct {
-	StartDate *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInnerStartDate `json:"startDate,omitempty"`
-	EndDate   *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInnerStartDate `json:"endDate,omitempty"`
-	OpenTime  *string                                                                                  `json:"openTime,omitempty"`
-	CloseTime *string                                                                                  `json:"closeTime,omitempty"`
-	Closed    *bool                                                                                    `json:"closed,omitempty"`
+	StartDate            *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInnerStartDate `json:"startDate,omitempty"`
+	EndDate              *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInnerStartDate `json:"endDate,omitempty"`
+	OpenTime             *string                                                                                  `json:"openTime,omitempty"`
+	CloseTime            *string                                                                                  `json:"closeTime,omitempty"`
+	Closed               *bool                                                                                    `json:"closed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner
 
 // NewGetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner instantiates a new GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriod
 	if !IsNil(o.Closed) {
 		toSerialize["closed"] = o.Closed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner := _GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner(varGetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "openTime")
+		delete(additionalProperties, "closeTime")
+		delete(additionalProperties, "closed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner struct {

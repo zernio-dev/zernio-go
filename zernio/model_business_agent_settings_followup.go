@@ -23,7 +23,10 @@ type BusinessAgentSettingsFollowup struct {
 	Enabled                   *bool   `json:"enabled,omitempty"`
 	FollowupIntervalInSeconds *int32  `json:"followup_interval_in_seconds,omitempty"`
 	Message                   *string `json:"message,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _BusinessAgentSettingsFollowup BusinessAgentSettingsFollowup
 
 // NewBusinessAgentSettingsFollowup instantiates a new BusinessAgentSettingsFollowup object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BusinessAgentSettingsFollowup) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentSettingsFollowup) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentSettingsFollowup := _BusinessAgentSettingsFollowup{}
+
+	err = json.Unmarshal(data, &varBusinessAgentSettingsFollowup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentSettingsFollowup(varBusinessAgentSettingsFollowup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "followup_interval_in_seconds")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentSettingsFollowup struct {

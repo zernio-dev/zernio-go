@@ -21,9 +21,12 @@ var _ MappedNullable = &ListVoiceCalls200Response{}
 
 // ListVoiceCalls200Response struct for ListVoiceCalls200Response
 type ListVoiceCalls200Response struct {
-	Calls      []CallRecord `json:"calls,omitempty"`
-	NextCursor NullableTime `json:"nextCursor,omitempty"`
+	Calls                []CallRecord `json:"calls,omitempty"`
+	NextCursor           NullableTime `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListVoiceCalls200Response ListVoiceCalls200Response
 
 // NewListVoiceCalls200Response instantiates a new ListVoiceCalls200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o ListVoiceCalls200Response) ToMap() (map[string]interface{}, error) {
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListVoiceCalls200Response) UnmarshalJSON(data []byte) (err error) {
+	varListVoiceCalls200Response := _ListVoiceCalls200Response{}
+
+	err = json.Unmarshal(data, &varListVoiceCalls200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListVoiceCalls200Response(varListVoiceCalls200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListVoiceCalls200Response struct {

@@ -27,8 +27,11 @@ type CreateImessageOptInLink200ResponseLink struct {
 	Sms      NullableString `json:"sms,omitempty"`
 	Whatsapp NullableString `json:"whatsapp,omitempty"`
 	// Hosted landing URL that picks the right scheme for the device
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateImessageOptInLink200ResponseLink CreateImessageOptInLink200ResponseLink
 
 // NewCreateImessageOptInLink200ResponseLink instantiates a new CreateImessageOptInLink200ResponseLink object
 // This constructor will assign default values to properties that have it defined,
@@ -254,7 +257,37 @@ func (o CreateImessageOptInLink200ResponseLink) ToMap() (map[string]interface{},
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateImessageOptInLink200ResponseLink) UnmarshalJSON(data []byte) (err error) {
+	varCreateImessageOptInLink200ResponseLink := _CreateImessageOptInLink200ResponseLink{}
+
+	err = json.Unmarshal(data, &varCreateImessageOptInLink200ResponseLink)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateImessageOptInLink200ResponseLink(varCreateImessageOptInLink200ResponseLink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "imessage")
+		delete(additionalProperties, "sms")
+		delete(additionalProperties, "whatsapp")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateImessageOptInLink200ResponseLink struct {

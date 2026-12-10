@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateSequence200Response{}
 
 // CreateSequence200Response struct for CreateSequence200Response
 type CreateSequence200Response struct {
-	Success  *bool                              `json:"success,omitempty"`
-	Sequence *CreateSequence200ResponseSequence `json:"sequence,omitempty"`
+	Success              *bool                              `json:"success,omitempty"`
+	Sequence             *CreateSequence200ResponseSequence `json:"sequence,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateSequence200Response CreateSequence200Response
 
 // NewCreateSequence200Response instantiates a new CreateSequence200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateSequence200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Sequence) {
 		toSerialize["sequence"] = o.Sequence
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateSequence200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateSequence200Response := _CreateSequence200Response{}
+
+	err = json.Unmarshal(data, &varCreateSequence200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSequence200Response(varCreateSequence200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "sequence")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateSequence200Response struct {

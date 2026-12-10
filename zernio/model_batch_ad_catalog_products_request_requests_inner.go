@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &BatchAdCatalogProductsRequestRequestsInner{}
 
 // BatchAdCatalogProductsRequestRequestsInner struct for BatchAdCatalogProductsRequestRequestsInner
 type BatchAdCatalogProductsRequestRequestsInner struct {
-	Method  string                                            `json:"method"`
-	Product BatchAdCatalogProductsRequestRequestsInnerProduct `json:"product"`
+	Method               string                                            `json:"method"`
+	Product              BatchAdCatalogProductsRequestRequestsInnerProduct `json:"product"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BatchAdCatalogProductsRequestRequestsInner BatchAdCatalogProductsRequestRequestsInner
@@ -107,6 +107,11 @@ func (o BatchAdCatalogProductsRequestRequestsInner) ToMap() (map[string]interfac
 	toSerialize := map[string]interface{}{}
 	toSerialize["method"] = o.Method
 	toSerialize["product"] = o.Product
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *BatchAdCatalogProductsRequestRequestsInner) UnmarshalJSON(data []byte) 
 
 	varBatchAdCatalogProductsRequestRequestsInner := _BatchAdCatalogProductsRequestRequestsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBatchAdCatalogProductsRequestRequestsInner)
+	err = json.Unmarshal(data, &varBatchAdCatalogProductsRequestRequestsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BatchAdCatalogProductsRequestRequestsInner(varBatchAdCatalogProductsRequestRequestsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "product")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

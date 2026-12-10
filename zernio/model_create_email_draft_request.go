@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -59,7 +58,8 @@ type CreateEmailDraftRequest struct {
 	// Rewrites the draft's links now; fires `email.link_clicked` once it is sent. Needs `html`.
 	TrackLinks *bool `json:"trackLinks,omitempty"`
 	// Fires `email.thread_replied` once it is sent.
-	TrackReplies *bool `json:"trackReplies,omitempty"`
+	TrackReplies         *bool `json:"trackReplies,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateEmailDraftRequest CreateEmailDraftRequest
@@ -891,6 +891,11 @@ func (o CreateEmailDraftRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TrackReplies) {
 		toSerialize["trackReplies"] = o.TrackReplies
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -918,15 +923,42 @@ func (o *CreateEmailDraftRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateEmailDraftRequest := _CreateEmailDraftRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateEmailDraftRequest)
+	err = json.Unmarshal(data, &varCreateEmailDraftRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateEmailDraftRequest(varCreateEmailDraftRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "cc")
+		delete(additionalProperties, "bcc")
+		delete(additionalProperties, "replyTo")
+		delete(additionalProperties, "fromName")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "appendSignature")
+		delete(additionalProperties, "signatureId")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "headers")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "inReplyTo")
+		delete(additionalProperties, "replyAll")
+		delete(additionalProperties, "forwardOf")
+		delete(additionalProperties, "includeAttachments")
+		delete(additionalProperties, "excludeAttachmentIds")
+		delete(additionalProperties, "trackOpens")
+		delete(additionalProperties, "trackLinks")
+		delete(additionalProperties, "trackReplies")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,7 +25,10 @@ type GenerateKeywordIdeas200Response struct {
 	Data                   []map[string]interface{}            `json:"data,omitempty"`
 	AggregateMetricResults map[string]interface{}              `json:"aggregateMetricResults,omitempty"`
 	Paging                 *GetAdsSearchTerms200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GenerateKeywordIdeas200Response GenerateKeywordIdeas200Response
 
 // NewGenerateKeywordIdeas200Response instantiates a new GenerateKeywordIdeas200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GenerateKeywordIdeas200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GenerateKeywordIdeas200Response) UnmarshalJSON(data []byte) (err error) {
+	varGenerateKeywordIdeas200Response := _GenerateKeywordIdeas200Response{}
+
+	err = json.Unmarshal(data, &varGenerateKeywordIdeas200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GenerateKeywordIdeas200Response(varGenerateKeywordIdeas200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "aggregateMetricResults")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGenerateKeywordIdeas200Response struct {

@@ -23,8 +23,11 @@ type ListEventNames200ResponseNamesInner struct {
 	// Event name, such as `Purchase` or `demo_booked`.
 	Name *string `json:"name,omitempty"`
 	// Events stored with this name in the last 30 days.
-	Events *int32 `json:"events,omitempty"`
+	Events               *int32 `json:"events,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEventNames200ResponseNamesInner ListEventNames200ResponseNamesInner
 
 // NewListEventNames200ResponseNamesInner instantiates a new ListEventNames200ResponseNamesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ListEventNames200ResponseNamesInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Events) {
 		toSerialize["events"] = o.Events
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEventNames200ResponseNamesInner) UnmarshalJSON(data []byte) (err error) {
+	varListEventNames200ResponseNamesInner := _ListEventNames200ResponseNamesInner{}
+
+	err = json.Unmarshal(data, &varListEventNames200ResponseNamesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEventNames200ResponseNamesInner(varListEventNames200ResponseNamesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "events")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEventNames200ResponseNamesInner struct {

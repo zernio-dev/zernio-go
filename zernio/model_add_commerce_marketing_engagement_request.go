@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type AddCommerceMarketingEngagementRequest struct {
 	Likes       *int32 `json:"likes,omitempty"`
 	Comments    *int32 `json:"comments,omitempty"`
 	// Decimal in the store currency.
-	AdSpend *string `json:"adSpend,omitempty"`
+	AdSpend              *string `json:"adSpend,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddCommerceMarketingEngagementRequest AddCommerceMarketingEngagementRequest
@@ -360,6 +360,11 @@ func (o AddCommerceMarketingEngagementRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.AdSpend) {
 		toSerialize["adSpend"] = o.AdSpend
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -388,15 +393,28 @@ func (o *AddCommerceMarketingEngagementRequest) UnmarshalJSON(data []byte) (err 
 
 	varAddCommerceMarketingEngagementRequest := _AddCommerceMarketingEngagementRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddCommerceMarketingEngagementRequest)
+	err = json.Unmarshal(data, &varAddCommerceMarketingEngagementRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddCommerceMarketingEngagementRequest(varAddCommerceMarketingEngagementRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "adSpend")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

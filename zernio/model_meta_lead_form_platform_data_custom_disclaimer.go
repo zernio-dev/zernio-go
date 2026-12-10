@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &MetaLeadFormPlatformDataCustomDisclaimer{}
 
 // MetaLeadFormPlatformDataCustomDisclaimer Consent section with checkboxes (Meta custom_disclaimer). Each lead's answers come back on the lead, and a lead_received workflow only messages leads that ticked its consentCheckboxKey.
 type MetaLeadFormPlatformDataCustomDisclaimer struct {
-	Title      string                                                    `json:"title"`
-	Body       string                                                    `json:"body"`
-	Checkboxes []MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner `json:"checkboxes"`
+	Title                string                                                    `json:"title"`
+	Body                 string                                                    `json:"body"`
+	Checkboxes           []MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner `json:"checkboxes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaLeadFormPlatformDataCustomDisclaimer MetaLeadFormPlatformDataCustomDisclaimer
@@ -134,6 +134,11 @@ func (o MetaLeadFormPlatformDataCustomDisclaimer) ToMap() (map[string]interface{
 	toSerialize["title"] = o.Title
 	toSerialize["body"] = o.Body
 	toSerialize["checkboxes"] = o.Checkboxes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *MetaLeadFormPlatformDataCustomDisclaimer) UnmarshalJSON(data []byte) (e
 
 	varMetaLeadFormPlatformDataCustomDisclaimer := _MetaLeadFormPlatformDataCustomDisclaimer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaLeadFormPlatformDataCustomDisclaimer)
+	err = json.Unmarshal(data, &varMetaLeadFormPlatformDataCustomDisclaimer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaLeadFormPlatformDataCustomDisclaimer(varMetaLeadFormPlatformDataCustomDisclaimer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "checkboxes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadAccountAdsSyncRecovered struct {
 	AdAccount WebhookAdsSyncAdAccount                   `json:"adAccount"`
 	Sync      WebhookPayloadAccountAdsSyncRecoveredSync `json:"sync"`
 	// UTC time at which Zernio generated this event. Retries and redeliveries keep the original value.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountAdsSyncRecovered WebhookPayloadAccountAdsSyncRecovered
@@ -329,6 +329,11 @@ func (o WebhookPayloadAccountAdsSyncRecovered) ToMap() (map[string]interface{}, 
 	toSerialize["adAccount"] = o.AdAccount
 	toSerialize["sync"] = o.Sync
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadAccountAdsSyncRecovered) UnmarshalJSON(data []byte) (err 
 
 	varWebhookPayloadAccountAdsSyncRecovered := _WebhookPayloadAccountAdsSyncRecovered{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountAdsSyncRecovered)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountAdsSyncRecovered)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountAdsSyncRecovered(varWebhookPayloadAccountAdsSyncRecovered)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "adAccount")
+		delete(additionalProperties, "sync")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

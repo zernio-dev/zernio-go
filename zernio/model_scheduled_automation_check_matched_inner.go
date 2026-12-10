@@ -20,12 +20,15 @@ var _ MappedNullable = &ScheduledAutomationCheckMatchedInner{}
 
 // ScheduledAutomationCheckMatchedInner struct for ScheduledAutomationCheckMatchedInner
 type ScheduledAutomationCheckMatchedInner struct {
-	PostId    *string                `json:"postId,omitempty"`
-	AccountId *string                `json:"accountId,omitempty"`
-	Platform  *string                `json:"platform,omitempty"`
-	Url       NullableString         `json:"url,omitempty"`
-	Filter    []AutomationFactResult `json:"filter,omitempty"`
+	PostId               *string                `json:"postId,omitempty"`
+	AccountId            *string                `json:"accountId,omitempty"`
+	Platform             *string                `json:"platform,omitempty"`
+	Url                  NullableString         `json:"url,omitempty"`
+	Filter               []AutomationFactResult `json:"filter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ScheduledAutomationCheckMatchedInner ScheduledAutomationCheckMatchedInner
 
 // NewScheduledAutomationCheckMatchedInner instantiates a new ScheduledAutomationCheckMatchedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -240,7 +243,37 @@ func (o ScheduledAutomationCheckMatchedInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Filter) {
 		toSerialize["filter"] = o.Filter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ScheduledAutomationCheckMatchedInner) UnmarshalJSON(data []byte) (err error) {
+	varScheduledAutomationCheckMatchedInner := _ScheduledAutomationCheckMatchedInner{}
+
+	err = json.Unmarshal(data, &varScheduledAutomationCheckMatchedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ScheduledAutomationCheckMatchedInner(varScheduledAutomationCheckMatchedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "filter")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableScheduledAutomationCheckMatchedInner struct {

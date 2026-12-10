@@ -20,9 +20,12 @@ var _ MappedNullable = &BlogArticleImage{}
 
 // BlogArticleImage Featured image.
 type BlogArticleImage struct {
-	Url     *string        `json:"url,omitempty"`
-	AltText NullableString `json:"altText,omitempty"`
+	Url                  *string        `json:"url,omitempty"`
+	AltText              NullableString `json:"altText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BlogArticleImage BlogArticleImage
 
 // NewBlogArticleImage instantiates a new BlogArticleImage object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o BlogArticleImage) ToMap() (map[string]interface{}, error) {
 	if o.AltText.IsSet() {
 		toSerialize["altText"] = o.AltText.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BlogArticleImage) UnmarshalJSON(data []byte) (err error) {
+	varBlogArticleImage := _BlogArticleImage{}
+
+	err = json.Unmarshal(data, &varBlogArticleImage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BlogArticleImage(varBlogArticleImage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "altText")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBlogArticleImage struct {

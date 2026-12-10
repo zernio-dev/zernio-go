@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,7 +22,8 @@ var _ MappedNullable = &ScheduleBroadcastRequest{}
 
 // ScheduleBroadcastRequest struct for ScheduleBroadcastRequest
 type ScheduleBroadcastRequest struct {
-	ScheduledAt time.Time `json:"scheduledAt"`
+	ScheduledAt          time.Time `json:"scheduledAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ScheduleBroadcastRequest ScheduleBroadcastRequest
@@ -81,6 +81,11 @@ func (o ScheduleBroadcastRequest) MarshalJSON() ([]byte, error) {
 func (o ScheduleBroadcastRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["scheduledAt"] = o.ScheduledAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *ScheduleBroadcastRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varScheduleBroadcastRequest := _ScheduleBroadcastRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varScheduleBroadcastRequest)
+	err = json.Unmarshal(data, &varScheduleBroadcastRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ScheduleBroadcastRequest(varScheduleBroadcastRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "scheduledAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

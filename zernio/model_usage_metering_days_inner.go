@@ -43,9 +43,12 @@ type UsageMeteringDaysInner struct {
 	// Website event fees.
 	WebsiteEvents *float32 `json:"websiteEvents,omitempty"`
 	// Applied credits/discounts (negative).
-	Credits *float32 `json:"credits,omitempty"`
-	Other   *float32 `json:"other,omitempty"`
+	Credits              *float32 `json:"credits,omitempty"`
+	Other                *float32 `json:"other,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringDaysInner UsageMeteringDaysInner
 
 // NewUsageMeteringDaysInner instantiates a new UsageMeteringDaysInner object
 // This constructor will assign default values to properties that have it defined,
@@ -634,7 +637,48 @@ func (o UsageMeteringDaysInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Other) {
 		toSerialize["other"] = o.Other
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringDaysInner) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringDaysInner := _UsageMeteringDaysInner{}
+
+	err = json.Unmarshal(data, &varUsageMeteringDaysInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringDaysInner(varUsageMeteringDaysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "imessage")
+		delete(additionalProperties, "rcs")
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "sms")
+		delete(additionalProperties, "messages")
+		delete(additionalProperties, "verify")
+		delete(additionalProperties, "dlc")
+		delete(additionalProperties, "xApi")
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "automations")
+		delete(additionalProperties, "websiteEvents")
+		delete(additionalProperties, "credits")
+		delete(additionalProperties, "other")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringDaysInner struct {

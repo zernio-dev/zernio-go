@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type ApiChangelogOperationRef struct {
 	// OpenAPI tags of the operation.
 	Tags []string `json:"tags,omitempty"`
 	// The operation's `x-platforms` list, verbatim.
-	XPlatforms []string `json:"xPlatforms,omitempty"`
+	XPlatforms           []string `json:"xPlatforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiChangelogOperationRef ApiChangelogOperationRef
@@ -217,6 +217,11 @@ func (o ApiChangelogOperationRef) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.XPlatforms) {
 		toSerialize["xPlatforms"] = o.XPlatforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -245,15 +250,24 @@ func (o *ApiChangelogOperationRef) UnmarshalJSON(data []byte) (err error) {
 
 	varApiChangelogOperationRef := _ApiChangelogOperationRef{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiChangelogOperationRef)
+	err = json.Unmarshal(data, &varApiChangelogOperationRef)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiChangelogOperationRef(varApiChangelogOperationRef)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "operationId")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "xPlatforms")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

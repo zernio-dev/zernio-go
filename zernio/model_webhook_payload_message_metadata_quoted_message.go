@@ -23,8 +23,11 @@ type WebhookPayloadMessageMetadataQuotedMessage struct {
 	// Internal id of the stored quoted message.
 	MessageId *string `json:"messageId,omitempty"`
 	// The STORED message's platform id (what message.sent and list-messages return). Can differ from quotedMessageId, because Meta renders one message under a different wamid per perspective.
-	PlatformMessageId *string `json:"platformMessageId,omitempty"`
+	PlatformMessageId    *string `json:"platformMessageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataQuotedMessage WebhookPayloadMessageMetadataQuotedMessage
 
 // NewWebhookPayloadMessageMetadataQuotedMessage instantiates a new WebhookPayloadMessageMetadataQuotedMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o WebhookPayloadMessageMetadataQuotedMessage) ToMap() (map[string]interfac
 	if !IsNil(o.PlatformMessageId) {
 		toSerialize["platformMessageId"] = o.PlatformMessageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataQuotedMessage) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataQuotedMessage := _WebhookPayloadMessageMetadataQuotedMessage{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataQuotedMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataQuotedMessage(varWebhookPayloadMessageMetadataQuotedMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "platformMessageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataQuotedMessage struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateAdLabel200Response{}
 
 // UpdateAdLabel200Response struct for UpdateAdLabel200Response
 type UpdateAdLabel200Response struct {
-	CustomerId *string        `json:"customerId,omitempty"`
-	Label      *GoogleAdLabel `json:"label,omitempty"`
+	CustomerId           *string        `json:"customerId,omitempty"`
+	Label                *GoogleAdLabel `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdLabel200Response UpdateAdLabel200Response
 
 // NewUpdateAdLabel200Response instantiates a new UpdateAdLabel200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateAdLabel200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdLabel200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdLabel200Response := _UpdateAdLabel200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdLabel200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdLabel200Response(varUpdateAdLabel200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdLabel200Response struct {

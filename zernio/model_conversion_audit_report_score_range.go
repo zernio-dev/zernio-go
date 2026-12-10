@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ConversionAuditReportScoreRange struct {
 	// The score with every check the scan could not verify at zero.
 	Low float32 `json:"low"`
 	// The score with every check the scan could not verify at full credit.
-	High float32 `json:"high"`
+	High                 float32 `json:"high"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportScoreRange ConversionAuditReportScoreRange
@@ -109,6 +109,11 @@ func (o ConversionAuditReportScoreRange) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["low"] = o.Low
 	toSerialize["high"] = o.High
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *ConversionAuditReportScoreRange) UnmarshalJSON(data []byte) (err error)
 
 	varConversionAuditReportScoreRange := _ConversionAuditReportScoreRange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportScoreRange)
+	err = json.Unmarshal(data, &varConversionAuditReportScoreRange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportScoreRange(varConversionAuditReportScoreRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "low")
+		delete(additionalProperties, "high")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

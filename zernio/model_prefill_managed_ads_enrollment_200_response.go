@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &PrefillManagedAdsEnrollment200Response{}
 
 // PrefillManagedAdsEnrollment200Response struct for PrefillManagedAdsEnrollment200Response
 type PrefillManagedAdsEnrollment200Response struct {
-	Prefill PrefillManagedAdsEnrollment200ResponsePrefill `json:"prefill"`
+	Prefill              PrefillManagedAdsEnrollment200ResponsePrefill `json:"prefill"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PrefillManagedAdsEnrollment200Response PrefillManagedAdsEnrollment200Response
@@ -80,6 +80,11 @@ func (o PrefillManagedAdsEnrollment200Response) MarshalJSON() ([]byte, error) {
 func (o PrefillManagedAdsEnrollment200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["prefill"] = o.Prefill
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *PrefillManagedAdsEnrollment200Response) UnmarshalJSON(data []byte) (err
 
 	varPrefillManagedAdsEnrollment200Response := _PrefillManagedAdsEnrollment200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPrefillManagedAdsEnrollment200Response)
+	err = json.Unmarshal(data, &varPrefillManagedAdsEnrollment200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PrefillManagedAdsEnrollment200Response(varPrefillManagedAdsEnrollment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "prefill")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

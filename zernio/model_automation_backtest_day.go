@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type AutomationBacktestDay struct {
 	// The most objects any of the day's checks matched.
 	Matched int32 `json:"matched"`
 	// Matches left alone all day by the cooldown or a cap.
-	HeldBack int32                               `json:"heldBack"`
-	Actions  []AutomationBacktestDayActionsInner `json:"actions"`
+	HeldBack             int32                               `json:"heldBack"`
+	Actions              []AutomationBacktestDayActionsInner `json:"actions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBacktestDay AutomationBacktestDay
@@ -219,6 +219,11 @@ func (o AutomationBacktestDay) ToMap() (map[string]interface{}, error) {
 	toSerialize["matched"] = o.Matched
 	toSerialize["heldBack"] = o.HeldBack
 	toSerialize["actions"] = o.Actions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,25 @@ func (o *AutomationBacktestDay) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationBacktestDay := _AutomationBacktestDay{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBacktestDay)
+	err = json.Unmarshal(data, &varAutomationBacktestDay)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBacktestDay(varAutomationBacktestDay)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "checks")
+		delete(additionalProperties, "evaluated")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "heldBack")
+		delete(additionalProperties, "actions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

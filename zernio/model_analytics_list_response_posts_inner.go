@@ -52,8 +52,11 @@ type AnalyticsListResponsePostsInner struct {
 	// Instagram only: audio type of the media (MUSIC or ORIGINAL_SOUND). Absent when the platform did not report it.
 	MediaAudioType *string `json:"mediaAudioType,omitempty"`
 	// YouTube only. Start time of an upcoming Premiere or scheduled live stream. Absent once it airs. While it is present, publishedAt is the upload time; after it airs, publishedAt is the time it actually started.
-	UpcomingStartAt *time.Time `json:"upcomingStartAt,omitempty"`
+	UpcomingStartAt      *time.Time `json:"upcomingStartAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsListResponsePostsInner AnalyticsListResponsePostsInner
 
 // NewAnalyticsListResponsePostsInner instantiates a new AnalyticsListResponsePostsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -896,7 +899,54 @@ func (o AnalyticsListResponsePostsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.UpcomingStartAt) {
 		toSerialize["upcomingStartAt"] = o.UpcomingStartAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsListResponsePostsInner) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsListResponsePostsInner := _AnalyticsListResponsePostsInner{}
+
+	err = json.Unmarshal(data, &varAnalyticsListResponsePostsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsListResponsePostsInner(varAnalyticsListResponsePostsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "latePostId")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "isExternal")
+		delete(additionalProperties, "isAd")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "isSharedToFeed")
+		delete(additionalProperties, "mediaAudioType")
+		delete(additionalProperties, "upcomingStartAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsListResponsePostsInner struct {

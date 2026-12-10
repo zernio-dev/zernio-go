@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GoogleRsaDescription struct {
 	// 90 characters at most as Google counts them: a {KeyWord:default}, {LOCATION(City):default} or {CUSTOMIZER.name:default} tag counts its default text, an {=IF(...,text):default} function its longer branch, and a {COUNTDOWN(...)} 8 characters.
 	Text string `json:"text"`
 	// Optional fixed description position. Omit to leave the asset unpinned.
-	PinnedField *string `json:"pinnedField,omitempty"`
+	PinnedField          *string `json:"pinnedField,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleRsaDescription GoogleRsaDescription
@@ -118,6 +118,11 @@ func (o GoogleRsaDescription) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PinnedField) {
 		toSerialize["pinnedField"] = o.PinnedField
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *GoogleRsaDescription) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleRsaDescription := _GoogleRsaDescription{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleRsaDescription)
+	err = json.Unmarshal(data, &varGoogleRsaDescription)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleRsaDescription(varGoogleRsaDescription)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "pinnedField")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

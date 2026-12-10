@@ -23,8 +23,11 @@ var _ MappedNullable = &ListAdSets200ResponseAdSetsInnerSchedule{}
 type ListAdSets200ResponseAdSetsInnerSchedule struct {
 	StartDate *time.Time `json:"startDate,omitempty"`
 	// Absent when the ad set runs until it is stopped.
-	EndDate *time.Time `json:"endDate,omitempty"`
+	EndDate              *time.Time `json:"endDate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdSets200ResponseAdSetsInnerSchedule ListAdSets200ResponseAdSetsInnerSchedule
 
 // NewListAdSets200ResponseAdSetsInnerSchedule instantiates a new ListAdSets200ResponseAdSetsInnerSchedule object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ListAdSets200ResponseAdSetsInnerSchedule) ToMap() (map[string]interface{
 	if !IsNil(o.EndDate) {
 		toSerialize["endDate"] = o.EndDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdSets200ResponseAdSetsInnerSchedule) UnmarshalJSON(data []byte) (err error) {
+	varListAdSets200ResponseAdSetsInnerSchedule := _ListAdSets200ResponseAdSetsInnerSchedule{}
+
+	err = json.Unmarshal(data, &varListAdSets200ResponseAdSetsInnerSchedule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdSets200ResponseAdSetsInnerSchedule(varListAdSets200ResponseAdSetsInnerSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdSets200ResponseAdSetsInnerSchedule struct {

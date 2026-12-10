@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -48,6 +47,7 @@ type MetaLeadFormPlatformData struct {
 	QuestionPageCustomHeadline       *string                                   `json:"questionPageCustomHeadline,omitempty"`
 	ContextCard                      *MetaLeadFormPlatformDataContextCard      `json:"contextCard,omitempty"`
 	CustomDisclaimer                 *MetaLeadFormPlatformDataCustomDisclaimer `json:"customDisclaimer,omitempty"`
+	AdditionalProperties             map[string]interface{}
 }
 
 type _MetaLeadFormPlatformData MetaLeadFormPlatformData
@@ -747,6 +747,11 @@ func (o MetaLeadFormPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomDisclaimer) {
 		toSerialize["customDisclaimer"] = o.CustomDisclaimer
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -774,15 +779,38 @@ func (o *MetaLeadFormPlatformData) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaLeadFormPlatformData := _MetaLeadFormPlatformData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaLeadFormPlatformData)
+	err = json.Unmarshal(data, &varMetaLeadFormPlatformData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaLeadFormPlatformData(varMetaLeadFormPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "questions")
+		delete(additionalProperties, "privacyPolicyLinkText")
+		delete(additionalProperties, "followUpActionUrl")
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "thankYouTitle")
+		delete(additionalProperties, "thankYouBody")
+		delete(additionalProperties, "thankYouButtonText")
+		delete(additionalProperties, "thankYouButtonType")
+		delete(additionalProperties, "businessPhoneNumber")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "thankYouWebsiteUrl")
+		delete(additionalProperties, "thankYouEnableMessenger")
+		delete(additionalProperties, "isOptimizedForQuality")
+		delete(additionalProperties, "isPhoneSmsVerifyEnabled")
+		delete(additionalProperties, "shouldEnforceWorkEmail")
+		delete(additionalProperties, "blockDisplayForNonTargetedViewer")
+		delete(additionalProperties, "questionPageCustomHeadline")
+		delete(additionalProperties, "contextCard")
+		delete(additionalProperties, "customDisclaimer")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

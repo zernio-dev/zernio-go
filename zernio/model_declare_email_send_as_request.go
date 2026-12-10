@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &DeclareEmailSendAsRequest{}
 
 // DeclareEmailSendAsRequest struct for DeclareEmailSendAsRequest
 type DeclareEmailSendAsRequest struct {
-	AccountId string  `json:"accountId"`
-	Email     string  `json:"email"`
-	Name      *string `json:"name,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Email                string  `json:"email"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeclareEmailSendAsRequest DeclareEmailSendAsRequest
@@ -143,6 +143,11 @@ func (o DeclareEmailSendAsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *DeclareEmailSendAsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varDeclareEmailSendAsRequest := _DeclareEmailSendAsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeclareEmailSendAsRequest)
+	err = json.Unmarshal(data, &varDeclareEmailSendAsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeclareEmailSendAsRequest(varDeclareEmailSendAsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

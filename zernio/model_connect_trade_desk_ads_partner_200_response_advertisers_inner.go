@@ -20,9 +20,12 @@ var _ MappedNullable = &ConnectTradeDeskAdsPartner200ResponseAdvertisersInner{}
 
 // ConnectTradeDeskAdsPartner200ResponseAdvertisersInner struct for ConnectTradeDeskAdsPartner200ResponseAdvertisersInner
 type ConnectTradeDeskAdsPartner200ResponseAdvertisersInner struct {
-	Id   *string `json:"id,omitempty"`
-	Name *string `json:"name,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectTradeDeskAdsPartner200ResponseAdvertisersInner ConnectTradeDeskAdsPartner200ResponseAdvertisersInner
 
 // NewConnectTradeDeskAdsPartner200ResponseAdvertisersInner instantiates a new ConnectTradeDeskAdsPartner200ResponseAdvertisersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ConnectTradeDeskAdsPartner200ResponseAdvertisersInner) ToMap() (map[stri
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner) UnmarshalJSON(data []byte) (err error) {
+	varConnectTradeDeskAdsPartner200ResponseAdvertisersInner := _ConnectTradeDeskAdsPartner200ResponseAdvertisersInner{}
+
+	err = json.Unmarshal(data, &varConnectTradeDeskAdsPartner200ResponseAdvertisersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectTradeDeskAdsPartner200ResponseAdvertisersInner(varConnectTradeDeskAdsPartner200ResponseAdvertisersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectTradeDeskAdsPartner200ResponseAdvertisersInner struct {

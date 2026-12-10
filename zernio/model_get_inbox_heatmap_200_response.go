@@ -20,11 +20,14 @@ var _ MappedNullable = &GetInboxHeatmap200Response{}
 
 // GetInboxHeatmap200Response struct for GetInboxHeatmap200Response
 type GetInboxHeatmap200Response struct {
-	Success *bool                                    `json:"success,omitempty"`
-	From    *string                                  `json:"from,omitempty"`
-	To      NullableString                           `json:"to,omitempty"`
-	Buckets []GetInboxHeatmap200ResponseBucketsInner `json:"buckets,omitempty"`
+	Success              *bool                                    `json:"success,omitempty"`
+	From                 *string                                  `json:"from,omitempty"`
+	To                   NullableString                           `json:"to,omitempty"`
+	Buckets              []GetInboxHeatmap200ResponseBucketsInner `json:"buckets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxHeatmap200Response GetInboxHeatmap200Response
 
 // NewGetInboxHeatmap200Response instantiates a new GetInboxHeatmap200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o GetInboxHeatmap200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Buckets) {
 		toSerialize["buckets"] = o.Buckets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxHeatmap200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxHeatmap200Response := _GetInboxHeatmap200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxHeatmap200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxHeatmap200Response(varGetInboxHeatmap200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "buckets")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxHeatmap200Response struct {

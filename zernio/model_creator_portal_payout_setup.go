@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreatorPortalPayoutSetup struct {
 	// The country the request came from, to preselect before payout setup starts. Null once the payout account has a country, and outside treasury mode.
 	SuggestedCountry NullableString `json:"suggestedCountry"`
 	// Treasury payouts sent to the creator.
-	Transfers []GetBalance200ResponseRecentCreditRechargesInner `json:"transfers"`
+	Transfers            []GetBalance200ResponseRecentCreditRechargesInner `json:"transfers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalPayoutSetup CreatorPortalPayoutSetup
@@ -195,6 +195,11 @@ func (o CreatorPortalPayoutSetup) ToMap() (map[string]interface{}, error) {
 	toSerialize["country"] = o.Country.Get()
 	toSerialize["suggestedCountry"] = o.SuggestedCountry.Get()
 	toSerialize["transfers"] = o.Transfers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -226,15 +231,24 @@ func (o *CreatorPortalPayoutSetup) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalPayoutSetup := _CreatorPortalPayoutSetup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalPayoutSetup)
+	err = json.Unmarshal(data, &varCreatorPortalPayoutSetup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalPayoutSetup(varCreatorPortalPayoutSetup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "suggestedCountry")
+		delete(additionalProperties, "transfers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

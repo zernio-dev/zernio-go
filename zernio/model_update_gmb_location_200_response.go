@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateGmbLocation200Response{}
 
 // UpdateGmbLocation200Response struct for UpdateGmbLocation200Response
 type UpdateGmbLocation200Response struct {
-	Message          *string                                                `json:"message,omitempty"`
-	SelectedLocation *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"selectedLocation,omitempty"`
+	Message              *string                                                `json:"message,omitempty"`
+	SelectedLocation     *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"selectedLocation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGmbLocation200Response UpdateGmbLocation200Response
 
 // NewUpdateGmbLocation200Response instantiates a new UpdateGmbLocation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateGmbLocation200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SelectedLocation) {
 		toSerialize["selectedLocation"] = o.SelectedLocation
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGmbLocation200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGmbLocation200Response := _UpdateGmbLocation200Response{}
+
+	err = json.Unmarshal(data, &varUpdateGmbLocation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGmbLocation200Response(varUpdateGmbLocation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "selectedLocation")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGmbLocation200Response struct {

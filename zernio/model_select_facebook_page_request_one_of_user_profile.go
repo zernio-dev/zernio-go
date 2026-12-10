@@ -20,10 +20,13 @@ var _ MappedNullable = &SelectFacebookPageRequestOneOfUserProfile{}
 
 // SelectFacebookPageRequestOneOfUserProfile Decoded user profile object from the OAuth callback.
 type SelectFacebookPageRequestOneOfUserProfile struct {
-	Id             *string `json:"id,omitempty"`
-	Name           *string `json:"name,omitempty"`
-	ProfilePicture *string `json:"profilePicture,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	ProfilePicture       *string `json:"profilePicture,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectFacebookPageRequestOneOfUserProfile SelectFacebookPageRequestOneOfUserProfile
 
 // NewSelectFacebookPageRequestOneOfUserProfile instantiates a new SelectFacebookPageRequestOneOfUserProfile object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SelectFacebookPageRequestOneOfUserProfile) ToMap() (map[string]interface
 	if !IsNil(o.ProfilePicture) {
 		toSerialize["profilePicture"] = o.ProfilePicture
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectFacebookPageRequestOneOfUserProfile) UnmarshalJSON(data []byte) (err error) {
+	varSelectFacebookPageRequestOneOfUserProfile := _SelectFacebookPageRequestOneOfUserProfile{}
+
+	err = json.Unmarshal(data, &varSelectFacebookPageRequestOneOfUserProfile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectFacebookPageRequestOneOfUserProfile(varSelectFacebookPageRequestOneOfUserProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profilePicture")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectFacebookPageRequestOneOfUserProfile struct {

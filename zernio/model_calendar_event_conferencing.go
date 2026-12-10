@@ -20,9 +20,12 @@ var _ MappedNullable = &CalendarEventConferencing{}
 
 // CalendarEventConferencing struct for CalendarEventConferencing
 type CalendarEventConferencing struct {
-	Provider *string `json:"provider,omitempty"`
-	Url      *string `json:"url,omitempty"`
+	Provider             *string `json:"provider,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarEventConferencing CalendarEventConferencing
 
 // NewCalendarEventConferencing instantiates a new CalendarEventConferencing object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CalendarEventConferencing) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarEventConferencing) UnmarshalJSON(data []byte) (err error) {
+	varCalendarEventConferencing := _CalendarEventConferencing{}
+
+	err = json.Unmarshal(data, &varCalendarEventConferencing)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarEventConferencing(varCalendarEventConferencing)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarEventConferencing struct {

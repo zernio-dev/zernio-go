@@ -21,8 +21,11 @@ var _ MappedNullable = &CreateFacebookDataset200Response{}
 // CreateFacebookDataset200Response struct for CreateFacebookDataset200Response
 type CreateFacebookDataset200Response struct {
 	// Meta dataset ID of the Page. Use it as `destinationId` on `POST /v1/ads/conversions`
-	DatasetId *string `json:"datasetId,omitempty"`
+	DatasetId            *string `json:"datasetId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateFacebookDataset200Response CreateFacebookDataset200Response
 
 // NewCreateFacebookDataset200Response instantiates a new CreateFacebookDataset200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o CreateFacebookDataset200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.DatasetId) {
 		toSerialize["datasetId"] = o.DatasetId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateFacebookDataset200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateFacebookDataset200Response := _CreateFacebookDataset200Response{}
+
+	err = json.Unmarshal(data, &varCreateFacebookDataset200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateFacebookDataset200Response(varCreateFacebookDataset200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "datasetId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateFacebookDataset200Response struct {

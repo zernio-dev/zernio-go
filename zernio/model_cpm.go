@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,6 +31,7 @@ type CPM struct {
 	RatePer1kCents        int32  `json:"ratePer1kCents"`
 	MinViewsToEarn        int32  `json:"minViewsToEarn"`
 	MaxPayoutPerClipCents *int32 `json:"maxPayoutPerClipCents,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CPM CPM
@@ -281,6 +281,11 @@ func (o CPM) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxPayoutPerClipCents) {
 		toSerialize["maxPayoutPerClipCents"] = o.MaxPayoutPerClipCents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -310,15 +315,26 @@ func (o *CPM) UnmarshalJSON(data []byte) (err error) {
 
 	varCPM := _CPM{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCPM)
+	err = json.Unmarshal(data, &varCPM)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CPM(varCPM)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "engagementTypes")
+		delete(additionalProperties, "organicViewsOnly")
+		delete(additionalProperties, "ratePer1kCents")
+		delete(additionalProperties, "minViewsToEarn")
+		delete(additionalProperties, "maxPayoutPerClipCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

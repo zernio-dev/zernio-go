@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreateValueRuleSetRequest struct {
 	AdAccountId string `json:"adAccountId"`
 	Name        string `json:"name"`
 	// Evaluated in order; the first matching rule wins.
-	Rules []ValueRule `json:"rules"`
+	Rules                []ValueRule `json:"rules"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateValueRuleSetRequest CreateValueRuleSetRequest
@@ -201,6 +201,11 @@ func (o CreateValueRuleSetRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["name"] = o.Name
 	toSerialize["rules"] = o.Rules
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -231,15 +236,24 @@ func (o *CreateValueRuleSetRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateValueRuleSetRequest := _CreateValueRuleSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateValueRuleSetRequest)
+	err = json.Unmarshal(data, &varCreateValueRuleSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateValueRuleSetRequest(varCreateValueRuleSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "rules")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

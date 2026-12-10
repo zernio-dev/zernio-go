@@ -21,13 +21,16 @@ var _ MappedNullable = &CreatePlatformInvite200ResponseInvite{}
 
 // CreatePlatformInvite200ResponseInvite struct for CreatePlatformInvite200ResponseInvite
 type CreatePlatformInvite200ResponseInvite struct {
-	Id          *string        `json:"_id,omitempty"`
-	Platform    *string        `json:"platform,omitempty"`
-	LoginMethod NullableString `json:"loginMethod,omitempty"`
-	AccountId   NullableString `json:"accountId,omitempty"`
-	ExpiresAt   *time.Time     `json:"expiresAt,omitempty"`
-	InviteUrl   *string        `json:"inviteUrl,omitempty"`
+	Id                   *string        `json:"_id,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	LoginMethod          NullableString `json:"loginMethod,omitempty"`
+	AccountId            NullableString `json:"accountId,omitempty"`
+	ExpiresAt            *time.Time     `json:"expiresAt,omitempty"`
+	InviteUrl            *string        `json:"inviteUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePlatformInvite200ResponseInvite CreatePlatformInvite200ResponseInvite
 
 // NewCreatePlatformInvite200ResponseInvite instantiates a new CreatePlatformInvite200ResponseInvite object
 // This constructor will assign default values to properties that have it defined,
@@ -288,7 +291,38 @@ func (o CreatePlatformInvite200ResponseInvite) ToMap() (map[string]interface{}, 
 	if !IsNil(o.InviteUrl) {
 		toSerialize["inviteUrl"] = o.InviteUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePlatformInvite200ResponseInvite) UnmarshalJSON(data []byte) (err error) {
+	varCreatePlatformInvite200ResponseInvite := _CreatePlatformInvite200ResponseInvite{}
+
+	err = json.Unmarshal(data, &varCreatePlatformInvite200ResponseInvite)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePlatformInvite200ResponseInvite(varCreatePlatformInvite200ResponseInvite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "loginMethod")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "inviteUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePlatformInvite200ResponseInvite struct {

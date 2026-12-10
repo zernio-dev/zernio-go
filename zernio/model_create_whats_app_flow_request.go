@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type CreateWhatsAppFlowRequest struct {
 	// When cloning, true keeps the clone in cloneFlowId's version lineage (auto-numbered next version); false/absent creates an independent flow. Ignored without cloneFlowId.
 	AsVersion *bool `json:"asVersion,omitempty"`
 	// HTTPS-only data exchange endpoint for the flow. Settable only while the flow is in DRAFT, and the flow's uploaded Flow JSON must declare data_api_version \"3.0\" for the endpoint to be used.
-	EndpointUri *string `json:"endpointUri,omitempty"`
+	EndpointUri          *string `json:"endpointUri,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateWhatsAppFlowRequest CreateWhatsAppFlowRequest
@@ -248,6 +248,11 @@ func (o CreateWhatsAppFlowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EndpointUri) {
 		toSerialize["endpointUri"] = o.EndpointUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -277,15 +282,25 @@ func (o *CreateWhatsAppFlowRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateWhatsAppFlowRequest := _CreateWhatsAppFlowRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWhatsAppFlowRequest)
+	err = json.Unmarshal(data, &varCreateWhatsAppFlowRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWhatsAppFlowRequest(varCreateWhatsAppFlowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "categories")
+		delete(additionalProperties, "cloneFlowId")
+		delete(additionalProperties, "asVersion")
+		delete(additionalProperties, "endpointUri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UploadWhatsAppProfilePhotoRequest1 struct {
 	// WhatsApp account ID
 	AccountId string `json:"accountId"`
 	// Publicly reachable https URL of the image (JPEG or PNG, max 5MB, recommended 640x640). Fetched server-side; must resolve directly without redirects.
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadWhatsAppProfilePhotoRequest1 UploadWhatsAppProfilePhotoRequest1
@@ -109,6 +109,11 @@ func (o UploadWhatsAppProfilePhotoRequest1) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *UploadWhatsAppProfilePhotoRequest1) UnmarshalJSON(data []byte) (err err
 
 	varUploadWhatsAppProfilePhotoRequest1 := _UploadWhatsAppProfilePhotoRequest1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadWhatsAppProfilePhotoRequest1)
+	err = json.Unmarshal(data, &varUploadWhatsAppProfilePhotoRequest1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadWhatsAppProfilePhotoRequest1(varUploadWhatsAppProfilePhotoRequest1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

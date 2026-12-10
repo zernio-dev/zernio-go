@@ -33,10 +33,13 @@ type QueueSchedule struct {
 	// Whether the queue is active
 	Active *bool `json:"active,omitempty"`
 	// Whether this is the default queue for the profile (used when no queueId specified)
-	IsDefault *bool      `json:"isDefault,omitempty"`
-	CreatedAt *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	IsDefault            *bool      `json:"isDefault,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueueSchedule QueueSchedule
 
 // NewQueueSchedule instantiates a new QueueSchedule object
 // This constructor will assign default values to properties that have it defined,
@@ -380,7 +383,41 @@ func (o QueueSchedule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueueSchedule) UnmarshalJSON(data []byte) (err error) {
+	varQueueSchedule := _QueueSchedule{}
+
+	err = json.Unmarshal(data, &varQueueSchedule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueueSchedule(varQueueSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "slots")
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "isDefault")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueueSchedule struct {

@@ -24,8 +24,11 @@ type UploadAdVideo201ResponseVideo struct {
 	Id     *string `json:"id,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// Meta-hosted poster URL if available; null when Meta has not produced a poster yet.
-	ThumbnailUrl NullableString `json:"thumbnailUrl,omitempty"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadAdVideo201ResponseVideo UploadAdVideo201ResponseVideo
 
 // NewUploadAdVideo201ResponseVideo instantiates a new UploadAdVideo201ResponseVideo object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o UploadAdVideo201ResponseVideo) ToMap() (map[string]interface{}, error) {
 	if o.ThumbnailUrl.IsSet() {
 		toSerialize["thumbnailUrl"] = o.ThumbnailUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadAdVideo201ResponseVideo) UnmarshalJSON(data []byte) (err error) {
+	varUploadAdVideo201ResponseVideo := _UploadAdVideo201ResponseVideo{}
+
+	err = json.Unmarshal(data, &varUploadAdVideo201ResponseVideo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadAdVideo201ResponseVideo(varUploadAdVideo201ResponseVideo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadAdVideo201ResponseVideo struct {

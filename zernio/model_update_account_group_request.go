@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateAccountGroupRequest{}
 
 // UpdateAccountGroupRequest struct for UpdateAccountGroupRequest
 type UpdateAccountGroupRequest struct {
-	Name       *string  `json:"name,omitempty"`
-	AccountIds []string `json:"accountIds,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	AccountIds           []string `json:"accountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAccountGroupRequest UpdateAccountGroupRequest
 
 // NewUpdateAccountGroupRequest instantiates a new UpdateAccountGroupRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateAccountGroupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountIds) {
 		toSerialize["accountIds"] = o.AccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAccountGroupRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAccountGroupRequest := _UpdateAccountGroupRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAccountGroupRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAccountGroupRequest(varUpdateAccountGroupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAccountGroupRequest struct {

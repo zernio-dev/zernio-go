@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationGraphNodesInnerPosition{}
 
 // AutomationGraphNodesInnerPosition struct for AutomationGraphNodesInnerPosition
 type AutomationGraphNodesInnerPosition struct {
-	X float32 `json:"x"`
-	Y float32 `json:"y"`
+	X                    float32 `json:"x"`
+	Y                    float32 `json:"y"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationGraphNodesInnerPosition AutomationGraphNodesInnerPosition
@@ -107,6 +107,11 @@ func (o AutomationGraphNodesInnerPosition) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["x"] = o.X
 	toSerialize["y"] = o.Y
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AutomationGraphNodesInnerPosition) UnmarshalJSON(data []byte) (err erro
 
 	varAutomationGraphNodesInnerPosition := _AutomationGraphNodesInnerPosition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationGraphNodesInnerPosition)
+	err = json.Unmarshal(data, &varAutomationGraphNodesInnerPosition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationGraphNodesInnerPosition(varAutomationGraphNodesInnerPosition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "x")
+		delete(additionalProperties, "y")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

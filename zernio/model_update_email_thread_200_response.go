@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateEmailThread200Response{}
 
 // UpdateEmailThread200Response struct for UpdateEmailThread200Response
 type UpdateEmailThread200Response struct {
-	Data *EmailThread `json:"data,omitempty"`
+	Data                 *EmailThread `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateEmailThread200Response UpdateEmailThread200Response
 
 // NewUpdateEmailThread200Response instantiates a new UpdateEmailThread200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateEmailThread200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateEmailThread200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateEmailThread200Response := _UpdateEmailThread200Response{}
+
+	err = json.Unmarshal(data, &varUpdateEmailThread200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateEmailThread200Response(varUpdateEmailThread200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateEmailThread200Response struct {

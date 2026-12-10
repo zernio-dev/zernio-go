@@ -23,8 +23,11 @@ type PostCreateResponse struct {
 	Message *string `json:"message,omitempty"`
 	Post    *Post   `json:"post,omitempty"`
 	// Advisory notices about a post that was still created: truncated media, a recycling caveat, a field outside platforms[].platformSpecificData, or another platform's name for an option (e.g. `madeWithAi` on Instagram, which reads `isAiGenerated`). Absent when there are none.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostCreateResponse PostCreateResponse
 
 // NewPostCreateResponse instantiates a new PostCreateResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o PostCreateResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostCreateResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostCreateResponse := _PostCreateResponse{}
+
+	err = json.Unmarshal(data, &varPostCreateResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostCreateResponse(varPostCreateResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostCreateResponse struct {

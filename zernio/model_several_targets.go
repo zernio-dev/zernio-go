@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SeveralTargets{}
 // SeveralTargets struct for SeveralTargets
 type SeveralTargets struct {
 	// One result per target, in order.
-	Installations []AutomationTemplateTargetResult `json:"installations"`
+	Installations        []AutomationTemplateTargetResult `json:"installations"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SeveralTargets SeveralTargets
@@ -81,6 +81,11 @@ func (o SeveralTargets) MarshalJSON() ([]byte, error) {
 func (o SeveralTargets) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["installations"] = o.Installations
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SeveralTargets) UnmarshalJSON(data []byte) (err error) {
 
 	varSeveralTargets := _SeveralTargets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSeveralTargets)
+	err = json.Unmarshal(data, &varSeveralTargets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SeveralTargets(varSeveralTargets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "installations")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

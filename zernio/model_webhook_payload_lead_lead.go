@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -46,7 +45,8 @@ type WebhookPayloadLeadLead struct {
 	// True when the lead came from an organic post rather than a paid ad
 	IsOrganic bool `json:"isOrganic"`
 	// When the lead was submitted, as the source reports it (ISO 8601). For POST /v1/leads, the submittedAt sent, or when Zernio received the lead.
-	CreatedAt time.Time `json:"createdAt"`
+	CreatedAt            time.Time `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadLeadLead WebhookPayloadLeadLead
@@ -545,6 +545,11 @@ func (o WebhookPayloadLeadLead) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["isOrganic"] = o.IsOrganic
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -577,15 +582,32 @@ func (o *WebhookPayloadLeadLead) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadLeadLead := _WebhookPayloadLeadLead{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadLeadLead)
+	err = json.Unmarshal(data, &varWebhookPayloadLeadLead)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadLeadLead(varWebhookPayloadLeadLead)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "leadgenId")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "formName")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "adsetId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "fields")
+		delete(additionalProperties, "consents")
+		delete(additionalProperties, "publisherPlatform")
+		delete(additionalProperties, "isOrganic")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

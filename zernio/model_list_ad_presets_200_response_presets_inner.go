@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,8 +27,9 @@ type ListAdPresets200ResponsePresetsInner struct {
 	// The connected WhatsApp number the ad opens, in E.164.
 	WhatsappPhoneNumber string `json:"whatsappPhoneNumber"`
 	// `page`: the number is linked to the Page. `business`: its WhatsApp Business Account is in the Business Manager of the ad account or the Page.
-	LinkedBy       string                                             `json:"linkedBy"`
-	WelcomeMessage ListAdPresets200ResponsePresetsInnerWelcomeMessage `json:"welcomeMessage"`
+	LinkedBy             string                                             `json:"linkedBy"`
+	WelcomeMessage       ListAdPresets200ResponsePresetsInnerWelcomeMessage `json:"welcomeMessage"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdPresets200ResponsePresetsInner ListAdPresets200ResponsePresetsInner
@@ -217,6 +217,11 @@ func (o ListAdPresets200ResponsePresetsInner) ToMap() (map[string]interface{}, e
 	toSerialize["whatsappPhoneNumber"] = o.WhatsappPhoneNumber
 	toSerialize["linkedBy"] = o.LinkedBy
 	toSerialize["welcomeMessage"] = o.WelcomeMessage
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -249,15 +254,25 @@ func (o *ListAdPresets200ResponsePresetsInner) UnmarshalJSON(data []byte) (err e
 
 	varListAdPresets200ResponsePresetsInner := _ListAdPresets200ResponsePresetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdPresets200ResponsePresetsInner)
+	err = json.Unmarshal(data, &varListAdPresets200ResponsePresetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdPresets200ResponsePresetsInner(varListAdPresets200ResponsePresetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "preset")
+		delete(additionalProperties, "destination")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		delete(additionalProperties, "linkedBy")
+		delete(additionalProperties, "welcomeMessage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

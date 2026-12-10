@@ -20,11 +20,14 @@ var _ MappedNullable = &RetweetPost200Response{}
 
 // RetweetPost200Response struct for RetweetPost200Response
 type RetweetPost200Response struct {
-	Status    *string `json:"status,omitempty"`
-	TweetId   *string `json:"tweetId,omitempty"`
-	Retweeted *bool   `json:"retweeted,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	TweetId              *string `json:"tweetId,omitempty"`
+	Retweeted            *bool   `json:"retweeted,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RetweetPost200Response RetweetPost200Response
 
 // NewRetweetPost200Response instantiates a new RetweetPost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o RetweetPost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RetweetPost200Response) UnmarshalJSON(data []byte) (err error) {
+	varRetweetPost200Response := _RetweetPost200Response{}
+
+	err = json.Unmarshal(data, &varRetweetPost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RetweetPost200Response(varRetweetPost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tweetId")
+		delete(additionalProperties, "retweeted")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRetweetPost200Response struct {

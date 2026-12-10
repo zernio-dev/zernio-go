@@ -21,8 +21,11 @@ var _ MappedNullable = &RegisterWhatsAppNumberRequest{}
 // RegisterWhatsAppNumberRequest struct for RegisterWhatsAppNumberRequest
 type RegisterWhatsAppNumberRequest struct {
 	// The 6-digit two-step verification PIN set on the number. Omitting it applies Zernio's managed default registration PIN, the same one every Embedded Signup connect sets automatically.
-	Pin *string `json:"pin,omitempty" validate:"regexp=^\\\\d{6}$"`
+	Pin                  *string `json:"pin,omitempty" validate:"regexp=^\\\\d{6}$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RegisterWhatsAppNumberRequest RegisterWhatsAppNumberRequest
 
 // NewRegisterWhatsAppNumberRequest instantiates a new RegisterWhatsAppNumberRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o RegisterWhatsAppNumberRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pin) {
 		toSerialize["pin"] = o.Pin
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RegisterWhatsAppNumberRequest) UnmarshalJSON(data []byte) (err error) {
+	varRegisterWhatsAppNumberRequest := _RegisterWhatsAppNumberRequest{}
+
+	err = json.Unmarshal(data, &varRegisterWhatsAppNumberRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RegisterWhatsAppNumberRequest(varRegisterWhatsAppNumberRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pin")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRegisterWhatsAppNumberRequest struct {

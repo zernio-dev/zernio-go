@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,8 +31,9 @@ type StartSmsRegistrationRequest struct {
 	// Raw dashboard-wizard answers, stored only to prefill edit-and-resubmit. API integrators can omit.
 	WizardValues map[string]string `json:"wizardValues,omitempty"`
 	// Resubmit a registration that was returned for changes. Updates it in place instead of creating a new one.
-	ResubmitRequestId *string                              `json:"resubmitRequestId,omitempty"`
-	TollFree          *StartSmsRegistrationRequestTollFree `json:"tollFree,omitempty"`
+	ResubmitRequestId    *string                              `json:"resubmitRequestId,omitempty"`
+	TollFree             *StartSmsRegistrationRequestTollFree `json:"tollFree,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartSmsRegistrationRequest StartSmsRegistrationRequest
@@ -336,6 +336,11 @@ func (o StartSmsRegistrationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TollFree) {
 		toSerialize["tollFree"] = o.TollFree
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -363,15 +368,27 @@ func (o *StartSmsRegistrationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varStartSmsRegistrationRequest := _StartSmsRegistrationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartSmsRegistrationRequest)
+	err = json.Unmarshal(data, &varStartSmsRegistrationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartSmsRegistrationRequest(varStartSmsRegistrationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registrationType")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "messagingBrandName")
+		delete(additionalProperties, "wizardValues")
+		delete(additionalProperties, "resubmitRequestId")
+		delete(additionalProperties, "tollFree")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

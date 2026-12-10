@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadPhoneNumberStockAvailableStock struct {
 	// Set when the watch named an area: the area code (NDC) that is back in stock.
 	AreaCode *string `json:"areaCode,omitempty"`
 	// The name of that area, when known.
-	AreaName *string `json:"areaName,omitempty"`
+	AreaName             *string `json:"areaName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPhoneNumberStockAvailableStock WebhookPayloadPhoneNumberStockAvailableStock
@@ -183,6 +183,11 @@ func (o WebhookPayloadPhoneNumberStockAvailableStock) ToMap() (map[string]interf
 	if !IsNil(o.AreaName) {
 		toSerialize["areaName"] = o.AreaName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *WebhookPayloadPhoneNumberStockAvailableStock) UnmarshalJSON(data []byte
 
 	varWebhookPayloadPhoneNumberStockAvailableStock := _WebhookPayloadPhoneNumberStockAvailableStock{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPhoneNumberStockAvailableStock)
+	err = json.Unmarshal(data, &varWebhookPayloadPhoneNumberStockAvailableStock)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPhoneNumberStockAvailableStock(varWebhookPayloadPhoneNumberStockAvailableStock)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "types")
+		delete(additionalProperties, "areaCode")
+		delete(additionalProperties, "areaName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

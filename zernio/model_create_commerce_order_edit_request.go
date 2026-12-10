@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateCommerceOrderEditRequest struct {
 	NotifyCustomer *bool                                           `json:"notifyCustomer,omitempty"`
 	StaffNote      *string                                         `json:"staffNote,omitempty"`
 	// Return the edited totals without changing the order.
-	ValidateOnly *bool `json:"validateOnly,omitempty"`
+	ValidateOnly         *bool `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceOrderEditRequest CreateCommerceOrderEditRequest
@@ -270,6 +270,11 @@ func (o CreateCommerceOrderEditRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -297,15 +302,25 @@ func (o *CreateCommerceOrderEditRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateCommerceOrderEditRequest := _CreateCommerceOrderEditRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceOrderEditRequest)
+	err = json.Unmarshal(data, &varCreateCommerceOrderEditRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceOrderEditRequest(varCreateCommerceOrderEditRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "add")
+		delete(additionalProperties, "quantities")
+		delete(additionalProperties, "notifyCustomer")
+		delete(additionalProperties, "staffNote")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

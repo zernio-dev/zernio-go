@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreateGoogleOrgConnectionRequest struct {
 	// A super admin, used to list the domain's users.
 	AdminEmail *string `json:"adminEmail,omitempty"`
 	// Addresses or `@domain` entries mailboxes must match. Omit for every mailbox.
-	AllowedEmails []string `json:"allowedEmails,omitempty"`
+	AllowedEmails        []string `json:"allowedEmails,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleOrgConnectionRequest CreateGoogleOrgConnectionRequest
@@ -210,6 +210,11 @@ func (o CreateGoogleOrgConnectionRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.AllowedEmails) {
 		toSerialize["allowedEmails"] = o.AllowedEmails
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -239,15 +244,24 @@ func (o *CreateGoogleOrgConnectionRequest) UnmarshalJSON(data []byte) (err error
 
 	varCreateGoogleOrgConnectionRequest := _CreateGoogleOrgConnectionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleOrgConnectionRequest)
+	err = json.Unmarshal(data, &varCreateGoogleOrgConnectionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleOrgConnectionRequest(varCreateGoogleOrgConnectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "adminEmail")
+		delete(additionalProperties, "allowedEmails")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

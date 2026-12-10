@@ -24,9 +24,12 @@ type ConnectLineCredentials200Response struct {
 	Account *ConnectedMessagingAccount                `json:"account,omitempty"`
 	Webhook *ConnectLineCredentials200ResponseWebhook `json:"webhook,omitempty"`
 	// Settings the account owner still has to change in LINE Official Account Manager. Led by the turn-on-Webhooks step when `webhook.active` is `false`, then by a warning when `webhook.previousUrl` is set. The turn-on-Webhooks step is left out when `webhook.active` is `true`.
-	NextSteps   []string `json:"nextSteps,omitempty"`
-	RedirectUrl *string  `json:"redirectUrl,omitempty"`
+	NextSteps            []string `json:"nextSteps,omitempty"`
+	RedirectUrl          *string  `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectLineCredentials200Response ConnectLineCredentials200Response
 
 // NewConnectLineCredentials200Response instantiates a new ConnectLineCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ConnectLineCredentials200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectLineCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectLineCredentials200Response := _ConnectLineCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectLineCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectLineCredentials200Response(varConnectLineCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "webhook")
+		delete(additionalProperties, "nextSteps")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectLineCredentials200Response struct {

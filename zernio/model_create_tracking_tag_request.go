@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,6 +28,7 @@ type CreateTrackingTagRequest struct {
 	DefaultEventType *string `json:"defaultEventType,omitempty"`
 	// Pinterest only (400 elsewhere). Customer data the new tag matches automatically (automatic enhanced match): `em` email, `ph` phone, `fn`/`ln` name, `ge` gender, `db` date of birth, `ct`/`st`/`zp`/`country` location, `external_id`.  Pinterest has one switch for the name and one for the location, so `fn` turns on `ln` too and any location code turns on all four.
 	AutomaticMatchingFields []string `json:"automaticMatchingFields,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _CreateTrackingTagRequest CreateTrackingTagRequest
@@ -182,6 +182,11 @@ func (o CreateTrackingTagRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutomaticMatchingFields) {
 		toSerialize["automaticMatchingFields"] = o.AutomaticMatchingFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *CreateTrackingTagRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateTrackingTagRequest := _CreateTrackingTagRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTrackingTagRequest)
+	err = json.Unmarshal(data, &varCreateTrackingTagRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTrackingTagRequest(varCreateTrackingTagRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "defaultEventType")
+		delete(additionalProperties, "automaticMatchingFields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

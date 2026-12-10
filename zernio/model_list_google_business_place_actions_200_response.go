@@ -20,12 +20,15 @@ var _ MappedNullable = &ListGoogleBusinessPlaceActions200Response{}
 
 // ListGoogleBusinessPlaceActions200Response struct for ListGoogleBusinessPlaceActions200Response
 type ListGoogleBusinessPlaceActions200Response struct {
-	Success          *bool                                                            `json:"success,omitempty"`
-	AccountId        *string                                                          `json:"accountId,omitempty"`
-	LocationId       *string                                                          `json:"locationId,omitempty"`
-	PlaceActionLinks []ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner `json:"placeActionLinks,omitempty"`
-	NextPageToken    *string                                                          `json:"nextPageToken,omitempty"`
+	Success              *bool                                                            `json:"success,omitempty"`
+	AccountId            *string                                                          `json:"accountId,omitempty"`
+	LocationId           *string                                                          `json:"locationId,omitempty"`
+	PlaceActionLinks     []ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner `json:"placeActionLinks,omitempty"`
+	NextPageToken        *string                                                          `json:"nextPageToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessPlaceActions200Response ListGoogleBusinessPlaceActions200Response
 
 // NewListGoogleBusinessPlaceActions200Response instantiates a new ListGoogleBusinessPlaceActions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ListGoogleBusinessPlaceActions200Response) ToMap() (map[string]interface
 	if !IsNil(o.NextPageToken) {
 		toSerialize["nextPageToken"] = o.NextPageToken
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessPlaceActions200Response) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessPlaceActions200Response := _ListGoogleBusinessPlaceActions200Response{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessPlaceActions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessPlaceActions200Response(varListGoogleBusinessPlaceActions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "placeActionLinks")
+		delete(additionalProperties, "nextPageToken")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessPlaceActions200Response struct {

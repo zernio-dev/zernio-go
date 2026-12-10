@@ -37,55 +37,35 @@ func ErrorResponseAsInlineObject7(v *ErrorResponse) InlineObject7 {
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *InlineObject7) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into ApiKeyRateLimitError
-	err = newStrictDecoder(data).Decode(&dst.ApiKeyRateLimitError)
-	if err == nil {
-		jsonApiKeyRateLimitError, _ := json.Marshal(dst.ApiKeyRateLimitError)
-		if string(jsonApiKeyRateLimitError) == "{}" { // empty struct
-			dst.ApiKeyRateLimitError = nil
-		} else {
-			if err = validator.Validate(dst.ApiKeyRateLimitError); err != nil {
-				dst.ApiKeyRateLimitError = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.ApiKeyRateLimitError, validator.Validate),
+		fitVariant(data, &dst.ErrorResponse, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.ApiKeyRateLimitError = nil
 	}
-
-	// try to unmarshal data into ErrorResponse
-	err = newStrictDecoder(data).Decode(&dst.ErrorResponse)
-	if err == nil {
-		jsonErrorResponse, _ := json.Marshal(dst.ErrorResponse)
-		if string(jsonErrorResponse) == "{}" { // empty struct
-			dst.ErrorResponse = nil
-		} else {
-			if err = validator.Validate(dst.ErrorResponse); err != nil {
-				dst.ErrorResponse = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.ErrorResponse = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.ApiKeyRateLimitError = nil
-		dst.ErrorResponse = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(InlineObject7)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(InlineObject7)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

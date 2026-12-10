@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &TrackingSiteCustomEventsInner{}
 
 // TrackingSiteCustomEventsInner struct for TrackingSiteCustomEventsInner
 type TrackingSiteCustomEventsInner struct {
-	Name       string `json:"name"`
-	As         string `json:"as"`
-	Conversion bool   `json:"conversion"`
+	Name                 string `json:"name"`
+	As                   string `json:"as"`
+	Conversion           bool   `json:"conversion"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingSiteCustomEventsInner TrackingSiteCustomEventsInner
@@ -134,6 +134,11 @@ func (o TrackingSiteCustomEventsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name
 	toSerialize["as"] = o.As
 	toSerialize["conversion"] = o.Conversion
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *TrackingSiteCustomEventsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingSiteCustomEventsInner := _TrackingSiteCustomEventsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingSiteCustomEventsInner)
+	err = json.Unmarshal(data, &varTrackingSiteCustomEventsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingSiteCustomEventsInner(varTrackingSiteCustomEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "as")
+		delete(additionalProperties, "conversion")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

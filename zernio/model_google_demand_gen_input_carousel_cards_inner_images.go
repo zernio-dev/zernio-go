@@ -25,8 +25,11 @@ type GoogleDemandGenInputCarouselCardsInnerImages struct {
 	// 1:1.
 	Square *string `json:"square,omitempty"`
 	// 4:5.
-	Portrait *string `json:"portrait,omitempty"`
+	Portrait             *string `json:"portrait,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleDemandGenInputCarouselCardsInnerImages GoogleDemandGenInputCarouselCardsInnerImages
 
 // NewGoogleDemandGenInputCarouselCardsInnerImages instantiates a new GoogleDemandGenInputCarouselCardsInnerImages object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GoogleDemandGenInputCarouselCardsInnerImages) ToMap() (map[string]interf
 	if !IsNil(o.Portrait) {
 		toSerialize["portrait"] = o.Portrait
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleDemandGenInputCarouselCardsInnerImages) UnmarshalJSON(data []byte) (err error) {
+	varGoogleDemandGenInputCarouselCardsInnerImages := _GoogleDemandGenInputCarouselCardsInnerImages{}
+
+	err = json.Unmarshal(data, &varGoogleDemandGenInputCarouselCardsInnerImages)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleDemandGenInputCarouselCardsInnerImages(varGoogleDemandGenInputCarouselCardsInnerImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landscape")
+		delete(additionalProperties, "square")
+		delete(additionalProperties, "portrait")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleDemandGenInputCarouselCardsInnerImages struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type ListAdsInstagramPosts200Response struct {
 	// Instagram identity the posts belong to.
 	IgUserId string `json:"igUserId"`
 	// Instagram username; empty when Meta does not expose it.
-	Username string                                       `json:"username"`
-	Posts    []ListAdsInstagramPosts200ResponsePostsInner `json:"posts"`
-	Paging   ListAdsInstagramPosts200ResponsePaging       `json:"paging"`
+	Username             string                                       `json:"username"`
+	Posts                []ListAdsInstagramPosts200ResponsePostsInner `json:"posts"`
+	Paging               ListAdsInstagramPosts200ResponsePaging       `json:"paging"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsInstagramPosts200Response ListAdsInstagramPosts200Response
@@ -163,6 +163,11 @@ func (o ListAdsInstagramPosts200Response) ToMap() (map[string]interface{}, error
 	toSerialize["username"] = o.Username
 	toSerialize["posts"] = o.Posts
 	toSerialize["paging"] = o.Paging
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *ListAdsInstagramPosts200Response) UnmarshalJSON(data []byte) (err error
 
 	varListAdsInstagramPosts200Response := _ListAdsInstagramPosts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramPosts200Response)
+	err = json.Unmarshal(data, &varListAdsInstagramPosts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramPosts200Response(varListAdsInstagramPosts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "igUserId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

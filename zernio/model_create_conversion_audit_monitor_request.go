@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &CreateConversionAuditMonitorRequest{}
 // CreateConversionAuditMonitorRequest struct for CreateConversionAuditMonitorRequest
 type CreateConversionAuditMonitorRequest struct {
 	// The domain to watch. A full URL is reduced to its host; `www.` and letter case are ignored.
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateConversionAuditMonitorRequest CreateConversionAuditMonitorRequest
@@ -81,6 +81,11 @@ func (o CreateConversionAuditMonitorRequest) MarshalJSON() ([]byte, error) {
 func (o CreateConversionAuditMonitorRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *CreateConversionAuditMonitorRequest) UnmarshalJSON(data []byte) (err er
 
 	varCreateConversionAuditMonitorRequest := _CreateConversionAuditMonitorRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateConversionAuditMonitorRequest)
+	err = json.Unmarshal(data, &varCreateConversionAuditMonitorRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateConversionAuditMonitorRequest(varCreateConversionAuditMonitorRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

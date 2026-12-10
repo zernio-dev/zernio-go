@@ -20,12 +20,15 @@ var _ MappedNullable = &AutomationChangedValue{}
 
 // AutomationChangedValue The one value the change moved, keyed by what it is. Null when it moved none, as for a pause.
 type AutomationChangedValue struct {
-	DailyBudget *float32 `json:"dailyBudget,omitempty"`
-	Name        *string  `json:"name,omitempty"`
-	BidAmount   *float32 `json:"bidAmount,omitempty"`
-	TargetCpa   *float32 `json:"targetCpa,omitempty"`
-	TargetRoas  *float32 `json:"targetRoas,omitempty"`
+	DailyBudget          *float32 `json:"dailyBudget,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	BidAmount            *float32 `json:"bidAmount,omitempty"`
+	TargetCpa            *float32 `json:"targetCpa,omitempty"`
+	TargetRoas           *float32 `json:"targetRoas,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationChangedValue AutomationChangedValue
 
 // NewAutomationChangedValue instantiates a new AutomationChangedValue object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o AutomationChangedValue) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TargetRoas) {
 		toSerialize["targetRoas"] = o.TargetRoas
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationChangedValue) UnmarshalJSON(data []byte) (err error) {
+	varAutomationChangedValue := _AutomationChangedValue{}
+
+	err = json.Unmarshal(data, &varAutomationChangedValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationChangedValue(varAutomationChangedValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dailyBudget")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "targetCpa")
+		delete(additionalProperties, "targetRoas")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationChangedValue struct {

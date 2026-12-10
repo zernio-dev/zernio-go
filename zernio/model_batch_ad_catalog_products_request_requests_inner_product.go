@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -59,6 +58,7 @@ type BatchAdCatalogProductsRequestRequestsInnerProduct struct {
 	CustomLabel2          *string `json:"customLabel2,omitempty"`
 	CustomLabel3          *string `json:"customLabel3,omitempty"`
 	CustomLabel4          *string `json:"customLabel4,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _BatchAdCatalogProductsRequestRequestsInnerProduct BatchAdCatalogProductsRequestRequestsInnerProduct
@@ -1166,6 +1166,11 @@ func (o BatchAdCatalogProductsRequestRequestsInnerProduct) ToMap() (map[string]i
 	if !IsNil(o.CustomLabel4) {
 		toSerialize["customLabel4"] = o.CustomLabel4
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1193,15 +1198,50 @@ func (o *BatchAdCatalogProductsRequestRequestsInnerProduct) UnmarshalJSON(data [
 
 	varBatchAdCatalogProductsRequestRequestsInnerProduct := _BatchAdCatalogProductsRequestRequestsInnerProduct{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBatchAdCatalogProductsRequestRequestsInnerProduct)
+	err = json.Unmarshal(data, &varBatchAdCatalogProductsRequestRequestsInnerProduct)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BatchAdCatalogProductsRequestRequestsInnerProduct(varBatchAdCatalogProductsRequestRequestsInnerProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "retailerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "additionalImageUrls")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "salePrice")
+		delete(additionalProperties, "salePriceStartDate")
+		delete(additionalProperties, "salePriceEndDate")
+		delete(additionalProperties, "availability")
+		delete(additionalProperties, "condition")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "googleProductCategory")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "gtin")
+		delete(additionalProperties, "mpn")
+		delete(additionalProperties, "inventory")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "material")
+		delete(additionalProperties, "pattern")
+		delete(additionalProperties, "customLabel0")
+		delete(additionalProperties, "customLabel1")
+		delete(additionalProperties, "customLabel2")
+		delete(additionalProperties, "customLabel3")
+		delete(additionalProperties, "customLabel4")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

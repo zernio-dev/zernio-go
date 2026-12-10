@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &AddImessageGroupParticipantRequest{}
 type AddImessageGroupParticipantRequest struct {
 	AccountId string `json:"accountId"`
 	// E.164 phone or iMessage email
-	Contact string `json:"contact"`
+	Contact              string `json:"contact"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddImessageGroupParticipantRequest AddImessageGroupParticipantRequest
@@ -108,6 +108,11 @@ func (o AddImessageGroupParticipantRequest) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["contact"] = o.Contact
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AddImessageGroupParticipantRequest) UnmarshalJSON(data []byte) (err err
 
 	varAddImessageGroupParticipantRequest := _AddImessageGroupParticipantRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddImessageGroupParticipantRequest)
+	err = json.Unmarshal(data, &varAddImessageGroupParticipantRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddImessageGroupParticipantRequest(varAddImessageGroupParticipantRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "contact")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

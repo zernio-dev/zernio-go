@@ -24,8 +24,11 @@ type UpdateAdKeywordRequest struct {
 	Stage  *bool   `json:"stage,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// Max CPC bid for this keyword, in the ad account currency. Takes effect only under Manual CPC bidding.
-	CpcBid *float32 `json:"cpcBid,omitempty"`
+	CpcBid               *float32 `json:"cpcBid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdKeywordRequest UpdateAdKeywordRequest
 
 // NewUpdateAdKeywordRequest instantiates a new UpdateAdKeywordRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o UpdateAdKeywordRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CpcBid) {
 		toSerialize["cpcBid"] = o.CpcBid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdKeywordRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdKeywordRequest := _UpdateAdKeywordRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAdKeywordRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdKeywordRequest(varUpdateAdKeywordRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "cpcBid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdKeywordRequest struct {

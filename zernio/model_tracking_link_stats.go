@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,6 +35,7 @@ type TrackingLinkStats struct {
 	Destinations []TrackingLinkStatsDestinationsInner `json:"destinations"`
 	// Clicks on destinations the link no longer has (an edited or removed URL).
 	FormerDestinationClicks int32 `json:"formerDestinationClicks"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _TrackingLinkStats TrackingLinkStats
@@ -277,6 +277,11 @@ func (o TrackingLinkStats) ToMap() (map[string]interface{}, error) {
 	toSerialize["revenue"] = o.Revenue
 	toSerialize["destinations"] = o.Destinations
 	toSerialize["formerDestinationClicks"] = o.FormerDestinationClicks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -311,15 +316,27 @@ func (o *TrackingLinkStats) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingLinkStats := _TrackingLinkStats{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingLinkStats)
+	err = json.Unmarshal(data, &varTrackingLinkStats)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingLinkStats(varTrackingLinkStats)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "conversionRate")
+		delete(additionalProperties, "revenue")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "formerDestinationClicks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

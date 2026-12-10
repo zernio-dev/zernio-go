@@ -22,8 +22,11 @@ var _ MappedNullable = &SendInboxMessageRequestContactsInnerPhonesInner{}
 type SendInboxMessageRequestContactsInnerPhonesInner struct {
 	Phone *string `json:"phone,omitempty"`
 	// e.g. CELL, WORK, HOME.
-	Type *string `json:"type,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestContactsInnerPhonesInner SendInboxMessageRequestContactsInnerPhonesInner
 
 // NewSendInboxMessageRequestContactsInnerPhonesInner instantiates a new SendInboxMessageRequestContactsInnerPhonesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o SendInboxMessageRequestContactsInnerPhonesInner) ToMap() (map[string]int
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestContactsInnerPhonesInner) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestContactsInnerPhonesInner := _SendInboxMessageRequestContactsInnerPhonesInner{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestContactsInnerPhonesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestContactsInnerPhonesInner(varSendInboxMessageRequestContactsInnerPhonesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestContactsInnerPhonesInner struct {

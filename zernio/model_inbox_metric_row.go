@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -45,7 +44,8 @@ type InboxMetricRow struct {
 	LastMessageAt NullableString              `json:"lastMessageAt,omitempty"`
 	Conversation  *InboxMetricRowConversation `json:"conversation,omitempty"`
 	// Each metric asked; response times are null when no message received got a reply.
-	Metrics map[string]float32 `json:"metrics"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxMetricRow InboxMetricRow
@@ -547,6 +547,11 @@ func (o InboxMetricRow) ToMap() (map[string]interface{}, error) {
 		toSerialize["conversation"] = o.Conversation
 	}
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -575,15 +580,32 @@ func (o *InboxMetricRow) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxMetricRow := _InboxMetricRow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxMetricRow)
+	err = json.Unmarshal(data, &varInboxMetricRow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxMetricRow(varInboxMetricRow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "responseTimeBucket")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "firstMessageAt")
+		delete(additionalProperties, "lastMessageAt")
+		delete(additionalProperties, "conversation")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

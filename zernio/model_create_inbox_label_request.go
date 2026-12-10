@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreateInboxLabelRequest struct {
 	// Facebook social account ID
 	AccountId string `json:"accountId"`
 	// Label name
-	Name string `json:"name"`
+	Name                 string `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxLabelRequest CreateInboxLabelRequest
@@ -109,6 +109,11 @@ func (o CreateInboxLabelRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["name"] = o.Name
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CreateInboxLabelRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateInboxLabelRequest := _CreateInboxLabelRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxLabelRequest)
+	err = json.Unmarshal(data, &varCreateInboxLabelRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxLabelRequest(varCreateInboxLabelRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

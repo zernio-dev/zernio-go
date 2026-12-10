@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GetContentFormatBreakdown200Response{}
 
 // GetContentFormatBreakdown200Response struct for GetContentFormatBreakdown200Response
 type GetContentFormatBreakdown200Response struct {
-	Success bool                                               `json:"success"`
-	Formats []GetContentFormatBreakdown200ResponseFormatsInner `json:"formats"`
-	Overall GetContentFormatBreakdown200ResponseOverall        `json:"overall"`
+	Success              bool                                               `json:"success"`
+	Formats              []GetContentFormatBreakdown200ResponseFormatsInner `json:"formats"`
+	Overall              GetContentFormatBreakdown200ResponseOverall        `json:"overall"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetContentFormatBreakdown200Response GetContentFormatBreakdown200Response
@@ -134,6 +134,11 @@ func (o GetContentFormatBreakdown200Response) ToMap() (map[string]interface{}, e
 	toSerialize["success"] = o.Success
 	toSerialize["formats"] = o.Formats
 	toSerialize["overall"] = o.Overall
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *GetContentFormatBreakdown200Response) UnmarshalJSON(data []byte) (err e
 
 	varGetContentFormatBreakdown200Response := _GetContentFormatBreakdown200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetContentFormatBreakdown200Response)
+	err = json.Unmarshal(data, &varGetContentFormatBreakdown200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetContentFormatBreakdown200Response(varGetContentFormatBreakdown200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "formats")
+		delete(additionalProperties, "overall")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

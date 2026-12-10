@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,9 +30,10 @@ type WebhookPayloadBalanceChargedTopup struct {
 	// VAT charged on top, in USD cents (0 when none applies).
 	TaxCents int32 `json:"taxCents"`
 	// What the card was charged, in USD cents: amount plus tax.
-	ChargedCents int32                                 `json:"chargedCents"`
-	Currency     string                                `json:"currency"`
-	Card         WebhookPayloadBalanceChargedTopupCard `json:"card"`
+	ChargedCents         int32                                 `json:"chargedCents"`
+	Currency             string                                `json:"currency"`
+	Card                 WebhookPayloadBalanceChargedTopupCard `json:"card"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBalanceChargedTopup WebhookPayloadBalanceChargedTopup
@@ -247,6 +247,11 @@ func (o WebhookPayloadBalanceChargedTopup) ToMap() (map[string]interface{}, erro
 	toSerialize["chargedCents"] = o.ChargedCents
 	toSerialize["currency"] = o.Currency
 	toSerialize["card"] = o.Card
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -280,15 +285,26 @@ func (o *WebhookPayloadBalanceChargedTopup) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadBalanceChargedTopup := _WebhookPayloadBalanceChargedTopup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBalanceChargedTopup)
+	err = json.Unmarshal(data, &varWebhookPayloadBalanceChargedTopup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBalanceChargedTopup(varWebhookPayloadBalanceChargedTopup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "taxCents")
+		delete(additionalProperties, "chargedCents")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "card")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

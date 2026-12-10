@@ -23,8 +23,11 @@ type GetAdReview200ResponseReviewReviewFeedback struct {
 	// Meta `global`: policy or reason -> Meta's explanation.
 	Global map[string]string `json:"global,omitempty"`
 	// Meta `placement_specific`: placement (facebook, instagram, ...) -> reason -> Meta's explanation.
-	PlacementSpecific map[string]map[string]string `json:"placementSpecific,omitempty"`
+	PlacementSpecific    map[string]map[string]string `json:"placementSpecific,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdReview200ResponseReviewReviewFeedback GetAdReview200ResponseReviewReviewFeedback
 
 // NewGetAdReview200ResponseReviewReviewFeedback instantiates a new GetAdReview200ResponseReviewReviewFeedback object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetAdReview200ResponseReviewReviewFeedback) ToMap() (map[string]interfac
 	if !IsNil(o.PlacementSpecific) {
 		toSerialize["placementSpecific"] = o.PlacementSpecific
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdReview200ResponseReviewReviewFeedback) UnmarshalJSON(data []byte) (err error) {
+	varGetAdReview200ResponseReviewReviewFeedback := _GetAdReview200ResponseReviewReviewFeedback{}
+
+	err = json.Unmarshal(data, &varGetAdReview200ResponseReviewReviewFeedback)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdReview200ResponseReviewReviewFeedback(varGetAdReview200ResponseReviewReviewFeedback)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "global")
+		delete(additionalProperties, "placementSpecific")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdReview200ResponseReviewReviewFeedback struct {

@@ -109,7 +109,10 @@ type CampaignAnalyticsResponseAnalyticsSummary struct {
 	SearchTopImpressionShare NullableFloat32 `json:"searchTopImpressionShare,omitempty"`
 	// Google only. Date-range ratio, not a percentage. Null when unavailable; Google's threshold sentinel values are preserved.
 	SearchAbsoluteTopImpressionShare NullableFloat32 `json:"searchAbsoluteTopImpressionShare,omitempty"`
+	AdditionalProperties             map[string]interface{}
 }
+
+type _CampaignAnalyticsResponseAnalyticsSummary CampaignAnalyticsResponseAnalyticsSummary
 
 // NewCampaignAnalyticsResponseAnalyticsSummary instantiates a new CampaignAnalyticsResponseAnalyticsSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -1838,7 +1841,79 @@ func (o CampaignAnalyticsResponseAnalyticsSummary) ToMap() (map[string]interface
 	if o.SearchAbsoluteTopImpressionShare.IsSet() {
 		toSerialize["searchAbsoluteTopImpressionShare"] = o.SearchAbsoluteTopImpressionShare.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignAnalyticsResponseAnalyticsSummary) UnmarshalJSON(data []byte) (err error) {
+	varCampaignAnalyticsResponseAnalyticsSummary := _CampaignAnalyticsResponseAnalyticsSummary{}
+
+	err = json.Unmarshal(data, &varCampaignAnalyticsResponseAnalyticsSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignAnalyticsResponseAnalyticsSummary(varCampaignAnalyticsResponseAnalyticsSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "cpc")
+		delete(additionalProperties, "cpm")
+		delete(additionalProperties, "engagement")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "allConversions")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "actionValues")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "costPerAction")
+		delete(additionalProperties, "outboundClicks")
+		delete(additionalProperties, "outboundClicksCtr")
+		delete(additionalProperties, "inlineLinkClicks")
+		delete(additionalProperties, "inlineLinkClickCtr")
+		delete(additionalProperties, "uniqueClicks")
+		delete(additionalProperties, "uniqueCtr")
+		delete(additionalProperties, "videoPlayActions")
+		delete(additionalProperties, "video30SecWatchedActions")
+		delete(additionalProperties, "videoThruplayWatchedActions")
+		delete(additionalProperties, "videoP25WatchedActions")
+		delete(additionalProperties, "videoP50WatchedActions")
+		delete(additionalProperties, "videoP75WatchedActions")
+		delete(additionalProperties, "videoP95WatchedActions")
+		delete(additionalProperties, "videoP100WatchedActions")
+		delete(additionalProperties, "video2SecWatchedActions")
+		delete(additionalProperties, "video6SecWatchedActions")
+		delete(additionalProperties, "video6SecFocusedViews")
+		delete(additionalProperties, "videoAvgTimeWatchedActions")
+		delete(additionalProperties, "costPerThruplay")
+		delete(additionalProperties, "funnel")
+		delete(additionalProperties, "engagementBreakdown")
+		delete(additionalProperties, "videoTotalWatchTime")
+		delete(additionalProperties, "qualityRanking")
+		delete(additionalProperties, "engagementRateRanking")
+		delete(additionalProperties, "conversionRateRanking")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "searchImpressionShare")
+		delete(additionalProperties, "searchBudgetLostImpressionShare")
+		delete(additionalProperties, "searchRankLostImpressionShare")
+		delete(additionalProperties, "searchTopImpressionShare")
+		delete(additionalProperties, "searchAbsoluteTopImpressionShare")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignAnalyticsResponseAnalyticsSummary struct {

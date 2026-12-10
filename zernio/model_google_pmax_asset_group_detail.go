@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type GooglePmaxAssetGroupDetail struct {
 	PrimaryStatusReasons []string                          `json:"primaryStatusReasons"`
 	Assets               []GooglePmaxAssetGroupAssetsInner `json:"assets"`
 	// The asset group's listing-group tree as flat nodes (retail campaigns). Empty when the group has none.
-	ListingGroupFilters []GoogleListingGroupFilterNode `json:"listingGroupFilters"`
+	ListingGroupFilters  []GoogleListingGroupFilterNode `json:"listingGroupFilters"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GooglePmaxAssetGroupDetail GooglePmaxAssetGroupDetail
@@ -437,6 +437,11 @@ func (o GooglePmaxAssetGroupDetail) ToMap() (map[string]interface{}, error) {
 	toSerialize["primaryStatusReasons"] = o.PrimaryStatusReasons
 	toSerialize["assets"] = o.Assets
 	toSerialize["listingGroupFilters"] = o.ListingGroupFilters
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -477,15 +482,33 @@ func (o *GooglePmaxAssetGroupDetail) UnmarshalJSON(data []byte) (err error) {
 
 	varGooglePmaxAssetGroupDetail := _GooglePmaxAssetGroupDetail{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGooglePmaxAssetGroupDetail)
+	err = json.Unmarshal(data, &varGooglePmaxAssetGroupDetail)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GooglePmaxAssetGroupDetail(varGooglePmaxAssetGroupDetail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "finalMobileUrls")
+		delete(additionalProperties, "path1")
+		delete(additionalProperties, "path2")
+		delete(additionalProperties, "adStrength")
+		delete(additionalProperties, "primaryStatus")
+		delete(additionalProperties, "primaryStatusReasons")
+		delete(additionalProperties, "assets")
+		delete(additionalProperties, "listingGroupFilters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

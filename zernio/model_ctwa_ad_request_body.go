@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -166,6 +165,7 @@ type CtwaAdRequestBody struct {
 	RegionalRegulatedCategories []string `json:"regionalRegulatedCategories,omitempty"`
 	// Meta only. Verified identity IDs of the beneficiary and payer for each declared regionalRegulatedCategories value. Ignored when adSetId adds the ad to an existing ad set.  Meta may require them on API-created ad sets even when a default beneficiary and payer are set in Ads Manager (seen on AUSTRALIA_FINSERV), so sending them explicitly is the reliable path.  **Value:** the Verified identity ID (Meta Business Settings > Verified identities), not a Page or Business ID. Beneficiary and payer may be the same ID. The IDs reach Meta unchanged.  Send each ID as a string of digits: IDs can have 17 digits, more than a JSON number holds exactly, and a rounded number is rejected. Numbers up to 9007199254740991 are still accepted.  **Keys by category:**  - AUSTRALIA_FINSERV: australia_finserv_beneficiary / australia_finserv_payer - TAIWAN_FINSERV: taiwan_finserv_beneficiary / taiwan_finserv_payer - INDIA_FINSERV: india_finserv_beneficiary / india_finserv_payer - TAIWAN_UNIVERSAL: taiwan_universal_beneficiary / taiwan_universal_payer - SINGAPORE_UNIVERSAL: singapore_universal_beneficiary / singapore_universal_payer - AUSTRALIA_UNIVERSAL, BRAZIL_REGULATION, MALAYSIA_UNIVERSAL, THAILAND_UNIVERSAL and US_SECURITIES_LICENSING: universal_beneficiary / universal_payer  When Meta rejects the ad set for a missing verified advertiser, the error carries param regionalRegulationIdentities, details.expectedIdentityKeys (keys the declared categories expect), details.suggestedCategories (markets Meta ties to that subcode) and Meta's metaCode, metaSubcode and fbtraceId.
 	RegionalRegulationIdentities map[string]UpdateAdSetRequestRegionalRegulationIdentitiesValue `json:"regionalRegulationIdentities,omitempty"`
+	AdditionalProperties         map[string]interface{}
 }
 
 type _CtwaAdRequestBody CtwaAdRequestBody
@@ -2872,6 +2872,11 @@ func (o CtwaAdRequestBody) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RegionalRegulationIdentities) {
 		toSerialize["regionalRegulationIdentities"] = o.RegionalRegulationIdentities
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -2901,15 +2906,96 @@ func (o *CtwaAdRequestBody) UnmarshalJSON(data []byte) (err error) {
 
 	varCtwaAdRequestBody := _CtwaAdRequestBody{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBody)
+	err = json.Unmarshal(data, &varCtwaAdRequestBody)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBody(varCtwaAdRequestBody)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "retryOnServerError")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "aiDisclosure")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "existingPostId")
+		delete(additionalProperties, "objectStoryId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "welcomeMessage")
+		delete(additionalProperties, "carouselCards")
+		delete(additionalProperties, "optimizeCardOrder")
+		delete(additionalProperties, "creatives")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "existingCampaignId")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "countryGroups")
+		delete(additionalProperties, "customLocations")
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "audienceId")
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "places")
+		delete(additionalProperties, "neighborhoods")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "behaviors")
+		delete(additionalProperties, "workPositions")
+		delete(additionalProperties, "workEmployers")
+		delete(additionalProperties, "workIndustries")
+		delete(additionalProperties, "incomeTier")
+		delete(additionalProperties, "userOs")
+		delete(additionalProperties, "userDevice")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "savedTargetingId")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "metaSavedAudienceId")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "specialAdCategoryCountry")
+		delete(additionalProperties, "advantageAudience")
+		delete(additionalProperties, "objective")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "adSetStatus")
+		delete(additionalProperties, "adStatus")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

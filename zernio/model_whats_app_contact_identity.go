@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WhatsAppContactIdentity struct {
 	// Parent BSUID, shared across the businesses of one portfolio when Meta sends it.
 	ParentBusinessScopedUserId NullableString `json:"parentBusinessScopedUserId"`
 	// The user's WhatsApp username, when Meta sent one with the change. Null on `previous`.
-	WhatsappUsername NullableString `json:"whatsappUsername"`
+	WhatsappUsername     NullableString `json:"whatsappUsername"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppContactIdentity WhatsAppContactIdentity
@@ -173,6 +173,11 @@ func (o WhatsAppContactIdentity) ToMap() (map[string]interface{}, error) {
 	toSerialize["businessScopedUserId"] = o.BusinessScopedUserId.Get()
 	toSerialize["parentBusinessScopedUserId"] = o.ParentBusinessScopedUserId.Get()
 	toSerialize["whatsappUsername"] = o.WhatsappUsername.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *WhatsAppContactIdentity) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppContactIdentity := _WhatsAppContactIdentity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppContactIdentity)
+	err = json.Unmarshal(data, &varWhatsAppContactIdentity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppContactIdentity(varWhatsAppContactIdentity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "businessScopedUserId")
+		delete(additionalProperties, "parentBusinessScopedUserId")
+		delete(additionalProperties, "whatsappUsername")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

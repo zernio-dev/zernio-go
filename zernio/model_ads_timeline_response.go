@@ -23,10 +23,13 @@ type AdsTimelineResponse struct {
 	// Meta only. Present and true while historical data is being backfilled.
 	BackfillPending *bool `json:"backfillPending,omitempty"`
 	// Only with `compare=previous`. The daily rows of `previousRange`, in the same shape as `rows`.
-	PreviousRows  []map[string]interface{}                   `json:"previousRows,omitempty"`
-	PreviousRange *GetAnalyticsDashboard200ResponseDateRange `json:"previousRange,omitempty"`
-	Rows          []AdsTimelineResponseRowsInner             `json:"rows,omitempty"`
+	PreviousRows         []map[string]interface{}                   `json:"previousRows,omitempty"`
+	PreviousRange        *GetAnalyticsDashboard200ResponseDateRange `json:"previousRange,omitempty"`
+	Rows                 []AdsTimelineResponseRowsInner             `json:"rows,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsTimelineResponse AdsTimelineResponse
 
 // NewAdsTimelineResponse instantiates a new AdsTimelineResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o AdsTimelineResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Rows) {
 		toSerialize["rows"] = o.Rows
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsTimelineResponse) UnmarshalJSON(data []byte) (err error) {
+	varAdsTimelineResponse := _AdsTimelineResponse{}
+
+	err = json.Unmarshal(data, &varAdsTimelineResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsTimelineResponse(varAdsTimelineResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "previousRows")
+		delete(additionalProperties, "previousRange")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsTimelineResponse struct {

@@ -29,9 +29,12 @@ type UpdateBrandedCallingIdentityRequest struct {
 	Authorizer *CreateBrandedCallingIdentityRequestAuthorizer `json:"authorizer,omitempty"`
 	References *BrandedCallingReferences                      `json:"references,omitempty"`
 	// One entry per point id of the open reviewRequest. A text point takes text; a link point takes url; file and link_or_file points take url set to the URL of a file you uploaded first (POST /v1/media/presign). A point id that is not on the open request is a 422.
-	ReviewAnswers map[string]UpdateBrandedCallingIdentityRequestReviewAnswersValue `json:"reviewAnswers,omitempty"`
-	ReviewNote    *string                                                          `json:"reviewNote,omitempty"`
+	ReviewAnswers        map[string]UpdateBrandedCallingIdentityRequestReviewAnswersValue `json:"reviewAnswers,omitempty"`
+	ReviewNote           *string                                                          `json:"reviewNote,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBrandedCallingIdentityRequest UpdateBrandedCallingIdentityRequest
 
 // NewUpdateBrandedCallingIdentityRequest instantiates a new UpdateBrandedCallingIdentityRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o UpdateBrandedCallingIdentityRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ReviewNote) {
 		toSerialize["reviewNote"] = o.ReviewNote
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBrandedCallingIdentityRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBrandedCallingIdentityRequest := _UpdateBrandedCallingIdentityRequest{}
+
+	err = json.Unmarshal(data, &varUpdateBrandedCallingIdentityRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBrandedCallingIdentityRequest(varUpdateBrandedCallingIdentityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "callReasons")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "authorizer")
+		delete(additionalProperties, "references")
+		delete(additionalProperties, "reviewAnswers")
+		delete(additionalProperties, "reviewNote")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBrandedCallingIdentityRequest struct {

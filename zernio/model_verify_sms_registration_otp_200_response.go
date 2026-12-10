@@ -20,8 +20,11 @@ var _ MappedNullable = &VerifySmsRegistrationOtp200Response{}
 
 // VerifySmsRegistrationOtp200Response struct for VerifySmsRegistrationOtp200Response
 type VerifySmsRegistrationOtp200Response struct {
-	Verified *bool `json:"verified,omitempty"`
+	Verified             *bool `json:"verified,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VerifySmsRegistrationOtp200Response VerifySmsRegistrationOtp200Response
 
 // NewVerifySmsRegistrationOtp200Response instantiates a new VerifySmsRegistrationOtp200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o VerifySmsRegistrationOtp200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Verified) {
 		toSerialize["verified"] = o.Verified
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VerifySmsRegistrationOtp200Response) UnmarshalJSON(data []byte) (err error) {
+	varVerifySmsRegistrationOtp200Response := _VerifySmsRegistrationOtp200Response{}
+
+	err = json.Unmarshal(data, &varVerifySmsRegistrationOtp200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VerifySmsRegistrationOtp200Response(varVerifySmsRegistrationOtp200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "verified")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVerifySmsRegistrationOtp200Response struct {

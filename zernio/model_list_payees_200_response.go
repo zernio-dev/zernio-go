@@ -20,8 +20,11 @@ var _ MappedNullable = &ListPayees200Response{}
 
 // ListPayees200Response struct for ListPayees200Response
 type ListPayees200Response struct {
-	Payees []TreasuryPayee `json:"payees,omitempty"`
+	Payees               []TreasuryPayee `json:"payees,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPayees200Response ListPayees200Response
 
 // NewListPayees200Response instantiates a new ListPayees200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListPayees200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Payees) {
 		toSerialize["payees"] = o.Payees
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPayees200Response) UnmarshalJSON(data []byte) (err error) {
+	varListPayees200Response := _ListPayees200Response{}
+
+	err = json.Unmarshal(data, &varListPayees200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPayees200Response(varListPayees200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payees")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPayees200Response struct {

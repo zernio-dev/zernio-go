@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetAdChange200Response{}
 
 // GetAdChange200Response struct for GetAdChange200Response
 type GetAdChange200Response struct {
-	Change StagedAdChange `json:"change"`
+	Change               StagedAdChange `json:"change"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdChange200Response GetAdChange200Response
@@ -80,6 +80,11 @@ func (o GetAdChange200Response) MarshalJSON() ([]byte, error) {
 func (o GetAdChange200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["change"] = o.Change
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetAdChange200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdChange200Response := _GetAdChange200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdChange200Response)
+	err = json.Unmarshal(data, &varGetAdChange200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdChange200Response(varGetAdChange200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "change")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

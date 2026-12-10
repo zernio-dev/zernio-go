@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadReferralSender struct {
 	// Platform-scoped user ID (IGSID / PSID).
 	Id string `json:"id"`
 	// Zernio CRM Contact id for this sender, when one exists.
-	ContactId *string `json:"contactId,omitempty"`
+	ContactId            *string `json:"contactId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadReferralSender WebhookPayloadReferralSender
@@ -118,6 +118,11 @@ func (o WebhookPayloadReferralSender) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContactId) {
 		toSerialize["contactId"] = o.ContactId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *WebhookPayloadReferralSender) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadReferralSender := _WebhookPayloadReferralSender{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadReferralSender)
+	err = json.Unmarshal(data, &varWebhookPayloadReferralSender)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadReferralSender(varWebhookPayloadReferralSender)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "contactId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

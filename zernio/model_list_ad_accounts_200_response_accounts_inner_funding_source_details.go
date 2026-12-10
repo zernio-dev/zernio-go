@@ -25,8 +25,11 @@ type ListAdAccounts200ResponseAccountsInnerFundingSourceDetails struct {
 	// Meta's own human-readable label for the funding instrument, e.g. 'Available Balance (EUR)' or a masked card. Meta composes this string; do not parse it.
 	DisplayString *string `json:"displayString,omitempty"`
 	// Meta's raw numeric funding-source type, forwarded unchanged. Meta publishes no mapping from these numbers to payment-method kinds, so none is documented here and none should be inferred.
-	Type *int32 `json:"type,omitempty"`
+	Type                 *int32 `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdAccounts200ResponseAccountsInnerFundingSourceDetails ListAdAccounts200ResponseAccountsInnerFundingSourceDetails
 
 // NewListAdAccounts200ResponseAccountsInnerFundingSourceDetails instantiates a new ListAdAccounts200ResponseAccountsInnerFundingSourceDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ListAdAccounts200ResponseAccountsInnerFundingSourceDetails) ToMap() (map
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdAccounts200ResponseAccountsInnerFundingSourceDetails) UnmarshalJSON(data []byte) (err error) {
+	varListAdAccounts200ResponseAccountsInnerFundingSourceDetails := _ListAdAccounts200ResponseAccountsInnerFundingSourceDetails{}
+
+	err = json.Unmarshal(data, &varListAdAccounts200ResponseAccountsInnerFundingSourceDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdAccounts200ResponseAccountsInnerFundingSourceDetails(varListAdAccounts200ResponseAccountsInnerFundingSourceDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "displayString")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdAccounts200ResponseAccountsInnerFundingSourceDetails struct {

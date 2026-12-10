@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationEventActionStepOneOf1{}
 
 // AutomationEventActionStepOneOf1 Starts a flow of the automation's profile whose trigger is \"API call\", for the person the event is about, on the flow's account. The event's facts are its `event` variables.  An order's customer is reached by phone, so its flow is a WhatsApp flow. A flow starts once per event.
 type AutomationEventActionStepOneOf1 struct {
-	Id         *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
-	Type       string  `json:"type"`
-	WorkflowId string  `json:"workflowId"`
+	Id                   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
+	Type                 string  `json:"type"`
+	WorkflowId           string  `json:"workflowId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationEventActionStepOneOf1 AutomationEventActionStepOneOf1
@@ -143,6 +143,11 @@ func (o AutomationEventActionStepOneOf1) ToMap() (map[string]interface{}, error)
 	}
 	toSerialize["type"] = o.Type
 	toSerialize["workflowId"] = o.WorkflowId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *AutomationEventActionStepOneOf1) UnmarshalJSON(data []byte) (err error)
 
 	varAutomationEventActionStepOneOf1 := _AutomationEventActionStepOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationEventActionStepOneOf1)
+	err = json.Unmarshal(data, &varAutomationEventActionStepOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationEventActionStepOneOf1(varAutomationEventActionStepOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "workflowId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

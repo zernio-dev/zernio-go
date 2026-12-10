@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateStandaloneAdRequestBehaviorsInner{}
 
 // CreateStandaloneAdRequestBehaviorsInner struct for CreateStandaloneAdRequestBehaviorsInner
 type CreateStandaloneAdRequestBehaviorsInner struct {
-	Id   string  `json:"id"`
-	Name *string `json:"name,omitempty"`
+	Id                   string  `json:"id"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestBehaviorsInner CreateStandaloneAdRequestBehaviorsInner
@@ -116,6 +116,11 @@ func (o CreateStandaloneAdRequestBehaviorsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *CreateStandaloneAdRequestBehaviorsInner) UnmarshalJSON(data []byte) (er
 
 	varCreateStandaloneAdRequestBehaviorsInner := _CreateStandaloneAdRequestBehaviorsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestBehaviorsInner)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestBehaviorsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestBehaviorsInner(varCreateStandaloneAdRequestBehaviorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

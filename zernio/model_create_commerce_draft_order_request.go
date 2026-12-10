@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,12 +27,13 @@ type CreateCommerceDraftOrderRequest struct {
 	CustomerId *string `json:"customerId,omitempty"`
 	Email      *string `json:"email,omitempty"`
 	// A product variant (variantId) or a custom item (title and price).
-	LineItems       []CreateCommerceDraftOrderRequestLineItemsInner `json:"lineItems"`
-	Discount        *CreateCommerceDraftOrderRequestDiscount        `json:"discount,omitempty"`
-	Shipping        *CreateCommerceDraftOrderRequestShipping        `json:"shipping,omitempty"`
-	ShippingAddress *CreateCommerceDraftOrderRequestShippingAddress `json:"shippingAddress,omitempty"`
-	Note            *string                                         `json:"note,omitempty"`
-	Tags            []string                                        `json:"tags,omitempty"`
+	LineItems            []CreateCommerceDraftOrderRequestLineItemsInner `json:"lineItems"`
+	Discount             *CreateCommerceDraftOrderRequestDiscount        `json:"discount,omitempty"`
+	Shipping             *CreateCommerceDraftOrderRequestShipping        `json:"shipping,omitempty"`
+	ShippingAddress      *CreateCommerceDraftOrderRequestShippingAddress `json:"shippingAddress,omitempty"`
+	Note                 *string                                         `json:"note,omitempty"`
+	Tags                 []string                                        `json:"tags,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceDraftOrderRequest CreateCommerceDraftOrderRequest
@@ -362,6 +362,11 @@ func (o CreateCommerceDraftOrderRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Tags) {
 		toSerialize["tags"] = o.Tags
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -390,15 +395,28 @@ func (o *CreateCommerceDraftOrderRequest) UnmarshalJSON(data []byte) (err error)
 
 	varCreateCommerceDraftOrderRequest := _CreateCommerceDraftOrderRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceDraftOrderRequest)
+	err = json.Unmarshal(data, &varCreateCommerceDraftOrderRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceDraftOrderRequest(varCreateCommerceDraftOrderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "discount")
+		delete(additionalProperties, "shipping")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "tags")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

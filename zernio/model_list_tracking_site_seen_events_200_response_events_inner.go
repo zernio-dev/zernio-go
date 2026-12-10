@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -26,8 +25,9 @@ type ListTrackingSiteSeenEvents200ResponseEventsInner struct {
 	// The event name as the site sent it.
 	Name string `json:"name"`
 	// Distinct hits in the last 7 days.
-	Hits       int32     `json:"hits"`
-	LastSeenAt time.Time `json:"lastSeenAt"`
+	Hits                 int32     `json:"hits"`
+	LastSeenAt           time.Time `json:"lastSeenAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingSiteSeenEvents200ResponseEventsInner ListTrackingSiteSeenEvents200ResponseEventsInner
@@ -137,6 +137,11 @@ func (o ListTrackingSiteSeenEvents200ResponseEventsInner) ToMap() (map[string]in
 	toSerialize["name"] = o.Name
 	toSerialize["hits"] = o.Hits
 	toSerialize["lastSeenAt"] = o.LastSeenAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *ListTrackingSiteSeenEvents200ResponseEventsInner) UnmarshalJSON(data []
 
 	varListTrackingSiteSeenEvents200ResponseEventsInner := _ListTrackingSiteSeenEvents200ResponseEventsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingSiteSeenEvents200ResponseEventsInner)
+	err = json.Unmarshal(data, &varListTrackingSiteSeenEvents200ResponseEventsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingSiteSeenEvents200ResponseEventsInner(varListTrackingSiteSeenEvents200ResponseEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "hits")
+		delete(additionalProperties, "lastSeenAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

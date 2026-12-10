@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type ConversionAuditAnswerNetworksInner struct {
 	// Deprecated
 	LeakPct NullableInt32 `json:"leakPct"`
 	// `zernio-tag` when the pixel comes from the Zernio site tag's settings (it loads the pixel after consent) rather than from the page itself, on a scan that read the page source only.
-	LoadedBy NullableString `json:"loadedBy"`
+	LoadedBy             NullableString `json:"loadedBy"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditAnswerNetworksInner ConversionAuditAnswerNetworksInner
@@ -201,6 +201,11 @@ func (o ConversionAuditAnswerNetworksInner) ToMap() (map[string]interface{}, err
 	toSerialize["setup"] = o.Setup
 	toSerialize["leakPct"] = o.LeakPct.Get()
 	toSerialize["loadedBy"] = o.LoadedBy.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -232,15 +237,24 @@ func (o *ConversionAuditAnswerNetworksInner) UnmarshalJSON(data []byte) (err err
 
 	varConversionAuditAnswerNetworksInner := _ConversionAuditAnswerNetworksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditAnswerNetworksInner)
+	err = json.Unmarshal(data, &varConversionAuditAnswerNetworksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditAnswerNetworksInner(varConversionAuditAnswerNetworksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "setup")
+		delete(additionalProperties, "leakPct")
+		delete(additionalProperties, "loadedBy")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

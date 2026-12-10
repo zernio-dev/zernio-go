@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -39,7 +38,8 @@ type AutomationApproval struct {
 	// True when the request is pending and you are one of the approvers the automation names now.
 	CanDecide bool `json:"canDecide"`
 	// The changes the request holds. Notifications are not listed.
-	Changes []AutomationApprovalChange `json:"changes"`
+	Changes              []AutomationApprovalChange `json:"changes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationApproval AutomationApproval
@@ -359,6 +359,11 @@ func (o AutomationApproval) ToMap() (map[string]interface{}, error) {
 	toSerialize["decidedAt"] = o.DecidedAt.Get()
 	toSerialize["canDecide"] = o.CanDecide
 	toSerialize["changes"] = o.Changes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -396,15 +401,30 @@ func (o *AutomationApproval) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationApproval := _AutomationApproval{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationApproval)
+	err = json.Unmarshal(data, &varAutomationApproval)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationApproval(varAutomationApproval)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "checkId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "decidedBy")
+		delete(additionalProperties, "decidedAt")
+		delete(additionalProperties, "canDecide")
+		delete(additionalProperties, "changes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

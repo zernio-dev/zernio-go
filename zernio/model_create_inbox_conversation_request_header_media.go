@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateInboxConversationRequestHeaderMedia struct {
 	// A Meta media id (from the media upload endpoint), as an alternative to link.
 	Id *string `json:"id,omitempty"`
 	// Document display name shown to the recipient (e.g. \"Factura 0001-123.pdf\"). document type only; ignored for image/video.
-	Filename *string `json:"filename,omitempty"`
+	Filename             *string `json:"filename,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequestHeaderMedia CreateInboxConversationRequestHeaderMedia
@@ -192,6 +192,11 @@ func (o CreateInboxConversationRequestHeaderMedia) ToMap() (map[string]interface
 	if !IsNil(o.Filename) {
 		toSerialize["filename"] = o.Filename
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *CreateInboxConversationRequestHeaderMedia) UnmarshalJSON(data []byte) (
 
 	varCreateInboxConversationRequestHeaderMedia := _CreateInboxConversationRequestHeaderMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequestHeaderMedia)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequestHeaderMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequestHeaderMedia(varCreateInboxConversationRequestHeaderMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "filename")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

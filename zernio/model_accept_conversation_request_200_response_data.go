@@ -20,8 +20,11 @@ var _ MappedNullable = &AcceptConversationRequest200ResponseData{}
 
 // AcceptConversationRequest200ResponseData struct for AcceptConversationRequest200ResponseData
 type AcceptConversationRequest200ResponseData struct {
-	MessageId *string `json:"messageId,omitempty"`
+	MessageId            *string `json:"messageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AcceptConversationRequest200ResponseData AcceptConversationRequest200ResponseData
 
 // NewAcceptConversationRequest200ResponseData instantiates a new AcceptConversationRequest200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AcceptConversationRequest200ResponseData) ToMap() (map[string]interface{
 	if !IsNil(o.MessageId) {
 		toSerialize["messageId"] = o.MessageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AcceptConversationRequest200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varAcceptConversationRequest200ResponseData := _AcceptConversationRequest200ResponseData{}
+
+	err = json.Unmarshal(data, &varAcceptConversationRequest200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AcceptConversationRequest200ResponseData(varAcceptConversationRequest200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAcceptConversationRequest200ResponseData struct {

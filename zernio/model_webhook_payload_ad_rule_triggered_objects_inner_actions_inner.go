@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -44,7 +43,8 @@ type WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner struct {
 	// On `adjust_target`, the target before the change. Null otherwise.
 	PreviousTarget NullableFloat32 `json:"previousTarget"`
 	// On `adjust_target`, the target after the change. Null when nothing changed.
-	NewTarget NullableFloat32 `json:"newTarget"`
+	NewTarget            NullableFloat32 `json:"newTarget"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner
@@ -408,6 +408,11 @@ func (o WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner) ToMap() (map[stri
 	toSerialize["targetMetric"] = o.TargetMetric.Get()
 	toSerialize["previousTarget"] = o.PreviousTarget.Get()
 	toSerialize["newTarget"] = o.NewTarget.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -446,15 +451,31 @@ func (o *WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner) UnmarshalJSON(da
 
 	varWebhookPayloadAdRuleTriggeredObjectsInnerActionsInner := _WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdRuleTriggeredObjectsInnerActionsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadAdRuleTriggeredObjectsInnerActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner(varWebhookPayloadAdRuleTriggeredObjectsInnerActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previousDailyBudget")
+		delete(additionalProperties, "newDailyBudget")
+		delete(additionalProperties, "previousName")
+		delete(additionalProperties, "newName")
+		delete(additionalProperties, "previousBidAmount")
+		delete(additionalProperties, "newBidAmount")
+		delete(additionalProperties, "targetMetric")
+		delete(additionalProperties, "previousTarget")
+		delete(additionalProperties, "newTarget")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

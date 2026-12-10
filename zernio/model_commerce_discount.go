@@ -36,15 +36,18 @@ type CommerceDiscount struct {
 	UsageLimit      NullableInt32                 `json:"usageLimit,omitempty"`
 	OncePerCustomer *bool                         `json:"oncePerCustomer,omitempty"`
 	// True when only the customers chosen at creation (customerIds) can use the code.
-	LimitedToCustomers *bool                  `json:"limitedToCustomers,omitempty"`
-	UsageCount         *int32                 `json:"usageCount,omitempty"`
-	StartsAt           *time.Time             `json:"startsAt,omitempty"`
-	EndsAt             NullableTime           `json:"endsAt,omitempty"`
-	Status             *string                `json:"status,omitempty"`
-	PlatformStatus     *string                `json:"platformStatus,omitempty"`
-	Summary            *string                `json:"summary,omitempty"`
-	PlatformData       map[string]interface{} `json:"platformData,omitempty"`
+	LimitedToCustomers   *bool                  `json:"limitedToCustomers,omitempty"`
+	UsageCount           *int32                 `json:"usageCount,omitempty"`
+	StartsAt             *time.Time             `json:"startsAt,omitempty"`
+	EndsAt               NullableTime           `json:"endsAt,omitempty"`
+	Status               *string                `json:"status,omitempty"`
+	PlatformStatus       *string                `json:"platformStatus,omitempty"`
+	Summary              *string                `json:"summary,omitempty"`
+	PlatformData         map[string]interface{} `json:"platformData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceDiscount CommerceDiscount
 
 // NewCommerceDiscount instantiates a new CommerceDiscount object
 // This constructor will assign default values to properties that have it defined,
@@ -853,7 +856,53 @@ func (o CommerceDiscount) ToMap() (map[string]interface{}, error) {
 	if o.PlatformData != nil {
 		toSerialize["platformData"] = o.PlatformData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceDiscount) UnmarshalJSON(data []byte) (err error) {
+	varCommerceDiscount := _CommerceDiscount{}
+
+	err = json.Unmarshal(data, &varCommerceDiscount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceDiscount(varCommerceDiscount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "codes")
+		delete(additionalProperties, "codeCount")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "appliesTo")
+		delete(additionalProperties, "minimum")
+		delete(additionalProperties, "usageLimit")
+		delete(additionalProperties, "oncePerCustomer")
+		delete(additionalProperties, "limitedToCustomers")
+		delete(additionalProperties, "usageCount")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "platformData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceDiscount struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &GetMessengerIceBreakers200Response{}
 
 // GetMessengerIceBreakers200Response struct for GetMessengerIceBreakers200Response
 type GetMessengerIceBreakers200Response struct {
-	Data []MessengerIceBreakerLocale `json:"data,omitempty"`
+	Data                 []MessengerIceBreakerLocale `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetMessengerIceBreakers200Response GetMessengerIceBreakers200Response
 
 // NewGetMessengerIceBreakers200Response instantiates a new GetMessengerIceBreakers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetMessengerIceBreakers200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetMessengerIceBreakers200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetMessengerIceBreakers200Response := _GetMessengerIceBreakers200Response{}
+
+	err = json.Unmarshal(data, &varGetMessengerIceBreakers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetMessengerIceBreakers200Response(varGetMessengerIceBreakers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetMessengerIceBreakers200Response struct {

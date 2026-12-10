@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadCampaignParticipant struct {
 	Participant WebhookPayloadCampaignParticipantParticipant                         `json:"participant"`
 	Creator     WebhookPayloadCampaignSubmissionCreator                              `json:"creator"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignParticipant WebhookPayloadCampaignParticipant
@@ -329,6 +329,11 @@ func (o WebhookPayloadCampaignParticipant) ToMap() (map[string]interface{}, erro
 	toSerialize["participant"] = o.Participant
 	toSerialize["creator"] = o.Creator
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadCampaignParticipant) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadCampaignParticipant := _WebhookPayloadCampaignParticipant{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignParticipant)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignParticipant)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignParticipant(varWebhookPayloadCampaignParticipant)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "participant")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

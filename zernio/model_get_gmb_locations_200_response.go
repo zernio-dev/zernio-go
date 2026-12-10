@@ -22,9 +22,12 @@ var _ MappedNullable = &GetGmbLocations200Response{}
 type GetGmbLocations200Response struct {
 	Locations []GetGmbLocations200ResponseLocationsInner `json:"locations,omitempty"`
 	// True when more locations exist than were returned (use search to narrow down).
-	HasMore            *bool   `json:"hasMore,omitempty"`
-	SelectedLocationId *string `json:"selectedLocationId,omitempty"`
+	HasMore              *bool   `json:"hasMore,omitempty"`
+	SelectedLocationId   *string `json:"selectedLocationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGmbLocations200Response GetGmbLocations200Response
 
 // NewGetGmbLocations200Response instantiates a new GetGmbLocations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GetGmbLocations200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SelectedLocationId) {
 		toSerialize["selectedLocationId"] = o.SelectedLocationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGmbLocations200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGmbLocations200Response := _GetGmbLocations200Response{}
+
+	err = json.Unmarshal(data, &varGetGmbLocations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGmbLocations200Response(varGetGmbLocations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "selectedLocationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGmbLocations200Response struct {

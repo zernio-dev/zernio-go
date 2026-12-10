@@ -20,9 +20,12 @@ var _ MappedNullable = &ListTrackingTags200Response{}
 
 // ListTrackingTags200Response struct for ListTrackingTags200Response
 type ListTrackingTags200Response struct {
-	Platform *string       `json:"platform,omitempty"`
-	Tags     []TrackingTag `json:"tags,omitempty"`
+	Platform             *string       `json:"platform,omitempty"`
+	Tags                 []TrackingTag `json:"tags,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTrackingTags200Response ListTrackingTags200Response
 
 // NewListTrackingTags200Response instantiates a new ListTrackingTags200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListTrackingTags200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Tags) {
 		toSerialize["tags"] = o.Tags
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTrackingTags200Response) UnmarshalJSON(data []byte) (err error) {
+	varListTrackingTags200Response := _ListTrackingTags200Response{}
+
+	err = json.Unmarshal(data, &varListTrackingTags200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTrackingTags200Response(varListTrackingTags200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "tags")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTrackingTags200Response struct {

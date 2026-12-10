@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &CreatorCampaignAdResultsCapabilities{}
 // CreatorCampaignAdResultsCapabilities struct for CreatorCampaignAdResultsCapabilities
 type CreatorCampaignAdResultsCapabilities struct {
 	// Whether creator identity on Instagram (Partnership Ads) is available to the caller. It is a limited release while Meta reviews the permission it needs.
-	PartnershipAds bool `json:"partnershipAds"`
+	PartnershipAds       bool `json:"partnershipAds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResultsCapabilities CreatorCampaignAdResultsCapabilities
@@ -81,6 +81,11 @@ func (o CreatorCampaignAdResultsCapabilities) MarshalJSON() ([]byte, error) {
 func (o CreatorCampaignAdResultsCapabilities) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["partnershipAds"] = o.PartnershipAds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *CreatorCampaignAdResultsCapabilities) UnmarshalJSON(data []byte) (err e
 
 	varCreatorCampaignAdResultsCapabilities := _CreatorCampaignAdResultsCapabilities{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResultsCapabilities)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResultsCapabilities)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResultsCapabilities(varCreatorCampaignAdResultsCapabilities)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "partnershipAds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

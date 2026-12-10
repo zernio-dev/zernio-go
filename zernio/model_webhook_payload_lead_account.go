@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadLeadAccount struct {
 	// The connection platform behind `account.id`: `facebook` (Meta), `googleads`, `linkedinads`, `tiktokads`, or `web` for a tracked website form or POST /v1/leads.
 	Platform string `json:"platform"`
 	// Profile ID of the account that received the lead. Null when the lead has no profile on record.
-	ProfileId NullableString `json:"profileId"`
+	ProfileId            NullableString `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadLeadAccount WebhookPayloadLeadAccount
@@ -176,6 +176,11 @@ func (o WebhookPayloadLeadAccount) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["platform"] = o.Platform
 	toSerialize["profileId"] = o.ProfileId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -205,15 +210,23 @@ func (o *WebhookPayloadLeadAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadLeadAccount := _WebhookPayloadLeadAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadLeadAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadLeadAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadLeadAccount(varWebhookPayloadLeadAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

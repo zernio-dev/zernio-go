@@ -29,8 +29,11 @@ type GetEventsOverview200ResponsePlatformsInnerDroppedToday struct {
 	// Google: a gbraid or wbraid was the only click id, and the action counts one conversion per click, which takes neither.
 	BraidOnePerClick *int32 `json:"braidOnePerClick,omitempty"`
 	// Refused before sending as invalid (also counted in `failedToday`).
-	Invalid *int32 `json:"invalid,omitempty"`
+	Invalid              *int32 `json:"invalid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponsePlatformsInnerDroppedToday GetEventsOverview200ResponsePlatformsInnerDroppedToday
 
 // NewGetEventsOverview200ResponsePlatformsInnerDroppedToday instantiates a new GetEventsOverview200ResponsePlatformsInnerDroppedToday object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o GetEventsOverview200ResponsePlatformsInnerDroppedToday) ToMap() (map[str
 	if !IsNil(o.Invalid) {
 		toSerialize["invalid"] = o.Invalid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponsePlatformsInnerDroppedToday) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponsePlatformsInnerDroppedToday := _GetEventsOverview200ResponsePlatformsInnerDroppedToday{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponsePlatformsInnerDroppedToday)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponsePlatformsInnerDroppedToday(varGetEventsOverview200ResponsePlatformsInnerDroppedToday)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "consentDenied")
+		delete(additionalProperties, "consentMissing")
+		delete(additionalProperties, "clickExpired")
+		delete(additionalProperties, "braidOnePerClick")
+		delete(additionalProperties, "invalid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponsePlatformsInnerDroppedToday struct {

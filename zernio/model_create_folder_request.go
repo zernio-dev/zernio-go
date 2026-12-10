@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CreateFolderRequest{}
 
 // CreateFolderRequest struct for CreateFolderRequest
 type CreateFolderRequest struct {
-	AccountId string  `json:"accountId"`
-	Name      string  `json:"name"`
-	ParentId  *string `json:"parentId,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Name                 string  `json:"name"`
+	ParentId             *string `json:"parentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateFolderRequest CreateFolderRequest
@@ -143,6 +143,11 @@ func (o CreateFolderRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ParentId) {
 		toSerialize["parentId"] = o.ParentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *CreateFolderRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateFolderRequest := _CreateFolderRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateFolderRequest)
+	err = json.Unmarshal(data, &varCreateFolderRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateFolderRequest(varCreateFolderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "parentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

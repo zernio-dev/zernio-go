@@ -30,8 +30,11 @@ type CampaignBidding struct {
 	// When this data was fetched from Google. Null when it was never served from cache.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CampaignBidding CampaignBidding
 
 // NewCampaignBidding instantiates a new CampaignBidding object
 // This constructor will assign default values to properties that have it defined,
@@ -281,7 +284,38 @@ func (o CampaignBidding) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignBidding) UnmarshalJSON(data []byte) (err error) {
+	varCampaignBidding := _CampaignBidding{}
+
+	err = json.Unmarshal(data, &varCampaignBidding)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignBidding(varCampaignBidding)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "biddingStrategyType")
+		delete(additionalProperties, "bidSpec")
+		delete(additionalProperties, "portfolio")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignBidding struct {

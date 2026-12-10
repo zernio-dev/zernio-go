@@ -20,8 +20,11 @@ var _ MappedNullable = &ListInstagramPages200Response{}
 
 // ListInstagramPages200Response struct for ListInstagramPages200Response
 type ListInstagramPages200Response struct {
-	Pages []ListInstagramPages200ResponsePagesInner `json:"pages,omitempty"`
+	Pages                []ListInstagramPages200ResponsePagesInner `json:"pages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInstagramPages200Response ListInstagramPages200Response
 
 // NewListInstagramPages200Response instantiates a new ListInstagramPages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListInstagramPages200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pages) {
 		toSerialize["pages"] = o.Pages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInstagramPages200Response) UnmarshalJSON(data []byte) (err error) {
+	varListInstagramPages200Response := _ListInstagramPages200Response{}
+
+	err = json.Unmarshal(data, &varListInstagramPages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInstagramPages200Response(varListInstagramPages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInstagramPages200Response struct {

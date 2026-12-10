@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,10 +22,11 @@ var _ MappedNullable = &ListGoogleRecommendations200Response{}
 
 // ListGoogleRecommendations200Response struct for ListGoogleRecommendations200Response
 type ListGoogleRecommendations200Response struct {
-	AdAccountId     string                 `json:"adAccountId"`
-	Recommendations []GoogleRecommendation `json:"recommendations"`
-	CachedAt        NullableTime           `json:"cachedAt"`
-	Stale           bool                   `json:"stale"`
+	AdAccountId          string                 `json:"adAccountId"`
+	Recommendations      []GoogleRecommendation `json:"recommendations"`
+	CachedAt             NullableTime           `json:"cachedAt"`
+	Stale                bool                   `json:"stale"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListGoogleRecommendations200Response ListGoogleRecommendations200Response
@@ -164,6 +164,11 @@ func (o ListGoogleRecommendations200Response) ToMap() (map[string]interface{}, e
 	toSerialize["recommendations"] = o.Recommendations
 	toSerialize["cachedAt"] = o.CachedAt.Get()
 	toSerialize["stale"] = o.Stale
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *ListGoogleRecommendations200Response) UnmarshalJSON(data []byte) (err e
 
 	varListGoogleRecommendations200Response := _ListGoogleRecommendations200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListGoogleRecommendations200Response)
+	err = json.Unmarshal(data, &varListGoogleRecommendations200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListGoogleRecommendations200Response(varListGoogleRecommendations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "recommendations")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CommerceRefundRequest struct {
 	// Refund this much money instead of what the lines and shipping are worth, for a goodwill refund or a partial one. Taken from the order's payments in order, up to what each can still refund.
 	Amount *string `json:"amount,omitempty"`
 	// The currency your amounts are in. Refused (400) unless it is the one the buyer paid in, which every refund amount uses.
-	Currency *string `json:"currency,omitempty"`
+	Currency             *string `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommerceRefundRequest CommerceRefundRequest
@@ -227,6 +227,11 @@ func (o CommerceRefundRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,24 @@ func (o *CommerceRefundRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCommerceRefundRequest := _CommerceRefundRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommerceRefundRequest)
+	err = json.Unmarshal(data, &varCommerceRefundRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommerceRefundRequest(varCommerceRefundRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "shipping")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

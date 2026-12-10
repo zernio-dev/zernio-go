@@ -20,10 +20,13 @@ var _ MappedNullable = &GetFollowerStats403Response{}
 
 // GetFollowerStats403Response struct for GetFollowerStats403Response
 type GetFollowerStats403Response struct {
-	Error         *string `json:"error,omitempty"`
-	Message       *string `json:"message,omitempty"`
-	RequiresAddon *bool   `json:"requiresAddon,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	RequiresAddon        *bool   `json:"requiresAddon,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFollowerStats403Response GetFollowerStats403Response
 
 // NewGetFollowerStats403Response instantiates a new GetFollowerStats403Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetFollowerStats403Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequiresAddon) {
 		toSerialize["requiresAddon"] = o.RequiresAddon
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFollowerStats403Response) UnmarshalJSON(data []byte) (err error) {
+	varGetFollowerStats403Response := _GetFollowerStats403Response{}
+
+	err = json.Unmarshal(data, &varGetFollowerStats403Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFollowerStats403Response(varGetFollowerStats403Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "requiresAddon")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFollowerStats403Response struct {

@@ -32,8 +32,11 @@ type ListCalendarEvents200Response struct {
 	// Start of the part of the window this slice covers. Present only with `partial`.
 	CoveredFrom *time.Time `json:"coveredFrom,omitempty"`
 	// End of the part of the window this slice covers. Present only with `partial`.
-	CoveredTo *time.Time `json:"coveredTo,omitempty"`
+	CoveredTo            *time.Time `json:"coveredTo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCalendarEvents200Response ListCalendarEvents200Response
 
 // NewListCalendarEvents200Response instantiates a new ListCalendarEvents200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -307,7 +310,39 @@ func (o ListCalendarEvents200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CoveredTo) {
 		toSerialize["coveredTo"] = o.CoveredTo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCalendarEvents200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCalendarEvents200Response := _ListCalendarEvents200Response{}
+
+	err = json.Unmarshal(data, &varListCalendarEvents200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCalendarEvents200Response(varListCalendarEvents200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "asOf")
+		delete(additionalProperties, "partial")
+		delete(additionalProperties, "coveredFrom")
+		delete(additionalProperties, "coveredTo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCalendarEvents200Response struct {

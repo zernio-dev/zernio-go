@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type TrackingTagUser struct {
 	Id   string  `json:"id"`
 	Name *string `json:"name,omitempty"`
 	// Platform permission names (Meta: `AA_ANALYZE`, `ADVERTISE`, `ANALYZE`, `EDIT`, `UPLOAD`).
-	Tasks []string `json:"tasks"`
+	Tasks                []string `json:"tasks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingTagUser TrackingTagUser
@@ -145,6 +145,11 @@ func (o TrackingTagUser) ToMap() (map[string]interface{}, error) {
 		toSerialize["name"] = o.Name
 	}
 	toSerialize["tasks"] = o.Tasks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *TrackingTagUser) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingTagUser := _TrackingTagUser{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingTagUser)
+	err = json.Unmarshal(data, &varTrackingTagUser)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingTagUser(varTrackingTagUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "tasks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

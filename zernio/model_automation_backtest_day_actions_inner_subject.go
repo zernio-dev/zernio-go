@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &AutomationBacktestDayActionsInnerSubject{}
 
 // AutomationBacktestDayActionsInnerSubject struct for AutomationBacktestDayActionsInnerSubject
 type AutomationBacktestDayActionsInnerSubject struct {
-	Kind       string         `json:"kind"`
-	Id         string         `json:"id"`
-	Name       string         `json:"name"`
-	CampaignId NullableString `json:"campaignId"`
+	Kind                 string         `json:"kind"`
+	Id                   string         `json:"id"`
+	Name                 string         `json:"name"`
+	CampaignId           NullableString `json:"campaignId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBacktestDayActionsInnerSubject AutomationBacktestDayActionsInnerSubject
@@ -163,6 +163,11 @@ func (o AutomationBacktestDayActionsInnerSubject) ToMap() (map[string]interface{
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
 	toSerialize["campaignId"] = o.CampaignId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *AutomationBacktestDayActionsInnerSubject) UnmarshalJSON(data []byte) (e
 
 	varAutomationBacktestDayActionsInnerSubject := _AutomationBacktestDayActionsInnerSubject{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBacktestDayActionsInnerSubject)
+	err = json.Unmarshal(data, &varAutomationBacktestDayActionsInnerSubject)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBacktestDayActionsInnerSubject(varAutomationBacktestDayActionsInnerSubject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

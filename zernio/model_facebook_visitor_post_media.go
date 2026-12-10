@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &FacebookVisitorPostMedia{}
 type FacebookVisitorPostMedia struct {
 	MediaType string `json:"mediaType"`
 	// Temporary CDN URL of the cover image. Empty when there is none.
-	ThumbnailUrl string                                    `json:"thumbnailUrl"`
-	MediaItems   []FacebookVisitorPostMediaMediaItemsInner `json:"mediaItems"`
+	ThumbnailUrl         string                                    `json:"thumbnailUrl"`
+	MediaItems           []FacebookVisitorPostMediaMediaItemsInner `json:"mediaItems"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookVisitorPostMedia FacebookVisitorPostMedia
@@ -135,6 +135,11 @@ func (o FacebookVisitorPostMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize["mediaType"] = o.MediaType
 	toSerialize["thumbnailUrl"] = o.ThumbnailUrl
 	toSerialize["mediaItems"] = o.MediaItems
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *FacebookVisitorPostMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookVisitorPostMedia := _FacebookVisitorPostMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookVisitorPostMedia)
+	err = json.Unmarshal(data, &varFacebookVisitorPostMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookVisitorPostMedia(varFacebookVisitorPostMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "mediaItems")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

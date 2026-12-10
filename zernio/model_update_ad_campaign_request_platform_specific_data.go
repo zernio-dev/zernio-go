@@ -21,8 +21,11 @@ var _ MappedNullable = &UpdateAdCampaignRequestPlatformSpecificData{}
 // UpdateAdCampaignRequestPlatformSpecificData **Meta only.** Platform implied by the `platform` body param, same convention as POST /v1/ads/create.
 type UpdateAdCampaignRequestPlatformSpecificData struct {
 	// Campaign lifetime spend cap, in the ad account's currency (Meta `spend_cap`). Pass null to remove the cap; 0 is rejected by Meta.
-	SpendCap NullableFloat32 `json:"spendCap,omitempty"`
+	SpendCap             NullableFloat32 `json:"spendCap,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdCampaignRequestPlatformSpecificData UpdateAdCampaignRequestPlatformSpecificData
 
 // NewUpdateAdCampaignRequestPlatformSpecificData instantiates a new UpdateAdCampaignRequestPlatformSpecificData object
 // This constructor will assign default values to properties that have it defined,
@@ -97,7 +100,33 @@ func (o UpdateAdCampaignRequestPlatformSpecificData) ToMap() (map[string]interfa
 	if o.SpendCap.IsSet() {
 		toSerialize["spendCap"] = o.SpendCap.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdCampaignRequestPlatformSpecificData) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdCampaignRequestPlatformSpecificData := _UpdateAdCampaignRequestPlatformSpecificData{}
+
+	err = json.Unmarshal(data, &varUpdateAdCampaignRequestPlatformSpecificData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdCampaignRequestPlatformSpecificData(varUpdateAdCampaignRequestPlatformSpecificData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spendCap")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdCampaignRequestPlatformSpecificData struct {

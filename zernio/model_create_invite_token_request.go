@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type CreateInviteTokenRequest struct {
 	DisabledResourceGroups []string `json:"disabledResourceGroups,omitempty"`
 	// Deprecated. Use role 'viewer' instead. When true, the invite is created with role 'viewer'. Cannot be combined with role 'billing_admin', 'admin' or 'approver'.
 	// Deprecated
-	ReadOnly *bool `json:"readOnly,omitempty"`
+	ReadOnly             *bool `json:"readOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInviteTokenRequest CreateInviteTokenRequest
@@ -237,6 +237,11 @@ func (o CreateInviteTokenRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReadOnly) {
 		toSerialize["readOnly"] = o.ReadOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -264,15 +269,24 @@ func (o *CreateInviteTokenRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateInviteTokenRequest := _CreateInviteTokenRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInviteTokenRequest)
+	err = json.Unmarshal(data, &varCreateInviteTokenRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInviteTokenRequest(varCreateInviteTokenRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "disabledResourceGroups")
+		delete(additionalProperties, "readOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

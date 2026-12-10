@@ -20,10 +20,13 @@ var _ MappedNullable = &ArchiveLeadForm200Response{}
 
 // ArchiveLeadForm200Response struct for ArchiveLeadForm200Response
 type ArchiveLeadForm200Response struct {
-	Status   *string `json:"status,omitempty"`
-	FormId   *string `json:"formId,omitempty"`
-	Archived *bool   `json:"archived,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	FormId               *string `json:"formId,omitempty"`
+	Archived             *bool   `json:"archived,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ArchiveLeadForm200Response ArchiveLeadForm200Response
 
 // NewArchiveLeadForm200Response instantiates a new ArchiveLeadForm200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ArchiveLeadForm200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Archived) {
 		toSerialize["archived"] = o.Archived
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ArchiveLeadForm200Response) UnmarshalJSON(data []byte) (err error) {
+	varArchiveLeadForm200Response := _ArchiveLeadForm200Response{}
+
+	err = json.Unmarshal(data, &varArchiveLeadForm200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ArchiveLeadForm200Response(varArchiveLeadForm200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "archived")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableArchiveLeadForm200Response struct {

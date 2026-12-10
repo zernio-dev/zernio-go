@@ -41,8 +41,11 @@ type AdPromotedObject struct {
 	// Meta only. Offline event set (dataset) to optimise toward. Post-merger these are datasets: the id is the dataset id (for pixel-backed datasets, the pixel id).
 	OfflineConversionDataSetId *string `json:"offlineConversionDataSetId,omitempty"`
 	// Meta only. WhatsApp number on messaging-destination ad sets.
-	WhatsappPhoneNumber *string `json:"whatsappPhoneNumber,omitempty"`
+	WhatsappPhoneNumber  *string `json:"whatsappPhoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdPromotedObject AdPromotedObject
 
 // NewAdPromotedObject instantiates a new AdPromotedObject object
 // This constructor will assign default values to properties that have it defined,
@@ -456,7 +459,43 @@ func (o AdPromotedObject) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.WhatsappPhoneNumber) {
 		toSerialize["whatsappPhoneNumber"] = o.WhatsappPhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdPromotedObject) UnmarshalJSON(data []byte) (err error) {
+	varAdPromotedObject := _AdPromotedObject{}
+
+	err = json.Unmarshal(data, &varAdPromotedObject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdPromotedObject(varAdPromotedObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "customEventType")
+		delete(additionalProperties, "customEventStr")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "applicationId")
+		delete(additionalProperties, "objectStoreUrl")
+		delete(additionalProperties, "customConversionId")
+		delete(additionalProperties, "productCatalogId")
+		delete(additionalProperties, "productSetId")
+		delete(additionalProperties, "offlineConversionDataSetId")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdPromotedObject struct {

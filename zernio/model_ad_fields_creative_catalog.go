@@ -26,7 +26,10 @@ type AdFieldsCreativeCatalog struct {
 	Format *string `json:"format,omitempty"`
 	// The format_transformation_spec sent on the creative, as Meta's raw objects. Present for single_image.
 	FormatTransformationSpec []AdFieldsCreativeCatalogFormatTransformationSpecInner `json:"formatTransformationSpec,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _AdFieldsCreativeCatalog AdFieldsCreativeCatalog
 
 // NewAdFieldsCreativeCatalog instantiates a new AdFieldsCreativeCatalog object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o AdFieldsCreativeCatalog) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FormatTransformationSpec) {
 		toSerialize["formatTransformationSpec"] = o.FormatTransformationSpec
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeCatalog) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeCatalog := _AdFieldsCreativeCatalog{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeCatalog)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeCatalog(varAdFieldsCreativeCatalog)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productSetId")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "formatTransformationSpec")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeCatalog struct {

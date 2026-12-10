@@ -20,9 +20,12 @@ var _ MappedNullable = &GoogleRecommendationImpact{}
 
 // GoogleRecommendationImpact Google's estimate over its own window. Null when Google gives none for the type.
 type GoogleRecommendationImpact struct {
-	Base      *GoogleRecommendationMetrics `json:"base,omitempty"`
-	Potential *GoogleRecommendationMetrics `json:"potential,omitempty"`
+	Base                 *GoogleRecommendationMetrics `json:"base,omitempty"`
+	Potential            *GoogleRecommendationMetrics `json:"potential,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleRecommendationImpact GoogleRecommendationImpact
 
 // NewGoogleRecommendationImpact instantiates a new GoogleRecommendationImpact object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GoogleRecommendationImpact) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Potential) {
 		toSerialize["potential"] = o.Potential
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleRecommendationImpact) UnmarshalJSON(data []byte) (err error) {
+	varGoogleRecommendationImpact := _GoogleRecommendationImpact{}
+
+	err = json.Unmarshal(data, &varGoogleRecommendationImpact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleRecommendationImpact(varGoogleRecommendationImpact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "base")
+		delete(additionalProperties, "potential")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleRecommendationImpact struct {

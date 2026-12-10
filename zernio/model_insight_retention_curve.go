@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type InsightRetentionCurve struct {
 	// False when YouTube has no startedWatching and stoppedWatching for the video; they read 0.
 	SegmentMetricsAvailable bool `json:"segmentMetricsAvailable"`
 	// Up to 100 points, ascending; empty when YouTube has no curve, as on videos with very few views.
-	Points []InsightRetentionPoint `json:"points"`
+	Points               []InsightRetentionPoint `json:"points"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InsightRetentionCurve InsightRetentionCurve
@@ -222,6 +222,11 @@ func (o InsightRetentionCurve) ToMap() (map[string]interface{}, error) {
 	toSerialize["durationSeconds"] = o.DurationSeconds.Get()
 	toSerialize["segmentMetricsAvailable"] = o.SegmentMetricsAvailable
 	toSerialize["points"] = o.Points
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,25 @@ func (o *InsightRetentionCurve) UnmarshalJSON(data []byte) (err error) {
 
 	varInsightRetentionCurve := _InsightRetentionCurve{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightRetentionCurve)
+	err = json.Unmarshal(data, &varInsightRetentionCurve)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightRetentionCurve(varInsightRetentionCurve)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "provisionalSince")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "segmentMetricsAvailable")
+		delete(additionalProperties, "points")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

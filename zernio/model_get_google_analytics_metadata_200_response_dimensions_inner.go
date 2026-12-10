@@ -20,12 +20,15 @@ var _ MappedNullable = &GetGoogleAnalyticsMetadata200ResponseDimensionsInner{}
 
 // GetGoogleAnalyticsMetadata200ResponseDimensionsInner struct for GetGoogleAnalyticsMetadata200ResponseDimensionsInner
 type GetGoogleAnalyticsMetadata200ResponseDimensionsInner struct {
-	ApiName          *string `json:"apiName,omitempty"`
-	UiName           *string `json:"uiName,omitempty"`
-	Description      *string `json:"description,omitempty"`
-	Category         *string `json:"category,omitempty"`
-	CustomDefinition *bool   `json:"customDefinition,omitempty"`
+	ApiName              *string `json:"apiName,omitempty"`
+	UiName               *string `json:"uiName,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	Category             *string `json:"category,omitempty"`
+	CustomDefinition     *bool   `json:"customDefinition,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleAnalyticsMetadata200ResponseDimensionsInner GetGoogleAnalyticsMetadata200ResponseDimensionsInner
 
 // NewGetGoogleAnalyticsMetadata200ResponseDimensionsInner instantiates a new GetGoogleAnalyticsMetadata200ResponseDimensionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetGoogleAnalyticsMetadata200ResponseDimensionsInner) ToMap() (map[strin
 	if !IsNil(o.CustomDefinition) {
 		toSerialize["customDefinition"] = o.CustomDefinition
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleAnalyticsMetadata200ResponseDimensionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleAnalyticsMetadata200ResponseDimensionsInner := _GetGoogleAnalyticsMetadata200ResponseDimensionsInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleAnalyticsMetadata200ResponseDimensionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleAnalyticsMetadata200ResponseDimensionsInner(varGetGoogleAnalyticsMetadata200ResponseDimensionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "apiName")
+		delete(additionalProperties, "uiName")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "customDefinition")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleAnalyticsMetadata200ResponseDimensionsInner struct {

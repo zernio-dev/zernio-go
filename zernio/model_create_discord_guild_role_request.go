@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreateDiscordGuildRoleRequest struct {
 	// Allow anyone to @mention this role
 	Mentionable *bool `json:"mentionable,omitempty"`
 	// Permissions bitfield as a stringified integer
-	Permissions *string `json:"permissions,omitempty"`
+	Permissions          *string `json:"permissions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateDiscordGuildRoleRequest CreateDiscordGuildRoleRequest
@@ -228,6 +228,11 @@ func (o CreateDiscordGuildRoleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Permissions) {
 		toSerialize["permissions"] = o.Permissions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -255,15 +260,24 @@ func (o *CreateDiscordGuildRoleRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateDiscordGuildRoleRequest := _CreateDiscordGuildRoleRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateDiscordGuildRoleRequest)
+	err = json.Unmarshal(data, &varCreateDiscordGuildRoleRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateDiscordGuildRoleRequest(varCreateDiscordGuildRoleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "hoist")
+		delete(additionalProperties, "mentionable")
+		delete(additionalProperties, "permissions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

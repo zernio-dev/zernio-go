@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -65,7 +64,8 @@ type AdMetricRowSummary struct {
 	EngagementRateRanking       *string            `json:"engagementRateRanking,omitempty"`
 	ConversionRateRanking       *string            `json:"conversionRateRanking,omitempty"`
 	// Reading one ad: average watch time times plays, summed over the days.
-	VideoTotalWatchTime *float32 `json:"videoTotalWatchTime,omitempty"`
+	VideoTotalWatchTime  *float32 `json:"videoTotalWatchTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdMetricRowSummary AdMetricRowSummary
@@ -1227,6 +1227,11 @@ func (o AdMetricRowSummary) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.VideoTotalWatchTime) {
 		toSerialize["videoTotalWatchTime"] = o.VideoTotalWatchTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1291,15 +1296,61 @@ func (o *AdMetricRowSummary) UnmarshalJSON(data []byte) (err error) {
 
 	varAdMetricRowSummary := _AdMetricRowSummary{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdMetricRowSummary)
+	err = json.Unmarshal(data, &varAdMetricRowSummary)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdMetricRowSummary(varAdMetricRowSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "engagement")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "cpc")
+		delete(additionalProperties, "cpm")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "allConversions")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "actionValues")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "costPerAction")
+		delete(additionalProperties, "outboundClicks")
+		delete(additionalProperties, "outboundClicksCtr")
+		delete(additionalProperties, "inlineLinkClicks")
+		delete(additionalProperties, "inlineLinkClickCtr")
+		delete(additionalProperties, "uniqueClicks")
+		delete(additionalProperties, "uniqueCtr")
+		delete(additionalProperties, "funnel")
+		delete(additionalProperties, "engagementBreakdown")
+		delete(additionalProperties, "videoPlayActions")
+		delete(additionalProperties, "video30SecWatchedActions")
+		delete(additionalProperties, "videoThruplayWatchedActions")
+		delete(additionalProperties, "videoP25WatchedActions")
+		delete(additionalProperties, "videoP50WatchedActions")
+		delete(additionalProperties, "videoP75WatchedActions")
+		delete(additionalProperties, "videoP95WatchedActions")
+		delete(additionalProperties, "videoP100WatchedActions")
+		delete(additionalProperties, "videoAvgTimeWatchedActions")
+		delete(additionalProperties, "video2SecWatchedActions")
+		delete(additionalProperties, "video6SecWatchedActions")
+		delete(additionalProperties, "video6SecFocusedViews")
+		delete(additionalProperties, "costPerThruplay")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "qualityRanking")
+		delete(additionalProperties, "engagementRateRanking")
+		delete(additionalProperties, "conversionRateRanking")
+		delete(additionalProperties, "videoTotalWatchTime")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

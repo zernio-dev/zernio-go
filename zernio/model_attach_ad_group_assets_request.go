@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type AttachAdGroupAssetsRequest struct {
 	StructuredSnippets []GoogleStructuredSnippet `json:"structuredSnippets,omitempty"`
 	CallAssets         []GoogleCallAsset         `json:"callAssets,omitempty"`
 	// Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314) or square 1:1 (min 300x300), up to 5 MB each.
-	Images []string `json:"images,omitempty"`
+	Images               []string `json:"images,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AttachAdGroupAssetsRequest AttachAdGroupAssetsRequest
@@ -377,6 +377,11 @@ func (o AttachAdGroupAssetsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Images) {
 		toSerialize["images"] = o.Images
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -404,15 +409,28 @@ func (o *AttachAdGroupAssetsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAttachAdGroupAssetsRequest := _AttachAdGroupAssetsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAttachAdGroupAssetsRequest)
+	err = json.Unmarshal(data, &varAttachAdGroupAssetsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AttachAdGroupAssetsRequest(varAttachAdGroupAssetsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "sitelinks")
+		delete(additionalProperties, "callouts")
+		delete(additionalProperties, "structuredSnippets")
+		delete(additionalProperties, "callAssets")
+		delete(additionalProperties, "images")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type ListTrackingSiteRecentHits200ResponseHitsInner struct {
 	// Whether the hit came from a bot.
 	Bot bool `json:"bot"`
 	// An event name the site sent that neither its `customEvents` nor the standard names match. It is recorded but not stored as a conversion or forwarded.
-	Unmapped bool `json:"unmapped"`
+	Unmapped             bool `json:"unmapped"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingSiteRecentHits200ResponseHitsInner ListTrackingSiteRecentHits200ResponseHitsInner
@@ -277,6 +277,11 @@ func (o ListTrackingSiteRecentHits200ResponseHitsInner) ToMap() (map[string]inte
 	toSerialize["adStorage"] = o.AdStorage
 	toSerialize["bot"] = o.Bot
 	toSerialize["unmapped"] = o.Unmapped
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -311,15 +316,27 @@ func (o *ListTrackingSiteRecentHits200ResponseHitsInner) UnmarshalJSON(data []by
 
 	varListTrackingSiteRecentHits200ResponseHitsInner := _ListTrackingSiteRecentHits200ResponseHitsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingSiteRecentHits200ResponseHitsInner)
+	err = json.Unmarshal(data, &varListTrackingSiteRecentHits200ResponseHitsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingSiteRecentHits200ResponseHitsInner(varListTrackingSiteRecentHits200ResponseHitsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "receivedAt")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "pagePath")
+		delete(additionalProperties, "pixels")
+		delete(additionalProperties, "adStorage")
+		delete(additionalProperties, "bot")
+		delete(additionalProperties, "unmapped")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

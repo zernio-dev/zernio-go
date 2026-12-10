@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type GetAdAccountHealth200ResponseChecksInner struct {
 	Title   string `json:"title"`
 	Message string `json:"message"`
 	// When the check is not `ok`: the error code a create refused for this reason returns.
-	Code *string                                        `json:"code,omitempty"`
-	Hint *string                                        `json:"hint,omitempty"`
-	Fix  *GetAdAccountHealth200ResponseBlockersInnerFix `json:"fix,omitempty"`
+	Code                 *string                                        `json:"code,omitempty"`
+	Hint                 *string                                        `json:"hint,omitempty"`
+	Fix                  *GetAdAccountHealth200ResponseBlockersInnerFix `json:"fix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdAccountHealth200ResponseChecksInner GetAdAccountHealth200ResponseChecksInner
@@ -270,6 +270,11 @@ func (o GetAdAccountHealth200ResponseChecksInner) ToMap() (map[string]interface{
 	if !IsNil(o.Fix) {
 		toSerialize["fix"] = o.Fix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -300,15 +305,26 @@ func (o *GetAdAccountHealth200ResponseChecksInner) UnmarshalJSON(data []byte) (e
 
 	varGetAdAccountHealth200ResponseChecksInner := _GetAdAccountHealth200ResponseChecksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdAccountHealth200ResponseChecksInner)
+	err = json.Unmarshal(data, &varGetAdAccountHealth200ResponseChecksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdAccountHealth200ResponseChecksInner(varGetAdAccountHealth200ResponseChecksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "hint")
+		delete(additionalProperties, "fix")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

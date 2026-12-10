@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,12 +22,13 @@ var _ MappedNullable = &WebhookPayloadPostTrackingCompletedFinal{}
 
 // WebhookPayloadPostTrackingCompletedFinal The closing metrics, or null when none could be read.
 type WebhookPayloadPostTrackingCompletedFinal struct {
-	Views    int32     `json:"views"`
-	Likes    int32     `json:"likes"`
-	Comments int32     `json:"comments"`
-	Shares   int32     `json:"shares"`
-	Saves    int32     `json:"saves"`
-	SyncedAt time.Time `json:"syncedAt"`
+	Views                int32     `json:"views"`
+	Likes                int32     `json:"likes"`
+	Comments             int32     `json:"comments"`
+	Shares               int32     `json:"shares"`
+	Saves                int32     `json:"saves"`
+	SyncedAt             time.Time `json:"syncedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostTrackingCompletedFinal WebhookPayloadPostTrackingCompletedFinal
@@ -216,6 +216,11 @@ func (o WebhookPayloadPostTrackingCompletedFinal) ToMap() (map[string]interface{
 	toSerialize["shares"] = o.Shares
 	toSerialize["saves"] = o.Saves
 	toSerialize["syncedAt"] = o.SyncedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,25 @@ func (o *WebhookPayloadPostTrackingCompletedFinal) UnmarshalJSON(data []byte) (e
 
 	varWebhookPayloadPostTrackingCompletedFinal := _WebhookPayloadPostTrackingCompletedFinal{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostTrackingCompletedFinal)
+	err = json.Unmarshal(data, &varWebhookPayloadPostTrackingCompletedFinal)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostTrackingCompletedFinal(varWebhookPayloadPostTrackingCompletedFinal)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "syncedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,10 +20,13 @@ var _ MappedNullable = &UpdateGoogleAssetGroup200Response{}
 
 // UpdateGoogleAssetGroup200Response struct for UpdateGoogleAssetGroup200Response
 type UpdateGoogleAssetGroup200Response struct {
-	AssetGroupId *string  `json:"assetGroupId,omitempty"`
-	Updated      []string `json:"updated,omitempty"`
-	ValidateOnly *bool    `json:"validateOnly,omitempty"`
+	AssetGroupId         *string  `json:"assetGroupId,omitempty"`
+	Updated              []string `json:"updated,omitempty"`
+	ValidateOnly         *bool    `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleAssetGroup200Response UpdateGoogleAssetGroup200Response
 
 // NewUpdateGoogleAssetGroup200Response instantiates a new UpdateGoogleAssetGroup200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UpdateGoogleAssetGroup200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleAssetGroup200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleAssetGroup200Response := _UpdateGoogleAssetGroup200Response{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleAssetGroup200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleAssetGroup200Response(varUpdateGoogleAssetGroup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetGroupId")
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleAssetGroup200Response struct {

@@ -23,8 +23,11 @@ type CreateHighDemandPeriod201Response struct {
 	// The campaign / ad set the schedule was attached to.
 	ObjectId *string `json:"objectId,omitempty"`
 	// Meta budget schedule id.
-	Id *string `json:"id,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateHighDemandPeriod201Response CreateHighDemandPeriod201Response
 
 // NewCreateHighDemandPeriod201Response instantiates a new CreateHighDemandPeriod201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o CreateHighDemandPeriod201Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Id) {
 		toSerialize["id"] = o.Id
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateHighDemandPeriod201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateHighDemandPeriod201Response := _CreateHighDemandPeriod201Response{}
+
+	err = json.Unmarshal(data, &varCreateHighDemandPeriod201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateHighDemandPeriod201Response(varCreateHighDemandPeriod201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateHighDemandPeriod201Response struct {

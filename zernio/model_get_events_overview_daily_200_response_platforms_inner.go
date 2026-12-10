@@ -27,8 +27,11 @@ type GetEventsOverviewDaily200ResponsePlatformsInner struct {
 	// Those it accepted.
 	Accepted *int32 `json:"accepted,omitempty"`
 	// Every day of the period, oldest first.
-	Days []GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner `json:"days,omitempty"`
+	Days                 []GetEventsOverviewDaily200ResponsePlatformsInnerDaysInner `json:"days,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponsePlatformsInner GetEventsOverviewDaily200ResponsePlatformsInner
 
 // NewGetEventsOverviewDaily200ResponsePlatformsInner instantiates a new GetEventsOverviewDaily200ResponsePlatformsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetEventsOverviewDaily200ResponsePlatformsInner) ToMap() (map[string]int
 	if !IsNil(o.Days) {
 		toSerialize["days"] = o.Days
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponsePlatformsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponsePlatformsInner := _GetEventsOverviewDaily200ResponsePlatformsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponsePlatformsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponsePlatformsInner(varGetEventsOverviewDaily200ResponsePlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "accepted")
+		delete(additionalProperties, "days")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponsePlatformsInner struct {

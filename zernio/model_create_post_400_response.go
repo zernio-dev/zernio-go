@@ -20,10 +20,13 @@ var _ MappedNullable = &CreatePost400Response{}
 
 // CreatePost400Response struct for CreatePost400Response
 type CreatePost400Response struct {
-	Error   *string                       `json:"error,omitempty"`
-	Code    *string                       `json:"code,omitempty"`
-	Details *CreatePost400ResponseDetails `json:"details,omitempty"`
+	Error                *string                       `json:"error,omitempty"`
+	Code                 *string                       `json:"code,omitempty"`
+	Details              *CreatePost400ResponseDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePost400Response CreatePost400Response
 
 // NewCreatePost400Response instantiates a new CreatePost400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreatePost400Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePost400Response) UnmarshalJSON(data []byte) (err error) {
+	varCreatePost400Response := _CreatePost400Response{}
+
+	err = json.Unmarshal(data, &varCreatePost400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePost400Response(varCreatePost400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePost400Response struct {

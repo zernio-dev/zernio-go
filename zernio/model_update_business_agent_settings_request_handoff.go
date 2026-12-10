@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpdateBusinessAgentSettingsRequestHandoff{}
 
 // UpdateBusinessAgentSettingsRequestHandoff struct for UpdateBusinessAgentSettingsRequestHandoff
 type UpdateBusinessAgentSettingsRequestHandoff struct {
-	Enabled          bool    `json:"enabled"`
-	Message          *string `json:"message,omitempty"`
-	MessageSelection *string `json:"message_selection,omitempty"`
+	Enabled              bool    `json:"enabled"`
+	Message              *string `json:"message,omitempty"`
+	MessageSelection     *string `json:"message_selection,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateBusinessAgentSettingsRequestHandoff UpdateBusinessAgentSettingsRequestHandoff
@@ -152,6 +152,11 @@ func (o UpdateBusinessAgentSettingsRequestHandoff) ToMap() (map[string]interface
 	if !IsNil(o.MessageSelection) {
 		toSerialize["message_selection"] = o.MessageSelection
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *UpdateBusinessAgentSettingsRequestHandoff) UnmarshalJSON(data []byte) (
 
 	varUpdateBusinessAgentSettingsRequestHandoff := _UpdateBusinessAgentSettingsRequestHandoff{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateBusinessAgentSettingsRequestHandoff)
+	err = json.Unmarshal(data, &varUpdateBusinessAgentSettingsRequestHandoff)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateBusinessAgentSettingsRequestHandoff(varUpdateBusinessAgentSettingsRequestHandoff)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "message_selection")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

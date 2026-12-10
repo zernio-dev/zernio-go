@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type HideAdComment200Response struct {
 	// ID of the created reply or moderated comment.
 	CommentId string `json:"commentId"`
 	// The requested visibility state.
-	Hidden *bool `json:"hidden,omitempty"`
+	Hidden               *bool `json:"hidden,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HideAdComment200Response HideAdComment200Response
@@ -145,6 +145,11 @@ func (o HideAdComment200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Hidden) {
 		toSerialize["hidden"] = o.Hidden
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *HideAdComment200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varHideAdComment200Response := _HideAdComment200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHideAdComment200Response)
+	err = json.Unmarshal(data, &varHideAdComment200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HideAdComment200Response(varHideAdComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "hidden")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

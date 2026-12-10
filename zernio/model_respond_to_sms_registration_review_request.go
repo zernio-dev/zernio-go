@@ -27,8 +27,11 @@ type RespondToSmsRegistrationReviewRequest struct {
 	// The `reviewRequest.id` you are answering. When it no longer matches the open request the reply is refused with 409.
 	RequestId *string `json:"requestId,omitempty"`
 	// One answer per point of the open `reviewRequest`, each point at most once. Required (every point) when the request has points; a missing, repeated or unknown point is a 400 naming the point ids. At most 10 files per reply.
-	Answers []RespondToSmsRegistrationReviewRequestAnswersInner `json:"answers,omitempty"`
+	Answers              []RespondToSmsRegistrationReviewRequestAnswersInner `json:"answers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RespondToSmsRegistrationReviewRequest RespondToSmsRegistrationReviewRequest
 
 // NewRespondToSmsRegistrationReviewRequest instantiates a new RespondToSmsRegistrationReviewRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o RespondToSmsRegistrationReviewRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Answers) {
 		toSerialize["answers"] = o.Answers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RespondToSmsRegistrationReviewRequest) UnmarshalJSON(data []byte) (err error) {
+	varRespondToSmsRegistrationReviewRequest := _RespondToSmsRegistrationReviewRequest{}
+
+	err = json.Unmarshal(data, &varRespondToSmsRegistrationReviewRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RespondToSmsRegistrationReviewRequest(varRespondToSmsRegistrationReviewRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "files")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "answers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRespondToSmsRegistrationReviewRequest struct {

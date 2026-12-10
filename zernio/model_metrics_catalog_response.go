@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &MetricsCatalogResponse{}
 
 // MetricsCatalogResponse struct for MetricsCatalogResponse
 type MetricsCatalogResponse struct {
-	Data       []MetricEntity    `json:"data"`
-	Pagination MetricsPagination `json:"pagination"`
+	Data                 []MetricEntity    `json:"data"`
+	Pagination           MetricsPagination `json:"pagination"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricsCatalogResponse MetricsCatalogResponse
@@ -107,6 +107,11 @@ func (o MetricsCatalogResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["data"] = o.Data
 	toSerialize["pagination"] = o.Pagination
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *MetricsCatalogResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricsCatalogResponse := _MetricsCatalogResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricsCatalogResponse)
+	err = json.Unmarshal(data, &varMetricsCatalogResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricsCatalogResponse(varMetricsCatalogResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

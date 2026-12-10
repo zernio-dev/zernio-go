@@ -31,9 +31,12 @@ type EmailSendAs struct {
 	IsDefault *bool   `json:"isDefault,omitempty"`
 	Source    *string `json:"source,omitempty"`
 	// Gmail alias reply-to address, if set.
-	ReplyTo   NullableString        `json:"replyTo,omitempty"`
-	Signature *EmailSendAsSignature `json:"signature,omitempty"`
+	ReplyTo              NullableString        `json:"replyTo,omitempty"`
+	Signature            *EmailSendAsSignature `json:"signature,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailSendAs EmailSendAs
 
 // NewEmailSendAs instantiates a new EmailSendAs object
 // This constructor will assign default values to properties that have it defined,
@@ -364,7 +367,40 @@ func (o EmailSendAs) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Signature) {
 		toSerialize["signature"] = o.Signature
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailSendAs) UnmarshalJSON(data []byte) (err error) {
+	varEmailSendAs := _EmailSendAs{}
+
+	err = json.Unmarshal(data, &varEmailSendAs)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailSendAs(varEmailSendAs)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "verificationStatus")
+		delete(additionalProperties, "isDefault")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "replyTo")
+		delete(additionalProperties, "signature")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailSendAs struct {

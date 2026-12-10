@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &UpdateGmbLocationRequest{}
 type UpdateGmbLocationRequest struct {
 	SelectedLocationId string `json:"selectedLocationId"`
 	// Optional but recommended. The Google Business Profile Account resource name (\"accounts/123\") that owns the new location (from GET gmb-locations).  When provided, the location is resolved directly instead of by enumerating the account, which is required for accounts with many locations.  Named `googleAccountId` to disambiguate from the path `accountId` (the Zernio account). The legacy field name `accountId` is still accepted for backwards compatibility.
-	GoogleAccountId *string `json:"googleAccountId,omitempty"`
+	GoogleAccountId      *string `json:"googleAccountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGmbLocationRequest UpdateGmbLocationRequest
@@ -117,6 +117,11 @@ func (o UpdateGmbLocationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.GoogleAccountId) {
 		toSerialize["googleAccountId"] = o.GoogleAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *UpdateGmbLocationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateGmbLocationRequest := _UpdateGmbLocationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGmbLocationRequest)
+	err = json.Unmarshal(data, &varUpdateGmbLocationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGmbLocationRequest(varUpdateGmbLocationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "selectedLocationId")
+		delete(additionalProperties, "googleAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

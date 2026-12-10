@@ -29,8 +29,11 @@ type CommerceDraftOrderLineItemsInner struct {
 	Quantity     *int32         `json:"quantity,omitempty"`
 	UnitPrice    *CommerceMoney `json:"unitPrice,omitempty"`
 	// After the line discount.
-	Total *CommerceMoney `json:"total,omitempty"`
+	Total                *CommerceMoney `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceDraftOrderLineItemsInner CommerceDraftOrderLineItemsInner
 
 // NewCommerceDraftOrderLineItemsInner instantiates a new CommerceDraftOrderLineItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -418,7 +421,41 @@ func (o CommerceDraftOrderLineItemsInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceDraftOrderLineItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceDraftOrderLineItemsInner := _CommerceDraftOrderLineItemsInner{}
+
+	err = json.Unmarshal(data, &varCommerceDraftOrderLineItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceDraftOrderLineItemsInner(varCommerceDraftOrderLineItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "variantTitle")
+		delete(additionalProperties, "sku")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "unitPrice")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceDraftOrderLineItemsInner struct {

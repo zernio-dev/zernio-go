@@ -20,9 +20,12 @@ var _ MappedNullable = &AdTreeAdSetAttributionSpecInner{}
 
 // AdTreeAdSetAttributionSpecInner struct for AdTreeAdSetAttributionSpecInner
 type AdTreeAdSetAttributionSpecInner struct {
-	EventType  *string `json:"eventType,omitempty"`
-	WindowDays *int32  `json:"windowDays,omitempty"`
+	EventType            *string `json:"eventType,omitempty"`
+	WindowDays           *int32  `json:"windowDays,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdTreeAdSetAttributionSpecInner AdTreeAdSetAttributionSpecInner
 
 // NewAdTreeAdSetAttributionSpecInner instantiates a new AdTreeAdSetAttributionSpecInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AdTreeAdSetAttributionSpecInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.WindowDays) {
 		toSerialize["windowDays"] = o.WindowDays
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdTreeAdSetAttributionSpecInner) UnmarshalJSON(data []byte) (err error) {
+	varAdTreeAdSetAttributionSpecInner := _AdTreeAdSetAttributionSpecInner{}
+
+	err = json.Unmarshal(data, &varAdTreeAdSetAttributionSpecInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdTreeAdSetAttributionSpecInner(varAdTreeAdSetAttributionSpecInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventType")
+		delete(additionalProperties, "windowDays")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdTreeAdSetAttributionSpecInner struct {

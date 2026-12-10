@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type BulkDeletePosts200Response struct {
 	// Published posts hidden from the post list instead.
 	HiddenCount int32 `json:"hiddenCount"`
 	// Same as `hiddenCount`.
-	SkippedPublished int32 `json:"skippedPublished"`
+	SkippedPublished     int32 `json:"skippedPublished"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BulkDeletePosts200Response BulkDeletePosts200Response
@@ -164,6 +164,11 @@ func (o BulkDeletePosts200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["deletedCount"] = o.DeletedCount
 	toSerialize["hiddenCount"] = o.HiddenCount
 	toSerialize["skippedPublished"] = o.SkippedPublished
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *BulkDeletePosts200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varBulkDeletePosts200Response := _BulkDeletePosts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBulkDeletePosts200Response)
+	err = json.Unmarshal(data, &varBulkDeletePosts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BulkDeletePosts200Response(varBulkDeletePosts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "deletedCount")
+		delete(additionalProperties, "hiddenCount")
+		delete(additionalProperties, "skippedPublished")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

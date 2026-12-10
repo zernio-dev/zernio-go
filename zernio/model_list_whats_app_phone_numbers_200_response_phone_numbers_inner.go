@@ -35,8 +35,11 @@ type ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner struct {
 	// WhatsApp Business Account ID (Zernio enrichment)
 	WabaId *string `json:"wabaId,omitempty"`
 	// WABA display name (Zernio enrichment)
-	WabaName *string `json:"wabaName,omitempty"`
+	WabaName             *string `json:"wabaName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner
 
 // NewListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner instantiates a new ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner) ToMap() (map[strin
 	if !IsNil(o.WabaName) {
 		toSerialize["wabaName"] = o.WabaName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner := _ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner(varListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "display_phone_number")
+		delete(additionalProperties, "verified_name")
+		delete(additionalProperties, "quality_rating")
+		delete(additionalProperties, "name_status")
+		delete(additionalProperties, "messaging_limit_tier")
+		delete(additionalProperties, "wabaId")
+		delete(additionalProperties, "wabaName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner struct {

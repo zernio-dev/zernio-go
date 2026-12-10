@@ -28,8 +28,11 @@ type GetPhoneNumberPortInRequirements200ResponseFieldsInner struct {
 	Description *string `json:"description,omitempty"`
 	Example     *string `json:"example,omitempty"`
 	// When present, the value must be one of these.
-	AcceptableValues []string `json:"acceptableValues,omitempty"`
+	AcceptableValues     []string `json:"acceptableValues,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberPortInRequirements200ResponseFieldsInner GetPhoneNumberPortInRequirements200ResponseFieldsInner
 
 // NewGetPhoneNumberPortInRequirements200ResponseFieldsInner instantiates a new GetPhoneNumberPortInRequirements200ResponseFieldsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o GetPhoneNumberPortInRequirements200ResponseFieldsInner) ToMap() (map[str
 	if !IsNil(o.AcceptableValues) {
 		toSerialize["acceptableValues"] = o.AcceptableValues
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberPortInRequirements200ResponseFieldsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberPortInRequirements200ResponseFieldsInner := _GetPhoneNumberPortInRequirements200ResponseFieldsInner{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberPortInRequirements200ResponseFieldsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberPortInRequirements200ResponseFieldsInner(varGetPhoneNumberPortInRequirements200ResponseFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "example")
+		delete(additionalProperties, "acceptableValues")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberPortInRequirements200ResponseFieldsInner struct {

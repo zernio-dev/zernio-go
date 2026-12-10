@@ -38,9 +38,12 @@ type CommerceCatalogSync struct {
 	// Products the last full run could not list: not published to the online store or without an image.
 	ItemsSkipped *int32 `json:"itemsSkipped,omitempty"`
 	// Items the last full run removed because the store no longer has them.
-	ItemsDeleted *int32     `json:"itemsDeleted,omitempty"`
-	CreatedAt    *time.Time `json:"createdAt,omitempty"`
+	ItemsDeleted         *int32     `json:"itemsDeleted,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceCatalogSync CommerceCatalogSync
 
 // NewCommerceCatalogSync instantiates a new CommerceCatalogSync object
 // This constructor will assign default values to properties that have it defined,
@@ -557,7 +560,45 @@ func (o CommerceCatalogSync) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceCatalogSync) UnmarshalJSON(data []byte) (err error) {
+	varCommerceCatalogSync := _CommerceCatalogSync{}
+
+	err = json.Unmarshal(data, &varCommerceCatalogSync)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceCatalogSync(varCommerceCatalogSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogPlatform")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "catalogId")
+		delete(additionalProperties, "runStatus")
+		delete(additionalProperties, "lastRunStartedAt")
+		delete(additionalProperties, "lastRunFinishedAt")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "itemsSent")
+		delete(additionalProperties, "itemsSkipped")
+		delete(additionalProperties, "itemsDeleted")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceCatalogSync struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,8 +27,9 @@ type WebhookPayloadCommentCommentAuthor struct {
 	Name     *string        `json:"name,omitempty"`
 	Picture  NullableString `json:"picture,omitempty"`
 	// True when this comment was authored by the connected account itself. Absent means not evaluated, never \"not the account\".  - Instagram and Facebook realtime webhooks: populated (Meta re-delivers the account's own replies as comments events). - TikTok: inferred. Comments created through this API are always flagged, and once the account's own author identifier is known (from one of those or from a comments listing), every author is compared against it. - LinkedIn: populated when author.id is present; true when it equals the actor URN Zernio comments as for this account (organization URN for a page, urn:li:person URN for a member).
-	IsOwnAccount     *bool                                               `json:"isOwnAccount,omitempty"`
-	InstagramProfile *WebhookPayloadCommentCommentAuthorInstagramProfile `json:"instagramProfile,omitempty"`
+	IsOwnAccount         *bool                                               `json:"isOwnAccount,omitempty"`
+	InstagramProfile     *WebhookPayloadCommentCommentAuthorInstagramProfile `json:"instagramProfile,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCommentCommentAuthor WebhookPayloadCommentCommentAuthor
@@ -273,6 +273,11 @@ func (o WebhookPayloadCommentCommentAuthor) ToMap() (map[string]interface{}, err
 	if !IsNil(o.InstagramProfile) {
 		toSerialize["instagramProfile"] = o.InstagramProfile
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -300,15 +305,25 @@ func (o *WebhookPayloadCommentCommentAuthor) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadCommentCommentAuthor := _WebhookPayloadCommentCommentAuthor{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCommentCommentAuthor)
+	err = json.Unmarshal(data, &varWebhookPayloadCommentCommentAuthor)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCommentCommentAuthor(varWebhookPayloadCommentCommentAuthor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "isOwnAccount")
+		delete(additionalProperties, "instagramProfile")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

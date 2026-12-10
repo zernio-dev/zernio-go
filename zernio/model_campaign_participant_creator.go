@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CampaignParticipantCreator struct {
 	DisplayName string         `json:"displayName"`
 	Email       NullableString `json:"email"`
 	// The creator's profile picture: their connected account with the most followers, else their Gravatar. Null when neither exists. Platform picture URLs can expire, so show initials when the image fails to load.
-	AvatarUrl NullableString `json:"avatarUrl"`
+	AvatarUrl            NullableString `json:"avatarUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignParticipantCreator CampaignParticipantCreator
@@ -166,6 +166,11 @@ func (o CampaignParticipantCreator) ToMap() (map[string]interface{}, error) {
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["email"] = o.Email.Get()
 	toSerialize["avatarUrl"] = o.AvatarUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -196,15 +201,23 @@ func (o *CampaignParticipantCreator) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignParticipantCreator := _CampaignParticipantCreator{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignParticipantCreator)
+	err = json.Unmarshal(data, &varCampaignParticipantCreator)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignParticipantCreator(varCampaignParticipantCreator)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "avatarUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type WorkspaceWithBillingAllOfBilling struct {
 	// False until billing is set up. Until then keys of this workspace can read but a write returns 402 workspace_billing_required.
 	SetUp *bool `json:"setUp,omitempty"`
 	// Dashboard page where a person sets billing up for this workspace; null once it is set up.
-	SetupUrl NullableString `json:"setupUrl,omitempty"`
+	SetupUrl             NullableString `json:"setupUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WorkspaceWithBillingAllOfBilling WorkspaceWithBillingAllOfBilling
 
 // NewWorkspaceWithBillingAllOfBilling instantiates a new WorkspaceWithBillingAllOfBilling object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o WorkspaceWithBillingAllOfBilling) ToMap() (map[string]interface{}, error
 	if o.SetupUrl.IsSet() {
 		toSerialize["setupUrl"] = o.SetupUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WorkspaceWithBillingAllOfBilling) UnmarshalJSON(data []byte) (err error) {
+	varWorkspaceWithBillingAllOfBilling := _WorkspaceWithBillingAllOfBilling{}
+
+	err = json.Unmarshal(data, &varWorkspaceWithBillingAllOfBilling)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WorkspaceWithBillingAllOfBilling(varWorkspaceWithBillingAllOfBilling)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "setUp")
+		delete(additionalProperties, "setupUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWorkspaceWithBillingAllOfBilling struct {

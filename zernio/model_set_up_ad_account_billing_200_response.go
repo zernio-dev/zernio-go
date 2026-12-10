@@ -28,7 +28,10 @@ type SetUpAdAccountBilling200Response struct {
 	// Always null for validateOnly.
 	AccountBudgetProposalId NullableString `json:"accountBudgetProposalId,omitempty"`
 	ValidateOnly            *bool          `json:"validateOnly,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _SetUpAdAccountBilling200Response SetUpAdAccountBilling200Response
 
 // NewSetUpAdAccountBilling200Response instantiates a new SetUpAdAccountBilling200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -335,7 +338,39 @@ func (o SetUpAdAccountBilling200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetUpAdAccountBilling200Response) UnmarshalJSON(data []byte) (err error) {
+	varSetUpAdAccountBilling200Response := _SetUpAdAccountBilling200Response{}
+
+	err = json.Unmarshal(data, &varSetUpAdAccountBilling200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetUpAdAccountBilling200Response(varSetUpAdAccountBilling200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "paymentsAccountId")
+		delete(additionalProperties, "paymentsAccountName")
+		delete(additionalProperties, "billingSetupId")
+		delete(additionalProperties, "reusedBillingSetup")
+		delete(additionalProperties, "accountBudgetProposalId")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetUpAdAccountBilling200Response struct {

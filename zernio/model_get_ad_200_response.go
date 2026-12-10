@@ -28,9 +28,12 @@ type GetAd200Response struct {
 	// Whether Google RSA details use the last successful cached response.
 	Stale *bool `json:"stale,omitempty"`
 	// With `live=true`, when the switches were read from the platform; null when the live read failed and the stored values were returned. Always set on an unsynced Meta ad read with `accountId`, the time of that read.
-	StatusReadAt NullableTime              `json:"statusReadAt,omitempty"`
-	DarkPost     *GetAd200ResponseDarkPost `json:"darkPost,omitempty"`
+	StatusReadAt         NullableTime              `json:"statusReadAt,omitempty"`
+	DarkPost             *GetAd200ResponseDarkPost `json:"darkPost,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAd200Response GetAd200Response
 
 // NewGetAd200Response instantiates a new GetAd200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,37 @@ func (o GetAd200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DarkPost) {
 		toSerialize["darkPost"] = o.DarkPost
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAd200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAd200Response := _GetAd200Response{}
+
+	err = json.Unmarshal(data, &varGetAd200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAd200Response(varGetAd200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "statusReadAt")
+		delete(additionalProperties, "darkPost")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAd200Response struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &ListInboxComments200Response{}
 
 // ListInboxComments200Response struct for ListInboxComments200Response
 type ListInboxComments200Response struct {
-	Data       []ListInboxComments200ResponseDataInner          `json:"data,omitempty"`
-	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *ListInboxConversations200ResponseMeta           `json:"meta,omitempty"`
+	Data                 []ListInboxComments200ResponseDataInner          `json:"data,omitempty"`
+	Pagination           *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *ListInboxConversations200ResponseMeta           `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxComments200Response ListInboxComments200Response
 
 // NewListInboxComments200Response instantiates a new ListInboxComments200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListInboxComments200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxComments200Response) UnmarshalJSON(data []byte) (err error) {
+	varListInboxComments200Response := _ListInboxComments200Response{}
+
+	err = json.Unmarshal(data, &varListInboxComments200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxComments200Response(varListInboxComments200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxComments200Response struct {

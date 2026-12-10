@@ -23,8 +23,11 @@ type UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner 
 	// Localized area name (e.g. 'Sao Paulo, SP, Brasil')
 	PlaceName *string `json:"placeName,omitempty"`
 	// Google Place ID for the area
-	PlaceId *string `json:"placeId,omitempty"`
+	PlaceId              *string `json:"placeId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner
 
 // NewUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner instantiates a new UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInn
 	if !IsNil(o.PlaceId) {
 		toSerialize["placeId"] = o.PlaceId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner := _UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner(varUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placeName")
+		delete(additionalProperties, "placeId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner struct {

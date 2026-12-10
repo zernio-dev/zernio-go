@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &GohighlevelAudienceSyncOverviewTargetChoicesInner{}
 // GohighlevelAudienceSyncOverviewTargetChoicesInner struct for GohighlevelAudienceSyncOverviewTargetChoicesInner
 type GohighlevelAudienceSyncOverviewTargetChoicesInner struct {
 	// The Zernio ads connection id.
-	AccountId   string `json:"accountId"`
-	Platform    string `json:"platform"`
-	Label       string `json:"label"`
-	AdAccountId string `json:"adAccountId"`
+	AccountId            string `json:"accountId"`
+	Platform             string `json:"platform"`
+	Label                string `json:"label"`
+	AdAccountId          string `json:"adAccountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelAudienceSyncOverviewTargetChoicesInner GohighlevelAudienceSyncOverviewTargetChoicesInner
@@ -162,6 +162,11 @@ func (o GohighlevelAudienceSyncOverviewTargetChoicesInner) ToMap() (map[string]i
 	toSerialize["platform"] = o.Platform
 	toSerialize["label"] = o.Label
 	toSerialize["adAccountId"] = o.AdAccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -192,15 +197,23 @@ func (o *GohighlevelAudienceSyncOverviewTargetChoicesInner) UnmarshalJSON(data [
 
 	varGohighlevelAudienceSyncOverviewTargetChoicesInner := _GohighlevelAudienceSyncOverviewTargetChoicesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelAudienceSyncOverviewTargetChoicesInner)
+	err = json.Unmarshal(data, &varGohighlevelAudienceSyncOverviewTargetChoicesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelAudienceSyncOverviewTargetChoicesInner(varGohighlevelAudienceSyncOverviewTargetChoicesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

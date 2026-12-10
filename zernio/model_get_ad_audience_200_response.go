@@ -22,8 +22,11 @@ var _ MappedNullable = &GetAdAudience200Response{}
 type GetAdAudience200Response struct {
 	Audience map[string]interface{} `json:"audience,omitempty"`
 	// Fresh data from the platform API.  On a Google Ads user list it also holds `websiteRule` (a website list: `urlContains`, `includesAllVisitors`, `retentionDays`, and `editable`, false when `urlContains` cannot express its conditions), `combinedListRules` (a combined list: `operator` and `userListIds` per rule) and `googleRule` (Google's own rule). Each is null on other list types.
-	PlatformData map[string]interface{} `json:"platformData,omitempty"`
+	PlatformData         map[string]interface{} `json:"platformData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAudience200Response GetAdAudience200Response
 
 // NewGetAdAudience200Response instantiates a new GetAdAudience200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetAdAudience200Response) ToMap() (map[string]interface{}, error) {
 	if o.PlatformData != nil {
 		toSerialize["platformData"] = o.PlatformData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAudience200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAudience200Response := _GetAdAudience200Response{}
+
+	err = json.Unmarshal(data, &varGetAdAudience200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAudience200Response(varGetAdAudience200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "platformData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAudience200Response struct {

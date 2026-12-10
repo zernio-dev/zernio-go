@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type SendInboxMessageRequestButtonsInner struct {
 	// Payload for postback-type buttons. On WhatsApp, this is the reply ID returned on the message.received webhook when the button is tapped.
 	Payload *string `json:"payload,omitempty"`
 	// Phone number for phone-type buttons (Facebook only)
-	Phone *string `json:"phone,omitempty"`
+	Phone                *string `json:"phone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestButtonsInner SendInboxMessageRequestButtonsInner
@@ -220,6 +220,11 @@ func (o SendInboxMessageRequestButtonsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Phone) {
 		toSerialize["phone"] = o.Phone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *SendInboxMessageRequestButtonsInner) UnmarshalJSON(data []byte) (err er
 
 	varSendInboxMessageRequestButtonsInner := _SendInboxMessageRequestButtonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestButtonsInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestButtonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestButtonsInner(varSendInboxMessageRequestButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

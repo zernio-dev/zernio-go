@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdateAdRequestTargetingInterestsInnerOneOf{}
 
 // UpdateAdRequestTargetingInterestsInnerOneOf struct for UpdateAdRequestTargetingInterestsInnerOneOf
 type UpdateAdRequestTargetingInterestsInnerOneOf struct {
-	Id   string  `json:"id"`
-	Name *string `json:"name,omitempty"`
+	Id                   string  `json:"id"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdRequestTargetingInterestsInnerOneOf UpdateAdRequestTargetingInterestsInnerOneOf
@@ -116,6 +116,11 @@ func (o UpdateAdRequestTargetingInterestsInnerOneOf) ToMap() (map[string]interfa
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *UpdateAdRequestTargetingInterestsInnerOneOf) UnmarshalJSON(data []byte)
 
 	varUpdateAdRequestTargetingInterestsInnerOneOf := _UpdateAdRequestTargetingInterestsInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdRequestTargetingInterestsInnerOneOf)
+	err = json.Unmarshal(data, &varUpdateAdRequestTargetingInterestsInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdRequestTargetingInterestsInnerOneOf(varUpdateAdRequestTargetingInterestsInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &ConversionAuditReportConsentScan{}
 // ConversionAuditReportConsentScan Rendered scans only: which pixels fire before and after the scan accepts the cookie banner.
 type ConversionAuditReportConsentScan struct {
 	// The banner the scan accepted, or null when no accept button was found.
-	Accepted           NullableString `json:"accepted"`
-	FiredBeforeConsent []string       `json:"firedBeforeConsent"`
-	FiredAfterConsent  []string       `json:"firedAfterConsent"`
+	Accepted             NullableString `json:"accepted"`
+	FiredBeforeConsent   []string       `json:"firedBeforeConsent"`
+	FiredAfterConsent    []string       `json:"firedAfterConsent"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportConsentScan ConversionAuditReportConsentScan
@@ -137,6 +137,11 @@ func (o ConversionAuditReportConsentScan) ToMap() (map[string]interface{}, error
 	toSerialize["accepted"] = o.Accepted.Get()
 	toSerialize["firedBeforeConsent"] = o.FiredBeforeConsent
 	toSerialize["firedAfterConsent"] = o.FiredAfterConsent
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *ConversionAuditReportConsentScan) UnmarshalJSON(data []byte) (err error
 
 	varConversionAuditReportConsentScan := _ConversionAuditReportConsentScan{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportConsentScan)
+	err = json.Unmarshal(data, &varConversionAuditReportConsentScan)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportConsentScan(varConversionAuditReportConsentScan)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accepted")
+		delete(additionalProperties, "firedBeforeConsent")
+		delete(additionalProperties, "firedAfterConsent")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

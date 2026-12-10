@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CheckPhoneNumberPortabilityRequest struct {
 	// E.164 numbers to check, e.g. +13035550000. At most one without an API key.
 	PhoneNumbers []string `json:"phoneNumbers"`
 	// true adds `claimId` and `claimUrl` to portable results even when you send an API key, e.g. to hand a user a signup link that opens the port form with their number.
-	ClaimLinks *bool `json:"claimLinks,omitempty"`
+	ClaimLinks           *bool `json:"claimLinks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CheckPhoneNumberPortabilityRequest CheckPhoneNumberPortabilityRequest
@@ -118,6 +118,11 @@ func (o CheckPhoneNumberPortabilityRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ClaimLinks) {
 		toSerialize["claimLinks"] = o.ClaimLinks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *CheckPhoneNumberPortabilityRequest) UnmarshalJSON(data []byte) (err err
 
 	varCheckPhoneNumberPortabilityRequest := _CheckPhoneNumberPortabilityRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCheckPhoneNumberPortabilityRequest)
+	err = json.Unmarshal(data, &varCheckPhoneNumberPortabilityRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CheckPhoneNumberPortabilityRequest(varCheckPhoneNumberPortabilityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "claimLinks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

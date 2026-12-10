@@ -23,11 +23,14 @@ type VoiceCallLineRates struct {
 	// Caller-ID band the carrier rates this call with. `unknown_caller` (no caller ID) shows the dearest band.
 	Origination *string `json:"origination,omitempty"`
 	// The rate most of this line type's networks share.
-	PerMinuteUsd    *float32                          `json:"perMinuteUsd,omitempty"`
-	MinPerMinuteUsd *float32                          `json:"minPerMinuteUsd,omitempty"`
-	MaxPerMinuteUsd *float32                          `json:"maxPerMinuteUsd,omitempty"`
-	Networks        []VoiceCallLineRatesNetworksInner `json:"networks,omitempty"`
+	PerMinuteUsd         *float32                          `json:"perMinuteUsd,omitempty"`
+	MinPerMinuteUsd      *float32                          `json:"minPerMinuteUsd,omitempty"`
+	MaxPerMinuteUsd      *float32                          `json:"maxPerMinuteUsd,omitempty"`
+	Networks             []VoiceCallLineRatesNetworksInner `json:"networks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VoiceCallLineRates VoiceCallLineRates
 
 // NewVoiceCallLineRates instantiates a new VoiceCallLineRates object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o VoiceCallLineRates) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Networks) {
 		toSerialize["networks"] = o.Networks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VoiceCallLineRates) UnmarshalJSON(data []byte) (err error) {
+	varVoiceCallLineRates := _VoiceCallLineRates{}
+
+	err = json.Unmarshal(data, &varVoiceCallLineRates)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VoiceCallLineRates(varVoiceCallLineRates)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "origination")
+		delete(additionalProperties, "perMinuteUsd")
+		delete(additionalProperties, "minPerMinuteUsd")
+		delete(additionalProperties, "maxPerMinuteUsd")
+		delete(additionalProperties, "networks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVoiceCallLineRates struct {

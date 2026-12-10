@@ -25,8 +25,11 @@ type ListEvents200ResponseEventsInnerAllOfDeliveriesInner struct {
 	// `dropped`: not sent, the visitor did not consent.
 	Status *string `json:"status,omitempty"`
 	// The event name this destination got when its forwarding rule's `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.
-	EventNameSent NullableString `json:"eventNameSent,omitempty"`
+	EventNameSent        NullableString `json:"eventNameSent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEvents200ResponseEventsInnerAllOfDeliveriesInner ListEvents200ResponseEventsInnerAllOfDeliveriesInner
 
 // NewListEvents200ResponseEventsInnerAllOfDeliveriesInner instantiates a new ListEvents200ResponseEventsInnerAllOfDeliveriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -171,7 +174,35 @@ func (o ListEvents200ResponseEventsInnerAllOfDeliveriesInner) ToMap() (map[strin
 	if o.EventNameSent.IsSet() {
 		toSerialize["eventNameSent"] = o.EventNameSent.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEvents200ResponseEventsInnerAllOfDeliveriesInner) UnmarshalJSON(data []byte) (err error) {
+	varListEvents200ResponseEventsInnerAllOfDeliveriesInner := _ListEvents200ResponseEventsInnerAllOfDeliveriesInner{}
+
+	err = json.Unmarshal(data, &varListEvents200ResponseEventsInnerAllOfDeliveriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEvents200ResponseEventsInnerAllOfDeliveriesInner(varListEvents200ResponseEventsInnerAllOfDeliveriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "eventNameSent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEvents200ResponseEventsInnerAllOfDeliveriesInner struct {

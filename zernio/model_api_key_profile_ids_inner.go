@@ -20,10 +20,13 @@ var _ MappedNullable = &ApiKeyProfileIdsInner{}
 
 // ApiKeyProfileIdsInner struct for ApiKeyProfileIdsInner
 type ApiKeyProfileIdsInner struct {
-	Id    *string `json:"_id,omitempty"`
-	Name  *string `json:"name,omitempty"`
-	Color *string `json:"color,omitempty"`
+	Id                   *string `json:"_id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Color                *string `json:"color,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ApiKeyProfileIdsInner ApiKeyProfileIdsInner
 
 // NewApiKeyProfileIdsInner instantiates a new ApiKeyProfileIdsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ApiKeyProfileIdsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Color) {
 		toSerialize["color"] = o.Color
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ApiKeyProfileIdsInner) UnmarshalJSON(data []byte) (err error) {
+	varApiKeyProfileIdsInner := _ApiKeyProfileIdsInner{}
+
+	err = json.Unmarshal(data, &varApiKeyProfileIdsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ApiKeyProfileIdsInner(varApiKeyProfileIdsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "color")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableApiKeyProfileIdsInner struct {

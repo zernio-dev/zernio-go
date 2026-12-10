@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type MoneyAmount struct {
 	// Amount as a decimal string, e.g. \"88.59\".
 	Amount string `json:"amount"`
 	// ISO 4217 currency code, e.g. \"USD\".
-	CurrencyCode string `json:"currencyCode"`
+	CurrencyCode         string `json:"currencyCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MoneyAmount MoneyAmount
@@ -109,6 +109,11 @@ func (o MoneyAmount) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amount"] = o.Amount
 	toSerialize["currencyCode"] = o.CurrencyCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *MoneyAmount) UnmarshalJSON(data []byte) (err error) {
 
 	varMoneyAmount := _MoneyAmount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMoneyAmount)
+	err = json.Unmarshal(data, &varMoneyAmount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MoneyAmount(varMoneyAmount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currencyCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

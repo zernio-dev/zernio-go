@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListAdsByPerformance202Response{}
 type ListAdsByPerformance202Response struct {
 	Ads []AdsPerformanceResponseAdsInner `json:"ads"`
 	// Always true on this response. Retry until the request returns 200.
-	BackfillPending bool `json:"backfillPending"`
+	BackfillPending      bool `json:"backfillPending"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsByPerformance202Response ListAdsByPerformance202Response
@@ -108,6 +108,11 @@ func (o ListAdsByPerformance202Response) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["ads"] = o.Ads
 	toSerialize["backfillPending"] = o.BackfillPending
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *ListAdsByPerformance202Response) UnmarshalJSON(data []byte) (err error)
 
 	varListAdsByPerformance202Response := _ListAdsByPerformance202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsByPerformance202Response)
+	err = json.Unmarshal(data, &varListAdsByPerformance202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsByPerformance202Response(varListAdsByPerformance202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "backfillPending")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &PurchaseWhatsAppPhoneNumber200ResponseOneOf{}
 
 // PurchaseWhatsAppPhoneNumber200ResponseOneOf Phone number provisioned inline (subsequent numbers)
 type PurchaseWhatsAppPhoneNumber200ResponseOneOf struct {
-	Message     *string                                                 `json:"message,omitempty"`
-	PhoneNumber *PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber `json:"phoneNumber,omitempty"`
+	Message              *string                                                 `json:"message,omitempty"`
+	PhoneNumber          *PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchaseWhatsAppPhoneNumber200ResponseOneOf PurchaseWhatsAppPhoneNumber200ResponseOneOf
 
 // NewPurchaseWhatsAppPhoneNumber200ResponseOneOf instantiates a new PurchaseWhatsAppPhoneNumber200ResponseOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PurchaseWhatsAppPhoneNumber200ResponseOneOf) ToMap() (map[string]interfa
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchaseWhatsAppPhoneNumber200ResponseOneOf) UnmarshalJSON(data []byte) (err error) {
+	varPurchaseWhatsAppPhoneNumber200ResponseOneOf := _PurchaseWhatsAppPhoneNumber200ResponseOneOf{}
+
+	err = json.Unmarshal(data, &varPurchaseWhatsAppPhoneNumber200ResponseOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchaseWhatsAppPhoneNumber200ResponseOneOf(varPurchaseWhatsAppPhoneNumber200ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchaseWhatsAppPhoneNumber200ResponseOneOf struct {

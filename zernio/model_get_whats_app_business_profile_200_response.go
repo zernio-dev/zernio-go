@@ -20,9 +20,12 @@ var _ MappedNullable = &GetWhatsAppBusinessProfile200Response{}
 
 // GetWhatsAppBusinessProfile200Response struct for GetWhatsAppBusinessProfile200Response
 type GetWhatsAppBusinessProfile200Response struct {
-	Success         *bool                                                 `json:"success,omitempty"`
-	BusinessProfile *GetWhatsAppBusinessProfile200ResponseBusinessProfile `json:"businessProfile,omitempty"`
+	Success              *bool                                                 `json:"success,omitempty"`
+	BusinessProfile      *GetWhatsAppBusinessProfile200ResponseBusinessProfile `json:"businessProfile,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppBusinessProfile200Response GetWhatsAppBusinessProfile200Response
 
 // NewGetWhatsAppBusinessProfile200Response instantiates a new GetWhatsAppBusinessProfile200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetWhatsAppBusinessProfile200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.BusinessProfile) {
 		toSerialize["businessProfile"] = o.BusinessProfile
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppBusinessProfile200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppBusinessProfile200Response := _GetWhatsAppBusinessProfile200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppBusinessProfile200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppBusinessProfile200Response(varGetWhatsAppBusinessProfile200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "businessProfile")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppBusinessProfile200Response struct {

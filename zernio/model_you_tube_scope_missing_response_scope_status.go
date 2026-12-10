@@ -23,8 +23,11 @@ type YouTubeScopeMissingResponseScopeStatus struct {
 	HasAnalyticsScope       *bool `json:"hasAnalyticsScope,omitempty"`
 	RequiresReauthorization *bool `json:"requiresReauthorization,omitempty"`
 	// URL to redirect user for reauthorization
-	ReauthorizeUrl *string `json:"reauthorizeUrl,omitempty"`
+	ReauthorizeUrl       *string `json:"reauthorizeUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeScopeMissingResponseScopeStatus YouTubeScopeMissingResponseScopeStatus
 
 // NewYouTubeScopeMissingResponseScopeStatus instantiates a new YouTubeScopeMissingResponseScopeStatus object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o YouTubeScopeMissingResponseScopeStatus) ToMap() (map[string]interface{},
 	if !IsNil(o.ReauthorizeUrl) {
 		toSerialize["reauthorizeUrl"] = o.ReauthorizeUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeScopeMissingResponseScopeStatus) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeScopeMissingResponseScopeStatus := _YouTubeScopeMissingResponseScopeStatus{}
+
+	err = json.Unmarshal(data, &varYouTubeScopeMissingResponseScopeStatus)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeScopeMissingResponseScopeStatus(varYouTubeScopeMissingResponseScopeStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasAnalyticsScope")
+		delete(additionalProperties, "requiresReauthorization")
+		delete(additionalProperties, "reauthorizeUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeScopeMissingResponseScopeStatus struct {

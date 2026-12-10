@@ -25,8 +25,11 @@ type ReplaceCampaignNegativeKeywords200Response struct {
 	// Negative criteria removed from Google
 	Removed *int32 `json:"removed,omitempty"`
 	// The full negative-keyword set after the replace
-	Keywords []ListCampaignNegativeKeywords200ResponseKeywordsInner `json:"keywords,omitempty"`
+	Keywords             []ListCampaignNegativeKeywords200ResponseKeywordsInner `json:"keywords,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplaceCampaignNegativeKeywords200Response ReplaceCampaignNegativeKeywords200Response
 
 // NewReplaceCampaignNegativeKeywords200Response instantiates a new ReplaceCampaignNegativeKeywords200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ReplaceCampaignNegativeKeywords200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Keywords) {
 		toSerialize["keywords"] = o.Keywords
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplaceCampaignNegativeKeywords200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplaceCampaignNegativeKeywords200Response := _ReplaceCampaignNegativeKeywords200Response{}
+
+	err = json.Unmarshal(data, &varReplaceCampaignNegativeKeywords200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplaceCampaignNegativeKeywords200Response(varReplaceCampaignNegativeKeywords200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "keywords")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplaceCampaignNegativeKeywords200Response struct {

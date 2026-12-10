@@ -22,9 +22,12 @@ var _ MappedNullable = &CheckPartnershipApprovedCreators200ResponseCreatorsInner
 type CheckPartnershipApprovedCreators200ResponseCreatorsInner struct {
 	Username *string `json:"username,omitempty"`
 	// Instagram account ID. Null when Instagram cannot find a professional account with that username.
-	Id       NullableString `json:"id,omitempty"`
-	Approved *bool          `json:"approved,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Approved             *bool          `json:"approved,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPartnershipApprovedCreators200ResponseCreatorsInner CheckPartnershipApprovedCreators200ResponseCreatorsInner
 
 // NewCheckPartnershipApprovedCreators200ResponseCreatorsInner instantiates a new CheckPartnershipApprovedCreators200ResponseCreatorsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o CheckPartnershipApprovedCreators200ResponseCreatorsInner) ToMap() (map[s
 	if !IsNil(o.Approved) {
 		toSerialize["approved"] = o.Approved
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPartnershipApprovedCreators200ResponseCreatorsInner) UnmarshalJSON(data []byte) (err error) {
+	varCheckPartnershipApprovedCreators200ResponseCreatorsInner := _CheckPartnershipApprovedCreators200ResponseCreatorsInner{}
+
+	err = json.Unmarshal(data, &varCheckPartnershipApprovedCreators200ResponseCreatorsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPartnershipApprovedCreators200ResponseCreatorsInner(varCheckPartnershipApprovedCreators200ResponseCreatorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "approved")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPartnershipApprovedCreators200ResponseCreatorsInner struct {

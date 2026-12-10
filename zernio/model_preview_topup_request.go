@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &PreviewTopupRequest{}
 // PreviewTopupRequest struct for PreviewTopupRequest
 type PreviewTopupRequest struct {
 	// Amount to credit to your balance, in cents.
-	AmountCents int32 `json:"amountCents"`
+	AmountCents          int32 `json:"amountCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PreviewTopupRequest PreviewTopupRequest
@@ -81,6 +81,11 @@ func (o PreviewTopupRequest) MarshalJSON() ([]byte, error) {
 func (o PreviewTopupRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amountCents"] = o.AmountCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *PreviewTopupRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varPreviewTopupRequest := _PreviewTopupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPreviewTopupRequest)
+	err = json.Unmarshal(data, &varPreviewTopupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PreviewTopupRequest(varPreviewTopupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amountCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

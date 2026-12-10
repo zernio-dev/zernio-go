@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreatePlatformInviteRequest struct {
 	// Instagram only. instagram_login (the default) uses Instagram Login, facebook_login uses Facebook Login. A reconnect link keeps the method the account was connected with.
 	LoginMethod *string `json:"loginMethod,omitempty"`
 	// Days until the link expires.
-	ExpiresInDays *int32 `json:"expiresInDays,omitempty"`
+	ExpiresInDays        *int32 `json:"expiresInDays,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePlatformInviteRequest CreatePlatformInviteRequest
@@ -223,6 +223,11 @@ func (o CreatePlatformInviteRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExpiresInDays) {
 		toSerialize["expiresInDays"] = o.ExpiresInDays
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *CreatePlatformInviteRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatePlatformInviteRequest := _CreatePlatformInviteRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePlatformInviteRequest)
+	err = json.Unmarshal(data, &varCreatePlatformInviteRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePlatformInviteRequest(varCreatePlatformInviteRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "loginMethod")
+		delete(additionalProperties, "expiresInDays")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

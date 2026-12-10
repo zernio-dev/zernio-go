@@ -26,8 +26,11 @@ type GetAdPreviews200Response struct {
 	// False when the ad was read live from Meta because it is not in Zernio's store (request made with `accountId`).
 	Synced *bool `json:"synced,omitempty"`
 	// One entry per Meta format or LinkedIn placement, one entry on Pinterest and X. Empty when the ad has no Pin or post to preview.
-	Previews []GetAdPreviews200ResponsePreviewsInner `json:"previews,omitempty"`
+	Previews             []GetAdPreviews200ResponsePreviewsInner `json:"previews,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdPreviews200Response GetAdPreviews200Response
 
 // NewGetAdPreviews200Response instantiates a new GetAdPreviews200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o GetAdPreviews200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Previews) {
 		toSerialize["previews"] = o.Previews
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdPreviews200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdPreviews200Response := _GetAdPreviews200Response{}
+
+	err = json.Unmarshal(data, &varGetAdPreviews200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdPreviews200Response(varGetAdPreviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "previews")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdPreviews200Response struct {

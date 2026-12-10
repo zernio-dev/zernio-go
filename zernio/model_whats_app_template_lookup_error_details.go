@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,9 +23,10 @@ var _ MappedNullable = &WhatsAppTemplateLookupErrorDetails{}
 type WhatsAppTemplateLookupErrorDetails struct {
 	Phase string `json:"phase"`
 	// Meta endpoint path without query parameters or access tokens
-	Endpoint        string                                             `json:"endpoint"`
-	UpstreamStatus  *int32                                             `json:"upstreamStatus,omitempty"`
-	ProviderHeaders *WhatsAppTemplateLookupErrorDetailsProviderHeaders `json:"providerHeaders,omitempty"`
+	Endpoint             string                                             `json:"endpoint"`
+	UpstreamStatus       *int32                                             `json:"upstreamStatus,omitempty"`
+	ProviderHeaders      *WhatsAppTemplateLookupErrorDetailsProviderHeaders `json:"providerHeaders,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppTemplateLookupErrorDetails WhatsAppTemplateLookupErrorDetails
@@ -180,6 +180,11 @@ func (o WhatsAppTemplateLookupErrorDetails) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ProviderHeaders) {
 		toSerialize["providerHeaders"] = o.ProviderHeaders
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *WhatsAppTemplateLookupErrorDetails) UnmarshalJSON(data []byte) (err err
 
 	varWhatsAppTemplateLookupErrorDetails := _WhatsAppTemplateLookupErrorDetails{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppTemplateLookupErrorDetails)
+	err = json.Unmarshal(data, &varWhatsAppTemplateLookupErrorDetails)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppTemplateLookupErrorDetails(varWhatsAppTemplateLookupErrorDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phase")
+		delete(additionalProperties, "endpoint")
+		delete(additionalProperties, "upstreamStatus")
+		delete(additionalProperties, "providerHeaders")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

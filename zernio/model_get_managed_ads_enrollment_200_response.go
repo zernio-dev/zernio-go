@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &GetManagedAdsEnrollment200Response{}
 // GetManagedAdsEnrollment200Response struct for GetManagedAdsEnrollment200Response
 type GetManagedAdsEnrollment200Response struct {
 	// Null until the workspace applies.
-	Enrollment          NullableManagedAdsEnrollment                                 `json:"enrollment"`
-	Enrollments         []ManagedAdsEnrollment                                       `json:"enrollments"`
-	GoogleVerifications []GetManagedAdsEnrollment200ResponseGoogleVerificationsInner `json:"googleVerifications"`
-	Prefill             GetManagedAdsEnrollment200ResponsePrefill                    `json:"prefill"`
+	Enrollment           NullableManagedAdsEnrollment                                 `json:"enrollment"`
+	Enrollments          []ManagedAdsEnrollment                                       `json:"enrollments"`
+	GoogleVerifications  []GetManagedAdsEnrollment200ResponseGoogleVerificationsInner `json:"googleVerifications"`
+	Prefill              GetManagedAdsEnrollment200ResponsePrefill                    `json:"prefill"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedAdsEnrollment200Response GetManagedAdsEnrollment200Response
@@ -164,6 +164,11 @@ func (o GetManagedAdsEnrollment200Response) ToMap() (map[string]interface{}, err
 	toSerialize["enrollments"] = o.Enrollments
 	toSerialize["googleVerifications"] = o.GoogleVerifications
 	toSerialize["prefill"] = o.Prefill
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *GetManagedAdsEnrollment200Response) UnmarshalJSON(data []byte) (err err
 
 	varGetManagedAdsEnrollment200Response := _GetManagedAdsEnrollment200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedAdsEnrollment200Response)
+	err = json.Unmarshal(data, &varGetManagedAdsEnrollment200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedAdsEnrollment200Response(varGetManagedAdsEnrollment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enrollment")
+		delete(additionalProperties, "enrollments")
+		delete(additionalProperties, "googleVerifications")
+		delete(additionalProperties, "prefill")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

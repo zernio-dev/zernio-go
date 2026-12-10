@@ -20,9 +20,12 @@ var _ MappedNullable = &ApiKeyCreatedBy{}
 
 // ApiKeyCreatedBy The team member who created this key. For the team owner's listing this can be any team member; for a non-owner it is always themselves, since a non-owner only ever sees their own keys.
 type ApiKeyCreatedBy struct {
-	Id    *string `json:"id,omitempty"`
-	Email *string `json:"email,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ApiKeyCreatedBy ApiKeyCreatedBy
 
 // NewApiKeyCreatedBy instantiates a new ApiKeyCreatedBy object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ApiKeyCreatedBy) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ApiKeyCreatedBy) UnmarshalJSON(data []byte) (err error) {
+	varApiKeyCreatedBy := _ApiKeyCreatedBy{}
+
+	err = json.Unmarshal(data, &varApiKeyCreatedBy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ApiKeyCreatedBy(varApiKeyCreatedBy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableApiKeyCreatedBy struct {

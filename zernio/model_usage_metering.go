@@ -34,9 +34,12 @@ type UsageMetering struct {
 	Tax         *UsageMeteringTax             `json:"tax,omitempty"`
 	Attribution *UsageMeteringAttribution     `json:"attribution,omitempty"`
 	// Check it before rebilling. Present and true when a read behind the split failed: a group's spend can then be lower than the real one (it is `unattributed` in a full breakdown, missing from a view of some profiles or accounts). Retry in a minute.
-	Incomplete *bool               `json:"incomplete,omitempty"`
-	Scope      *UsageMeteringScope `json:"scope,omitempty"`
+	Incomplete           *bool               `json:"incomplete,omitempty"`
+	Scope                *UsageMeteringScope `json:"scope,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMetering UsageMetering
 
 // NewUsageMetering instantiates a new UsageMetering object
 // This constructor will assign default values to properties that have it defined,
@@ -485,7 +488,44 @@ func (o UsageMetering) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Scope) {
 		toSerialize["scope"] = o.Scope
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMetering) UnmarshalJSON(data []byte) (err error) {
+	varUsageMetering := _UsageMetering{}
+
+	err = json.Unmarshal(data, &varUsageMetering)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMetering(varUsageMetering)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "supported")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "peaks")
+		delete(additionalProperties, "callUsage")
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "tax")
+		delete(additionalProperties, "attribution")
+		delete(additionalProperties, "incomplete")
+		delete(additionalProperties, "scope")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMetering struct {

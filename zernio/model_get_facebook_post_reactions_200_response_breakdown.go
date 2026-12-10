@@ -20,14 +20,17 @@ var _ MappedNullable = &GetFacebookPostReactions200ResponseBreakdown{}
 
 // GetFacebookPostReactions200ResponseBreakdown Count per reaction type. A type with no reactions returns 0.
 type GetFacebookPostReactions200ResponseBreakdown struct {
-	Like  *int32 `json:"like,omitempty"`
-	Love  *int32 `json:"love,omitempty"`
-	Haha  *int32 `json:"haha,omitempty"`
-	Wow   *int32 `json:"wow,omitempty"`
-	Sad   *int32 `json:"sad,omitempty"`
-	Angry *int32 `json:"angry,omitempty"`
-	Care  *int32 `json:"care,omitempty"`
+	Like                 *int32 `json:"like,omitempty"`
+	Love                 *int32 `json:"love,omitempty"`
+	Haha                 *int32 `json:"haha,omitempty"`
+	Wow                  *int32 `json:"wow,omitempty"`
+	Sad                  *int32 `json:"sad,omitempty"`
+	Angry                *int32 `json:"angry,omitempty"`
+	Care                 *int32 `json:"care,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookPostReactions200ResponseBreakdown GetFacebookPostReactions200ResponseBreakdown
 
 // NewGetFacebookPostReactions200ResponseBreakdown instantiates a new GetFacebookPostReactions200ResponseBreakdown object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o GetFacebookPostReactions200ResponseBreakdown) ToMap() (map[string]interf
 	if !IsNil(o.Care) {
 		toSerialize["care"] = o.Care
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookPostReactions200ResponseBreakdown) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookPostReactions200ResponseBreakdown := _GetFacebookPostReactions200ResponseBreakdown{}
+
+	err = json.Unmarshal(data, &varGetFacebookPostReactions200ResponseBreakdown)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookPostReactions200ResponseBreakdown(varGetFacebookPostReactions200ResponseBreakdown)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "like")
+		delete(additionalProperties, "love")
+		delete(additionalProperties, "haha")
+		delete(additionalProperties, "wow")
+		delete(additionalProperties, "sad")
+		delete(additionalProperties, "angry")
+		delete(additionalProperties, "care")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookPostReactions200ResponseBreakdown struct {

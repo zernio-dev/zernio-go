@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &GoogleListingGroupDimensionProductCategory{}
 // GoogleListingGroupDimensionProductCategory struct for GoogleListingGroupDimensionProductCategory
 type GoogleListingGroupDimensionProductCategory struct {
 	// Google product category id.
-	CategoryId *string `json:"categoryId,omitempty"`
-	Level      string  `json:"level"`
+	CategoryId           *string `json:"categoryId,omitempty"`
+	Level                string  `json:"level"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleListingGroupDimensionProductCategory GoogleListingGroupDimensionProductCategory
@@ -117,6 +117,11 @@ func (o GoogleListingGroupDimensionProductCategory) ToMap() (map[string]interfac
 		toSerialize["categoryId"] = o.CategoryId
 	}
 	toSerialize["level"] = o.Level
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *GoogleListingGroupDimensionProductCategory) UnmarshalJSON(data []byte) 
 
 	varGoogleListingGroupDimensionProductCategory := _GoogleListingGroupDimensionProductCategory{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleListingGroupDimensionProductCategory)
+	err = json.Unmarshal(data, &varGoogleListingGroupDimensionProductCategory)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleListingGroupDimensionProductCategory(varGoogleListingGroupDimensionProductCategory)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "categoryId")
+		delete(additionalProperties, "level")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

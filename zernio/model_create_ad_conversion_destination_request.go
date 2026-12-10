@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type CreateAdConversionDestinationRequest struct {
 	// Google Ads only. Whether to count multiple conversions from the same click (MANY_PER_CLICK) or at most one (ONE_PER_CLICK). Defaults to MANY_PER_CLICK if omitted.
 	CountingType *string `json:"countingType,omitempty"`
 	// Google Ads only. When true, the conversion action is marked as primary and immediately influences Smart Bidding. Defaults to false (secondary, record-only) to avoid unintentionally steering the customer's campaigns on creation.
-	PrimaryForGoal *bool `json:"primaryForGoal,omitempty"`
+	PrimaryForGoal       *bool `json:"primaryForGoal,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdConversionDestinationRequest CreateAdConversionDestinationRequest
@@ -463,6 +463,11 @@ func (o CreateAdConversionDestinationRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.PrimaryForGoal) {
 		toSerialize["primaryForGoal"] = o.PrimaryForGoal
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -493,15 +498,31 @@ func (o *CreateAdConversionDestinationRequest) UnmarshalJSON(data []byte) (err e
 
 	varCreateAdConversionDestinationRequest := _CreateAdConversionDestinationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdConversionDestinationRequest)
+	err = json.Unmarshal(data, &varCreateAdConversionDestinationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdConversionDestinationRequest(varCreateAdConversionDestinationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "attributionType")
+		delete(additionalProperties, "postClickAttributionWindowSize")
+		delete(additionalProperties, "viewThroughAttributionWindowSize")
+		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "autoAssociationType")
+		delete(additionalProperties, "countingType")
+		delete(additionalProperties, "primaryForGoal")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

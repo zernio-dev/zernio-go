@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type FilePickerSession struct {
 	// The hosted picker page. Open it in the end user's browser (redirect or new tab, not an iframe). It is a credential: single-use and valid until `expiresAt`.
 	Url string `json:"url"`
 	// 2 hours after creation.
-	ExpiresAt time.Time `json:"expiresAt"`
+	ExpiresAt            time.Time `json:"expiresAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FilePickerSession FilePickerSession
@@ -138,6 +138,11 @@ func (o FilePickerSession) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["url"] = o.Url
 	toSerialize["expiresAt"] = o.ExpiresAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -167,15 +172,22 @@ func (o *FilePickerSession) UnmarshalJSON(data []byte) (err error) {
 
 	varFilePickerSession := _FilePickerSession{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFilePickerSession)
+	err = json.Unmarshal(data, &varFilePickerSession)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FilePickerSession(varFilePickerSession)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

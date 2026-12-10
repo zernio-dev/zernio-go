@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type EstimateAdReachRequest struct {
 	// Meta only. A Meta-native targeting spec (snake_case: `geo_locations`, `age_min`, `flexible_spec`, `excluded_custom_audiences`, `user_os`, ...), the same field `POST /v1/ads/create` accepts, so the estimate covers the exact audience the ad set will use. Sending it for an account on another platform returns 400 naming `rawTargeting`.  For layered targeting, send `flexible_spec` here: entries AND together, ids inside one entry OR.  **Merge rules** (same as `POST /v1/ads/create`):  - rawTargeting is the BASE layer; `spec`, converted to Meta's wire shape, is merged on top key by key, with `spec` winning on collision. - The merge goes one level deep inside `geo_locations` and `excluded_geo_locations` (spec sub-keys win, raw-only sub-keys such as `location_types` survive). - Array values (`flexible_spec`, ...) are replaced as a whole key when `spec` builds them, never element-merged, so `spec.interests` or `spec.behaviors` replace a raw `flexible_spec`.  The result is sent to Meta `delivery_estimate` as `targeting_spec`.
 	RawTargeting map[string]interface{} `json:"rawTargeting,omitempty"`
 	// Optional. The optimization goal the estimate should assume (platform's own vocabulary, e.g. Meta `REACH`, `LINK_CLICKS`, `OFFSITE_CONVERSIONS`). Some platforms vary the estimate by goal; omit to use the platform default.
-	OptimizationGoal *string `json:"optimizationGoal,omitempty"`
+	OptimizationGoal     *string `json:"optimizationGoal,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EstimateAdReachRequest EstimateAdReachRequest
@@ -231,6 +231,11 @@ func (o EstimateAdReachRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OptimizationGoal) {
 		toSerialize["optimizationGoal"] = o.OptimizationGoal
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -259,15 +264,24 @@ func (o *EstimateAdReachRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varEstimateAdReachRequest := _EstimateAdReachRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEstimateAdReachRequest)
+	err = json.Unmarshal(data, &varEstimateAdReachRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EstimateAdReachRequest(varEstimateAdReachRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "spec")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "optimizationGoal")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

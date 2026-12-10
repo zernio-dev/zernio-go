@@ -23,10 +23,13 @@ type ConnectedMessagingAccount struct {
 	AccountId *string `json:"accountId,omitempty"`
 	Platform  *string `json:"platform,omitempty"`
 	// The LINE basic ID (for example @123abcde) or the WeChat AppID.
-	Username    *string `json:"username,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
-	IsActive    *bool   `json:"isActive,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectedMessagingAccount ConnectedMessagingAccount
 
 // NewConnectedMessagingAccount instantiates a new ConnectedMessagingAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ConnectedMessagingAccount) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsActive) {
 		toSerialize["isActive"] = o.IsActive
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectedMessagingAccount) UnmarshalJSON(data []byte) (err error) {
+	varConnectedMessagingAccount := _ConnectedMessagingAccount{}
+
+	err = json.Unmarshal(data, &varConnectedMessagingAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectedMessagingAccount(varConnectedMessagingAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "isActive")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectedMessagingAccount struct {

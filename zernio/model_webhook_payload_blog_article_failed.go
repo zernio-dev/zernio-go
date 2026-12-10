@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type WebhookPayloadBlogArticleFailed struct {
 	ProfileId NullableString                         `json:"profileId"`
 	Failure   WebhookPayloadBlogArticleFailedFailure `json:"failure"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBlogArticleFailed WebhookPayloadBlogArticleFailed
@@ -359,6 +359,11 @@ func (o WebhookPayloadBlogArticleFailed) ToMap() (map[string]interface{}, error)
 	toSerialize["profileId"] = o.ProfileId.Get()
 	toSerialize["failure"] = o.Failure
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -392,15 +397,29 @@ func (o *WebhookPayloadBlogArticleFailed) UnmarshalJSON(data []byte) (err error)
 
 	varWebhookPayloadBlogArticleFailed := _WebhookPayloadBlogArticleFailed{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBlogArticleFailed)
+	err = json.Unmarshal(data, &varWebhookPayloadBlogArticleFailed)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBlogArticleFailed(varWebhookPayloadBlogArticleFailed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "article")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "failure")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,7 +30,8 @@ type AutomationTestDecision struct {
 	// The steps it would take, in order. A flow lists its first steps up to the first branch.
 	PlannedSteps []AutomationTestDecisionPlannedStepsInner `json:"plannedSteps"`
 	// A scheduled automation's next check.
-	NextRunAt NullableTime `json:"nextRunAt,omitempty"`
+	NextRunAt            NullableTime `json:"nextRunAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTestDecision AutomationTestDecision
@@ -222,6 +222,11 @@ func (o AutomationTestDecision) ToMap() (map[string]interface{}, error) {
 	if o.NextRunAt.IsSet() {
 		toSerialize["nextRunAt"] = o.NextRunAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *AutomationTestDecision) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationTestDecision := _AutomationTestDecision{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTestDecision)
+	err = json.Unmarshal(data, &varAutomationTestDecision)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTestDecision(varAutomationTestDecision)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "wouldRun")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "plannedSteps")
+		delete(additionalProperties, "nextRunAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

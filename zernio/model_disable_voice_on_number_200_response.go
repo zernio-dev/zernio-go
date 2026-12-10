@@ -21,9 +21,12 @@ var _ MappedNullable = &DisableVoiceOnNumber200Response{}
 // DisableVoiceOnNumber200Response struct for DisableVoiceOnNumber200Response
 type DisableVoiceOnNumber200Response struct {
 	// Always false after a successful disable.
-	Enabled     *bool   `json:"enabled,omitempty"`
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	Enabled              *bool   `json:"enabled,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DisableVoiceOnNumber200Response DisableVoiceOnNumber200Response
 
 // NewDisableVoiceOnNumber200Response instantiates a new DisableVoiceOnNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DisableVoiceOnNumber200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DisableVoiceOnNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varDisableVoiceOnNumber200Response := _DisableVoiceOnNumber200Response{}
+
+	err = json.Unmarshal(data, &varDisableVoiceOnNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DisableVoiceOnNumber200Response(varDisableVoiceOnNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDisableVoiceOnNumber200Response struct {

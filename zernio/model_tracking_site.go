@@ -62,7 +62,10 @@ type TrackingSite struct {
 	TrackingStatusDetail NullableString `json:"trackingStatusDetail,omitempty"`
 	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
 	UpdatedAt            *time.Time     `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSite TrackingSite
 
 // NewTrackingSite instantiates a new TrackingSite object
 // This constructor will assign default values to properties that have it defined,
@@ -1023,7 +1026,58 @@ func (o TrackingSite) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSite) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSite := _TrackingSite{}
+
+	err = json.Unmarshal(data, &varTrackingSite)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSite(varTrackingSite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "install")
+		delete(additionalProperties, "storeOrders")
+		delete(additionalProperties, "siteKey")
+		delete(additionalProperties, "domains")
+		delete(additionalProperties, "customHostname")
+		delete(additionalProperties, "proxy")
+		delete(additionalProperties, "googleTagIds")
+		delete(additionalProperties, "consentMode")
+		delete(additionalProperties, "destinationsMode")
+		delete(additionalProperties, "conversionValue")
+		delete(additionalProperties, "customEvents")
+		delete(additionalProperties, "captureLeads")
+		delete(additionalProperties, "captureWidgets")
+		delete(additionalProperties, "linksOnly")
+		delete(additionalProperties, "pixels")
+		delete(additionalProperties, "consentModeBridge")
+		delete(additionalProperties, "checks")
+		delete(additionalProperties, "setup")
+		delete(additionalProperties, "trackingStatus")
+		delete(additionalProperties, "trackingStatusDetail")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSite struct {

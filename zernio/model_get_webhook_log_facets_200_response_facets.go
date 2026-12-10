@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type GetWebhookLogFacets200ResponseFacets struct {
 	// Average response time of your endpoints in milliseconds, over deliveries with a recorded response time. 0 when there are none.
 	LatencyAvgMs int32 `json:"latencyAvgMs"`
 	// 95th-percentile response time in milliseconds. 0 when there are none.
-	LatencyP95Ms int32 `json:"latencyP95Ms"`
+	LatencyP95Ms         int32 `json:"latencyP95Ms"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWebhookLogFacets200ResponseFacets GetWebhookLogFacets200ResponseFacets
@@ -165,6 +165,11 @@ func (o GetWebhookLogFacets200ResponseFacets) ToMap() (map[string]interface{}, e
 	toSerialize["event"] = o.Event
 	toSerialize["latencyAvgMs"] = o.LatencyAvgMs
 	toSerialize["latencyP95Ms"] = o.LatencyP95Ms
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *GetWebhookLogFacets200ResponseFacets) UnmarshalJSON(data []byte) (err e
 
 	varGetWebhookLogFacets200ResponseFacets := _GetWebhookLogFacets200ResponseFacets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWebhookLogFacets200ResponseFacets)
+	err = json.Unmarshal(data, &varGetWebhookLogFacets200ResponseFacets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWebhookLogFacets200ResponseFacets(varGetWebhookLogFacets200ResponseFacets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "latencyAvgMs")
+		delete(additionalProperties, "latencyP95Ms")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

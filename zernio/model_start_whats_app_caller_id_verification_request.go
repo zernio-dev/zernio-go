@@ -20,8 +20,11 @@ var _ MappedNullable = &StartWhatsAppCallerIdVerificationRequest{}
 
 // StartWhatsAppCallerIdVerificationRequest struct for StartWhatsAppCallerIdVerificationRequest
 type StartWhatsAppCallerIdVerificationRequest struct {
-	Method *string `json:"method,omitempty"`
+	Method               *string `json:"method,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StartWhatsAppCallerIdVerificationRequest StartWhatsAppCallerIdVerificationRequest
 
 // NewStartWhatsAppCallerIdVerificationRequest instantiates a new StartWhatsAppCallerIdVerificationRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -89,7 +92,33 @@ func (o StartWhatsAppCallerIdVerificationRequest) ToMap() (map[string]interface{
 	if !IsNil(o.Method) {
 		toSerialize["method"] = o.Method
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StartWhatsAppCallerIdVerificationRequest) UnmarshalJSON(data []byte) (err error) {
+	varStartWhatsAppCallerIdVerificationRequest := _StartWhatsAppCallerIdVerificationRequest{}
+
+	err = json.Unmarshal(data, &varStartWhatsAppCallerIdVerificationRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StartWhatsAppCallerIdVerificationRequest(varStartWhatsAppCallerIdVerificationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStartWhatsAppCallerIdVerificationRequest struct {

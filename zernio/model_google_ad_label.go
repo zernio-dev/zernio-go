@@ -28,8 +28,11 @@ type GoogleAdLabel struct {
 	// #RRGGBB
 	BackgroundColor NullableString `json:"backgroundColor,omitempty"`
 	// Null when empty.
-	Description NullableString `json:"description,omitempty"`
+	Description          NullableString `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAdLabel GoogleAdLabel
 
 // NewGoogleAdLabel instantiates a new GoogleAdLabel object
 // This constructor will assign default values to properties that have it defined,
@@ -290,7 +293,38 @@ func (o GoogleAdLabel) ToMap() (map[string]interface{}, error) {
 	if o.Description.IsSet() {
 		toSerialize["description"] = o.Description.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAdLabel) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAdLabel := _GoogleAdLabel{}
+
+	err = json.Unmarshal(data, &varGoogleAdLabel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAdLabel(varGoogleAdLabel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "backgroundColor")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAdLabel struct {

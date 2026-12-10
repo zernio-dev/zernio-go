@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &GetManagedMerchantCenter200Response{}
 // GetManagedMerchantCenter200Response struct for GetManagedMerchantCenter200Response
 type GetManagedMerchantCenter200Response struct {
 	// Null until started.
-	MerchantCenter NullableManagedMerchantCenter `json:"merchantCenter"`
+	MerchantCenter       NullableManagedMerchantCenter `json:"merchantCenter"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedMerchantCenter200Response GetManagedMerchantCenter200Response
@@ -83,6 +83,11 @@ func (o GetManagedMerchantCenter200Response) MarshalJSON() ([]byte, error) {
 func (o GetManagedMerchantCenter200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["merchantCenter"] = o.MerchantCenter.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -110,15 +115,20 @@ func (o *GetManagedMerchantCenter200Response) UnmarshalJSON(data []byte) (err er
 
 	varGetManagedMerchantCenter200Response := _GetManagedMerchantCenter200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedMerchantCenter200Response)
+	err = json.Unmarshal(data, &varGetManagedMerchantCenter200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedMerchantCenter200Response(varGetManagedMerchantCenter200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "merchantCenter")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

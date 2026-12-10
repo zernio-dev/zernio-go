@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type BoostPostRequestTargetingCitiesInner struct {
 	Key  string  `json:"key"`
 	Name *string `json:"name,omitempty"`
 	// Requires distanceUnit. Meta enforces a minimum city radius (~17 km / 10 mi); smaller values resolve to a 0-size audience and the ad fails at launch. For a tighter catchment use customLocations (lat/lng).
-	Radius       *float32 `json:"radius,omitempty"`
-	DistanceUnit *string  `json:"distanceUnit,omitempty"`
+	Radius               *float32 `json:"radius,omitempty"`
+	DistanceUnit         *string  `json:"distanceUnit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BoostPostRequestTargetingCitiesInner BoostPostRequestTargetingCitiesInner
@@ -189,6 +189,11 @@ func (o BoostPostRequestTargetingCitiesInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.DistanceUnit) {
 		toSerialize["distanceUnit"] = o.DistanceUnit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -216,15 +221,23 @@ func (o *BoostPostRequestTargetingCitiesInner) UnmarshalJSON(data []byte) (err e
 
 	varBoostPostRequestTargetingCitiesInner := _BoostPostRequestTargetingCitiesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequestTargetingCitiesInner)
+	err = json.Unmarshal(data, &varBoostPostRequestTargetingCitiesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequestTargetingCitiesInner(varBoostPostRequestTargetingCitiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "radius")
+		delete(additionalProperties, "distanceUnit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

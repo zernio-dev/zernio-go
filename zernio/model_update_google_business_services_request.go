@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateGoogleBusinessServicesRequest{}
 
 // UpdateGoogleBusinessServicesRequest struct for UpdateGoogleBusinessServicesRequest
 type UpdateGoogleBusinessServicesRequest struct {
-	ServiceItems []UpdateGoogleBusinessServicesRequestServiceItemsInner `json:"serviceItems"`
+	ServiceItems         []UpdateGoogleBusinessServicesRequestServiceItemsInner `json:"serviceItems"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessServicesRequest UpdateGoogleBusinessServicesRequest
@@ -80,6 +80,11 @@ func (o UpdateGoogleBusinessServicesRequest) MarshalJSON() ([]byte, error) {
 func (o UpdateGoogleBusinessServicesRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["serviceItems"] = o.ServiceItems
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UpdateGoogleBusinessServicesRequest) UnmarshalJSON(data []byte) (err er
 
 	varUpdateGoogleBusinessServicesRequest := _UpdateGoogleBusinessServicesRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessServicesRequest)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessServicesRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessServicesRequest(varUpdateGoogleBusinessServicesRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "serviceItems")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

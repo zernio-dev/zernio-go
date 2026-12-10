@@ -20,11 +20,14 @@ var _ MappedNullable = &CommerceRefundPreviewLineItemsInner{}
 
 // CommerceRefundPreviewLineItemsInner struct for CommerceRefundPreviewLineItemsInner
 type CommerceRefundPreviewLineItemsInner struct {
-	LineItemId *string        `json:"lineItemId,omitempty"`
-	Quantity   *int32         `json:"quantity,omitempty"`
-	Restock    *string        `json:"restock,omitempty"`
-	Amount     *CommerceMoney `json:"amount,omitempty"`
+	LineItemId           *string        `json:"lineItemId,omitempty"`
+	Quantity             *int32         `json:"quantity,omitempty"`
+	Restock              *string        `json:"restock,omitempty"`
+	Amount               *CommerceMoney `json:"amount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceRefundPreviewLineItemsInner CommerceRefundPreviewLineItemsInner
 
 // NewCommerceRefundPreviewLineItemsInner instantiates a new CommerceRefundPreviewLineItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CommerceRefundPreviewLineItemsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Amount) {
 		toSerialize["amount"] = o.Amount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceRefundPreviewLineItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceRefundPreviewLineItemsInner := _CommerceRefundPreviewLineItemsInner{}
+
+	err = json.Unmarshal(data, &varCommerceRefundPreviewLineItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceRefundPreviewLineItemsInner(varCommerceRefundPreviewLineItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lineItemId")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "restock")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceRefundPreviewLineItemsInner struct {

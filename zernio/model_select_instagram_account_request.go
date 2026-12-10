@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type SelectInstagramAccountRequest struct {
 	// The `scopes` the callback redirect carried, passed back unchanged so the account records the areas it requested. Omit it when the redirect had none.
 	Scopes *string `json:"scopes,omitempty"`
 	// Optional custom redirect URL to return to after selection
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectInstagramAccountRequest SelectInstagramAccountRequest
@@ -303,6 +303,11 @@ func (o SelectInstagramAccountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -330,15 +335,26 @@ func (o *SelectInstagramAccountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSelectInstagramAccountRequest := _SelectInstagramAccountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectInstagramAccountRequest)
+	err = json.Unmarshal(data, &varSelectInstagramAccountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectInstagramAccountRequest(varSelectInstagramAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "pageIds")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "connectFlow")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

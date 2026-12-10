@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,6 +24,7 @@ type UpdateAccountStructuredSnippetsRequestUpdatesInner struct {
 	// Asset resource name returned by a list operation. Must belong to the selected customer.
 	AssetResourceName      string                   `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
 	StructuredSnippetAsset *GoogleStructuredSnippet `json:"structuredSnippetAsset,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _UpdateAccountStructuredSnippetsRequestUpdatesInner UpdateAccountStructuredSnippetsRequestUpdatesInner
@@ -117,6 +117,11 @@ func (o UpdateAccountStructuredSnippetsRequestUpdatesInner) ToMap() (map[string]
 	if !IsNil(o.StructuredSnippetAsset) {
 		toSerialize["structuredSnippetAsset"] = o.StructuredSnippetAsset
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *UpdateAccountStructuredSnippetsRequestUpdatesInner) UnmarshalJSON(data 
 
 	varUpdateAccountStructuredSnippetsRequestUpdatesInner := _UpdateAccountStructuredSnippetsRequestUpdatesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAccountStructuredSnippetsRequestUpdatesInner)
+	err = json.Unmarshal(data, &varUpdateAccountStructuredSnippetsRequestUpdatesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAccountStructuredSnippetsRequestUpdatesInner(varUpdateAccountStructuredSnippetsRequestUpdatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "structuredSnippetAsset")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

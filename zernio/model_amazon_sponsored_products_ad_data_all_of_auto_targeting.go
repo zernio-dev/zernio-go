@@ -20,11 +20,14 @@ var _ MappedNullable = &AmazonSponsoredProductsAdDataAllOfAutoTargeting{}
 
 // AmazonSponsoredProductsAdDataAllOfAutoTargeting AUTO campaigns. Amazon adds the four auto target groups to the ad group itself; this switches them off or bids on them. A group Amazon had not added yet is reported in `warnings`.
 type AmazonSponsoredProductsAdDataAllOfAutoTargeting struct {
-	CloseMatch  *AmazonAutoTargetGroup `json:"closeMatch,omitempty"`
-	LooseMatch  *AmazonAutoTargetGroup `json:"looseMatch,omitempty"`
-	Substitutes *AmazonAutoTargetGroup `json:"substitutes,omitempty"`
-	Complements *AmazonAutoTargetGroup `json:"complements,omitempty"`
+	CloseMatch           *AmazonAutoTargetGroup `json:"closeMatch,omitempty"`
+	LooseMatch           *AmazonAutoTargetGroup `json:"looseMatch,omitempty"`
+	Substitutes          *AmazonAutoTargetGroup `json:"substitutes,omitempty"`
+	Complements          *AmazonAutoTargetGroup `json:"complements,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AmazonSponsoredProductsAdDataAllOfAutoTargeting AmazonSponsoredProductsAdDataAllOfAutoTargeting
 
 // NewAmazonSponsoredProductsAdDataAllOfAutoTargeting instantiates a new AmazonSponsoredProductsAdDataAllOfAutoTargeting object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o AmazonSponsoredProductsAdDataAllOfAutoTargeting) ToMap() (map[string]int
 	if !IsNil(o.Complements) {
 		toSerialize["complements"] = o.Complements
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AmazonSponsoredProductsAdDataAllOfAutoTargeting) UnmarshalJSON(data []byte) (err error) {
+	varAmazonSponsoredProductsAdDataAllOfAutoTargeting := _AmazonSponsoredProductsAdDataAllOfAutoTargeting{}
+
+	err = json.Unmarshal(data, &varAmazonSponsoredProductsAdDataAllOfAutoTargeting)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AmazonSponsoredProductsAdDataAllOfAutoTargeting(varAmazonSponsoredProductsAdDataAllOfAutoTargeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "closeMatch")
+		delete(additionalProperties, "looseMatch")
+		delete(additionalProperties, "substitutes")
+		delete(additionalProperties, "complements")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAmazonSponsoredProductsAdDataAllOfAutoTargeting struct {

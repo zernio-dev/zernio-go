@@ -20,9 +20,12 @@ var _ MappedNullable = &ListWhatsAppGroupJoinRequests200Response{}
 
 // ListWhatsAppGroupJoinRequests200Response struct for ListWhatsAppGroupJoinRequests200Response
 type ListWhatsAppGroupJoinRequests200Response struct {
-	Success      *bool                                                       `json:"success,omitempty"`
-	JoinRequests []ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner `json:"joinRequests,omitempty"`
+	Success              *bool                                                       `json:"success,omitempty"`
+	JoinRequests         []ListWhatsAppGroupJoinRequests200ResponseJoinRequestsInner `json:"joinRequests,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppGroupJoinRequests200Response ListWhatsAppGroupJoinRequests200Response
 
 // NewListWhatsAppGroupJoinRequests200Response instantiates a new ListWhatsAppGroupJoinRequests200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListWhatsAppGroupJoinRequests200Response) ToMap() (map[string]interface{
 	if !IsNil(o.JoinRequests) {
 		toSerialize["joinRequests"] = o.JoinRequests
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppGroupJoinRequests200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppGroupJoinRequests200Response := _ListWhatsAppGroupJoinRequests200Response{}
+
+	err = json.Unmarshal(data, &varListWhatsAppGroupJoinRequests200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppGroupJoinRequests200Response(varListWhatsAppGroupJoinRequests200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "joinRequests")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppGroupJoinRequests200Response struct {

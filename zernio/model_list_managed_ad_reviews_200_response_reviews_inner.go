@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -40,8 +39,9 @@ type ListManagedAdReviews200ResponseReviewsInner struct {
 	CreatedAt          time.Time      `json:"createdAt"`
 	DecidedAt          NullableTime   `json:"decidedAt"`
 	// What the create asked for: `active` switches the ad on when the Zernio check passes; `paused` (\"Create as paused\") leaves it off. Null on older reviews.
-	RequestedStatus NullableString                                                `json:"requestedStatus,omitempty"`
-	PendingChange   ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange `json:"pendingChange"`
+	RequestedStatus      NullableString                                                `json:"requestedStatus,omitempty"`
+	PendingChange        ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange `json:"pendingChange"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListManagedAdReviews200ResponseReviewsInner ListManagedAdReviews200ResponseReviewsInner
@@ -435,6 +435,11 @@ func (o ListManagedAdReviews200ResponseReviewsInner) ToMap() (map[string]interfa
 		toSerialize["requestedStatus"] = o.RequestedStatus.Get()
 	}
 	toSerialize["pendingChange"] = o.PendingChange
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -473,15 +478,32 @@ func (o *ListManagedAdReviews200ResponseReviewsInner) UnmarshalJSON(data []byte)
 
 	varListManagedAdReviews200ResponseReviewsInner := _ListManagedAdReviews200ResponseReviewsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListManagedAdReviews200ResponseReviewsInner)
+	err = json.Unmarshal(data, &varListManagedAdReviews200ResponseReviewsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListManagedAdReviews200ResponseReviewsInner(varListManagedAdReviews200ResponseReviewsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "expectedBy")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "managedAdAccountId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "decidedAt")
+		delete(additionalProperties, "requestedStatus")
+		delete(additionalProperties, "pendingChange")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,7 +24,10 @@ type UpdateImessageSenderRequest struct {
 	Contact     *OrderImessageSenderRequestContact `json:"contact,omitempty"`
 	// E.164 number (leading +) that calls to this sender ring through to, in the same country as the sender. null turns forwarding off.
 	CallForwardingNumber NullableString `json:"callForwardingNumber,omitempty" validate:"regexp=^\\\\+[1-9]\\\\d{6,14}$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateImessageSenderRequest UpdateImessageSenderRequest
 
 // NewUpdateImessageSenderRequest instantiates a new UpdateImessageSenderRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o UpdateImessageSenderRequest) ToMap() (map[string]interface{}, error) {
 	if o.CallForwardingNumber.IsSet() {
 		toSerialize["callForwardingNumber"] = o.CallForwardingNumber.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateImessageSenderRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateImessageSenderRequest := _UpdateImessageSenderRequest{}
+
+	err = json.Unmarshal(data, &varUpdateImessageSenderRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateImessageSenderRequest(varUpdateImessageSenderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "callForwardingNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateImessageSenderRequest struct {

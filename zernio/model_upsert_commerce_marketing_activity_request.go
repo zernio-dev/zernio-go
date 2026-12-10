@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -34,9 +33,10 @@ type UpsertCommerceMarketingActivityRequest struct {
 	Status          string                                        `json:"status"`
 	Budget          *UpsertCommerceMarketingActivityRequestBudget `json:"budget,omitempty"`
 	// Decimal in the store currency.
-	AdSpend   *string    `json:"adSpend,omitempty"`
-	StartedAt *time.Time `json:"startedAt,omitempty"`
-	EndedAt   *time.Time `json:"endedAt,omitempty"`
+	AdSpend              *string    `json:"adSpend,omitempty"`
+	StartedAt            *time.Time `json:"startedAt,omitempty"`
+	EndedAt              *time.Time `json:"endedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpsertCommerceMarketingActivityRequest UpsertCommerceMarketingActivityRequest
@@ -460,6 +460,11 @@ func (o UpsertCommerceMarketingActivityRequest) ToMap() (map[string]interface{},
 	if !IsNil(o.EndedAt) {
 		toSerialize["endedAt"] = o.EndedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -493,15 +498,32 @@ func (o *UpsertCommerceMarketingActivityRequest) UnmarshalJSON(data []byte) (err
 
 	varUpsertCommerceMarketingActivityRequest := _UpsertCommerceMarketingActivityRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpsertCommerceMarketingActivityRequest)
+	err = json.Unmarshal(data, &varUpsertCommerceMarketingActivityRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpsertCommerceMarketingActivityRequest(varUpsertCommerceMarketingActivityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "remoteId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "previewImageUrl")
+		delete(additionalProperties, "utm")
+		delete(additionalProperties, "tactic")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "adSpend")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "endedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

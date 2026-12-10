@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ChannelPicker{}
 
 // ChannelPicker struct for ChannelPicker
 type ChannelPicker struct {
-	Team     ChannelPickerTeam            `json:"team"`
-	Channels []ChannelPickerChannelsInner `json:"channels"`
+	Team                 ChannelPickerTeam            `json:"team"`
+	Channels             []ChannelPickerChannelsInner `json:"channels"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChannelPicker ChannelPicker
@@ -107,6 +107,11 @@ func (o ChannelPicker) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["team"] = o.Team
 	toSerialize["channels"] = o.Channels
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ChannelPicker) UnmarshalJSON(data []byte) (err error) {
 
 	varChannelPicker := _ChannelPicker{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChannelPicker)
+	err = json.Unmarshal(data, &varChannelPicker)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChannelPicker(varChannelPicker)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "team")
+		delete(additionalProperties, "channels")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

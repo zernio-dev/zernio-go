@@ -22,8 +22,11 @@ var _ MappedNullable = &ValidatePhoneNumberKycAddress200Response{}
 type ValidatePhoneNumberKycAddress200Response struct {
 	Ok *bool `json:"ok,omitempty"`
 	// true when no `administrative_area` was supplied, so no pre-check ran.
-	Skipped *bool `json:"skipped,omitempty"`
+	Skipped              *bool `json:"skipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePhoneNumberKycAddress200Response ValidatePhoneNumberKycAddress200Response
 
 // NewValidatePhoneNumberKycAddress200Response instantiates a new ValidatePhoneNumberKycAddress200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ValidatePhoneNumberKycAddress200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Skipped) {
 		toSerialize["skipped"] = o.Skipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePhoneNumberKycAddress200Response) UnmarshalJSON(data []byte) (err error) {
+	varValidatePhoneNumberKycAddress200Response := _ValidatePhoneNumberKycAddress200Response{}
+
+	err = json.Unmarshal(data, &varValidatePhoneNumberKycAddress200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePhoneNumberKycAddress200Response(varValidatePhoneNumberKycAddress200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ok")
+		delete(additionalProperties, "skipped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePhoneNumberKycAddress200Response struct {

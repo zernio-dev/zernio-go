@@ -20,9 +20,12 @@ var _ MappedNullable = &AutomationPreviewSubjectsInnerWouldRunInner{}
 
 // AutomationPreviewSubjectsInnerWouldRunInner struct for AutomationPreviewSubjectsInnerWouldRunInner
 type AutomationPreviewSubjectsInnerWouldRunInner struct {
-	Step *string `json:"step,omitempty"`
-	Type *string `json:"type,omitempty"`
+	Step                 *string `json:"step,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationPreviewSubjectsInnerWouldRunInner AutomationPreviewSubjectsInnerWouldRunInner
 
 // NewAutomationPreviewSubjectsInnerWouldRunInner instantiates a new AutomationPreviewSubjectsInnerWouldRunInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AutomationPreviewSubjectsInnerWouldRunInner) ToMap() (map[string]interfa
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationPreviewSubjectsInnerWouldRunInner) UnmarshalJSON(data []byte) (err error) {
+	varAutomationPreviewSubjectsInnerWouldRunInner := _AutomationPreviewSubjectsInnerWouldRunInner{}
+
+	err = json.Unmarshal(data, &varAutomationPreviewSubjectsInnerWouldRunInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationPreviewSubjectsInnerWouldRunInner(varAutomationPreviewSubjectsInnerWouldRunInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "step")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationPreviewSubjectsInnerWouldRunInner struct {

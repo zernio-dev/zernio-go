@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,8 +31,9 @@ type WebhookPayloadBillingPublishingBlocked struct {
 	Event     string                                        `json:"event"`
 	Billing   WebhookPayloadBillingPublishingBlockedBilling `json:"billing"`
 	// Dashboard page where the owner pays or replaces the card.
-	BillingUrl string    `json:"billingUrl"`
-	Timestamp  time.Time `json:"timestamp"`
+	BillingUrl           string    `json:"billingUrl"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBillingPublishingBlocked WebhookPayloadBillingPublishingBlocked
@@ -265,6 +265,11 @@ func (o WebhookPayloadBillingPublishingBlocked) ToMap() (map[string]interface{},
 	toSerialize["billing"] = o.Billing
 	toSerialize["billingUrl"] = o.BillingUrl
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -296,15 +301,26 @@ func (o *WebhookPayloadBillingPublishingBlocked) UnmarshalJSON(data []byte) (err
 
 	varWebhookPayloadBillingPublishingBlocked := _WebhookPayloadBillingPublishingBlocked{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBillingPublishingBlocked)
+	err = json.Unmarshal(data, &varWebhookPayloadBillingPublishingBlocked)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBillingPublishingBlocked(varWebhookPayloadBillingPublishingBlocked)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "billing")
+		delete(additionalProperties, "billingUrl")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

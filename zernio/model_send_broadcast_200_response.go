@@ -28,8 +28,11 @@ type SendBroadcast200Response struct {
 	// Recipients failed in this batch
 	Failed *int32 `json:"failed,omitempty"`
 	// Total recipient count
-	RecipientCount *int32 `json:"recipientCount,omitempty"`
+	RecipientCount       *int32 `json:"recipientCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendBroadcast200Response SendBroadcast200Response
 
 // NewSendBroadcast200Response instantiates a new SendBroadcast200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o SendBroadcast200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RecipientCount) {
 		toSerialize["recipientCount"] = o.RecipientCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendBroadcast200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendBroadcast200Response := _SendBroadcast200Response{}
+
+	err = json.Unmarshal(data, &varSendBroadcast200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendBroadcast200Response(varSendBroadcast200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "recipientCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendBroadcast200Response struct {

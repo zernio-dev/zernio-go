@@ -22,8 +22,11 @@ var _ MappedNullable = &GohighlevelFunnelTrackingVerified{}
 type GohighlevelFunnelTrackingVerified struct {
 	Url *string `json:"url,omitempty"`
 	// `tag`: the page carries the tag. `tag-manager`: Google Tag Manager loads on the page, so the tag may come through it. `missing`: not on the page. `unreachable`: the page did not load.
-	Result *string `json:"result,omitempty"`
+	Result               *string `json:"result,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GohighlevelFunnelTrackingVerified GohighlevelFunnelTrackingVerified
 
 // NewGohighlevelFunnelTrackingVerified instantiates a new GohighlevelFunnelTrackingVerified object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GohighlevelFunnelTrackingVerified) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Result) {
 		toSerialize["result"] = o.Result
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GohighlevelFunnelTrackingVerified) UnmarshalJSON(data []byte) (err error) {
+	varGohighlevelFunnelTrackingVerified := _GohighlevelFunnelTrackingVerified{}
+
+	err = json.Unmarshal(data, &varGohighlevelFunnelTrackingVerified)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GohighlevelFunnelTrackingVerified(varGohighlevelFunnelTrackingVerified)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "result")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGohighlevelFunnelTrackingVerified struct {

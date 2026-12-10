@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AddRcsTestDeviceRequest{}
 // AddRcsTestDeviceRequest struct for AddRcsTestDeviceRequest
 type AddRcsTestDeviceRequest struct {
 	// E.164
-	PhoneNumber string `json:"phoneNumber"`
+	PhoneNumber          string `json:"phoneNumber"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddRcsTestDeviceRequest AddRcsTestDeviceRequest
@@ -81,6 +81,11 @@ func (o AddRcsTestDeviceRequest) MarshalJSON() ([]byte, error) {
 func (o AddRcsTestDeviceRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["phoneNumber"] = o.PhoneNumber
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AddRcsTestDeviceRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddRcsTestDeviceRequest := _AddRcsTestDeviceRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddRcsTestDeviceRequest)
+	err = json.Unmarshal(data, &varAddRcsTestDeviceRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddRcsTestDeviceRequest(varAddRcsTestDeviceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

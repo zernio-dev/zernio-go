@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadConversion struct {
 	// The profile the event belongs to.
 	ProfileId string `json:"profileId"`
 	// UTC time at which Zernio generated this event.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadConversion WebhookPayloadConversion
@@ -303,6 +303,11 @@ func (o WebhookPayloadConversion) ToMap() (map[string]interface{}, error) {
 	toSerialize["conversion"] = o.Conversion
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -334,15 +339,27 @@ func (o *WebhookPayloadConversion) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadConversion := _WebhookPayloadConversion{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadConversion)
+	err = json.Unmarshal(data, &varWebhookPayloadConversion)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadConversion(varWebhookPayloadConversion)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "conversion")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -29,8 +29,11 @@ type TrackingSiteProxy struct {
 	Status    *string      `json:"status,omitempty"`
 	CheckedAt NullableTime `json:"checkedAt,omitempty"`
 	// The loader of each of `googleTagIds` on the site's own domain. Use `src` in place of the tag's googletagmanager.com address.
-	GoogleTags []TrackingSiteProxyGoogleTagsInner `json:"googleTags,omitempty"`
+	GoogleTags           []TrackingSiteProxyGoogleTagsInner `json:"googleTags,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSiteProxy TrackingSiteProxy
 
 // NewTrackingSiteProxy instantiates a new TrackingSiteProxy object
 // This constructor will assign default values to properties that have it defined,
@@ -256,7 +259,37 @@ func (o TrackingSiteProxy) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.GoogleTags) {
 		toSerialize["googleTags"] = o.GoogleTags
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSiteProxy) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSiteProxy := _TrackingSiteProxy{}
+
+	err = json.Unmarshal(data, &varTrackingSiteProxy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSiteProxy(varTrackingSiteProxy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "secret")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "googleTags")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSiteProxy struct {

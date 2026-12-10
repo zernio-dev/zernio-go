@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type AdAccountMetricsResponseMeta struct {
 	// True when the analytics backend was over capacity and part of this answer came from a stored copy instead of a live read.
 	Stale bool `json:"stale"`
 	// With stale=true: when the oldest stored copy used stopped being fresh.
-	StaleSince string `json:"staleSince"`
-	FromDate   string `json:"fromDate"`
-	ToDate     string `json:"toDate"`
+	StaleSince           string `json:"staleSince"`
+	FromDate             string `json:"fromDate"`
+	ToDate               string `json:"toDate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdAccountMetricsResponseMeta AdAccountMetricsResponseMeta
@@ -163,6 +163,11 @@ func (o AdAccountMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	toSerialize["staleSince"] = o.StaleSince
 	toSerialize["fromDate"] = o.FromDate
 	toSerialize["toDate"] = o.ToDate
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *AdAccountMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varAdAccountMetricsResponseMeta := _AdAccountMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdAccountMetricsResponseMeta)
+	err = json.Unmarshal(data, &varAdAccountMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdAccountMetricsResponseMeta(varAdAccountMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

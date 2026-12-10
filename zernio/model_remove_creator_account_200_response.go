@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &RemoveCreatorAccount200Response{}
 // RemoveCreatorAccount200Response struct for RemoveCreatorAccount200Response
 type RemoveCreatorAccount200Response struct {
 	// Always true.
-	Removed bool `json:"removed"`
+	Removed              bool `json:"removed"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RemoveCreatorAccount200Response RemoveCreatorAccount200Response
@@ -81,6 +81,11 @@ func (o RemoveCreatorAccount200Response) MarshalJSON() ([]byte, error) {
 func (o RemoveCreatorAccount200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["removed"] = o.Removed
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *RemoveCreatorAccount200Response) UnmarshalJSON(data []byte) (err error)
 
 	varRemoveCreatorAccount200Response := _RemoveCreatorAccount200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRemoveCreatorAccount200Response)
+	err = json.Unmarshal(data, &varRemoveCreatorAccount200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RemoveCreatorAccount200Response(varRemoveCreatorAccount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

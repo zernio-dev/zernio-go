@@ -25,8 +25,11 @@ type GoogleBusinessPlatformDataOffer struct {
 	// Terms and conditions for the offer
 	TermsConditions *string `json:"termsConditions,omitempty"`
 	// Coupon code for the offer
-	CouponCode *string `json:"couponCode,omitempty"`
+	CouponCode           *string `json:"couponCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessPlatformDataOffer GoogleBusinessPlatformDataOffer
 
 // NewGoogleBusinessPlatformDataOffer instantiates a new GoogleBusinessPlatformDataOffer object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GoogleBusinessPlatformDataOffer) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.CouponCode) {
 		toSerialize["couponCode"] = o.CouponCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessPlatformDataOffer) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessPlatformDataOffer := _GoogleBusinessPlatformDataOffer{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformDataOffer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessPlatformDataOffer(varGoogleBusinessPlatformDataOffer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "redeemOnlineUrl")
+		delete(additionalProperties, "termsConditions")
+		delete(additionalProperties, "couponCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessPlatformDataOffer struct {

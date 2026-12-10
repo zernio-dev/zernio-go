@@ -20,9 +20,12 @@ var _ MappedNullable = &TreasuryTopupPayoutBatch{}
 
 // TreasuryTopupPayoutBatch The payout batch this payment paid for; null for a balance top-up.
 type TreasuryTopupPayoutBatch struct {
-	Id         *string        `json:"id,omitempty"`
-	CampaignId NullableString `json:"campaignId,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	CampaignId           NullableString `json:"campaignId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TreasuryTopupPayoutBatch TreasuryTopupPayoutBatch
 
 // NewTreasuryTopupPayoutBatch instantiates a new TreasuryTopupPayoutBatch object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o TreasuryTopupPayoutBatch) ToMap() (map[string]interface{}, error) {
 	if o.CampaignId.IsSet() {
 		toSerialize["campaignId"] = o.CampaignId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TreasuryTopupPayoutBatch) UnmarshalJSON(data []byte) (err error) {
+	varTreasuryTopupPayoutBatch := _TreasuryTopupPayoutBatch{}
+
+	err = json.Unmarshal(data, &varTreasuryTopupPayoutBatch)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TreasuryTopupPayoutBatch(varTreasuryTopupPayoutBatch)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTreasuryTopupPayoutBatch struct {

@@ -24,8 +24,11 @@ type AddMessageReaction200Response struct {
 	// The Zernio message ID the reaction was resolved against
 	MessageId *string `json:"messageId,omitempty"`
 	// The platform message ID the reaction was sent for
-	PlatformMessageId *string `json:"platformMessageId,omitempty"`
+	PlatformMessageId    *string `json:"platformMessageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddMessageReaction200Response AddMessageReaction200Response
 
 // NewAddMessageReaction200Response instantiates a new AddMessageReaction200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o AddMessageReaction200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformMessageId) {
 		toSerialize["platformMessageId"] = o.PlatformMessageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddMessageReaction200Response) UnmarshalJSON(data []byte) (err error) {
+	varAddMessageReaction200Response := _AddMessageReaction200Response{}
+
+	err = json.Unmarshal(data, &varAddMessageReaction200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddMessageReaction200Response(varAddMessageReaction200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "platformMessageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddMessageReaction200Response struct {

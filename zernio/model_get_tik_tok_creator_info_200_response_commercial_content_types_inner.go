@@ -20,10 +20,13 @@ var _ MappedNullable = &GetTikTokCreatorInfo200ResponseCommercialContentTypesInn
 
 // GetTikTokCreatorInfo200ResponseCommercialContentTypesInner struct for GetTikTokCreatorInfo200ResponseCommercialContentTypesInner
 type GetTikTokCreatorInfo200ResponseCommercialContentTypesInner struct {
-	Value    *string  `json:"value,omitempty"`
-	Label    *string  `json:"label,omitempty"`
-	Requires []string `json:"requires,omitempty"`
+	Value                *string  `json:"value,omitempty"`
+	Label                *string  `json:"label,omitempty"`
+	Requires             []string `json:"requires,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200ResponseCommercialContentTypesInner GetTikTokCreatorInfo200ResponseCommercialContentTypesInner
 
 // NewGetTikTokCreatorInfo200ResponseCommercialContentTypesInner instantiates a new GetTikTokCreatorInfo200ResponseCommercialContentTypesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetTikTokCreatorInfo200ResponseCommercialContentTypesInner) ToMap() (map
 	if !IsNil(o.Requires) {
 		toSerialize["requires"] = o.Requires
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200ResponseCommercialContentTypesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200ResponseCommercialContentTypesInner := _GetTikTokCreatorInfo200ResponseCommercialContentTypesInner{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200ResponseCommercialContentTypesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200ResponseCommercialContentTypesInner(varGetTikTokCreatorInfo200ResponseCommercialContentTypesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "requires")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200ResponseCommercialContentTypesInner struct {

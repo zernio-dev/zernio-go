@@ -25,8 +25,11 @@ type UpdateSlackSettingsRequest struct {
 	// Author avatar image URL. Empty string clears it.
 	DefaultIconUrl *string `json:"defaultIconUrl,omitempty"`
 	// Applies the name and icon to every connected channel of this Slack workspace owned by the same owner, on the same Slack app, in profiles the caller can access. Channels connected later inherit the identity from a channel of that workspace.
-	ApplyToWorkspace *bool `json:"applyToWorkspace,omitempty"`
+	ApplyToWorkspace     *bool `json:"applyToWorkspace,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateSlackSettingsRequest UpdateSlackSettingsRequest
 
 // NewUpdateSlackSettingsRequest instantiates a new UpdateSlackSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -164,7 +167,35 @@ func (o UpdateSlackSettingsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ApplyToWorkspace) {
 		toSerialize["applyToWorkspace"] = o.ApplyToWorkspace
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateSlackSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateSlackSettingsRequest := _UpdateSlackSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateSlackSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateSlackSettingsRequest(varUpdateSlackSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultUsername")
+		delete(additionalProperties, "defaultIconUrl")
+		delete(additionalProperties, "applyToWorkspace")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateSlackSettingsRequest struct {

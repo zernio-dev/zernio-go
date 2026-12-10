@@ -25,8 +25,11 @@ type SettleCampaignParticipantRequest struct {
 	// Your payout id. Required when the campaign settles externally.
 	ExternalReference *string `json:"externalReference,omitempty"`
 	// Treasury campaigns only, and required there: record a payout you already made outside Zernio. Ignored on other settlement modes, which always record.
-	RecordOnly *bool `json:"recordOnly,omitempty"`
+	RecordOnly           *bool `json:"recordOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SettleCampaignParticipantRequest SettleCampaignParticipantRequest
 
 // NewSettleCampaignParticipantRequest instantiates a new SettleCampaignParticipantRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o SettleCampaignParticipantRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.RecordOnly) {
 		toSerialize["recordOnly"] = o.RecordOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SettleCampaignParticipantRequest) UnmarshalJSON(data []byte) (err error) {
+	varSettleCampaignParticipantRequest := _SettleCampaignParticipantRequest{}
+
+	err = json.Unmarshal(data, &varSettleCampaignParticipantRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SettleCampaignParticipantRequest(varSettleCampaignParticipantRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "externalReference")
+		delete(additionalProperties, "recordOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSettleCampaignParticipantRequest struct {

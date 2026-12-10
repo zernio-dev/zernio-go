@@ -22,10 +22,13 @@ var _ MappedNullable = &AutomationPreviewSubjectsInnerSubject{}
 type AutomationPreviewSubjectsInnerSubject struct {
 	Kind *string `json:"kind,omitempty"`
 	// Platform ID.
-	Id         *string        `json:"id,omitempty"`
-	Name       *string        `json:"name,omitempty"`
-	CampaignId NullableString `json:"campaignId,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	CampaignId           NullableString `json:"campaignId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationPreviewSubjectsInnerSubject AutomationPreviewSubjectsInnerSubject
 
 // NewAutomationPreviewSubjectsInnerSubject instantiates a new AutomationPreviewSubjectsInnerSubject object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o AutomationPreviewSubjectsInnerSubject) ToMap() (map[string]interface{}, 
 	if o.CampaignId.IsSet() {
 		toSerialize["campaignId"] = o.CampaignId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationPreviewSubjectsInnerSubject) UnmarshalJSON(data []byte) (err error) {
+	varAutomationPreviewSubjectsInnerSubject := _AutomationPreviewSubjectsInnerSubject{}
+
+	err = json.Unmarshal(data, &varAutomationPreviewSubjectsInnerSubject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationPreviewSubjectsInnerSubject(varAutomationPreviewSubjectsInnerSubject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationPreviewSubjectsInnerSubject struct {

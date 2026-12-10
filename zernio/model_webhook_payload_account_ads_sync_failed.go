@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadAccountAdsSyncFailed struct {
 	AdAccount WebhookAdsSyncAdAccount                `json:"adAccount"`
 	Sync      WebhookPayloadAccountAdsSyncFailedSync `json:"sync"`
 	// UTC time at which Zernio generated this event. Retries and redeliveries keep the original value.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountAdsSyncFailed WebhookPayloadAccountAdsSyncFailed
@@ -329,6 +329,11 @@ func (o WebhookPayloadAccountAdsSyncFailed) ToMap() (map[string]interface{}, err
 	toSerialize["adAccount"] = o.AdAccount
 	toSerialize["sync"] = o.Sync
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadAccountAdsSyncFailed) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadAccountAdsSyncFailed := _WebhookPayloadAccountAdsSyncFailed{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountAdsSyncFailed)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountAdsSyncFailed)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountAdsSyncFailed(varWebhookPayloadAccountAdsSyncFailed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "adAccount")
+		delete(additionalProperties, "sync")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

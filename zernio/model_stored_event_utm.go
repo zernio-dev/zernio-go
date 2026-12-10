@@ -20,11 +20,14 @@ var _ MappedNullable = &StoredEventUtm{}
 
 // StoredEventUtm struct for StoredEventUtm
 type StoredEventUtm struct {
-	Source   NullableString `json:"source,omitempty"`
-	Medium   NullableString `json:"medium,omitempty"`
-	Campaign NullableString `json:"campaign,omitempty"`
-	Content  NullableString `json:"content,omitempty"`
+	Source               NullableString `json:"source,omitempty"`
+	Medium               NullableString `json:"medium,omitempty"`
+	Campaign             NullableString `json:"campaign,omitempty"`
+	Content              NullableString `json:"content,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StoredEventUtm StoredEventUtm
 
 // NewStoredEventUtm instantiates a new StoredEventUtm object
 // This constructor will assign default values to properties that have it defined,
@@ -237,7 +240,36 @@ func (o StoredEventUtm) ToMap() (map[string]interface{}, error) {
 	if o.Content.IsSet() {
 		toSerialize["content"] = o.Content.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StoredEventUtm) UnmarshalJSON(data []byte) (err error) {
+	varStoredEventUtm := _StoredEventUtm{}
+
+	err = json.Unmarshal(data, &varStoredEventUtm)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StoredEventUtm(varStoredEventUtm)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "medium")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "content")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStoredEventUtm struct {

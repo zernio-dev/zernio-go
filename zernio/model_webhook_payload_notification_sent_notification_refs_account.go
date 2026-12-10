@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &WebhookPayloadNotificationSentNotificationRefsAccount{}
 // WebhookPayloadNotificationSentNotificationRefsAccount struct for WebhookPayloadNotificationSentNotificationRefsAccount
 type WebhookPayloadNotificationSentNotificationRefsAccount struct {
 	// The disconnected account id.
-	Id        string `json:"id"`
-	Platform  string `json:"platform"`
-	Username  string `json:"username"`
-	ProfileId string `json:"profileId"`
+	Id                   string `json:"id"`
+	Platform             string `json:"platform"`
+	Username             string `json:"username"`
+	ProfileId            string `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadNotificationSentNotificationRefsAccount WebhookPayloadNotificationSentNotificationRefsAccount
@@ -162,6 +162,11 @@ func (o WebhookPayloadNotificationSentNotificationRefsAccount) ToMap() (map[stri
 	toSerialize["platform"] = o.Platform
 	toSerialize["username"] = o.Username
 	toSerialize["profileId"] = o.ProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -192,15 +197,23 @@ func (o *WebhookPayloadNotificationSentNotificationRefsAccount) UnmarshalJSON(da
 
 	varWebhookPayloadNotificationSentNotificationRefsAccount := _WebhookPayloadNotificationSentNotificationRefsAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadNotificationSentNotificationRefsAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadNotificationSentNotificationRefsAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadNotificationSentNotificationRefsAccount(varWebhookPayloadNotificationSentNotificationRefsAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type EmailCleanRemoved struct {
 	// A forward's header block was removed; it is parsed into `forwarded`.
 	ForwardHeader *bool `json:"forwardHeader,omitempty"`
 	// Client boilerplate such as \"Sent from my iPhone\" was removed.
-	Boilerplate *bool `json:"boilerplate,omitempty"`
+	Boilerplate          *bool `json:"boilerplate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCleanRemoved EmailCleanRemoved
 
 // NewEmailCleanRemoved instantiates a new EmailCleanRemoved object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o EmailCleanRemoved) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Boilerplate) {
 		toSerialize["boilerplate"] = o.Boilerplate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCleanRemoved) UnmarshalJSON(data []byte) (err error) {
+	varEmailCleanRemoved := _EmailCleanRemoved{}
+
+	err = json.Unmarshal(data, &varEmailCleanRemoved)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCleanRemoved(varEmailCleanRemoved)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "quoted")
+		delete(additionalProperties, "forwardHeader")
+		delete(additionalProperties, "boilerplate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCleanRemoved struct {

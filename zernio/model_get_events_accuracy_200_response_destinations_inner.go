@@ -45,8 +45,11 @@ type GetEventsAccuracy200ResponseDestinationsInner struct {
 	// `match.identified / match.events`. `null` with nothing sent.
 	MatchRate NullableFloat32 `json:"matchRate,omitempty"`
 	// Why the destination refused events in the period, by refusal code, most events first (at most 5). Empty when it refused none.
-	FailureReasons []GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner `json:"failureReasons,omitempty"`
+	FailureReasons       []GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner `json:"failureReasons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsAccuracy200ResponseDestinationsInner GetEventsAccuracy200ResponseDestinationsInner
 
 // NewGetEventsAccuracy200ResponseDestinationsInner instantiates a new GetEventsAccuracy200ResponseDestinationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -692,7 +695,49 @@ func (o GetEventsAccuracy200ResponseDestinationsInner) ToMap() (map[string]inter
 	if !IsNil(o.FailureReasons) {
 		toSerialize["failureReasons"] = o.FailureReasons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsAccuracy200ResponseDestinationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsAccuracy200ResponseDestinationsInner := _GetEventsAccuracy200ResponseDestinationsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsAccuracy200ResponseDestinationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsAccuracy200ResponseDestinationsInner(varGetEventsAccuracy200ResponseDestinationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ruleId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "sales")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "accepted")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "retrying")
+		delete(additionalProperties, "notSent")
+		delete(additionalProperties, "accuracy")
+		delete(additionalProperties, "deliveries")
+		delete(additionalProperties, "match")
+		delete(additionalProperties, "matchRate")
+		delete(additionalProperties, "failureReasons")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsAccuracy200ResponseDestinationsInner struct {

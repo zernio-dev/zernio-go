@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,14 +21,15 @@ var _ MappedNullable = &CreatorCampaignAdResultsSubmissionsInner{}
 
 // CreatorCampaignAdResultsSubmissionsInner struct for CreatorCampaignAdResultsSubmissionsInner
 type CreatorCampaignAdResultsSubmissionsInner struct {
-	SubmissionId   string                                                  `json:"submissionId"`
-	ParticipantId  string                                                  `json:"participantId"`
-	Creator        CreatorCampaignAdResultsSubmissionsInnerCreator         `json:"creator"`
-	Platform       string                                                  `json:"platform"`
-	PlatformPostId string                                                  `json:"platformPostId"`
-	Ads            []CreatorCampaignAdResultsSubmissionsInnerAdsInner      `json:"ads"`
-	Launches       []CreatorCampaignAdResultsSubmissionsInnerLaunchesInner `json:"launches"`
-	Results        CreatorCampaignAdResultFigures                          `json:"results"`
+	SubmissionId         string                                                  `json:"submissionId"`
+	ParticipantId        string                                                  `json:"participantId"`
+	Creator              CreatorCampaignAdResultsSubmissionsInnerCreator         `json:"creator"`
+	Platform             string                                                  `json:"platform"`
+	PlatformPostId       string                                                  `json:"platformPostId"`
+	Ads                  []CreatorCampaignAdResultsSubmissionsInnerAdsInner      `json:"ads"`
+	Launches             []CreatorCampaignAdResultsSubmissionsInnerLaunchesInner `json:"launches"`
+	Results              CreatorCampaignAdResultFigures                          `json:"results"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResultsSubmissionsInner CreatorCampaignAdResultsSubmissionsInner
@@ -269,6 +269,11 @@ func (o CreatorCampaignAdResultsSubmissionsInner) ToMap() (map[string]interface{
 	toSerialize["ads"] = o.Ads
 	toSerialize["launches"] = o.Launches
 	toSerialize["results"] = o.Results
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -303,15 +308,27 @@ func (o *CreatorCampaignAdResultsSubmissionsInner) UnmarshalJSON(data []byte) (e
 
 	varCreatorCampaignAdResultsSubmissionsInner := _CreatorCampaignAdResultsSubmissionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResultsSubmissionsInner)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResultsSubmissionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResultsSubmissionsInner(varCreatorCampaignAdResultsSubmissionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "submissionId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "launches")
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

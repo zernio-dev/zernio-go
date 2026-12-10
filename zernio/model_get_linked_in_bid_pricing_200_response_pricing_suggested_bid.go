@@ -20,10 +20,13 @@ var _ MappedNullable = &GetLinkedInBidPricing200ResponsePricingSuggestedBid{}
 
 // GetLinkedInBidPricing200ResponsePricingSuggestedBid struct for GetLinkedInBidPricing200ResponsePricingSuggestedBid
 type GetLinkedInBidPricing200ResponsePricingSuggestedBid struct {
-	Min     *MoneyAmount `json:"min,omitempty"`
-	Default *MoneyAmount `json:"default,omitempty"`
-	Max     *MoneyAmount `json:"max,omitempty"`
+	Min                  *MoneyAmount `json:"min,omitempty"`
+	Default              *MoneyAmount `json:"default,omitempty"`
+	Max                  *MoneyAmount `json:"max,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInBidPricing200ResponsePricingSuggestedBid GetLinkedInBidPricing200ResponsePricingSuggestedBid
 
 // NewGetLinkedInBidPricing200ResponsePricingSuggestedBid instantiates a new GetLinkedInBidPricing200ResponsePricingSuggestedBid object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetLinkedInBidPricing200ResponsePricingSuggestedBid) ToMap() (map[string
 	if !IsNil(o.Max) {
 		toSerialize["max"] = o.Max
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInBidPricing200ResponsePricingSuggestedBid) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInBidPricing200ResponsePricingSuggestedBid := _GetLinkedInBidPricing200ResponsePricingSuggestedBid{}
+
+	err = json.Unmarshal(data, &varGetLinkedInBidPricing200ResponsePricingSuggestedBid)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInBidPricing200ResponsePricingSuggestedBid(varGetLinkedInBidPricing200ResponsePricingSuggestedBid)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "min")
+		delete(additionalProperties, "default")
+		delete(additionalProperties, "max")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInBidPricing200ResponsePricingSuggestedBid struct {

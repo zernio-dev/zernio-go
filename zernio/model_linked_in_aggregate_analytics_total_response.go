@@ -21,16 +21,19 @@ var _ MappedNullable = &LinkedInAggregateAnalyticsTotalResponse{}
 
 // LinkedInAggregateAnalyticsTotalResponse Response for TOTAL aggregation (lifetime totals)
 type LinkedInAggregateAnalyticsTotalResponse struct {
-	AccountId   *string                                           `json:"accountId,omitempty"`
-	Platform    *string                                           `json:"platform,omitempty"`
-	AccountType *string                                           `json:"accountType,omitempty"`
-	Username    *string                                           `json:"username,omitempty"`
-	Aggregation *string                                           `json:"aggregation,omitempty"`
-	DateRange   *LinkedInAggregateAnalyticsTotalResponseDateRange `json:"dateRange,omitempty"`
-	Analytics   *LinkedInAggregateAnalyticsTotalResponseAnalytics `json:"analytics,omitempty"`
-	Note        *string                                           `json:"note,omitempty"`
-	LastUpdated *time.Time                                        `json:"lastUpdated,omitempty"`
+	AccountId            *string                                           `json:"accountId,omitempty"`
+	Platform             *string                                           `json:"platform,omitempty"`
+	AccountType          *string                                           `json:"accountType,omitempty"`
+	Username             *string                                           `json:"username,omitempty"`
+	Aggregation          *string                                           `json:"aggregation,omitempty"`
+	DateRange            *LinkedInAggregateAnalyticsTotalResponseDateRange `json:"dateRange,omitempty"`
+	Analytics            *LinkedInAggregateAnalyticsTotalResponseAnalytics `json:"analytics,omitempty"`
+	Note                 *string                                           `json:"note,omitempty"`
+	LastUpdated          *time.Time                                        `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInAggregateAnalyticsTotalResponse LinkedInAggregateAnalyticsTotalResponse
 
 // NewLinkedInAggregateAnalyticsTotalResponse instantiates a new LinkedInAggregateAnalyticsTotalResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -374,7 +377,41 @@ func (o LinkedInAggregateAnalyticsTotalResponse) ToMap() (map[string]interface{}
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInAggregateAnalyticsTotalResponse) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInAggregateAnalyticsTotalResponse := _LinkedInAggregateAnalyticsTotalResponse{}
+
+	err = json.Unmarshal(data, &varLinkedInAggregateAnalyticsTotalResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInAggregateAnalyticsTotalResponse(varLinkedInAggregateAnalyticsTotalResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountType")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "aggregation")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInAggregateAnalyticsTotalResponse struct {

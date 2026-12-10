@@ -21,19 +21,22 @@ var _ MappedNullable = &ListWorkflows200ResponseWorkflowsInner{}
 
 // ListWorkflows200ResponseWorkflowsInner struct for ListWorkflows200ResponseWorkflowsInner
 type ListWorkflows200ResponseWorkflowsInner struct {
-	Id             *string    `json:"id,omitempty"`
-	Name           *string    `json:"name,omitempty"`
-	Description    *string    `json:"description,omitempty"`
-	Platform       *string    `json:"platform,omitempty"`
-	AccountId      *string    `json:"accountId,omitempty"`
-	AccountName    *string    `json:"accountName,omitempty"`
-	Status         *string    `json:"status,omitempty"`
-	NodeCount      *int32     `json:"nodeCount,omitempty"`
-	TotalStarted   *int32     `json:"totalStarted,omitempty"`
-	TotalCompleted *int32     `json:"totalCompleted,omitempty"`
-	TotalExited    *int32     `json:"totalExited,omitempty"`
-	CreatedAt      *time.Time `json:"createdAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Description          *string    `json:"description,omitempty"`
+	Platform             *string    `json:"platform,omitempty"`
+	AccountId            *string    `json:"accountId,omitempty"`
+	AccountName          *string    `json:"accountName,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	NodeCount            *int32     `json:"nodeCount,omitempty"`
+	TotalStarted         *int32     `json:"totalStarted,omitempty"`
+	TotalCompleted       *int32     `json:"totalCompleted,omitempty"`
+	TotalExited          *int32     `json:"totalExited,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflows200ResponseWorkflowsInner ListWorkflows200ResponseWorkflowsInner
 
 // NewListWorkflows200ResponseWorkflowsInner instantiates a new ListWorkflows200ResponseWorkflowsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -482,7 +485,44 @@ func (o ListWorkflows200ResponseWorkflowsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflows200ResponseWorkflowsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflows200ResponseWorkflowsInner := _ListWorkflows200ResponseWorkflowsInner{}
+
+	err = json.Unmarshal(data, &varListWorkflows200ResponseWorkflowsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflows200ResponseWorkflowsInner(varListWorkflows200ResponseWorkflowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "nodeCount")
+		delete(additionalProperties, "totalStarted")
+		delete(additionalProperties, "totalCompleted")
+		delete(additionalProperties, "totalExited")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflows200ResponseWorkflowsInner struct {

@@ -25,8 +25,11 @@ type SendInboxMessageRequestReplyMarkupKeyboardInnerInner struct {
 	// Callback data (inline_keyboard only, max 64 bytes)
 	CallbackData *string `json:"callbackData,omitempty"`
 	// URL to open (inline_keyboard only)
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestReplyMarkupKeyboardInnerInner SendInboxMessageRequestReplyMarkupKeyboardInnerInner
 
 // NewSendInboxMessageRequestReplyMarkupKeyboardInnerInner instantiates a new SendInboxMessageRequestReplyMarkupKeyboardInnerInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o SendInboxMessageRequestReplyMarkupKeyboardInnerInner) ToMap() (map[strin
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestReplyMarkupKeyboardInnerInner) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestReplyMarkupKeyboardInnerInner := _SendInboxMessageRequestReplyMarkupKeyboardInnerInner{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestReplyMarkupKeyboardInnerInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestReplyMarkupKeyboardInnerInner(varSendInboxMessageRequestReplyMarkupKeyboardInnerInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "callbackData")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestReplyMarkupKeyboardInnerInner struct {

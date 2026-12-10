@@ -30,10 +30,13 @@ type GetVoiceCallEstimate200ResponseTrunk struct {
 	// `partial` means some of the destination's networks are above the cap and calls to them are refused.
 	RateCheck *string `json:"rateCheck,omitempty"`
 	// False while outbound is paused for an unfunded balance. Null with default limits.
-	OutboundEnabled NullableBool `json:"outboundEnabled,omitempty"`
-	WouldBlock      *bool        `json:"wouldBlock,omitempty"`
-	BlockReasons    []string     `json:"blockReasons,omitempty"`
+	OutboundEnabled      NullableBool `json:"outboundEnabled,omitempty"`
+	WouldBlock           *bool        `json:"wouldBlock,omitempty"`
+	BlockReasons         []string     `json:"blockReasons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetVoiceCallEstimate200ResponseTrunk GetVoiceCallEstimate200ResponseTrunk
 
 // NewGetVoiceCallEstimate200ResponseTrunk instantiates a new GetVoiceCallEstimate200ResponseTrunk object
 // This constructor will assign default values to properties that have it defined,
@@ -375,7 +378,40 @@ func (o GetVoiceCallEstimate200ResponseTrunk) ToMap() (map[string]interface{}, e
 	if !IsNil(o.BlockReasons) {
 		toSerialize["blockReasons"] = o.BlockReasons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetVoiceCallEstimate200ResponseTrunk) UnmarshalJSON(data []byte) (err error) {
+	varGetVoiceCallEstimate200ResponseTrunk := _GetVoiceCallEstimate200ResponseTrunk{}
+
+	err = json.Unmarshal(data, &varGetVoiceCallEstimate200ResponseTrunk)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetVoiceCallEstimate200ResponseTrunk(varGetVoiceCallEstimate200ResponseTrunk)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "limitsSource")
+		delete(additionalProperties, "maxDestinationRateUsd")
+		delete(additionalProperties, "destinationWhitelisted")
+		delete(additionalProperties, "rateCheck")
+		delete(additionalProperties, "outboundEnabled")
+		delete(additionalProperties, "wouldBlock")
+		delete(additionalProperties, "blockReasons")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetVoiceCallEstimate200ResponseTrunk struct {

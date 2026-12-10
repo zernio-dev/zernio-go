@@ -27,7 +27,10 @@ type ListWhatsAppNumberCountries200ResponseCountriesInner struct {
 	MonthlyCents             *int32 `json:"monthlyCents,omitempty"`
 	NeedsKyc                 *bool  `json:"needsKyc,omitempty"`
 	OutboundCallingAvailable *bool  `json:"outboundCallingAvailable,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _ListWhatsAppNumberCountries200ResponseCountriesInner ListWhatsAppNumberCountries200ResponseCountriesInner
 
 // NewListWhatsAppNumberCountries200ResponseCountriesInner instantiates a new ListWhatsAppNumberCountries200ResponseCountriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o ListWhatsAppNumberCountries200ResponseCountriesInner) ToMap() (map[strin
 	if !IsNil(o.OutboundCallingAvailable) {
 		toSerialize["outboundCallingAvailable"] = o.OutboundCallingAvailable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppNumberCountries200ResponseCountriesInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppNumberCountries200ResponseCountriesInner := _ListWhatsAppNumberCountries200ResponseCountriesInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppNumberCountries200ResponseCountriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppNumberCountries200ResponseCountriesInner(varListWhatsAppNumberCountries200ResponseCountriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "monthlyCents")
+		delete(additionalProperties, "needsKyc")
+		delete(additionalProperties, "outboundCallingAvailable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppNumberCountries200ResponseCountriesInner struct {

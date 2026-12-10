@@ -46,9 +46,12 @@ type GetTrackingTagStoreInstall200ResponseInstall struct {
 	// WordPress only: widget id, e.g. `custom_html-3`.
 	WidgetId *string `json:"widgetId,omitempty"`
 	// WordPress only: widget area holding the widget.
-	SidebarId *string                                                     `json:"sidebarId,omitempty"`
-	Preflight *GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight `json:"preflight,omitempty"`
+	SidebarId            *string                                                     `json:"sidebarId,omitempty"`
+	Preflight            *GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight `json:"preflight,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTrackingTagStoreInstall200ResponseInstall GetTrackingTagStoreInstall200ResponseInstall
 
 // NewGetTrackingTagStoreInstall200ResponseInstall instantiates a new GetTrackingTagStoreInstall200ResponseInstall object
 // This constructor will assign default values to properties that have it defined,
@@ -602,7 +605,47 @@ func (o GetTrackingTagStoreInstall200ResponseInstall) ToMap() (map[string]interf
 	if !IsNil(o.Preflight) {
 		toSerialize["preflight"] = o.Preflight
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTrackingTagStoreInstall200ResponseInstall) UnmarshalJSON(data []byte) (err error) {
+	varGetTrackingTagStoreInstall200ResponseInstall := _GetTrackingTagStoreInstall200ResponseInstall{}
+
+	err = json.Unmarshal(data, &varGetTrackingTagStoreInstall200ResponseInstall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTrackingTagStoreInstall200ResponseInstall(varGetTrackingTagStoreInstall200ResponseInstall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "tagPlatform")
+		delete(additionalProperties, "siteTagId")
+		delete(additionalProperties, "installed")
+		delete(additionalProperties, "shopDomain")
+		delete(additionalProperties, "installedTagId")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "webPixelId")
+		delete(additionalProperties, "siteUrl")
+		delete(additionalProperties, "publishRequired")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "widgetId")
+		delete(additionalProperties, "sidebarId")
+		delete(additionalProperties, "preflight")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTrackingTagStoreInstall200ResponseInstall struct {

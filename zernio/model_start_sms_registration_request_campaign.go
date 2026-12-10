@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -48,6 +47,7 @@ type StartSmsRegistrationRequestCampaign struct {
 	PrivacyPolicyLink *string `json:"privacyPolicyLink,omitempty"`
 	// Link to your terms & conditions. A bare domain is normalized to https://.
 	TermsAndConditionsLink *string `json:"termsAndConditionsLink,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _StartSmsRegistrationRequestCampaign StartSmsRegistrationRequestCampaign
@@ -672,6 +672,11 @@ func (o StartSmsRegistrationRequestCampaign) ToMap() (map[string]interface{}, er
 	if !IsNil(o.TermsAndConditionsLink) {
 		toSerialize["termsAndConditionsLink"] = o.TermsAndConditionsLink
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -706,15 +711,38 @@ func (o *StartSmsRegistrationRequestCampaign) UnmarshalJSON(data []byte) (err er
 
 	varStartSmsRegistrationRequestCampaign := _StartSmsRegistrationRequestCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartSmsRegistrationRequestCampaign)
+	err = json.Unmarshal(data, &varStartSmsRegistrationRequestCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartSmsRegistrationRequestCampaign(varStartSmsRegistrationRequestCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "usecase")
+		delete(additionalProperties, "subUsecases")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "messageFlow")
+		delete(additionalProperties, "sample1")
+		delete(additionalProperties, "sample2")
+		delete(additionalProperties, "helpMessage")
+		delete(additionalProperties, "optinKeywords")
+		delete(additionalProperties, "optinMessage")
+		delete(additionalProperties, "optoutKeywords")
+		delete(additionalProperties, "optoutMessage")
+		delete(additionalProperties, "helpKeywords")
+		delete(additionalProperties, "embeddedLink")
+		delete(additionalProperties, "embeddedPhone")
+		delete(additionalProperties, "numberPool")
+		delete(additionalProperties, "ageGated")
+		delete(additionalProperties, "directLending")
+		delete(additionalProperties, "privacyPolicyLink")
+		delete(additionalProperties, "termsAndConditionsLink")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

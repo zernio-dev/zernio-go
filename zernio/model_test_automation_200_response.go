@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &TestAutomation200Response{}
 
 // TestAutomation200Response struct for TestAutomation200Response
 type TestAutomation200Response struct {
-	Decision AutomationTestDecision `json:"decision"`
+	Decision             AutomationTestDecision `json:"decision"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TestAutomation200Response TestAutomation200Response
@@ -80,6 +80,11 @@ func (o TestAutomation200Response) MarshalJSON() ([]byte, error) {
 func (o TestAutomation200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["decision"] = o.Decision
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *TestAutomation200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varTestAutomation200Response := _TestAutomation200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTestAutomation200Response)
+	err = json.Unmarshal(data, &varTestAutomation200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TestAutomation200Response(varTestAutomation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "decision")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

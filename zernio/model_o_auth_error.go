@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type OAuthError struct {
 	// invalid_request, invalid_client, invalid_grant, invalid_scope, invalid_target, unsupported_grant_type, invalid_client_metadata, invalid_redirect_uri, invalid_token, too_many_requests or server_error.
 	Error string `json:"error"`
 	// Human-readable detail.
-	ErrorDescription *string `json:"error_description,omitempty"`
+	ErrorDescription     *string `json:"error_description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OAuthError OAuthError
@@ -118,6 +118,11 @@ func (o OAuthError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ErrorDescription) {
 		toSerialize["error_description"] = o.ErrorDescription
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *OAuthError) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthError := _OAuthError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthError)
+	err = json.Unmarshal(data, &varOAuthError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthError(varOAuthError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "error_description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

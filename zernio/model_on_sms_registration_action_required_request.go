@@ -35,8 +35,11 @@ type OnSmsRegistrationActionRequiredRequest struct {
 	Registration *OnSmsRegistrationActionRequiredRequestRegistration `json:"registration,omitempty"`
 	Reason       *string                                             `json:"reason,omitempty"`
 	// What to do, in words: our request or the carrier's note. Absent for otp_required.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnSmsRegistrationActionRequiredRequest OnSmsRegistrationActionRequiredRequest
 
 // NewOnSmsRegistrationActionRequiredRequest instantiates a new OnSmsRegistrationActionRequiredRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -380,7 +383,41 @@ func (o OnSmsRegistrationActionRequiredRequest) ToMap() (map[string]interface{},
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnSmsRegistrationActionRequiredRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnSmsRegistrationActionRequiredRequest := _OnSmsRegistrationActionRequiredRequest{}
+
+	err = json.Unmarshal(data, &varOnSmsRegistrationActionRequiredRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnSmsRegistrationActionRequiredRequest(varOnSmsRegistrationActionRequiredRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "registration")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnSmsRegistrationActionRequiredRequest struct {

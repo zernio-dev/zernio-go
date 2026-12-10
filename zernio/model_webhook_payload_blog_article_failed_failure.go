@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadBlogArticleFailedFailure struct {
 	// - `not_published`: an hour after its publish time the platform still had it scheduled (a WordPress site whose WP-Cron did not run, for example). - `not_found`: the platform no longer has the article (deleted on the platform). - `platform_error`: for an hour after its publish time the platform answered errors when Zernio read the article. - `account_unavailable`: the account was disconnected, so Zernio could not read the article for an hour after its publish time.
 	Reason string `json:"reason"`
 	// What happened, in a sentence.
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBlogArticleFailedFailure WebhookPayloadBlogArticleFailedFailure
@@ -109,6 +109,11 @@ func (o WebhookPayloadBlogArticleFailedFailure) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["reason"] = o.Reason
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadBlogArticleFailedFailure) UnmarshalJSON(data []byte) (err
 
 	varWebhookPayloadBlogArticleFailedFailure := _WebhookPayloadBlogArticleFailedFailure{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBlogArticleFailedFailure)
+	err = json.Unmarshal(data, &varWebhookPayloadBlogArticleFailedFailure)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBlogArticleFailedFailure(varWebhookPayloadBlogArticleFailedFailure)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

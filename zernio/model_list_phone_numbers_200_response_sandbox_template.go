@@ -20,9 +20,12 @@ var _ MappedNullable = &ListPhoneNumbers200ResponseSandboxTemplate{}
 
 // ListPhoneNumbers200ResponseSandboxTemplate struct for ListPhoneNumbers200ResponseSandboxTemplate
 type ListPhoneNumbers200ResponseSandboxTemplate struct {
-	Name     *string `json:"name,omitempty"`
-	Language *string `json:"language,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Language             *string `json:"language,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumbers200ResponseSandboxTemplate ListPhoneNumbers200ResponseSandboxTemplate
 
 // NewListPhoneNumbers200ResponseSandboxTemplate instantiates a new ListPhoneNumbers200ResponseSandboxTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListPhoneNumbers200ResponseSandboxTemplate) ToMap() (map[string]interfac
 	if !IsNil(o.Language) {
 		toSerialize["language"] = o.Language
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumbers200ResponseSandboxTemplate) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumbers200ResponseSandboxTemplate := _ListPhoneNumbers200ResponseSandboxTemplate{}
+
+	err = json.Unmarshal(data, &varListPhoneNumbers200ResponseSandboxTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumbers200ResponseSandboxTemplate(varListPhoneNumbers200ResponseSandboxTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumbers200ResponseSandboxTemplate struct {

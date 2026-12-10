@@ -20,8 +20,11 @@ var _ MappedNullable = &ListBrandedCallingCallReasons200Response{}
 
 // ListBrandedCallingCallReasons200Response struct for ListBrandedCallingCallReasons200Response
 type ListBrandedCallingCallReasons200Response struct {
-	CallReasons []string `json:"callReasons,omitempty"`
+	CallReasons          []string `json:"callReasons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBrandedCallingCallReasons200Response ListBrandedCallingCallReasons200Response
 
 // NewListBrandedCallingCallReasons200Response instantiates a new ListBrandedCallingCallReasons200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListBrandedCallingCallReasons200Response) ToMap() (map[string]interface{
 	if !IsNil(o.CallReasons) {
 		toSerialize["callReasons"] = o.CallReasons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBrandedCallingCallReasons200Response) UnmarshalJSON(data []byte) (err error) {
+	varListBrandedCallingCallReasons200Response := _ListBrandedCallingCallReasons200Response{}
+
+	err = json.Unmarshal(data, &varListBrandedCallingCallReasons200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBrandedCallingCallReasons200Response(varListBrandedCallingCallReasons200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "callReasons")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBrandedCallingCallReasons200Response struct {

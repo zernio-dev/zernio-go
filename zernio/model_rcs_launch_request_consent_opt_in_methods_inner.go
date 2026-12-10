@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &RcsLaunchRequestConsentOptInMethodsInner{}
 type RcsLaunchRequestConsentOptInMethodsInner struct {
 	Type string `json:"type"`
 	// Required when type is OTHER.
-	Description *string `json:"description,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsLaunchRequestConsentOptInMethodsInner RcsLaunchRequestConsentOptInMethodsInner
@@ -117,6 +117,11 @@ func (o RcsLaunchRequestConsentOptInMethodsInner) ToMap() (map[string]interface{
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *RcsLaunchRequestConsentOptInMethodsInner) UnmarshalJSON(data []byte) (e
 
 	varRcsLaunchRequestConsentOptInMethodsInner := _RcsLaunchRequestConsentOptInMethodsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsLaunchRequestConsentOptInMethodsInner)
+	err = json.Unmarshal(data, &varRcsLaunchRequestConsentOptInMethodsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsLaunchRequestConsentOptInMethodsInner(varRcsLaunchRequestConsentOptInMethodsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &Expired{}
 
 // Expired struct for Expired
 type Expired struct {
-	Status  *string `json:"status,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Expired Expired
 
 // NewExpired instantiates a new Expired object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o Expired) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Expired) UnmarshalJSON(data []byte) (err error) {
+	varExpired := _Expired{}
+
+	err = json.Unmarshal(data, &varExpired)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Expired(varExpired)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableExpired struct {

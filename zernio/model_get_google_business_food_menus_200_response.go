@@ -24,9 +24,12 @@ type GetGoogleBusinessFoodMenus200Response struct {
 	AccountId  *string `json:"accountId,omitempty"`
 	LocationId *string `json:"locationId,omitempty"`
 	// Resource name of the food menus
-	Name  *string    `json:"name,omitempty"`
-	Menus []FoodMenu `json:"menus,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Menus                []FoodMenu `json:"menus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessFoodMenus200Response GetGoogleBusinessFoodMenus200Response
 
 // NewGetGoogleBusinessFoodMenus200Response instantiates a new GetGoogleBusinessFoodMenus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetGoogleBusinessFoodMenus200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Menus) {
 		toSerialize["menus"] = o.Menus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessFoodMenus200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessFoodMenus200Response := _GetGoogleBusinessFoodMenus200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessFoodMenus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessFoodMenus200Response(varGetGoogleBusinessFoodMenus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "menus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessFoodMenus200Response struct {

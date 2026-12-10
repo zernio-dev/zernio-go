@@ -20,11 +20,14 @@ var _ MappedNullable = &UnlikeInboxComment200Response{}
 
 // UnlikeInboxComment200Response struct for UnlikeInboxComment200Response
 type UnlikeInboxComment200Response struct {
-	Status    *string `json:"status,omitempty"`
-	CommentId *string `json:"commentId,omitempty"`
-	Liked     *bool   `json:"liked,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	CommentId            *string `json:"commentId,omitempty"`
+	Liked                *bool   `json:"liked,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnlikeInboxComment200Response UnlikeInboxComment200Response
 
 // NewUnlikeInboxComment200Response instantiates a new UnlikeInboxComment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o UnlikeInboxComment200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnlikeInboxComment200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnlikeInboxComment200Response := _UnlikeInboxComment200Response{}
+
+	err = json.Unmarshal(data, &varUnlikeInboxComment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnlikeInboxComment200Response(varUnlikeInboxComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "liked")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnlikeInboxComment200Response struct {

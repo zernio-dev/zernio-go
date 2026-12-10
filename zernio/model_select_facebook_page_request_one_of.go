@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type SelectFacebookPageRequestOneOf struct {
 	Scopes      *string                                   `json:"scopes,omitempty"`
 	UserProfile SelectFacebookPageRequestOneOfUserProfile `json:"userProfile"`
 	// Optional custom redirect URL to return to after selection.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectFacebookPageRequestOneOf SelectFacebookPageRequestOneOf
@@ -330,6 +330,11 @@ func (o SelectFacebookPageRequestOneOf) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -358,15 +363,27 @@ func (o *SelectFacebookPageRequestOneOf) UnmarshalJSON(data []byte) (err error) 
 
 	varSelectFacebookPageRequestOneOf := _SelectFacebookPageRequestOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectFacebookPageRequestOneOf)
+	err = json.Unmarshal(data, &varSelectFacebookPageRequestOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectFacebookPageRequestOneOf(varSelectFacebookPageRequestOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "pageIds")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "connectFlow")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "userProfile")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

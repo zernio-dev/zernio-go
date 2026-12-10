@@ -24,9 +24,12 @@ type EditPost200Response struct {
 	// The platform post ID after the edit. X assigns a new ID; every other platform returns the original ID unchanged.
 	Id *string `json:"id,omitempty"`
 	// URL of the edited post
-	Url     *string `json:"url,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditPost200Response EditPost200Response
 
 // NewEditPost200Response instantiates a new EditPost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o EditPost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditPost200Response) UnmarshalJSON(data []byte) (err error) {
+	varEditPost200Response := _EditPost200Response{}
+
+	err = json.Unmarshal(data, &varEditPost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditPost200Response(varEditPost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditPost200Response struct {

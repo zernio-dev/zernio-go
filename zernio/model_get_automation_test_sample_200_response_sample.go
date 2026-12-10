@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GetAutomationTestSample200ResponseSample{}
 
 // GetAutomationTestSample200ResponseSample struct for GetAutomationTestSample200ResponseSample
 type GetAutomationTestSample200ResponseSample struct {
-	Event       map[string]interface{} `json:"event,omitempty"`
-	SubjectId   *string                `json:"subjectId,omitempty"`
-	Description string                 `json:"description"`
+	Event                map[string]interface{} `json:"event,omitempty"`
+	SubjectId            *string                `json:"subjectId,omitempty"`
+	Description          string                 `json:"description"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAutomationTestSample200ResponseSample GetAutomationTestSample200ResponseSample
@@ -152,6 +152,11 @@ func (o GetAutomationTestSample200ResponseSample) ToMap() (map[string]interface{
 		toSerialize["subjectId"] = o.SubjectId
 	}
 	toSerialize["description"] = o.Description
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *GetAutomationTestSample200ResponseSample) UnmarshalJSON(data []byte) (e
 
 	varGetAutomationTestSample200ResponseSample := _GetAutomationTestSample200ResponseSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAutomationTestSample200ResponseSample)
+	err = json.Unmarshal(data, &varGetAutomationTestSample200ResponseSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAutomationTestSample200ResponseSample(varGetAutomationTestSample200ResponseSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "subjectId")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

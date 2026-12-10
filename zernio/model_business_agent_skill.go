@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type BusinessAgentSkill struct {
 	// Unix seconds.
 	CreatedAt *int32 `json:"created_at,omitempty"`
 	// pending_review right after a write; blocked means Meta content review rejected it and the agent never applies it.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentSkill BusinessAgentSkill
@@ -292,6 +292,11 @@ func (o BusinessAgentSkill) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -320,15 +325,26 @@ func (o *BusinessAgentSkill) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentSkill := _BusinessAgentSkill{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentSkill)
+	err = json.Unmarshal(data, &varBusinessAgentSkill)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentSkill(varBusinessAgentSkill)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "skill")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "created_at")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

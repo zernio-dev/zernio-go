@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &FromAZernioTemplate{}
 
 // FromAZernioTemplate struct for FromAZernioTemplate
 type FromAZernioTemplate struct {
-	TemplateId string `json:"templateId"`
+	TemplateId           string `json:"templateId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FromAZernioTemplate FromAZernioTemplate
@@ -80,6 +80,11 @@ func (o FromAZernioTemplate) MarshalJSON() ([]byte, error) {
 func (o FromAZernioTemplate) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["templateId"] = o.TemplateId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *FromAZernioTemplate) UnmarshalJSON(data []byte) (err error) {
 
 	varFromAZernioTemplate := _FromAZernioTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFromAZernioTemplate)
+	err = json.Unmarshal(data, &varFromAZernioTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FromAZernioTemplate(varFromAZernioTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "templateId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

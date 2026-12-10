@@ -27,8 +27,11 @@ type ListContactGroups200ResponseDataInner struct {
 	// A group the provider defines, such as Google starred or the default Outlook Contacts folder.
 	System *bool `json:"system,omitempty"`
 	// Members as Google counts them. Null for Outlook.
-	MemberCount NullableInt32 `json:"memberCount,omitempty"`
+	MemberCount          NullableInt32 `json:"memberCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListContactGroups200ResponseDataInner ListContactGroups200ResponseDataInner
 
 // NewListContactGroups200ResponseDataInner instantiates a new ListContactGroups200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -243,7 +246,37 @@ func (o ListContactGroups200ResponseDataInner) ToMap() (map[string]interface{}, 
 	if o.MemberCount.IsSet() {
 		toSerialize["memberCount"] = o.MemberCount.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListContactGroups200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListContactGroups200ResponseDataInner := _ListContactGroups200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListContactGroups200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListContactGroups200ResponseDataInner(varListContactGroups200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "system")
+		delete(additionalProperties, "memberCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListContactGroups200ResponseDataInner struct {

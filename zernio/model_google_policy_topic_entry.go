@@ -26,8 +26,11 @@ type GooglePolicyTopicEntry struct {
 	// Google's PolicyTopicEvidence objects, verbatim.
 	Evidences []map[string]interface{} `json:"evidences,omitempty"`
 	// Google's PolicyTopicConstraint objects, verbatim.
-	Constraints []map[string]interface{} `json:"constraints,omitempty"`
+	Constraints          []map[string]interface{} `json:"constraints,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GooglePolicyTopicEntry GooglePolicyTopicEntry
 
 // NewGooglePolicyTopicEntry instantiates a new GooglePolicyTopicEntry object
 // This constructor will assign default values to properties that have it defined,
@@ -218,7 +221,36 @@ func (o GooglePolicyTopicEntry) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Constraints) {
 		toSerialize["constraints"] = o.Constraints
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GooglePolicyTopicEntry) UnmarshalJSON(data []byte) (err error) {
+	varGooglePolicyTopicEntry := _GooglePolicyTopicEntry{}
+
+	err = json.Unmarshal(data, &varGooglePolicyTopicEntry)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GooglePolicyTopicEntry(varGooglePolicyTopicEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "topic")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "evidences")
+		delete(additionalProperties, "constraints")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGooglePolicyTopicEntry struct {

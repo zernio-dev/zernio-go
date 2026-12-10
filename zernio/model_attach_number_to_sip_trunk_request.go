@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AttachNumberToSipTrunkRequest{}
 // AttachNumberToSipTrunkRequest struct for AttachNumberToSipTrunkRequest
 type AttachNumberToSipTrunkRequest struct {
 	// SIP trunk ID (from POST /v1/phone-numbers/sip-trunks).
-	TrunkId string `json:"trunkId"`
+	TrunkId              string `json:"trunkId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AttachNumberToSipTrunkRequest AttachNumberToSipTrunkRequest
@@ -81,6 +81,11 @@ func (o AttachNumberToSipTrunkRequest) MarshalJSON() ([]byte, error) {
 func (o AttachNumberToSipTrunkRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["trunkId"] = o.TrunkId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AttachNumberToSipTrunkRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAttachNumberToSipTrunkRequest := _AttachNumberToSipTrunkRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAttachNumberToSipTrunkRequest)
+	err = json.Unmarshal(data, &varAttachNumberToSipTrunkRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AttachNumberToSipTrunkRequest(varAttachNumberToSipTrunkRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "trunkId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

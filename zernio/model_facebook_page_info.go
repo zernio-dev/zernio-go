@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type FacebookPageInfo struct {
 	Phone       NullableString `json:"phone"`
 	Emails      []string       `json:"emails"`
 	// Opening hours keyed `{day}_{slot}_{open|close}`, for example `mon_1_open: \"09:00\"`. Empty when the Page has none.
-	Hours map[string]string `json:"hours"`
+	Hours                map[string]string `json:"hours"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookPageInfo FacebookPageInfo
@@ -226,6 +226,11 @@ func (o FacebookPageInfo) ToMap() (map[string]interface{}, error) {
 	toSerialize["phone"] = o.Phone.Get()
 	toSerialize["emails"] = o.Emails
 	toSerialize["hours"] = o.Hours
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -258,15 +263,25 @@ func (o *FacebookPageInfo) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookPageInfo := _FacebookPageInfo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookPageInfo)
+	err = json.Unmarshal(data, &varFacebookPageInfo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookPageInfo(varFacebookPageInfo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "about")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "emails")
+		delete(additionalProperties, "hours")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

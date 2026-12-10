@@ -23,8 +23,11 @@ type RcsTestDevice struct {
 	TestDeviceId *string `json:"testDeviceId,omitempty"`
 	PhoneNumber  *string `json:"phoneNumber,omitempty"`
 	// The phone must accept the invite in its messaging app before it receives messages.
-	InviteStatus *string `json:"inviteStatus,omitempty"`
+	InviteStatus         *string `json:"inviteStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RcsTestDevice RcsTestDevice
 
 // NewRcsTestDevice instantiates a new RcsTestDevice object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o RcsTestDevice) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InviteStatus) {
 		toSerialize["inviteStatus"] = o.InviteStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RcsTestDevice) UnmarshalJSON(data []byte) (err error) {
+	varRcsTestDevice := _RcsTestDevice{}
+
+	err = json.Unmarshal(data, &varRcsTestDevice)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RcsTestDevice(varRcsTestDevice)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "testDeviceId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "inviteStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRcsTestDevice struct {

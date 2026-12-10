@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type GetMediaPresignedUrlRequest struct {
 	Filename    string           `json:"filename"`
 	ContentType MediaContentType `json:"contentType"`
 	// Optional file size in bytes for pre-validation (max 5GB)
-	Size *int32 `json:"size,omitempty"`
+	Size                 *int32 `json:"size,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetMediaPresignedUrlRequest GetMediaPresignedUrlRequest
@@ -145,6 +145,11 @@ func (o GetMediaPresignedUrlRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Size) {
 		toSerialize["size"] = o.Size
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *GetMediaPresignedUrlRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varGetMediaPresignedUrlRequest := _GetMediaPresignedUrlRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetMediaPresignedUrlRequest)
+	err = json.Unmarshal(data, &varGetMediaPresignedUrlRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetMediaPresignedUrlRequest(varGetMediaPresignedUrlRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "size")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

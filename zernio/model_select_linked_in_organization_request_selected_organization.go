@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &SelectLinkedInOrganizationRequestSelectedOrganization{}
 
 // SelectLinkedInOrganizationRequestSelectedOrganization struct for SelectLinkedInOrganizationRequestSelectedOrganization
 type SelectLinkedInOrganizationRequestSelectedOrganization struct {
-	Id         string  `json:"id"`
-	Urn        string  `json:"urn" validate:"regexp=^urn:li:organization:"`
-	Name       string  `json:"name"`
-	LogoUrl    *string `json:"logoUrl,omitempty"`
-	VanityName *string `json:"vanityName,omitempty"`
+	Id                   string  `json:"id"`
+	Urn                  string  `json:"urn" validate:"regexp=^urn:li:organization:"`
+	Name                 string  `json:"name"`
+	LogoUrl              *string `json:"logoUrl,omitempty"`
+	VanityName           *string `json:"vanityName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectLinkedInOrganizationRequestSelectedOrganization SelectLinkedInOrganizationRequestSelectedOrganization
@@ -206,6 +206,11 @@ func (o SelectLinkedInOrganizationRequestSelectedOrganization) ToMap() (map[stri
 	if !IsNil(o.VanityName) {
 		toSerialize["vanityName"] = o.VanityName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -235,15 +240,24 @@ func (o *SelectLinkedInOrganizationRequestSelectedOrganization) UnmarshalJSON(da
 
 	varSelectLinkedInOrganizationRequestSelectedOrganization := _SelectLinkedInOrganizationRequestSelectedOrganization{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectLinkedInOrganizationRequestSelectedOrganization)
+	err = json.Unmarshal(data, &varSelectLinkedInOrganizationRequestSelectedOrganization)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectLinkedInOrganizationRequestSelectedOrganization(varSelectLinkedInOrganizationRequestSelectedOrganization)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "urn")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "vanityName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

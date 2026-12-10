@@ -20,12 +20,15 @@ var _ MappedNullable = &UploadedFile{}
 
 // UploadedFile struct for UploadedFile
 type UploadedFile struct {
-	Type     *string `json:"type,omitempty"`
-	Url      *string `json:"url,omitempty"`
-	Filename *string `json:"filename,omitempty"`
-	Size     *int32  `json:"size,omitempty"`
-	MimeType *string `json:"mimeType,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	Filename             *string `json:"filename,omitempty"`
+	Size                 *int32  `json:"size,omitempty"`
+	MimeType             *string `json:"mimeType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadedFile UploadedFile
 
 // NewUploadedFile instantiates a new UploadedFile object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o UploadedFile) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MimeType) {
 		toSerialize["mimeType"] = o.MimeType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadedFile) UnmarshalJSON(data []byte) (err error) {
+	varUploadedFile := _UploadedFile{}
+
+	err = json.Unmarshal(data, &varUploadedFile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadedFile(varUploadedFile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "mimeType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadedFile struct {

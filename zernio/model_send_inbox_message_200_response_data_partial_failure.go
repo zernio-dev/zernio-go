@@ -20,10 +20,13 @@ var _ MappedNullable = &SendInboxMessage200ResponseDataPartialFailure{}
 
 // SendInboxMessage200ResponseDataPartialFailure Facebook/Instagram only. The attachment was delivered but the follow-up text message was rejected by Meta and was not stored; the response is still a 200 because the attachment send succeeded.
 type SendInboxMessage200ResponseDataPartialFailure struct {
-	Part          *string                                                     `json:"part,omitempty"`
-	Error         *string                                                     `json:"error,omitempty"`
-	PlatformError *SendInboxMessage200ResponseDataPartialFailurePlatformError `json:"platformError,omitempty"`
+	Part                 *string                                                     `json:"part,omitempty"`
+	Error                *string                                                     `json:"error,omitempty"`
+	PlatformError        *SendInboxMessage200ResponseDataPartialFailurePlatformError `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage200ResponseDataPartialFailure SendInboxMessage200ResponseDataPartialFailure
 
 // NewSendInboxMessage200ResponseDataPartialFailure instantiates a new SendInboxMessage200ResponseDataPartialFailure object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SendInboxMessage200ResponseDataPartialFailure) ToMap() (map[string]inter
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage200ResponseDataPartialFailure) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage200ResponseDataPartialFailure := _SendInboxMessage200ResponseDataPartialFailure{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage200ResponseDataPartialFailure)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage200ResponseDataPartialFailure(varSendInboxMessage200ResponseDataPartialFailure)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "part")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage200ResponseDataPartialFailure struct {

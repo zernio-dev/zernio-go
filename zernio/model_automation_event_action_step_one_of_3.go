@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type AutomationEventActionStepOneOf3 struct {
 	Method  *string           `json:"method,omitempty"`
 	Headers map[string]string `json:"headers,omitempty"`
 	// May read `{{event.<fact>}}`.
-	Body *string `json:"body,omitempty"`
+	Body                 *string `json:"body,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationEventActionStepOneOf3 AutomationEventActionStepOneOf3
@@ -257,6 +257,11 @@ func (o AutomationEventActionStepOneOf3) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Body) {
 		toSerialize["body"] = o.Body
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -285,15 +290,25 @@ func (o *AutomationEventActionStepOneOf3) UnmarshalJSON(data []byte) (err error)
 
 	varAutomationEventActionStepOneOf3 := _AutomationEventActionStepOneOf3{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationEventActionStepOneOf3)
+	err = json.Unmarshal(data, &varAutomationEventActionStepOneOf3)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationEventActionStepOneOf3(varAutomationEventActionStepOneOf3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "headers")
+		delete(additionalProperties, "body")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

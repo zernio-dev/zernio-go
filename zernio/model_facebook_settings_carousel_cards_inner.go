@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type FacebookSettingsCarouselCardsInner struct {
 	// Per-card headline (optional, ~35-char display).
 	Name *string `json:"name,omitempty"`
 	// Per-card subhead (optional, ~30-char display).
-	Description *string `json:"description,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookSettingsCarouselCardsInner FacebookSettingsCarouselCardsInner
@@ -155,6 +155,11 @@ func (o FacebookSettingsCarouselCardsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *FacebookSettingsCarouselCardsInner) UnmarshalJSON(data []byte) (err err
 
 	varFacebookSettingsCarouselCardsInner := _FacebookSettingsCarouselCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookSettingsCarouselCardsInner)
+	err = json.Unmarshal(data, &varFacebookSettingsCarouselCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookSettingsCarouselCardsInner(varFacebookSettingsCarouselCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

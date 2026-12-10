@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ChangeCommerceCollectionProductsRequest{}
 
 // ChangeCommerceCollectionProductsRequest At least one product id in add or remove.
 type ChangeCommerceCollectionProductsRequest struct {
-	AccountId string   `json:"accountId"`
-	Add       []string `json:"add,omitempty"`
-	Remove    []string `json:"remove,omitempty"`
+	AccountId            string   `json:"accountId"`
+	Add                  []string `json:"add,omitempty"`
+	Remove               []string `json:"remove,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChangeCommerceCollectionProductsRequest ChangeCommerceCollectionProductsRequest
@@ -152,6 +152,11 @@ func (o ChangeCommerceCollectionProductsRequest) ToMap() (map[string]interface{}
 	if !IsNil(o.Remove) {
 		toSerialize["remove"] = o.Remove
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *ChangeCommerceCollectionProductsRequest) UnmarshalJSON(data []byte) (er
 
 	varChangeCommerceCollectionProductsRequest := _ChangeCommerceCollectionProductsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChangeCommerceCollectionProductsRequest)
+	err = json.Unmarshal(data, &varChangeCommerceCollectionProductsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChangeCommerceCollectionProductsRequest(varChangeCommerceCollectionProductsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "add")
+		delete(additionalProperties, "remove")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

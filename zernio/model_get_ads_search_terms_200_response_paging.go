@@ -21,8 +21,11 @@ var _ MappedNullable = &GetAdsSearchTerms200ResponsePaging{}
 // GetAdsSearchTerms200ResponsePaging struct for GetAdsSearchTerms200ResponsePaging
 type GetAdsSearchTerms200ResponsePaging struct {
 	// Null when the last page was returned.
-	NextPageToken NullableString `json:"nextPageToken,omitempty"`
+	NextPageToken        NullableString `json:"nextPageToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdsSearchTerms200ResponsePaging GetAdsSearchTerms200ResponsePaging
 
 // NewGetAdsSearchTerms200ResponsePaging instantiates a new GetAdsSearchTerms200ResponsePaging object
 // This constructor will assign default values to properties that have it defined,
@@ -97,7 +100,33 @@ func (o GetAdsSearchTerms200ResponsePaging) ToMap() (map[string]interface{}, err
 	if o.NextPageToken.IsSet() {
 		toSerialize["nextPageToken"] = o.NextPageToken.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdsSearchTerms200ResponsePaging) UnmarshalJSON(data []byte) (err error) {
+	varGetAdsSearchTerms200ResponsePaging := _GetAdsSearchTerms200ResponsePaging{}
+
+	err = json.Unmarshal(data, &varGetAdsSearchTerms200ResponsePaging)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdsSearchTerms200ResponsePaging(varGetAdsSearchTerms200ResponsePaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nextPageToken")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdsSearchTerms200ResponsePaging struct {

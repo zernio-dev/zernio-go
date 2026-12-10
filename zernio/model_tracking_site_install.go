@@ -26,8 +26,11 @@ type TrackingSiteInstall struct {
 	// The Google Tag Manager container the tag is published in (`accounts/{id}/containers/{id}`), when installed through Tag Manager.
 	TagManagerContainer NullableString `json:"tagManagerContainer,omitempty"`
 	// The script tag to paste, already pointing at the custom subdomain once it is active.
-	Snippet *string `json:"snippet,omitempty"`
+	Snippet              *string `json:"snippet,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSiteInstall TrackingSiteInstall
 
 // NewTrackingSiteInstall instantiates a new TrackingSiteInstall object
 // This constructor will assign default values to properties that have it defined,
@@ -218,7 +221,36 @@ func (o TrackingSiteInstall) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Snippet) {
 		toSerialize["snippet"] = o.Snippet
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSiteInstall) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSiteInstall := _TrackingSiteInstall{}
+
+	err = json.Unmarshal(data, &varTrackingSiteInstall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSiteInstall(varTrackingSiteInstall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "tagManagerContainer")
+		delete(additionalProperties, "snippet")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSiteInstall struct {

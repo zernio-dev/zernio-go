@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateEmailLabelRequestColor{}
 
 // CreateEmailLabelRequestColor Gmail only. Both values must come from Gmail's label palette.
 type CreateEmailLabelRequestColor struct {
-	BackgroundColor string `json:"backgroundColor"`
-	TextColor       string `json:"textColor"`
+	BackgroundColor      string `json:"backgroundColor"`
+	TextColor            string `json:"textColor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateEmailLabelRequestColor CreateEmailLabelRequestColor
@@ -107,6 +107,11 @@ func (o CreateEmailLabelRequestColor) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["backgroundColor"] = o.BackgroundColor
 	toSerialize["textColor"] = o.TextColor
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateEmailLabelRequestColor) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateEmailLabelRequestColor := _CreateEmailLabelRequestColor{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateEmailLabelRequestColor)
+	err = json.Unmarshal(data, &varCreateEmailLabelRequestColor)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateEmailLabelRequestColor(varCreateEmailLabelRequestColor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backgroundColor")
+		delete(additionalProperties, "textColor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

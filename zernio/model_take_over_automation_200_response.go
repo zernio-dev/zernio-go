@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &TakeOverAutomation200Response{}
 
 // TakeOverAutomation200Response struct for TakeOverAutomation200Response
 type TakeOverAutomation200Response struct {
-	Automation TakeOverWorkflow200ResponseWorkflow `json:"automation"`
+	Automation           TakeOverWorkflow200ResponseWorkflow `json:"automation"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TakeOverAutomation200Response TakeOverAutomation200Response
@@ -80,6 +80,11 @@ func (o TakeOverAutomation200Response) MarshalJSON() ([]byte, error) {
 func (o TakeOverAutomation200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["automation"] = o.Automation
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *TakeOverAutomation200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varTakeOverAutomation200Response := _TakeOverAutomation200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTakeOverAutomation200Response)
+	err = json.Unmarshal(data, &varTakeOverAutomation200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TakeOverAutomation200Response(varTakeOverAutomation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "automation")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

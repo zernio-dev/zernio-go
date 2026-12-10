@@ -27,8 +27,11 @@ type CreateWhatsAppFlow200ResponseFlow struct {
 	// Version within the clone lineage
 	Version *int32 `json:"version,omitempty"`
 	// Version-lineage group key
-	LineageId *string `json:"lineageId,omitempty"`
+	LineageId            *string `json:"lineageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppFlow200ResponseFlow CreateWhatsAppFlow200ResponseFlow
 
 // NewCreateWhatsAppFlow200ResponseFlow instantiates a new CreateWhatsAppFlow200ResponseFlow object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o CreateWhatsAppFlow200ResponseFlow) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.LineageId) {
 		toSerialize["lineageId"] = o.LineageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppFlow200ResponseFlow) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppFlow200ResponseFlow := _CreateWhatsAppFlow200ResponseFlow{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppFlow200ResponseFlow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppFlow200ResponseFlow(varCreateWhatsAppFlow200ResponseFlow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "categories")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lineageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppFlow200ResponseFlow struct {

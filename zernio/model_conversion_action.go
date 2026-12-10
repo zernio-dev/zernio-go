@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -48,7 +47,8 @@ type ConversionAction struct {
 	// Days after an ad view a conversion is still credited (1 to 30).
 	ViewThroughLookbackWindowDays *int32 `json:"viewThroughLookbackWindowDays,omitempty"`
 	// The code a customer pastes onto their site. Present for types Google generates a snippet for (e.g. WEBPAGE); empty otherwise.
-	TagSnippets []ConversionActionTagSnippetsInner `json:"tagSnippets"`
+	TagSnippets          []ConversionActionTagSnippetsInner `json:"tagSnippets"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAction ConversionAction
@@ -516,6 +516,11 @@ func (o ConversionAction) ToMap() (map[string]interface{}, error) {
 		toSerialize["viewThroughLookbackWindowDays"] = o.ViewThroughLookbackWindowDays
 	}
 	toSerialize["tagSnippets"] = o.TagSnippets
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -548,15 +553,33 @@ func (o *ConversionAction) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionAction := _ConversionAction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAction)
+	err = json.Unmarshal(data, &varConversionAction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAction(varConversionAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "origin")
+		delete(additionalProperties, "primaryForGoal")
+		delete(additionalProperties, "defaultValue")
+		delete(additionalProperties, "defaultCurrency")
+		delete(additionalProperties, "alwaysUseDefaultValue")
+		delete(additionalProperties, "countingType")
+		delete(additionalProperties, "clickThroughLookbackWindowDays")
+		delete(additionalProperties, "viewThroughLookbackWindowDays")
+		delete(additionalProperties, "tagSnippets")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

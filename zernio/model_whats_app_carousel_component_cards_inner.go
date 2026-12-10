@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &WhatsAppCarouselComponentCardsInner{}
 // WhatsAppCarouselComponentCardsInner struct for WhatsAppCarouselComponentCardsInner
 type WhatsAppCarouselComponentCardsInner struct {
 	// Per-card components. Each card carries its own media header + optional body + up to 2 buttons. Footer and nested carousel are not allowed inside cards.
-	Components []WhatsAppCarouselCardComponent `json:"components"`
+	Components           []WhatsAppCarouselCardComponent `json:"components"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppCarouselComponentCardsInner WhatsAppCarouselComponentCardsInner
@@ -81,6 +81,11 @@ func (o WhatsAppCarouselComponentCardsInner) MarshalJSON() ([]byte, error) {
 func (o WhatsAppCarouselComponentCardsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["components"] = o.Components
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *WhatsAppCarouselComponentCardsInner) UnmarshalJSON(data []byte) (err er
 
 	varWhatsAppCarouselComponentCardsInner := _WhatsAppCarouselComponentCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppCarouselComponentCardsInner)
+	err = json.Unmarshal(data, &varWhatsAppCarouselComponentCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppCarouselComponentCardsInner(varWhatsAppCarouselComponentCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "components")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

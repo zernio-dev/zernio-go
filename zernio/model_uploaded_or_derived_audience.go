@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -86,7 +85,8 @@ type UploadedOrDerivedAudience struct {
 	// Meta only (a 400 elsewhere). Optional raw Meta rule, replacing the one we build. Omit it for all visitors of `pixelId`, or use `urlContains` for the common page-match case.  **For `website`** this is Meta's Flexible Audience Rule and is VALIDATED before we call Meta.  Every entry in `inclusions.rules` (and `exclusions.rules`) must carry `event_sources`, `retention_seconds` AND `filter`. Meta rejects a rule missing any of the three with code 100 / subcode 1713098 (\"Invalid rule JSON format\"), so a bad shape is a 400 here instead.  The pre-2018 flat shapes (`{url: ...}`, `{event: ...}`) are not accepted by Meta at all (subcode 1870029).  Example, visitors of /checkout in the last 30 days:  `{\"inclusions\":{\"operator\":\"or\",\"rules\":[{\"event_sources\":[{\"id\":\"<pixelId>\",\"type\":\"pixel\"}],\"retention_seconds\":2592000,\"filter\":{\"operator\":\"and\",\"filters\":[{\"field\":\"url\",\"operator\":\"i_contains\",\"value\":\"/checkout\"}]}}]}}`  Meta DERIVES `retention_days` from `retention_seconds` and stores `event_sources[].id` as a number, so a rule read back will not be byte-identical to the one you sent.  **For `meta_engagement`** the rule is forwarded verbatim and NOT validated: that type has two dialects (the `video` source uses a legacy flat array), so no single schema covers both.
 	Rule map[string]interface{} `json:"rule,omitempty"`
 	// Data source declaration for GDPR compliance (customer_list only)
-	CustomerFileSource *string `json:"customerFileSource,omitempty"`
+	CustomerFileSource   *string `json:"customerFileSource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadedOrDerivedAudience UploadedOrDerivedAudience
@@ -1307,6 +1307,11 @@ func (o UploadedOrDerivedAudience) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomerFileSource) {
 		toSerialize["customerFileSource"] = o.CustomerFileSource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1337,15 +1342,54 @@ func (o *UploadedOrDerivedAudience) UnmarshalJSON(data []byte) (err error) {
 
 	varUploadedOrDerivedAudience := _UploadedOrDerivedAudience{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadedOrDerivedAudience)
+	err = json.Unmarshal(data, &varUploadedOrDerivedAudience)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadedOrDerivedAudience(varUploadedOrDerivedAudience)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "matchRules")
+		delete(additionalProperties, "sourceType")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "lookbackDays")
+		delete(additionalProperties, "engagementSources")
+		delete(additionalProperties, "companies")
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "retentionDays")
+		delete(additionalProperties, "engagementSource")
+		delete(additionalProperties, "sourceId")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "sourceAudienceId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "ratio")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "sourceIds")
+		delete(additionalProperties, "identityId")
+		delete(additionalProperties, "identityType")
+		delete(additionalProperties, "identityAuthorizedBcId")
+		delete(additionalProperties, "engagerType")
+		delete(additionalProperties, "engagementType")
+		delete(additionalProperties, "engagementDomains")
+		delete(additionalProperties, "campaignIds")
+		delete(additionalProperties, "adIds")
+		delete(additionalProperties, "pinIds")
+		delete(additionalProperties, "urlContains")
+		delete(additionalProperties, "rule")
+		delete(additionalProperties, "customerFileSource")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

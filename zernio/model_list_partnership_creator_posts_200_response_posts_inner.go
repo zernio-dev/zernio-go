@@ -21,13 +21,16 @@ var _ MappedNullable = &ListPartnershipCreatorPosts200ResponsePostsInner{}
 
 // ListPartnershipCreatorPosts200ResponsePostsInner struct for ListPartnershipCreatorPosts200ResponsePostsInner
 type ListPartnershipCreatorPosts200ResponsePostsInner struct {
-	Id           *string    `json:"id,omitempty"`
-	Permalink    *string    `json:"permalink,omitempty"`
-	Caption      *string    `json:"caption,omitempty"`
-	MediaType    *string    `json:"mediaType,omitempty"`
-	ThumbnailUrl *string    `json:"thumbnailUrl,omitempty"`
-	PublishedAt  *time.Time `json:"publishedAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Permalink            *string    `json:"permalink,omitempty"`
+	Caption              *string    `json:"caption,omitempty"`
+	MediaType            *string    `json:"mediaType,omitempty"`
+	ThumbnailUrl         *string    `json:"thumbnailUrl,omitempty"`
+	PublishedAt          *time.Time `json:"publishedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPartnershipCreatorPosts200ResponsePostsInner ListPartnershipCreatorPosts200ResponsePostsInner
 
 // NewListPartnershipCreatorPosts200ResponsePostsInner instantiates a new ListPartnershipCreatorPosts200ResponsePostsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o ListPartnershipCreatorPosts200ResponsePostsInner) ToMap() (map[string]in
 	if !IsNil(o.PublishedAt) {
 		toSerialize["publishedAt"] = o.PublishedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPartnershipCreatorPosts200ResponsePostsInner) UnmarshalJSON(data []byte) (err error) {
+	varListPartnershipCreatorPosts200ResponsePostsInner := _ListPartnershipCreatorPosts200ResponsePostsInner{}
+
+	err = json.Unmarshal(data, &varListPartnershipCreatorPosts200ResponsePostsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPartnershipCreatorPosts200ResponsePostsInner(varListPartnershipCreatorPosts200ResponsePostsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "publishedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPartnershipCreatorPosts200ResponsePostsInner struct {

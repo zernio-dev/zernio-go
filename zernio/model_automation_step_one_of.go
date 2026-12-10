@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationStepOneOf{}
 
 // AutomationStepOneOf struct for AutomationStepOneOf
 type AutomationStepOneOf struct {
-	Id   *string `json:"id,omitempty"`
-	Type string  `json:"type"`
+	Id                   *string `json:"id,omitempty"`
+	Type                 string  `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf AutomationStepOneOf
@@ -116,6 +116,11 @@ func (o AutomationStepOneOf) ToMap() (map[string]interface{}, error) {
 		toSerialize["id"] = o.Id
 	}
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *AutomationStepOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf := _AutomationStepOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf)
+	err = json.Unmarshal(data, &varAutomationStepOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf(varAutomationStepOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

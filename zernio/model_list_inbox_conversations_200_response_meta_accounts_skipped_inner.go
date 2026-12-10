@@ -20,9 +20,12 @@ var _ MappedNullable = &ListInboxConversations200ResponseMetaAccountsSkippedInne
 
 // ListInboxConversations200ResponseMetaAccountsSkippedInner struct for ListInboxConversations200ResponseMetaAccountsSkippedInner
 type ListInboxConversations200ResponseMetaAccountsSkippedInner struct {
-	AccountId *string `json:"accountId,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200ResponseMetaAccountsSkippedInner ListInboxConversations200ResponseMetaAccountsSkippedInner
 
 // NewListInboxConversations200ResponseMetaAccountsSkippedInner instantiates a new ListInboxConversations200ResponseMetaAccountsSkippedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListInboxConversations200ResponseMetaAccountsSkippedInner) ToMap() (map[
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200ResponseMetaAccountsSkippedInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200ResponseMetaAccountsSkippedInner := _ListInboxConversations200ResponseMetaAccountsSkippedInner{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200ResponseMetaAccountsSkippedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200ResponseMetaAccountsSkippedInner(varListInboxConversations200ResponseMetaAccountsSkippedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200ResponseMetaAccountsSkippedInner struct {

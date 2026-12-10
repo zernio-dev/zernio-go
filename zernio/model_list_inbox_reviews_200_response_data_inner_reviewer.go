@@ -20,10 +20,13 @@ var _ MappedNullable = &ListInboxReviews200ResponseDataInnerReviewer{}
 
 // ListInboxReviews200ResponseDataInnerReviewer struct for ListInboxReviews200ResponseDataInnerReviewer
 type ListInboxReviews200ResponseDataInnerReviewer struct {
-	Id           NullableString `json:"id,omitempty"`
-	Name         *string        `json:"name,omitempty"`
-	ProfileImage NullableString `json:"profileImage,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	ProfileImage         NullableString `json:"profileImage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200ResponseDataInnerReviewer ListInboxReviews200ResponseDataInnerReviewer
 
 // NewListInboxReviews200ResponseDataInnerReviewer instantiates a new ListInboxReviews200ResponseDataInnerReviewer object
 // This constructor will assign default values to properties that have it defined,
@@ -179,7 +182,35 @@ func (o ListInboxReviews200ResponseDataInnerReviewer) ToMap() (map[string]interf
 	if o.ProfileImage.IsSet() {
 		toSerialize["profileImage"] = o.ProfileImage.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200ResponseDataInnerReviewer) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200ResponseDataInnerReviewer := _ListInboxReviews200ResponseDataInnerReviewer{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseDataInnerReviewer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200ResponseDataInnerReviewer(varListInboxReviews200ResponseDataInnerReviewer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profileImage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200ResponseDataInnerReviewer struct {

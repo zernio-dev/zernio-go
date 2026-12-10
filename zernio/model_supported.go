@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type Supported struct {
 	// The DNS provider's page that adds the record once the domain's owner approves it.
 	ApplyUrl string `json:"applyUrl"`
 	// The DNS provider, such as `Cloudflare`.
-	ProviderName string `json:"providerName"`
+	ProviderName         string `json:"providerName"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Supported Supported
@@ -137,6 +137,11 @@ func (o Supported) ToMap() (map[string]interface{}, error) {
 	toSerialize["supported"] = o.Supported
 	toSerialize["applyUrl"] = o.ApplyUrl
 	toSerialize["providerName"] = o.ProviderName
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *Supported) UnmarshalJSON(data []byte) (err error) {
 
 	varSupported := _Supported{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSupported)
+	err = json.Unmarshal(data, &varSupported)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Supported(varSupported)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "supported")
+		delete(additionalProperties, "applyUrl")
+		delete(additionalProperties, "providerName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

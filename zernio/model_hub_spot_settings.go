@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -45,7 +44,8 @@ type HubSpotSettings struct {
 	// Whether closed-won deals count as sales on the ad campaign that brought their contact, in campaign results and ad rules.
 	UseDealsAsResults bool `json:"useDealsAsResults"`
 	// Which contacts count as qualified leads, or null when it was never set.
-	QualifiedLeads NullableHubSpotQualifiedLeads `json:"qualifiedLeads,omitempty"`
+	QualifiedLeads       NullableHubSpotQualifiedLeads `json:"qualifiedLeads,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HubSpotSettings HubSpotSettings
@@ -437,6 +437,11 @@ func (o HubSpotSettings) ToMap() (map[string]interface{}, error) {
 	if o.QualifiedLeads.IsSet() {
 		toSerialize["qualifiedLeads"] = o.QualifiedLeads.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -475,15 +480,32 @@ func (o *HubSpotSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varHubSpotSettings := _HubSpotSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHubSpotSettings)
+	err = json.Unmarshal(data, &varHubSpotSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HubSpotSettings(varHubSpotSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "hubId")
+		delete(additionalProperties, "hubDomain")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "syncContacts")
+		delete(additionalProperties, "logMessages")
+		delete(additionalProperties, "logDeliveryStatus")
+		delete(additionalProperties, "contactDefaults")
+		delete(additionalProperties, "syncIssue")
+		delete(additionalProperties, "reportDeals")
+		delete(additionalProperties, "useDealsAsResults")
+		delete(additionalProperties, "qualifiedLeads")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

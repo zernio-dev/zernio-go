@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateInboxConversationRequestTemplateCardsInnerHeaderMedia struct {
 	// Public URL of the asset to send. Must be reachable without auth.
 	Link *string `json:"link,omitempty"`
 	// A Meta media id (from the media upload endpoint), as an alternative to link.
-	Id *string `json:"id,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequestTemplateCardsInnerHeaderMedia CreateInboxConversationRequestTemplateCardsInnerHeaderMedia
@@ -155,6 +155,11 @@ func (o CreateInboxConversationRequestTemplateCardsInnerHeaderMedia) ToMap() (ma
 	if !IsNil(o.Id) {
 		toSerialize["id"] = o.Id
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *CreateInboxConversationRequestTemplateCardsInnerHeaderMedia) UnmarshalJ
 
 	varCreateInboxConversationRequestTemplateCardsInnerHeaderMedia := _CreateInboxConversationRequestTemplateCardsInnerHeaderMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequestTemplateCardsInnerHeaderMedia)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequestTemplateCardsInnerHeaderMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequestTemplateCardsInnerHeaderMedia(varCreateInboxConversationRequestTemplateCardsInnerHeaderMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

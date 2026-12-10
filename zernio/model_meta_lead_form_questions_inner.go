@@ -33,7 +33,10 @@ type MetaLeadFormQuestionsInner struct {
 	ConditionalQuestionsChoices []map[string]interface{} `json:"conditional_questions_choices,omitempty"`
 	// READ-ONLY. Questions revealed by the conditional group.
 	DependentConditionalQuestions []map[string]interface{} `json:"dependent_conditional_questions,omitempty"`
+	AdditionalProperties          map[string]interface{}
 }
+
+type _MetaLeadFormQuestionsInner MetaLeadFormQuestionsInner
 
 // NewMetaLeadFormQuestionsInner instantiates a new MetaLeadFormQuestionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -377,7 +380,41 @@ func (o MetaLeadFormQuestionsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DependentConditionalQuestions) {
 		toSerialize["dependent_conditional_questions"] = o.DependentConditionalQuestions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaLeadFormQuestionsInner) UnmarshalJSON(data []byte) (err error) {
+	varMetaLeadFormQuestionsInner := _MetaLeadFormQuestionsInner{}
+
+	err = json.Unmarshal(data, &varMetaLeadFormQuestionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadFormQuestionsInner(varMetaLeadFormQuestionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "inline_context")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "conditional_questions_group_id")
+		delete(additionalProperties, "conditional_questions_choices")
+		delete(additionalProperties, "dependent_conditional_questions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaLeadFormQuestionsInner struct {

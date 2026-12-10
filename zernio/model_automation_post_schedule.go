@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type AutomationPostSchedule struct {
 	// Runs from this time on.
 	StartsAt *time.Time `json:"startsAt,omitempty"`
 	// Stops running after this time.
-	EndsAt *time.Time `json:"endsAt,omitempty"`
+	EndsAt               *time.Time `json:"endsAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationPostSchedule AutomationPostSchedule
@@ -182,6 +182,11 @@ func (o AutomationPostSchedule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EndsAt) {
 		toSerialize["endsAt"] = o.EndsAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *AutomationPostSchedule) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationPostSchedule := _AutomationPostSchedule{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationPostSchedule)
+	err = json.Unmarshal(data, &varAutomationPostSchedule)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationPostSchedule(varAutomationPostSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "every")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

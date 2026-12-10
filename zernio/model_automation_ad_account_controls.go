@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,7 +32,8 @@ type AutomationAdAccountControls struct {
 	Paused   bool         `json:"paused"`
 	PausedAt NullableTime `json:"pausedAt"`
 	// The most automations may raise budgets on this ad account in any 24 hours, in the ad account's currency. Null when there is no limit.
-	DailyRaiseLimit NullableFloat32 `json:"dailyRaiseLimit"`
+	DailyRaiseLimit      NullableFloat32 `json:"dailyRaiseLimit"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAdAccountControls AutomationAdAccountControls
@@ -227,6 +227,11 @@ func (o AutomationAdAccountControls) ToMap() (map[string]interface{}, error) {
 	toSerialize["paused"] = o.Paused
 	toSerialize["pausedAt"] = o.PausedAt.Get()
 	toSerialize["dailyRaiseLimit"] = o.DailyRaiseLimit.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -259,15 +264,25 @@ func (o *AutomationAdAccountControls) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAdAccountControls := _AutomationAdAccountControls{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAdAccountControls)
+	err = json.Unmarshal(data, &varAutomationAdAccountControls)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAdAccountControls(varAutomationAdAccountControls)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "paused")
+		delete(additionalProperties, "pausedAt")
+		delete(additionalProperties, "dailyRaiseLimit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateAiProviderFallback200Response{}
 
 // UpdateAiProviderFallback200Response struct for UpdateAiProviderFallback200Response
 type UpdateAiProviderFallback200Response struct {
-	WorkspaceFallback bool `json:"workspaceFallback"`
+	WorkspaceFallback    bool `json:"workspaceFallback"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAiProviderFallback200Response UpdateAiProviderFallback200Response
@@ -80,6 +80,11 @@ func (o UpdateAiProviderFallback200Response) MarshalJSON() ([]byte, error) {
 func (o UpdateAiProviderFallback200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["workspaceFallback"] = o.WorkspaceFallback
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UpdateAiProviderFallback200Response) UnmarshalJSON(data []byte) (err er
 
 	varUpdateAiProviderFallback200Response := _UpdateAiProviderFallback200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAiProviderFallback200Response)
+	err = json.Unmarshal(data, &varUpdateAiProviderFallback200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAiProviderFallback200Response(varUpdateAiProviderFallback200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "workspaceFallback")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

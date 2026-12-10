@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type WebhookPayloadWhatsAppAccountStatusUpdatedStatus struct {
 	// DISABLED_UPDATE only (for example DISABLE, REINSTATE).
 	BanState NullableString `json:"banState"`
 	// DISABLED_UPDATE only, as Meta sent it (for example \"September 23, 2026\").
-	BanDate NullableString `json:"banDate"`
+	BanDate              NullableString `json:"banDate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppAccountStatusUpdatedStatus WebhookPayloadWhatsAppAccountStatusUpdatedStatus
@@ -257,6 +257,11 @@ func (o WebhookPayloadWhatsAppAccountStatusUpdatedStatus) ToMap() (map[string]in
 	toSerialize["restrictions"] = o.Restrictions
 	toSerialize["banState"] = o.BanState.Get()
 	toSerialize["banDate"] = o.BanDate.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -290,15 +295,26 @@ func (o *WebhookPayloadWhatsAppAccountStatusUpdatedStatus) UnmarshalJSON(data []
 
 	varWebhookPayloadWhatsAppAccountStatusUpdatedStatus := _WebhookPayloadWhatsAppAccountStatusUpdatedStatus{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppAccountStatusUpdatedStatus)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppAccountStatusUpdatedStatus)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppAccountStatusUpdatedStatus(varWebhookPayloadWhatsAppAccountStatusUpdatedStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "metaEvent")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "violationType")
+		delete(additionalProperties, "restrictions")
+		delete(additionalProperties, "banState")
+		delete(additionalProperties, "banDate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

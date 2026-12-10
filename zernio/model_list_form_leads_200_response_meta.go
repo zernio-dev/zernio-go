@@ -27,9 +27,12 @@ type ListFormLeads200ResponseMeta struct {
 	// persisted: leads stored from the webhook and the recovery pass. live: read from Meta because none are stored for this form yet, or because content is not retained.
 	Source *string `json:"source,omitempty"`
 	// For persisted leads, when the recovery pass last ran for the Page, failed or parked passes included (null before the first one). It does not prove every lead is stored. For live reads, when Meta was read.
-	LastCheckedAt NullableTime `json:"lastCheckedAt,omitempty"`
-	LastUpdated   *time.Time   `json:"lastUpdated,omitempty"`
+	LastCheckedAt        NullableTime `json:"lastCheckedAt,omitempty"`
+	LastUpdated          *time.Time   `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListFormLeads200ResponseMeta ListFormLeads200ResponseMeta
 
 // NewListFormLeads200ResponseMeta instantiates a new ListFormLeads200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o ListFormLeads200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListFormLeads200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListFormLeads200ResponseMeta := _ListFormLeads200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListFormLeads200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListFormLeads200ResponseMeta(varListFormLeads200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "lastCheckedAt")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListFormLeads200ResponseMeta struct {

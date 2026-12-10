@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateWhatsAppTemplateRequestLibraryTemplateButtonInputs
 
 // CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl struct for CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl
 type CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl struct {
-	BaseUrl *string `json:"base_url,omitempty"`
+	BaseUrl              *string `json:"base_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl
 
 // NewCreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl instantiates a new CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl) ToMap(
 	if !IsNil(o.BaseUrl) {
 		toSerialize["base_url"] = o.BaseUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl := _CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl(varCreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "base_url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInnerUrl struct {

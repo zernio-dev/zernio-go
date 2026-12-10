@@ -20,9 +20,12 @@ var _ MappedNullable = &DeleteAdCreative200Response{}
 
 // DeleteAdCreative200Response struct for DeleteAdCreative200Response
 type DeleteAdCreative200Response struct {
-	CreativeId *string `json:"creativeId,omitempty"`
-	Message    *string `json:"message,omitempty"`
+	CreativeId           *string `json:"creativeId,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteAdCreative200Response DeleteAdCreative200Response
 
 // NewDeleteAdCreative200Response instantiates a new DeleteAdCreative200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o DeleteAdCreative200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteAdCreative200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteAdCreative200Response := _DeleteAdCreative200Response{}
+
+	err = json.Unmarshal(data, &varDeleteAdCreative200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteAdCreative200Response(varDeleteAdCreative200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "creativeId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteAdCreative200Response struct {

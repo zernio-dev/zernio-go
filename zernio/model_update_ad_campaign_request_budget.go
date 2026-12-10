@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UpdateAdCampaignRequestBudget{}
 // UpdateAdCampaignRequestBudget Meta CBO, Google daily, or OpenAI Ads or Reddit Ads daily or lifetime campaign budget, in whole currency units.
 type UpdateAdCampaignRequestBudget struct {
 	// Budget amount in the ad account's currency
-	Amount float32 `json:"amount"`
-	Type   string  `json:"type"`
+	Amount               float32 `json:"amount"`
+	Type                 string  `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdCampaignRequestBudget UpdateAdCampaignRequestBudget
@@ -108,6 +108,11 @@ func (o UpdateAdCampaignRequestBudget) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amount"] = o.Amount
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UpdateAdCampaignRequestBudget) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdCampaignRequestBudget := _UpdateAdCampaignRequestBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdCampaignRequestBudget)
+	err = json.Unmarshal(data, &varUpdateAdCampaignRequestBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdCampaignRequestBudget(varUpdateAdCampaignRequestBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

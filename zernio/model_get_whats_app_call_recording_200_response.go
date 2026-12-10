@@ -22,8 +22,11 @@ var _ MappedNullable = &GetWhatsAppCallRecording200Response{}
 type GetWhatsAppCallRecording200Response struct {
 	Url NullableString `json:"url,omitempty"`
 	// True when this team does not retain content: no recording is stored, and `url` is null. Use the `call.recording_ready` webhook.
-	ContentNotRetained *bool `json:"contentNotRetained,omitempty"`
+	ContentNotRetained   *bool `json:"contentNotRetained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppCallRecording200Response GetWhatsAppCallRecording200Response
 
 // NewGetWhatsAppCallRecording200Response instantiates a new GetWhatsAppCallRecording200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o GetWhatsAppCallRecording200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ContentNotRetained) {
 		toSerialize["contentNotRetained"] = o.ContentNotRetained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppCallRecording200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppCallRecording200Response := _GetWhatsAppCallRecording200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppCallRecording200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppCallRecording200Response(varGetWhatsAppCallRecording200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "contentNotRetained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppCallRecording200Response struct {

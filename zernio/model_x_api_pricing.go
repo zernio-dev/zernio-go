@@ -29,8 +29,11 @@ type XApiPricing struct {
 	// Rollup of operations grouped by their per-call price.
 	Tiers []XApiPricingTiersInner `json:"tiers,omitempty"`
 	// Flat list of every X operation Zernio can perform, with its rate.
-	Operations []XApiOperation `json:"operations,omitempty"`
+	Operations           []XApiOperation `json:"operations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _XApiPricing XApiPricing
 
 // NewXApiPricing instantiates a new XApiPricing object
 // This constructor will assign default values to properties that have it defined,
@@ -269,7 +272,38 @@ func (o XApiPricing) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Operations) {
 		toSerialize["operations"] = o.Operations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *XApiPricing) UnmarshalJSON(data []byte) (err error) {
+	varXApiPricing := _XApiPricing{}
+
+	err = json.Unmarshal(data, &varXApiPricing)
+
+	if err != nil {
+		return err
+	}
+
+	*o = XApiPricing(varXApiPricing)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "markup")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "lastVerified")
+		delete(additionalProperties, "tiers")
+		delete(additionalProperties, "operations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableXApiPricing struct {

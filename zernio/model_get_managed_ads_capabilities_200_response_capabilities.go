@@ -33,8 +33,11 @@ type GetManagedAdsCapabilities200ResponseCapabilities struct {
 	UnavailableMerchantCenter *bool                                                           `json:"unavailableMerchantCenter,omitempty"`
 	ReservedBuying            *GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying `json:"reservedBuying,omitempty"`
 	// The kinds of ad changes the Zernio check reviews before they go live.
-	CheckedChanges []string `json:"checkedChanges,omitempty"`
+	CheckedChanges       []string `json:"checkedChanges,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetManagedAdsCapabilities200ResponseCapabilities GetManagedAdsCapabilities200ResponseCapabilities
 
 // NewGetManagedAdsCapabilities200ResponseCapabilities instantiates a new GetManagedAdsCapabilities200ResponseCapabilities object
 // This constructor will assign default values to properties that have it defined,
@@ -413,7 +416,42 @@ func (o GetManagedAdsCapabilities200ResponseCapabilities) ToMap() (map[string]in
 	if !IsNil(o.CheckedChanges) {
 		toSerialize["checkedChanges"] = o.CheckedChanges
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetManagedAdsCapabilities200ResponseCapabilities) UnmarshalJSON(data []byte) (err error) {
+	varGetManagedAdsCapabilities200ResponseCapabilities := _GetManagedAdsCapabilities200ResponseCapabilities{}
+
+	err = json.Unmarshal(data, &varGetManagedAdsCapabilities200ResponseCapabilities)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetManagedAdsCapabilities200ResponseCapabilities(varGetManagedAdsCapabilities200ResponseCapabilities)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "unavailableSpecialAdCategories")
+		delete(additionalProperties, "unavailableSpecialAdCategoriesMessage")
+		delete(additionalProperties, "unavailableCountries")
+		delete(additionalProperties, "unavailableCountryGroups")
+		delete(additionalProperties, "unavailableCountriesMessage")
+		delete(additionalProperties, "unavailableCampaignTypes")
+		delete(additionalProperties, "unavailableCampaignTypesMessage")
+		delete(additionalProperties, "unavailableMerchantCenter")
+		delete(additionalProperties, "reservedBuying")
+		delete(additionalProperties, "checkedChanges")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetManagedAdsCapabilities200ResponseCapabilities struct {

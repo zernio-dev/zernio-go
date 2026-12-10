@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ProfileCallLimitsResponse{}
 
 // ProfileCallLimitsResponse struct for ProfileCallLimitsResponse
 type ProfileCallLimitsResponse struct {
-	ProfileId string                           `json:"profileId"`
-	Profile   ProfileCallLimitsResponseProfile `json:"profile"`
-	Team      ProfileCallLimitsResponseTeam    `json:"team"`
+	ProfileId            string                           `json:"profileId"`
+	Profile              ProfileCallLimitsResponseProfile `json:"profile"`
+	Team                 ProfileCallLimitsResponseTeam    `json:"team"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ProfileCallLimitsResponse ProfileCallLimitsResponse
@@ -134,6 +134,11 @@ func (o ProfileCallLimitsResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["profile"] = o.Profile
 	toSerialize["team"] = o.Team
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ProfileCallLimitsResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varProfileCallLimitsResponse := _ProfileCallLimitsResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varProfileCallLimitsResponse)
+	err = json.Unmarshal(data, &varProfileCallLimitsResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ProfileCallLimitsResponse(varProfileCallLimitsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "team")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

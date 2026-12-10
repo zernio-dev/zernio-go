@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateGoogleBusinessServices200Response{}
 
 // UpdateGoogleBusinessServices200Response struct for UpdateGoogleBusinessServices200Response
 type UpdateGoogleBusinessServices200Response struct {
-	Success  *bool                    `json:"success,omitempty"`
-	Services []map[string]interface{} `json:"services,omitempty"`
+	Success              *bool                    `json:"success,omitempty"`
+	Services             []map[string]interface{} `json:"services,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessServices200Response UpdateGoogleBusinessServices200Response
 
 // NewUpdateGoogleBusinessServices200Response instantiates a new UpdateGoogleBusinessServices200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateGoogleBusinessServices200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Services) {
 		toSerialize["services"] = o.Services
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessServices200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessServices200Response := _UpdateGoogleBusinessServices200Response{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessServices200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessServices200Response(varUpdateGoogleBusinessServices200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "services")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessServices200Response struct {

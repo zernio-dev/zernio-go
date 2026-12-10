@@ -24,8 +24,11 @@ type GetPhoneNumberRemediation200Response struct {
 	NumberType    *string        `json:"numberType,omitempty"`
 	DeclineReason NullableString `json:"declineReason,omitempty"`
 	// Same field shape as GET /v1/phone-numbers/kyc.
-	Fields []map[string]interface{} `json:"fields,omitempty"`
+	Fields               []map[string]interface{} `json:"fields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberRemediation200Response GetPhoneNumberRemediation200Response
 
 // NewGetPhoneNumberRemediation200Response instantiates a new GetPhoneNumberRemediation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o GetPhoneNumberRemediation200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Fields) {
 		toSerialize["fields"] = o.Fields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberRemediation200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberRemediation200Response := _GetPhoneNumberRemediation200Response{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberRemediation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberRemediation200Response(varGetPhoneNumberRemediation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberRemediation200Response struct {

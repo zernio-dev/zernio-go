@@ -28,7 +28,10 @@ type PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber struct {
 	ProvisionedAt          *time.Time `json:"provisionedAt,omitempty"`
 	MetaPreverifiedId      *string    `json:"metaPreverifiedId,omitempty"`
 	MetaVerificationStatus *string    `json:"metaVerificationStatus,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber
 
 // NewPurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber instantiates a new PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber) ToMap() (map[str
 	if !IsNil(o.MetaVerificationStatus) {
 		toSerialize["metaVerificationStatus"] = o.MetaVerificationStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber) UnmarshalJSON(data []byte) (err error) {
+	varPurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber := _PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber{}
+
+	err = json.Unmarshal(data, &varPurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber(varPurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "provisionedAt")
+		delete(additionalProperties, "metaPreverifiedId")
+		delete(additionalProperties, "metaVerificationStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchaseWhatsAppPhoneNumber200ResponseOneOfPhoneNumber struct {

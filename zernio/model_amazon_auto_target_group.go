@@ -20,9 +20,12 @@ var _ MappedNullable = &AmazonAutoTargetGroup{}
 
 // AmazonAutoTargetGroup struct for AmazonAutoTargetGroup
 type AmazonAutoTargetGroup struct {
-	Enabled *bool    `json:"enabled,omitempty"`
-	Bid     *float32 `json:"bid,omitempty"`
+	Enabled              *bool    `json:"enabled,omitempty"`
+	Bid                  *float32 `json:"bid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AmazonAutoTargetGroup AmazonAutoTargetGroup
 
 // NewAmazonAutoTargetGroup instantiates a new AmazonAutoTargetGroup object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AmazonAutoTargetGroup) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Bid) {
 		toSerialize["bid"] = o.Bid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AmazonAutoTargetGroup) UnmarshalJSON(data []byte) (err error) {
+	varAmazonAutoTargetGroup := _AmazonAutoTargetGroup{}
+
+	err = json.Unmarshal(data, &varAmazonAutoTargetGroup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AmazonAutoTargetGroup(varAmazonAutoTargetGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "bid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAmazonAutoTargetGroup struct {

@@ -25,9 +25,12 @@ type CommerceMenuItem struct {
 	Type  *string        `json:"type,omitempty"`
 	Url   NullableString `json:"url,omitempty"`
 	// The linked product, collection, page, blog, article or metaobject id.
-	ResourceId NullableString     `json:"resourceId,omitempty"`
-	Items      []CommerceMenuItem `json:"items,omitempty"`
+	ResourceId           NullableString     `json:"resourceId,omitempty"`
+	Items                []CommerceMenuItem `json:"items,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceMenuItem CommerceMenuItem
 
 // NewCommerceMenuItem instantiates a new CommerceMenuItem object
 // This constructor will assign default values to properties that have it defined,
@@ -299,7 +302,38 @@ func (o CommerceMenuItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Items) {
 		toSerialize["items"] = o.Items
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceMenuItem) UnmarshalJSON(data []byte) (err error) {
+	varCommerceMenuItem := _CommerceMenuItem{}
+
+	err = json.Unmarshal(data, &varCommerceMenuItem)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceMenuItem(varCommerceMenuItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "resourceId")
+		delete(additionalProperties, "items")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceMenuItem struct {

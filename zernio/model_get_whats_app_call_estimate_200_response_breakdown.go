@@ -28,8 +28,11 @@ type GetWhatsAppCallEstimate200ResponseBreakdown struct {
 	// Estimated amount Zernio bills you = Telnyx leg + recording (excludes Meta).
 	BillableCostUSD *float32 `json:"billableCostUSD,omitempty"`
 	// Estimated full cost incl. the Meta portion you pay directly. Display only.
-	TotalCostUSD *float32 `json:"totalCostUSD,omitempty"`
+	TotalCostUSD         *float32 `json:"totalCostUSD,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppCallEstimate200ResponseBreakdown GetWhatsAppCallEstimate200ResponseBreakdown
 
 // NewGetWhatsAppCallEstimate200ResponseBreakdown instantiates a new GetWhatsAppCallEstimate200ResponseBreakdown object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o GetWhatsAppCallEstimate200ResponseBreakdown) ToMap() (map[string]interfa
 	if !IsNil(o.TotalCostUSD) {
 		toSerialize["totalCostUSD"] = o.TotalCostUSD
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppCallEstimate200ResponseBreakdown) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppCallEstimate200ResponseBreakdown := _GetWhatsAppCallEstimate200ResponseBreakdown{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppCallEstimate200ResponseBreakdown)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppCallEstimate200ResponseBreakdown(varGetWhatsAppCallEstimate200ResponseBreakdown)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metaMinutes")
+		delete(additionalProperties, "metaCostUSD")
+		delete(additionalProperties, "telnyxCostUSD")
+		delete(additionalProperties, "recordingCostUSD")
+		delete(additionalProperties, "billableCostUSD")
+		delete(additionalProperties, "totalCostUSD")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppCallEstimate200ResponseBreakdown struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &GetCampaignDraft200Response{}
 type GetCampaignDraft200Response struct {
 	Draft CampaignDraft `json:"draft"`
 	// Every version of the chain, newest first.
-	Versions []CampaignDraft `json:"versions"`
+	Versions             []CampaignDraft `json:"versions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCampaignDraft200Response GetCampaignDraft200Response
@@ -108,6 +108,11 @@ func (o GetCampaignDraft200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["draft"] = o.Draft
 	toSerialize["versions"] = o.Versions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *GetCampaignDraft200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetCampaignDraft200Response := _GetCampaignDraft200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCampaignDraft200Response)
+	err = json.Unmarshal(data, &varGetCampaignDraft200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCampaignDraft200Response(varGetCampaignDraft200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "draft")
+		delete(additionalProperties, "versions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

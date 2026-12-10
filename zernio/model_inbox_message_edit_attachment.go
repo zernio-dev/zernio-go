@@ -20,10 +20,13 @@ var _ MappedNullable = &InboxMessageEditAttachment{}
 
 // InboxMessageEditAttachment Attachment snapshot inside an edit-history entry.
 type InboxMessageEditAttachment struct {
-	Type    *string                `json:"type,omitempty"`
-	Url     *string                `json:"url,omitempty"`
-	Payload map[string]interface{} `json:"payload,omitempty"`
+	Type                 *string                `json:"type,omitempty"`
+	Url                  *string                `json:"url,omitempty"`
+	Payload              map[string]interface{} `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InboxMessageEditAttachment InboxMessageEditAttachment
 
 // NewInboxMessageEditAttachment instantiates a new InboxMessageEditAttachment object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o InboxMessageEditAttachment) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InboxMessageEditAttachment) UnmarshalJSON(data []byte) (err error) {
+	varInboxMessageEditAttachment := _InboxMessageEditAttachment{}
+
+	err = json.Unmarshal(data, &varInboxMessageEditAttachment)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InboxMessageEditAttachment(varInboxMessageEditAttachment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInboxMessageEditAttachment struct {

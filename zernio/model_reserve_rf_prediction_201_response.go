@@ -23,8 +23,11 @@ type ReserveRfPrediction201Response struct {
 	AdAccountId *string       `json:"adAccountId,omitempty"`
 	Prediction  *RfPrediction `json:"prediction,omitempty"`
 	// Present only when the reserve succeeded but its details could not be read back from Meta. `prediction` then holds only `predictionId`: the reservation exists, so use it or release it with DELETE.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReserveRfPrediction201Response ReserveRfPrediction201Response
 
 // NewReserveRfPrediction201Response instantiates a new ReserveRfPrediction201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ReserveRfPrediction201Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReserveRfPrediction201Response) UnmarshalJSON(data []byte) (err error) {
+	varReserveRfPrediction201Response := _ReserveRfPrediction201Response{}
+
+	err = json.Unmarshal(data, &varReserveRfPrediction201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReserveRfPrediction201Response(varReserveRfPrediction201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "prediction")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReserveRfPrediction201Response struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &ProductSeo{}
 
 // ProductSeo struct for ProductSeo
 type ProductSeo struct {
-	Title       NullableString `json:"title,omitempty"`
-	Description NullableString `json:"description,omitempty"`
+	Title                NullableString `json:"title,omitempty"`
+	Description          NullableString `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ProductSeo ProductSeo
 
 // NewProductSeo instantiates a new ProductSeo object
 // This constructor will assign default values to properties that have it defined,
@@ -143,7 +146,34 @@ func (o ProductSeo) ToMap() (map[string]interface{}, error) {
 	if o.Description.IsSet() {
 		toSerialize["description"] = o.Description.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ProductSeo) UnmarshalJSON(data []byte) (err error) {
+	varProductSeo := _ProductSeo{}
+
+	err = json.Unmarshal(data, &varProductSeo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ProductSeo(varProductSeo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProductSeo struct {

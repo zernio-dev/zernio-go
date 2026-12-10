@@ -66,8 +66,11 @@ type GetInboxConversationMessages200ResponseMessagesInner struct {
 	// Platform-specific extras. Free-form, but commonly includes:  - `quotedMessageId`: the `id` of the message this one replies to (delivered as `message.platformMessageId` on webhooks). - `waInteractive`: a compact descriptor of WhatsApp interactive content sent (buttons / list / cta_url / flow / location_request). - `metaInteractive`: outgoing Instagram/Facebook buttons, quickReplies and template, as sent. - `templateName` / `templateLanguage` / `templateHeader` / `templateFooter` / `templateButtons`: on a WhatsApp template send, the template identity plus its rendered header (`{ format, text?, mediaUrl? }`), footer and buttons (`[{ type, text?, url?, phoneNumber? }]`); `text` is the body only. - `interactiveType` / `interactiveId`: for inbound interactive taps. - `source`: where the message reached us from, not who produced it (read `sentVia` for that). `whatsapp_business_app` / `coexistence_history` on a WhatsApp Coexistence number, `bulk-api` on a POST /v1/whatsapp/bulk send. - `deliveryChannel`: on an outgoing iMessage, the channel of the latest delivery status (`imessage`, `sms`, `rcs` or `whatsapp`). A message delivered on `imessage` turns `failed` when the provider then reports its `sms` fallback failed.
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// Which Zernio surface produced this outgoing message: `human` (an operator in the Zernio inbox), `api` (a call to this API), `broadcast`, `sequence`, `workflow`, `comment_automation`, or `bulk-api` (POST /v1/whatsapp/bulk). Same vocabulary as the `source` filter on the inbox analytics endpoints.  Always present, and `null` whenever the lineage is unknown: every incoming message, any outgoing message sent from the platform's own app, and every message stored before this field shipped (2026-08). Existing messages are NOT backfilled, so treat `null` as \"unknown\", never as \"sent by a human\".
-	SentVia NullableString `json:"sentVia,omitempty"`
+	SentVia              NullableString `json:"sentVia,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationMessages200ResponseMessagesInner GetInboxConversationMessages200ResponseMessagesInner
 
 // NewGetInboxConversationMessages200ResponseMessagesInner instantiates a new GetInboxConversationMessages200ResponseMessagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -1267,7 +1270,62 @@ func (o GetInboxConversationMessages200ResponseMessagesInner) ToMap() (map[strin
 	if o.SentVia.IsSet() {
 		toSerialize["sentVia"] = o.SentVia.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationMessages200ResponseMessagesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationMessages200ResponseMessagesInner := _GetInboxConversationMessages200ResponseMessagesInner{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationMessages200ResponseMessagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationMessages200ResponseMessagesInner(varGetInboxConversationMessages200ResponseMessagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "senderId")
+		delete(additionalProperties, "senderName")
+		delete(additionalProperties, "senderVerifiedType")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "storyReply")
+		delete(additionalProperties, "isStoryMention")
+		delete(additionalProperties, "noRenderableContent")
+		delete(additionalProperties, "isEdited")
+		delete(additionalProperties, "editedAt")
+		delete(additionalProperties, "editCount")
+		delete(additionalProperties, "editHistory")
+		delete(additionalProperties, "isDeleted")
+		delete(additionalProperties, "deletedAt")
+		delete(additionalProperties, "deliveryStatus")
+		delete(additionalProperties, "deliveredAt")
+		delete(additionalProperties, "readAt")
+		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "deliveryError")
+		delete(additionalProperties, "reactions")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "sentVia")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationMessages200ResponseMessagesInner struct {

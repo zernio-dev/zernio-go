@@ -20,9 +20,12 @@ var _ MappedNullable = &ListWhatsAppGroupChats200Response{}
 
 // ListWhatsAppGroupChats200Response struct for ListWhatsAppGroupChats200Response
 type ListWhatsAppGroupChats200Response struct {
-	Groups []ListWhatsAppGroupChats200ResponseGroupsInner `json:"groups,omitempty"`
-	Paging *ListWhatsAppGroupChats200ResponsePaging       `json:"paging,omitempty"`
+	Groups               []ListWhatsAppGroupChats200ResponseGroupsInner `json:"groups,omitempty"`
+	Paging               *ListWhatsAppGroupChats200ResponsePaging       `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppGroupChats200Response ListWhatsAppGroupChats200Response
 
 // NewListWhatsAppGroupChats200Response instantiates a new ListWhatsAppGroupChats200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListWhatsAppGroupChats200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppGroupChats200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppGroupChats200Response := _ListWhatsAppGroupChats200Response{}
+
+	err = json.Unmarshal(data, &varListWhatsAppGroupChats200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppGroupChats200Response(varListWhatsAppGroupChats200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppGroupChats200Response struct {

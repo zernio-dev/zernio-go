@@ -21,11 +21,14 @@ var _ MappedNullable = &SendConversions200ResponseQueuedInner{}
 // SendConversions200ResponseQueuedInner struct for SendConversions200ResponseQueuedInner
 type SendConversions200ResponseQueuedInner struct {
 	// Index into the submitted events array.
-	EventIndex *int32                                     `json:"eventIndex,omitempty"`
-	EventId    *string                                    `json:"eventId,omitempty"`
-	Message    *string                                    `json:"message,omitempty"`
-	Code       *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
+	EventIndex           *int32                                     `json:"eventIndex,omitempty"`
+	EventId              *string                                    `json:"eventId,omitempty"`
+	Message              *string                                    `json:"message,omitempty"`
+	Code                 *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendConversions200ResponseQueuedInner SendConversions200ResponseQueuedInner
 
 // NewSendConversions200ResponseQueuedInner instantiates a new SendConversions200ResponseQueuedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o SendConversions200ResponseQueuedInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendConversions200ResponseQueuedInner) UnmarshalJSON(data []byte) (err error) {
+	varSendConversions200ResponseQueuedInner := _SendConversions200ResponseQueuedInner{}
+
+	err = json.Unmarshal(data, &varSendConversions200ResponseQueuedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendConversions200ResponseQueuedInner(varSendConversions200ResponseQueuedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventIndex")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendConversions200ResponseQueuedInner struct {

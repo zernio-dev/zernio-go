@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateLead200Response{}
 
 // UpdateLead200Response struct for UpdateLead200Response
 type UpdateLead200Response struct {
-	Status *string `json:"status,omitempty"`
-	Lead   *AdLead `json:"lead,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Lead                 *AdLead `json:"lead,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateLead200Response UpdateLead200Response
 
 // NewUpdateLead200Response instantiates a new UpdateLead200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateLead200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Lead) {
 		toSerialize["lead"] = o.Lead
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateLead200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateLead200Response := _UpdateLead200Response{}
+
+	err = json.Unmarshal(data, &varUpdateLead200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateLead200Response(varUpdateLead200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "lead")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateLead200Response struct {

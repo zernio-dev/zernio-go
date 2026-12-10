@@ -22,8 +22,11 @@ var _ MappedNullable = &CreateApiKey201Response{}
 type CreateApiKey201Response struct {
 	Message *string `json:"message,omitempty"`
 	// The key requested with `apiKey`. Null when the workspace was created but the key was not; `apiKeyError` then says so.
-	ApiKey NullableApiKey `json:"apiKey,omitempty"`
+	ApiKey               NullableApiKey `json:"apiKey,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateApiKey201Response CreateApiKey201Response
 
 // NewCreateApiKey201Response instantiates a new CreateApiKey201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o CreateApiKey201Response) ToMap() (map[string]interface{}, error) {
 	if o.ApiKey.IsSet() {
 		toSerialize["apiKey"] = o.ApiKey.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateApiKey201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateApiKey201Response := _CreateApiKey201Response{}
+
+	err = json.Unmarshal(data, &varCreateApiKey201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateApiKey201Response(varCreateApiKey201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "apiKey")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateApiKey201Response struct {

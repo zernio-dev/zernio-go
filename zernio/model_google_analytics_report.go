@@ -32,8 +32,11 @@ type GoogleAnalyticsReport struct {
 	// Google report metadata (currency, time zone, sampling and thresholding flags).
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// Google quota left on this property after the request (tokens per day and per hour, concurrent requests). Cached responses carry the quota from when they were fetched.
-	PropertyQuota map[string]interface{} `json:"propertyQuota,omitempty"`
+	PropertyQuota        map[string]interface{} `json:"propertyQuota,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAnalyticsReport GoogleAnalyticsReport
 
 // NewGoogleAnalyticsReport instantiates a new GoogleAnalyticsReport object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o GoogleAnalyticsReport) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PropertyQuota) {
 		toSerialize["propertyQuota"] = o.PropertyQuota
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAnalyticsReport) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAnalyticsReport := _GoogleAnalyticsReport{}
+
+	err = json.Unmarshal(data, &varGoogleAnalyticsReport)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAnalyticsReport(varGoogleAnalyticsReport)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "propertyId")
+		delete(additionalProperties, "dimensionHeaders")
+		delete(additionalProperties, "metricHeaders")
+		delete(additionalProperties, "rows")
+		delete(additionalProperties, "rowCount")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "propertyQuota")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAnalyticsReport struct {

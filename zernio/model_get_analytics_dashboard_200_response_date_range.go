@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAnalyticsDashboard200ResponseDateRange{}
 
 // GetAnalyticsDashboard200ResponseDateRange struct for GetAnalyticsDashboard200ResponseDateRange
 type GetAnalyticsDashboard200ResponseDateRange struct {
-	FromDate *string `json:"fromDate,omitempty"`
-	ToDate   *string `json:"toDate,omitempty"`
+	FromDate             *string `json:"fromDate,omitempty"`
+	ToDate               *string `json:"toDate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAnalyticsDashboard200ResponseDateRange GetAnalyticsDashboard200ResponseDateRange
 
 // NewGetAnalyticsDashboard200ResponseDateRange instantiates a new GetAnalyticsDashboard200ResponseDateRange object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAnalyticsDashboard200ResponseDateRange) ToMap() (map[string]interface
 	if !IsNil(o.ToDate) {
 		toSerialize["toDate"] = o.ToDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAnalyticsDashboard200ResponseDateRange) UnmarshalJSON(data []byte) (err error) {
+	varGetAnalyticsDashboard200ResponseDateRange := _GetAnalyticsDashboard200ResponseDateRange{}
+
+	err = json.Unmarshal(data, &varGetAnalyticsDashboard200ResponseDateRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAnalyticsDashboard200ResponseDateRange(varGetAnalyticsDashboard200ResponseDateRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAnalyticsDashboard200ResponseDateRange struct {

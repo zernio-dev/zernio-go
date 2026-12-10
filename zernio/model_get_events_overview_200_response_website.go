@@ -33,8 +33,11 @@ type GetEventsOverview200ResponseWebsite struct {
 	// Page views from bots.
 	Bots *int32 `json:"bots,omitempty"`
 	// Platforms of the forwarding rules that receive website events.
-	ServerPlatforms []string `json:"serverPlatforms,omitempty"`
+	ServerPlatforms      []string `json:"serverPlatforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponseWebsite GetEventsOverview200ResponseWebsite
 
 // NewGetEventsOverview200ResponseWebsite instantiates a new GetEventsOverview200ResponseWebsite object
 // This constructor will assign default values to properties that have it defined,
@@ -308,7 +311,39 @@ func (o GetEventsOverview200ResponseWebsite) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ServerPlatforms) {
 		toSerialize["serverPlatforms"] = o.ServerPlatforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponseWebsite) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponseWebsite := _GetEventsOverview200ResponseWebsite{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponseWebsite)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponseWebsite(varGetEventsOverview200ResponseWebsite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "recovered")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "consented")
+		delete(additionalProperties, "visits")
+		delete(additionalProperties, "bots")
+		delete(additionalProperties, "serverPlatforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponseWebsite struct {

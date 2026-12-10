@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &SearchTermStatus{}
 
 // SearchTermStatus Picks (`in`) or leaves out (`not_in`) search terms by Google's status: added as a keyword, excluded as a negative, both, or neither. Search term rules only.
 type SearchTermStatus struct {
-	Field  string   `json:"field"`
-	Op     string   `json:"op"`
-	Values []string `json:"values"`
+	Field                string   `json:"field"`
+	Op                   string   `json:"op"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SearchTermStatus SearchTermStatus
@@ -134,6 +134,11 @@ func (o SearchTermStatus) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *SearchTermStatus) UnmarshalJSON(data []byte) (err error) {
 
 	varSearchTermStatus := _SearchTermStatus{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSearchTermStatus)
+	err = json.Unmarshal(data, &varSearchTermStatus)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SearchTermStatus(varSearchTermStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

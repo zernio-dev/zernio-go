@@ -21,9 +21,12 @@ var _ MappedNullable = &FollowerStatsResponseDateRange{}
 
 // FollowerStatsResponseDateRange struct for FollowerStatsResponseDateRange
 type FollowerStatsResponseDateRange struct {
-	From *time.Time `json:"from,omitempty"`
-	To   *time.Time `json:"to,omitempty"`
+	From                 *time.Time `json:"from,omitempty"`
+	To                   *time.Time `json:"to,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FollowerStatsResponseDateRange FollowerStatsResponseDateRange
 
 // NewFollowerStatsResponseDateRange instantiates a new FollowerStatsResponseDateRange object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o FollowerStatsResponseDateRange) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.To) {
 		toSerialize["to"] = o.To
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FollowerStatsResponseDateRange) UnmarshalJSON(data []byte) (err error) {
+	varFollowerStatsResponseDateRange := _FollowerStatsResponseDateRange{}
+
+	err = json.Unmarshal(data, &varFollowerStatsResponseDateRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FollowerStatsResponseDateRange(varFollowerStatsResponseDateRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFollowerStatsResponseDateRange struct {

@@ -26,8 +26,11 @@ type DiscordPlatformDataPoll struct {
 	// Poll duration in hours (1-768). Default 24.
 	Duration *int32 `json:"duration,omitempty"`
 	// Allow users to select multiple answers. Default false.
-	AllowMultiselect *bool `json:"allow_multiselect,omitempty"`
+	AllowMultiselect     *bool `json:"allow_multiselect,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordPlatformDataPoll DiscordPlatformDataPoll
 
 // NewDiscordPlatformDataPoll instantiates a new DiscordPlatformDataPoll object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o DiscordPlatformDataPoll) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AllowMultiselect) {
 		toSerialize["allow_multiselect"] = o.AllowMultiselect
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordPlatformDataPoll) UnmarshalJSON(data []byte) (err error) {
+	varDiscordPlatformDataPoll := _DiscordPlatformDataPoll{}
+
+	err = json.Unmarshal(data, &varDiscordPlatformDataPoll)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordPlatformDataPoll(varDiscordPlatformDataPoll)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "answers")
+		delete(additionalProperties, "duration")
+		delete(additionalProperties, "allow_multiselect")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordPlatformDataPoll struct {

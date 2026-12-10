@@ -23,9 +23,12 @@ type GetAdConversionMetrics200ResponseRowsInner struct {
 	// YYYY-MM-DD
 	Start *string `json:"start,omitempty"`
 	// YYYY-MM-DD (inclusive)
-	End     *string                                                           `json:"end,omitempty"`
-	Metrics map[string]GetAdConversionMetrics200ResponseRowsInnerMetricsValue `json:"metrics,omitempty"`
+	End                  *string                                                           `json:"end,omitempty"`
+	Metrics              map[string]GetAdConversionMetrics200ResponseRowsInnerMetricsValue `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdConversionMetrics200ResponseRowsInner GetAdConversionMetrics200ResponseRowsInner
 
 // NewGetAdConversionMetrics200ResponseRowsInner instantiates a new GetAdConversionMetrics200ResponseRowsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetAdConversionMetrics200ResponseRowsInner) ToMap() (map[string]interfac
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdConversionMetrics200ResponseRowsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdConversionMetrics200ResponseRowsInner := _GetAdConversionMetrics200ResponseRowsInner{}
+
+	err = json.Unmarshal(data, &varGetAdConversionMetrics200ResponseRowsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdConversionMetrics200ResponseRowsInner(varGetAdConversionMetrics200ResponseRowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdConversionMetrics200ResponseRowsInner struct {

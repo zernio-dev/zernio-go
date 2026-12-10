@@ -22,10 +22,13 @@ var _ MappedNullable = &EmailSendAsSignature{}
 type EmailSendAsSignature struct {
 	Source *string `json:"source,omitempty"`
 	// The Zernio signature id. `null` for a Gmail signature.
-	Id   NullableString `json:"id,omitempty"`
-	Html *string        `json:"html,omitempty"`
-	Text NullableString `json:"text,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Html                 *string        `json:"html,omitempty"`
+	Text                 NullableString `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailSendAsSignature EmailSendAsSignature
 
 // NewEmailSendAsSignature instantiates a new EmailSendAsSignature object
 // This constructor will assign default values to properties that have it defined,
@@ -216,7 +219,36 @@ func (o EmailSendAsSignature) ToMap() (map[string]interface{}, error) {
 	if o.Text.IsSet() {
 		toSerialize["text"] = o.Text.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailSendAsSignature) UnmarshalJSON(data []byte) (err error) {
+	varEmailSendAsSignature := _EmailSendAsSignature{}
+
+	err = json.Unmarshal(data, &varEmailSendAsSignature)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailSendAsSignature(varEmailSendAsSignature)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailSendAsSignature struct {

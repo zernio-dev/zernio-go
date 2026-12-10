@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateConversionAction200Response{}
 
 // UpdateConversionAction200Response struct for UpdateConversionAction200Response
 type UpdateConversionAction200Response struct {
-	CustomerId *string                                  `json:"customerId,omitempty"`
-	Action     *UpdateConversionAction200ResponseAction `json:"action,omitempty"`
+	CustomerId           *string                                  `json:"customerId,omitempty"`
+	Action               *UpdateConversionAction200ResponseAction `json:"action,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateConversionAction200Response UpdateConversionAction200Response
 
 // NewUpdateConversionAction200Response instantiates a new UpdateConversionAction200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateConversionAction200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Action) {
 		toSerialize["action"] = o.Action
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateConversionAction200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateConversionAction200Response := _UpdateConversionAction200Response{}
+
+	err = json.Unmarshal(data, &varUpdateConversionAction200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateConversionAction200Response(varUpdateConversionAction200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateConversionAction200Response struct {

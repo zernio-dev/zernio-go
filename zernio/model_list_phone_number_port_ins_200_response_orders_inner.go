@@ -33,7 +33,10 @@ type ListPhoneNumberPortIns200ResponseOrdersInner struct {
 	SubmittedAt          NullableTime   `json:"submittedAt,omitempty"`
 	PortedAt             NullableTime   `json:"portedAt,omitempty"`
 	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumberPortIns200ResponseOrdersInner ListPhoneNumberPortIns200ResponseOrdersInner
 
 // NewListPhoneNumberPortIns200ResponseOrdersInner instantiates a new ListPhoneNumberPortIns200ResponseOrdersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -524,7 +527,43 @@ func (o ListPhoneNumberPortIns200ResponseOrdersInner) ToMap() (map[string]interf
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumberPortIns200ResponseOrdersInner) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumberPortIns200ResponseOrdersInner := _ListPhoneNumberPortIns200ResponseOrdersInner{}
+
+	err = json.Unmarshal(data, &varListPhoneNumberPortIns200ResponseOrdersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumberPortIns200ResponseOrdersInner(varListPhoneNumberPortIns200ResponseOrdersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "telnyxStatusValue")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "fastPortEligible")
+		delete(additionalProperties, "focDatetimeRequested")
+		delete(additionalProperties, "focDatetimeActual")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "portedAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumberPortIns200ResponseOrdersInner struct {

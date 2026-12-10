@@ -53,91 +53,45 @@ func RcsContentOneOf3AsRcsContent(v *RcsContentOneOf3) RcsContent {
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *RcsContent) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into RcsContentOneOf
-	err = newStrictDecoder(data).Decode(&dst.RcsContentOneOf)
-	if err == nil {
-		jsonRcsContentOneOf, _ := json.Marshal(dst.RcsContentOneOf)
-		if string(jsonRcsContentOneOf) == "{}" { // empty struct
-			dst.RcsContentOneOf = nil
-		} else {
-			if err = validator.Validate(dst.RcsContentOneOf); err != nil {
-				dst.RcsContentOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.RcsContentOneOf, validator.Validate),
+		fitVariant(data, &dst.RcsContentOneOf1, validator.Validate),
+		fitVariant(data, &dst.RcsContentOneOf2, validator.Validate),
+		fitVariant(data, &dst.RcsContentOneOf3, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.RcsContentOneOf = nil
 	}
-
-	// try to unmarshal data into RcsContentOneOf1
-	err = newStrictDecoder(data).Decode(&dst.RcsContentOneOf1)
-	if err == nil {
-		jsonRcsContentOneOf1, _ := json.Marshal(dst.RcsContentOneOf1)
-		if string(jsonRcsContentOneOf1) == "{}" { // empty struct
-			dst.RcsContentOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.RcsContentOneOf1); err != nil {
-				dst.RcsContentOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.RcsContentOneOf1 = nil
 	}
-
-	// try to unmarshal data into RcsContentOneOf2
-	err = newStrictDecoder(data).Decode(&dst.RcsContentOneOf2)
-	if err == nil {
-		jsonRcsContentOneOf2, _ := json.Marshal(dst.RcsContentOneOf2)
-		if string(jsonRcsContentOneOf2) == "{}" { // empty struct
-			dst.RcsContentOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.RcsContentOneOf2); err != nil {
-				dst.RcsContentOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.RcsContentOneOf2 = nil
 	}
-
-	// try to unmarshal data into RcsContentOneOf3
-	err = newStrictDecoder(data).Decode(&dst.RcsContentOneOf3)
-	if err == nil {
-		jsonRcsContentOneOf3, _ := json.Marshal(dst.RcsContentOneOf3)
-		if string(jsonRcsContentOneOf3) == "{}" { // empty struct
-			dst.RcsContentOneOf3 = nil
-		} else {
-			if err = validator.Validate(dst.RcsContentOneOf3); err != nil {
-				dst.RcsContentOneOf3 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.RcsContentOneOf3 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.RcsContentOneOf = nil
-		dst.RcsContentOneOf1 = nil
-		dst.RcsContentOneOf2 = nil
-		dst.RcsContentOneOf3 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(RcsContent)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(RcsContent)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

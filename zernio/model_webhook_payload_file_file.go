@@ -20,9 +20,12 @@ var _ MappedNullable = &WebhookPayloadFileFile{}
 
 // WebhookPayloadFileFile struct for WebhookPayloadFileFile
 type WebhookPayloadFileFile struct {
-	Id         *string `json:"id,omitempty"`
-	ChangeType *string `json:"changeType,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	ChangeType           *string `json:"changeType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadFileFile WebhookPayloadFileFile
 
 // NewWebhookPayloadFileFile instantiates a new WebhookPayloadFileFile object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o WebhookPayloadFileFile) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ChangeType) {
 		toSerialize["changeType"] = o.ChangeType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadFileFile) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadFileFile := _WebhookPayloadFileFile{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadFileFile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadFileFile(varWebhookPayloadFileFile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "changeType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadFileFile struct {

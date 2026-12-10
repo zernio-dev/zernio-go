@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SendInboxMessageRequestInteractiveActionOneOf1Parameters struct {
 	// Button label (max 20 chars).
 	DisplayText string `json:"display_text"`
 	// Target URL opened when the user taps the button.
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf1Parameters SendInboxMessageRequestInteractiveActionOneOf1Parameters
@@ -109,6 +109,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf1Parameters) ToMap() (map[s
 	toSerialize := map[string]interface{}{}
 	toSerialize["display_text"] = o.DisplayText
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf1Parameters) UnmarshalJSON
 
 	varSendInboxMessageRequestInteractiveActionOneOf1Parameters := _SendInboxMessageRequestInteractiveActionOneOf1Parameters{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf1Parameters)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf1Parameters)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf1Parameters(varSendInboxMessageRequestInteractiveActionOneOf1Parameters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "display_text")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

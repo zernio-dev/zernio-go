@@ -29,9 +29,12 @@ type WebhookPayloadReferralReferral struct {
 	// URI of the originating site, when Meta supplies one. Facebook Messenger only.
 	RefererUri *string `json:"referer_uri,omitempty"`
 	// The Meta ad ID, on returning ad clicks. Facebook Messenger only.
-	AdId           *string                                       `json:"ad_id,omitempty"`
-	AdsContextData *WebhookPayloadReferralReferralAdsContextData `json:"ads_context_data,omitempty"`
+	AdId                 *string                                       `json:"ad_id,omitempty"`
+	AdsContextData       *WebhookPayloadReferralReferralAdsContextData `json:"ads_context_data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadReferralReferral WebhookPayloadReferralReferral
 
 // NewWebhookPayloadReferralReferral instantiates a new WebhookPayloadReferralReferral object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o WebhookPayloadReferralReferral) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.AdsContextData) {
 		toSerialize["ads_context_data"] = o.AdsContextData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadReferralReferral) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadReferralReferral := _WebhookPayloadReferralReferral{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadReferralReferral)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadReferralReferral(varWebhookPayloadReferralReferral)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ref")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "referer_uri")
+		delete(additionalProperties, "ad_id")
+		delete(additionalProperties, "ads_context_data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadReferralReferral struct {

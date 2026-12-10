@@ -35,8 +35,11 @@ type CreateStandaloneAdRequestDynamicCreative struct {
 	// CTA-button variations. Required.
 	CallToActionTypes []string `json:"callToActionTypes,omitempty"`
 	// Asset-feed ad format. Must match the pool: SINGLE_IMAGE / CAROUSEL_IMAGE require `imageUrls`, SINGLE_VIDEO requires `videoUrls` (400 otherwise). Defaults to SINGLE_IMAGE with `imageUrls`, SINGLE_VIDEO with `videoUrls`.
-	AdFormat *string `json:"adFormat,omitempty"`
+	AdFormat             *string `json:"adFormat,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateStandaloneAdRequestDynamicCreative CreateStandaloneAdRequestDynamicCreative
 
 // NewCreateStandaloneAdRequestDynamicCreative instantiates a new CreateStandaloneAdRequestDynamicCreative object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o CreateStandaloneAdRequestDynamicCreative) ToMap() (map[string]interface{
 	if !IsNil(o.AdFormat) {
 		toSerialize["adFormat"] = o.AdFormat
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAdRequestDynamicCreative) UnmarshalJSON(data []byte) (err error) {
+	varCreateStandaloneAdRequestDynamicCreative := _CreateStandaloneAdRequestDynamicCreative{}
+
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestDynamicCreative)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAdRequestDynamicCreative(varCreateStandaloneAdRequestDynamicCreative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrls")
+		delete(additionalProperties, "videoUrls")
+		delete(additionalProperties, "bodies")
+		delete(additionalProperties, "titles")
+		delete(additionalProperties, "descriptions")
+		delete(additionalProperties, "linkUrls")
+		delete(additionalProperties, "callToActionTypes")
+		delete(additionalProperties, "adFormat")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateStandaloneAdRequestDynamicCreative struct {

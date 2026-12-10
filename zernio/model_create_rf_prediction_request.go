@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -39,7 +38,8 @@ type CreateRfPredictionRequest struct {
 	// Canonical camelCase TargetingSpec (same shape as /v1/ads/create's `targeting`). Defaults to countries: [US].
 	Targeting map[string]interface{} `json:"targeting,omitempty"`
 	// Meta placements object (same shape as /v1/ads/create's `placements`).
-	Placements map[string]interface{} `json:"placements,omitempty"`
+	Placements           map[string]interface{} `json:"placements,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateRfPredictionRequest CreateRfPredictionRequest
@@ -350,6 +350,11 @@ func (o CreateRfPredictionRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Placements) {
 		toSerialize["placements"] = o.Placements
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -380,15 +385,28 @@ func (o *CreateRfPredictionRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateRfPredictionRequest := _CreateRfPredictionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateRfPredictionRequest)
+	err = json.Unmarshal(data, &varCreateRfPredictionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateRfPredictionRequest(varCreateRfPredictionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "frequencyCap")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "placements")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

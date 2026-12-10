@@ -25,8 +25,11 @@ type DiscordPlatformDataThreadFromMessage struct {
 	// Auto-archive after inactivity (minutes)
 	AutoArchiveDuration *int32 `json:"autoArchiveDuration,omitempty"`
 	// Slow-mode duration in seconds (0-21600)
-	RateLimitPerUser *int32 `json:"rateLimitPerUser,omitempty"`
+	RateLimitPerUser     *int32 `json:"rateLimitPerUser,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordPlatformDataThreadFromMessage DiscordPlatformDataThreadFromMessage
 
 // NewDiscordPlatformDataThreadFromMessage instantiates a new DiscordPlatformDataThreadFromMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o DiscordPlatformDataThreadFromMessage) ToMap() (map[string]interface{}, e
 	if !IsNil(o.RateLimitPerUser) {
 		toSerialize["rateLimitPerUser"] = o.RateLimitPerUser
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordPlatformDataThreadFromMessage) UnmarshalJSON(data []byte) (err error) {
+	varDiscordPlatformDataThreadFromMessage := _DiscordPlatformDataThreadFromMessage{}
+
+	err = json.Unmarshal(data, &varDiscordPlatformDataThreadFromMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordPlatformDataThreadFromMessage(varDiscordPlatformDataThreadFromMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "autoArchiveDuration")
+		delete(additionalProperties, "rateLimitPerUser")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordPlatformDataThreadFromMessage struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &SearchGoogleBusinessLocations200Response{}
 
 // SearchGoogleBusinessLocations200Response struct for SearchGoogleBusinessLocations200Response
 type SearchGoogleBusinessLocations200Response struct {
-	Success         *bool                                                          `json:"success,omitempty"`
-	AccountId       *string                                                        `json:"accountId,omitempty"`
-	GoogleLocations []SearchGoogleBusinessLocations200ResponseGoogleLocationsInner `json:"googleLocations,omitempty"`
+	Success              *bool                                                          `json:"success,omitempty"`
+	AccountId            *string                                                        `json:"accountId,omitempty"`
+	GoogleLocations      []SearchGoogleBusinessLocations200ResponseGoogleLocationsInner `json:"googleLocations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchGoogleBusinessLocations200Response SearchGoogleBusinessLocations200Response
 
 // NewSearchGoogleBusinessLocations200Response instantiates a new SearchGoogleBusinessLocations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SearchGoogleBusinessLocations200Response) ToMap() (map[string]interface{
 	if !IsNil(o.GoogleLocations) {
 		toSerialize["googleLocations"] = o.GoogleLocations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchGoogleBusinessLocations200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchGoogleBusinessLocations200Response := _SearchGoogleBusinessLocations200Response{}
+
+	err = json.Unmarshal(data, &varSearchGoogleBusinessLocations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchGoogleBusinessLocations200Response(varSearchGoogleBusinessLocations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "googleLocations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchGoogleBusinessLocations200Response struct {

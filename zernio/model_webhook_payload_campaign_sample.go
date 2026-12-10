@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type WebhookPayloadCampaignSample struct {
 	Creator     WebhookPayloadCampaignSubmissionCreator                              `json:"creator"`
 	Sample      WebhookPayloadCampaignSampleSample                                   `json:"sample"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignSample WebhookPayloadCampaignSample
@@ -356,6 +356,11 @@ func (o WebhookPayloadCampaignSample) ToMap() (map[string]interface{}, error) {
 	toSerialize["creator"] = o.Creator
 	toSerialize["sample"] = o.Sample
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -389,15 +394,29 @@ func (o *WebhookPayloadCampaignSample) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadCampaignSample := _WebhookPayloadCampaignSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignSample)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignSample(varWebhookPayloadCampaignSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "participant")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "sample")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type Blog struct {
 	Platform *string `json:"platform,omitempty"`
 	Title    *string `json:"title,omitempty"`
 	// URL slug on Shopify and Webflow (the collection slug); site hostname on WordPress and Wix.
-	Handle *string `json:"handle,omitempty"`
+	Handle               *string `json:"handle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Blog Blog
 
 // NewBlog instantiates a new Blog object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o Blog) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Handle) {
 		toSerialize["handle"] = o.Handle
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Blog) UnmarshalJSON(data []byte) (err error) {
+	varBlog := _Blog{}
+
+	err = json.Unmarshal(data, &varBlog)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Blog(varBlog)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBlog struct {

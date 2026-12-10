@@ -20,8 +20,11 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseSpecialHours{
 
 // GetGoogleBusinessLocationDetails200ResponseSpecialHours struct for GetGoogleBusinessLocationDetails200ResponseSpecialHours
 type GetGoogleBusinessLocationDetails200ResponseSpecialHours struct {
-	SpecialHourPeriods []GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner `json:"specialHourPeriods,omitempty"`
+	SpecialHourPeriods   []GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInner `json:"specialHourPeriods,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseSpecialHours GetGoogleBusinessLocationDetails200ResponseSpecialHours
 
 // NewGetGoogleBusinessLocationDetails200ResponseSpecialHours instantiates a new GetGoogleBusinessLocationDetails200ResponseSpecialHours object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetGoogleBusinessLocationDetails200ResponseSpecialHours) ToMap() (map[st
 	if !IsNil(o.SpecialHourPeriods) {
 		toSerialize["specialHourPeriods"] = o.SpecialHourPeriods
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseSpecialHours) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseSpecialHours := _GetGoogleBusinessLocationDetails200ResponseSpecialHours{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseSpecialHours)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseSpecialHours(varGetGoogleBusinessLocationDetails200ResponseSpecialHours)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "specialHourPeriods")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseSpecialHours struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -58,7 +57,8 @@ type WebhookPayloadManagedAds struct {
 	Ad         *WebhookPayloadManagedAdsAd     `json:"ad,omitempty"`
 	Review     *WebhookPayloadManagedAdsReview `json:"review,omitempty"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadManagedAds WebhookPayloadManagedAds
@@ -808,6 +808,11 @@ func (o WebhookPayloadManagedAds) ToMap() (map[string]interface{}, error) {
 		toSerialize["review"] = o.Review
 	}
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -845,15 +850,42 @@ func (o *WebhookPayloadManagedAds) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadManagedAds := _WebhookPayloadManagedAds{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadManagedAds)
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAds)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadManagedAds(varWebhookPayloadManagedAds)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "workspaceId")
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "managedAdAccountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "application")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "pauseReason")
+		delete(additionalProperties, "pauseReasons")
+		delete(additionalProperties, "resumedFrom")
+		delete(additionalProperties, "verification")
+		delete(additionalProperties, "balance")
+		delete(additionalProperties, "fundingUrl")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "review")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

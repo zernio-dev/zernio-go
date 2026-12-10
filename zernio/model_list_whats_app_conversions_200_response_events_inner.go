@@ -35,9 +35,12 @@ type ListWhatsAppConversions200ResponseEventsInner struct {
 	// Number of events Meta rejected (usually 0).
 	EventsFailed NullableInt32 `json:"eventsFailed,omitempty"`
 	// Meta fbtrace_id for cross-referencing in Events Manager.
-	TraceId    NullableString `json:"traceId,omitempty"`
-	DurationMs NullableInt32  `json:"durationMs,omitempty"`
+	TraceId              NullableString `json:"traceId,omitempty"`
+	DurationMs           NullableInt32  `json:"durationMs,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppConversions200ResponseEventsInner ListWhatsAppConversions200ResponseEventsInner
 
 // NewListWhatsAppConversions200ResponseEventsInner instantiates a new ListWhatsAppConversions200ResponseEventsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -458,7 +461,41 @@ func (o ListWhatsAppConversions200ResponseEventsInner) ToMap() (map[string]inter
 	if o.DurationMs.IsSet() {
 		toSerialize["durationMs"] = o.DurationMs.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppConversions200ResponseEventsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppConversions200ResponseEventsInner := _ListWhatsAppConversions200ResponseEventsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppConversions200ResponseEventsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppConversions200ResponseEventsInner(varListWhatsAppConversions200ResponseEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "hasClickId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "eventsReceived")
+		delete(additionalProperties, "eventsFailed")
+		delete(additionalProperties, "traceId")
+		delete(additionalProperties, "durationMs")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppConversions200ResponseEventsInner struct {

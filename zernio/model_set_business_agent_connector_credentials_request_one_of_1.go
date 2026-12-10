@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SetBusinessAgentConnectorCredentialsRequestOneOf1{}
 
 // SetBusinessAgentConnectorCredentialsRequestOneOf1 struct for SetBusinessAgentConnectorCredentialsRequestOneOf1
 type SetBusinessAgentConnectorCredentialsRequestOneOf1 struct {
-	Kind        string                              `json:"kind"`
-	OauthConfig BusinessAgentOAuthClientCredentials `json:"oauth_config"`
+	Kind                 string                              `json:"kind"`
+	OauthConfig          BusinessAgentOAuthClientCredentials `json:"oauth_config"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetBusinessAgentConnectorCredentialsRequestOneOf1 SetBusinessAgentConnectorCredentialsRequestOneOf1
@@ -107,6 +107,11 @@ func (o SetBusinessAgentConnectorCredentialsRequestOneOf1) ToMap() (map[string]i
 	toSerialize := map[string]interface{}{}
 	toSerialize["kind"] = o.Kind
 	toSerialize["oauth_config"] = o.OauthConfig
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SetBusinessAgentConnectorCredentialsRequestOneOf1) UnmarshalJSON(data [
 
 	varSetBusinessAgentConnectorCredentialsRequestOneOf1 := _SetBusinessAgentConnectorCredentialsRequestOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetBusinessAgentConnectorCredentialsRequestOneOf1)
+	err = json.Unmarshal(data, &varSetBusinessAgentConnectorCredentialsRequestOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetBusinessAgentConnectorCredentialsRequestOneOf1(varSetBusinessAgentConnectorCredentialsRequestOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "oauth_config")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

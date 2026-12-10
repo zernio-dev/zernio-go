@@ -23,10 +23,13 @@ type ListAdGroupAssets200ResponseImagesInner struct {
 	AssetResourceName        *string `json:"assetResourceName,omitempty"`
 	AdGroupAssetResourceName *string `json:"adGroupAssetResourceName,omitempty"`
 	// Google-hosted copy of the image.
-	ImageUrl *string `json:"imageUrl,omitempty"`
-	Width    *int32  `json:"width,omitempty"`
-	Height   *int32  `json:"height,omitempty"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	Width                *int32  `json:"width,omitempty"`
+	Height               *int32  `json:"height,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdGroupAssets200ResponseImagesInner ListAdGroupAssets200ResponseImagesInner
 
 // NewListAdGroupAssets200ResponseImagesInner instantiates a new ListAdGroupAssets200ResponseImagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ListAdGroupAssets200ResponseImagesInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Height) {
 		toSerialize["height"] = o.Height
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdGroupAssets200ResponseImagesInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdGroupAssets200ResponseImagesInner := _ListAdGroupAssets200ResponseImagesInner{}
+
+	err = json.Unmarshal(data, &varListAdGroupAssets200ResponseImagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdGroupAssets200ResponseImagesInner(varListAdGroupAssets200ResponseImagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "adGroupAssetResourceName")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "width")
+		delete(additionalProperties, "height")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdGroupAssets200ResponseImagesInner struct {

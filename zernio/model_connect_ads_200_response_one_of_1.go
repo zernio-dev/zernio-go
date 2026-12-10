@@ -20,9 +20,12 @@ var _ MappedNullable = &ConnectAds200ResponseOneOf1{}
 
 // ConnectAds200ResponseOneOf1 OAuth URL to redirect user to
 type ConnectAds200ResponseOneOf1 struct {
-	AuthUrl *string `json:"authUrl,omitempty"`
-	State   *string `json:"state,omitempty"`
+	AuthUrl              *string `json:"authUrl,omitempty"`
+	State                *string `json:"state,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectAds200ResponseOneOf1 ConnectAds200ResponseOneOf1
 
 // NewConnectAds200ResponseOneOf1 instantiates a new ConnectAds200ResponseOneOf1 object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ConnectAds200ResponseOneOf1) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.State) {
 		toSerialize["state"] = o.State
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectAds200ResponseOneOf1) UnmarshalJSON(data []byte) (err error) {
+	varConnectAds200ResponseOneOf1 := _ConnectAds200ResponseOneOf1{}
+
+	err = json.Unmarshal(data, &varConnectAds200ResponseOneOf1)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectAds200ResponseOneOf1(varConnectAds200ResponseOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authUrl")
+		delete(additionalProperties, "state")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectAds200ResponseOneOf1 struct {

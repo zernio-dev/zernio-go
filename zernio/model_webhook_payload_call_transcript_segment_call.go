@@ -31,10 +31,13 @@ type WebhookPayloadCallTranscriptSegmentCall struct {
 	// Consumer wa_id / E.164
 	From *string `json:"from,omitempty"`
 	// Business number (E.164)
-	To             *string `json:"to,omitempty"`
-	ContactId      *string `json:"contactId,omitempty"`
-	ConversationId *string `json:"conversationId,omitempty"`
+	To                   *string `json:"to,omitempty"`
+	ContactId            *string `json:"contactId,omitempty"`
+	ConversationId       *string `json:"conversationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallTranscriptSegmentCall WebhookPayloadCallTranscriptSegmentCall
 
 // NewWebhookPayloadCallTranscriptSegmentCall instantiates a new WebhookPayloadCallTranscriptSegmentCall object
 // This constructor will assign default values to properties that have it defined,
@@ -389,7 +392,41 @@ func (o WebhookPayloadCallTranscriptSegmentCall) ToMap() (map[string]interface{}
 	if !IsNil(o.ConversationId) {
 		toSerialize["conversationId"] = o.ConversationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallTranscriptSegmentCall) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallTranscriptSegmentCall := _WebhookPayloadCallTranscriptSegmentCall{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallTranscriptSegmentCall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallTranscriptSegmentCall(varWebhookPayloadCallTranscriptSegmentCall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "metaCallId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "conversationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallTranscriptSegmentCall struct {

@@ -33,8 +33,11 @@ type AdFieldsCreativeCarouselCardsInner struct {
 	// Card call to action type (Meta `call_to_action.type`), e.g. SHOP_NOW or WATCH_MORE.
 	CallToAction *string `json:"callToAction,omitempty"`
 	// Meta video id when the card is a video (`video_id`).
-	VideoId *string `json:"videoId,omitempty"`
+	VideoId              *string `json:"videoId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsCreativeCarouselCardsInner AdFieldsCreativeCarouselCardsInner
 
 // NewAdFieldsCreativeCarouselCardsInner instantiates a new AdFieldsCreativeCarouselCardsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -308,7 +311,39 @@ func (o AdFieldsCreativeCarouselCardsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.VideoId) {
 		toSerialize["videoId"] = o.VideoId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeCarouselCardsInner) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeCarouselCardsInner := _AdFieldsCreativeCarouselCardsInner{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeCarouselCardsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeCarouselCardsInner(varAdFieldsCreativeCarouselCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "imageHash")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "videoId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeCarouselCardsInner struct {

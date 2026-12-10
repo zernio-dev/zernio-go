@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &EnableVoiceOnNumberRequestIvrOptionsInner{}
 type EnableVoiceOnNumberRequestIvrOptionsInner struct {
 	Digit string `json:"digit" validate:"regexp=^[0-9*#]$"`
 	// tel:+E164, sip:..., or wss://... destination for this digit.
-	ForwardTo string  `json:"forwardTo"`
-	Label     *string `json:"label,omitempty"`
+	ForwardTo            string  `json:"forwardTo"`
+	Label                *string `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EnableVoiceOnNumberRequestIvrOptionsInner EnableVoiceOnNumberRequestIvrOptionsInner
@@ -144,6 +144,11 @@ func (o EnableVoiceOnNumberRequestIvrOptionsInner) ToMap() (map[string]interface
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *EnableVoiceOnNumberRequestIvrOptionsInner) UnmarshalJSON(data []byte) (
 
 	varEnableVoiceOnNumberRequestIvrOptionsInner := _EnableVoiceOnNumberRequestIvrOptionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEnableVoiceOnNumberRequestIvrOptionsInner)
+	err = json.Unmarshal(data, &varEnableVoiceOnNumberRequestIvrOptionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EnableVoiceOnNumberRequestIvrOptionsInner(varEnableVoiceOnNumberRequestIvrOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "digit")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

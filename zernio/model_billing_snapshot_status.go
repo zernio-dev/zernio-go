@@ -26,10 +26,13 @@ type BillingSnapshotStatus struct {
 	SuspendedAt      NullableTime   `json:"suspendedAt,omitempty"`
 	SuspensionReason NullableString `json:"suspensionReason,omitempty"`
 	// Hosted invoice URL for dunning (Stripe).
-	OpenInvoiceUrl     NullableString `json:"openInvoiceUrl,omitempty"`
-	DeclineReason      NullableString `json:"declineReason,omitempty"`
-	AutoUpgradeEnabled *bool          `json:"autoUpgradeEnabled,omitempty"`
+	OpenInvoiceUrl       NullableString `json:"openInvoiceUrl,omitempty"`
+	DeclineReason        NullableString `json:"declineReason,omitempty"`
+	AutoUpgradeEnabled   *bool          `json:"autoUpgradeEnabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshotStatus BillingSnapshotStatus
 
 // NewBillingSnapshotStatus instantiates a new BillingSnapshotStatus object
 // This constructor will assign default values to properties that have it defined,
@@ -347,7 +350,39 @@ func (o BillingSnapshotStatus) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutoUpgradeEnabled) {
 		toSerialize["autoUpgradeEnabled"] = o.AutoUpgradeEnabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotStatus) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotStatus := _BillingSnapshotStatus{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotStatus)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotStatus(varBillingSnapshotStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasAccess")
+		delete(additionalProperties, "suspended")
+		delete(additionalProperties, "suspendedAt")
+		delete(additionalProperties, "suspensionReason")
+		delete(additionalProperties, "openInvoiceUrl")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "autoUpgradeEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotStatus struct {

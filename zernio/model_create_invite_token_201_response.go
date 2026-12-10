@@ -28,7 +28,10 @@ type CreateInviteToken201Response struct {
 	ExpiresAt              *time.Time `json:"expiresAt,omitempty"`
 	CreatedAt              *time.Time `json:"createdAt,omitempty"`
 	InviteUrl              *string    `json:"inviteUrl,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _CreateInviteToken201Response CreateInviteToken201Response
 
 // NewCreateInviteToken201Response instantiates a new CreateInviteToken201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o CreateInviteToken201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InviteUrl) {
 		toSerialize["inviteUrl"] = o.InviteUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateInviteToken201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateInviteToken201Response := _CreateInviteToken201Response{}
+
+	err = json.Unmarshal(data, &varCreateInviteToken201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateInviteToken201Response(varCreateInviteToken201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "invitedProfileIds")
+		delete(additionalProperties, "disabledResourceGroups")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "inviteUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateInviteToken201Response struct {

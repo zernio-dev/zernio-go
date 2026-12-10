@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WhatsAppConversationalAutomationCommandsInner{}
 
 // WhatsAppConversationalAutomationCommandsInner struct for WhatsAppConversationalAutomationCommandsInner
 type WhatsAppConversationalAutomationCommandsInner struct {
-	CommandName        string `json:"command_name" validate:"regexp=^[a-zA-Z0-9_]+$"`
-	CommandDescription string `json:"command_description"`
+	CommandName          string `json:"command_name" validate:"regexp=^[a-zA-Z0-9_]+$"`
+	CommandDescription   string `json:"command_description"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppConversationalAutomationCommandsInner WhatsAppConversationalAutomationCommandsInner
@@ -107,6 +107,11 @@ func (o WhatsAppConversationalAutomationCommandsInner) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["command_name"] = o.CommandName
 	toSerialize["command_description"] = o.CommandDescription
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WhatsAppConversationalAutomationCommandsInner) UnmarshalJSON(data []byt
 
 	varWhatsAppConversationalAutomationCommandsInner := _WhatsAppConversationalAutomationCommandsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppConversationalAutomationCommandsInner)
+	err = json.Unmarshal(data, &varWhatsAppConversationalAutomationCommandsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppConversationalAutomationCommandsInner(varWhatsAppConversationalAutomationCommandsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "command_name")
+		delete(additionalProperties, "command_description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

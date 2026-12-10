@@ -20,9 +20,12 @@ var _ MappedNullable = &GetBroadcast200Response{}
 
 // GetBroadcast200Response struct for GetBroadcast200Response
 type GetBroadcast200Response struct {
-	Success   *bool                             `json:"success,omitempty"`
-	Broadcast *GetBroadcast200ResponseBroadcast `json:"broadcast,omitempty"`
+	Success              *bool                             `json:"success,omitempty"`
+	Broadcast            *GetBroadcast200ResponseBroadcast `json:"broadcast,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBroadcast200Response GetBroadcast200Response
 
 // NewGetBroadcast200Response instantiates a new GetBroadcast200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetBroadcast200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Broadcast) {
 		toSerialize["broadcast"] = o.Broadcast
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBroadcast200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBroadcast200Response := _GetBroadcast200Response{}
+
+	err = json.Unmarshal(data, &varGetBroadcast200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBroadcast200Response(varGetBroadcast200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "broadcast")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBroadcast200Response struct {

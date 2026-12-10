@@ -20,9 +20,12 @@ var _ MappedNullable = &AddTrackingTagSharedAccount201Response{}
 
 // AddTrackingTagSharedAccount201Response struct for AddTrackingTagSharedAccount201Response
 type AddTrackingTagSharedAccount201Response struct {
-	Platform *string `json:"platform,omitempty"`
-	Ok       *bool   `json:"ok,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Ok                   *bool   `json:"ok,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddTrackingTagSharedAccount201Response AddTrackingTagSharedAccount201Response
 
 // NewAddTrackingTagSharedAccount201Response instantiates a new AddTrackingTagSharedAccount201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AddTrackingTagSharedAccount201Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Ok) {
 		toSerialize["ok"] = o.Ok
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddTrackingTagSharedAccount201Response) UnmarshalJSON(data []byte) (err error) {
+	varAddTrackingTagSharedAccount201Response := _AddTrackingTagSharedAccount201Response{}
+
+	err = json.Unmarshal(data, &varAddTrackingTagSharedAccount201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddTrackingTagSharedAccount201Response(varAddTrackingTagSharedAccount201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "ok")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddTrackingTagSharedAccount201Response struct {

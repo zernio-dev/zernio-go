@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type AutomationEventTrigger struct {
 	// The profile whose events start it, from `GET /v1/profiles`.
 	ProfileId string `json:"profileId"`
 	// Only events of these accounts. Leave out for every account of the profile.
-	AccountIds []string                 `json:"accountIds,omitempty"`
-	Filter     *AutomationFactCondition `json:"filter,omitempty"`
+	AccountIds           []string                 `json:"accountIds,omitempty"`
+	Filter               *AutomationFactCondition `json:"filter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationEventTrigger AutomationEventTrigger
@@ -182,6 +182,11 @@ func (o AutomationEventTrigger) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Filter) {
 		toSerialize["filter"] = o.Filter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *AutomationEventTrigger) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationEventTrigger := _AutomationEventTrigger{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationEventTrigger)
+	err = json.Unmarshal(data, &varAutomationEventTrigger)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationEventTrigger(varAutomationEventTrigger)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountIds")
+		delete(additionalProperties, "filter")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

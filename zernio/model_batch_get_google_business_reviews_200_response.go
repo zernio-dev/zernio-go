@@ -20,11 +20,14 @@ var _ MappedNullable = &BatchGetGoogleBusinessReviews200Response{}
 
 // BatchGetGoogleBusinessReviews200Response struct for BatchGetGoogleBusinessReviews200Response
 type BatchGetGoogleBusinessReviews200Response struct {
-	Success         *bool                                                          `json:"success,omitempty"`
-	AccountId       *string                                                        `json:"accountId,omitempty"`
-	LocationReviews []BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner `json:"locationReviews,omitempty"`
-	NextPageToken   *string                                                        `json:"nextPageToken,omitempty"`
+	Success              *bool                                                          `json:"success,omitempty"`
+	AccountId            *string                                                        `json:"accountId,omitempty"`
+	LocationReviews      []BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner `json:"locationReviews,omitempty"`
+	NextPageToken        *string                                                        `json:"nextPageToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BatchGetGoogleBusinessReviews200Response BatchGetGoogleBusinessReviews200Response
 
 // NewBatchGetGoogleBusinessReviews200Response instantiates a new BatchGetGoogleBusinessReviews200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o BatchGetGoogleBusinessReviews200Response) ToMap() (map[string]interface{
 	if !IsNil(o.NextPageToken) {
 		toSerialize["nextPageToken"] = o.NextPageToken
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BatchGetGoogleBusinessReviews200Response) UnmarshalJSON(data []byte) (err error) {
+	varBatchGetGoogleBusinessReviews200Response := _BatchGetGoogleBusinessReviews200Response{}
+
+	err = json.Unmarshal(data, &varBatchGetGoogleBusinessReviews200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BatchGetGoogleBusinessReviews200Response(varBatchGetGoogleBusinessReviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationReviews")
+		delete(additionalProperties, "nextPageToken")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBatchGetGoogleBusinessReviews200Response struct {

@@ -34,8 +34,11 @@ type TrackingTagEventInput struct {
 	ClickWindowDays *int32  `json:"clickWindowDays,omitempty"`
 	ViewWindowDays  *int32  `json:"viewWindowDays,omitempty"`
 	// Fire only on pages whose URL contains this text (case-insensitive).
-	UrlContains *string `json:"urlContains,omitempty"`
+	UrlContains          *string `json:"urlContains,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingTagEventInput TrackingTagEventInput
 
 // NewTrackingTagEventInput instantiates a new TrackingTagEventInput object
 // This constructor will assign default values to properties that have it defined,
@@ -414,7 +417,42 @@ func (o TrackingTagEventInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UrlContains) {
 		toSerialize["urlContains"] = o.UrlContains
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingTagEventInput) UnmarshalJSON(data []byte) (err error) {
+	varTrackingTagEventInput := _TrackingTagEventInput{}
+
+	err = json.Unmarshal(data, &varTrackingTagEventInput)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingTagEventInput(varTrackingTagEventInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "siteEvent")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "defaultValue")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "clickWindowDays")
+		delete(additionalProperties, "viewWindowDays")
+		delete(additionalProperties, "urlContains")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingTagEventInput struct {

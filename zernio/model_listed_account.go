@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -61,7 +60,8 @@ type ListedAccount struct {
 	// Platform-specific metadata. Fields vary by platform.  **WhatsApp accounts:**  - qualityRating: phone number quality rating from Meta (GREEN, YELLOW, RED, or UNKNOWN). - nameStatus: display name review status (APPROVED, PENDING_REVIEW, DECLINED, or NONE). A declined or pending name does not by itself block sending; sendability is reported separately via health_status (can_send_message). - messagingLimitTier: maximum unique business-initiated conversations per 24h rolling window (TIER_250, TIER_1K, TIER_10K, TIER_100K, or TIER_UNLIMITED). Scales automatically as quality rating improves. - verifiedName: Meta-verified business display name. - displayPhoneNumber: formatted phone number (e.g., \"+1 555-123-4567\"). - wabaId: WhatsApp Business Account ID. - phoneNumberId: Meta phone number ID.  **Meta ads business-login accounts:**  - tokenType: system-user. - businessId: the owning Business Manager ID when there is one owner; null for multiple owners. - businessIds: owning Business Manager IDs discovered from granted ad accounts. - grantedAdAccountIds: ad-account IDs granted to the token. - adAccountBusinesses: map from ad-account ID to its owning business ID or null. - availablePages: granted Page IDs and names. No Page tokens are exposed. - selectedPageId: the Page selected for creatives and lead forms, or null. - scopedAdAccountIds: existing sync scope preserved on reconnect.  Non-expiring tokens have no tokenExpiresAt field. Parent posting reconnects do not replace this token.  **LinkedIn accounts:** profileData carries profile details refreshed on each daily snapshot.  - profileData.bio: the member's headline (personal accounts) or the organization description (organization accounts). null when not set. - profileData.extraData.vanityName: the member's profile slug, the /in/{vanityName} segment of profileUrl. Personal accounts only; an organization's slug is in metadata.organizationInfo.vanityName.  **Instagram accounts:**  - loginMethod: \"facebook_login\" when connected through Facebook Login; absent for Instagram Login. On facebook_login accounts, comment reads leave hidden comments out entirely instead of returning them with isHidden true. - instagramScopedId: the Instagram professional account id (`17841...`). On Instagram Login accounts it is the same whichever app connected the account, while platformUserId is app-scoped. Facebook Login accounts hold this id as platformUserId.  **LINE accounts:** channelId, basicId (also in username) and webhookUrl.  **WeChat accounts:** appId (also in username and platformUserId).  **X (Twitter) accounts:**  - profileData.extraData.isPremium: whether X reports a paid subscription (Basic, Premium, Premium+, or a blue verified badge), which raises the post length limit from 280 to 25,000 characters. Read live at connect and reconnect, refreshed by the daily follower snapshot. - Because X intermittently reports no subscription for subscribed accounts, a cancellation is stored on the fourth consecutive daily snapshot reporting it (about four days). Accounts connected before the extraData layout carry the flag at profileData.isPremium.
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// Present only on WhatsApp, Instagram and Facebook accounts. All four stamps are null when no inbound event has been seen since the latest connect. Null for an account connected before tracking shipped until its first inbound event or its next connect.
-	InboundActivity NullableInboundActivity `json:"inboundActivity,omitempty"`
+	InboundActivity      NullableInboundActivity `json:"inboundActivity,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListedAccount ListedAccount
@@ -873,6 +873,11 @@ func (o ListedAccount) ToMap() (map[string]interface{}, error) {
 	if o.InboundActivity.IsSet() {
 		toSerialize["inboundActivity"] = o.InboundActivity.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -903,15 +908,42 @@ func (o *ListedAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varListedAccount := _ListedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListedAccount)
+	err = json.Unmarshal(data, &varListedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListedAccount(varListedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "capabilities")
+		delete(additionalProperties, "platformUserId")
+		delete(additionalProperties, "scopeAreas")
+		delete(additionalProperties, "oauthAppId")
+		delete(additionalProperties, "tiktokAccountType")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "profileUrl")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "needsReconnection")
+		delete(additionalProperties, "followersCount")
+		delete(additionalProperties, "followersLastUpdated")
+		delete(additionalProperties, "parentAccountId")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "metaAdsSyncEnabled")
+		delete(additionalProperties, "managedByZernio")
+		delete(additionalProperties, "rateLimitedUntil")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "inboundActivity")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

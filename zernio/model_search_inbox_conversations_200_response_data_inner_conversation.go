@@ -37,9 +37,12 @@ type SearchInboxConversations200ResponseDataInnerConversation struct {
 	WhatsappUsername *string `json:"whatsappUsername,omitempty"`
 	Status           *string `json:"status,omitempty"`
 	// The conversation's most recent message preview
-	LastMessage   NullableString `json:"lastMessage,omitempty"`
-	LastMessageAt NullableTime   `json:"lastMessageAt,omitempty"`
+	LastMessage          NullableString `json:"lastMessage,omitempty"`
+	LastMessageAt        NullableTime   `json:"lastMessageAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchInboxConversations200ResponseDataInnerConversation SearchInboxConversations200ResponseDataInnerConversation
 
 // NewSearchInboxConversations200ResponseDataInnerConversation instantiates a new SearchInboxConversations200ResponseDataInnerConversation object
 // This constructor will assign default values to properties that have it defined,
@@ -589,7 +592,45 @@ func (o SearchInboxConversations200ResponseDataInnerConversation) ToMap() (map[s
 	if o.LastMessageAt.IsSet() {
 		toSerialize["lastMessageAt"] = o.LastMessageAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchInboxConversations200ResponseDataInnerConversation) UnmarshalJSON(data []byte) (err error) {
+	varSearchInboxConversations200ResponseDataInnerConversation := _SearchInboxConversations200ResponseDataInnerConversation{}
+
+	err = json.Unmarshal(data, &varSearchInboxConversations200ResponseDataInnerConversation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchInboxConversations200ResponseDataInnerConversation(varSearchInboxConversations200ResponseDataInnerConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "participantUsername")
+		delete(additionalProperties, "participantPicture")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "businessScopedUserId")
+		delete(additionalProperties, "whatsappUsername")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "lastMessage")
+		delete(additionalProperties, "lastMessageAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchInboxConversations200ResponseDataInnerConversation struct {

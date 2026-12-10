@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CalendarAvailabilityRequestParticipantsInner{}
 
 // CalendarAvailabilityRequestParticipantsInner struct for CalendarAvailabilityRequestParticipantsInner
 type CalendarAvailabilityRequestParticipantsInner struct {
-	AccountId string           `json:"accountId"`
-	OpenHours []OpenHoursInner `json:"openHours,omitempty"`
+	AccountId            string           `json:"accountId"`
+	OpenHours            []OpenHoursInner `json:"openHours,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CalendarAvailabilityRequestParticipantsInner CalendarAvailabilityRequestParticipantsInner
@@ -116,6 +116,11 @@ func (o CalendarAvailabilityRequestParticipantsInner) ToMap() (map[string]interf
 	if !IsNil(o.OpenHours) {
 		toSerialize["openHours"] = o.OpenHours
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *CalendarAvailabilityRequestParticipantsInner) UnmarshalJSON(data []byte
 
 	varCalendarAvailabilityRequestParticipantsInner := _CalendarAvailabilityRequestParticipantsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCalendarAvailabilityRequestParticipantsInner)
+	err = json.Unmarshal(data, &varCalendarAvailabilityRequestParticipantsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CalendarAvailabilityRequestParticipantsInner(varCalendarAvailabilityRequestParticipantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "openHours")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

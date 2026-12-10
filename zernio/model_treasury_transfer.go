@@ -32,13 +32,16 @@ type TreasuryTransfer struct {
 	// Zernio fee added on top: 4%, 50 cents minimum per payout.
 	FeeCents *int32 `json:"feeCents,omitempty"`
 	// amountCents plus feeCents, both paid by the payout batch card charge
-	TotalCents    *int32                     `json:"totalCents,omitempty"`
-	Currency      *string                    `json:"currency,omitempty"`
-	Reference     *TreasuryTransferReference `json:"reference,omitempty"`
-	Status        *string                    `json:"status,omitempty"`
-	FailureReason NullableString             `json:"failureReason,omitempty"`
-	CreatedAt     *time.Time                 `json:"createdAt,omitempty"`
+	TotalCents           *int32                     `json:"totalCents,omitempty"`
+	Currency             *string                    `json:"currency,omitempty"`
+	Reference            *TreasuryTransferReference `json:"reference,omitempty"`
+	Status               *string                    `json:"status,omitempty"`
+	FailureReason        NullableString             `json:"failureReason,omitempty"`
+	CreatedAt            *time.Time                 `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TreasuryTransfer TreasuryTransfer
 
 // NewTreasuryTransfer instantiates a new TreasuryTransfer object
 // This constructor will assign default values to properties that have it defined,
@@ -509,7 +512,44 @@ func (o TreasuryTransfer) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TreasuryTransfer) UnmarshalJSON(data []byte) (err error) {
+	varTreasuryTransfer := _TreasuryTransfer{}
+
+	err = json.Unmarshal(data, &varTreasuryTransfer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TreasuryTransfer(varTreasuryTransfer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "payeeId")
+		delete(additionalProperties, "payeeName")
+		delete(additionalProperties, "destinationType")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "totalCents")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "reference")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "failureReason")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTreasuryTransfer struct {

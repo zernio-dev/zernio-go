@@ -34,10 +34,13 @@ type TikTokSmartPlusMaterialReview struct {
 	// TikTok `review_status`, verbatim.
 	RawReviewStatus NullableString `json:"rawReviewStatus,omitempty"`
 	// Every distinct reason across `rejections`. Empty when approved.
-	RejectReasons   []string                `json:"rejectReasons,omitempty"`
-	PassedLocations []string                `json:"passedLocations,omitempty"`
-	Rejections      []TikTokReviewRejection `json:"rejections,omitempty"`
+	RejectReasons        []string                `json:"rejectReasons,omitempty"`
+	PassedLocations      []string                `json:"passedLocations,omitempty"`
+	Rejections           []TikTokReviewRejection `json:"rejections,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TikTokSmartPlusMaterialReview TikTokSmartPlusMaterialReview
 
 // NewTikTokSmartPlusMaterialReview instantiates a new TikTokSmartPlusMaterialReview object
 // This constructor will assign default values to properties that have it defined,
@@ -517,7 +520,43 @@ func (o TikTokSmartPlusMaterialReview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Rejections) {
 		toSerialize["rejections"] = o.Rejections
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TikTokSmartPlusMaterialReview) UnmarshalJSON(data []byte) (err error) {
+	varTikTokSmartPlusMaterialReview := _TikTokSmartPlusMaterialReview{}
+
+	err = json.Unmarshal(data, &varTikTokSmartPlusMaterialReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TikTokSmartPlusMaterialReview(varTikTokSmartPlusMaterialReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adMaterialId")
+		delete(additionalProperties, "materialType")
+		delete(additionalProperties, "tiktokItemId")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "operationStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "rawReviewStatus")
+		delete(additionalProperties, "rejectReasons")
+		delete(additionalProperties, "passedLocations")
+		delete(additionalProperties, "rejections")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTikTokSmartPlusMaterialReview struct {

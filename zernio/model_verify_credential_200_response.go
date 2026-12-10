@@ -34,8 +34,11 @@ type VerifyCredential200Response struct {
 	// OAuth client the token was issued to (its client_id). Null for API keys.
 	ClientId NullableString `json:"clientId,omitempty"`
 	// The workspace the credential acts in: for an OAuth token, the one the user picked on the consent screen. Key your stored connection on userId and workspaceId. Null for a credential of an account with no workspace yet.
-	WorkspaceId NullableString `json:"workspaceId,omitempty"`
+	WorkspaceId          NullableString `json:"workspaceId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VerifyCredential200Response VerifyCredential200Response
 
 // NewVerifyCredential200Response instantiates a new VerifyCredential200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -445,7 +448,41 @@ func (o VerifyCredential200Response) ToMap() (map[string]interface{}, error) {
 	if o.WorkspaceId.IsSet() {
 		toSerialize["workspaceId"] = o.WorkspaceId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VerifyCredential200Response) UnmarshalJSON(data []byte) (err error) {
+	varVerifyCredential200Response := _VerifyCredential200Response{}
+
+	err = json.Unmarshal(data, &varVerifyCredential200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VerifyCredential200Response(varVerifyCredential200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "valid")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "authType")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "clientId")
+		delete(additionalProperties, "workspaceId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVerifyCredential200Response struct {

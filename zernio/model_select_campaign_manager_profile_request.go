@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SelectCampaignManagerProfileRequest struct {
 	// Token from the headless redirect.
 	PendingDataToken string `json:"pendingDataToken"`
 	// A profileId from the profiles list.
-	CmProfileId string `json:"cmProfileId"`
+	CmProfileId          string `json:"cmProfileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectCampaignManagerProfileRequest SelectCampaignManagerProfileRequest
@@ -109,6 +109,11 @@ func (o SelectCampaignManagerProfileRequest) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["pendingDataToken"] = o.PendingDataToken
 	toSerialize["cmProfileId"] = o.CmProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SelectCampaignManagerProfileRequest) UnmarshalJSON(data []byte) (err er
 
 	varSelectCampaignManagerProfileRequest := _SelectCampaignManagerProfileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectCampaignManagerProfileRequest)
+	err = json.Unmarshal(data, &varSelectCampaignManagerProfileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectCampaignManagerProfileRequest(varSelectCampaignManagerProfileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pendingDataToken")
+		delete(additionalProperties, "cmProfileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

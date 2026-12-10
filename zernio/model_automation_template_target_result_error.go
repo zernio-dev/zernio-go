@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &AutomationTemplateTargetResultError{}
 
 // AutomationTemplateTargetResultError Why this target did not install. Problem paths point into the request, such as `targets[2].inputs.adAccount`.
 type AutomationTemplateTargetResultError struct {
-	Code    string                 `json:"code"`
-	Message string                 `json:"message"`
-	Param   *string                `json:"param,omitempty"`
-	Details map[string]interface{} `json:"details,omitempty"`
+	Code                 string                 `json:"code"`
+	Message              string                 `json:"message"`
+	Param                *string                `json:"param,omitempty"`
+	Details              map[string]interface{} `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateTargetResultError AutomationTemplateTargetResultError
@@ -179,6 +179,11 @@ func (o AutomationTemplateTargetResultError) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *AutomationTemplateTargetResultError) UnmarshalJSON(data []byte) (err er
 
 	varAutomationTemplateTargetResultError := _AutomationTemplateTargetResultError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateTargetResultError)
+	err = json.Unmarshal(data, &varAutomationTemplateTargetResultError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateTargetResultError(varAutomationTemplateTargetResultError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

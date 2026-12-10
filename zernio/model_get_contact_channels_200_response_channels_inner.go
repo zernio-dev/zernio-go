@@ -21,16 +21,19 @@ var _ MappedNullable = &GetContactChannels200ResponseChannelsInner{}
 
 // GetContactChannels200ResponseChannelsInner struct for GetContactChannels200ResponseChannelsInner
 type GetContactChannels200ResponseChannelsInner struct {
-	Id                 *string                `json:"id,omitempty"`
-	AccountId          *string                `json:"accountId,omitempty"`
-	Platform           *string                `json:"platform,omitempty"`
-	PlatformIdentifier *string                `json:"platformIdentifier,omitempty"`
-	DisplayIdentifier  *string                `json:"displayIdentifier,omitempty"`
-	IsSubscribed       *bool                  `json:"isSubscribed,omitempty"`
-	ConversationId     *string                `json:"conversationId,omitempty"`
-	Metadata           map[string]interface{} `json:"metadata,omitempty"`
-	CreatedAt          *time.Time             `json:"createdAt,omitempty"`
+	Id                   *string                `json:"id,omitempty"`
+	AccountId            *string                `json:"accountId,omitempty"`
+	Platform             *string                `json:"platform,omitempty"`
+	PlatformIdentifier   *string                `json:"platformIdentifier,omitempty"`
+	DisplayIdentifier    *string                `json:"displayIdentifier,omitempty"`
+	IsSubscribed         *bool                  `json:"isSubscribed,omitempty"`
+	ConversationId       *string                `json:"conversationId,omitempty"`
+	Metadata             map[string]interface{} `json:"metadata,omitempty"`
+	CreatedAt            *time.Time             `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetContactChannels200ResponseChannelsInner GetContactChannels200ResponseChannelsInner
 
 // NewGetContactChannels200ResponseChannelsInner instantiates a new GetContactChannels200ResponseChannelsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -374,7 +377,41 @@ func (o GetContactChannels200ResponseChannelsInner) ToMap() (map[string]interfac
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetContactChannels200ResponseChannelsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetContactChannels200ResponseChannelsInner := _GetContactChannels200ResponseChannelsInner{}
+
+	err = json.Unmarshal(data, &varGetContactChannels200ResponseChannelsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetContactChannels200ResponseChannelsInner(varGetContactChannels200ResponseChannelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "displayIdentifier")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetContactChannels200ResponseChannelsInner struct {

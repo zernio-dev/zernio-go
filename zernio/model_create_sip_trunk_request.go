@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateSipTrunkRequest struct {
 	// Defaults to 5061 for tls, 5060 otherwise.
 	SipPort *int32 `json:"sipPort,omitempty"`
 	// Signaling transport toward sipHost. Default tls (with SRTP media).
-	Transport *string `json:"transport,omitempty"`
+	Transport            *string `json:"transport,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateSipTrunkRequest CreateSipTrunkRequest
@@ -183,6 +183,11 @@ func (o CreateSipTrunkRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Transport) {
 		toSerialize["transport"] = o.Transport
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *CreateSipTrunkRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateSipTrunkRequest := _CreateSipTrunkRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateSipTrunkRequest)
+	err = json.Unmarshal(data, &varCreateSipTrunkRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateSipTrunkRequest(varCreateSipTrunkRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "sipHost")
+		delete(additionalProperties, "sipPort")
+		delete(additionalProperties, "transport")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

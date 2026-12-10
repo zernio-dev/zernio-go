@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,8 +37,9 @@ type ListInstagramStories200ResponseDataInner struct {
 	// When the story was posted.
 	Timestamp NullableTime `json:"timestamp,omitempty"`
 	// Only with `includeExpired=true`. True for an archived story that is no longer live; its media urls point to Zernio storage.
-	Expired *bool                                            `json:"expired,omitempty"`
-	Metrics *ListInstagramStories200ResponseDataInnerMetrics `json:"metrics,omitempty"`
+	Expired              *bool                                            `json:"expired,omitempty"`
+	Metrics              *ListInstagramStories200ResponseDataInnerMetrics `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListInstagramStories200ResponseDataInner ListInstagramStories200ResponseDataInner
@@ -443,6 +443,11 @@ func (o ListInstagramStories200ResponseDataInner) ToMap() (map[string]interface{
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -470,15 +475,28 @@ func (o *ListInstagramStories200ResponseDataInner) UnmarshalJSON(data []byte) (e
 
 	varListInstagramStories200ResponseDataInner := _ListInstagramStories200ResponseDataInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListInstagramStories200ResponseDataInner)
+	err = json.Unmarshal(data, &varListInstagramStories200ResponseDataInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListInstagramStories200ResponseDataInner(varListInstagramStories200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "expired")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

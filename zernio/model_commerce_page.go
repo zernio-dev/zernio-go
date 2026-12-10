@@ -21,17 +21,20 @@ var _ MappedNullable = &CommercePage{}
 
 // CommercePage struct for CommercePage
 type CommercePage struct {
-	Id          *string      `json:"id,omitempty"`
-	AccountId   *string      `json:"accountId,omitempty"`
-	Platform    *string      `json:"platform,omitempty"`
-	Title       *string      `json:"title,omitempty"`
-	Handle      *string      `json:"handle,omitempty"`
-	BodyHtml    *string      `json:"bodyHtml,omitempty"`
-	IsPublished *bool        `json:"isPublished,omitempty"`
-	PublishedAt NullableTime `json:"publishedAt,omitempty"`
-	CreatedAt   NullableTime `json:"createdAt,omitempty"`
-	UpdatedAt   NullableTime `json:"updatedAt,omitempty"`
+	Id                   *string      `json:"id,omitempty"`
+	AccountId            *string      `json:"accountId,omitempty"`
+	Platform             *string      `json:"platform,omitempty"`
+	Title                *string      `json:"title,omitempty"`
+	Handle               *string      `json:"handle,omitempty"`
+	BodyHtml             *string      `json:"bodyHtml,omitempty"`
+	IsPublished          *bool        `json:"isPublished,omitempty"`
+	PublishedAt          NullableTime `json:"publishedAt,omitempty"`
+	CreatedAt            NullableTime `json:"createdAt,omitempty"`
+	UpdatedAt            NullableTime `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommercePage CommercePage
 
 // NewCommercePage instantiates a new CommercePage object
 // This constructor will assign default values to properties that have it defined,
@@ -443,7 +446,42 @@ func (o CommercePage) ToMap() (map[string]interface{}, error) {
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommercePage) UnmarshalJSON(data []byte) (err error) {
+	varCommercePage := _CommercePage{}
+
+	err = json.Unmarshal(data, &varCommercePage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommercePage(varCommercePage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "bodyHtml")
+		delete(additionalProperties, "isPublished")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommercePage struct {

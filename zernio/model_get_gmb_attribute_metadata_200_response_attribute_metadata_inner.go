@@ -33,8 +33,11 @@ type GetGmbAttributeMetadata200ResponseAttributeMetadataInner struct {
 	// True if this attribute should no longer be used.
 	Deprecated *bool `json:"deprecated,omitempty"`
 	// Possible enum values (for ENUM / REPEATED_ENUM types).
-	ValueMetadata []GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner `json:"valueMetadata,omitempty"`
+	ValueMetadata        []GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner `json:"valueMetadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGmbAttributeMetadata200ResponseAttributeMetadataInner GetGmbAttributeMetadata200ResponseAttributeMetadataInner
 
 // NewGetGmbAttributeMetadata200ResponseAttributeMetadataInner instantiates a new GetGmbAttributeMetadata200ResponseAttributeMetadataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -308,7 +311,39 @@ func (o GetGmbAttributeMetadata200ResponseAttributeMetadataInner) ToMap() (map[s
 	if !IsNil(o.ValueMetadata) {
 		toSerialize["valueMetadata"] = o.ValueMetadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGmbAttributeMetadata200ResponseAttributeMetadataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGmbAttributeMetadata200ResponseAttributeMetadataInner := _GetGmbAttributeMetadata200ResponseAttributeMetadataInner{}
+
+	err = json.Unmarshal(data, &varGetGmbAttributeMetadata200ResponseAttributeMetadataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGmbAttributeMetadata200ResponseAttributeMetadataInner(varGetGmbAttributeMetadata200ResponseAttributeMetadataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "parent")
+		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "groupDisplayName")
+		delete(additionalProperties, "repeatable")
+		delete(additionalProperties, "deprecated")
+		delete(additionalProperties, "valueMetadata")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGmbAttributeMetadata200ResponseAttributeMetadataInner struct {

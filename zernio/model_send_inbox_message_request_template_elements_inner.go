@@ -33,8 +33,11 @@ type SendInboxMessageRequestTemplateElementsInner struct {
 	// WhatsApp only. Template language code (e.g. en_US).
 	Language *string `json:"language,omitempty"`
 	// WhatsApp only. Meta Cloud API send-shape components array, forwarded to Meta verbatim.
-	Components []map[string]interface{} `json:"components,omitempty"`
+	Components           []map[string]interface{} `json:"components,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestTemplateElementsInner SendInboxMessageRequestTemplateElementsInner
 
 // NewSendInboxMessageRequestTemplateElementsInner instantiates a new SendInboxMessageRequestTemplateElementsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -308,7 +311,39 @@ func (o SendInboxMessageRequestTemplateElementsInner) ToMap() (map[string]interf
 	if !IsNil(o.Components) {
 		toSerialize["components"] = o.Components
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestTemplateElementsInner) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestTemplateElementsInner := _SendInboxMessageRequestTemplateElementsInner{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestTemplateElementsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestTemplateElementsInner(varSendInboxMessageRequestTemplateElementsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "subtitle")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "buttons")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "components")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestTemplateElementsInner struct {

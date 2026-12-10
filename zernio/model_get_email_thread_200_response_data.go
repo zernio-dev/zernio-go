@@ -40,7 +40,10 @@ type GetEmailThread200ResponseData struct {
 	LatestMessageReceivedAt *time.Time     `json:"latestMessageReceivedAt,omitempty"`
 	LatestMessageSentAt     *time.Time     `json:"latestMessageSentAt,omitempty"`
 	Messages                []EmailMessage `json:"messages,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _GetEmailThread200ResponseData GetEmailThread200ResponseData
 
 // NewGetEmailThread200ResponseData instantiates a new GetEmailThread200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -699,7 +702,50 @@ func (o GetEmailThread200ResponseData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Messages) {
 		toSerialize["messages"] = o.Messages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEmailThread200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varGetEmailThread200ResponseData := _GetEmailThread200ResponseData{}
+
+	err = json.Unmarshal(data, &varGetEmailThread200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEmailThread200ResponseData(varGetEmailThread200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "snippet")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "messageIds")
+		delete(additionalProperties, "draftIds")
+		delete(additionalProperties, "folders")
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "hasAttachments")
+		delete(additionalProperties, "hasDrafts")
+		delete(additionalProperties, "unread")
+		delete(additionalProperties, "starred")
+		delete(additionalProperties, "earliestMessageAt")
+		delete(additionalProperties, "latestMessageReceivedAt")
+		delete(additionalProperties, "latestMessageSentAt")
+		delete(additionalProperties, "messages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEmailThread200ResponseData struct {

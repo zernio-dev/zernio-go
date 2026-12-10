@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,9 +28,10 @@ type CreatorPortalPayoutEntry struct {
 	// The participant bucket the money left; null when it came from outside the participant.
 	FromBucket NullableString `json:"fromBucket"`
 	// The participant bucket the money entered; null when it left the participant.
-	ToBucket  NullableString `json:"toBucket"`
-	HoldUntil NullableTime   `json:"holdUntil"`
-	CreatedAt time.Time      `json:"createdAt"`
+	ToBucket             NullableString `json:"toBucket"`
+	HoldUntil            NullableTime   `json:"holdUntil"`
+	CreatedAt            time.Time      `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalPayoutEntry CreatorPortalPayoutEntry
@@ -251,6 +251,11 @@ func (o CreatorPortalPayoutEntry) ToMap() (map[string]interface{}, error) {
 	toSerialize["toBucket"] = o.ToBucket.Get()
 	toSerialize["holdUntil"] = o.HoldUntil.Get()
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,26 @@ func (o *CreatorPortalPayoutEntry) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalPayoutEntry := _CreatorPortalPayoutEntry{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalPayoutEntry)
+	err = json.Unmarshal(data, &varCreatorPortalPayoutEntry)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalPayoutEntry(varCreatorPortalPayoutEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "fromBucket")
+		delete(additionalProperties, "toBucket")
+		delete(additionalProperties, "holdUntil")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

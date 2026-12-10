@@ -20,9 +20,12 @@ var _ MappedNullable = &InstagramAccountInsightsResponseDateRange{}
 
 // InstagramAccountInsightsResponseDateRange struct for InstagramAccountInsightsResponseDateRange
 type InstagramAccountInsightsResponseDateRange struct {
-	Since *string `json:"since,omitempty"`
-	Until *string `json:"until,omitempty"`
+	Since                *string `json:"since,omitempty"`
+	Until                *string `json:"until,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramAccountInsightsResponseDateRange InstagramAccountInsightsResponseDateRange
 
 // NewInstagramAccountInsightsResponseDateRange instantiates a new InstagramAccountInsightsResponseDateRange object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o InstagramAccountInsightsResponseDateRange) ToMap() (map[string]interface
 	if !IsNil(o.Until) {
 		toSerialize["until"] = o.Until
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramAccountInsightsResponseDateRange) UnmarshalJSON(data []byte) (err error) {
+	varInstagramAccountInsightsResponseDateRange := _InstagramAccountInsightsResponseDateRange{}
+
+	err = json.Unmarshal(data, &varInstagramAccountInsightsResponseDateRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramAccountInsightsResponseDateRange(varInstagramAccountInsightsResponseDateRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "since")
+		delete(additionalProperties, "until")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramAccountInsightsResponseDateRange struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &AutocompleteContacts200ResponseMetaSourcesInner{}
 
 // AutocompleteContacts200ResponseMetaSourcesInner struct for AutocompleteContacts200ResponseMetaSourcesInner
 type AutocompleteContacts200ResponseMetaSourcesInner struct {
-	Source   *string `json:"source,omitempty"`
-	Searched *bool   `json:"searched,omitempty"`
-	Error    *string `json:"error,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	Searched             *bool   `json:"searched,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutocompleteContacts200ResponseMetaSourcesInner AutocompleteContacts200ResponseMetaSourcesInner
 
 // NewAutocompleteContacts200ResponseMetaSourcesInner instantiates a new AutocompleteContacts200ResponseMetaSourcesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AutocompleteContacts200ResponseMetaSourcesInner) ToMap() (map[string]int
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutocompleteContacts200ResponseMetaSourcesInner) UnmarshalJSON(data []byte) (err error) {
+	varAutocompleteContacts200ResponseMetaSourcesInner := _AutocompleteContacts200ResponseMetaSourcesInner{}
+
+	err = json.Unmarshal(data, &varAutocompleteContacts200ResponseMetaSourcesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutocompleteContacts200ResponseMetaSourcesInner(varAutocompleteContacts200ResponseMetaSourcesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "searched")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutocompleteContacts200ResponseMetaSourcesInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -49,7 +48,8 @@ type CreateConversionActionRequest struct {
 	// Days after an ad view a view-through conversion still counts.
 	ViewThroughLookbackWindowDays *int32 `json:"viewThroughLookbackWindowDays,omitempty"`
 	// true = primary (counts toward bidding when its goal is biddable), false = secondary. Defaults to secondary for UPLOAD_CLICKS.
-	PrimaryForGoal *bool `json:"primaryForGoal,omitempty"`
+	PrimaryForGoal       *bool `json:"primaryForGoal,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateConversionActionRequest CreateConversionActionRequest
@@ -547,6 +547,11 @@ func (o CreateConversionActionRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PrimaryForGoal) {
 		toSerialize["primaryForGoal"] = o.PrimaryForGoal
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -576,15 +581,33 @@ func (o *CreateConversionActionRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateConversionActionRequest := _CreateConversionActionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateConversionActionRequest)
+	err = json.Unmarshal(data, &varCreateConversionActionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateConversionActionRequest(varCreateConversionActionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "defaultValue")
+		delete(additionalProperties, "alwaysUseDefaultValue")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "countingType")
+		delete(additionalProperties, "defaultCurrency")
+		delete(additionalProperties, "clickThroughLookbackWindowDays")
+		delete(additionalProperties, "viewThroughLookbackWindowDays")
+		delete(additionalProperties, "primaryForGoal")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

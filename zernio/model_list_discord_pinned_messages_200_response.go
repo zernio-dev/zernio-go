@@ -20,8 +20,11 @@ var _ MappedNullable = &ListDiscordPinnedMessages200Response{}
 
 // ListDiscordPinnedMessages200Response struct for ListDiscordPinnedMessages200Response
 type ListDiscordPinnedMessages200Response struct {
-	Data []ListDiscordPinnedMessages200ResponseDataInner `json:"data,omitempty"`
+	Data                 []ListDiscordPinnedMessages200ResponseDataInner `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDiscordPinnedMessages200Response ListDiscordPinnedMessages200Response
 
 // NewListDiscordPinnedMessages200Response instantiates a new ListDiscordPinnedMessages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListDiscordPinnedMessages200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDiscordPinnedMessages200Response) UnmarshalJSON(data []byte) (err error) {
+	varListDiscordPinnedMessages200Response := _ListDiscordPinnedMessages200Response{}
+
+	err = json.Unmarshal(data, &varListDiscordPinnedMessages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDiscordPinnedMessages200Response(varListDiscordPinnedMessages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDiscordPinnedMessages200Response struct {

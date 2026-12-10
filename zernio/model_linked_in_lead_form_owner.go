@@ -20,9 +20,12 @@ var _ MappedNullable = &LinkedInLeadFormOwner{}
 
 // LinkedInLeadFormOwner The owner: `sponsoredAccount` or `organization` URN.
 type LinkedInLeadFormOwner struct {
-	SponsoredAccount *string `json:"sponsoredAccount,omitempty"`
-	Organization     *string `json:"organization,omitempty"`
+	SponsoredAccount     *string `json:"sponsoredAccount,omitempty"`
+	Organization         *string `json:"organization,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInLeadFormOwner LinkedInLeadFormOwner
 
 // NewLinkedInLeadFormOwner instantiates a new LinkedInLeadFormOwner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o LinkedInLeadFormOwner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Organization) {
 		toSerialize["organization"] = o.Organization
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInLeadFormOwner) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInLeadFormOwner := _LinkedInLeadFormOwner{}
+
+	err = json.Unmarshal(data, &varLinkedInLeadFormOwner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInLeadFormOwner(varLinkedInLeadFormOwner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sponsoredAccount")
+		delete(additionalProperties, "organization")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInLeadFormOwner struct {

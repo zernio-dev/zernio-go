@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type UploadCampaignResultsRequestRowsInner struct {
 	// Platform ad account id. Narrows matching to one ad account.
 	AdAccountId *string `json:"adAccountId,omitempty"`
 	// Metric key (snake_case, up to 40 characters) to a non-negative number. 1 to 20 per row.
-	Values map[string]float32 `json:"values"`
+	Values               map[string]float32 `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadCampaignResultsRequestRowsInner UploadCampaignResultsRequestRowsInner
@@ -257,6 +257,11 @@ func (o UploadCampaignResultsRequestRowsInner) ToMap() (map[string]interface{}, 
 		toSerialize["adAccountId"] = o.AdAccountId
 	}
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -285,15 +290,25 @@ func (o *UploadCampaignResultsRequestRowsInner) UnmarshalJSON(data []byte) (err 
 
 	varUploadCampaignResultsRequestRowsInner := _UploadCampaignResultsRequestRowsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadCampaignResultsRequestRowsInner)
+	err = json.Unmarshal(data, &varUploadCampaignResultsRequestRowsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadCampaignResultsRequestRowsInner(varUploadCampaignResultsRequestRowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "utmCampaign")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

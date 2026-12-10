@@ -52,7 +52,10 @@ type ListInboxMentions200ResponseDataInner struct {
 	OrganizationalEntity *string    `json:"organizationalEntity,omitempty"`
 	PublishedAt          *time.Time `json:"publishedAt,omitempty"`
 	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxMentions200ResponseDataInner ListInboxMentions200ResponseDataInner
 
 // NewListInboxMentions200ResponseDataInner instantiates a new ListInboxMentions200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -821,7 +824,50 @@ func (o ListInboxMentions200ResponseDataInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxMentions200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxMentions200ResponseDataInner := _ListInboxMentions200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListInboxMentions200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxMentions200ResponseDataInner(varListInboxMentions200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "authorUrn")
+		delete(additionalProperties, "authorName")
+		delete(additionalProperties, "authorUsername")
+		delete(additionalProperties, "authorPicture")
+		delete(additionalProperties, "organizationalEntity")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxMentions200ResponseDataInner struct {

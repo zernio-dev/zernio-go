@@ -25,8 +25,11 @@ type EditDiscordGuildRoleRequest struct {
 	Hoist       *bool   `json:"hoist,omitempty"`
 	Mentionable *bool   `json:"mentionable,omitempty"`
 	// Permissions bitfield as a stringified integer
-	Permissions *string `json:"permissions,omitempty"`
+	Permissions          *string `json:"permissions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditDiscordGuildRoleRequest EditDiscordGuildRoleRequest
 
 // NewEditDiscordGuildRoleRequest instantiates a new EditDiscordGuildRoleRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o EditDiscordGuildRoleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Permissions) {
 		toSerialize["permissions"] = o.Permissions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditDiscordGuildRoleRequest) UnmarshalJSON(data []byte) (err error) {
+	varEditDiscordGuildRoleRequest := _EditDiscordGuildRoleRequest{}
+
+	err = json.Unmarshal(data, &varEditDiscordGuildRoleRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditDiscordGuildRoleRequest(varEditDiscordGuildRoleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "hoist")
+		delete(additionalProperties, "mentionable")
+		delete(additionalProperties, "permissions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditDiscordGuildRoleRequest struct {

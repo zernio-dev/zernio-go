@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type PostMetricAge struct {
 	// Posts with engagement that had a snapshot at that age.
 	PostCount int32 `json:"postCount"`
 	// engagementShareOfFinal: the average share of each post's final engagement it had reached at that age, in percent.
-	Metrics map[string]float32 `json:"metrics"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricAge PostMetricAge
@@ -137,6 +137,11 @@ func (o PostMetricAge) ToMap() (map[string]interface{}, error) {
 	toSerialize["postAge"] = o.PostAge
 	toSerialize["postCount"] = o.PostCount
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *PostMetricAge) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricAge := _PostMetricAge{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricAge)
+	err = json.Unmarshal(data, &varPostMetricAge)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricAge(varPostMetricAge)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postAge")
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

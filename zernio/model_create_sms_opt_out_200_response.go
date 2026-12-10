@@ -25,8 +25,11 @@ type CreateSmsOptOut200Response struct {
 	// Always true.
 	OptedOut *bool `json:"optedOut,omitempty"`
 	// What set the current opt-out.
-	Source *string `json:"source,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateSmsOptOut200Response CreateSmsOptOut200Response
 
 // NewCreateSmsOptOut200Response instantiates a new CreateSmsOptOut200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o CreateSmsOptOut200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Source) {
 		toSerialize["source"] = o.Source
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateSmsOptOut200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateSmsOptOut200Response := _CreateSmsOptOut200Response{}
+
+	err = json.Unmarshal(data, &varCreateSmsOptOut200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSmsOptOut200Response(varCreateSmsOptOut200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "optedOut")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateSmsOptOut200Response struct {

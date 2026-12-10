@@ -20,12 +20,15 @@ var _ MappedNullable = &EmailClean{}
 
 // EmailClean Only with `clean=true`. The new text of the mail, deterministic (no model): client quote markup first, then attribution lines in common languages, then boilerplate such as \"Sent from my iPhone\".  `text` is never empty when the mail has a body: when extraction leaves nothing, the whole body comes back with `status: fallback`.  The sender's signature stays in `text` and is also in `signature`. A forward keeps the forwarded content and its header block is parsed into `forwarded`. A bounce report passes through whole.
 type EmailClean struct {
-	Text      *string              `json:"text,omitempty"`
-	Status    *string              `json:"status,omitempty"`
-	Removed   *EmailCleanRemoved   `json:"removed,omitempty"`
-	Signature NullableString       `json:"signature,omitempty"`
-	Forwarded *EmailCleanForwarded `json:"forwarded,omitempty"`
+	Text                 *string              `json:"text,omitempty"`
+	Status               *string              `json:"status,omitempty"`
+	Removed              *EmailCleanRemoved   `json:"removed,omitempty"`
+	Signature            NullableString       `json:"signature,omitempty"`
+	Forwarded            *EmailCleanForwarded `json:"forwarded,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailClean EmailClean
 
 // NewEmailClean instantiates a new EmailClean object
 // This constructor will assign default values to properties that have it defined,
@@ -240,7 +243,37 @@ func (o EmailClean) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Forwarded) {
 		toSerialize["forwarded"] = o.Forwarded
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailClean) UnmarshalJSON(data []byte) (err error) {
+	varEmailClean := _EmailClean{}
+
+	err = json.Unmarshal(data, &varEmailClean)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailClean(varEmailClean)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "signature")
+		delete(additionalProperties, "forwarded")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailClean struct {

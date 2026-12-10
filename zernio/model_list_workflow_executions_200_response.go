@@ -20,10 +20,13 @@ var _ MappedNullable = &ListWorkflowExecutions200Response{}
 
 // ListWorkflowExecutions200Response struct for ListWorkflowExecutions200Response
 type ListWorkflowExecutions200Response struct {
-	Success    *bool                                              `json:"success,omitempty"`
-	Executions []ListWorkflowExecutions200ResponseExecutionsInner `json:"executions,omitempty"`
-	Pagination *ListWorkflowExecutions200ResponsePagination       `json:"pagination,omitempty"`
+	Success              *bool                                              `json:"success,omitempty"`
+	Executions           []ListWorkflowExecutions200ResponseExecutionsInner `json:"executions,omitempty"`
+	Pagination           *ListWorkflowExecutions200ResponsePagination       `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowExecutions200Response ListWorkflowExecutions200Response
 
 // NewListWorkflowExecutions200Response instantiates a new ListWorkflowExecutions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListWorkflowExecutions200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowExecutions200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowExecutions200Response := _ListWorkflowExecutions200Response{}
+
+	err = json.Unmarshal(data, &varListWorkflowExecutions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowExecutions200Response(varListWorkflowExecutions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "executions")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowExecutions200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type SelectSnapchatProfileRequest struct {
 	// Custom redirect URL after connection completes
 	RedirectUrl *string `json:"redirect_url,omitempty"`
 	// The `oauthAppId` from the selection redirect, when the connect ran on one of your own OAuth apps. Pass it back so a retried selection stays on that app; a different app than the connect used returns 400.
-	OauthAppId *string `json:"oauthAppId,omitempty"`
+	OauthAppId           *string `json:"oauthAppId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectSnapchatProfileRequest SelectSnapchatProfileRequest
@@ -312,6 +312,11 @@ func (o SelectSnapchatProfileRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OauthAppId) {
 		toSerialize["oauthAppId"] = o.OauthAppId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -342,15 +347,27 @@ func (o *SelectSnapchatProfileRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSelectSnapchatProfileRequest := _SelectSnapchatProfileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectSnapchatProfileRequest)
+	err = json.Unmarshal(data, &varSelectSnapchatProfileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectSnapchatProfileRequest(varSelectSnapchatProfileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "selectedPublicProfile")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "userProfile")
+		delete(additionalProperties, "refreshToken")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "oauthAppId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

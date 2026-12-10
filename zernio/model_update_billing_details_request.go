@@ -21,10 +21,13 @@ var _ MappedNullable = &UpdateBillingDetailsRequest{}
 // UpdateBillingDetailsRequest struct for UpdateBillingDetailsRequest
 type UpdateBillingDetailsRequest struct {
 	// The person or company invoices are issued to.
-	Name    *string                             `json:"name,omitempty"`
-	Address *UpdateBillingDetailsRequestAddress `json:"address,omitempty"`
-	TaxId   *UpdateBillingDetailsRequestTaxId   `json:"taxId,omitempty"`
+	Name                 *string                             `json:"name,omitempty"`
+	Address              *UpdateBillingDetailsRequestAddress `json:"address,omitempty"`
+	TaxId                *UpdateBillingDetailsRequestTaxId   `json:"taxId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBillingDetailsRequest UpdateBillingDetailsRequest
 
 // NewUpdateBillingDetailsRequest instantiates a new UpdateBillingDetailsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o UpdateBillingDetailsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TaxId) {
 		toSerialize["taxId"] = o.TaxId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBillingDetailsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBillingDetailsRequest := _UpdateBillingDetailsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateBillingDetailsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBillingDetailsRequest(varUpdateBillingDetailsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "taxId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBillingDetailsRequest struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateCommerceOrderEditRequestAddInner{}
 
 // CreateCommerceOrderEditRequestAddInner struct for CreateCommerceOrderEditRequestAddInner
 type CreateCommerceOrderEditRequestAddInner struct {
-	VariantId string `json:"variantId"`
-	Quantity  int32  `json:"quantity"`
+	VariantId            string `json:"variantId"`
+	Quantity             int32  `json:"quantity"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceOrderEditRequestAddInner CreateCommerceOrderEditRequestAddInner
@@ -107,6 +107,11 @@ func (o CreateCommerceOrderEditRequestAddInner) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["variantId"] = o.VariantId
 	toSerialize["quantity"] = o.Quantity
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateCommerceOrderEditRequestAddInner) UnmarshalJSON(data []byte) (err
 
 	varCreateCommerceOrderEditRequestAddInner := _CreateCommerceOrderEditRequestAddInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceOrderEditRequestAddInner)
+	err = json.Unmarshal(data, &varCreateCommerceOrderEditRequestAddInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceOrderEditRequestAddInner(varCreateCommerceOrderEditRequestAddInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "quantity")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &AutocompleteContacts200Response{}
 
 // AutocompleteContacts200Response struct for AutocompleteContacts200Response
 type AutocompleteContacts200Response struct {
-	Data []AutocompleteContacts200ResponseDataInner `json:"data,omitempty"`
-	Meta *AutocompleteContacts200ResponseMeta       `json:"meta,omitempty"`
+	Data                 []AutocompleteContacts200ResponseDataInner `json:"data,omitempty"`
+	Meta                 *AutocompleteContacts200ResponseMeta       `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutocompleteContacts200Response AutocompleteContacts200Response
 
 // NewAutocompleteContacts200Response instantiates a new AutocompleteContacts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AutocompleteContacts200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutocompleteContacts200Response) UnmarshalJSON(data []byte) (err error) {
+	varAutocompleteContacts200Response := _AutocompleteContacts200Response{}
+
+	err = json.Unmarshal(data, &varAutocompleteContacts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutocompleteContacts200Response(varAutocompleteContacts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutocompleteContacts200Response struct {

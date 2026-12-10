@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListConversionAuditMonitors200Response{}
 
 // ListConversionAuditMonitors200Response struct for ListConversionAuditMonitors200Response
 type ListConversionAuditMonitors200Response struct {
-	Monitors []ConversionAuditMonitor `json:"monitors"`
+	Monitors             []ConversionAuditMonitor `json:"monitors"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListConversionAuditMonitors200Response ListConversionAuditMonitors200Response
@@ -80,6 +80,11 @@ func (o ListConversionAuditMonitors200Response) MarshalJSON() ([]byte, error) {
 func (o ListConversionAuditMonitors200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["monitors"] = o.Monitors
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListConversionAuditMonitors200Response) UnmarshalJSON(data []byte) (err
 
 	varListConversionAuditMonitors200Response := _ListConversionAuditMonitors200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListConversionAuditMonitors200Response)
+	err = json.Unmarshal(data, &varListConversionAuditMonitors200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListConversionAuditMonitors200Response(varListConversionAuditMonitors200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "monitors")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

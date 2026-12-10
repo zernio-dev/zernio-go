@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type GoogleListingGroupNode struct {
 	// Leaf only. true excludes these products.
 	Excluded *bool `json:"excluded,omitempty"`
 	// Makes the node a subdivision. Children share one dimension (and level or index) and include exactly one everything-else node.
-	Children []GoogleListingGroupNode `json:"children,omitempty"`
+	Children             []GoogleListingGroupNode `json:"children,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleListingGroupNode GoogleListingGroupNode
@@ -154,6 +154,11 @@ func (o GoogleListingGroupNode) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Children) {
 		toSerialize["children"] = o.Children
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *GoogleListingGroupNode) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleListingGroupNode := _GoogleListingGroupNode{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleListingGroupNode)
+	err = json.Unmarshal(data, &varGoogleListingGroupNode)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleListingGroupNode(varGoogleListingGroupNode)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dimension")
+		delete(additionalProperties, "excluded")
+		delete(additionalProperties, "children")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

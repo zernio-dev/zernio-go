@@ -20,10 +20,13 @@ var _ MappedNullable = &PurchaseWhatsAppPhoneNumber200ResponseOneOf1{}
 
 // PurchaseWhatsAppPhoneNumber200ResponseOneOf1 A number was already purchased under the supplied purchaseIntentId; no new number was provisioned. The number can still be in regulatory review or declined (phoneNumber can be \"pending\"): GET it for its status, and use a new purchaseIntentId to buy a replacement.
 type PurchaseWhatsAppPhoneNumber200ResponseOneOf1 struct {
-	Status      *string `json:"status,omitempty"`
-	NumberId    *string `json:"numberId,omitempty"`
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	NumberId             *string `json:"numberId,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchaseWhatsAppPhoneNumber200ResponseOneOf1 PurchaseWhatsAppPhoneNumber200ResponseOneOf1
 
 // NewPurchaseWhatsAppPhoneNumber200ResponseOneOf1 instantiates a new PurchaseWhatsAppPhoneNumber200ResponseOneOf1 object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o PurchaseWhatsAppPhoneNumber200ResponseOneOf1) ToMap() (map[string]interf
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchaseWhatsAppPhoneNumber200ResponseOneOf1) UnmarshalJSON(data []byte) (err error) {
+	varPurchaseWhatsAppPhoneNumber200ResponseOneOf1 := _PurchaseWhatsAppPhoneNumber200ResponseOneOf1{}
+
+	err = json.Unmarshal(data, &varPurchaseWhatsAppPhoneNumber200ResponseOneOf1)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchaseWhatsAppPhoneNumber200ResponseOneOf1(varPurchaseWhatsAppPhoneNumber200ResponseOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "numberId")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchaseWhatsAppPhoneNumber200ResponseOneOf1 struct {

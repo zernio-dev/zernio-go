@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &WebhookPayloadWhatsAppAccountQualityUpdatedAccount{}
 
 // WebhookPayloadWhatsAppAccountQualityUpdatedAccount struct for WebhookPayloadWhatsAppAccountQualityUpdatedAccount
 type WebhookPayloadWhatsAppAccountQualityUpdatedAccount struct {
-	AccountId   string         `json:"accountId"`
-	ProfileId   string         `json:"profileId"`
-	Platform    string         `json:"platform"`
-	Username    string         `json:"username"`
-	DisplayName NullableString `json:"displayName,omitempty"`
+	AccountId            string         `json:"accountId"`
+	ProfileId            string         `json:"profileId"`
+	Platform             string         `json:"platform"`
+	Username             string         `json:"username"`
+	DisplayName          NullableString `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppAccountQualityUpdatedAccount WebhookPayloadWhatsAppAccountQualityUpdatedAccount
@@ -208,6 +208,11 @@ func (o WebhookPayloadWhatsAppAccountQualityUpdatedAccount) ToMap() (map[string]
 	if o.DisplayName.IsSet() {
 		toSerialize["displayName"] = o.DisplayName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -238,15 +243,24 @@ func (o *WebhookPayloadWhatsAppAccountQualityUpdatedAccount) UnmarshalJSON(data 
 
 	varWebhookPayloadWhatsAppAccountQualityUpdatedAccount := _WebhookPayloadWhatsAppAccountQualityUpdatedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppAccountQualityUpdatedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppAccountQualityUpdatedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppAccountQualityUpdatedAccount(varWebhookPayloadWhatsAppAccountQualityUpdatedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

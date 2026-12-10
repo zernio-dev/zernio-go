@@ -39,8 +39,11 @@ type TwitterPlatformData struct {
 	MadeWithAi     *bool                              `json:"madeWithAi,omitempty"`
 	SensitiveMedia *TwitterPlatformDataSensitiveMedia `json:"sensitiveMedia,omitempty"`
 	// X usernames (with or without @) to tag on the photos of the post, up to 10. Photos only, not video or GIF. Applied to the media of every tweet in a thread. An unknown username fails the post.
-	MediaTaggedUsers []string `json:"mediaTaggedUsers,omitempty"`
+	MediaTaggedUsers     []string `json:"mediaTaggedUsers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TwitterPlatformData TwitterPlatformData
 
 // NewTwitterPlatformData instantiates a new TwitterPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -501,7 +504,44 @@ func (o TwitterPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MediaTaggedUsers) {
 		toSerialize["mediaTaggedUsers"] = o.MediaTaggedUsers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TwitterPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varTwitterPlatformData := _TwitterPlatformData{}
+
+	err = json.Unmarshal(data, &varTwitterPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TwitterPlatformData(varTwitterPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "article")
+		delete(additionalProperties, "replyToTweetId")
+		delete(additionalProperties, "quoteTweetId")
+		delete(additionalProperties, "replySettings")
+		delete(additionalProperties, "threadItems")
+		delete(additionalProperties, "poll")
+		delete(additionalProperties, "longVideo")
+		delete(additionalProperties, "geoRestriction")
+		delete(additionalProperties, "paidPartnership")
+		delete(additionalProperties, "madeWithAi")
+		delete(additionalProperties, "sensitiveMedia")
+		delete(additionalProperties, "mediaTaggedUsers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTwitterPlatformData struct {

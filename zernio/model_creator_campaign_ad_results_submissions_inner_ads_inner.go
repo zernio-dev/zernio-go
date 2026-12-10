@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &CreatorCampaignAdResultsSubmissionsInnerAdsInner{}
 // CreatorCampaignAdResultsSubmissionsInnerAdsInner struct for CreatorCampaignAdResultsSubmissionsInnerAdsInner
 type CreatorCampaignAdResultsSubmissionsInnerAdsInner struct {
 	// Zernio ad id, as in /v1/ads.
-	Id           string         `json:"id"`
-	Name         string         `json:"name"`
-	Status       string         `json:"status"`
-	PlatformAdId NullableString `json:"platformAdId"`
+	Id                   string         `json:"id"`
+	Name                 string         `json:"name"`
+	Status               string         `json:"status"`
+	PlatformAdId         NullableString `json:"platformAdId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResultsSubmissionsInnerAdsInner CreatorCampaignAdResultsSubmissionsInnerAdsInner
@@ -164,6 +164,11 @@ func (o CreatorCampaignAdResultsSubmissionsInnerAdsInner) ToMap() (map[string]in
 	toSerialize["name"] = o.Name
 	toSerialize["status"] = o.Status
 	toSerialize["platformAdId"] = o.PlatformAdId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *CreatorCampaignAdResultsSubmissionsInnerAdsInner) UnmarshalJSON(data []
 
 	varCreatorCampaignAdResultsSubmissionsInnerAdsInner := _CreatorCampaignAdResultsSubmissionsInnerAdsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResultsSubmissionsInnerAdsInner)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResultsSubmissionsInnerAdsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResultsSubmissionsInnerAdsInner(varCreatorCampaignAdResultsSubmissionsInnerAdsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformAdId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

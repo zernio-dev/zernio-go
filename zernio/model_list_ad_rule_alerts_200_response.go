@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ListAdRuleAlerts200Response{}
 
 // ListAdRuleAlerts200Response struct for ListAdRuleAlerts200Response
 type ListAdRuleAlerts200Response struct {
-	Alerts     []ListAdRuleAlerts200ResponseAlertsInner `json:"alerts"`
-	NextCursor NullableString                           `json:"nextCursor"`
+	Alerts               []ListAdRuleAlerts200ResponseAlertsInner `json:"alerts"`
+	NextCursor           NullableString                           `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdRuleAlerts200Response ListAdRuleAlerts200Response
@@ -109,6 +109,11 @@ func (o ListAdRuleAlerts200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["alerts"] = o.Alerts
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *ListAdRuleAlerts200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListAdRuleAlerts200Response := _ListAdRuleAlerts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdRuleAlerts200Response)
+	err = json.Unmarshal(data, &varListAdRuleAlerts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdRuleAlerts200Response(varListAdRuleAlerts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "alerts")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

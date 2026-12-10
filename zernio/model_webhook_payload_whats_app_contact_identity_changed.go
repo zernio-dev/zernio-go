@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -44,7 +43,8 @@ type WebhookPayloadWhatsAppContactIdentityChanged struct {
 	// When Meta reported the change.
 	ChangedAt time.Time `json:"changedAt"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppContactIdentityChanged WebhookPayloadWhatsAppContactIdentityChanged
@@ -445,6 +445,11 @@ func (o WebhookPayloadWhatsAppContactIdentityChanged) ToMap() (map[string]interf
 	toSerialize["conversationId"] = o.ConversationId.Get()
 	toSerialize["changedAt"] = o.ChangedAt
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -481,15 +486,32 @@ func (o *WebhookPayloadWhatsAppContactIdentityChanged) UnmarshalJSON(data []byte
 
 	varWebhookPayloadWhatsAppContactIdentityChanged := _WebhookPayloadWhatsAppContactIdentityChanged{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppContactIdentityChanged)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppContactIdentityChanged)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppContactIdentityChanged(varWebhookPayloadWhatsAppContactIdentityChanged)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "current")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "changedAt")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

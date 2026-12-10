@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,7 +33,8 @@ type CheckTrackingSiteTag200Response struct {
 	// Only when `result` is `tag-manager`: up to three of those containers, with whether their published version holds this site's tag. `holdsTag` is null when the container could not be read. Unpublished changes are not visible.
 	PublishedContainers []CheckTrackingSiteTag200ResponsePublishedContainersInner `json:"publishedContainers,omitempty"`
 	// What the site is built with (shopify, webflow, wix, squarespace, framer, highlevel, wordpress, nextjs, lovable, vite), when recognized.
-	Platform NullableString `json:"platform"`
+	Platform             NullableString `json:"platform"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CheckTrackingSiteTag200Response CheckTrackingSiteTag200Response
@@ -261,6 +261,11 @@ func (o CheckTrackingSiteTag200Response) ToMap() (map[string]interface{}, error)
 		toSerialize["publishedContainers"] = o.PublishedContainers
 	}
 	toSerialize["platform"] = o.Platform.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -293,15 +298,26 @@ func (o *CheckTrackingSiteTag200Response) UnmarshalJSON(data []byte) (err error)
 
 	varCheckTrackingSiteTag200Response := _CheckTrackingSiteTag200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCheckTrackingSiteTag200Response)
+	err = json.Unmarshal(data, &varCheckTrackingSiteTag200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CheckTrackingSiteTag200Response(varCheckTrackingSiteTag200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "result")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "form")
+		delete(additionalProperties, "failure")
+		delete(additionalProperties, "tagManagerIds")
+		delete(additionalProperties, "publishedContainers")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

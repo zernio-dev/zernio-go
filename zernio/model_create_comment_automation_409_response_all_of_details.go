@@ -22,7 +22,10 @@ var _ MappedNullable = &CreateCommentAutomation409ResponseAllOfDetails{}
 type CreateCommentAutomation409ResponseAllOfDetails struct {
 	// The active automation that already owns this post.
 	ExistingAutomationId *string `json:"existingAutomationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommentAutomation409ResponseAllOfDetails CreateCommentAutomation409ResponseAllOfDetails
 
 // NewCreateCommentAutomation409ResponseAllOfDetails instantiates a new CreateCommentAutomation409ResponseAllOfDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o CreateCommentAutomation409ResponseAllOfDetails) ToMap() (map[string]inte
 	if !IsNil(o.ExistingAutomationId) {
 		toSerialize["existingAutomationId"] = o.ExistingAutomationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommentAutomation409ResponseAllOfDetails) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommentAutomation409ResponseAllOfDetails := _CreateCommentAutomation409ResponseAllOfDetails{}
+
+	err = json.Unmarshal(data, &varCreateCommentAutomation409ResponseAllOfDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommentAutomation409ResponseAllOfDetails(varCreateCommentAutomation409ResponseAllOfDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "existingAutomationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommentAutomation409ResponseAllOfDetails struct {

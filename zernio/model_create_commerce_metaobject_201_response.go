@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateCommerceMetaobject201Response{}
 
 // CreateCommerceMetaobject201Response struct for CreateCommerceMetaobject201Response
 type CreateCommerceMetaobject201Response struct {
-	Metaobject *CommerceMetaobject `json:"metaobject,omitempty"`
+	Metaobject           *CommerceMetaobject `json:"metaobject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceMetaobject201Response CreateCommerceMetaobject201Response
 
 // NewCreateCommerceMetaobject201Response instantiates a new CreateCommerceMetaobject201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateCommerceMetaobject201Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Metaobject) {
 		toSerialize["metaobject"] = o.Metaobject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceMetaobject201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceMetaobject201Response := _CreateCommerceMetaobject201Response{}
+
+	err = json.Unmarshal(data, &varCreateCommerceMetaobject201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceMetaobject201Response(varCreateCommerceMetaobject201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metaobject")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceMetaobject201Response struct {

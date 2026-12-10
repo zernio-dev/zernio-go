@@ -29,9 +29,12 @@ type WorkspaceWithBilling struct {
 	Role      *string    `json:"role,omitempty"`
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 	// When a scheduled deletion runs; null when none is scheduled.
-	DeletionScheduledAt *time.Time                        `json:"deletionScheduledAt,omitempty"`
-	Billing             *WorkspaceWithBillingAllOfBilling `json:"billing,omitempty"`
+	DeletionScheduledAt  *time.Time                        `json:"deletionScheduledAt,omitempty"`
+	Billing              *WorkspaceWithBillingAllOfBilling `json:"billing,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WorkspaceWithBilling WorkspaceWithBilling
 
 // NewWorkspaceWithBilling instantiates a new WorkspaceWithBilling object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o WorkspaceWithBilling) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Billing) {
 		toSerialize["billing"] = o.Billing
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WorkspaceWithBilling) UnmarshalJSON(data []byte) (err error) {
+	varWorkspaceWithBilling := _WorkspaceWithBilling{}
+
+	err = json.Unmarshal(data, &varWorkspaceWithBilling)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WorkspaceWithBilling(varWorkspaceWithBilling)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "personal")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "deletionScheduledAt")
+		delete(additionalProperties, "billing")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWorkspaceWithBilling struct {

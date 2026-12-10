@@ -20,9 +20,12 @@ var _ MappedNullable = &CancelPhoneNumberPortIn200Response{}
 
 // CancelPhoneNumberPortIn200Response struct for CancelPhoneNumberPortIn200Response
 type CancelPhoneNumberPortIn200Response struct {
-	Id     *string `json:"id,omitempty"`
-	Status *string `json:"status,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CancelPhoneNumberPortIn200Response CancelPhoneNumberPortIn200Response
 
 // NewCancelPhoneNumberPortIn200Response instantiates a new CancelPhoneNumberPortIn200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CancelPhoneNumberPortIn200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CancelPhoneNumberPortIn200Response) UnmarshalJSON(data []byte) (err error) {
+	varCancelPhoneNumberPortIn200Response := _CancelPhoneNumberPortIn200Response{}
+
+	err = json.Unmarshal(data, &varCancelPhoneNumberPortIn200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CancelPhoneNumberPortIn200Response(varCancelPhoneNumberPortIn200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCancelPhoneNumberPortIn200Response struct {

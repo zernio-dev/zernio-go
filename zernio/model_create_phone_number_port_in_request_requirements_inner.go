@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreatePhoneNumberPortInRequestRequirementsInner struct {
 	// The requirement's id, from the requirements endpoint.
 	RequirementTypeId string `json:"requirementTypeId"`
 	// Text value, ISO datetime, or a documentId from POST /v1/phone-numbers/port-in/documents, per the requirement's kind.
-	FieldValue string `json:"fieldValue"`
+	FieldValue           string `json:"fieldValue"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePhoneNumberPortInRequestRequirementsInner CreatePhoneNumberPortInRequestRequirementsInner
@@ -109,6 +109,11 @@ func (o CreatePhoneNumberPortInRequestRequirementsInner) ToMap() (map[string]int
 	toSerialize := map[string]interface{}{}
 	toSerialize["requirementTypeId"] = o.RequirementTypeId
 	toSerialize["fieldValue"] = o.FieldValue
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CreatePhoneNumberPortInRequestRequirementsInner) UnmarshalJSON(data []b
 
 	varCreatePhoneNumberPortInRequestRequirementsInner := _CreatePhoneNumberPortInRequestRequirementsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePhoneNumberPortInRequestRequirementsInner)
+	err = json.Unmarshal(data, &varCreatePhoneNumberPortInRequestRequirementsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePhoneNumberPortInRequestRequirementsInner(varCreatePhoneNumberPortInRequestRequirementsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementTypeId")
+		delete(additionalProperties, "fieldValue")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

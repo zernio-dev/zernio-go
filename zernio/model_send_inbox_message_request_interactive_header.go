@@ -22,11 +22,14 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveHeader{}
 type SendInboxMessageRequestInteractiveHeader struct {
 	Type *string `json:"type,omitempty"`
 	// Required when header type is text.
-	Text     *string                                        `json:"text,omitempty"`
-	Image    *SendInboxMessageRequestInteractiveHeaderImage `json:"image,omitempty"`
-	Video    *SendInboxMessageRequestInteractiveHeaderImage `json:"video,omitempty"`
-	Document *SendInboxMessageRequestInteractiveHeaderImage `json:"document,omitempty"`
+	Text                 *string                                        `json:"text,omitempty"`
+	Image                *SendInboxMessageRequestInteractiveHeaderImage `json:"image,omitempty"`
+	Video                *SendInboxMessageRequestInteractiveHeaderImage `json:"video,omitempty"`
+	Document             *SendInboxMessageRequestInteractiveHeaderImage `json:"document,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestInteractiveHeader SendInboxMessageRequestInteractiveHeader
 
 // NewSendInboxMessageRequestInteractiveHeader instantiates a new SendInboxMessageRequestInteractiveHeader object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o SendInboxMessageRequestInteractiveHeader) ToMap() (map[string]interface{
 	if !IsNil(o.Document) {
 		toSerialize["document"] = o.Document
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestInteractiveHeader) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestInteractiveHeader := _SendInboxMessageRequestInteractiveHeader{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveHeader)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestInteractiveHeader(varSendInboxMessageRequestInteractiveHeader)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "document")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestInteractiveHeader struct {

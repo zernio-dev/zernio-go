@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type InstagramPlatformDataUserTagsInner struct {
 	// Y coordinate position from top edge (0.0 = top, 0.5 = center, 1.0 = bottom). Required for photos, ignored for Reels/videos, optional for stories.
 	Y *float32 `json:"y,omitempty"`
 	// Zero-based index of the carousel item to tag. Defaults to 0. Tags on out-of-range indices are ignored.
-	MediaIndex *int32 `json:"mediaIndex,omitempty"`
+	MediaIndex           *int32 `json:"mediaIndex,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramPlatformDataUserTagsInner InstagramPlatformDataUserTagsInner
@@ -192,6 +192,11 @@ func (o InstagramPlatformDataUserTagsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.MediaIndex) {
 		toSerialize["mediaIndex"] = o.MediaIndex
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *InstagramPlatformDataUserTagsInner) UnmarshalJSON(data []byte) (err err
 
 	varInstagramPlatformDataUserTagsInner := _InstagramPlatformDataUserTagsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramPlatformDataUserTagsInner)
+	err = json.Unmarshal(data, &varInstagramPlatformDataUserTagsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramPlatformDataUserTagsInner(varInstagramPlatformDataUserTagsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "x")
+		delete(additionalProperties, "y")
+		delete(additionalProperties, "mediaIndex")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

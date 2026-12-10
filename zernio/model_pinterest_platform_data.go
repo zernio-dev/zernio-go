@@ -33,8 +33,11 @@ type PinterestPlatformData struct {
 	// Optional key frame time in seconds for derived video cover
 	CoverImageKeyFrameTime *int32 `json:"coverImageKeyFrameTime,omitempty"`
 	// When true, the Pin is created with Pinterest's AI_MODIFIED disclosure (ai_disclosures), which shows an \"AI modified\" label. Applies to image and video Pins. Pinterest offers no \"not AI\" value, so false omits the disclosure. Pinterest may still label a Pin on its own detection.
-	IsAiGenerated *bool `json:"isAiGenerated,omitempty"`
+	IsAiGenerated        *bool `json:"isAiGenerated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PinterestPlatformData PinterestPlatformData
 
 // NewPinterestPlatformData instantiates a new PinterestPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -312,7 +315,39 @@ func (o PinterestPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsAiGenerated) {
 		toSerialize["isAiGenerated"] = o.IsAiGenerated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PinterestPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varPinterestPlatformData := _PinterestPlatformData{}
+
+	err = json.Unmarshal(data, &varPinterestPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PinterestPlatformData(varPinterestPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "boardId")
+		delete(additionalProperties, "boardSectionId")
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "coverImageUrl")
+		delete(additionalProperties, "coverImageKeyFrameTime")
+		delete(additionalProperties, "isAiGenerated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePinterestPlatformData struct {

@@ -29,10 +29,13 @@ type EmailSignature struct {
 	// `null` for a workspace-wide signature.
 	AccountId NullableString `json:"accountId,omitempty"`
 	// Sending addresses this signature is the default for. Each address has one default per scope; an account signature wins over a workspace one.
-	DefaultFor []string   `json:"defaultFor,omitempty"`
-	CreatedAt  *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt  *time.Time `json:"updatedAt,omitempty"`
+	DefaultFor           []string   `json:"defaultFor,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailSignature EmailSignature
 
 // NewEmailSignature instantiates a new EmailSignature object
 // This constructor will assign default values to properties that have it defined,
@@ -363,7 +366,40 @@ func (o EmailSignature) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailSignature) UnmarshalJSON(data []byte) (err error) {
+	varEmailSignature := _EmailSignature{}
+
+	err = json.Unmarshal(data, &varEmailSignature)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailSignature(varEmailSignature)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "defaultFor")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailSignature struct {

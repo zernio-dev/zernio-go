@@ -20,13 +20,16 @@ var _ MappedNullable = &UpdateAdAccount200ResponseSettings{}
 
 // UpdateAdAccount200ResponseSettings Present when name, spendCap or resetAmountSpent was passed.
 type UpdateAdAccount200ResponseSettings struct {
-	Name          *string                                      `json:"name,omitempty"`
-	Currency      *string                                      `json:"currency,omitempty"`
-	Balance       *float32                                     `json:"balance,omitempty"`
-	AmountSpent   *float32                                     `json:"amountSpent,omitempty"`
-	SpendCap      NullableFloat32                              `json:"spendCap,omitempty"`
-	FundingSource *GetAdAccountFinance200ResponseFundingSource `json:"fundingSource,omitempty"`
+	Name                 *string                                      `json:"name,omitempty"`
+	Currency             *string                                      `json:"currency,omitempty"`
+	Balance              *float32                                     `json:"balance,omitempty"`
+	AmountSpent          *float32                                     `json:"amountSpent,omitempty"`
+	SpendCap             NullableFloat32                              `json:"spendCap,omitempty"`
+	FundingSource        *GetAdAccountFinance200ResponseFundingSource `json:"fundingSource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdAccount200ResponseSettings UpdateAdAccount200ResponseSettings
 
 // NewUpdateAdAccount200ResponseSettings instantiates a new UpdateAdAccount200ResponseSettings object
 // This constructor will assign default values to properties that have it defined,
@@ -276,7 +279,38 @@ func (o UpdateAdAccount200ResponseSettings) ToMap() (map[string]interface{}, err
 	if !IsNil(o.FundingSource) {
 		toSerialize["fundingSource"] = o.FundingSource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdAccount200ResponseSettings) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdAccount200ResponseSettings := _UpdateAdAccount200ResponseSettings{}
+
+	err = json.Unmarshal(data, &varUpdateAdAccount200ResponseSettings)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdAccount200ResponseSettings(varUpdateAdAccount200ResponseSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "balance")
+		delete(additionalProperties, "amountSpent")
+		delete(additionalProperties, "spendCap")
+		delete(additionalProperties, "fundingSource")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdAccount200ResponseSettings struct {

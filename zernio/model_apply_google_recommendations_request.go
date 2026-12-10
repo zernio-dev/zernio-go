@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type ApplyGoogleRecommendationsRequest struct {
 	// Google ads SocialAccount id.
 	AccountId string `json:"accountId"`
 	// Google customer id, digits only. Required when the connection has several customers.
-	AdAccountId     *string                                                 `json:"adAccountId,omitempty"`
-	Recommendations []ApplyGoogleRecommendationsRequestRecommendationsInner `json:"recommendations"`
+	AdAccountId          *string                                                 `json:"adAccountId,omitempty"`
+	Recommendations      []ApplyGoogleRecommendationsRequestRecommendationsInner `json:"recommendations"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApplyGoogleRecommendationsRequest ApplyGoogleRecommendationsRequest
@@ -182,6 +182,11 @@ func (o ApplyGoogleRecommendationsRequest) ToMap() (map[string]interface{}, erro
 		toSerialize["adAccountId"] = o.AdAccountId
 	}
 	toSerialize["recommendations"] = o.Recommendations
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *ApplyGoogleRecommendationsRequest) UnmarshalJSON(data []byte) (err erro
 
 	varApplyGoogleRecommendationsRequest := _ApplyGoogleRecommendationsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApplyGoogleRecommendationsRequest)
+	err = json.Unmarshal(data, &varApplyGoogleRecommendationsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApplyGoogleRecommendationsRequest(varApplyGoogleRecommendationsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "recommendations")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

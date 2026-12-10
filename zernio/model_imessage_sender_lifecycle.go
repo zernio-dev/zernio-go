@@ -43,7 +43,10 @@ type ImessageSenderLifecycle struct {
 	// E.164 number that calls to this sender are forwarded to; null when forwarding is off.
 	CallForwardingNumber NullableString `json:"callForwardingNumber,omitempty"`
 	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImessageSenderLifecycle ImessageSenderLifecycle
 
 // NewImessageSenderLifecycle instantiates a new ImessageSenderLifecycle object
 // This constructor will assign default values to properties that have it defined,
@@ -674,7 +677,47 @@ func (o ImessageSenderLifecycle) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImessageSenderLifecycle) UnmarshalJSON(data []byte) (err error) {
+	varImessageSenderLifecycle := _ImessageSenderLifecycle{}
+
+	err = json.Unmarshal(data, &varImessageSenderLifecycle)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImessageSenderLifecycle(varImessageSenderLifecycle)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "optInLink")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "priceCents")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "failureReason")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "callForwardingAvailable")
+		delete(additionalProperties, "callForwardingNumber")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImessageSenderLifecycle struct {

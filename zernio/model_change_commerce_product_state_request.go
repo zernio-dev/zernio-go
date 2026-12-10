@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ChangeCommerceProductStateRequest{}
 
 // ChangeCommerceProductStateRequest struct for ChangeCommerceProductStateRequest
 type ChangeCommerceProductStateRequest struct {
-	AccountId  string   `json:"accountId"`
-	ProductIds []string `json:"productIds"`
-	Action     string   `json:"action"`
+	AccountId            string   `json:"accountId"`
+	ProductIds           []string `json:"productIds"`
+	Action               string   `json:"action"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChangeCommerceProductStateRequest ChangeCommerceProductStateRequest
@@ -134,6 +134,11 @@ func (o ChangeCommerceProductStateRequest) ToMap() (map[string]interface{}, erro
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["productIds"] = o.ProductIds
 	toSerialize["action"] = o.Action
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ChangeCommerceProductStateRequest) UnmarshalJSON(data []byte) (err erro
 
 	varChangeCommerceProductStateRequest := _ChangeCommerceProductStateRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChangeCommerceProductStateRequest)
+	err = json.Unmarshal(data, &varChangeCommerceProductStateRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChangeCommerceProductStateRequest(varChangeCommerceProductStateRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "productIds")
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

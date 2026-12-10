@@ -20,11 +20,14 @@ var _ MappedNullable = &GetInboxSourceBreakdown200Response{}
 
 // GetInboxSourceBreakdown200Response struct for GetInboxSourceBreakdown200Response
 type GetInboxSourceBreakdown200Response struct {
-	Success *bool                                            `json:"success,omitempty"`
-	From    *string                                          `json:"from,omitempty"`
-	To      NullableString                                   `json:"to,omitempty"`
-	Sources []GetInboxSourceBreakdown200ResponseSourcesInner `json:"sources,omitempty"`
+	Success              *bool                                            `json:"success,omitempty"`
+	From                 *string                                          `json:"from,omitempty"`
+	To                   NullableString                                   `json:"to,omitempty"`
+	Sources              []GetInboxSourceBreakdown200ResponseSourcesInner `json:"sources,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxSourceBreakdown200Response GetInboxSourceBreakdown200Response
 
 // NewGetInboxSourceBreakdown200Response instantiates a new GetInboxSourceBreakdown200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o GetInboxSourceBreakdown200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Sources) {
 		toSerialize["sources"] = o.Sources
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxSourceBreakdown200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxSourceBreakdown200Response := _GetInboxSourceBreakdown200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxSourceBreakdown200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxSourceBreakdown200Response(varGetInboxSourceBreakdown200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "sources")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxSourceBreakdown200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type GoogleRecommendation struct {
 	CampaignBudgetId NullableString             `json:"campaignBudgetId"`
 	Impact           GoogleRecommendationImpact `json:"impact"`
 	// The type-specific recommendation payload exactly as Google returns it (camelCase, amounts in micros), for example recommendedTargetCpaMicros or budgetOptions.
-	Details map[string]interface{} `json:"details"`
+	Details              map[string]interface{} `json:"details"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleRecommendation GoogleRecommendation
@@ -337,6 +337,11 @@ func (o GoogleRecommendation) ToMap() (map[string]interface{}, error) {
 	if o.Details != nil {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -373,15 +378,29 @@ func (o *GoogleRecommendation) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleRecommendation := _GoogleRecommendation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleRecommendation)
+	err = json.Unmarshal(data, &varGoogleRecommendation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleRecommendation(varGoogleRecommendation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "dismissed")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignIds")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "campaignBudgetId")
+		delete(additionalProperties, "impact")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

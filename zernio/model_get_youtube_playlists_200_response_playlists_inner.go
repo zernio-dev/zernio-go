@@ -20,13 +20,16 @@ var _ MappedNullable = &GetYoutubePlaylists200ResponsePlaylistsInner{}
 
 // GetYoutubePlaylists200ResponsePlaylistsInner struct for GetYoutubePlaylists200ResponsePlaylistsInner
 type GetYoutubePlaylists200ResponsePlaylistsInner struct {
-	Id           *string `json:"id,omitempty"`
-	Title        *string `json:"title,omitempty"`
-	Description  *string `json:"description,omitempty"`
-	Privacy      *string `json:"privacy,omitempty"`
-	ItemCount    *int32  `json:"itemCount,omitempty"`
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Title                *string `json:"title,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	Privacy              *string `json:"privacy,omitempty"`
+	ItemCount            *int32  `json:"itemCount,omitempty"`
+	ThumbnailUrl         *string `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYoutubePlaylists200ResponsePlaylistsInner GetYoutubePlaylists200ResponsePlaylistsInner
 
 // NewGetYoutubePlaylists200ResponsePlaylistsInner instantiates a new GetYoutubePlaylists200ResponsePlaylistsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o GetYoutubePlaylists200ResponsePlaylistsInner) ToMap() (map[string]interf
 	if !IsNil(o.ThumbnailUrl) {
 		toSerialize["thumbnailUrl"] = o.ThumbnailUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYoutubePlaylists200ResponsePlaylistsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetYoutubePlaylists200ResponsePlaylistsInner := _GetYoutubePlaylists200ResponsePlaylistsInner{}
+
+	err = json.Unmarshal(data, &varGetYoutubePlaylists200ResponsePlaylistsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYoutubePlaylists200ResponsePlaylistsInner(varGetYoutubePlaylists200ResponsePlaylistsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "privacy")
+		delete(additionalProperties, "itemCount")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYoutubePlaylists200ResponsePlaylistsInner struct {

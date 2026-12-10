@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type ConnectWechatCredentialsRequest struct {
 	// Name to show for the account. Defaults to \"WeChat Official Account\".
 	DisplayName *string `json:"displayName,omitempty"`
 	// Optional URL to redirect to after a successful connection.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWechatCredentialsRequest ConnectWechatCredentialsRequest
@@ -211,6 +211,11 @@ func (o ConnectWechatCredentialsRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -240,15 +245,24 @@ func (o *ConnectWechatCredentialsRequest) UnmarshalJSON(data []byte) (err error)
 
 	varConnectWechatCredentialsRequest := _ConnectWechatCredentialsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWechatCredentialsRequest)
+	err = json.Unmarshal(data, &varConnectWechatCredentialsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWechatCredentialsRequest(varConnectWechatCredentialsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "appId")
+		delete(additionalProperties, "appSecret")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

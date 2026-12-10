@@ -20,12 +20,15 @@ var _ MappedNullable = &CreatePinterestBoard201ResponseBoard{}
 
 // CreatePinterestBoard201ResponseBoard struct for CreatePinterestBoard201ResponseBoard
 type CreatePinterestBoard201ResponseBoard struct {
-	Id          *string `json:"id,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	Description *string `json:"description,omitempty"`
-	Privacy     *string `json:"privacy,omitempty"`
-	Url         *string `json:"url,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	Privacy              *string `json:"privacy,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePinterestBoard201ResponseBoard CreatePinterestBoard201ResponseBoard
 
 // NewCreatePinterestBoard201ResponseBoard instantiates a new CreatePinterestBoard201ResponseBoard object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o CreatePinterestBoard201ResponseBoard) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePinterestBoard201ResponseBoard) UnmarshalJSON(data []byte) (err error) {
+	varCreatePinterestBoard201ResponseBoard := _CreatePinterestBoard201ResponseBoard{}
+
+	err = json.Unmarshal(data, &varCreatePinterestBoard201ResponseBoard)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePinterestBoard201ResponseBoard(varCreatePinterestBoard201ResponseBoard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "privacy")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePinterestBoard201ResponseBoard struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpdateCommerceRedirectRequest{}
 
 // UpdateCommerceRedirectRequest struct for UpdateCommerceRedirectRequest
 type UpdateCommerceRedirectRequest struct {
-	AccountId string  `json:"accountId"`
-	Path      *string `json:"path,omitempty"`
-	Target    *string `json:"target,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Path                 *string `json:"path,omitempty"`
+	Target               *string `json:"target,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceRedirectRequest UpdateCommerceRedirectRequest
@@ -152,6 +152,11 @@ func (o UpdateCommerceRedirectRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Target) {
 		toSerialize["target"] = o.Target
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *UpdateCommerceRedirectRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateCommerceRedirectRequest := _UpdateCommerceRedirectRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceRedirectRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceRedirectRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceRedirectRequest(varUpdateCommerceRedirectRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "target")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

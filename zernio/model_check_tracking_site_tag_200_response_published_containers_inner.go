@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CheckTrackingSiteTag200ResponsePublishedContainersInner{
 
 // CheckTrackingSiteTag200ResponsePublishedContainersInner struct for CheckTrackingSiteTag200ResponsePublishedContainersInner
 type CheckTrackingSiteTag200ResponsePublishedContainersInner struct {
-	Id       string       `json:"id"`
-	HoldsTag NullableBool `json:"holdsTag"`
+	Id                   string       `json:"id"`
+	HoldsTag             NullableBool `json:"holdsTag"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CheckTrackingSiteTag200ResponsePublishedContainersInner CheckTrackingSiteTag200ResponsePublishedContainersInner
@@ -109,6 +109,11 @@ func (o CheckTrackingSiteTag200ResponsePublishedContainersInner) ToMap() (map[st
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["holdsTag"] = o.HoldsTag.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CheckTrackingSiteTag200ResponsePublishedContainersInner) UnmarshalJSON(
 
 	varCheckTrackingSiteTag200ResponsePublishedContainersInner := _CheckTrackingSiteTag200ResponsePublishedContainersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCheckTrackingSiteTag200ResponsePublishedContainersInner)
+	err = json.Unmarshal(data, &varCheckTrackingSiteTag200ResponsePublishedContainersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CheckTrackingSiteTag200ResponsePublishedContainersInner(varCheckTrackingSiteTag200ResponsePublishedContainersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "holdsTag")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

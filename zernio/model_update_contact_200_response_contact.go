@@ -21,17 +21,20 @@ var _ MappedNullable = &UpdateContact200ResponseContact{}
 
 // UpdateContact200ResponseContact struct for UpdateContact200ResponseContact
 type UpdateContact200ResponseContact struct {
-	Id           *string    `json:"id,omitempty"`
-	Name         *string    `json:"name,omitempty"`
-	Email        *string    `json:"email,omitempty"`
-	Company      *string    `json:"company,omitempty"`
-	AvatarUrl    *string    `json:"avatarUrl,omitempty"`
-	Tags         []string   `json:"tags,omitempty"`
-	IsSubscribed *bool      `json:"isSubscribed,omitempty"`
-	IsBlocked    *bool      `json:"isBlocked,omitempty"`
-	Notes        *string    `json:"notes,omitempty"`
-	UpdatedAt    *time.Time `json:"updatedAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Email                *string    `json:"email,omitempty"`
+	Company              *string    `json:"company,omitempty"`
+	AvatarUrl            *string    `json:"avatarUrl,omitempty"`
+	Tags                 []string   `json:"tags,omitempty"`
+	IsSubscribed         *bool      `json:"isSubscribed,omitempty"`
+	IsBlocked            *bool      `json:"isBlocked,omitempty"`
+	Notes                *string    `json:"notes,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateContact200ResponseContact UpdateContact200ResponseContact
 
 // NewUpdateContact200ResponseContact instantiates a new UpdateContact200ResponseContact object
 // This constructor will assign default values to properties that have it defined,
@@ -410,7 +413,42 @@ func (o UpdateContact200ResponseContact) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateContact200ResponseContact) UnmarshalJSON(data []byte) (err error) {
+	varUpdateContact200ResponseContact := _UpdateContact200ResponseContact{}
+
+	err = json.Unmarshal(data, &varUpdateContact200ResponseContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateContact200ResponseContact(varUpdateContact200ResponseContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "avatarUrl")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "isBlocked")
+		delete(additionalProperties, "notes")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateContact200ResponseContact struct {

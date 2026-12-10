@@ -20,9 +20,12 @@ var _ MappedNullable = &AddAdConversionAssociations200ResponseFailedInner{}
 
 // AddAdConversionAssociations200ResponseFailedInner struct for AddAdConversionAssociations200ResponseFailedInner
 type AddAdConversionAssociations200ResponseFailedInner struct {
-	CampaignId *string `json:"campaignId,omitempty"`
-	Reason     *string `json:"reason,omitempty"`
+	CampaignId           *string `json:"campaignId,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAdConversionAssociations200ResponseFailedInner AddAdConversionAssociations200ResponseFailedInner
 
 // NewAddAdConversionAssociations200ResponseFailedInner instantiates a new AddAdConversionAssociations200ResponseFailedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AddAdConversionAssociations200ResponseFailedInner) ToMap() (map[string]i
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAdConversionAssociations200ResponseFailedInner) UnmarshalJSON(data []byte) (err error) {
+	varAddAdConversionAssociations200ResponseFailedInner := _AddAdConversionAssociations200ResponseFailedInner{}
+
+	err = json.Unmarshal(data, &varAddAdConversionAssociations200ResponseFailedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAdConversionAssociations200ResponseFailedInner(varAddAdConversionAssociations200ResponseFailedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAdConversionAssociations200ResponseFailedInner struct {

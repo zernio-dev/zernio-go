@@ -20,8 +20,11 @@ var _ MappedNullable = &ListSlackMembers200Response{}
 
 // ListSlackMembers200Response struct for ListSlackMembers200Response
 type ListSlackMembers200Response struct {
-	Members []ListSlackMembers200ResponseMembersInner `json:"members,omitempty"`
+	Members              []ListSlackMembers200ResponseMembersInner `json:"members,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSlackMembers200Response ListSlackMembers200Response
 
 // NewListSlackMembers200Response instantiates a new ListSlackMembers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListSlackMembers200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Members) {
 		toSerialize["members"] = o.Members
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSlackMembers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSlackMembers200Response := _ListSlackMembers200Response{}
+
+	err = json.Unmarshal(data, &varListSlackMembers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSlackMembers200Response(varListSlackMembers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "members")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSlackMembers200Response struct {

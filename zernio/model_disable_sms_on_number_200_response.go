@@ -24,8 +24,11 @@ type DisableSmsOnNumber200Response struct {
 	Enabled     *bool   `json:"enabled,omitempty"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	// False when SMS was already off. Legacy field; prefer `enabled`.
-	Disabled *bool `json:"disabled,omitempty"`
+	Disabled             *bool `json:"disabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DisableSmsOnNumber200Response DisableSmsOnNumber200Response
 
 // NewDisableSmsOnNumber200Response instantiates a new DisableSmsOnNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o DisableSmsOnNumber200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Disabled) {
 		toSerialize["disabled"] = o.Disabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DisableSmsOnNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varDisableSmsOnNumber200Response := _DisableSmsOnNumber200Response{}
+
+	err = json.Unmarshal(data, &varDisableSmsOnNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DisableSmsOnNumber200Response(varDisableSmsOnNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "disabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDisableSmsOnNumber200Response struct {

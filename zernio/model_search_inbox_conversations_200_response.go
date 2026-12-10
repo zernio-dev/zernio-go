@@ -20,10 +20,13 @@ var _ MappedNullable = &SearchInboxConversations200Response{}
 
 // SearchInboxConversations200Response struct for SearchInboxConversations200Response
 type SearchInboxConversations200Response struct {
-	Data       []SearchInboxConversations200ResponseDataInner   `json:"data,omitempty"`
-	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *SearchInboxConversations200ResponseMeta         `json:"meta,omitempty"`
+	Data                 []SearchInboxConversations200ResponseDataInner   `json:"data,omitempty"`
+	Pagination           *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *SearchInboxConversations200ResponseMeta         `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchInboxConversations200Response SearchInboxConversations200Response
 
 // NewSearchInboxConversations200Response instantiates a new SearchInboxConversations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SearchInboxConversations200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchInboxConversations200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchInboxConversations200Response := _SearchInboxConversations200Response{}
+
+	err = json.Unmarshal(data, &varSearchInboxConversations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchInboxConversations200Response(varSearchInboxConversations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchInboxConversations200Response struct {

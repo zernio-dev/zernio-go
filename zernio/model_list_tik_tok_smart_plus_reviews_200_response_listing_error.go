@@ -20,9 +20,12 @@ var _ MappedNullable = &ListTikTokSmartPlusReviews200ResponseListingError{}
 
 // ListTikTokSmartPlusReviews200ResponseListingError The relist error on a fallback, otherwise null.
 type ListTikTokSmartPlusReviews200ResponseListingError struct {
-	TiktokCode NullableInt32 `json:"tiktokCode,omitempty"`
-	Message    *string       `json:"message,omitempty"`
+	TiktokCode           NullableInt32 `json:"tiktokCode,omitempty"`
+	Message              *string       `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200ResponseListingError ListTikTokSmartPlusReviews200ResponseListingError
 
 // NewListTikTokSmartPlusReviews200ResponseListingError instantiates a new ListTikTokSmartPlusReviews200ResponseListingError object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o ListTikTokSmartPlusReviews200ResponseListingError) ToMap() (map[string]i
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200ResponseListingError) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200ResponseListingError := _ListTikTokSmartPlusReviews200ResponseListingError{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200ResponseListingError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200ResponseListingError(varListTikTokSmartPlusReviews200ResponseListingError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tiktokCode")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200ResponseListingError struct {

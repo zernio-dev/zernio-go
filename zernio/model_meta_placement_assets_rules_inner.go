@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,8 +34,9 @@ type MetaPlacementAssetsRulesInner struct {
 	// One primary text pinned to this rule. Omit to inherit the top-level body.
 	Body *string `json:"body,omitempty"`
 	// One link description pinned to this rule. Omit to inherit the top-level description.
-	Description *string                             `json:"description,omitempty"`
-	Placements  CreateStandaloneAdRequestPlacements `json:"placements"`
+	Description          *string                             `json:"description,omitempty"`
+	Placements           CreateStandaloneAdRequestPlacements `json:"placements"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaPlacementAssetsRulesInner MetaPlacementAssetsRulesInner
@@ -339,6 +339,11 @@ func (o MetaPlacementAssetsRulesInner) ToMap() (map[string]interface{}, error) {
 		toSerialize["description"] = o.Description
 	}
 	toSerialize["placements"] = o.Placements
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -366,15 +371,27 @@ func (o *MetaPlacementAssetsRulesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaPlacementAssetsRulesInner := _MetaPlacementAssetsRulesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaPlacementAssetsRulesInner)
+	err = json.Unmarshal(data, &varMetaPlacementAssetsRulesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaPlacementAssetsRulesInner(varMetaPlacementAssetsRulesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "videoUrl")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "placements")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

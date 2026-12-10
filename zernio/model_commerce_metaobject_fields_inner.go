@@ -20,10 +20,13 @@ var _ MappedNullable = &CommerceMetaobjectFieldsInner{}
 
 // CommerceMetaobjectFieldsInner struct for CommerceMetaobjectFieldsInner
 type CommerceMetaobjectFieldsInner struct {
-	Key   *string        `json:"key,omitempty"`
-	Type  *string        `json:"type,omitempty"`
-	Value NullableString `json:"value,omitempty"`
+	Key                  *string        `json:"key,omitempty"`
+	Type                 *string        `json:"type,omitempty"`
+	Value                NullableString `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceMetaobjectFieldsInner CommerceMetaobjectFieldsInner
 
 // NewCommerceMetaobjectFieldsInner instantiates a new CommerceMetaobjectFieldsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o CommerceMetaobjectFieldsInner) ToMap() (map[string]interface{}, error) {
 	if o.Value.IsSet() {
 		toSerialize["value"] = o.Value.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceMetaobjectFieldsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceMetaobjectFieldsInner := _CommerceMetaobjectFieldsInner{}
+
+	err = json.Unmarshal(data, &varCommerceMetaobjectFieldsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceMetaobjectFieldsInner(varCommerceMetaobjectFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceMetaobjectFieldsInner struct {

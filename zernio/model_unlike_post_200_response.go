@@ -22,10 +22,13 @@ var _ MappedNullable = &UnlikePost200Response{}
 type UnlikePost200Response struct {
 	Status *string `json:"status,omitempty"`
 	// The resolved native post ID
-	PostId   *string `json:"postId,omitempty"`
-	Platform *string `json:"platform,omitempty"`
-	Liked    *bool   `json:"liked,omitempty"`
+	PostId               *string `json:"postId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Liked                *bool   `json:"liked,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnlikePost200Response UnlikePost200Response
 
 // NewUnlikePost200Response instantiates a new UnlikePost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o UnlikePost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Liked) {
 		toSerialize["liked"] = o.Liked
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnlikePost200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnlikePost200Response := _UnlikePost200Response{}
+
+	err = json.Unmarshal(data, &varUnlikePost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnlikePost200Response(varUnlikePost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "liked")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnlikePost200Response struct {

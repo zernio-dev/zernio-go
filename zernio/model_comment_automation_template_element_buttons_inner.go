@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CommentAutomationTemplateElementButtonsInner struct {
 	// Target URL (required when type is url)
 	Url *string `json:"url,omitempty"`
 	// Postback payload delivered via the messaging_postbacks webhook (required when type is postback)
-	Payload *string `json:"payload,omitempty"`
+	Payload              *string `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationTemplateElementButtonsInner CommentAutomationTemplateElementButtonsInner
@@ -181,6 +181,11 @@ func (o CommentAutomationTemplateElementButtonsInner) ToMap() (map[string]interf
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -209,15 +214,23 @@ func (o *CommentAutomationTemplateElementButtonsInner) UnmarshalJSON(data []byte
 
 	varCommentAutomationTemplateElementButtonsInner := _CommentAutomationTemplateElementButtonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationTemplateElementButtonsInner)
+	err = json.Unmarshal(data, &varCommentAutomationTemplateElementButtonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationTemplateElementButtonsInner(varCommentAutomationTemplateElementButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

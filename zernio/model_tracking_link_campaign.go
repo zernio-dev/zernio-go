@@ -25,8 +25,11 @@ type TrackingLinkCampaign struct {
 	// The platform's campaign id.
 	CampaignId *string `json:"campaignId,omitempty"`
 	// The `utm_campaign` value the campaign uses.
-	UtmCampaign *string `json:"utmCampaign,omitempty"`
+	UtmCampaign          *string `json:"utmCampaign,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingLinkCampaign TrackingLinkCampaign
 
 // NewTrackingLinkCampaign instantiates a new TrackingLinkCampaign object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o TrackingLinkCampaign) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UtmCampaign) {
 		toSerialize["utmCampaign"] = o.UtmCampaign
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingLinkCampaign) UnmarshalJSON(data []byte) (err error) {
+	varTrackingLinkCampaign := _TrackingLinkCampaign{}
+
+	err = json.Unmarshal(data, &varTrackingLinkCampaign)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingLinkCampaign(varTrackingLinkCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "utmCampaign")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingLinkCampaign struct {

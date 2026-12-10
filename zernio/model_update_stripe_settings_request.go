@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &UpdateStripeSettingsRequest{}
 // UpdateStripeSettingsRequest struct for UpdateStripeSettingsRequest
 type UpdateStripeSettingsRequest struct {
 	// Send one-off sales as `Purchase`, a subscription's first payment as `Subscribe` and trial starts as `StartTrial` through the profile's forwarding rules that take the `stripe` source. Renewals and refunds are never sent.
-	ForwardSales bool `json:"forwardSales"`
+	ForwardSales         bool `json:"forwardSales"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateStripeSettingsRequest UpdateStripeSettingsRequest
@@ -81,6 +81,11 @@ func (o UpdateStripeSettingsRequest) MarshalJSON() ([]byte, error) {
 func (o UpdateStripeSettingsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["forwardSales"] = o.ForwardSales
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *UpdateStripeSettingsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateStripeSettingsRequest := _UpdateStripeSettingsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateStripeSettingsRequest)
+	err = json.Unmarshal(data, &varUpdateStripeSettingsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateStripeSettingsRequest(varUpdateStripeSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "forwardSales")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

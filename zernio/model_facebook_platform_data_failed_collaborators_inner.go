@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &FacebookPlatformDataFailedCollaboratorsInner{}
 
 // FacebookPlatformDataFailedCollaboratorsInner struct for FacebookPlatformDataFailedCollaboratorsInner
 type FacebookPlatformDataFailedCollaboratorsInner struct {
-	PageId string `json:"pageId"`
-	Reason string `json:"reason"`
+	PageId               string `json:"pageId"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookPlatformDataFailedCollaboratorsInner FacebookPlatformDataFailedCollaboratorsInner
@@ -107,6 +107,11 @@ func (o FacebookPlatformDataFailedCollaboratorsInner) ToMap() (map[string]interf
 	toSerialize := map[string]interface{}{}
 	toSerialize["pageId"] = o.PageId
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *FacebookPlatformDataFailedCollaboratorsInner) UnmarshalJSON(data []byte
 
 	varFacebookPlatformDataFailedCollaboratorsInner := _FacebookPlatformDataFailedCollaboratorsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookPlatformDataFailedCollaboratorsInner)
+	err = json.Unmarshal(data, &varFacebookPlatformDataFailedCollaboratorsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookPlatformDataFailedCollaboratorsInner(varFacebookPlatformDataFailedCollaboratorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

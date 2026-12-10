@@ -20,10 +20,13 @@ var _ MappedNullable = &LedgerAccountSide{}
 
 // LedgerAccountSide struct for LedgerAccountSide
 type LedgerAccountSide struct {
-	ScopeType *string `json:"scopeType,omitempty"`
-	ScopeId   *string `json:"scopeId,omitempty"`
-	Bucket    *string `json:"bucket,omitempty"`
+	ScopeType            *string `json:"scopeType,omitempty"`
+	ScopeId              *string `json:"scopeId,omitempty"`
+	Bucket               *string `json:"bucket,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LedgerAccountSide LedgerAccountSide
 
 // NewLedgerAccountSide instantiates a new LedgerAccountSide object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o LedgerAccountSide) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Bucket) {
 		toSerialize["bucket"] = o.Bucket
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LedgerAccountSide) UnmarshalJSON(data []byte) (err error) {
+	varLedgerAccountSide := _LedgerAccountSide{}
+
+	err = json.Unmarshal(data, &varLedgerAccountSide)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LedgerAccountSide(varLedgerAccountSide)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "scopeType")
+		delete(additionalProperties, "scopeId")
+		delete(additionalProperties, "bucket")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLedgerAccountSide struct {

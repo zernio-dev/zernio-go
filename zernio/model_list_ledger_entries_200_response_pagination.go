@@ -20,10 +20,13 @@ var _ MappedNullable = &ListLedgerEntries200ResponsePagination{}
 
 // ListLedgerEntries200ResponsePagination struct for ListLedgerEntries200ResponsePagination
 type ListLedgerEntries200ResponsePagination struct {
-	Total *int32 `json:"total,omitempty"`
-	Limit *int32 `json:"limit,omitempty"`
-	Skip  *int32 `json:"skip,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	Limit                *int32 `json:"limit,omitempty"`
+	Skip                 *int32 `json:"skip,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLedgerEntries200ResponsePagination ListLedgerEntries200ResponsePagination
 
 // NewListLedgerEntries200ResponsePagination instantiates a new ListLedgerEntries200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListLedgerEntries200ResponsePagination) ToMap() (map[string]interface{},
 	if !IsNil(o.Skip) {
 		toSerialize["skip"] = o.Skip
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLedgerEntries200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varListLedgerEntries200ResponsePagination := _ListLedgerEntries200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varListLedgerEntries200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLedgerEntries200ResponsePagination(varListLedgerEntries200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "skip")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLedgerEntries200ResponsePagination struct {

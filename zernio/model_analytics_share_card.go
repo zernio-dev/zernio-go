@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,7 +32,8 @@ type AnalyticsShareCard struct {
 	PostsPublished int32                             `json:"postsPublished"`
 	TopPost        NullableAnalyticsShareCardTopPost `json:"topPost"`
 	// The time of the newest data the card reads.
-	DataAsOf NullableTime `json:"dataAsOf"`
+	DataAsOf             NullableTime `json:"dataAsOf"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCard AnalyticsShareCard
@@ -303,6 +303,11 @@ func (o AnalyticsShareCard) ToMap() (map[string]interface{}, error) {
 	toSerialize["postsPublished"] = o.PostsPublished
 	toSerialize["topPost"] = o.TopPost.Get()
 	toSerialize["dataAsOf"] = o.DataAsOf.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -338,15 +343,28 @@ func (o *AnalyticsShareCard) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsShareCard := _AnalyticsShareCard{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCard)
+	err = json.Unmarshal(data, &varAnalyticsShareCard)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCard(varAnalyticsShareCard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "exposure")
+		delete(additionalProperties, "followers")
+		delete(additionalProperties, "engagementRate")
+		delete(additionalProperties, "interactions")
+		delete(additionalProperties, "postsPublished")
+		delete(additionalProperties, "topPost")
+		delete(additionalProperties, "dataAsOf")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

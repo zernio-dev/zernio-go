@@ -20,8 +20,11 @@ var _ MappedNullable = &DiscordPlatformDataPollAnswersInner{}
 
 // DiscordPlatformDataPollAnswersInner struct for DiscordPlatformDataPollAnswersInner
 type DiscordPlatformDataPollAnswersInner struct {
-	PollMedia *SendInboxMessageRequestInteractiveFooter `json:"poll_media,omitempty"`
+	PollMedia            *SendInboxMessageRequestInteractiveFooter `json:"poll_media,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordPlatformDataPollAnswersInner DiscordPlatformDataPollAnswersInner
 
 // NewDiscordPlatformDataPollAnswersInner instantiates a new DiscordPlatformDataPollAnswersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o DiscordPlatformDataPollAnswersInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.PollMedia) {
 		toSerialize["poll_media"] = o.PollMedia
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordPlatformDataPollAnswersInner) UnmarshalJSON(data []byte) (err error) {
+	varDiscordPlatformDataPollAnswersInner := _DiscordPlatformDataPollAnswersInner{}
+
+	err = json.Unmarshal(data, &varDiscordPlatformDataPollAnswersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordPlatformDataPollAnswersInner(varDiscordPlatformDataPollAnswersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "poll_media")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordPlatformDataPollAnswersInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -46,7 +45,8 @@ type ConversionEvent struct {
 	// Escape hatch for platform-specific fields we haven't normalized. On Meta, keys are shallow-merged into `custom_data` only: fields Zernio already builds (`value`, `currency`, `contents`, `num_items`) always win on collision, and `user_data` (hashed match keys) is never touched. Use first-class fields (e.g. `user.leadId`) for anything that must reach `user_data`.
 	PlatformData map[string]interface{} `json:"platformData,omitempty"`
 	// The AI agent behind the event. Stored with the event; see EventAgent for what each destination receives.
-	Agent *EventAgent `json:"agent,omitempty"`
+	Agent                *EventAgent `json:"agent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionEvent ConversionEvent
@@ -532,6 +532,11 @@ func (o ConversionEvent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Agent) {
 		toSerialize["agent"] = o.Agent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -562,15 +567,33 @@ func (o *ConversionEvent) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionEvent := _ConversionEvent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionEvent)
+	err = json.Unmarshal(data, &varConversionEvent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionEvent(varConversionEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "eventTime")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "user")
+		delete(additionalProperties, "items")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "consent")
+		delete(additionalProperties, "actionSource")
+		delete(additionalProperties, "messaging")
+		delete(additionalProperties, "platformData")
+		delete(additionalProperties, "agent")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

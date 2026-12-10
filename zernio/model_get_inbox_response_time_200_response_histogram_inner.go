@@ -24,9 +24,12 @@ type GetInboxResponseTime200ResponseHistogramInner struct {
 	Bucket       *string `json:"bucket,omitempty"`
 	LowerSeconds *int32  `json:"lowerSeconds,omitempty"`
 	// null on the open-ended last bucket
-	UpperSeconds NullableInt32 `json:"upperSeconds,omitempty"`
-	Count        *int32        `json:"count,omitempty"`
+	UpperSeconds         NullableInt32 `json:"upperSeconds,omitempty"`
+	Count                *int32        `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxResponseTime200ResponseHistogramInner GetInboxResponseTime200ResponseHistogramInner
 
 // NewGetInboxResponseTime200ResponseHistogramInner instantiates a new GetInboxResponseTime200ResponseHistogramInner object
 // This constructor will assign default values to properties that have it defined,
@@ -206,7 +209,36 @@ func (o GetInboxResponseTime200ResponseHistogramInner) ToMap() (map[string]inter
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxResponseTime200ResponseHistogramInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxResponseTime200ResponseHistogramInner := _GetInboxResponseTime200ResponseHistogramInner{}
+
+	err = json.Unmarshal(data, &varGetInboxResponseTime200ResponseHistogramInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxResponseTime200ResponseHistogramInner(varGetInboxResponseTime200ResponseHistogramInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bucket")
+		delete(additionalProperties, "lowerSeconds")
+		delete(additionalProperties, "upperSeconds")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxResponseTime200ResponseHistogramInner struct {

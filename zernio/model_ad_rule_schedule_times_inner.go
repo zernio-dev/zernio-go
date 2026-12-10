@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &AdRuleScheduleTimesInner{}
 type AdRuleScheduleTimesInner struct {
 	Days []string `json:"days"`
 	// Wall-clock time, 24-hour `HH:MM`.
-	At string `json:"at" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	At                   string `json:"at" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleScheduleTimesInner AdRuleScheduleTimesInner
@@ -108,6 +108,11 @@ func (o AdRuleScheduleTimesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["days"] = o.Days
 	toSerialize["at"] = o.At
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AdRuleScheduleTimesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleScheduleTimesInner := _AdRuleScheduleTimesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleScheduleTimesInner)
+	err = json.Unmarshal(data, &varAdRuleScheduleTimesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleScheduleTimesInner(varAdRuleScheduleTimesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

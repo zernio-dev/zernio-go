@@ -20,12 +20,15 @@ var _ MappedNullable = &ListTikTokAdPixels200ResponsePixelsInner{}
 
 // ListTikTokAdPixels200ResponsePixelsInner struct for ListTikTokAdPixels200ResponsePixelsInner
 type ListTikTokAdPixels200ResponsePixelsInner struct {
-	PixelId      *string                                                     `json:"pixelId,omitempty"`
-	PixelCode    *string                                                     `json:"pixelCode,omitempty"`
-	Name         *string                                                     `json:"name,omitempty"`
-	Events       []string                                                    `json:"events,omitempty"`
-	EventDetails []ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner `json:"eventDetails,omitempty"`
+	PixelId              *string                                                     `json:"pixelId,omitempty"`
+	PixelCode            *string                                                     `json:"pixelCode,omitempty"`
+	Name                 *string                                                     `json:"name,omitempty"`
+	Events               []string                                                    `json:"events,omitempty"`
+	EventDetails         []ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner `json:"eventDetails,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokAdPixels200ResponsePixelsInner ListTikTokAdPixels200ResponsePixelsInner
 
 // NewListTikTokAdPixels200ResponsePixelsInner instantiates a new ListTikTokAdPixels200ResponsePixelsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ListTikTokAdPixels200ResponsePixelsInner) ToMap() (map[string]interface{
 	if !IsNil(o.EventDetails) {
 		toSerialize["eventDetails"] = o.EventDetails
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokAdPixels200ResponsePixelsInner) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokAdPixels200ResponsePixelsInner := _ListTikTokAdPixels200ResponsePixelsInner{}
+
+	err = json.Unmarshal(data, &varListTikTokAdPixels200ResponsePixelsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokAdPixels200ResponsePixelsInner(varListTikTokAdPixels200ResponsePixelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "pixelCode")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "eventDetails")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokAdPixels200ResponsePixelsInner struct {

@@ -39,7 +39,10 @@ type ListContacts200ResponseContactsInner struct {
 	Platform              *string                `json:"platform,omitempty"`
 	PlatformIdentifier    *string                `json:"platformIdentifier,omitempty"`
 	DisplayIdentifier     *string                `json:"displayIdentifier,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _ListContacts200ResponseContactsInner ListContacts200ResponseContactsInner
 
 // NewListContacts200ResponseContactsInner instantiates a new ListContacts200ResponseContactsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -709,7 +712,50 @@ func (o ListContacts200ResponseContactsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.DisplayIdentifier) {
 		toSerialize["displayIdentifier"] = o.DisplayIdentifier
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListContacts200ResponseContactsInner) UnmarshalJSON(data []byte) (err error) {
+	varListContacts200ResponseContactsInner := _ListContacts200ResponseContactsInner{}
+
+	err = json.Unmarshal(data, &varListContacts200ResponseContactsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListContacts200ResponseContactsInner(varListContacts200ResponseContactsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "avatarUrl")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "isBlocked")
+		delete(additionalProperties, "lastMessageSentAt")
+		delete(additionalProperties, "lastMessageReceivedAt")
+		delete(additionalProperties, "messagesSentCount")
+		delete(additionalProperties, "messagesReceivedCount")
+		delete(additionalProperties, "customFields")
+		delete(additionalProperties, "notes")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "displayIdentifier")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListContacts200ResponseContactsInner struct {

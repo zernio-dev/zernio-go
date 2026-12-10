@@ -20,12 +20,15 @@ var _ MappedNullable = &GetInboxSourceBreakdown200ResponseSourcesInner{}
 
 // GetInboxSourceBreakdown200ResponseSourcesInner struct for GetInboxSourceBreakdown200ResponseSourcesInner
 type GetInboxSourceBreakdown200ResponseSourcesInner struct {
-	Source     *string                                                         `json:"source,omitempty"`
-	Received   *int32                                                          `json:"received,omitempty"`
-	Sent       *int32                                                          `json:"sent,omitempty"`
-	Read       *int32                                                          `json:"read,omitempty"`
-	ByPlatform []GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner `json:"byPlatform,omitempty"`
+	Source               *string                                                         `json:"source,omitempty"`
+	Received             *int32                                                          `json:"received,omitempty"`
+	Sent                 *int32                                                          `json:"sent,omitempty"`
+	Read                 *int32                                                          `json:"read,omitempty"`
+	ByPlatform           []GetInboxSourceBreakdown200ResponseSourcesInnerByPlatformInner `json:"byPlatform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxSourceBreakdown200ResponseSourcesInner GetInboxSourceBreakdown200ResponseSourcesInner
 
 // NewGetInboxSourceBreakdown200ResponseSourcesInner instantiates a new GetInboxSourceBreakdown200ResponseSourcesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetInboxSourceBreakdown200ResponseSourcesInner) ToMap() (map[string]inte
 	if !IsNil(o.ByPlatform) {
 		toSerialize["byPlatform"] = o.ByPlatform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxSourceBreakdown200ResponseSourcesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxSourceBreakdown200ResponseSourcesInner := _GetInboxSourceBreakdown200ResponseSourcesInner{}
+
+	err = json.Unmarshal(data, &varGetInboxSourceBreakdown200ResponseSourcesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxSourceBreakdown200ResponseSourcesInner(varGetInboxSourceBreakdown200ResponseSourcesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "byPlatform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxSourceBreakdown200ResponseSourcesInner struct {

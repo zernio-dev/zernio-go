@@ -23,9 +23,12 @@ type PreflightBrandedCallingIdentity200ResponseFindingsInner struct {
 	Code     *string `json:"code,omitempty"`
 	Severity *string `json:"severity,omitempty"`
 	// The body field the finding is about, e.g. references.financial.email.
-	Field   *string `json:"field,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Field                *string `json:"field,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PreflightBrandedCallingIdentity200ResponseFindingsInner PreflightBrandedCallingIdentity200ResponseFindingsInner
 
 // NewPreflightBrandedCallingIdentity200ResponseFindingsInner instantiates a new PreflightBrandedCallingIdentity200ResponseFindingsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o PreflightBrandedCallingIdentity200ResponseFindingsInner) ToMap() (map[st
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PreflightBrandedCallingIdentity200ResponseFindingsInner) UnmarshalJSON(data []byte) (err error) {
+	varPreflightBrandedCallingIdentity200ResponseFindingsInner := _PreflightBrandedCallingIdentity200ResponseFindingsInner{}
+
+	err = json.Unmarshal(data, &varPreflightBrandedCallingIdentity200ResponseFindingsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PreflightBrandedCallingIdentity200ResponseFindingsInner(varPreflightBrandedCallingIdentity200ResponseFindingsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePreflightBrandedCallingIdentity200ResponseFindingsInner struct {

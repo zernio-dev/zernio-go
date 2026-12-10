@@ -21,11 +21,14 @@ var _ MappedNullable = &EditGoogleAssetGroupAssetsRequest{}
 // EditGoogleAssetGroupAssetsRequest struct for EditGoogleAssetGroupAssetsRequest
 type EditGoogleAssetGroupAssetsRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
-	Stage        *bool                         `json:"stage,omitempty"`
-	Link         []GoogleAssetGroupAssetLink   `json:"link,omitempty"`
-	Unlink       []GoogleAssetGroupAssetUnlink `json:"unlink,omitempty"`
-	ValidateOnly *bool                         `json:"validateOnly,omitempty"`
+	Stage                *bool                         `json:"stage,omitempty"`
+	Link                 []GoogleAssetGroupAssetLink   `json:"link,omitempty"`
+	Unlink               []GoogleAssetGroupAssetUnlink `json:"unlink,omitempty"`
+	ValidateOnly         *bool                         `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditGoogleAssetGroupAssetsRequest EditGoogleAssetGroupAssetsRequest
 
 // NewEditGoogleAssetGroupAssetsRequest instantiates a new EditGoogleAssetGroupAssetsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -198,7 +201,36 @@ func (o EditGoogleAssetGroupAssetsRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditGoogleAssetGroupAssetsRequest) UnmarshalJSON(data []byte) (err error) {
+	varEditGoogleAssetGroupAssetsRequest := _EditGoogleAssetGroupAssetsRequest{}
+
+	err = json.Unmarshal(data, &varEditGoogleAssetGroupAssetsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditGoogleAssetGroupAssetsRequest(varEditGoogleAssetGroupAssetsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "unlink")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditGoogleAssetGroupAssetsRequest struct {

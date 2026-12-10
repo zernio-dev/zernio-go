@@ -20,12 +20,15 @@ var _ MappedNullable = &AutomationFactResult{}
 
 // AutomationFactResult One leaf of the filter, with the fact's value at the check. Content facts are null for teams that keep no content.
 type AutomationFactResult struct {
-	Field  *string     `json:"field,omitempty"`
-	Op     *string     `json:"op,omitempty"`
-	Value  interface{} `json:"value,omitempty"`
-	Actual interface{} `json:"actual,omitempty"`
-	Met    *bool       `json:"met,omitempty"`
+	Field                *string     `json:"field,omitempty"`
+	Op                   *string     `json:"op,omitempty"`
+	Value                interface{} `json:"value,omitempty"`
+	Actual               interface{} `json:"actual,omitempty"`
+	Met                  *bool       `json:"met,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationFactResult AutomationFactResult
 
 // NewAutomationFactResult instantiates a new AutomationFactResult object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o AutomationFactResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Met) {
 		toSerialize["met"] = o.Met
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationFactResult) UnmarshalJSON(data []byte) (err error) {
+	varAutomationFactResult := _AutomationFactResult{}
+
+	err = json.Unmarshal(data, &varAutomationFactResult)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationFactResult(varAutomationFactResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "actual")
+		delete(additionalProperties, "met")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationFactResult struct {

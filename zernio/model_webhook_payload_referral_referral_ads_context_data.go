@@ -20,13 +20,16 @@ var _ MappedNullable = &WebhookPayloadReferralReferralAdsContextData{}
 
 // WebhookPayloadReferralReferralAdsContextData Snapshot of the ad's public context at click time.
 type WebhookPayloadReferralReferralAdsContextData struct {
-	AdTitle   *string `json:"ad_title,omitempty"`
-	PhotoUrl  *string `json:"photo_url,omitempty"`
-	VideoUrl  *string `json:"video_url,omitempty"`
-	PostId    *string `json:"post_id,omitempty"`
-	ProductId *string `json:"product_id,omitempty"`
-	FlowId    *string `json:"flow_id,omitempty"`
+	AdTitle              *string `json:"ad_title,omitempty"`
+	PhotoUrl             *string `json:"photo_url,omitempty"`
+	VideoUrl             *string `json:"video_url,omitempty"`
+	PostId               *string `json:"post_id,omitempty"`
+	ProductId            *string `json:"product_id,omitempty"`
+	FlowId               *string `json:"flow_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadReferralReferralAdsContextData WebhookPayloadReferralReferralAdsContextData
 
 // NewWebhookPayloadReferralReferralAdsContextData instantiates a new WebhookPayloadReferralReferralAdsContextData object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o WebhookPayloadReferralReferralAdsContextData) ToMap() (map[string]interf
 	if !IsNil(o.FlowId) {
 		toSerialize["flow_id"] = o.FlowId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadReferralReferralAdsContextData) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadReferralReferralAdsContextData := _WebhookPayloadReferralReferralAdsContextData{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadReferralReferralAdsContextData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadReferralReferralAdsContextData(varWebhookPayloadReferralReferralAdsContextData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ad_title")
+		delete(additionalProperties, "photo_url")
+		delete(additionalProperties, "video_url")
+		delete(additionalProperties, "post_id")
+		delete(additionalProperties, "product_id")
+		delete(additionalProperties, "flow_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadReferralReferralAdsContextData struct {

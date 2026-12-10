@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type AdCampaignBudget struct {
 	// Google only. campaign_budget.resource_name, or null when unavailable.
 	ResourceName NullableString `json:"resourceName,omitempty"`
 	// Google only. campaign_budget.delivery_method, typically STANDARD, or null when unavailable.
-	DeliveryMethod NullableString `json:"deliveryMethod,omitempty"`
+	DeliveryMethod       NullableString `json:"deliveryMethod,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdCampaignBudget AdCampaignBudget
@@ -288,6 +288,11 @@ func (o AdCampaignBudget) ToMap() (map[string]interface{}, error) {
 	if o.DeliveryMethod.IsSet() {
 		toSerialize["deliveryMethod"] = o.DeliveryMethod.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -316,15 +321,25 @@ func (o *AdCampaignBudget) UnmarshalJSON(data []byte) (err error) {
 
 	varAdCampaignBudget := _AdCampaignBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdCampaignBudget)
+	err = json.Unmarshal(data, &varAdCampaignBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdCampaignBudget(varAdCampaignBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "amountMicros")
+		delete(additionalProperties, "explicitlyShared")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "deliveryMethod")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type UpdateGoogleBusinessPlaceActionRequest struct {
 	// New action URL. At least one of uri or placeActionType is required (enforced server-side; not modeled as anyOf because required-only anyOf branches break SDK generators).
 	Uri *string `json:"uri,omitempty"`
 	// New action type
-	PlaceActionType *string `json:"placeActionType,omitempty"`
+	PlaceActionType      *string `json:"placeActionType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessPlaceActionRequest UpdateGoogleBusinessPlaceActionRequest
@@ -155,6 +155,11 @@ func (o UpdateGoogleBusinessPlaceActionRequest) ToMap() (map[string]interface{},
 	if !IsNil(o.PlaceActionType) {
 		toSerialize["placeActionType"] = o.PlaceActionType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *UpdateGoogleBusinessPlaceActionRequest) UnmarshalJSON(data []byte) (err
 
 	varUpdateGoogleBusinessPlaceActionRequest := _UpdateGoogleBusinessPlaceActionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessPlaceActionRequest)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessPlaceActionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessPlaceActionRequest(varUpdateGoogleBusinessPlaceActionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "uri")
+		delete(additionalProperties, "placeActionType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

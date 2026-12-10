@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,7 +37,8 @@ type PayoutBatchItem struct {
 	// The treasury transfer that paid this item.
 	TransferId NullableString `json:"transferId"`
 	// What went back to the card for a `refunded` item: payout, fee and VAT on the fee. Null otherwise.
-	RefundedCents NullableInt32 `json:"refundedCents"`
+	RefundedCents        NullableInt32 `json:"refundedCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PayoutBatchItem PayoutBatchItem
@@ -336,6 +336,11 @@ func (o PayoutBatchItem) ToMap() (map[string]interface{}, error) {
 	toSerialize["failureReason"] = o.FailureReason.Get()
 	toSerialize["transferId"] = o.TransferId.Get()
 	toSerialize["refundedCents"] = o.RefundedCents.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -372,15 +377,29 @@ func (o *PayoutBatchItem) UnmarshalJSON(data []byte) (err error) {
 
 	varPayoutBatchItem := _PayoutBatchItem{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPayoutBatchItem)
+	err = json.Unmarshal(data, &varPayoutBatchItem)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PayoutBatchItem(varPayoutBatchItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "totalCents")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "failureReason")
+		delete(additionalProperties, "transferId")
+		delete(additionalProperties, "refundedCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

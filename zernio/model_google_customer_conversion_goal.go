@@ -26,8 +26,11 @@ type GoogleCustomerConversionGoal struct {
 	Biddable     *bool   `json:"biddable,omitempty"`
 	ResourceName *string `json:"resourceName,omitempty"`
 	// Non-removed conversion actions in this category and origin.
-	ConversionActions []GoogleCustomerConversionGoalConversionActionsInner `json:"conversionActions,omitempty"`
+	ConversionActions    []GoogleCustomerConversionGoalConversionActionsInner `json:"conversionActions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleCustomerConversionGoal GoogleCustomerConversionGoal
 
 // NewGoogleCustomerConversionGoal instantiates a new GoogleCustomerConversionGoal object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o GoogleCustomerConversionGoal) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConversionActions) {
 		toSerialize["conversionActions"] = o.ConversionActions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleCustomerConversionGoal) UnmarshalJSON(data []byte) (err error) {
+	varGoogleCustomerConversionGoal := _GoogleCustomerConversionGoal{}
+
+	err = json.Unmarshal(data, &varGoogleCustomerConversionGoal)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleCustomerConversionGoal(varGoogleCustomerConversionGoal)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "origin")
+		delete(additionalProperties, "biddable")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "conversionActions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleCustomerConversionGoal struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationGraphTriggersInner{}
 
 // AutomationGraphTriggersInner struct for AutomationGraphTriggersInner
 type AutomationGraphTriggersInner struct {
-	Type   string                 `json:"type"`
-	Config map[string]interface{} `json:"config"`
-	Entry  []string               `json:"entry,omitempty"`
+	Type                 string                 `json:"type"`
+	Config               map[string]interface{} `json:"config"`
+	Entry                []string               `json:"entry,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationGraphTriggersInner AutomationGraphTriggersInner
@@ -143,6 +143,11 @@ func (o AutomationGraphTriggersInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Entry) {
 		toSerialize["entry"] = o.Entry
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *AutomationGraphTriggersInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationGraphTriggersInner := _AutomationGraphTriggersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationGraphTriggersInner)
+	err = json.Unmarshal(data, &varAutomationGraphTriggersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationGraphTriggersInner(varAutomationGraphTriggersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "config")
+		delete(additionalProperties, "entry")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

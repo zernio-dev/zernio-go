@@ -24,8 +24,11 @@ type WebhookPayloadEmailOpenedOpen struct {
 	OpenedAt      *time.Time `json:"openedAt,omitempty"`
 	FirstOpenedAt *time.Time `json:"firstOpenedAt,omitempty"`
 	// Pixel loads so far, including repeat fetches by the same client.
-	Count *int32 `json:"count,omitempty"`
+	Count                *int32 `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailOpenedOpen WebhookPayloadEmailOpenedOpen
 
 // NewWebhookPayloadEmailOpenedOpen instantiates a new WebhookPayloadEmailOpenedOpen object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o WebhookPayloadEmailOpenedOpen) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailOpenedOpen) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailOpenedOpen := _WebhookPayloadEmailOpenedOpen{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailOpenedOpen)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailOpenedOpen(varWebhookPayloadEmailOpenedOpen)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "openedAt")
+		delete(additionalProperties, "firstOpenedAt")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailOpenedOpen struct {

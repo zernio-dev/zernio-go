@@ -20,8 +20,11 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveFooter{}
 
 // SendInboxMessageRequestInteractiveFooter Optional footer shown below the action.
 type SendInboxMessageRequestInteractiveFooter struct {
-	Text *string `json:"text,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestInteractiveFooter SendInboxMessageRequestInteractiveFooter
 
 // NewSendInboxMessageRequestInteractiveFooter instantiates a new SendInboxMessageRequestInteractiveFooter object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o SendInboxMessageRequestInteractiveFooter) ToMap() (map[string]interface{
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestInteractiveFooter) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestInteractiveFooter := _SendInboxMessageRequestInteractiveFooter{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveFooter)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestInteractiveFooter(varSendInboxMessageRequestInteractiveFooter)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestInteractiveFooter struct {

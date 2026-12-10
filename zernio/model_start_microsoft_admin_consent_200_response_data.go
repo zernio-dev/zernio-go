@@ -20,8 +20,11 @@ var _ MappedNullable = &StartMicrosoftAdminConsent200ResponseData{}
 
 // StartMicrosoftAdminConsent200ResponseData struct for StartMicrosoftAdminConsent200ResponseData
 type StartMicrosoftAdminConsent200ResponseData struct {
-	AdminConsentUrl *string `json:"adminConsentUrl,omitempty"`
+	AdminConsentUrl      *string `json:"adminConsentUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StartMicrosoftAdminConsent200ResponseData StartMicrosoftAdminConsent200ResponseData
 
 // NewStartMicrosoftAdminConsent200ResponseData instantiates a new StartMicrosoftAdminConsent200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o StartMicrosoftAdminConsent200ResponseData) ToMap() (map[string]interface
 	if !IsNil(o.AdminConsentUrl) {
 		toSerialize["adminConsentUrl"] = o.AdminConsentUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StartMicrosoftAdminConsent200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varStartMicrosoftAdminConsent200ResponseData := _StartMicrosoftAdminConsent200ResponseData{}
+
+	err = json.Unmarshal(data, &varStartMicrosoftAdminConsent200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StartMicrosoftAdminConsent200ResponseData(varStartMicrosoftAdminConsent200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adminConsentUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStartMicrosoftAdminConsent200ResponseData struct {

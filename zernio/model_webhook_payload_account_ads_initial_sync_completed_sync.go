@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type WebhookPayloadAccountAdsInitialSyncCompletedSync struct {
 	// Platform-native error subcode if parsed.
 	ErrorSubcode *string `json:"errorSubcode,omitempty"`
 	// Stable category for UX branching. New values may be added; existing ones are stable.  - `token_invalid`: access token is expired or revoked. Reconnect. - `permission_denied`: token lacks a required scope, or the user has no role on the Business Manager that owns the ad account. Reconnect with full permissions, or have an admin grant access. - `no_ad_accounts`: token is valid but sees zero ad accounts. The user needs to connect a Business Manager that owns ad accounts. - `rate_limited`: the platform throttled us. Sync retries automatically. - `discovery_failed`: any other platform-side failure. Inspect `error`. - `unknown`: the classifier could not categorize the failure.
-	ErrorCategory *string `json:"errorCategory,omitempty"`
+	ErrorCategory        *string `json:"errorCategory,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountAdsInitialSyncCompletedSync WebhookPayloadAccountAdsInitialSyncCompletedSync
@@ -313,6 +313,11 @@ func (o WebhookPayloadAccountAdsInitialSyncCompletedSync) ToMap() (map[string]in
 	if !IsNil(o.ErrorCategory) {
 		toSerialize["errorCategory"] = o.ErrorCategory
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -343,15 +348,27 @@ func (o *WebhookPayloadAccountAdsInitialSyncCompletedSync) UnmarshalJSON(data []
 
 	varWebhookPayloadAccountAdsInitialSyncCompletedSync := _WebhookPayloadAccountAdsInitialSyncCompletedSync{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountAdsInitialSyncCompletedSync)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountAdsInitialSyncCompletedSync)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountAdsInitialSyncCompletedSync(varWebhookPayloadAccountAdsInitialSyncCompletedSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "totalAds")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCode")
+		delete(additionalProperties, "errorSubcode")
+		delete(additionalProperties, "errorCategory")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SetWhatsappBusinessUsernameRequest struct {
 	// Desired username. Letters, digits, period, and underscore only. Must contain at least one letter. No leading, trailing, or consecutive periods. No www prefix. No domain TLD suffix.
 	Username string `json:"username"`
 	// Pass `force_transfer` to request a transfer if the username is held by another account
-	TransferAction *string `json:"transferAction,omitempty"`
+	TransferAction       *string `json:"transferAction,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetWhatsappBusinessUsernameRequest SetWhatsappBusinessUsernameRequest
@@ -150,6 +150,11 @@ func (o SetWhatsappBusinessUsernameRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.TransferAction) {
 		toSerialize["transferAction"] = o.TransferAction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -178,15 +183,22 @@ func (o *SetWhatsappBusinessUsernameRequest) UnmarshalJSON(data []byte) (err err
 
 	varSetWhatsappBusinessUsernameRequest := _SetWhatsappBusinessUsernameRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetWhatsappBusinessUsernameRequest)
+	err = json.Unmarshal(data, &varSetWhatsappBusinessUsernameRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetWhatsappBusinessUsernameRequest(varSetWhatsappBusinessUsernameRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "transferAction")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

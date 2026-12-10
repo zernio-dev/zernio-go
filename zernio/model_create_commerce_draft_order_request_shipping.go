@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateCommerceDraftOrderRequestShipping{}
 
 // CreateCommerceDraftOrderRequestShipping struct for CreateCommerceDraftOrderRequestShipping
 type CreateCommerceDraftOrderRequestShipping struct {
-	Title string `json:"title"`
-	Price string `json:"price"`
+	Title                string `json:"title"`
+	Price                string `json:"price"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceDraftOrderRequestShipping CreateCommerceDraftOrderRequestShipping
@@ -107,6 +107,11 @@ func (o CreateCommerceDraftOrderRequestShipping) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["title"] = o.Title
 	toSerialize["price"] = o.Price
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateCommerceDraftOrderRequestShipping) UnmarshalJSON(data []byte) (er
 
 	varCreateCommerceDraftOrderRequestShipping := _CreateCommerceDraftOrderRequestShipping{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceDraftOrderRequestShipping)
+	err = json.Unmarshal(data, &varCreateCommerceDraftOrderRequestShipping)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceDraftOrderRequestShipping(varCreateCommerceDraftOrderRequestShipping)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "price")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

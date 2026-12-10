@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner struct {
 	// Continues the conversation at this message. Exactly one of nextMessageId or url.
 	NextMessageId *string `json:"nextMessageId,omitempty"`
 	// Opens this landing page. Exactly one of nextMessageId or url.
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner
@@ -154,6 +154,11 @@ func (o LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner) ToMap() (m
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner) Unmarshal
 
 	varLinkedInAdsPlatformDataConversationMessagesInnerButtonsInner := _LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataConversationMessagesInnerButtonsInner)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataConversationMessagesInnerButtonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner(varLinkedInAdsPlatformDataConversationMessagesInnerButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "nextMessageId")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

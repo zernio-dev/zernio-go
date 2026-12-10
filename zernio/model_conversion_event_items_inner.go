@@ -20,12 +20,15 @@ var _ MappedNullable = &ConversionEventItemsInner{}
 
 // ConversionEventItemsInner struct for ConversionEventItemsInner
 type ConversionEventItemsInner struct {
-	Id       *string  `json:"id,omitempty"`
-	Name     *string  `json:"name,omitempty"`
-	Price    *float32 `json:"price,omitempty"`
-	Quantity *int32   `json:"quantity,omitempty"`
-	Category *string  `json:"category,omitempty"`
+	Id                   *string  `json:"id,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Price                *float32 `json:"price,omitempty"`
+	Quantity             *int32   `json:"quantity,omitempty"`
+	Category             *string  `json:"category,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConversionEventItemsInner ConversionEventItemsInner
 
 // NewConversionEventItemsInner instantiates a new ConversionEventItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ConversionEventItemsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Category) {
 		toSerialize["category"] = o.Category
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConversionEventItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varConversionEventItemsInner := _ConversionEventItemsInner{}
+
+	err = json.Unmarshal(data, &varConversionEventItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConversionEventItemsInner(varConversionEventItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "category")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConversionEventItemsInner struct {

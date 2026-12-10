@@ -23,8 +23,11 @@ type AddUsersToAdAudience200Response struct {
 	Message     *string `json:"message,omitempty"`
 	NumReceived *int32  `json:"numReceived,omitempty"`
 	// Rows the platform could not read (Meta), or rows without any key the platform uses (every other platform).
-	NumInvalid *int32 `json:"numInvalid,omitempty"`
+	NumInvalid           *int32 `json:"numInvalid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddUsersToAdAudience200Response AddUsersToAdAudience200Response
 
 // NewAddUsersToAdAudience200Response instantiates a new AddUsersToAdAudience200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o AddUsersToAdAudience200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.NumInvalid) {
 		toSerialize["numInvalid"] = o.NumInvalid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddUsersToAdAudience200Response) UnmarshalJSON(data []byte) (err error) {
+	varAddUsersToAdAudience200Response := _AddUsersToAdAudience200Response{}
+
+	err = json.Unmarshal(data, &varAddUsersToAdAudience200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddUsersToAdAudience200Response(varAddUsersToAdAudience200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "numReceived")
+		delete(additionalProperties, "numInvalid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddUsersToAdAudience200Response struct {

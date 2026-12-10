@@ -20,9 +20,12 @@ var _ MappedNullable = &ListGoogleSearchConsoleSitemaps200Response{}
 
 // ListGoogleSearchConsoleSitemaps200Response struct for ListGoogleSearchConsoleSitemaps200Response
 type ListGoogleSearchConsoleSitemaps200Response struct {
-	Meta *ListGoogleSearchConsoleSitemaps200ResponseMeta       `json:"meta,omitempty"`
-	Data []ListGoogleSearchConsoleSitemaps200ResponseDataInner `json:"data,omitempty"`
+	Meta                 *ListGoogleSearchConsoleSitemaps200ResponseMeta       `json:"meta,omitempty"`
+	Data                 []ListGoogleSearchConsoleSitemaps200ResponseDataInner `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleSearchConsoleSitemaps200Response ListGoogleSearchConsoleSitemaps200Response
 
 // NewListGoogleSearchConsoleSitemaps200Response instantiates a new ListGoogleSearchConsoleSitemaps200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListGoogleSearchConsoleSitemaps200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleSearchConsoleSitemaps200Response) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleSearchConsoleSitemaps200Response := _ListGoogleSearchConsoleSitemaps200Response{}
+
+	err = json.Unmarshal(data, &varListGoogleSearchConsoleSitemaps200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleSearchConsoleSitemaps200Response(varListGoogleSearchConsoleSitemaps200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "meta")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleSearchConsoleSitemaps200Response struct {

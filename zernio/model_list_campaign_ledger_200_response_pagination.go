@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ListCampaignLedger200ResponsePagination{}
 
 // ListCampaignLedger200ResponsePagination struct for ListCampaignLedger200ResponsePagination
 type ListCampaignLedger200ResponsePagination struct {
-	Total int32 `json:"total"`
-	Limit int32 `json:"limit"`
-	Skip  int32 `json:"skip"`
+	Total                int32 `json:"total"`
+	Limit                int32 `json:"limit"`
+	Skip                 int32 `json:"skip"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignLedger200ResponsePagination ListCampaignLedger200ResponsePagination
@@ -134,6 +134,11 @@ func (o ListCampaignLedger200ResponsePagination) ToMap() (map[string]interface{}
 	toSerialize["total"] = o.Total
 	toSerialize["limit"] = o.Limit
 	toSerialize["skip"] = o.Skip
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ListCampaignLedger200ResponsePagination) UnmarshalJSON(data []byte) (er
 
 	varListCampaignLedger200ResponsePagination := _ListCampaignLedger200ResponsePagination{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignLedger200ResponsePagination)
+	err = json.Unmarshal(data, &varListCampaignLedger200ResponsePagination)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignLedger200ResponsePagination(varListCampaignLedger200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "skip")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

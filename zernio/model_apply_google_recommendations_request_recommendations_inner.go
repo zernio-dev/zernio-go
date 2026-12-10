@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ApplyGoogleRecommendationsRequestRecommendationsInner struct {
 	// Recommendation resource name from the list, or its id.
 	ResourceName string `json:"resourceName"`
 	// One key, such as campaignBudget, keyword, textAd, targetCpaOptIn, targetRoasOptIn, callAsset, calloutAsset, sitelinkAsset, moveUnusedBudget, responsiveSearchAd, responsiveSearchAdAsset, responsiveSearchAdImproveAdStrength, useBroadMatchKeyword, raiseTargetCpa, lowerTargetRoas, setTargetCpa, setTargetRoas, forecastingSetTargetCpa, forecastingSetTargetRoas, leadFormAsset, raiseTargetCpaBidTooLow, raiseTargetCpaPerformanceBidTooLow, lowerTargetRoasPerformanceBidTooLow, calloutExtension, callExtension or sitelinkExtension.
-	Parameters map[string]interface{} `json:"parameters,omitempty"`
+	Parameters           map[string]interface{} `json:"parameters,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApplyGoogleRecommendationsRequestRecommendationsInner ApplyGoogleRecommendationsRequestRecommendationsInner
@@ -118,6 +118,11 @@ func (o ApplyGoogleRecommendationsRequestRecommendationsInner) ToMap() (map[stri
 	if !IsNil(o.Parameters) {
 		toSerialize["parameters"] = o.Parameters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *ApplyGoogleRecommendationsRequestRecommendationsInner) UnmarshalJSON(da
 
 	varApplyGoogleRecommendationsRequestRecommendationsInner := _ApplyGoogleRecommendationsRequestRecommendationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApplyGoogleRecommendationsRequestRecommendationsInner)
+	err = json.Unmarshal(data, &varApplyGoogleRecommendationsRequestRecommendationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApplyGoogleRecommendationsRequestRecommendationsInner(varApplyGoogleRecommendationsRequestRecommendationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "parameters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

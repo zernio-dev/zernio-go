@@ -21,15 +21,18 @@ var _ MappedNullable = &CreateWorkflow200ResponseWorkflow{}
 
 // CreateWorkflow200ResponseWorkflow struct for CreateWorkflow200ResponseWorkflow
 type CreateWorkflow200ResponseWorkflow struct {
-	Id          *string    `json:"id,omitempty"`
-	Name        *string    `json:"name,omitempty"`
-	Description *string    `json:"description,omitempty"`
-	Platform    *string    `json:"platform,omitempty"`
-	Status      *string    `json:"status,omitempty"`
-	NodeCount   *int32     `json:"nodeCount,omitempty"`
-	EntryNodeId *string    `json:"entryNodeId,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Description          *string    `json:"description,omitempty"`
+	Platform             *string    `json:"platform,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	NodeCount            *int32     `json:"nodeCount,omitempty"`
+	EntryNodeId          *string    `json:"entryNodeId,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWorkflow200ResponseWorkflow CreateWorkflow200ResponseWorkflow
 
 // NewCreateWorkflow200ResponseWorkflow instantiates a new CreateWorkflow200ResponseWorkflow object
 // This constructor will assign default values to properties that have it defined,
@@ -338,7 +341,40 @@ func (o CreateWorkflow200ResponseWorkflow) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWorkflow200ResponseWorkflow) UnmarshalJSON(data []byte) (err error) {
+	varCreateWorkflow200ResponseWorkflow := _CreateWorkflow200ResponseWorkflow{}
+
+	err = json.Unmarshal(data, &varCreateWorkflow200ResponseWorkflow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWorkflow200ResponseWorkflow(varCreateWorkflow200ResponseWorkflow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "nodeCount")
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWorkflow200ResponseWorkflow struct {

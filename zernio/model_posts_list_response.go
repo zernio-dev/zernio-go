@@ -20,9 +20,12 @@ var _ MappedNullable = &PostsListResponse{}
 
 // PostsListResponse struct for PostsListResponse
 type PostsListResponse struct {
-	Posts      []Post                       `json:"posts,omitempty"`
-	Pagination *PostsListResponsePagination `json:"pagination,omitempty"`
+	Posts                []Post                       `json:"posts,omitempty"`
+	Pagination           *PostsListResponsePagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostsListResponse PostsListResponse
 
 // NewPostsListResponse instantiates a new PostsListResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PostsListResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostsListResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostsListResponse := _PostsListResponse{}
+
+	err = json.Unmarshal(data, &varPostsListResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostsListResponse(varPostsListResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostsListResponse struct {

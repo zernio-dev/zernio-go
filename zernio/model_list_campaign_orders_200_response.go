@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ListCampaignOrders200Response{}
 
 // ListCampaignOrders200Response struct for ListCampaignOrders200Response
 type ListCampaignOrders200Response struct {
-	Orders    []ListCampaignOrders200ResponseOrdersInner    `json:"orders"`
-	Total     int32                                         `json:"total"`
-	Referrals []ListCampaignOrders200ResponseReferralsInner `json:"referrals"`
+	Orders               []ListCampaignOrders200ResponseOrdersInner    `json:"orders"`
+	Total                int32                                         `json:"total"`
+	Referrals            []ListCampaignOrders200ResponseReferralsInner `json:"referrals"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignOrders200Response ListCampaignOrders200Response
@@ -134,6 +134,11 @@ func (o ListCampaignOrders200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["orders"] = o.Orders
 	toSerialize["total"] = o.Total
 	toSerialize["referrals"] = o.Referrals
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ListCampaignOrders200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListCampaignOrders200Response := _ListCampaignOrders200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignOrders200Response)
+	err = json.Unmarshal(data, &varListCampaignOrders200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignOrders200Response(varListCampaignOrders200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "orders")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "referrals")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

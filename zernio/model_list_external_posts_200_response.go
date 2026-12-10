@@ -20,9 +20,12 @@ var _ MappedNullable = &ListExternalPosts200Response{}
 
 // ListExternalPosts200Response struct for ListExternalPosts200Response
 type ListExternalPosts200Response struct {
-	Posts      []ListExternalPosts200ResponsePostsInner `json:"posts,omitempty"`
-	Pagination *Pagination                              `json:"pagination,omitempty"`
+	Posts                []ListExternalPosts200ResponsePostsInner `json:"posts,omitempty"`
+	Pagination           *Pagination                              `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListExternalPosts200Response ListExternalPosts200Response
 
 // NewListExternalPosts200Response instantiates a new ListExternalPosts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListExternalPosts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListExternalPosts200Response) UnmarshalJSON(data []byte) (err error) {
+	varListExternalPosts200Response := _ListExternalPosts200Response{}
+
+	err = json.Unmarshal(data, &varListExternalPosts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListExternalPosts200Response(varListExternalPosts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListExternalPosts200Response struct {

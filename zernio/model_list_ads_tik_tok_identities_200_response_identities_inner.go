@@ -27,7 +27,10 @@ type ListAdsTikTokIdentities200ResponseIdentitiesInner struct {
 	ProfileImage NullableString `json:"profileImage,omitempty"`
 	// Business Center that authorized a BC_AUTH_TT identity
 	IdentityAuthorizedBcId NullableString `json:"identityAuthorizedBcId,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _ListAdsTikTokIdentities200ResponseIdentitiesInner ListAdsTikTokIdentities200ResponseIdentitiesInner
 
 // NewListAdsTikTokIdentities200ResponseIdentitiesInner instantiates a new ListAdsTikTokIdentities200ResponseIdentitiesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -310,7 +313,38 @@ func (o ListAdsTikTokIdentities200ResponseIdentitiesInner) ToMap() (map[string]i
 	if o.IdentityAuthorizedBcId.IsSet() {
 		toSerialize["identityAuthorizedBcId"] = o.IdentityAuthorizedBcId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdsTikTokIdentities200ResponseIdentitiesInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdsTikTokIdentities200ResponseIdentitiesInner := _ListAdsTikTokIdentities200ResponseIdentitiesInner{}
+
+	err = json.Unmarshal(data, &varListAdsTikTokIdentities200ResponseIdentitiesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdsTikTokIdentities200ResponseIdentitiesInner(varListAdsTikTokIdentities200ResponseIdentitiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "identityId")
+		delete(additionalProperties, "identityType")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profileImage")
+		delete(additionalProperties, "identityAuthorizedBcId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdsTikTokIdentities200ResponseIdentitiesInner struct {

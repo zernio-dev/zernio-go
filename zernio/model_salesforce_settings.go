@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -48,6 +47,7 @@ type SalesforceSettings struct {
 	UseOpportunitiesInResults bool `json:"useOpportunitiesInResults"`
 	// Whether Zernio sends newly closed-won Opportunities as Purchase events (source `salesforce`) to the profile's event destinations.
 	ReportOpportunitiesToAds bool `json:"reportOpportunitiesToAds"`
+	AdditionalProperties     map[string]interface{}
 }
 
 type _SalesforceSettings SalesforceSettings
@@ -447,6 +447,11 @@ func (o SalesforceSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize["syncIssue"] = o.SyncIssue
 	toSerialize["useOpportunitiesInResults"] = o.UseOpportunitiesInResults
 	toSerialize["reportOpportunitiesToAds"] = o.ReportOpportunitiesToAds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -487,15 +492,33 @@ func (o *SalesforceSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varSalesforceSettings := _SalesforceSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSalesforceSettings)
+	err = json.Unmarshal(data, &varSalesforceSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SalesforceSettings(varSalesforceSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "orgId")
+		delete(additionalProperties, "orgName")
+		delete(additionalProperties, "environment")
+		delete(additionalProperties, "instanceUrl")
+		delete(additionalProperties, "installedBy")
+		delete(additionalProperties, "syncContacts")
+		delete(additionalProperties, "logMessages")
+		delete(additionalProperties, "createAs")
+		delete(additionalProperties, "logDeliveryStatus")
+		delete(additionalProperties, "syncIssue")
+		delete(additionalProperties, "useOpportunitiesInResults")
+		delete(additionalProperties, "reportOpportunitiesToAds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

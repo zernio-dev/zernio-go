@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type AssignAdAccountUserRequest struct {
 	// Meta ad account id (act_<n>).
 	AdAccountId string `json:"adAccountId"`
 	// Business-scoped user id from GET /v1/ads/businesses/users.
-	UserId string   `json:"userId"`
-	Tasks  []string `json:"tasks"`
+	UserId               string   `json:"userId"`
+	Tasks                []string `json:"tasks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AssignAdAccountUserRequest AssignAdAccountUserRequest
@@ -201,6 +201,11 @@ func (o AssignAdAccountUserRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["userId"] = o.UserId
 	toSerialize["tasks"] = o.Tasks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -231,15 +236,24 @@ func (o *AssignAdAccountUserRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAssignAdAccountUserRequest := _AssignAdAccountUserRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAssignAdAccountUserRequest)
+	err = json.Unmarshal(data, &varAssignAdAccountUserRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AssignAdAccountUserRequest(varAssignAdAccountUserRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "tasks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

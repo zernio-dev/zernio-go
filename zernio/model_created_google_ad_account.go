@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type CreatedGoogleAdAccount struct {
 	// Billing setup instructions for the user.
 	NextSteps string `json:"nextSteps"`
 	// Always false on a 201.
-	ValidateOnly bool `json:"validateOnly"`
+	ValidateOnly         bool `json:"validateOnly"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatedGoogleAdAccount CreatedGoogleAdAccount
@@ -276,6 +276,11 @@ func (o CreatedGoogleAdAccount) ToMap() (map[string]interface{}, error) {
 	toSerialize["paymentMethodRequired"] = o.PaymentMethodRequired
 	toSerialize["nextSteps"] = o.NextSteps
 	toSerialize["validateOnly"] = o.ValidateOnly
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -310,15 +315,27 @@ func (o *CreatedGoogleAdAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatedGoogleAdAccount := _CreatedGoogleAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatedGoogleAdAccount)
+	err = json.Unmarshal(data, &varCreatedGoogleAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatedGoogleAdAccount(varCreatedGoogleAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "connectionUpdated")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "paymentMethodRequired")
+		delete(additionalProperties, "nextSteps")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

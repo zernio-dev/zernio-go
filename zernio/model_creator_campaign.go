@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -97,6 +96,7 @@ type CreatorCampaign struct {
 	DraftCounts             CampaignDraftCounts      `json:"draftCounts"`
 	SampleCounts            CampaignSampleCounts     `json:"sampleCounts"`
 	PayTerms                *CreatorCampaignPayTerms `json:"payTerms,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _CreatorCampaign CreatorCampaign
@@ -1441,6 +1441,11 @@ func (o CreatorCampaign) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PayTerms) {
 		toSerialize["payTerms"] = o.PayTerms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1510,15 +1515,66 @@ func (o *CreatorCampaign) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaign := _CreatorCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaign)
+	err = json.Unmarshal(data, &varCreatorCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaign(varCreatorCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "contentRules")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "trackingDays")
+		delete(additionalProperties, "trackingFrom")
+		delete(additionalProperties, "holdDays")
+		delete(additionalProperties, "maxPostAgeMinutes")
+		delete(additionalProperties, "activatedAt")
+		delete(additionalProperties, "settlement")
+		delete(additionalProperties, "economics")
+		delete(additionalProperties, "caps")
+		delete(additionalProperties, "branding")
+		delete(additionalProperties, "budgetExhaustedAt")
+		delete(additionalProperties, "closedAt")
+		delete(additionalProperties, "payableScannedAt")
+		delete(additionalProperties, "joinApproval")
+		delete(additionalProperties, "requireDraftApproval")
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "sampleProducts")
+		delete(additionalProperties, "sampleContentDueDays")
+		delete(additionalProperties, "creatorReturnOrigins")
+		delete(additionalProperties, "hostedJoinPage")
+		delete(additionalProperties, "creatorPortalUrl")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "hasOpenInvite")
+		delete(additionalProperties, "consumedCents")
+		delete(additionalProperties, "participantCount")
+		delete(additionalProperties, "submissionCounts")
+		delete(additionalProperties, "payableCents")
+		delete(additionalProperties, "landingUrl")
+		delete(additionalProperties, "codeDiscountPercent")
+		delete(additionalProperties, "autoPayout")
+		delete(additionalProperties, "pendingParticipantCount")
+		delete(additionalProperties, "draftCounts")
+		delete(additionalProperties, "sampleCounts")
+		delete(additionalProperties, "payTerms")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

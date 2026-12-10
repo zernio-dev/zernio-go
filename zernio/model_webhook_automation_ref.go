@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookAutomationRef struct {
 	// The automation's id: the ad rule id for `ad_rule`.
 	Id string `json:"id"`
 	// The product the automation belongs to: `ad_rule` today. New values may be added.
-	Kind string `json:"kind"`
+	Kind                 string `json:"kind"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookAutomationRef WebhookAutomationRef
@@ -109,6 +109,11 @@ func (o WebhookAutomationRef) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["kind"] = o.Kind
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookAutomationRef) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookAutomationRef := _WebhookAutomationRef{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookAutomationRef)
+	err = json.Unmarshal(data, &varWebhookAutomationRef)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookAutomationRef(varWebhookAutomationRef)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

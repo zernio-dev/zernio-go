@@ -31,8 +31,11 @@ type GetLinkedInPostReactions200ResponseReactionsInnerFrom struct {
 	// Profile picture URL
 	ProfilePicture *string `json:"profilePicture,omitempty"`
 	// Direct link to LinkedIn profile
-	ProfileUrl *string `json:"profileUrl,omitempty"`
+	ProfileUrl           *string `json:"profileUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostReactions200ResponseReactionsInnerFrom GetLinkedInPostReactions200ResponseReactionsInnerFrom
 
 // NewGetLinkedInPostReactions200ResponseReactionsInnerFrom instantiates a new GetLinkedInPostReactions200ResponseReactionsInnerFrom object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o GetLinkedInPostReactions200ResponseReactionsInnerFrom) ToMap() (map[stri
 	if !IsNil(o.ProfileUrl) {
 		toSerialize["profileUrl"] = o.ProfileUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostReactions200ResponseReactionsInnerFrom) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostReactions200ResponseReactionsInnerFrom := _GetLinkedInPostReactions200ResponseReactionsInnerFrom{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostReactions200ResponseReactionsInnerFrom)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostReactions200ResponseReactionsInnerFrom(varGetLinkedInPostReactions200ResponseReactionsInnerFrom)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "urn")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "profileUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostReactions200ResponseReactionsInnerFrom struct {

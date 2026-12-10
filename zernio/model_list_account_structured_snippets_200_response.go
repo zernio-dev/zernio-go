@@ -26,8 +26,11 @@ type ListAccountStructuredSnippets200Response struct {
 	// Time of the cached Google read. Null when no cache was used.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when exhausted quota required returning the last successful read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAccountStructuredSnippets200Response ListAccountStructuredSnippets200Response
 
 // NewListAccountStructuredSnippets200Response instantiates a new ListAccountStructuredSnippets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -207,7 +210,36 @@ func (o ListAccountStructuredSnippets200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountStructuredSnippets200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAccountStructuredSnippets200Response := _ListAccountStructuredSnippets200Response{}
+
+	err = json.Unmarshal(data, &varListAccountStructuredSnippets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountStructuredSnippets200Response(varListAccountStructuredSnippets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "structuredSnippets")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountStructuredSnippets200Response struct {

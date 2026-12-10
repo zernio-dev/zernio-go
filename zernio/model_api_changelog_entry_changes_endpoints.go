@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ApiChangelogEntryChangesEndpoints{}
 
 // ApiChangelogEntryChangesEndpoints struct for ApiChangelogEntryChangesEndpoints
 type ApiChangelogEntryChangesEndpoints struct {
-	Added    []ApiChangelogOperationRef `json:"added"`
-	Removed  []ApiChangelogOperationRef `json:"removed"`
-	Modified []ApiChangelogOperationRef `json:"modified"`
+	Added                []ApiChangelogOperationRef `json:"added"`
+	Removed              []ApiChangelogOperationRef `json:"removed"`
+	Modified             []ApiChangelogOperationRef `json:"modified"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiChangelogEntryChangesEndpoints ApiChangelogEntryChangesEndpoints
@@ -134,6 +134,11 @@ func (o ApiChangelogEntryChangesEndpoints) ToMap() (map[string]interface{}, erro
 	toSerialize["added"] = o.Added
 	toSerialize["removed"] = o.Removed
 	toSerialize["modified"] = o.Modified
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ApiChangelogEntryChangesEndpoints) UnmarshalJSON(data []byte) (err erro
 
 	varApiChangelogEntryChangesEndpoints := _ApiChangelogEntryChangesEndpoints{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiChangelogEntryChangesEndpoints)
+	err = json.Unmarshal(data, &varApiChangelogEntryChangesEndpoints)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiChangelogEntryChangesEndpoints(varApiChangelogEntryChangesEndpoints)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "added")
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "modified")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

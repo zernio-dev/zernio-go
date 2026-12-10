@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type WebhookAdsAccount struct {
 	// Internal Zernio profile ID this account belongs to.
 	ProfileId string `json:"profileId"`
 	// Ads connection platform (`metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, ...).
-	Platform    string         `json:"platform"`
-	Username    string         `json:"username"`
-	DisplayName NullableString `json:"displayName,omitempty"`
+	Platform             string         `json:"platform"`
+	Username             string         `json:"username"`
+	DisplayName          NullableString `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookAdsAccount WebhookAdsAccount
@@ -211,6 +211,11 @@ func (o WebhookAdsAccount) ToMap() (map[string]interface{}, error) {
 	if o.DisplayName.IsSet() {
 		toSerialize["displayName"] = o.DisplayName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -241,15 +246,24 @@ func (o *WebhookAdsAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookAdsAccount := _WebhookAdsAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookAdsAccount)
+	err = json.Unmarshal(data, &varWebhookAdsAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookAdsAccount(varWebhookAdsAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

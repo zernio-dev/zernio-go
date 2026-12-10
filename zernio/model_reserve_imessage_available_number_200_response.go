@@ -20,10 +20,13 @@ var _ MappedNullable = &ReserveImessageAvailableNumber200Response{}
 
 // ReserveImessageAvailableNumber200Response struct for ReserveImessageAvailableNumber200Response
 type ReserveImessageAvailableNumber200Response struct {
-	Success          *bool   `json:"success,omitempty"`
-	NumberId         *string `json:"numberId,omitempty"`
-	ExpiresInSeconds *int32  `json:"expiresInSeconds,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	NumberId             *string `json:"numberId,omitempty"`
+	ExpiresInSeconds     *int32  `json:"expiresInSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReserveImessageAvailableNumber200Response ReserveImessageAvailableNumber200Response
 
 // NewReserveImessageAvailableNumber200Response instantiates a new ReserveImessageAvailableNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ReserveImessageAvailableNumber200Response) ToMap() (map[string]interface
 	if !IsNil(o.ExpiresInSeconds) {
 		toSerialize["expiresInSeconds"] = o.ExpiresInSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReserveImessageAvailableNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varReserveImessageAvailableNumber200Response := _ReserveImessageAvailableNumber200Response{}
+
+	err = json.Unmarshal(data, &varReserveImessageAvailableNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReserveImessageAvailableNumber200Response(varReserveImessageAvailableNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "numberId")
+		delete(additionalProperties, "expiresInSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReserveImessageAvailableNumber200Response struct {

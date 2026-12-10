@@ -20,9 +20,12 @@ var _ MappedNullable = &DeleteEmailDraft200ResponseData{}
 
 // DeleteEmailDraft200ResponseData struct for DeleteEmailDraft200ResponseData
 type DeleteEmailDraft200ResponseData struct {
-	Id      *string `json:"id,omitempty"`
-	Deleted *bool   `json:"deleted,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Deleted              *bool   `json:"deleted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteEmailDraft200ResponseData DeleteEmailDraft200ResponseData
 
 // NewDeleteEmailDraft200ResponseData instantiates a new DeleteEmailDraft200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o DeleteEmailDraft200ResponseData) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Deleted) {
 		toSerialize["deleted"] = o.Deleted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteEmailDraft200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varDeleteEmailDraft200ResponseData := _DeleteEmailDraft200ResponseData{}
+
+	err = json.Unmarshal(data, &varDeleteEmailDraft200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteEmailDraft200ResponseData(varDeleteEmailDraft200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "deleted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteEmailDraft200ResponseData struct {

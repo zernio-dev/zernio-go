@@ -25,8 +25,11 @@ type OnWhatsAppNumberActivatedRequestNumber struct {
 	Country     *string `json:"country,omitempty"`
 	ProfileId   *string `json:"profileId,omitempty"`
 	// Echo of the purchaseIntentId the number was bought or KYC-submitted with. Absent when none was sent.
-	PurchaseIntentId *string `json:"purchaseIntentId,omitempty"`
+	PurchaseIntentId     *string `json:"purchaseIntentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnWhatsAppNumberActivatedRequestNumber OnWhatsAppNumberActivatedRequestNumber
 
 // NewOnWhatsAppNumberActivatedRequestNumber instantiates a new OnWhatsAppNumberActivatedRequestNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o OnWhatsAppNumberActivatedRequestNumber) ToMap() (map[string]interface{},
 	if !IsNil(o.PurchaseIntentId) {
 		toSerialize["purchaseIntentId"] = o.PurchaseIntentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnWhatsAppNumberActivatedRequestNumber) UnmarshalJSON(data []byte) (err error) {
+	varOnWhatsAppNumberActivatedRequestNumber := _OnWhatsAppNumberActivatedRequestNumber{}
+
+	err = json.Unmarshal(data, &varOnWhatsAppNumberActivatedRequestNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnWhatsAppNumberActivatedRequestNumber(varOnWhatsAppNumberActivatedRequestNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "purchaseIntentId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnWhatsAppNumberActivatedRequestNumber struct {

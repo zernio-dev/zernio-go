@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ListAdPresets200ResponsePresetsInnerWelcomeMessage struct {
 	// The greeting shown when the chat opens.
 	Text string `json:"text"`
 	// The first message, typed in for the person to send.
-	PrefillText string `json:"prefillText"`
+	PrefillText          string `json:"prefillText"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdPresets200ResponsePresetsInnerWelcomeMessage ListAdPresets200ResponsePresetsInnerWelcomeMessage
@@ -109,6 +109,11 @@ func (o ListAdPresets200ResponsePresetsInnerWelcomeMessage) ToMap() (map[string]
 	toSerialize := map[string]interface{}{}
 	toSerialize["text"] = o.Text
 	toSerialize["prefillText"] = o.PrefillText
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *ListAdPresets200ResponsePresetsInnerWelcomeMessage) UnmarshalJSON(data 
 
 	varListAdPresets200ResponsePresetsInnerWelcomeMessage := _ListAdPresets200ResponsePresetsInnerWelcomeMessage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdPresets200ResponsePresetsInnerWelcomeMessage)
+	err = json.Unmarshal(data, &varListAdPresets200ResponsePresetsInnerWelcomeMessage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdPresets200ResponsePresetsInnerWelcomeMessage(varListAdPresets200ResponsePresetsInnerWelcomeMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "prefillText")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

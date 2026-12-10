@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &RcsSuggestionOneOf2{}
 
 // RcsSuggestionOneOf2 struct for RcsSuggestionOneOf2
 type RcsSuggestionOneOf2 struct {
-	Type            string  `json:"type"`
-	Text            string  `json:"text"`
-	Url             string  `json:"url"`
-	Application     *string `json:"application,omitempty"`
-	WebviewViewMode *string `json:"webviewViewMode,omitempty"`
-	PostbackData    *string `json:"postbackData,omitempty"`
+	Type                 string  `json:"type"`
+	Text                 string  `json:"text"`
+	Url                  string  `json:"url"`
+	Application          *string `json:"application,omitempty"`
+	WebviewViewMode      *string `json:"webviewViewMode,omitempty"`
+	PostbackData         *string `json:"postbackData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsSuggestionOneOf2 RcsSuggestionOneOf2
@@ -250,6 +250,11 @@ func (o RcsSuggestionOneOf2) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PostbackData) {
 		toSerialize["postbackData"] = o.PostbackData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -279,15 +284,25 @@ func (o *RcsSuggestionOneOf2) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsSuggestionOneOf2 := _RcsSuggestionOneOf2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsSuggestionOneOf2)
+	err = json.Unmarshal(data, &varRcsSuggestionOneOf2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsSuggestionOneOf2(varRcsSuggestionOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "application")
+		delete(additionalProperties, "webviewViewMode")
+		delete(additionalProperties, "postbackData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

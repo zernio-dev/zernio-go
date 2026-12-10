@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &RespondToInstagramCollaborationInviteRequest{}
 // RespondToInstagramCollaborationInviteRequest struct for RespondToInstagramCollaborationInviteRequest
 type RespondToInstagramCollaborationInviteRequest struct {
 	// accept to co-author the post, decline to refuse the invite.
-	Action string `json:"action"`
+	Action               string `json:"action"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RespondToInstagramCollaborationInviteRequest RespondToInstagramCollaborationInviteRequest
@@ -81,6 +81,11 @@ func (o RespondToInstagramCollaborationInviteRequest) MarshalJSON() ([]byte, err
 func (o RespondToInstagramCollaborationInviteRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["action"] = o.Action
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *RespondToInstagramCollaborationInviteRequest) UnmarshalJSON(data []byte
 
 	varRespondToInstagramCollaborationInviteRequest := _RespondToInstagramCollaborationInviteRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRespondToInstagramCollaborationInviteRequest)
+	err = json.Unmarshal(data, &varRespondToInstagramCollaborationInviteRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RespondToInstagramCollaborationInviteRequest(varRespondToInstagramCollaborationInviteRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

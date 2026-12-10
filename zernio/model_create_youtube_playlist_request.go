@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type CreateYoutubePlaylistRequest struct {
 	// Playlist title. Leading and trailing whitespace is removed.
 	Title string `json:"title"`
 	// Optional playlist description.
-	Description *string `json:"description,omitempty"`
-	Privacy     *string `json:"privacy,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	Privacy              *string `json:"privacy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateYoutubePlaylistRequest CreateYoutubePlaylistRequest
@@ -158,6 +158,11 @@ func (o CreateYoutubePlaylistRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Privacy) {
 		toSerialize["privacy"] = o.Privacy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -185,15 +190,22 @@ func (o *CreateYoutubePlaylistRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateYoutubePlaylistRequest := _CreateYoutubePlaylistRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateYoutubePlaylistRequest)
+	err = json.Unmarshal(data, &varCreateYoutubePlaylistRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateYoutubePlaylistRequest(varCreateYoutubePlaylistRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "privacy")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &ReplaceGoogleListingGroupFiltersRequest{}
 // ReplaceGoogleListingGroupFiltersRequest struct for ReplaceGoogleListingGroupFiltersRequest
 type ReplaceGoogleListingGroupFiltersRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
-	Stage        *bool                  `json:"stage,omitempty"`
-	Tree         GoogleListingGroupTree `json:"tree"`
-	ValidateOnly *bool                  `json:"validateOnly,omitempty"`
+	Stage                *bool                  `json:"stage,omitempty"`
+	Tree                 GoogleListingGroupTree `json:"tree"`
+	ValidateOnly         *bool                  `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplaceGoogleListingGroupFiltersRequest ReplaceGoogleListingGroupFiltersRequest
@@ -157,6 +157,11 @@ func (o ReplaceGoogleListingGroupFiltersRequest) ToMap() (map[string]interface{}
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -184,15 +189,22 @@ func (o *ReplaceGoogleListingGroupFiltersRequest) UnmarshalJSON(data []byte) (er
 
 	varReplaceGoogleListingGroupFiltersRequest := _ReplaceGoogleListingGroupFiltersRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplaceGoogleListingGroupFiltersRequest)
+	err = json.Unmarshal(data, &varReplaceGoogleListingGroupFiltersRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplaceGoogleListingGroupFiltersRequest(varReplaceGoogleListingGroupFiltersRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "tree")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

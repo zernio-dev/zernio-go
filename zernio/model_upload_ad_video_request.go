@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type UploadAdVideoRequest struct {
 	// Optional video name shown in the Ads Manager media library. Takes precedence over filename.
 	Name *string `json:"name,omitempty"`
 	// true: answer 202 once Meta opens the upload session (videoUrl) or has the bytes (videoBase64), instead of waiting for processing. Poll GET /v1/ads/videos/{videoId} or subscribe to ad.video.processed.
-	Async *bool `json:"async,omitempty"`
+	Async                *bool `json:"async,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadAdVideoRequest UploadAdVideoRequest
@@ -298,6 +298,11 @@ func (o UploadAdVideoRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Async) {
 		toSerialize["async"] = o.Async
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -326,15 +331,26 @@ func (o *UploadAdVideoRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUploadAdVideoRequest := _UploadAdVideoRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadAdVideoRequest)
+	err = json.Unmarshal(data, &varUploadAdVideoRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadAdVideoRequest(varUploadAdVideoRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "videoUrl")
+		delete(additionalProperties, "videoBase64")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "async")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

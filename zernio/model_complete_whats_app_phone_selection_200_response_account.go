@@ -25,10 +25,13 @@ type CompleteWhatsAppPhoneSelection200ResponseAccount struct {
 	// Display phone number
 	Username *string `json:"username,omitempty"`
 	// Meta-verified business name
-	DisplayName         *string `json:"displayName,omitempty"`
-	IsActive            *bool   `json:"isActive,omitempty"`
-	SelectedPhoneNumber *string `json:"selectedPhoneNumber,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	SelectedPhoneNumber  *string `json:"selectedPhoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CompleteWhatsAppPhoneSelection200ResponseAccount CompleteWhatsAppPhoneSelection200ResponseAccount
 
 // NewCompleteWhatsAppPhoneSelection200ResponseAccount instantiates a new CompleteWhatsAppPhoneSelection200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o CompleteWhatsAppPhoneSelection200ResponseAccount) ToMap() (map[string]in
 	if !IsNil(o.SelectedPhoneNumber) {
 		toSerialize["selectedPhoneNumber"] = o.SelectedPhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CompleteWhatsAppPhoneSelection200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varCompleteWhatsAppPhoneSelection200ResponseAccount := _CompleteWhatsAppPhoneSelection200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varCompleteWhatsAppPhoneSelection200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CompleteWhatsAppPhoneSelection200ResponseAccount(varCompleteWhatsAppPhoneSelection200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "selectedPhoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCompleteWhatsAppPhoneSelection200ResponseAccount struct {

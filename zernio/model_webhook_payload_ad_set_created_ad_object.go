@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type WebhookPayloadAdSetCreatedAdObject struct {
 	// Platform-native ad set ID.
 	PlatformId string `json:"platformId"`
 	// Platform-native ad account ID.
-	PlatformAdAccountId string                                  `json:"platformAdAccountId"`
-	Name                NullableString                          `json:"name"`
-	Campaign            WebhookPayloadAdCreatedAdObjectCampaign `json:"campaign"`
+	PlatformAdAccountId  string                                  `json:"platformAdAccountId"`
+	Name                 NullableString                          `json:"name"`
+	Campaign             WebhookPayloadAdCreatedAdObjectCampaign `json:"campaign"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdSetCreatedAdObject WebhookPayloadAdSetCreatedAdObject
@@ -193,6 +193,11 @@ func (o WebhookPayloadAdSetCreatedAdObject) ToMap() (map[string]interface{}, err
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["campaign"] = o.Campaign
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -224,15 +229,24 @@ func (o *WebhookPayloadAdSetCreatedAdObject) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadAdSetCreatedAdObject := _WebhookPayloadAdSetCreatedAdObject{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdSetCreatedAdObject)
+	err = json.Unmarshal(data, &varWebhookPayloadAdSetCreatedAdObject)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdSetCreatedAdObject(varWebhookPayloadAdSetCreatedAdObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "platformId")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaign")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

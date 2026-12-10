@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type WebhookPayloadNotificationSentNotification struct {
 	// Why the account was disconnected. Only on account_disconnected.
 	Reason *string `json:"reason,omitempty"`
 	// API calls that act on the notification, with the ids already in the path.
-	Actions []WebhookPayloadNotificationSentNotificationActionsInner `json:"actions"`
+	Actions              []WebhookPayloadNotificationSentNotificationActionsInner `json:"actions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadNotificationSentNotification WebhookPayloadNotificationSentNotification
@@ -284,6 +284,11 @@ func (o WebhookPayloadNotificationSentNotification) ToMap() (map[string]interfac
 		toSerialize["reason"] = o.Reason
 	}
 	toSerialize["actions"] = o.Actions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -317,15 +322,27 @@ func (o *WebhookPayloadNotificationSentNotification) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadNotificationSentNotification := _WebhookPayloadNotificationSentNotification{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadNotificationSentNotification)
+	err = json.Unmarshal(data, &varWebhookPayloadNotificationSentNotification)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadNotificationSentNotification(varWebhookPayloadNotificationSentNotification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "refs")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "actions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

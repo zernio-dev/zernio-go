@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type TrackingTagDiagnostic struct {
 	// Primary (counts toward bidding) or secondary (observation only).
 	Primary *bool `json:"primary,omitempty"`
 	// `one` = one conversion per ad interaction, `every` = each conversion.
-	CountingType *string `json:"countingType,omitempty"`
+	CountingType         *string `json:"countingType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingTagDiagnostic TrackingTagDiagnostic
@@ -320,6 +320,11 @@ func (o TrackingTagDiagnostic) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CountingType) {
 		toSerialize["countingType"] = o.CountingType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -349,15 +354,27 @@ func (o *TrackingTagDiagnostic) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingTagDiagnostic := _TrackingTagDiagnostic{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingTagDiagnostic)
+	err = json.Unmarshal(data, &varTrackingTagDiagnostic)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingTagDiagnostic(varTrackingTagDiagnostic)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "result")
+		delete(additionalProperties, "actionUrl")
+		delete(additionalProperties, "alwaysUseDefaultValue")
+		delete(additionalProperties, "primary")
+		delete(additionalProperties, "countingType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

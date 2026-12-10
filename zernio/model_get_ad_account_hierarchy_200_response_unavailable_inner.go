@@ -22,8 +22,11 @@ var _ MappedNullable = &GetAdAccountHierarchy200ResponseUnavailableInner{}
 type GetAdAccountHierarchy200ResponseUnavailableInner struct {
 	CustomerId *string `json:"customerId,omitempty"`
 	// Google's error message and code.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHierarchy200ResponseUnavailableInner GetAdAccountHierarchy200ResponseUnavailableInner
 
 // NewGetAdAccountHierarchy200ResponseUnavailableInner instantiates a new GetAdAccountHierarchy200ResponseUnavailableInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetAdAccountHierarchy200ResponseUnavailableInner) ToMap() (map[string]in
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHierarchy200ResponseUnavailableInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHierarchy200ResponseUnavailableInner := _GetAdAccountHierarchy200ResponseUnavailableInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHierarchy200ResponseUnavailableInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHierarchy200ResponseUnavailableInner(varGetAdAccountHierarchy200ResponseUnavailableInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHierarchy200ResponseUnavailableInner struct {

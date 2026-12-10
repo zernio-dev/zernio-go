@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type GetAdVideoStatus200ResponseVideo struct {
 	// Meta's processing error when status is error.
 	Error NullableString `json:"error"`
 	// Meta's auto-generated poster once ready, when Meta produced one.
-	ThumbnailUrl NullableString `json:"thumbnailUrl"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdVideoStatus200ResponseVideo GetAdVideoStatus200ResponseVideo
@@ -227,6 +227,11 @@ func (o GetAdVideoStatus200ResponseVideo) ToMap() (map[string]interface{}, error
 	toSerialize["processingProgress"] = o.ProcessingProgress.Get()
 	toSerialize["error"] = o.Error.Get()
 	toSerialize["thumbnailUrl"] = o.ThumbnailUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -259,15 +264,25 @@ func (o *GetAdVideoStatus200ResponseVideo) UnmarshalJSON(data []byte) (err error
 
 	varGetAdVideoStatus200ResponseVideo := _GetAdVideoStatus200ResponseVideo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdVideoStatus200ResponseVideo)
+	err = json.Unmarshal(data, &varGetAdVideoStatus200ResponseVideo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdVideoStatus200ResponseVideo(varGetAdVideoStatus200ResponseVideo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "processingProgress")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

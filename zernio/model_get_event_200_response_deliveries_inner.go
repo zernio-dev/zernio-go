@@ -36,8 +36,11 @@ type GetEvent200ResponseDeliveriesInner struct {
 	// The currency sent with `valueSent`.
 	CurrencySent NullableString `json:"currencySent,omitempty"`
 	// The event name this destination got when its forwarding rule's `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.
-	EventNameSent NullableString `json:"eventNameSent,omitempty"`
+	EventNameSent        NullableString `json:"eventNameSent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEvent200ResponseDeliveriesInner GetEvent200ResponseDeliveriesInner
 
 // NewGetEvent200ResponseDeliveriesInner instantiates a new GetEvent200ResponseDeliveriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -517,7 +520,43 @@ func (o GetEvent200ResponseDeliveriesInner) ToMap() (map[string]interface{}, err
 	if o.EventNameSent.IsSet() {
 		toSerialize["eventNameSent"] = o.EventNameSent.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEvent200ResponseDeliveriesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEvent200ResponseDeliveriesInner := _GetEvent200ResponseDeliveriesInner{}
+
+	err = json.Unmarshal(data, &varGetEvent200ResponseDeliveriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEvent200ResponseDeliveriesInner(varGetEvent200ResponseDeliveriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "attempt")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCode")
+		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "valueSent")
+		delete(additionalProperties, "currencySent")
+		delete(additionalProperties, "eventNameSent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEvent200ResponseDeliveriesInner struct {

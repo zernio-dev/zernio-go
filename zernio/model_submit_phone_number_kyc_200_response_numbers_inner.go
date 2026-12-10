@@ -20,11 +20,14 @@ var _ MappedNullable = &SubmitPhoneNumberKyc200ResponseNumbersInner{}
 
 // SubmitPhoneNumberKyc200ResponseNumbersInner struct for SubmitPhoneNumberKyc200ResponseNumbersInner
 type SubmitPhoneNumberKyc200ResponseNumbersInner struct {
-	Id          *string `json:"id,omitempty"`
-	Status      *string `json:"status,omitempty"`
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
-	Country     *string `json:"country,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	Country              *string `json:"country,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SubmitPhoneNumberKyc200ResponseNumbersInner SubmitPhoneNumberKyc200ResponseNumbersInner
 
 // NewSubmitPhoneNumberKyc200ResponseNumbersInner instantiates a new SubmitPhoneNumberKyc200ResponseNumbersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o SubmitPhoneNumberKyc200ResponseNumbersInner) ToMap() (map[string]interfa
 	if !IsNil(o.Country) {
 		toSerialize["country"] = o.Country
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SubmitPhoneNumberKyc200ResponseNumbersInner) UnmarshalJSON(data []byte) (err error) {
+	varSubmitPhoneNumberKyc200ResponseNumbersInner := _SubmitPhoneNumberKyc200ResponseNumbersInner{}
+
+	err = json.Unmarshal(data, &varSubmitPhoneNumberKyc200ResponseNumbersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SubmitPhoneNumberKyc200ResponseNumbersInner(varSubmitPhoneNumberKyc200ResponseNumbersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSubmitPhoneNumberKyc200ResponseNumbersInner struct {

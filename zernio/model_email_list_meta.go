@@ -21,8 +21,11 @@ var _ MappedNullable = &EmailListMeta{}
 // EmailListMeta struct for EmailListMeta
 type EmailListMeta struct {
 	// The filters the provider could not apply server-side, so they were applied to the fetched page (Microsoft: `bcc`, `anyEmail`, and every other filter when `searchQueryNative` is set).
-	FilteredClientSide []string `json:"filteredClientSide,omitempty"`
+	FilteredClientSide   []string `json:"filteredClientSide,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailListMeta EmailListMeta
 
 // NewEmailListMeta instantiates a new EmailListMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o EmailListMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FilteredClientSide) {
 		toSerialize["filteredClientSide"] = o.FilteredClientSide
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailListMeta) UnmarshalJSON(data []byte) (err error) {
+	varEmailListMeta := _EmailListMeta{}
+
+	err = json.Unmarshal(data, &varEmailListMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailListMeta(varEmailListMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "filteredClientSide")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailListMeta struct {

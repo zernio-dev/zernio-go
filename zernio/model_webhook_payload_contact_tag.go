@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadContactTag struct {
 	Contact   CreateTestLead200ResponseTestLead `json:"contact"`
 	Tag       string                            `json:"tag"`
 	// Who wrote the tag: the API or dashboard, a workflow add_tag / remove_tag node, or a comment-automation link click.
-	Source string `json:"source"`
+	Source               string `json:"source"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadContactTag WebhookPayloadContactTag
@@ -329,6 +329,11 @@ func (o WebhookPayloadContactTag) ToMap() (map[string]interface{}, error) {
 	toSerialize["contact"] = o.Contact
 	toSerialize["tag"] = o.Tag
 	toSerialize["source"] = o.Source
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadContactTag) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadContactTag := _WebhookPayloadContactTag{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadContactTag)
+	err = json.Unmarshal(data, &varWebhookPayloadContactTag)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadContactTag(varWebhookPayloadContactTag)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "tag")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type SelectPinterestBoardRequest struct {
 	// Custom redirect URL after connection completes
 	RedirectUrl *string `json:"redirect_url,omitempty"`
 	// The `oauthAppId` from the selection redirect, when the connect ran on one of your own OAuth apps. Pass it back so a retried selection stays on that app; a different app than the connect used returns 400.
-	OauthAppId *string `json:"oauthAppId,omitempty"`
+	OauthAppId           *string `json:"oauthAppId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectPinterestBoardRequest SelectPinterestBoardRequest
@@ -359,6 +359,11 @@ func (o SelectPinterestBoardRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OauthAppId) {
 		toSerialize["oauthAppId"] = o.OauthAppId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -388,15 +393,28 @@ func (o *SelectPinterestBoardRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSelectPinterestBoardRequest := _SelectPinterestBoardRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectPinterestBoardRequest)
+	err = json.Unmarshal(data, &varSelectPinterestBoardRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectPinterestBoardRequest(varSelectPinterestBoardRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "boardId")
+		delete(additionalProperties, "boardName")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "userProfile")
+		delete(additionalProperties, "refreshToken")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "oauthAppId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

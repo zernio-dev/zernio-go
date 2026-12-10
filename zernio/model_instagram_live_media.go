@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type InstagramLiveMedia struct {
 	// Instagram handle of the broadcasting account.
 	Username NullableString `json:"username"`
 	// Creation time of the broadcast media as Meta returns it (ISO 8601).
-	Timestamp NullableString `json:"timestamp"`
+	Timestamp            NullableString `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramLiveMedia InstagramLiveMedia
@@ -201,6 +201,11 @@ func (o InstagramLiveMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize["mediaProductType"] = o.MediaProductType.Get()
 	toSerialize["username"] = o.Username.Get()
 	toSerialize["timestamp"] = o.Timestamp.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -232,15 +237,24 @@ func (o *InstagramLiveMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramLiveMedia := _InstagramLiveMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramLiveMedia)
+	err = json.Unmarshal(data, &varInstagramLiveMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramLiveMedia(varInstagramLiveMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

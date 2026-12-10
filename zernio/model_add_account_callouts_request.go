@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type AddAccountCalloutsRequest struct {
 	AdAccountId *string `json:"adAccountId,omitempty" validate:"regexp=^\\\\d+$"`
 	// Alias of adAccountId, kept for existing callers
 	// Deprecated
-	CustomerId *string  `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
-	Callouts   []string `json:"callouts"`
+	CustomerId           *string  `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	Callouts             []string `json:"callouts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddAccountCalloutsRequest AddAccountCalloutsRequest
@@ -223,6 +223,11 @@ func (o AddAccountCalloutsRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["customerId"] = o.CustomerId
 	}
 	toSerialize["callouts"] = o.Callouts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *AddAccountCalloutsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddAccountCalloutsRequest := _AddAccountCalloutsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddAccountCalloutsRequest)
+	err = json.Unmarshal(data, &varAddAccountCalloutsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddAccountCalloutsRequest(varAddAccountCalloutsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "callouts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

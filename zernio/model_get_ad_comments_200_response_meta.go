@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -52,8 +51,9 @@ type GetAdComments200ResponseMeta struct {
 	// Instagram-only. The connected Instagram SocialAccount these comments were read through. Pass it as `accountId` (with `effectiveStoryId` as the postId) to /v1/inbox/comments to reply/hide/delete.
 	InstagramAccountId *string `json:"instagramAccountId,omitempty"`
 	// Account ID (ads SocialAccount). Null when no ads connection is linked, for example a dark post whose Page has no Meta Ads connection.
-	AccountId   NullableString `json:"accountId"`
-	LastUpdated time.Time      `json:"lastUpdated"`
+	AccountId            NullableString `json:"accountId"`
+	LastUpdated          time.Time      `json:"lastUpdated"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdComments200ResponseMeta GetAdComments200ResponseMeta
@@ -635,6 +635,11 @@ func (o GetAdComments200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["accountId"] = o.AccountId.Get()
 	toSerialize["lastUpdated"] = o.LastUpdated
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -665,15 +670,35 @@ func (o *GetAdComments200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdComments200ResponseMeta := _GetAdComments200ResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdComments200ResponseMeta)
+	err = json.Unmarshal(data, &varGetAdComments200ResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdComments200ResponseMeta(varGetAdComments200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "postUrn")
+		delete(additionalProperties, "linkedinAccountId")
+		delete(additionalProperties, "placement")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "effectiveStoryId")
+		delete(additionalProperties, "tiktokItemId")
+		delete(additionalProperties, "since")
+		delete(additionalProperties, "until")
+		delete(additionalProperties, "facebookAccountId")
+		delete(additionalProperties, "instagramUserId")
+		delete(additionalProperties, "instagramPermalink")
+		delete(additionalProperties, "instagramAccountId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

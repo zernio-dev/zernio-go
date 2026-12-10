@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -68,8 +67,9 @@ type AccountWithFollowerStats struct {
 	// Percentage growth
 	GrowthPercentage *float32 `json:"growthPercentage,omitempty"`
 	// Number of historical snapshots
-	DataPoints   *float32                                   `json:"dataPoints,omitempty"`
-	AccountStats *AccountWithFollowerStatsAllOfAccountStats `json:"accountStats,omitempty"`
+	DataPoints           *float32                                   `json:"dataPoints,omitempty"`
+	AccountStats         *AccountWithFollowerStatsAllOfAccountStats `json:"accountStats,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountWithFollowerStats AccountWithFollowerStats
@@ -1045,6 +1045,11 @@ func (o AccountWithFollowerStats) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountStats) {
 		toSerialize["accountStats"] = o.AccountStats
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1075,15 +1080,47 @@ func (o *AccountWithFollowerStats) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountWithFollowerStats := _AccountWithFollowerStats{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountWithFollowerStats)
+	err = json.Unmarshal(data, &varAccountWithFollowerStats)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountWithFollowerStats(varAccountWithFollowerStats)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "capabilities")
+		delete(additionalProperties, "platformUserId")
+		delete(additionalProperties, "scopeAreas")
+		delete(additionalProperties, "oauthAppId")
+		delete(additionalProperties, "tiktokAccountType")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "profileUrl")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "needsReconnection")
+		delete(additionalProperties, "followersCount")
+		delete(additionalProperties, "followersLastUpdated")
+		delete(additionalProperties, "parentAccountId")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "metaAdsSyncEnabled")
+		delete(additionalProperties, "managedByZernio")
+		delete(additionalProperties, "rateLimitedUntil")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "currentFollowers")
+		delete(additionalProperties, "lastUpdated")
+		delete(additionalProperties, "growth")
+		delete(additionalProperties, "growthPercentage")
+		delete(additionalProperties, "dataPoints")
+		delete(additionalProperties, "accountStats")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

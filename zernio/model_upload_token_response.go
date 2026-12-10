@@ -21,11 +21,14 @@ var _ MappedNullable = &UploadTokenResponse{}
 
 // UploadTokenResponse struct for UploadTokenResponse
 type UploadTokenResponse struct {
-	Token     *string    `json:"token,omitempty"`
-	UploadUrl *string    `json:"uploadUrl,omitempty"`
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
-	Status    *string    `json:"status,omitempty"`
+	Token                *string    `json:"token,omitempty"`
+	UploadUrl            *string    `json:"uploadUrl,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadTokenResponse UploadTokenResponse
 
 // NewUploadTokenResponse instantiates a new UploadTokenResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o UploadTokenResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadTokenResponse) UnmarshalJSON(data []byte) (err error) {
+	varUploadTokenResponse := _UploadTokenResponse{}
+
+	err = json.Unmarshal(data, &varUploadTokenResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadTokenResponse(varUploadTokenResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "uploadUrl")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadTokenResponse struct {

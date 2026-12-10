@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdateYoutubeDefaultPlaylistRequest{}
 
 // UpdateYoutubeDefaultPlaylistRequest struct for UpdateYoutubeDefaultPlaylistRequest
 type UpdateYoutubeDefaultPlaylistRequest struct {
-	DefaultPlaylistId   string  `json:"defaultPlaylistId"`
-	DefaultPlaylistName *string `json:"defaultPlaylistName,omitempty"`
+	DefaultPlaylistId    string  `json:"defaultPlaylistId"`
+	DefaultPlaylistName  *string `json:"defaultPlaylistName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateYoutubeDefaultPlaylistRequest UpdateYoutubeDefaultPlaylistRequest
@@ -116,6 +116,11 @@ func (o UpdateYoutubeDefaultPlaylistRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.DefaultPlaylistName) {
 		toSerialize["defaultPlaylistName"] = o.DefaultPlaylistName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *UpdateYoutubeDefaultPlaylistRequest) UnmarshalJSON(data []byte) (err er
 
 	varUpdateYoutubeDefaultPlaylistRequest := _UpdateYoutubeDefaultPlaylistRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateYoutubeDefaultPlaylistRequest)
+	err = json.Unmarshal(data, &varUpdateYoutubeDefaultPlaylistRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateYoutubeDefaultPlaylistRequest(varUpdateYoutubeDefaultPlaylistRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultPlaylistId")
+		delete(additionalProperties, "defaultPlaylistName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

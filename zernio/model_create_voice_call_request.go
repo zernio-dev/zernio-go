@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type CreateVoiceCallRequest struct {
 	// Spoken to a detected machine, then hang up (implies `amd`). For outbound voicemail drops.
 	VoicemailDropMessage *string `json:"voicemailDropMessage,omitempty"`
 	// Seconds to let the callee's phone ring before the call ends as no_answer. The destination carrier can end it sooner.
-	RingTimeoutSeconds *int32 `json:"ringTimeoutSeconds,omitempty"`
+	RingTimeoutSeconds   *int32 `json:"ringTimeoutSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateVoiceCallRequest CreateVoiceCallRequest
@@ -418,6 +418,11 @@ func (o CreateVoiceCallRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RingTimeoutSeconds) {
 		toSerialize["ringTimeoutSeconds"] = o.RingTimeoutSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -445,15 +450,29 @@ func (o *CreateVoiceCallRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateVoiceCallRequest := _CreateVoiceCallRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateVoiceCallRequest)
+	err = json.Unmarshal(data, &varCreateVoiceCallRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateVoiceCallRequest(varCreateVoiceCallRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "fromNumber")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "greeting")
+		delete(additionalProperties, "recordOverride")
+		delete(additionalProperties, "transcribeOverride")
+		delete(additionalProperties, "transcriptionLanguage")
+		delete(additionalProperties, "amd")
+		delete(additionalProperties, "voicemailDropMessage")
+		delete(additionalProperties, "ringTimeoutSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

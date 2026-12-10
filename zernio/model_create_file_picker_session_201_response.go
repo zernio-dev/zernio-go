@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateFilePickerSession201Response{}
 
 // CreateFilePickerSession201Response struct for CreateFilePickerSession201Response
 type CreateFilePickerSession201Response struct {
-	Data *FilePickerSession `json:"data,omitempty"`
+	Data                 *FilePickerSession `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateFilePickerSession201Response CreateFilePickerSession201Response
 
 // NewCreateFilePickerSession201Response instantiates a new CreateFilePickerSession201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateFilePickerSession201Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateFilePickerSession201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateFilePickerSession201Response := _CreateFilePickerSession201Response{}
+
+	err = json.Unmarshal(data, &varCreateFilePickerSession201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateFilePickerSession201Response(varCreateFilePickerSession201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateFilePickerSession201Response struct {

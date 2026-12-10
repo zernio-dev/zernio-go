@@ -24,9 +24,12 @@ type ListCommentAutomationLogs200Response struct {
 	Logs       []CommentAutomationLog               `json:"logs,omitempty"`
 	Pagination *ListWorkspaces200ResponsePagination `json:"pagination,omitempty"`
 	// Present, and true, when the owner keeps no comment content: the logs and miss samples carry no comment text.
-	ContentNotRetained *bool                                       `json:"contentNotRetained,omitempty"`
-	Misses             *ListCommentAutomationLogs200ResponseMisses `json:"misses,omitempty"`
+	ContentNotRetained   *bool                                       `json:"contentNotRetained,omitempty"`
+	Misses               *ListCommentAutomationLogs200ResponseMisses `json:"misses,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCommentAutomationLogs200Response ListCommentAutomationLogs200Response
 
 // NewListCommentAutomationLogs200Response instantiates a new ListCommentAutomationLogs200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ListCommentAutomationLogs200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Misses) {
 		toSerialize["misses"] = o.Misses
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCommentAutomationLogs200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCommentAutomationLogs200Response := _ListCommentAutomationLogs200Response{}
+
+	err = json.Unmarshal(data, &varListCommentAutomationLogs200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCommentAutomationLogs200Response(varListCommentAutomationLogs200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "logs")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "misses")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCommentAutomationLogs200Response struct {

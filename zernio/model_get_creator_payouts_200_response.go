@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GetCreatorPayouts200Response{}
 
 // GetCreatorPayouts200Response struct for GetCreatorPayouts200Response
 type GetCreatorPayouts200Response struct {
-	Entries []CreatorPortalPayoutEntry `json:"entries"`
-	Total   int32                      `json:"total"`
-	Payouts CreatorPortalPayoutSetup   `json:"payouts"`
+	Entries              []CreatorPortalPayoutEntry `json:"entries"`
+	Total                int32                      `json:"total"`
+	Payouts              CreatorPortalPayoutSetup   `json:"payouts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCreatorPayouts200Response GetCreatorPayouts200Response
@@ -134,6 +134,11 @@ func (o GetCreatorPayouts200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["entries"] = o.Entries
 	toSerialize["total"] = o.Total
 	toSerialize["payouts"] = o.Payouts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *GetCreatorPayouts200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetCreatorPayouts200Response := _GetCreatorPayouts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCreatorPayouts200Response)
+	err = json.Unmarshal(data, &varGetCreatorPayouts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCreatorPayouts200Response(varGetCreatorPayouts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entries")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "payouts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

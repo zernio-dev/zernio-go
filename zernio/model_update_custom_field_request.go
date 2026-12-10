@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateCustomFieldRequest{}
 
 // UpdateCustomFieldRequest struct for UpdateCustomFieldRequest
 type UpdateCustomFieldRequest struct {
-	Name    *string  `json:"name,omitempty"`
-	Options []string `json:"options,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Options              []string `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCustomFieldRequest UpdateCustomFieldRequest
 
 // NewUpdateCustomFieldRequest instantiates a new UpdateCustomFieldRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateCustomFieldRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCustomFieldRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCustomFieldRequest := _UpdateCustomFieldRequest{}
+
+	err = json.Unmarshal(data, &varUpdateCustomFieldRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCustomFieldRequest(varUpdateCustomFieldRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCustomFieldRequest struct {

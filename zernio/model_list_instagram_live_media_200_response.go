@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListInstagramLiveMedia200Response{}
 
 // ListInstagramLiveMedia200Response struct for ListInstagramLiveMedia200Response
 type ListInstagramLiveMedia200Response struct {
-	Data []InstagramLiveMedia `json:"data"`
+	Data                 []InstagramLiveMedia `json:"data"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListInstagramLiveMedia200Response ListInstagramLiveMedia200Response
@@ -80,6 +80,11 @@ func (o ListInstagramLiveMedia200Response) MarshalJSON() ([]byte, error) {
 func (o ListInstagramLiveMedia200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["data"] = o.Data
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListInstagramLiveMedia200Response) UnmarshalJSON(data []byte) (err erro
 
 	varListInstagramLiveMedia200Response := _ListInstagramLiveMedia200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListInstagramLiveMedia200Response)
+	err = json.Unmarshal(data, &varListInstagramLiveMedia200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListInstagramLiveMedia200Response(varListInstagramLiveMedia200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

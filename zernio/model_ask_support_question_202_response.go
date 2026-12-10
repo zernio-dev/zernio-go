@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type AskSupportQuestion202Response struct {
 	ThreadId string `json:"threadId"`
 	Status   string `json:"status"`
 	// Seconds to wait before the first poll.
-	PollAfterSeconds int32 `json:"pollAfterSeconds"`
+	PollAfterSeconds     int32 `json:"pollAfterSeconds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AskSupportQuestion202Response AskSupportQuestion202Response
@@ -162,6 +162,11 @@ func (o AskSupportQuestion202Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["threadId"] = o.ThreadId
 	toSerialize["status"] = o.Status
 	toSerialize["pollAfterSeconds"] = o.PollAfterSeconds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -192,15 +197,23 @@ func (o *AskSupportQuestion202Response) UnmarshalJSON(data []byte) (err error) {
 
 	varAskSupportQuestion202Response := _AskSupportQuestion202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAskSupportQuestion202Response)
+	err = json.Unmarshal(data, &varAskSupportQuestion202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AskSupportQuestion202Response(varAskSupportQuestion202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "runId")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "pollAfterSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

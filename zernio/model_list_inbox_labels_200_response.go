@@ -20,8 +20,11 @@ var _ MappedNullable = &ListInboxLabels200Response{}
 
 // ListInboxLabels200Response struct for ListInboxLabels200Response
 type ListInboxLabels200Response struct {
-	Labels []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"labels,omitempty"`
+	Labels               []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"labels,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxLabels200Response ListInboxLabels200Response
 
 // NewListInboxLabels200Response instantiates a new ListInboxLabels200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListInboxLabels200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Labels) {
 		toSerialize["labels"] = o.Labels
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxLabels200Response) UnmarshalJSON(data []byte) (err error) {
+	varListInboxLabels200Response := _ListInboxLabels200Response{}
+
+	err = json.Unmarshal(data, &varListInboxLabels200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxLabels200Response(varListInboxLabels200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "labels")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxLabels200Response struct {

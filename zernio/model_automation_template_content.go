@@ -22,8 +22,11 @@ var _ MappedNullable = &AutomationTemplateContent{}
 type AutomationTemplateContent struct {
 	From *AutomationTemplateContentFrom `json:"from,omitempty"`
 	// Automation definitions, each checked like a `POST /v1/automations` body. Ad accounts, a trigger's profile and accounts, and alert destinations become inputs.
-	Automations []AutomationDefinition `json:"automations,omitempty"`
+	Automations          []AutomationDefinition `json:"automations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationTemplateContent AutomationTemplateContent
 
 // NewAutomationTemplateContent instantiates a new AutomationTemplateContent object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o AutomationTemplateContent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Automations) {
 		toSerialize["automations"] = o.Automations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationTemplateContent) UnmarshalJSON(data []byte) (err error) {
+	varAutomationTemplateContent := _AutomationTemplateContent{}
+
+	err = json.Unmarshal(data, &varAutomationTemplateContent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationTemplateContent(varAutomationTemplateContent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "automations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationTemplateContent struct {

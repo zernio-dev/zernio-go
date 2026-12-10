@@ -25,8 +25,11 @@ type ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount struct {
 	Username          *string `json:"username,omitempty"`
 	ProfilePictureUrl *string `json:"profile_picture_url,omitempty"`
 	// Followers of the Instagram account when Meta returns it
-	FollowersCount *int32 `json:"followers_count,omitempty"`
+	FollowersCount       *int32 `json:"followers_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount
 
 // NewListInstagramPages200ResponsePagesInnerInstagramBusinessAccount instantiates a new ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount) ToMap()
 	if !IsNil(o.FollowersCount) {
 		toSerialize["followers_count"] = o.FollowersCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount) UnmarshalJSON(data []byte) (err error) {
+	varListInstagramPages200ResponsePagesInnerInstagramBusinessAccount := _ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount{}
+
+	err = json.Unmarshal(data, &varListInstagramPages200ResponsePagesInnerInstagramBusinessAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInstagramPages200ResponsePagesInnerInstagramBusinessAccount(varListInstagramPages200ResponsePagesInnerInstagramBusinessAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profile_picture_url")
+		delete(additionalProperties, "followers_count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInstagramPages200ResponsePagesInnerInstagramBusinessAccount struct {

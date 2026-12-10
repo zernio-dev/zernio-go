@@ -20,12 +20,15 @@ var _ MappedNullable = &ImapConnectResultAccount{}
 
 // ImapConnectResultAccount struct for ImapConnectResultAccount
 type ImapConnectResultAccount struct {
-	Id          *string `json:"_id,omitempty"`
-	Platform    *string `json:"platform,omitempty"`
-	Username    *string `json:"username,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
-	ProfileId   *string `json:"profileId,omitempty"`
+	Id                   *string `json:"_id,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapConnectResultAccount ImapConnectResultAccount
 
 // NewImapConnectResultAccount instantiates a new ImapConnectResultAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ImapConnectResultAccount) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapConnectResultAccount) UnmarshalJSON(data []byte) (err error) {
+	varImapConnectResultAccount := _ImapConnectResultAccount{}
+
+	err = json.Unmarshal(data, &varImapConnectResultAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapConnectResultAccount(varImapConnectResultAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapConnectResultAccount struct {

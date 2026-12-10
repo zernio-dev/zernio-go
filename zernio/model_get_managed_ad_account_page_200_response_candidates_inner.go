@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GetManagedAdAccountPage200ResponseCandidatesInner struct {
 	PageId string         `json:"pageId"`
 	Name   NullableString `json:"name"`
 	// The connected Facebook or Instagram account the Page comes from.
-	AccountId string `json:"accountId"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedAdAccountPage200ResponseCandidatesInner GetManagedAdAccountPage200ResponseCandidatesInner
@@ -137,6 +137,11 @@ func (o GetManagedAdAccountPage200ResponseCandidatesInner) ToMap() (map[string]i
 	toSerialize["pageId"] = o.PageId
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *GetManagedAdAccountPage200ResponseCandidatesInner) UnmarshalJSON(data [
 
 	varGetManagedAdAccountPage200ResponseCandidatesInner := _GetManagedAdAccountPage200ResponseCandidatesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedAdAccountPage200ResponseCandidatesInner)
+	err = json.Unmarshal(data, &varGetManagedAdAccountPage200ResponseCandidatesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedAdAccountPage200ResponseCandidatesInner(varGetManagedAdAccountPage200ResponseCandidatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

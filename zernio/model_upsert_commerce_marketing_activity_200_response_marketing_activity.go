@@ -20,9 +20,12 @@ var _ MappedNullable = &UpsertCommerceMarketingActivity200ResponseMarketingActiv
 
 // UpsertCommerceMarketingActivity200ResponseMarketingActivity struct for UpsertCommerceMarketingActivity200ResponseMarketingActivity
 type UpsertCommerceMarketingActivity200ResponseMarketingActivity struct {
-	Id       *string `json:"id,omitempty"`
-	RemoteId *string `json:"remoteId,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	RemoteId             *string `json:"remoteId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpsertCommerceMarketingActivity200ResponseMarketingActivity UpsertCommerceMarketingActivity200ResponseMarketingActivity
 
 // NewUpsertCommerceMarketingActivity200ResponseMarketingActivity instantiates a new UpsertCommerceMarketingActivity200ResponseMarketingActivity object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpsertCommerceMarketingActivity200ResponseMarketingActivity) ToMap() (ma
 	if !IsNil(o.RemoteId) {
 		toSerialize["remoteId"] = o.RemoteId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpsertCommerceMarketingActivity200ResponseMarketingActivity) UnmarshalJSON(data []byte) (err error) {
+	varUpsertCommerceMarketingActivity200ResponseMarketingActivity := _UpsertCommerceMarketingActivity200ResponseMarketingActivity{}
+
+	err = json.Unmarshal(data, &varUpsertCommerceMarketingActivity200ResponseMarketingActivity)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpsertCommerceMarketingActivity200ResponseMarketingActivity(varUpsertCommerceMarketingActivity200ResponseMarketingActivity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "remoteId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpsertCommerceMarketingActivity200ResponseMarketingActivity struct {

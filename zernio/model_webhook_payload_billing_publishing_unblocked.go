@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,10 +27,11 @@ type WebhookPayloadBillingPublishingUnblocked struct {
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
 	Test *bool `json:"test,omitempty"`
 	// Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.
-	Truncated *bool                                           `json:"truncated,omitempty"`
-	Event     string                                          `json:"event"`
-	Billing   WebhookPayloadBillingPublishingUnblockedBilling `json:"billing"`
-	Timestamp time.Time                                       `json:"timestamp"`
+	Truncated            *bool                                           `json:"truncated,omitempty"`
+	Event                string                                          `json:"event"`
+	Billing              WebhookPayloadBillingPublishingUnblockedBilling `json:"billing"`
+	Timestamp            time.Time                                       `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBillingPublishingUnblocked WebhookPayloadBillingPublishingUnblocked
@@ -237,6 +237,11 @@ func (o WebhookPayloadBillingPublishingUnblocked) ToMap() (map[string]interface{
 	toSerialize["event"] = o.Event
 	toSerialize["billing"] = o.Billing
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -267,15 +272,25 @@ func (o *WebhookPayloadBillingPublishingUnblocked) UnmarshalJSON(data []byte) (e
 
 	varWebhookPayloadBillingPublishingUnblocked := _WebhookPayloadBillingPublishingUnblocked{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBillingPublishingUnblocked)
+	err = json.Unmarshal(data, &varWebhookPayloadBillingPublishingUnblocked)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBillingPublishingUnblocked(varWebhookPayloadBillingPublishingUnblocked)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "billing")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

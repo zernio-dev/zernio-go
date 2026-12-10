@@ -20,8 +20,11 @@ var _ MappedNullable = &ListSnapchatProfiles200Response{}
 
 // ListSnapchatProfiles200Response struct for ListSnapchatProfiles200Response
 type ListSnapchatProfiles200Response struct {
-	PublicProfiles []ListSnapchatProfiles200ResponsePublicProfilesInner `json:"publicProfiles,omitempty"`
+	PublicProfiles       []ListSnapchatProfiles200ResponsePublicProfilesInner `json:"publicProfiles,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSnapchatProfiles200Response ListSnapchatProfiles200Response
 
 // NewListSnapchatProfiles200Response instantiates a new ListSnapchatProfiles200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListSnapchatProfiles200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.PublicProfiles) {
 		toSerialize["publicProfiles"] = o.PublicProfiles
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSnapchatProfiles200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSnapchatProfiles200Response := _ListSnapchatProfiles200Response{}
+
+	err = json.Unmarshal(data, &varListSnapchatProfiles200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSnapchatProfiles200Response(varListSnapchatProfiles200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "publicProfiles")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSnapchatProfiles200Response struct {

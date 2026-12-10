@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ConversionAuditReportOtherNetworksInner{}
 
 // ConversionAuditReportOtherNetworksInner struct for ConversionAuditReportOtherNetworksInner
 type ConversionAuditReportOtherNetworksInner struct {
-	Name           string `json:"name"`
-	RelaySupported bool   `json:"relaySupported"`
+	Name                 string `json:"name"`
+	RelaySupported       bool   `json:"relaySupported"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportOtherNetworksInner ConversionAuditReportOtherNetworksInner
@@ -107,6 +107,11 @@ func (o ConversionAuditReportOtherNetworksInner) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["relaySupported"] = o.RelaySupported
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ConversionAuditReportOtherNetworksInner) UnmarshalJSON(data []byte) (er
 
 	varConversionAuditReportOtherNetworksInner := _ConversionAuditReportOtherNetworksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportOtherNetworksInner)
+	err = json.Unmarshal(data, &varConversionAuditReportOtherNetworksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportOtherNetworksInner(varConversionAuditReportOtherNetworksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "relaySupported")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

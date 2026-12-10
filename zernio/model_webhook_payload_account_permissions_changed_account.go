@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type WebhookPayloadAccountPermissionsChangedAccount struct {
 	// Every area now missing. Enable the permission on your app (or have the user grant it), then reconnect the account.
 	MissingScopeAreas []string `json:"missingScopeAreas"`
 	// The platform error that revealed it.
-	Reason string `json:"reason"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountPermissionsChangedAccount WebhookPayloadAccountPermissionsChangedAccount
@@ -283,6 +283,11 @@ func (o WebhookPayloadAccountPermissionsChangedAccount) ToMap() (map[string]inte
 	toSerialize["oauthAppId"] = o.OauthAppId.Get()
 	toSerialize["missingScopeAreas"] = o.MissingScopeAreas
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -316,15 +321,27 @@ func (o *WebhookPayloadAccountPermissionsChangedAccount) UnmarshalJSON(data []by
 
 	varWebhookPayloadAccountPermissionsChangedAccount := _WebhookPayloadAccountPermissionsChangedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountPermissionsChangedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountPermissionsChangedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountPermissionsChangedAccount(varWebhookPayloadAccountPermissionsChangedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "oauthAppId")
+		delete(additionalProperties, "missingScopeAreas")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type EmailCapabilitiesSignatures struct {
 	// `read`: `appendSignature` falls back to the provider signature when no Zernio default exists.
 	Provider *string `json:"provider,omitempty"`
 	// Zernio-stored signatures (`/v1/email/signatures`) work on this mailbox.
-	Zernio *bool `json:"zernio,omitempty"`
+	Zernio               *bool `json:"zernio,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesSignatures EmailCapabilitiesSignatures
 
 // NewEmailCapabilitiesSignatures instantiates a new EmailCapabilitiesSignatures object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o EmailCapabilitiesSignatures) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Zernio) {
 		toSerialize["zernio"] = o.Zernio
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesSignatures) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesSignatures := _EmailCapabilitiesSignatures{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesSignatures)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesSignatures(varEmailCapabilitiesSignatures)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "zernio")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesSignatures struct {

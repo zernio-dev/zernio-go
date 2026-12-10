@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -64,8 +63,9 @@ type CommentAutomationCheck struct {
 	// This recipient's first click on a tracked link (what uniqueClicks counts).
 	ClickedAt *time.Time `json:"clickedAt,omitempty"`
 	// This recipient's total clicks on tracked links.
-	ClickCount *int32    `json:"clickCount,omitempty"`
-	CreatedAt  time.Time `json:"createdAt"`
+	ClickCount           *int32    `json:"clickCount,omitempty"`
+	CreatedAt            time.Time `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationCheck CommentAutomationCheck
@@ -1006,6 +1006,11 @@ func (o CommentAutomationCheck) ToMap() (map[string]interface{}, error) {
 		toSerialize["clickCount"] = o.ClickCount
 	}
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1037,15 +1042,45 @@ func (o *CommentAutomationCheck) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationCheck := _CommentAutomationCheck{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationCheck)
+	err = json.Unmarshal(data, &varCommentAutomationCheck)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationCheck(varCommentAutomationCheck)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "commenterId")
+		delete(additionalProperties, "commenterName")
+		delete(additionalProperties, "commenterUsername")
+		delete(additionalProperties, "commentText")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "audienceOutcome")
+		delete(additionalProperties, "gateButtonStatus")
+		delete(additionalProperties, "commenterIsFollower")
+		delete(additionalProperties, "commenterFollowerCount")
+		delete(additionalProperties, "gateResolvedAt")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "privateReplyConsumed")
+		delete(additionalProperties, "commentReplyStatus")
+		delete(additionalProperties, "commentReplyError")
+		delete(additionalProperties, "publicReplyPostedAt")
+		delete(additionalProperties, "likeSkipped")
+		delete(additionalProperties, "hideSkipped")
+		delete(additionalProperties, "mediaError")
+		delete(additionalProperties, "nextDueAt")
+		delete(additionalProperties, "clickedAt")
+		delete(additionalProperties, "clickCount")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

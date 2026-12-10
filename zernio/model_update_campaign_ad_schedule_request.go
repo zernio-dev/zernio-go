@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UpdateCampaignAdScheduleRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
 	Stage *bool `json:"stage,omitempty"`
 	// The complete set of windows. Required, so clearing the schedule is always deliberate rather than an omission.
-	Schedule []UpdateCampaignAdScheduleRequestScheduleInner `json:"schedule"`
+	Schedule             []UpdateCampaignAdScheduleRequestScheduleInner `json:"schedule"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCampaignAdScheduleRequest UpdateCampaignAdScheduleRequest
@@ -118,6 +118,11 @@ func (o UpdateCampaignAdScheduleRequest) ToMap() (map[string]interface{}, error)
 		toSerialize["stage"] = o.Stage
 	}
 	toSerialize["schedule"] = o.Schedule
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *UpdateCampaignAdScheduleRequest) UnmarshalJSON(data []byte) (err error)
 
 	varUpdateCampaignAdScheduleRequest := _UpdateCampaignAdScheduleRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCampaignAdScheduleRequest)
+	err = json.Unmarshal(data, &varUpdateCampaignAdScheduleRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCampaignAdScheduleRequest(varUpdateCampaignAdScheduleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "schedule")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

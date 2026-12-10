@@ -20,13 +20,16 @@ var _ MappedNullable = &BusinessAgentBusinessInformation{}
 
 // BusinessAgentBusinessInformation Free-text facts the agent answers from; PUT replaces the whole object.
 type BusinessAgentBusinessInformation struct {
-	PaymentMethod       *string                                      `json:"payment_method,omitempty"`
-	ReturnPolicy        *string                                      `json:"return_policy,omitempty"`
-	PurchaseInfo        *string                                      `json:"purchase_info,omitempty"`
-	DeliveryAndShipping *string                                      `json:"delivery_and_shipping,omitempty"`
-	BusinessDescription *string                                      `json:"business_description,omitempty"`
-	ContactInfo         *BusinessAgentBusinessInformationContactInfo `json:"contact_info,omitempty"`
+	PaymentMethod        *string                                      `json:"payment_method,omitempty"`
+	ReturnPolicy         *string                                      `json:"return_policy,omitempty"`
+	PurchaseInfo         *string                                      `json:"purchase_info,omitempty"`
+	DeliveryAndShipping  *string                                      `json:"delivery_and_shipping,omitempty"`
+	BusinessDescription  *string                                      `json:"business_description,omitempty"`
+	ContactInfo          *BusinessAgentBusinessInformationContactInfo `json:"contact_info,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessAgentBusinessInformation BusinessAgentBusinessInformation
 
 // NewBusinessAgentBusinessInformation instantiates a new BusinessAgentBusinessInformation object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o BusinessAgentBusinessInformation) ToMap() (map[string]interface{}, error
 	if !IsNil(o.ContactInfo) {
 		toSerialize["contact_info"] = o.ContactInfo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentBusinessInformation) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentBusinessInformation := _BusinessAgentBusinessInformation{}
+
+	err = json.Unmarshal(data, &varBusinessAgentBusinessInformation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentBusinessInformation(varBusinessAgentBusinessInformation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payment_method")
+		delete(additionalProperties, "return_policy")
+		delete(additionalProperties, "purchase_info")
+		delete(additionalProperties, "delivery_and_shipping")
+		delete(additionalProperties, "business_description")
+		delete(additionalProperties, "contact_info")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentBusinessInformation struct {

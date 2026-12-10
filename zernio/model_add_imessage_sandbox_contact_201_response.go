@@ -20,8 +20,11 @@ var _ MappedNullable = &AddImessageSandboxContact201Response{}
 
 // AddImessageSandboxContact201Response struct for AddImessageSandboxContact201Response
 type AddImessageSandboxContact201Response struct {
-	Contact *ImessageSandboxContact `json:"contact,omitempty"`
+	Contact              *ImessageSandboxContact `json:"contact,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddImessageSandboxContact201Response AddImessageSandboxContact201Response
 
 // NewAddImessageSandboxContact201Response instantiates a new AddImessageSandboxContact201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AddImessageSandboxContact201Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Contact) {
 		toSerialize["contact"] = o.Contact
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddImessageSandboxContact201Response) UnmarshalJSON(data []byte) (err error) {
+	varAddImessageSandboxContact201Response := _AddImessageSandboxContact201Response{}
+
+	err = json.Unmarshal(data, &varAddImessageSandboxContact201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddImessageSandboxContact201Response(varAddImessageSandboxContact201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contact")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddImessageSandboxContact201Response struct {

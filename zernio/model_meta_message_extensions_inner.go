@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &MetaMessageExtensionsInner{}
 // MetaMessageExtensionsInner struct for MetaMessageExtensionsInner
 type MetaMessageExtensionsInner struct {
 	// The messaging app the add-on button opens.
-	Type string `json:"type"`
+	Type                 string `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaMessageExtensionsInner MetaMessageExtensionsInner
@@ -81,6 +81,11 @@ func (o MetaMessageExtensionsInner) MarshalJSON() ([]byte, error) {
 func (o MetaMessageExtensionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *MetaMessageExtensionsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaMessageExtensionsInner := _MetaMessageExtensionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaMessageExtensionsInner)
+	err = json.Unmarshal(data, &varMetaMessageExtensionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaMessageExtensionsInner(varMetaMessageExtensionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

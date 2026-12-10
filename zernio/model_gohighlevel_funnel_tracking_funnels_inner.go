@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type GohighlevelFunnelTrackingFunnelsInner struct {
 	Name string `json:"name"`
 	Kind string `json:"kind"`
 	// The funnel's tracking code holds the tag.
-	Installed  bool           `json:"installed"`
-	PreviewUrl NullableString `json:"previewUrl"`
+	Installed            bool           `json:"installed"`
+	PreviewUrl           NullableString `json:"previewUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelFunnelTrackingFunnelsInner GohighlevelFunnelTrackingFunnelsInner
@@ -191,6 +191,11 @@ func (o GohighlevelFunnelTrackingFunnelsInner) ToMap() (map[string]interface{}, 
 	toSerialize["kind"] = o.Kind
 	toSerialize["installed"] = o.Installed
 	toSerialize["previewUrl"] = o.PreviewUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -222,15 +227,24 @@ func (o *GohighlevelFunnelTrackingFunnelsInner) UnmarshalJSON(data []byte) (err 
 
 	varGohighlevelFunnelTrackingFunnelsInner := _GohighlevelFunnelTrackingFunnelsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelFunnelTrackingFunnelsInner)
+	err = json.Unmarshal(data, &varGohighlevelFunnelTrackingFunnelsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelFunnelTrackingFunnelsInner(varGohighlevelFunnelTrackingFunnelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "installed")
+		delete(additionalProperties, "previewUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

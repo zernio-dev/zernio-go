@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SubmitCreatorDraftRequest struct {
 	MediaType string  `json:"mediaType"`
 	Caption   *string `json:"caption,omitempty"`
 	// The version marked `revision_requested` that this draft answers.
-	RevisionOf *string `json:"revisionOf,omitempty"`
+	RevisionOf           *string `json:"revisionOf,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitCreatorDraftRequest SubmitCreatorDraftRequest
@@ -185,6 +185,11 @@ func (o SubmitCreatorDraftRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RevisionOf) {
 		toSerialize["revisionOf"] = o.RevisionOf
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -213,15 +218,23 @@ func (o *SubmitCreatorDraftRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSubmitCreatorDraftRequest := _SubmitCreatorDraftRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitCreatorDraftRequest)
+	err = json.Unmarshal(data, &varSubmitCreatorDraftRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitCreatorDraftRequest(varSubmitCreatorDraftRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "revisionOf")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

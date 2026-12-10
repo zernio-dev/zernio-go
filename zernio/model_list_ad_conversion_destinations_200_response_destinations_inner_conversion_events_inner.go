@@ -27,8 +27,11 @@ type ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInn
 	CustomEventName NullableString `json:"customEventName,omitempty"`
 	Archived        *bool          `json:"archived,omitempty"`
 	// Active and standard (not custom). Only these can be a conversions campaign's optimization event.
-	Optimizable *bool `json:"optimizable,omitempty"`
+	Optimizable          *bool `json:"optimizable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner
 
 // NewListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner instantiates a new ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -289,7 +292,38 @@ func (o ListAdConversionDestinations200ResponseDestinationsInnerConversionEvents
 	if !IsNil(o.Optimizable) {
 		toSerialize["optimizable"] = o.Optimizable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner := _ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner{}
+
+	err = json.Unmarshal(data, &varListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner(varListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "eventType")
+		delete(additionalProperties, "customEventName")
+		delete(additionalProperties, "archived")
+		delete(additionalProperties, "optimizable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner struct {

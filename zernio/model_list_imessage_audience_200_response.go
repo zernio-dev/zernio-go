@@ -20,11 +20,14 @@ var _ MappedNullable = &ListImessageAudience200Response{}
 
 // ListImessageAudience200Response struct for ListImessageAudience200Response
 type ListImessageAudience200Response struct {
-	Contacts []ImessageAudienceContact `json:"contacts,omitempty"`
-	Total    *int32                    `json:"total,omitempty"`
-	Limit    *int32                    `json:"limit,omitempty"`
-	Skip     *int32                    `json:"skip,omitempty"`
+	Contacts             []ImessageAudienceContact `json:"contacts,omitempty"`
+	Total                *int32                    `json:"total,omitempty"`
+	Limit                *int32                    `json:"limit,omitempty"`
+	Skip                 *int32                    `json:"skip,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListImessageAudience200Response ListImessageAudience200Response
 
 // NewListImessageAudience200Response instantiates a new ListImessageAudience200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListImessageAudience200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Skip) {
 		toSerialize["skip"] = o.Skip
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListImessageAudience200Response) UnmarshalJSON(data []byte) (err error) {
+	varListImessageAudience200Response := _ListImessageAudience200Response{}
+
+	err = json.Unmarshal(data, &varListImessageAudience200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListImessageAudience200Response(varListImessageAudience200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contacts")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "skip")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListImessageAudience200Response struct {

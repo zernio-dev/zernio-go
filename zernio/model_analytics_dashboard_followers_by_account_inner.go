@@ -20,11 +20,14 @@ var _ MappedNullable = &AnalyticsDashboardFollowersByAccountInner{}
 
 // AnalyticsDashboardFollowersByAccountInner struct for AnalyticsDashboardFollowersByAccountInner
 type AnalyticsDashboardFollowersByAccountInner struct {
-	AccountId *string `json:"accountId,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
-	Current   *int32  `json:"current,omitempty"`
-	Gained    *int32  `json:"gained,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Current              *int32  `json:"current,omitempty"`
+	Gained               *int32  `json:"gained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsDashboardFollowersByAccountInner AnalyticsDashboardFollowersByAccountInner
 
 // NewAnalyticsDashboardFollowersByAccountInner instantiates a new AnalyticsDashboardFollowersByAccountInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o AnalyticsDashboardFollowersByAccountInner) ToMap() (map[string]interface
 	if !IsNil(o.Gained) {
 		toSerialize["gained"] = o.Gained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsDashboardFollowersByAccountInner) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsDashboardFollowersByAccountInner := _AnalyticsDashboardFollowersByAccountInner{}
+
+	err = json.Unmarshal(data, &varAnalyticsDashboardFollowersByAccountInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsDashboardFollowersByAccountInner(varAnalyticsDashboardFollowersByAccountInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "current")
+		delete(additionalProperties, "gained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsDashboardFollowersByAccountInner struct {

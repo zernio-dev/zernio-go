@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,6 +25,7 @@ type AutomationStepOneOf1 struct {
 	Type string  `json:"type"`
 	// Also objects a person paused. Without it only what this automation paused is turned back on.
 	IncludeManuallyPaused *bool `json:"includeManuallyPaused,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _AutomationStepOneOf1 AutomationStepOneOf1
@@ -153,6 +153,11 @@ func (o AutomationStepOneOf1) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IncludeManuallyPaused) {
 		toSerialize["includeManuallyPaused"] = o.IncludeManuallyPaused
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *AutomationStepOneOf1) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf1 := _AutomationStepOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf1)
+	err = json.Unmarshal(data, &varAutomationStepOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf1(varAutomationStepOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "includeManuallyPaused")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

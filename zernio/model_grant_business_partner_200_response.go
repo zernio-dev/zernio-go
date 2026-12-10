@@ -23,8 +23,11 @@ type GrantBusinessPartner200Response struct {
 	Page    *MetaPageOwnership                      `json:"page,omitempty"`
 	Partner *GrantBusinessPartner200ResponsePartner `json:"partner,omitempty"`
 	// Always true on this response.
-	AlreadyShared *bool `json:"alreadyShared,omitempty"`
+	AlreadyShared        *bool `json:"alreadyShared,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GrantBusinessPartner200Response GrantBusinessPartner200Response
 
 // NewGrantBusinessPartner200Response instantiates a new GrantBusinessPartner200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GrantBusinessPartner200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.AlreadyShared) {
 		toSerialize["alreadyShared"] = o.AlreadyShared
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GrantBusinessPartner200Response) UnmarshalJSON(data []byte) (err error) {
+	varGrantBusinessPartner200Response := _GrantBusinessPartner200Response{}
+
+	err = json.Unmarshal(data, &varGrantBusinessPartner200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GrantBusinessPartner200Response(varGrantBusinessPartner200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "partner")
+		delete(additionalProperties, "alreadyShared")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGrantBusinessPartner200Response struct {

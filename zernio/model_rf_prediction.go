@@ -38,8 +38,11 @@ type RfPrediction struct {
 	StartTime NullableInt32 `json:"startTime,omitempty"`
 	StopTime  NullableInt32 `json:"stopTime,omitempty"`
 	// When the reservation's locked price expires (set after reserving).
-	ExpiresAt NullableString `json:"expiresAt,omitempty"`
+	ExpiresAt            NullableString `json:"expiresAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RfPrediction RfPrediction
 
 // NewRfPrediction instantiates a new RfPrediction object
 // This constructor will assign default values to properties that have it defined,
@@ -644,7 +647,45 @@ func (o RfPrediction) ToMap() (map[string]interface{}, error) {
 	if o.ExpiresAt.IsSet() {
 		toSerialize["expiresAt"] = o.ExpiresAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RfPrediction) UnmarshalJSON(data []byte) (err error) {
+	varRfPrediction := _RfPrediction{}
+
+	err = json.Unmarshal(data, &varRfPrediction)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RfPrediction(varRfPrediction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "predictionId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "minBudget")
+		delete(additionalProperties, "maxBudget")
+		delete(additionalProperties, "minReach")
+		delete(additionalProperties, "maxReach")
+		delete(additionalProperties, "frequencyCap")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "stopTime")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRfPrediction struct {

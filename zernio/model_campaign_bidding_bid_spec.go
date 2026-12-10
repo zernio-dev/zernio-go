@@ -27,7 +27,10 @@ type CampaignBiddingBidSpec struct {
 	RoasAverageFloor *float32 `json:"roasAverageFloor,omitempty"`
 	// Present alone (bidStrategy omitted) when the campaign is on a portfolio strategy; see portfolio.
 	PortfolioBidStrategyId *string `json:"portfolioBidStrategyId,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _CampaignBiddingBidSpec CampaignBiddingBidSpec
 
 // NewCampaignBiddingBidSpec instantiates a new CampaignBiddingBidSpec object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o CampaignBiddingBidSpec) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PortfolioBidStrategyId) {
 		toSerialize["portfolioBidStrategyId"] = o.PortfolioBidStrategyId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignBiddingBidSpec) UnmarshalJSON(data []byte) (err error) {
+	varCampaignBiddingBidSpec := _CampaignBiddingBidSpec{}
+
+	err = json.Unmarshal(data, &varCampaignBiddingBidSpec)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignBiddingBidSpec(varCampaignBiddingBidSpec)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "portfolioBidStrategyId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignBiddingBidSpec struct {

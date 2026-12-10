@@ -21,10 +21,13 @@ var _ MappedNullable = &BoostPost200Response{}
 // BoostPost200Response struct for BoostPost200Response
 type BoostPost200Response struct {
 	// Always true in a validate-only response.
-	ValidateOnly *bool                              `json:"validateOnly,omitempty"`
-	Results      []BoostPost200ResponseResultsInner `json:"results,omitempty"`
-	Message      *string                            `json:"message,omitempty"`
+	ValidateOnly         *bool                              `json:"validateOnly,omitempty"`
+	Results              []BoostPost200ResponseResultsInner `json:"results,omitempty"`
+	Message              *string                            `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPost200Response BoostPost200Response
 
 // NewBoostPost200Response instantiates a new BoostPost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o BoostPost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPost200Response) UnmarshalJSON(data []byte) (err error) {
+	varBoostPost200Response := _BoostPost200Response{}
+
+	err = json.Unmarshal(data, &varBoostPost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPost200Response(varBoostPost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPost200Response struct {

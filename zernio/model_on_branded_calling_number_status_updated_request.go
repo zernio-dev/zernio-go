@@ -33,8 +33,11 @@ type OnBrandedCallingNumberStatusUpdatedRequest struct {
 	Identity  *OnBrandedCallingNumberStatusUpdatedRequestIdentity `json:"identity,omitempty"`
 	Number    *OnBrandedCallingNumberStatusUpdatedRequestNumber   `json:"number,omitempty"`
 	// The carrier's rejection detail, when the number was refused.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnBrandedCallingNumberStatusUpdatedRequest OnBrandedCallingNumberStatusUpdatedRequest
 
 // NewOnBrandedCallingNumberStatusUpdatedRequest instantiates a new OnBrandedCallingNumberStatusUpdatedRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -343,7 +346,40 @@ func (o OnBrandedCallingNumberStatusUpdatedRequest) ToMap() (map[string]interfac
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnBrandedCallingNumberStatusUpdatedRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnBrandedCallingNumberStatusUpdatedRequest := _OnBrandedCallingNumberStatusUpdatedRequest{}
+
+	err = json.Unmarshal(data, &varOnBrandedCallingNumberStatusUpdatedRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnBrandedCallingNumberStatusUpdatedRequest(varOnBrandedCallingNumberStatusUpdatedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "identity")
+		delete(additionalProperties, "number")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnBrandedCallingNumberStatusUpdatedRequest struct {

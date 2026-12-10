@@ -35,8 +35,11 @@ type GetAdAccountHierarchy200ResponseRootsInner struct {
 	// Managers linked to this account, ACTIVE or PENDING.
 	ManagerLinks []GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner `json:"managerLinks,omitempty"`
 	// Every account under this root at any depth, in Google's order, followed by pending invitations.
-	Clients []GoogleAdsHierarchyClient `json:"clients,omitempty"`
+	Clients              []GoogleAdsHierarchyClient `json:"clients,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHierarchy200ResponseRootsInner GetAdAccountHierarchy200ResponseRootsInner
 
 // NewGetAdAccountHierarchy200ResponseRootsInner instantiates a new GetAdAccountHierarchy200ResponseRootsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -424,7 +427,41 @@ func (o GetAdAccountHierarchy200ResponseRootsInner) ToMap() (map[string]interfac
 	if !IsNil(o.Clients) {
 		toSerialize["clients"] = o.Clients
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHierarchy200ResponseRootsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHierarchy200ResponseRootsInner := _GetAdAccountHierarchy200ResponseRootsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHierarchy200ResponseRootsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHierarchy200ResponseRootsInner(varGetAdAccountHierarchy200ResponseRootsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "timeZone")
+		delete(additionalProperties, "manager")
+		delete(additionalProperties, "testAccount")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "managerLinks")
+		delete(additionalProperties, "clients")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHierarchy200ResponseRootsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,8 +35,9 @@ type OrderImessageSenderRequest struct {
 	EmailDomain *string `json:"emailDomain,omitempty"`
 	DisplayName *string `json:"displayName,omitempty"`
 	// Idempotency key for safe retries
-	PurchaseIntentId *string                            `json:"purchaseIntentId,omitempty"`
-	Contact          *OrderImessageSenderRequestContact `json:"contact,omitempty"`
+	PurchaseIntentId     *string                            `json:"purchaseIntentId,omitempty"`
+	Contact              *OrderImessageSenderRequestContact `json:"contact,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OrderImessageSenderRequest OrderImessageSenderRequest
@@ -401,6 +401,11 @@ func (o OrderImessageSenderRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Contact) {
 		toSerialize["contact"] = o.Contact
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -429,15 +434,29 @@ func (o *OrderImessageSenderRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varOrderImessageSenderRequest := _OrderImessageSenderRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOrderImessageSenderRequest)
+	err = json.Unmarshal(data, &varOrderImessageSenderRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OrderImessageSenderRequest(varOrderImessageSenderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "availableNumberId")
+		delete(additionalProperties, "zipCode")
+		delete(additionalProperties, "emailName")
+		delete(additionalProperties, "emailDomain")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "contact")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

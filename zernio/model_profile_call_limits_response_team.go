@@ -26,7 +26,10 @@ type ProfileCallLimitsResponseTeam struct {
 	// Billed spend (USD) on calls forwarded to a phone across the team over the rolling 24 hours.
 	DailyForwardSpendUsd    *ProfileCallLimit `json:"dailyForwardSpendUsd,omitempty"`
 	ForwardedMinutesPerHour *ProfileCallLimit `json:"forwardedMinutesPerHour,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _ProfileCallLimitsResponseTeam ProfileCallLimitsResponseTeam
 
 // NewProfileCallLimitsResponseTeam instantiates a new ProfileCallLimitsResponseTeam object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o ProfileCallLimitsResponseTeam) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ForwardedMinutesPerHour) {
 		toSerialize["forwardedMinutesPerHour"] = o.ForwardedMinutesPerHour
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ProfileCallLimitsResponseTeam) UnmarshalJSON(data []byte) (err error) {
+	varProfileCallLimitsResponseTeam := _ProfileCallLimitsResponseTeam{}
+
+	err = json.Unmarshal(data, &varProfileCallLimitsResponseTeam)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ProfileCallLimitsResponseTeam(varProfileCallLimitsResponseTeam)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "concurrentCalls")
+		delete(additionalProperties, "dailyCallSpendUsd")
+		delete(additionalProperties, "dailyForwardSpendUsd")
+		delete(additionalProperties, "forwardedMinutesPerHour")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProfileCallLimitsResponseTeam struct {

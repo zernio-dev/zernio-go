@@ -28,10 +28,13 @@ type TikTokSmartPlusAdLevelReview struct {
 	// Location codes that passed the review.
 	PassedLocations []string `json:"passedLocations,omitempty"`
 	// TikTok `appeal_status`, verbatim: NOT_APPEALED, APPEALING, APPEAL_SUCCESSFUL, APPEAL_FAILED, APPEAL_DONE.
-	AppealStatus        NullableString          `json:"appealStatus,omitempty"`
-	AppealRejectReasons []string                `json:"appealRejectReasons,omitempty"`
-	Rejections          []TikTokReviewRejection `json:"rejections,omitempty"`
+	AppealStatus         NullableString          `json:"appealStatus,omitempty"`
+	AppealRejectReasons  []string                `json:"appealRejectReasons,omitempty"`
+	Rejections           []TikTokReviewRejection `json:"rejections,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TikTokSmartPlusAdLevelReview TikTokSmartPlusAdLevelReview
 
 // NewTikTokSmartPlusAdLevelReview instantiates a new TikTokSmartPlusAdLevelReview object
 // This constructor will assign default values to properties that have it defined,
@@ -327,7 +330,39 @@ func (o TikTokSmartPlusAdLevelReview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Rejections) {
 		toSerialize["rejections"] = o.Rejections
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TikTokSmartPlusAdLevelReview) UnmarshalJSON(data []byte) (err error) {
+	varTikTokSmartPlusAdLevelReview := _TikTokSmartPlusAdLevelReview{}
+
+	err = json.Unmarshal(data, &varTikTokSmartPlusAdLevelReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TikTokSmartPlusAdLevelReview(varTikTokSmartPlusAdLevelReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "rawReviewStatus")
+		delete(additionalProperties, "rejectReasons")
+		delete(additionalProperties, "passedLocations")
+		delete(additionalProperties, "appealStatus")
+		delete(additionalProperties, "appealRejectReasons")
+		delete(additionalProperties, "rejections")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTikTokSmartPlusAdLevelReview struct {

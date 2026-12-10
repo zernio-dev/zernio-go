@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &OAuthAppSlackEvents{}
 type OAuthAppSlackEvents struct {
 	RequestUrl string `json:"requestUrl"`
 	// Subscribe the app to these bot events.
-	BotEvents []string `json:"botEvents"`
+	BotEvents            []string `json:"botEvents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OAuthAppSlackEvents OAuthAppSlackEvents
@@ -108,6 +108,11 @@ func (o OAuthAppSlackEvents) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["requestUrl"] = o.RequestUrl
 	toSerialize["botEvents"] = o.BotEvents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *OAuthAppSlackEvents) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthAppSlackEvents := _OAuthAppSlackEvents{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthAppSlackEvents)
+	err = json.Unmarshal(data, &varOAuthAppSlackEvents)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthAppSlackEvents(varOAuthAppSlackEvents)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requestUrl")
+		delete(additionalProperties, "botEvents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

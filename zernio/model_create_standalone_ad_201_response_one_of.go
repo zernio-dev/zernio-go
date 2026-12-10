@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateStandaloneAd201ResponseOneOf struct {
 	RecoveredWrites []MetaRecoveredWritesInner `json:"recoveredWrites,omitempty"`
 	ManagedReview   *ManagedAdReview           `json:"managedReview,omitempty"`
 	// Meta and Google Search, present only when needed. The create itself succeeded.  - Google Search: a `business_name_not_attached:`, `business_logo_not_attached:` or `business_identity_not_attached:` entry names the `businessName` or `images.logo` left off the new campaign and quotes the reason (Google's refusal, a logo that fails the checks, a name over 25 characters, or a create joining an existing campaign).  An `activation_failed:` entry means Meta refused the final switch to ACTIVE. The entry names what was kept PAUSED (the ad, plus its ad set or campaign when Meta refused those) and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAd201ResponseOneOf CreateStandaloneAd201ResponseOneOf
@@ -262,6 +262,11 @@ func (o CreateStandaloneAd201ResponseOneOf) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -289,15 +294,25 @@ func (o *CreateStandaloneAd201ResponseOneOf) UnmarshalJSON(data []byte) (err err
 
 	varCreateStandaloneAd201ResponseOneOf := _CreateStandaloneAd201ResponseOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAd201ResponseOneOf)
+	err = json.Unmarshal(data, &varCreateStandaloneAd201ResponseOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAd201ResponseOneOf(varCreateStandaloneAd201ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "appliedDefaults")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "recoveredWrites")
+		delete(additionalProperties, "managedReview")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

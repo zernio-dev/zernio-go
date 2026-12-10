@@ -21,8 +21,11 @@ var _ MappedNullable = &UploadSmsOptInProofFile200Response{}
 // UploadSmsOptInProofFile200Response struct for UploadSmsOptInProofFile200Response
 type UploadSmsOptInProofFile200Response struct {
 	// Public URL to reference in the opt-in flow text.
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadSmsOptInProofFile200Response UploadSmsOptInProofFile200Response
 
 // NewUploadSmsOptInProofFile200Response instantiates a new UploadSmsOptInProofFile200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o UploadSmsOptInProofFile200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadSmsOptInProofFile200Response) UnmarshalJSON(data []byte) (err error) {
+	varUploadSmsOptInProofFile200Response := _UploadSmsOptInProofFile200Response{}
+
+	err = json.Unmarshal(data, &varUploadSmsOptInProofFile200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadSmsOptInProofFile200Response(varUploadSmsOptInProofFile200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadSmsOptInProofFile200Response struct {

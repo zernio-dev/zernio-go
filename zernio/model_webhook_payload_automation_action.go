@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,9 +35,10 @@ type WebhookPayloadAutomationAction struct {
 	// The connected account the automation acts on.
 	AccountId string `json:"accountId"`
 	// The check that recorded the action.
-	CheckId   string                               `json:"checkId"`
-	Action    WebhookPayloadAutomationActionAction `json:"action"`
-	Timestamp time.Time                            `json:"timestamp"`
+	CheckId              string                               `json:"checkId"`
+	Action               WebhookPayloadAutomationActionAction `json:"action"`
+	Timestamp            time.Time                            `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAutomationAction WebhookPayloadAutomationAction
@@ -357,6 +357,11 @@ func (o WebhookPayloadAutomationAction) ToMap() (map[string]interface{}, error) 
 	toSerialize["checkId"] = o.CheckId
 	toSerialize["action"] = o.Action
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -390,15 +395,29 @@ func (o *WebhookPayloadAutomationAction) UnmarshalJSON(data []byte) (err error) 
 
 	varWebhookPayloadAutomationAction := _WebhookPayloadAutomationAction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAutomationAction)
+	err = json.Unmarshal(data, &varWebhookPayloadAutomationAction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAutomationAction(varWebhookPayloadAutomationAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "automation")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "checkId")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,7 +29,8 @@ type CreateDiscordScheduledEventRequest struct {
 	StartsAt time.Time                                `json:"startsAt"`
 	Entity   CreateDiscordScheduledEventRequestEntity `json:"entity"`
 	// Optional cover image as a base64 data URI.
-	ImageDataUri *string `json:"imageDataUri,omitempty" validate:"regexp=^data:image\\/(png|jpeg|gif);base64,"`
+	ImageDataUri         *string `json:"imageDataUri,omitempty" validate:"regexp=^data:image\\/(png|jpeg|gif);base64,"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateDiscordScheduledEventRequest CreateDiscordScheduledEventRequest
@@ -236,6 +236,11 @@ func (o CreateDiscordScheduledEventRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ImageDataUri) {
 		toSerialize["imageDataUri"] = o.ImageDataUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -266,15 +271,25 @@ func (o *CreateDiscordScheduledEventRequest) UnmarshalJSON(data []byte) (err err
 
 	varCreateDiscordScheduledEventRequest := _CreateDiscordScheduledEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateDiscordScheduledEventRequest)
+	err = json.Unmarshal(data, &varCreateDiscordScheduledEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateDiscordScheduledEventRequest(varCreateDiscordScheduledEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "imageDataUri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

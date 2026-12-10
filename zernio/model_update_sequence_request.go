@@ -23,10 +23,13 @@ type UpdateSequenceRequest struct {
 	Name        *string `json:"name,omitempty"`
 	Description *string `json:"description,omitempty"`
 	// Replace the full step list. Only allowed while the sequence is draft or paused.
-	Steps             []CreateSequenceRequestStepsInner `json:"steps,omitempty"`
-	ExitOnReply       *bool                             `json:"exitOnReply,omitempty"`
-	ExitOnUnsubscribe *bool                             `json:"exitOnUnsubscribe,omitempty"`
+	Steps                []CreateSequenceRequestStepsInner `json:"steps,omitempty"`
+	ExitOnReply          *bool                             `json:"exitOnReply,omitempty"`
+	ExitOnUnsubscribe    *bool                             `json:"exitOnUnsubscribe,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateSequenceRequest UpdateSequenceRequest
 
 // NewUpdateSequenceRequest instantiates a new UpdateSequenceRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateSequenceRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExitOnUnsubscribe) {
 		toSerialize["exitOnUnsubscribe"] = o.ExitOnUnsubscribe
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateSequenceRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateSequenceRequest := _UpdateSequenceRequest{}
+
+	err = json.Unmarshal(data, &varUpdateSequenceRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateSequenceRequest(varUpdateSequenceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "exitOnReply")
+		delete(additionalProperties, "exitOnUnsubscribe")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateSequenceRequest struct {

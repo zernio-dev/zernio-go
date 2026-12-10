@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type CreatorCampaignEconomicsPerPost struct {
 	// The most posts per participant that earn `perApprovedPostCents`. Posts past it can still be approved: they earn no base pay, but still earn view bonuses.
 	MaxPostsPerParticipant *int32 `json:"maxPostsPerParticipant,omitempty"`
 	// What `maxPostsPerParticipant` counts over. `campaign` (the default when left out) counts every approved post of the participant.  `week` counts approved posts published in the same Monday-to-Sunday UTC week, by publish time (submission time when the platform reports none). It needs `maxPostsPerParticipant`.
-	MaxPostsPeriod *string                     `json:"maxPostsPeriod,omitempty"`
-	ViewBonuses    *CreatorCampaignViewBonuses `json:"viewBonuses,omitempty"`
-	BudgetCents    int32                       `json:"budgetCents"`
+	MaxPostsPeriod       *string                     `json:"maxPostsPeriod,omitempty"`
+	ViewBonuses          *CreatorCampaignViewBonuses `json:"viewBonuses,omitempty"`
+	BudgetCents          int32                       `json:"budgetCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignEconomicsPerPost CreatorCampaignEconomicsPerPost
@@ -244,6 +244,11 @@ func (o CreatorCampaignEconomicsPerPost) ToMap() (map[string]interface{}, error)
 		toSerialize["viewBonuses"] = o.ViewBonuses
 	}
 	toSerialize["budgetCents"] = o.BudgetCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -273,15 +278,25 @@ func (o *CreatorCampaignEconomicsPerPost) UnmarshalJSON(data []byte) (err error)
 
 	varCreatorCampaignEconomicsPerPost := _CreatorCampaignEconomicsPerPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignEconomicsPerPost)
+	err = json.Unmarshal(data, &varCreatorCampaignEconomicsPerPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignEconomicsPerPost(varCreatorCampaignEconomicsPerPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "perApprovedPostCents")
+		delete(additionalProperties, "maxPostsPerParticipant")
+		delete(additionalProperties, "maxPostsPeriod")
+		delete(additionalProperties, "viewBonuses")
+		delete(additionalProperties, "budgetCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

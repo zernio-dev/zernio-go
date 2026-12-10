@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -49,6 +48,7 @@ type OAuthApp struct {
 	HasSlackSigningSecret *bool                `json:"hasSlackSigningSecret,omitempty"`
 	SlackEvents           *OAuthAppSlackEvents `json:"slackEvents,omitempty"`
 	CreatedAt             time.Time            `json:"createdAt"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _OAuthApp OAuthApp
@@ -592,6 +592,11 @@ func (o OAuthApp) ToMap() (map[string]interface{}, error) {
 		toSerialize["slackEvents"] = o.SlackEvents
 	}
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -627,15 +632,35 @@ func (o *OAuthApp) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthApp := _OAuthApp{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthApp)
+	err = json.Unmarshal(data, &varOAuthApp)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthApp(varOAuthApp)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "clientId")
+		delete(additionalProperties, "scopeAreas")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "lastCheckedAt")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "accountCount")
+		delete(additionalProperties, "redirectUri")
+		delete(additionalProperties, "callbackOnConnectDomain")
+		delete(additionalProperties, "webhook")
+		delete(additionalProperties, "sharedWebhookUrl")
+		delete(additionalProperties, "hasSlackSigningSecret")
+		delete(additionalProperties, "slackEvents")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

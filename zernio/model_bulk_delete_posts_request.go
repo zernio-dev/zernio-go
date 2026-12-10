@@ -21,9 +21,12 @@ var _ MappedNullable = &BulkDeletePostsRequest{}
 // BulkDeletePostsRequest struct for BulkDeletePostsRequest
 type BulkDeletePostsRequest struct {
 	// The posts to delete. Ignored when `filters` is sent.
-	PostIds []string                       `json:"postIds,omitempty"`
-	Filters *BulkDeletePostsRequestFilters `json:"filters,omitempty"`
+	PostIds              []string                       `json:"postIds,omitempty"`
+	Filters              *BulkDeletePostsRequestFilters `json:"filters,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkDeletePostsRequest BulkDeletePostsRequest
 
 // NewBulkDeletePostsRequest instantiates a new BulkDeletePostsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o BulkDeletePostsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Filters) {
 		toSerialize["filters"] = o.Filters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkDeletePostsRequest) UnmarshalJSON(data []byte) (err error) {
+	varBulkDeletePostsRequest := _BulkDeletePostsRequest{}
+
+	err = json.Unmarshal(data, &varBulkDeletePostsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkDeletePostsRequest(varBulkDeletePostsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postIds")
+		delete(additionalProperties, "filters")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkDeletePostsRequest struct {

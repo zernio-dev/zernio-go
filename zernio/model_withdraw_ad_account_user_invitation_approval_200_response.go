@@ -23,7 +23,10 @@ type WithdrawAdAccountUserInvitationApproval200Response struct {
 	CustomerId             *string `json:"customerId,omitempty"`
 	MultiPartyAuthReviewId *string `json:"multiPartyAuthReviewId,omitempty"`
 	Status                 *string `json:"status,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _WithdrawAdAccountUserInvitationApproval200Response WithdrawAdAccountUserInvitationApproval200Response
 
 // NewWithdrawAdAccountUserInvitationApproval200Response instantiates a new WithdrawAdAccountUserInvitationApproval200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o WithdrawAdAccountUserInvitationApproval200Response) ToMap() (map[string]
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WithdrawAdAccountUserInvitationApproval200Response) UnmarshalJSON(data []byte) (err error) {
+	varWithdrawAdAccountUserInvitationApproval200Response := _WithdrawAdAccountUserInvitationApproval200Response{}
+
+	err = json.Unmarshal(data, &varWithdrawAdAccountUserInvitationApproval200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WithdrawAdAccountUserInvitationApproval200Response(varWithdrawAdAccountUserInvitationApproval200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "multiPartyAuthReviewId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWithdrawAdAccountUserInvitationApproval200Response struct {

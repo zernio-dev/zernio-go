@@ -20,14 +20,17 @@ var _ MappedNullable = &UploadWhatsAppFlowJson200ResponseValidationErrorsInner{}
 
 // UploadWhatsAppFlowJson200ResponseValidationErrorsInner struct for UploadWhatsAppFlowJson200ResponseValidationErrorsInner
 type UploadWhatsAppFlowJson200ResponseValidationErrorsInner struct {
-	Error       *string `json:"error,omitempty"`
-	ErrorType   *string `json:"error_type,omitempty"`
-	Message     *string `json:"message,omitempty"`
-	LineStart   *int32  `json:"line_start,omitempty"`
-	LineEnd     *int32  `json:"line_end,omitempty"`
-	ColumnStart *int32  `json:"column_start,omitempty"`
-	ColumnEnd   *int32  `json:"column_end,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	ErrorType            *string `json:"error_type,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	LineStart            *int32  `json:"line_start,omitempty"`
+	LineEnd              *int32  `json:"line_end,omitempty"`
+	ColumnStart          *int32  `json:"column_start,omitempty"`
+	ColumnEnd            *int32  `json:"column_end,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadWhatsAppFlowJson200ResponseValidationErrorsInner UploadWhatsAppFlowJson200ResponseValidationErrorsInner
 
 // NewUploadWhatsAppFlowJson200ResponseValidationErrorsInner instantiates a new UploadWhatsAppFlowJson200ResponseValidationErrorsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o UploadWhatsAppFlowJson200ResponseValidationErrorsInner) ToMap() (map[str
 	if !IsNil(o.ColumnEnd) {
 		toSerialize["column_end"] = o.ColumnEnd
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadWhatsAppFlowJson200ResponseValidationErrorsInner) UnmarshalJSON(data []byte) (err error) {
+	varUploadWhatsAppFlowJson200ResponseValidationErrorsInner := _UploadWhatsAppFlowJson200ResponseValidationErrorsInner{}
+
+	err = json.Unmarshal(data, &varUploadWhatsAppFlowJson200ResponseValidationErrorsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadWhatsAppFlowJson200ResponseValidationErrorsInner(varUploadWhatsAppFlowJson200ResponseValidationErrorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "error_type")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "line_start")
+		delete(additionalProperties, "line_end")
+		delete(additionalProperties, "column_start")
+		delete(additionalProperties, "column_end")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadWhatsAppFlowJson200ResponseValidationErrorsInner struct {

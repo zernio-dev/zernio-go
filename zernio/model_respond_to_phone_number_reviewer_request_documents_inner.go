@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type RespondToPhoneNumberReviewerRequestDocumentsInner struct {
 	// Id of a document already uploaded out-of-band.
 	DocumentId *string `json:"documentId,omitempty"`
 	// Date printed on the document (YYYY-MM-DD), for slots the regulator windows such as proof of address. The pre-submit review trusts it over its own read of the PDF.
-	IssuedAt *string `json:"issuedAt,omitempty"`
+	IssuedAt             *string `json:"issuedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RespondToPhoneNumberReviewerRequestDocumentsInner RespondToPhoneNumberReviewerRequestDocumentsInner
@@ -227,6 +227,11 @@ func (o RespondToPhoneNumberReviewerRequestDocumentsInner) ToMap() (map[string]i
 	if !IsNil(o.IssuedAt) {
 		toSerialize["issuedAt"] = o.IssuedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,24 @@ func (o *RespondToPhoneNumberReviewerRequestDocumentsInner) UnmarshalJSON(data [
 
 	varRespondToPhoneNumberReviewerRequestDocumentsInner := _RespondToPhoneNumberReviewerRequestDocumentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRespondToPhoneNumberReviewerRequestDocumentsInner)
+	err = json.Unmarshal(data, &varRespondToPhoneNumberReviewerRequestDocumentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RespondToPhoneNumberReviewerRequestDocumentsInner(varRespondToPhoneNumberReviewerRequestDocumentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "base64")
+		delete(additionalProperties, "documentId")
+		delete(additionalProperties, "issuedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

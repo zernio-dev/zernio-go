@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -141,7 +140,8 @@ type BoostPostRequest struct {
 	// Meta only, with `goal: engagement` and without `adSetId` (400 otherwise).  `OUTCOME_ENGAGEMENT` creates the campaign with objective `OUTCOME_ENGAGEMENT` and the ad set with `optimization_goal` `POST_ENGAGEMENT` (unless `optimizationGoal` is set) and `destination_type` `ON_POST`: the shape Ads Manager uses to boost an existing post.  - `optimizationGoal: POST_ENGAGEMENT` selects the same objective, so the two may be sent together. - `destinationType` returns 400 (messaging CTAs excepted); `optimizationGoal` must be `POST_ENGAGEMENT` or `REACH` (400 otherwise). - When both are omitted, an engagement boost keeps `OUTCOME_AWARENESS` with `REACH`. - Returns 400 with `leadGenFormId` or a `callToAction` whose objective is not `OUTCOME_ENGAGEMENT` (`CALL_NOW`). Messaging CTAs keep their own `CONVERSATIONS` ad set.  Verified against Meta on Facebook posts; Instagram posts are accepted but not yet verified.
 	MetaObjective *string `json:"metaObjective,omitempty"`
 	// Meta only (facebook, instagram and Meta ads connections). Dry-runs the boost with Meta's execution_options validate_only: the campaign, ad set, creative (the post reference) and ad are checked as sent, everything PAUSED, and nothing is created or stored on Meta or in Zernio.  Returns 200 with the same body as a validateOnly POST /v1/ads/create (`validateOnly`, `results` per node, `message`).  - Idempotency-Key storage and the duplicate-boost guard are bypassed. - Counts toward the 30 Meta writes per ad account per 5 minutes. - Runs the account status and payment checks of GET /v1/ads/accounts/health first: an ad account that is not ready answers its blocker `code` (`ad_account_unusable`, `ad_account_payment_required`) with `details.hint` and `details.fix`, and Meta is not called. - With `adSetId`, only the ad is dry-run. - An Instagram video Meta refuses as a direct reference (subcode 1815279) comes back as `unverified` nodes, because the copy a real boost makes cannot be dry-run.  `true` on any other platform returns 400 naming `validateOnly` and creates nothing; `false` is ignored. `dryRun` is not a field: sending it returns 400 instead of creating the ad.
-	ValidateOnly *bool `json:"validateOnly,omitempty"`
+	ValidateOnly         *bool `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BoostPostRequest BoostPostRequest
@@ -2287,6 +2287,11 @@ func (o BoostPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -2317,15 +2322,80 @@ func (o *BoostPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varBoostPostRequest := _BoostPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequest)
+	err = json.Unmarshal(data, &varBoostPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequest(varBoostPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "existingCampaignId")
+		delete(additionalProperties, "identityId")
+		delete(additionalProperties, "identityType")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "lifetimeBudgetCap")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "instagramAccountId")
+		delete(additionalProperties, "destinationType")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		delete(additionalProperties, "workflowId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "metaSavedAudienceId")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "platformSpecificData")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "specialAdCategoryCountry")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "sparkAuthCode")
+		delete(additionalProperties, "smartPlus")
+		delete(additionalProperties, "sparkPosts")
+		delete(additionalProperties, "promoCodes")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "leadGenFormId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "adSetStatus")
+		delete(additionalProperties, "adStatus")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "attributionSpec")
+		delete(additionalProperties, "bodies")
+		delete(additionalProperties, "retryOnServerError")
+		delete(additionalProperties, "rehostOnInstagramVideoRejection")
+		delete(additionalProperties, "smartTargeting")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "metaObjective")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

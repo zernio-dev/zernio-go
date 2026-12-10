@@ -28,8 +28,11 @@ type PostPublishIncompleteResponse struct {
 	// Per-platform outcome of the publish attempt. Omitted when the attempt aborted before producing per-platform results (for example the post was already being processed); read `post.platforms[]` in that case.
 	PlatformResults []PostPublishIncompleteResponsePlatformResultsInner `json:"platformResults,omitempty"`
 	// Advisory notices about the post that was still created. Absent when there are none.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostPublishIncompleteResponse PostPublishIncompleteResponse
 
 // NewPostPublishIncompleteResponse instantiates a new PostPublishIncompleteResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o PostPublishIncompleteResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostPublishIncompleteResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostPublishIncompleteResponse := _PostPublishIncompleteResponse{}
+
+	err = json.Unmarshal(data, &varPostPublishIncompleteResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostPublishIncompleteResponse(varPostPublishIncompleteResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "platformResults")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostPublishIncompleteResponse struct {

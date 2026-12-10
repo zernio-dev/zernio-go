@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateOrgConnectionRequest{}
 
 // UpdateOrgConnectionRequest struct for UpdateOrgConnectionRequest
 type UpdateOrgConnectionRequest struct {
-	AllowedEmails []string       `json:"allowedEmails,omitempty"`
-	AdminEmail    NullableString `json:"adminEmail,omitempty"`
+	AllowedEmails        []string       `json:"allowedEmails,omitempty"`
+	AdminEmail           NullableString `json:"adminEmail,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateOrgConnectionRequest UpdateOrgConnectionRequest
 
 // NewUpdateOrgConnectionRequest instantiates a new UpdateOrgConnectionRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o UpdateOrgConnectionRequest) ToMap() (map[string]interface{}, error) {
 	if o.AdminEmail.IsSet() {
 		toSerialize["adminEmail"] = o.AdminEmail.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateOrgConnectionRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateOrgConnectionRequest := _UpdateOrgConnectionRequest{}
+
+	err = json.Unmarshal(data, &varUpdateOrgConnectionRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateOrgConnectionRequest(varUpdateOrgConnectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "allowedEmails")
+		delete(additionalProperties, "adminEmail")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateOrgConnectionRequest struct {

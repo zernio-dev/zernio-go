@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,13 +21,14 @@ var _ MappedNullable = &ManagedPageConnectionNextAction{}
 
 // ManagedPageConnectionNextAction The one step left for a `pending` share. `type` is `reconnect_facebook` (reconnect the Facebook account `accountId`), `approve_in_business_settings` or `add_page_to_business_portfolio` (open `url`), or `create_business_portfolio` (send `request` with the customer's consent, `consent` being the sentence to show, or do it in Meta at `fallbackUrl`).
 type ManagedPageConnectionNextAction struct {
-	Type        string  `json:"type"`
-	AccountId   *string `json:"accountId,omitempty"`
-	Connect     *string `json:"connect,omitempty"`
-	Url         *string `json:"url,omitempty"`
-	Request     *string `json:"request,omitempty"`
-	Consent     *string `json:"consent,omitempty"`
-	FallbackUrl *string `json:"fallbackUrl,omitempty"`
+	Type                 string  `json:"type"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Connect              *string `json:"connect,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	Request              *string `json:"request,omitempty"`
+	Consent              *string `json:"consent,omitempty"`
+	FallbackUrl          *string `json:"fallbackUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedPageConnectionNextAction ManagedPageConnectionNextAction
@@ -296,6 +296,11 @@ func (o ManagedPageConnectionNextAction) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.FallbackUrl) {
 		toSerialize["fallbackUrl"] = o.FallbackUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -323,15 +328,26 @@ func (o *ManagedPageConnectionNextAction) UnmarshalJSON(data []byte) (err error)
 
 	varManagedPageConnectionNextAction := _ManagedPageConnectionNextAction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedPageConnectionNextAction)
+	err = json.Unmarshal(data, &varManagedPageConnectionNextAction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedPageConnectionNextAction(varManagedPageConnectionNextAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "connect")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "request")
+		delete(additionalProperties, "consent")
+		delete(additionalProperties, "fallbackUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

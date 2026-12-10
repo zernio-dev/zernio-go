@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ApprovePartnershipCreatorRequest{}
 
 // ApprovePartnershipCreatorRequest struct for ApprovePartnershipCreatorRequest
 type ApprovePartnershipCreatorRequest struct {
-	AccountId       string `json:"accountId" validate:"regexp=^[a-fA-F0-9]{24}$"`
-	CreatorUsername string `json:"creatorUsername"`
+	AccountId            string `json:"accountId" validate:"regexp=^[a-fA-F0-9]{24}$"`
+	CreatorUsername      string `json:"creatorUsername"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApprovePartnershipCreatorRequest ApprovePartnershipCreatorRequest
@@ -107,6 +107,11 @@ func (o ApprovePartnershipCreatorRequest) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["creatorUsername"] = o.CreatorUsername
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ApprovePartnershipCreatorRequest) UnmarshalJSON(data []byte) (err error
 
 	varApprovePartnershipCreatorRequest := _ApprovePartnershipCreatorRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApprovePartnershipCreatorRequest)
+	err = json.Unmarshal(data, &varApprovePartnershipCreatorRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApprovePartnershipCreatorRequest(varApprovePartnershipCreatorRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "creatorUsername")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

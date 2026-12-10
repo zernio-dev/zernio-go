@@ -27,8 +27,11 @@ type GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet st
 	// Initial value a post composer should render. A UI seed only, never applied server-side when the field is omitted.
 	Default *bool `json:"default,omitempty"`
 	// Human-readable toggle label.
-	Label *string `json:"label,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet
 
 // NewGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet instantiates a new GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet := _GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet(varGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "required")
+		delete(additionalProperties, "default")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet struct {

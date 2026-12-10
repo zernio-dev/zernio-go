@@ -20,10 +20,13 @@ var _ MappedNullable = &ListMetaBusinessUsers200Response{}
 
 // ListMetaBusinessUsers200Response struct for ListMetaBusinessUsers200Response
 type ListMetaBusinessUsers200Response struct {
-	BusinessId  *string            `json:"businessId,omitempty"`
-	Users       []MetaBusinessUser `json:"users,omitempty"`
-	SystemUsers []MetaBusinessUser `json:"systemUsers,omitempty"`
+	BusinessId           *string            `json:"businessId,omitempty"`
+	Users                []MetaBusinessUser `json:"users,omitempty"`
+	SystemUsers          []MetaBusinessUser `json:"systemUsers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListMetaBusinessUsers200Response ListMetaBusinessUsers200Response
 
 // NewListMetaBusinessUsers200Response instantiates a new ListMetaBusinessUsers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListMetaBusinessUsers200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.SystemUsers) {
 		toSerialize["systemUsers"] = o.SystemUsers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListMetaBusinessUsers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListMetaBusinessUsers200Response := _ListMetaBusinessUsers200Response{}
+
+	err = json.Unmarshal(data, &varListMetaBusinessUsers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListMetaBusinessUsers200Response(varListMetaBusinessUsers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "users")
+		delete(additionalProperties, "systemUsers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListMetaBusinessUsers200Response struct {

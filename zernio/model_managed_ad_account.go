@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -54,7 +53,8 @@ type ManagedAdAccount struct {
 	PlatformAdAccountId NullableString         `json:"platformAdAccountId"`
 	Status              ManagedAdAccountStatus `json:"status"`
 	// Your own monthly spend cap on the account, in USD cents. Null when none.
-	MonthlyCapCents NullableInt32 `json:"monthlyCapCents"`
+	MonthlyCapCents      NullableInt32 `json:"monthlyCapCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedAdAccount ManagedAdAccount
@@ -536,6 +536,11 @@ func (o ManagedAdAccount) ToMap() (map[string]interface{}, error) {
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId.Get()
 	toSerialize["status"] = o.Status
 	toSerialize["monthlyCapCents"] = o.MonthlyCapCents.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -579,15 +584,36 @@ func (o *ManagedAdAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedAdAccount := _ManagedAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedAdAccount)
+	err = json.Unmarshal(data, &varManagedAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedAdAccount(varManagedAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "takingLonger")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "settlesAt")
+		delete(additionalProperties, "closesUnusedAt")
+		delete(additionalProperties, "canKeep")
+		delete(additionalProperties, "canPause")
+		delete(additionalProperties, "canResume")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "monthlyCapCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

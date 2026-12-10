@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,11 +26,12 @@ type GooglePmaxAssetGroupAssetsInner struct {
 	FieldType string `json:"fieldType"`
 	Status    string `json:"status"`
 	// Who added the asset: ADVERTISER, or AUTOMATICALLY_CREATED when Google generated it. Empty when Google does not say.
-	Source         *string                                      `json:"source,omitempty"`
-	PolicySummary  GooglePmaxAssetGroupAssetsInnerPolicySummary `json:"policySummary"`
-	Text           *string                                      `json:"text,omitempty"`
-	ImageUrl       *string                                      `json:"imageUrl,omitempty"`
-	YoutubeVideoId *string                                      `json:"youtubeVideoId,omitempty"`
+	Source               *string                                      `json:"source,omitempty"`
+	PolicySummary        GooglePmaxAssetGroupAssetsInnerPolicySummary `json:"policySummary"`
+	Text                 *string                                      `json:"text,omitempty"`
+	ImageUrl             *string                                      `json:"imageUrl,omitempty"`
+	YoutubeVideoId       *string                                      `json:"youtubeVideoId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GooglePmaxAssetGroupAssetsInner GooglePmaxAssetGroupAssetsInner
@@ -307,6 +307,11 @@ func (o GooglePmaxAssetGroupAssetsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.YoutubeVideoId) {
 		toSerialize["youtubeVideoId"] = o.YoutubeVideoId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -337,15 +342,27 @@ func (o *GooglePmaxAssetGroupAssetsInner) UnmarshalJSON(data []byte) (err error)
 
 	varGooglePmaxAssetGroupAssetsInner := _GooglePmaxAssetGroupAssetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGooglePmaxAssetGroupAssetsInner)
+	err = json.Unmarshal(data, &varGooglePmaxAssetGroupAssetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GooglePmaxAssetGroupAssetsInner(varGooglePmaxAssetGroupAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "policySummary")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "youtubeVideoId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

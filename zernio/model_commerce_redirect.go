@@ -20,10 +20,13 @@ var _ MappedNullable = &CommerceRedirect{}
 
 // CommerceRedirect struct for CommerceRedirect
 type CommerceRedirect struct {
-	Id     *string `json:"id,omitempty"`
-	Path   *string `json:"path,omitempty"`
-	Target *string `json:"target,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Path                 *string `json:"path,omitempty"`
+	Target               *string `json:"target,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceRedirect CommerceRedirect
 
 // NewCommerceRedirect instantiates a new CommerceRedirect object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CommerceRedirect) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Target) {
 		toSerialize["target"] = o.Target
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceRedirect) UnmarshalJSON(data []byte) (err error) {
+	varCommerceRedirect := _CommerceRedirect{}
+
+	err = json.Unmarshal(data, &varCommerceRedirect)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceRedirect(varCommerceRedirect)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "target")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceRedirect struct {

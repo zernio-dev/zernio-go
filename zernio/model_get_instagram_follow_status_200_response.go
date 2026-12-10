@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type GetInstagramFollowStatus200Response struct {
 	Username            NullableString `json:"username,omitempty"`
 	Name                NullableString `json:"name,omitempty"`
 	// Why the follow relationship could not be resolved. Null when it was.
-	UnavailableReason NullableString `json:"unavailableReason,omitempty"`
+	UnavailableReason    NullableString `json:"unavailableReason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetInstagramFollowStatus200Response GetInstagramFollowStatus200Response
@@ -421,6 +421,11 @@ func (o GetInstagramFollowStatus200Response) ToMap() (map[string]interface{}, er
 	if o.UnavailableReason.IsSet() {
 		toSerialize["unavailableReason"] = o.UnavailableReason.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -450,15 +455,28 @@ func (o *GetInstagramFollowStatus200Response) UnmarshalJSON(data []byte) (err er
 
 	varGetInstagramFollowStatus200Response := _GetInstagramFollowStatus200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetInstagramFollowStatus200Response)
+	err = json.Unmarshal(data, &varGetInstagramFollowStatus200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetInstagramFollowStatus200Response(varGetInstagramFollowStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "isFollower")
+		delete(additionalProperties, "isFollowedByAccount")
+		delete(additionalProperties, "followerCount")
+		delete(additionalProperties, "isVerified")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "unavailableReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -45,73 +45,40 @@ func PurchaseWhatsAppPhoneNumber200ResponseOneOf1AsPurchaseWhatsAppPhoneNumber20
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *PurchaseWhatsAppPhoneNumber200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into PurchasePhoneNumber200ResponseOneOf
-	err = newStrictDecoder(data).Decode(&dst.PurchasePhoneNumber200ResponseOneOf)
-	if err == nil {
-		jsonPurchasePhoneNumber200ResponseOneOf, _ := json.Marshal(dst.PurchasePhoneNumber200ResponseOneOf)
-		if string(jsonPurchasePhoneNumber200ResponseOneOf) == "{}" { // empty struct
-			dst.PurchasePhoneNumber200ResponseOneOf = nil
-		} else {
-			if err = validator.Validate(dst.PurchasePhoneNumber200ResponseOneOf); err != nil {
-				dst.PurchasePhoneNumber200ResponseOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.PurchasePhoneNumber200ResponseOneOf, validator.Validate),
+		fitVariant(data, &dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf, validator.Validate),
+		fitVariant(data, &dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.PurchasePhoneNumber200ResponseOneOf = nil
 	}
-
-	// try to unmarshal data into PurchaseWhatsAppPhoneNumber200ResponseOneOf
-	err = newStrictDecoder(data).Decode(&dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf)
-	if err == nil {
-		jsonPurchaseWhatsAppPhoneNumber200ResponseOneOf, _ := json.Marshal(dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf)
-		if string(jsonPurchaseWhatsAppPhoneNumber200ResponseOneOf) == "{}" { // empty struct
-			dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf = nil
-		} else {
-			if err = validator.Validate(dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf); err != nil {
-				dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf = nil
 	}
-
-	// try to unmarshal data into PurchaseWhatsAppPhoneNumber200ResponseOneOf1
-	err = newStrictDecoder(data).Decode(&dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1)
-	if err == nil {
-		jsonPurchaseWhatsAppPhoneNumber200ResponseOneOf1, _ := json.Marshal(dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1)
-		if string(jsonPurchaseWhatsAppPhoneNumber200ResponseOneOf1) == "{}" { // empty struct
-			dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1); err != nil {
-				dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.PurchasePhoneNumber200ResponseOneOf = nil
-		dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf = nil
-		dst.PurchaseWhatsAppPhoneNumber200ResponseOneOf1 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(PurchaseWhatsAppPhoneNumber200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(PurchaseWhatsAppPhoneNumber200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

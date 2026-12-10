@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -179,7 +178,8 @@ type CreateMessagingAdRequest struct {
 	// A workflow in the ad account's profile, stored on the ad. 404 when no such workflow exists in the profile.  When someone clicks the ad, the workflow starts in the conversation the click opens (on the first message, a postback or a standalone referral carrying the ad id), ahead of keyword-matched workflows, if it is active on the receiving account.
 	WorkflowId *string `json:"workflowId,omitempty" validate:"regexp=^[a-fA-F0-9]{24}$"`
 	// Dry-runs the ad on Meta with execution_options validate_only, as ONE inline campaign + ad set + creative + ad (or creative + ad on the existing ad set with `adSetId`). Nothing is uploaded, created or stored; media is checked by URL.  - **Supported:** one creative with `imageUrl`, image `placementAssets`, `carouselCards` (image cards or existing `video.id` cards), an existing `video.id`, or an existing post. - **Returns 400:** several creatives, a new `video.url` and video `placementAssets` (they need uploads first).  Success returns 200 with per-node results; a Meta rejection returns the Meta error.
-	ValidateOnly *bool `json:"validateOnly,omitempty"`
+	ValidateOnly         *bool `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateMessagingAdRequest CreateMessagingAdRequest
@@ -3131,6 +3131,11 @@ func (o CreateMessagingAdRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -3160,15 +3165,103 @@ func (o *CreateMessagingAdRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateMessagingAdRequest := _CreateMessagingAdRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateMessagingAdRequest)
+	err = json.Unmarshal(data, &varCreateMessagingAdRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateMessagingAdRequest(varCreateMessagingAdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "retryOnServerError")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "aiDisclosure")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "existingPostId")
+		delete(additionalProperties, "objectStoryId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "welcomeMessage")
+		delete(additionalProperties, "carouselCards")
+		delete(additionalProperties, "optimizeCardOrder")
+		delete(additionalProperties, "creatives")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "existingCampaignId")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "countryGroups")
+		delete(additionalProperties, "customLocations")
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "audienceId")
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "places")
+		delete(additionalProperties, "neighborhoods")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "behaviors")
+		delete(additionalProperties, "workPositions")
+		delete(additionalProperties, "workEmployers")
+		delete(additionalProperties, "workIndustries")
+		delete(additionalProperties, "incomeTier")
+		delete(additionalProperties, "userOs")
+		delete(additionalProperties, "userDevice")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "savedTargetingId")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "metaSavedAudienceId")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "specialAdCategoryCountry")
+		delete(additionalProperties, "advantageAudience")
+		delete(additionalProperties, "objective")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "adSetStatus")
+		delete(additionalProperties, "adStatus")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		delete(additionalProperties, "destination")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "preset")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "placementAssets")
+		delete(additionalProperties, "workflowId")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

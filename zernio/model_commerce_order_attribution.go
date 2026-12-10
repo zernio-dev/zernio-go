@@ -27,8 +27,11 @@ type CommerceOrderAttribution struct {
 	// The last session before the order.
 	LastVisit NullableCommerceOrderVisit `json:"lastVisit,omitempty"`
 	// Shopify cart and note attributes, or WooCommerce public order meta.
-	CustomAttributes []BoostPostRequestTrackingUrlTagsInner `json:"customAttributes,omitempty"`
+	CustomAttributes     []BoostPostRequestTrackingUrlTagsInner `json:"customAttributes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderAttribution CommerceOrderAttribution
 
 // NewCommerceOrderAttribution instantiates a new CommerceOrderAttribution object
 // This constructor will assign default values to properties that have it defined,
@@ -219,7 +222,36 @@ func (o CommerceOrderAttribution) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomAttributes) {
 		toSerialize["customAttributes"] = o.CustomAttributes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderAttribution) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderAttribution := _CommerceOrderAttribution{}
+
+	err = json.Unmarshal(data, &varCommerceOrderAttribution)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderAttribution(varCommerceOrderAttribution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ready")
+		delete(additionalProperties, "firstVisit")
+		delete(additionalProperties, "lastVisit")
+		delete(additionalProperties, "customAttributes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderAttribution struct {

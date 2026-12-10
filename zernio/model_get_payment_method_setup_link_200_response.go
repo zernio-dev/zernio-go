@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -27,8 +26,9 @@ type GetPaymentMethodSetupLink200Response struct {
 	Status    string    `json:"status"`
 	ExpiresAt time.Time `json:"expiresAt"`
 	// The saved card (`pm_...`) once `status` is `complete`.
-	PaymentMethodId NullableString                                   `json:"paymentMethodId"`
-	Verification    GetPaymentMethodSetupLink200ResponseVerification `json:"verification"`
+	PaymentMethodId      NullableString                                   `json:"paymentMethodId"`
+	Verification         GetPaymentMethodSetupLink200ResponseVerification `json:"verification"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetPaymentMethodSetupLink200Response GetPaymentMethodSetupLink200Response
@@ -192,6 +192,11 @@ func (o GetPaymentMethodSetupLink200Response) ToMap() (map[string]interface{}, e
 	toSerialize["expiresAt"] = o.ExpiresAt
 	toSerialize["paymentMethodId"] = o.PaymentMethodId.Get()
 	toSerialize["verification"] = o.Verification
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,24 @@ func (o *GetPaymentMethodSetupLink200Response) UnmarshalJSON(data []byte) (err e
 
 	varGetPaymentMethodSetupLink200Response := _GetPaymentMethodSetupLink200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetPaymentMethodSetupLink200Response)
+	err = json.Unmarshal(data, &varGetPaymentMethodSetupLink200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetPaymentMethodSetupLink200Response(varGetPaymentMethodSetupLink200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sessionId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "paymentMethodId")
+		delete(additionalProperties, "verification")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

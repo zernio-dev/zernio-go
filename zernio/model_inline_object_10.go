@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type InlineObject10 struct {
 	Error string `json:"error"`
 	Code  string `json:"code"`
 	// Only with `PAYMENT_REQUIRED`: the billing page where the overdue bill is paid.
-	BillingUrl *string `json:"billingUrl,omitempty"`
+	BillingUrl           *string `json:"billingUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InlineObject10 InlineObject10
@@ -145,6 +145,11 @@ func (o InlineObject10) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BillingUrl) {
 		toSerialize["billingUrl"] = o.BillingUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *InlineObject10) UnmarshalJSON(data []byte) (err error) {
 
 	varInlineObject10 := _InlineObject10{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInlineObject10)
+	err = json.Unmarshal(data, &varInlineObject10)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InlineObject10(varInlineObject10)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "billingUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

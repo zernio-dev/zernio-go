@@ -20,8 +20,11 @@ var _ MappedNullable = &GetInboxConversation200Response{}
 
 // GetInboxConversation200Response struct for GetInboxConversation200Response
 type GetInboxConversation200Response struct {
-	Data *GetInboxConversation200ResponseData `json:"data,omitempty"`
+	Data                 *GetInboxConversation200ResponseData `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversation200Response GetInboxConversation200Response
 
 // NewGetInboxConversation200Response instantiates a new GetInboxConversation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetInboxConversation200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversation200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversation200Response := _GetInboxConversation200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxConversation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversation200Response(varGetInboxConversation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversation200Response struct {

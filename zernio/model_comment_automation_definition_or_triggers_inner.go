@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CommentAutomationDefinitionOrTriggersInner{}
 
 // CommentAutomationDefinitionOrTriggersInner struct for CommentAutomationDefinitionOrTriggersInner
 type CommentAutomationDefinitionOrTriggersInner struct {
-	Type   string                  `json:"type"`
-	Filter CommentAutomationFilter `json:"filter"`
-	Entry  []string                `json:"entry"`
+	Type                 string                  `json:"type"`
+	Filter               CommentAutomationFilter `json:"filter"`
+	Entry                []string                `json:"entry"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionOrTriggersInner CommentAutomationDefinitionOrTriggersInner
@@ -134,6 +134,11 @@ func (o CommentAutomationDefinitionOrTriggersInner) ToMap() (map[string]interfac
 	toSerialize["type"] = o.Type
 	toSerialize["filter"] = o.Filter
 	toSerialize["entry"] = o.Entry
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *CommentAutomationDefinitionOrTriggersInner) UnmarshalJSON(data []byte) 
 
 	varCommentAutomationDefinitionOrTriggersInner := _CommentAutomationDefinitionOrTriggersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionOrTriggersInner)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionOrTriggersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionOrTriggersInner(varCommentAutomationDefinitionOrTriggersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "filter")
+		delete(additionalProperties, "entry")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

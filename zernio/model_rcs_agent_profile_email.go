@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &RcsAgentProfileEmail{}
 
 // RcsAgentProfileEmail struct for RcsAgentProfileEmail
 type RcsAgentProfileEmail struct {
-	Address string `json:"address"`
-	Label   string `json:"label"`
+	Address              string `json:"address"`
+	Label                string `json:"label"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsAgentProfileEmail RcsAgentProfileEmail
@@ -107,6 +107,11 @@ func (o RcsAgentProfileEmail) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["address"] = o.Address
 	toSerialize["label"] = o.Label
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *RcsAgentProfileEmail) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsAgentProfileEmail := _RcsAgentProfileEmail{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsAgentProfileEmail)
+	err = json.Unmarshal(data, &varRcsAgentProfileEmail)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsAgentProfileEmail(varRcsAgentProfileEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponsePhoneNumbers{
 
 // GetGoogleBusinessLocationDetails200ResponsePhoneNumbers struct for GetGoogleBusinessLocationDetails200ResponsePhoneNumbers
 type GetGoogleBusinessLocationDetails200ResponsePhoneNumbers struct {
-	PrimaryPhone     *string  `json:"primaryPhone,omitempty"`
-	AdditionalPhones []string `json:"additionalPhones,omitempty"`
+	PrimaryPhone         *string  `json:"primaryPhone,omitempty"`
+	AdditionalPhones     []string `json:"additionalPhones,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponsePhoneNumbers GetGoogleBusinessLocationDetails200ResponsePhoneNumbers
 
 // NewGetGoogleBusinessLocationDetails200ResponsePhoneNumbers instantiates a new GetGoogleBusinessLocationDetails200ResponsePhoneNumbers object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessLocationDetails200ResponsePhoneNumbers) ToMap() (map[st
 	if !IsNil(o.AdditionalPhones) {
 		toSerialize["additionalPhones"] = o.AdditionalPhones
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponsePhoneNumbers) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponsePhoneNumbers := _GetGoogleBusinessLocationDetails200ResponsePhoneNumbers{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponsePhoneNumbers)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponsePhoneNumbers(varGetGoogleBusinessLocationDetails200ResponsePhoneNumbers)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "primaryPhone")
+		delete(additionalProperties, "additionalPhones")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponsePhoneNumbers struct {

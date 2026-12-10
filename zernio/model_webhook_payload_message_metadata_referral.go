@@ -41,9 +41,12 @@ type WebhookPayloadMessageMetadataReferral struct {
 	// Meta-supplied referral type (e.g. `OPEN_THREAD`). Instagram / Facebook Messenger only.
 	Type *string `json:"type,omitempty"`
 	// URI of the originating site, when Meta supplies one (m.me links opened from the web). Facebook Messenger only.
-	RefererUri     *string                                       `json:"referer_uri,omitempty"`
-	AdsContextData *WebhookPayloadReferralReferralAdsContextData `json:"ads_context_data,omitempty"`
+	RefererUri           *string                                       `json:"referer_uri,omitempty"`
+	AdsContextData       *WebhookPayloadReferralReferralAdsContextData `json:"ads_context_data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataReferral WebhookPayloadMessageMetadataReferral
 
 // NewWebhookPayloadMessageMetadataReferral instantiates a new WebhookPayloadMessageMetadataReferral object
 // This constructor will assign default values to properties that have it defined,
@@ -667,7 +670,49 @@ func (o WebhookPayloadMessageMetadataReferral) ToMap() (map[string]interface{}, 
 	if !IsNil(o.AdsContextData) {
 		toSerialize["ads_context_data"] = o.AdsContextData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataReferral) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataReferral := _WebhookPayloadMessageMetadataReferral{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataReferral)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataReferral(varWebhookPayloadMessageMetadataReferral)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ctwa_clid")
+		delete(additionalProperties, "source_id")
+		delete(additionalProperties, "source_type")
+		delete(additionalProperties, "source_url")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "media_type")
+		delete(additionalProperties, "image_url")
+		delete(additionalProperties, "video_url")
+		delete(additionalProperties, "thumbnail_url")
+		delete(additionalProperties, "welcome_message")
+		delete(additionalProperties, "ad_id")
+		delete(additionalProperties, "ref")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "referer_uri")
+		delete(additionalProperties, "ads_context_data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataReferral struct {

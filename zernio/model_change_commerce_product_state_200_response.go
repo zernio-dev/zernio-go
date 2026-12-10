@@ -20,10 +20,13 @@ var _ MappedNullable = &ChangeCommerceProductState200Response{}
 
 // ChangeCommerceProductState200Response struct for ChangeCommerceProductState200Response
 type ChangeCommerceProductState200Response struct {
-	Action    *string                                            `json:"action,omitempty"`
-	Succeeded []string                                           `json:"succeeded,omitempty"`
-	Failed    []ChangeCommerceProductState200ResponseFailedInner `json:"failed,omitempty"`
+	Action               *string                                            `json:"action,omitempty"`
+	Succeeded            []string                                           `json:"succeeded,omitempty"`
+	Failed               []ChangeCommerceProductState200ResponseFailedInner `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ChangeCommerceProductState200Response ChangeCommerceProductState200Response
 
 // NewChangeCommerceProductState200Response instantiates a new ChangeCommerceProductState200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ChangeCommerceProductState200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ChangeCommerceProductState200Response) UnmarshalJSON(data []byte) (err error) {
+	varChangeCommerceProductState200Response := _ChangeCommerceProductState200Response{}
+
+	err = json.Unmarshal(data, &varChangeCommerceProductState200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ChangeCommerceProductState200Response(varChangeCommerceProductState200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "succeeded")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableChangeCommerceProductState200Response struct {

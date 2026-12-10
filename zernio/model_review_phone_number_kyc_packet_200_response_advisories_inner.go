@@ -22,8 +22,11 @@ var _ MappedNullable = &ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner{}
 type ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner struct {
 	RequirementId *string `json:"requirementId,omitempty"`
 	// One short plain-language concern about that requirement's document.
-	Concern *string `json:"concern,omitempty"`
+	Concern              *string `json:"concern,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner
 
 // NewReviewPhoneNumberKycPacket200ResponseAdvisoriesInner instantiates a new ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner) ToMap() (map[strin
 	if !IsNil(o.Concern) {
 		toSerialize["concern"] = o.Concern
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner) UnmarshalJSON(data []byte) (err error) {
+	varReviewPhoneNumberKycPacket200ResponseAdvisoriesInner := _ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner{}
+
+	err = json.Unmarshal(data, &varReviewPhoneNumberKycPacket200ResponseAdvisoriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReviewPhoneNumberKycPacket200ResponseAdvisoriesInner(varReviewPhoneNumberKycPacket200ResponseAdvisoriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "concern")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReviewPhoneNumberKycPacket200ResponseAdvisoriesInner struct {

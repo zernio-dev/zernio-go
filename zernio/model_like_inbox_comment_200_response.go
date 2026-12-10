@@ -28,9 +28,12 @@ type LikeInboxComment200Response struct {
 	// LinkedIn only: the account already had this exact reaction, so nothing was created
 	AlreadyReacted *bool `json:"alreadyReacted,omitempty"`
 	// LinkedIn only: the reaction type now in effect
-	ReactionType *string `json:"reactionType,omitempty"`
-	Platform     *string `json:"platform,omitempty"`
+	ReactionType         *string `json:"reactionType,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LikeInboxComment200Response LikeInboxComment200Response
 
 // NewLikeInboxComment200Response instantiates a new LikeInboxComment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -304,7 +307,39 @@ func (o LikeInboxComment200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LikeInboxComment200Response) UnmarshalJSON(data []byte) (err error) {
+	varLikeInboxComment200Response := _LikeInboxComment200Response{}
+
+	err = json.Unmarshal(data, &varLikeInboxComment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LikeInboxComment200Response(varLikeInboxComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "liked")
+		delete(additionalProperties, "likeUri")
+		delete(additionalProperties, "alreadyReacted")
+		delete(additionalProperties, "reactionType")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLikeInboxComment200Response struct {

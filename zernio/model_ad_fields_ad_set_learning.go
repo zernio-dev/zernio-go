@@ -21,10 +21,13 @@ var _ MappedNullable = &AdFieldsAdSetLearning{}
 
 // AdFieldsAdSetLearning Meta learning phase of the parent ad set.
 type AdFieldsAdSetLearning struct {
-	Status        *string    `json:"status,omitempty"`
-	LastSigEditAt *time.Time `json:"lastSigEditAt,omitempty"`
-	CheckedAt     *time.Time `json:"checkedAt,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	LastSigEditAt        *time.Time `json:"lastSigEditAt,omitempty"`
+	CheckedAt            *time.Time `json:"checkedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsAdSetLearning AdFieldsAdSetLearning
 
 // NewAdFieldsAdSetLearning instantiates a new AdFieldsAdSetLearning object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o AdFieldsAdSetLearning) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CheckedAt) {
 		toSerialize["checkedAt"] = o.CheckedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsAdSetLearning) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsAdSetLearning := _AdFieldsAdSetLearning{}
+
+	err = json.Unmarshal(data, &varAdFieldsAdSetLearning)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsAdSetLearning(varAdFieldsAdSetLearning)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "lastSigEditAt")
+		delete(additionalProperties, "checkedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsAdSetLearning struct {

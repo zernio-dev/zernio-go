@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,8 +30,9 @@ type CalendarEventParticipantsInner struct {
 	// A room or equipment address.
 	Resource *bool `json:"resource,omitempty"`
 	// This guest is the connected mailbox.
-	Self      *bool `json:"self,omitempty"`
-	Organizer *bool `json:"organizer,omitempty"`
+	Self                 *bool `json:"self,omitempty"`
+	Organizer            *bool `json:"organizer,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CalendarEventParticipantsInner CalendarEventParticipantsInner
@@ -346,6 +346,11 @@ func (o CalendarEventParticipantsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Organizer) {
 		toSerialize["organizer"] = o.Organizer
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -373,15 +378,27 @@ func (o *CalendarEventParticipantsInner) UnmarshalJSON(data []byte) (err error) 
 
 	varCalendarEventParticipantsInner := _CalendarEventParticipantsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCalendarEventParticipantsInner)
+	err = json.Unmarshal(data, &varCalendarEventParticipantsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CalendarEventParticipantsInner(varCalendarEventParticipantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "comment")
+		delete(additionalProperties, "optional")
+		delete(additionalProperties, "resource")
+		delete(additionalProperties, "self")
+		delete(additionalProperties, "organizer")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

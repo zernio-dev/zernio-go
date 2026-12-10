@@ -20,8 +20,11 @@ var _ MappedNullable = &WebhookPayloadWorkflowRunConversation{}
 
 // WebhookPayloadWorkflowRunConversation Null while a comment-triggered run has not sent the private reply that opens its conversation.
 type WebhookPayloadWorkflowRunConversation struct {
-	Id *string `json:"id,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadWorkflowRunConversation WebhookPayloadWorkflowRunConversation
 
 // NewWebhookPayloadWorkflowRunConversation instantiates a new WebhookPayloadWorkflowRunConversation object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o WebhookPayloadWorkflowRunConversation) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Id) {
 		toSerialize["id"] = o.Id
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadWorkflowRunConversation) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadWorkflowRunConversation := _WebhookPayloadWorkflowRunConversation{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadWorkflowRunConversation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadWorkflowRunConversation(varWebhookPayloadWorkflowRunConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadWorkflowRunConversation struct {

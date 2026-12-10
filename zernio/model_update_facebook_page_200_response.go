@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateFacebookPage200Response{}
 
 // UpdateFacebookPage200Response struct for UpdateFacebookPage200Response
 type UpdateFacebookPage200Response struct {
-	Message      *string                                                `json:"message,omitempty"`
-	SelectedPage *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"selectedPage,omitempty"`
+	Message              *string                                                `json:"message,omitempty"`
+	SelectedPage         *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"selectedPage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateFacebookPage200Response UpdateFacebookPage200Response
 
 // NewUpdateFacebookPage200Response instantiates a new UpdateFacebookPage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateFacebookPage200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SelectedPage) {
 		toSerialize["selectedPage"] = o.SelectedPage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateFacebookPage200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateFacebookPage200Response := _UpdateFacebookPage200Response{}
+
+	err = json.Unmarshal(data, &varUpdateFacebookPage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateFacebookPage200Response(varUpdateFacebookPage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "selectedPage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateFacebookPage200Response struct {

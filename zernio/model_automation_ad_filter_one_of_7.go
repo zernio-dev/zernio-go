@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationAdFilterOneOf7{}
 
 // AutomationAdFilterOneOf7 Picks or leaves out search terms by Google's status: added as a keyword, excluded as a negative, both, or neither. Search term subjects only.
 type AutomationAdFilterOneOf7 struct {
-	Field  string   `json:"field"`
-	Op     string   `json:"op"`
-	Values []string `json:"values"`
+	Field                string   `json:"field"`
+	Op                   string   `json:"op"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAdFilterOneOf7 AutomationAdFilterOneOf7
@@ -134,6 +134,11 @@ func (o AutomationAdFilterOneOf7) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationAdFilterOneOf7) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAdFilterOneOf7 := _AutomationAdFilterOneOf7{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAdFilterOneOf7)
+	err = json.Unmarshal(data, &varAutomationAdFilterOneOf7)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAdFilterOneOf7(varAutomationAdFilterOneOf7)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

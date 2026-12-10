@@ -29,14 +29,17 @@ type ListWorkflowExecutions200ResponseExecutionsInner struct {
 	Variables          map[string]interface{} `json:"variables,omitempty"`
 	PlatformIdentifier *string                `json:"platformIdentifier,omitempty"`
 	// Null only while a comment-triggered run has not sent its private reply yet.
-	ConversationId NullableString `json:"conversationId,omitempty"`
-	StepCount      *int32         `json:"stepCount,omitempty"`
-	LastError      NullableString `json:"lastError,omitempty"`
-	ResumeAt       NullableTime   `json:"resumeAt,omitempty"`
-	CreatedAt      *time.Time     `json:"createdAt,omitempty"`
-	UpdatedAt      *time.Time     `json:"updatedAt,omitempty"`
-	CompletedAt    NullableTime   `json:"completedAt,omitempty"`
+	ConversationId       NullableString `json:"conversationId,omitempty"`
+	StepCount            *int32         `json:"stepCount,omitempty"`
+	LastError            NullableString `json:"lastError,omitempty"`
+	ResumeAt             NullableTime   `json:"resumeAt,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time     `json:"updatedAt,omitempty"`
+	CompletedAt          NullableTime   `json:"completedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowExecutions200ResponseExecutionsInner ListWorkflowExecutions200ResponseExecutionsInner
 
 // NewListWorkflowExecutions200ResponseExecutionsInner instantiates a new ListWorkflowExecutions200ResponseExecutionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -575,7 +578,45 @@ func (o ListWorkflowExecutions200ResponseExecutionsInner) ToMap() (map[string]in
 	if o.CompletedAt.IsSet() {
 		toSerialize["completedAt"] = o.CompletedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowExecutions200ResponseExecutionsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowExecutions200ResponseExecutionsInner := _ListWorkflowExecutions200ResponseExecutionsInner{}
+
+	err = json.Unmarshal(data, &varListWorkflowExecutions200ResponseExecutionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowExecutions200ResponseExecutionsInner(varListWorkflowExecutions200ResponseExecutionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "currentNodeId")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "variables")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "stepCount")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "resumeAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "completedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowExecutions200ResponseExecutionsInner struct {

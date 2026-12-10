@@ -30,7 +30,10 @@ type CustomConversion struct {
 	IsArchived *bool          `json:"isArchived,omitempty"`
 	// Value Meta assigns a conversion that carries none, in the ad account's currency.
 	DefaultConversionValue NullableFloat32 `json:"defaultConversionValue,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _CustomConversion CustomConversion
 
 // NewCustomConversion instantiates a new CustomConversion object
 // This constructor will assign default values to properties that have it defined,
@@ -349,7 +352,39 @@ func (o CustomConversion) ToMap() (map[string]interface{}, error) {
 	if o.DefaultConversionValue.IsSet() {
 		toSerialize["defaultConversionValue"] = o.DefaultConversionValue.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CustomConversion) UnmarshalJSON(data []byte) (err error) {
+	varCustomConversion := _CustomConversion{}
+
+	err = json.Unmarshal(data, &varCustomConversion)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CustomConversion(varCustomConversion)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "rule")
+		delete(additionalProperties, "customEventType")
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "isArchived")
+		delete(additionalProperties, "defaultConversionValue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCustomConversion struct {

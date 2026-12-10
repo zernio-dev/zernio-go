@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type GetTopupInvoice200Response struct {
 	// Tax charged on top of amountCents.
 	TaxCents int32 `json:"taxCents"`
 	// What the card was charged, tax included.
-	ChargedCents int32 `json:"chargedCents"`
+	ChargedCents         int32 `json:"chargedCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetTopupInvoice200Response GetTopupInvoice200Response
@@ -251,6 +251,11 @@ func (o GetTopupInvoice200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["amountCents"] = o.AmountCents
 	toSerialize["taxCents"] = o.TaxCents
 	toSerialize["chargedCents"] = o.ChargedCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,26 @@ func (o *GetTopupInvoice200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetTopupInvoice200Response := _GetTopupInvoice200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetTopupInvoice200Response)
+	err = json.Unmarshal(data, &varGetTopupInvoice200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetTopupInvoice200Response(varGetTopupInvoice200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "pdfUrl")
+		delete(additionalProperties, "pageUrl")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "taxCents")
+		delete(additionalProperties, "chargedCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

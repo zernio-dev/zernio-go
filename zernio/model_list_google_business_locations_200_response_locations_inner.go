@@ -33,8 +33,11 @@ type ListGoogleBusinessLocations200ResponseLocationsInner struct {
 	// Business category
 	Category *string `json:"category,omitempty"`
 	// Store code set on the location in Google Business Profile (if any)
-	StoreCode *string `json:"storeCode,omitempty"`
+	StoreCode            *string `json:"storeCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessLocations200ResponseLocationsInner ListGoogleBusinessLocations200ResponseLocationsInner
 
 // NewListGoogleBusinessLocations200ResponseLocationsInner instantiates a new ListGoogleBusinessLocations200ResponseLocationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -308,7 +311,39 @@ func (o ListGoogleBusinessLocations200ResponseLocationsInner) ToMap() (map[strin
 	if !IsNil(o.StoreCode) {
 		toSerialize["storeCode"] = o.StoreCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessLocations200ResponseLocationsInner) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessLocations200ResponseLocationsInner := _ListGoogleBusinessLocations200ResponseLocationsInner{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessLocations200ResponseLocationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessLocations200ResponseLocationsInner(varListGoogleBusinessLocations200ResponseLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "storeCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessLocations200ResponseLocationsInner struct {

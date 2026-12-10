@@ -23,8 +23,11 @@ type GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory struct
 	// Category resource name
 	Name *string `json:"name,omitempty"`
 	// Human-readable category name
-	DisplayName *string `json:"displayName,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory
 
 // NewGetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory instantiates a new GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory) To
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory := _GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory(varGetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseCategoriesPrimaryCategory struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateCrmActivity201Response{}
 
 // CreateCrmActivity201Response struct for CreateCrmActivity201Response
 type CreateCrmActivity201Response struct {
-	Activity CrmActivity `json:"activity"`
+	Activity             CrmActivity `json:"activity"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCrmActivity201Response CreateCrmActivity201Response
@@ -80,6 +80,11 @@ func (o CreateCrmActivity201Response) MarshalJSON() ([]byte, error) {
 func (o CreateCrmActivity201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["activity"] = o.Activity
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateCrmActivity201Response) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCrmActivity201Response := _CreateCrmActivity201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCrmActivity201Response)
+	err = json.Unmarshal(data, &varCreateCrmActivity201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCrmActivity201Response(varCreateCrmActivity201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "activity")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

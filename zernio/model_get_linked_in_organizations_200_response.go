@@ -20,8 +20,11 @@ var _ MappedNullable = &GetLinkedInOrganizations200Response{}
 
 // GetLinkedInOrganizations200Response struct for GetLinkedInOrganizations200Response
 type GetLinkedInOrganizations200Response struct {
-	Organizations []GetLinkedInOrganizations200ResponseOrganizationsInner `json:"organizations,omitempty"`
+	Organizations        []GetLinkedInOrganizations200ResponseOrganizationsInner `json:"organizations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInOrganizations200Response GetLinkedInOrganizations200Response
 
 // NewGetLinkedInOrganizations200Response instantiates a new GetLinkedInOrganizations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetLinkedInOrganizations200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Organizations) {
 		toSerialize["organizations"] = o.Organizations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInOrganizations200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInOrganizations200Response := _GetLinkedInOrganizations200Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInOrganizations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInOrganizations200Response(varGetLinkedInOrganizations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "organizations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInOrganizations200Response struct {

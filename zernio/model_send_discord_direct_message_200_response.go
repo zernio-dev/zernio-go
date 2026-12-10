@@ -26,11 +26,14 @@ type SendDiscordDirectMessage200Response struct {
 	// DM channel snowflake (Discord auto-creates one per recipient pair)
 	ChannelId *string `json:"channelId,omitempty"`
 	// Direct link to the message, using Discord's @me path for DMs
-	Url       *string                                       `json:"url,omitempty"`
-	Timestamp *time.Time                                    `json:"timestamp,omitempty"`
-	Recipient *SendDiscordDirectMessage200ResponseRecipient `json:"recipient,omitempty"`
-	Account   *SendDiscordDirectMessage200ResponseAccount   `json:"account,omitempty"`
+	Url                  *string                                       `json:"url,omitempty"`
+	Timestamp            *time.Time                                    `json:"timestamp,omitempty"`
+	Recipient            *SendDiscordDirectMessage200ResponseRecipient `json:"recipient,omitempty"`
+	Account              *SendDiscordDirectMessage200ResponseAccount   `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendDiscordDirectMessage200Response SendDiscordDirectMessage200Response
 
 // NewSendDiscordDirectMessage200Response instantiates a new SendDiscordDirectMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -269,7 +272,38 @@ func (o SendDiscordDirectMessage200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendDiscordDirectMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendDiscordDirectMessage200Response := _SendDiscordDirectMessage200Response{}
+
+	err = json.Unmarshal(data, &varSendDiscordDirectMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendDiscordDirectMessage200Response(varSendDiscordDirectMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "recipient")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendDiscordDirectMessage200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -67,7 +66,8 @@ type SendInboxMessageRequest struct {
 	ReplyTo  *string                                       `json:"replyTo,omitempty"`
 	Location *CreateInboxConversationRequestHeaderLocation `json:"location,omitempty"`
 	// WhatsApp-only. Send one or more contact cards.
-	Contacts []SendInboxMessageRequestContactsInner `json:"contacts,omitempty"`
+	Contacts             []SendInboxMessageRequestContactsInner `json:"contacts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequest SendInboxMessageRequest
@@ -969,6 +969,11 @@ func (o SendInboxMessageRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Contacts) {
 		toSerialize["contacts"] = o.Contacts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -996,15 +1001,44 @@ func (o *SendInboxMessageRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendInboxMessageRequest := _SendInboxMessageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequest)
+	err = json.Unmarshal(data, &varSendInboxMessageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequest(varSendInboxMessageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "attachmentUrl")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "linkPreview")
+		delete(additionalProperties, "attachmentType")
+		delete(additionalProperties, "attachmentName")
+		delete(additionalProperties, "voiceNote")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "cc")
+		delete(additionalProperties, "effect")
+		delete(additionalProperties, "contactCard")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "sharedMediaId")
+		delete(additionalProperties, "sticker")
+		delete(additionalProperties, "quickReplies")
+		delete(additionalProperties, "buttons")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "interactive")
+		delete(additionalProperties, "replyMarkup")
+		delete(additionalProperties, "messagingType")
+		delete(additionalProperties, "messageTag")
+		delete(additionalProperties, "replyTo")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "contacts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &BulkDeletePosts400ResponseOneOf{}
 
 // BulkDeletePosts400ResponseOneOf struct for BulkDeletePosts400ResponseOneOf
 type BulkDeletePosts400ResponseOneOf struct {
-	Error             string   `json:"error"`
-	UnauthorizedPosts []string `json:"unauthorizedPosts"`
-	PublishedPosts    []string `json:"publishedPosts"`
-	ValidPosts        []string `json:"validPosts"`
+	Error                string   `json:"error"`
+	UnauthorizedPosts    []string `json:"unauthorizedPosts"`
+	PublishedPosts       []string `json:"publishedPosts"`
+	ValidPosts           []string `json:"validPosts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BulkDeletePosts400ResponseOneOf BulkDeletePosts400ResponseOneOf
@@ -161,6 +161,11 @@ func (o BulkDeletePosts400ResponseOneOf) ToMap() (map[string]interface{}, error)
 	toSerialize["unauthorizedPosts"] = o.UnauthorizedPosts
 	toSerialize["publishedPosts"] = o.PublishedPosts
 	toSerialize["validPosts"] = o.ValidPosts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *BulkDeletePosts400ResponseOneOf) UnmarshalJSON(data []byte) (err error)
 
 	varBulkDeletePosts400ResponseOneOf := _BulkDeletePosts400ResponseOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBulkDeletePosts400ResponseOneOf)
+	err = json.Unmarshal(data, &varBulkDeletePosts400ResponseOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BulkDeletePosts400ResponseOneOf(varBulkDeletePosts400ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "unauthorizedPosts")
+		delete(additionalProperties, "publishedPosts")
+		delete(additionalProperties, "validPosts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

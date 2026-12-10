@@ -52,8 +52,11 @@ type GetAdAccountLiveEntities200ResponseAdSetsInner struct {
 	Targeting *map[string]interface{}                   `json:"targeting,omitempty"`
 	Schedule  *ListAdSets200ResponseAdSetsInnerSchedule `json:"schedule,omitempty"`
 	// Meta only. The ad set's dayparting (`adset_schedule`) in the `platformSpecificData.adSchedule` shape, one window per day (a window Meta stores off the hour is widened to whole hours). Null when the ad set runs around the clock. Absent on TikTok.
-	AdSchedule []MetaAdScheduleInner `json:"adSchedule,omitempty"`
+	AdSchedule           []MetaAdScheduleInner `json:"adSchedule,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountLiveEntities200ResponseAdSetsInner GetAdAccountLiveEntities200ResponseAdSetsInner
 
 // NewGetAdAccountLiveEntities200ResponseAdSetsInner instantiates a new GetAdAccountLiveEntities200ResponseAdSetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -880,7 +883,51 @@ func (o GetAdAccountLiveEntities200ResponseAdSetsInner) ToMap() (map[string]inte
 	if o.AdSchedule != nil {
 		toSerialize["adSchedule"] = o.AdSchedule
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountLiveEntities200ResponseAdSetsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountLiveEntities200ResponseAdSetsInner := _GetAdAccountLiveEntities200ResponseAdSetsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountLiveEntities200ResponseAdSetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountLiveEntities200ResponseAdSetsInner(varGetAdAccountLiveEntities200ResponseAdSetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platformAdSetStatus")
+		delete(additionalProperties, "configuredStatus")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "dailyBudget")
+		delete(additionalProperties, "lifetimeBudget")
+		delete(additionalProperties, "budgetMode")
+		delete(additionalProperties, "budgetRemaining")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "billingEvent")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "adSchedule")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountLiveEntities200ResponseAdSetsInner struct {

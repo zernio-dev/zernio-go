@@ -26,8 +26,11 @@ type WebhookPayloadCommerceOrderResource struct {
 	// Zernio order status at the time of the change. Null on commerce.order.refunded from Shopify, and on WooCommerce refunds.
 	Status NullableCommerceOrderStatus `json:"status,omitempty"`
 	// Raw platform status, e.g. UNFULFILLED on Shopify or processing on WooCommerce.
-	PlatformStatus NullableString `json:"platformStatus,omitempty"`
+	PlatformStatus       NullableString `json:"platformStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommerceOrderResource WebhookPayloadCommerceOrderResource
 
 // NewWebhookPayloadCommerceOrderResource instantiates a new WebhookPayloadCommerceOrderResource object
 // This constructor will assign default values to properties that have it defined,
@@ -218,7 +221,36 @@ func (o WebhookPayloadCommerceOrderResource) ToMap() (map[string]interface{}, er
 	if o.PlatformStatus.IsSet() {
 		toSerialize["platformStatus"] = o.PlatformStatus.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommerceOrderResource) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommerceOrderResource := _WebhookPayloadCommerceOrderResource{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommerceOrderResource)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommerceOrderResource(varWebhookPayloadCommerceOrderResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommerceOrderResource struct {

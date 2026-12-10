@@ -36,8 +36,11 @@ type GetEventsOverviewDaily200ResponseDaysInner struct {
 	// Events matched to an ad campaign.
 	Matched *int32 `json:"matched,omitempty"`
 	// The day's stored events per event name.
-	ByEvent map[string]int32 `json:"byEvent,omitempty"`
+	ByEvent              map[string]int32 `json:"byEvent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseDaysInner GetEventsOverviewDaily200ResponseDaysInner
 
 // NewGetEventsOverviewDaily200ResponseDaysInner instantiates a new GetEventsOverviewDaily200ResponseDaysInner object
 // This constructor will assign default values to properties that have it defined,
@@ -381,7 +384,41 @@ func (o GetEventsOverviewDaily200ResponseDaysInner) ToMap() (map[string]interfac
 	if !IsNil(o.ByEvent) {
 		toSerialize["byEvent"] = o.ByEvent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseDaysInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseDaysInner := _GetEventsOverviewDaily200ResponseDaysInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseDaysInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseDaysInner(varGetEventsOverviewDaily200ResponseDaysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "accepted")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "valueSent")
+		delete(additionalProperties, "fromAds")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "byEvent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseDaysInner struct {

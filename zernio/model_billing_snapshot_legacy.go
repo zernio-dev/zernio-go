@@ -20,8 +20,11 @@ var _ MappedNullable = &BillingSnapshotLegacy{}
 
 // BillingSnapshotLegacy Deprecated plan entitlements (Stripe only); absent for usage-based accounts.
 type BillingSnapshotLegacy struct {
-	Limits *BillingSnapshotLegacyLimits `json:"limits,omitempty"`
+	Limits               *BillingSnapshotLegacyLimits `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshotLegacy BillingSnapshotLegacy
 
 // NewBillingSnapshotLegacy instantiates a new BillingSnapshotLegacy object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o BillingSnapshotLegacy) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotLegacy) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotLegacy := _BillingSnapshotLegacy{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotLegacy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotLegacy(varBillingSnapshotLegacy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotLegacy struct {

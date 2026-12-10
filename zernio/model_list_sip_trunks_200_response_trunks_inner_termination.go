@@ -20,9 +20,12 @@ var _ MappedNullable = &ListSipTrunks200ResponseTrunksInnerTermination{}
 
 // ListSipTrunks200ResponseTrunksInnerTermination struct for ListSipTrunks200ResponseTrunksInnerTermination
 type ListSipTrunks200ResponseTrunksInnerTermination struct {
-	Uri      *string `json:"uri,omitempty"`
-	Username *string `json:"username,omitempty"`
+	Uri                  *string `json:"uri,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSipTrunks200ResponseTrunksInnerTermination ListSipTrunks200ResponseTrunksInnerTermination
 
 // NewListSipTrunks200ResponseTrunksInnerTermination instantiates a new ListSipTrunks200ResponseTrunksInnerTermination object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListSipTrunks200ResponseTrunksInnerTermination) ToMap() (map[string]inte
 	if !IsNil(o.Username) {
 		toSerialize["username"] = o.Username
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSipTrunks200ResponseTrunksInnerTermination) UnmarshalJSON(data []byte) (err error) {
+	varListSipTrunks200ResponseTrunksInnerTermination := _ListSipTrunks200ResponseTrunksInnerTermination{}
+
+	err = json.Unmarshal(data, &varListSipTrunks200ResponseTrunksInnerTermination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSipTrunks200ResponseTrunksInnerTermination(varListSipTrunks200ResponseTrunksInnerTermination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uri")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSipTrunks200ResponseTrunksInnerTermination struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type SetWhatsAppConversationalAutomationRequest struct {
 	// Slash commands shown when a person types `/`. Names are unique, letters, digits and underscores, without the slash.
 	Commands []WhatsAppConversationalAutomationCommandsInner `json:"commands,omitempty"`
 	// WhatsApp account ID
-	AccountId string `json:"accountId"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetWhatsAppConversationalAutomationRequest SetWhatsAppConversationalAutomationRequest
@@ -192,6 +192,11 @@ func (o SetWhatsAppConversationalAutomationRequest) ToMap() (map[string]interfac
 		toSerialize["commands"] = o.Commands
 	}
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *SetWhatsAppConversationalAutomationRequest) UnmarshalJSON(data []byte) 
 
 	varSetWhatsAppConversationalAutomationRequest := _SetWhatsAppConversationalAutomationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetWhatsAppConversationalAutomationRequest)
+	err = json.Unmarshal(data, &varSetWhatsAppConversationalAutomationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetWhatsAppConversationalAutomationRequest(varSetWhatsAppConversationalAutomationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enable_welcome_message")
+		delete(additionalProperties, "prompts")
+		delete(additionalProperties, "commands")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

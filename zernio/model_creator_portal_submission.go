@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -46,7 +45,8 @@ type CreatorPortalSubmission struct {
 	Flags          []string     `json:"flags"`
 	TrackingEndsAt NullableTime `json:"trackingEndsAt"`
 	// The approved draft this post publishes.
-	DraftId NullableString `json:"draftId"`
+	DraftId              NullableString `json:"draftId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalSubmission CreatorPortalSubmission
@@ -534,6 +534,11 @@ func (o CreatorPortalSubmission) ToMap() (map[string]interface{}, error) {
 	toSerialize["flags"] = o.Flags
 	toSerialize["trackingEndsAt"] = o.TrackingEndsAt.Get()
 	toSerialize["draftId"] = o.DraftId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -577,15 +582,36 @@ func (o *CreatorPortalSubmission) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalSubmission := _CreatorPortalSubmission{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalSubmission)
+	err = json.Unmarshal(data, &varCreatorPortalSubmission)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalSubmission(varCreatorPortalSubmission)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "hasSparkCode")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "engagements")
+		delete(additionalProperties, "viewsFromAds")
+		delete(additionalProperties, "earnedCents")
+		delete(additionalProperties, "viewBonusCents")
+		delete(additionalProperties, "rejectReason")
+		delete(additionalProperties, "flags")
+		delete(additionalProperties, "trackingEndsAt")
+		delete(additionalProperties, "draftId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

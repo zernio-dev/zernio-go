@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type ConnectLineCredentialsRequest struct {
 	// Required state formatted as {userId}-{profileId}. Get userId from GET /v1/users and profileId from GET /v1/profiles.
 	State string `json:"state"`
 	// Optional URL to redirect to after a successful connection.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectLineCredentialsRequest ConnectLineCredentialsRequest
@@ -174,6 +174,11 @@ func (o ConnectLineCredentialsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *ConnectLineCredentialsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varConnectLineCredentialsRequest := _ConnectLineCredentialsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectLineCredentialsRequest)
+	err = json.Unmarshal(data, &varConnectLineCredentialsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectLineCredentialsRequest(varConnectLineCredentialsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "channelSecret")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

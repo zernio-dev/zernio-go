@@ -34,9 +34,12 @@ type ListAdAudiences200ResponseAudiencesInner struct {
 	Platform *string               `json:"platform,omitempty"`
 	Size     *int32                `json:"size,omitempty"`
 	// Who the audience contains, in one line (e.g. '1% lookalike of Customers in US' or 'All website visitors, last 30 days'). Meta only.
-	Summary *string `json:"summary,omitempty"`
-	Status  *string `json:"status,omitempty"`
+	Summary              *string `json:"summary,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdAudiences200ResponseAudiencesInner ListAdAudiences200ResponseAudiencesInner
 
 // NewListAdAudiences200ResponseAudiencesInner instantiates a new ListAdAudiences200ResponseAudiencesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -472,7 +475,43 @@ func (o ListAdAudiences200ResponseAudiencesInner) ToMap() (map[string]interface{
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdAudiences200ResponseAudiencesInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdAudiences200ResponseAudiencesInner := _ListAdAudiences200ResponseAudiencesInner{}
+
+	err = json.Unmarshal(data, &varListAdAudiences200ResponseAudiencesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdAudiences200ResponseAudiencesInner(varListAdAudiences200ResponseAudiencesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platformAudienceId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "spec")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdAudiences200ResponseAudiencesInner struct {

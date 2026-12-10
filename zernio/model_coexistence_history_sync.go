@@ -26,8 +26,11 @@ type CoexistenceHistorySync struct {
 	// The id of the last history request Meta accepted, kept across reconnects. Quote it in a Meta support case.
 	RequestId NullableString `json:"requestId,omitempty"`
 	// When Meta refused the latest request. Null when it was accepted.
-	RefusedAt NullableTime `json:"refusedAt,omitempty"`
+	RefusedAt            NullableTime `json:"refusedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CoexistenceHistorySync CoexistenceHistorySync
 
 // NewCoexistenceHistorySync instantiates a new CoexistenceHistorySync object
 // This constructor will assign default values to properties that have it defined,
@@ -183,7 +186,35 @@ func (o CoexistenceHistorySync) ToMap() (map[string]interface{}, error) {
 	if o.RefusedAt.IsSet() {
 		toSerialize["refusedAt"] = o.RefusedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CoexistenceHistorySync) UnmarshalJSON(data []byte) (err error) {
+	varCoexistenceHistorySync := _CoexistenceHistorySync{}
+
+	err = json.Unmarshal(data, &varCoexistenceHistorySync)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CoexistenceHistorySync(varCoexistenceHistorySync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "refusedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCoexistenceHistorySync struct {

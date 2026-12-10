@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &AmazonSponsoredBrandsAdDataAllOfAdOneOf{}
 
 // AmazonSponsoredBrandsAdDataAllOfAdOneOf struct for AmazonSponsoredBrandsAdDataAllOfAdOneOf
 type AmazonSponsoredBrandsAdDataAllOfAdOneOf struct {
-	Format           string                                              `json:"format"`
-	BrandName        string                                              `json:"brandName"`
-	BrandLogoAssetId *string                                             `json:"brandLogoAssetId,omitempty"`
-	Title            *string                                             `json:"title,omitempty"`
-	Asins            []string                                            `json:"asins"`
-	LandingPage      *AmazonSponsoredBrandsAdDataAllOfAdOneOfLandingPage `json:"landingPage,omitempty"`
+	Format               string                                              `json:"format"`
+	BrandName            string                                              `json:"brandName"`
+	BrandLogoAssetId     *string                                             `json:"brandLogoAssetId,omitempty"`
+	Title                *string                                             `json:"title,omitempty"`
+	Asins                []string                                            `json:"asins"`
+	LandingPage          *AmazonSponsoredBrandsAdDataAllOfAdOneOfLandingPage `json:"landingPage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsAdDataAllOfAdOneOf AmazonSponsoredBrandsAdDataAllOfAdOneOf
@@ -242,6 +242,11 @@ func (o AmazonSponsoredBrandsAdDataAllOfAdOneOf) ToMap() (map[string]interface{}
 	if !IsNil(o.LandingPage) {
 		toSerialize["landingPage"] = o.LandingPage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -271,15 +276,25 @@ func (o *AmazonSponsoredBrandsAdDataAllOfAdOneOf) UnmarshalJSON(data []byte) (er
 
 	varAmazonSponsoredBrandsAdDataAllOfAdOneOf := _AmazonSponsoredBrandsAdDataAllOfAdOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsAdDataAllOfAdOneOf)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsAdDataAllOfAdOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsAdDataAllOfAdOneOf(varAmazonSponsoredBrandsAdDataAllOfAdOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "brandLogoAssetId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "asins")
+		delete(additionalProperties, "landingPage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

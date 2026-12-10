@@ -20,9 +20,12 @@ var _ MappedNullable = &GetEventsAccuracy200Response{}
 
 // GetEventsAccuracy200Response struct for GetEventsAccuracy200Response
 type GetEventsAccuracy200Response struct {
-	Period       *string                                         `json:"period,omitempty"`
-	Destinations []GetEventsAccuracy200ResponseDestinationsInner `json:"destinations,omitempty"`
+	Period               *string                                         `json:"period,omitempty"`
+	Destinations         []GetEventsAccuracy200ResponseDestinationsInner `json:"destinations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsAccuracy200Response GetEventsAccuracy200Response
 
 // NewGetEventsAccuracy200Response instantiates a new GetEventsAccuracy200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetEventsAccuracy200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsAccuracy200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsAccuracy200Response := _GetEventsAccuracy200Response{}
+
+	err = json.Unmarshal(data, &varGetEventsAccuracy200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsAccuracy200Response(varGetEventsAccuracy200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "destinations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsAccuracy200Response struct {

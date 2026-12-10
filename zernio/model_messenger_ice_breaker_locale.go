@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &MessengerIceBreakerLocale{}
 // MessengerIceBreakerLocale struct for MessengerIceBreakerLocale
 type MessengerIceBreakerLocale struct {
 	// Meta locale, e.g. `default`, `en_US`.
-	Locale        string                                        `json:"locale"`
-	CallToActions []MessengerIceBreakerLocaleCallToActionsInner `json:"call_to_actions"`
+	Locale               string                                        `json:"locale"`
+	CallToActions        []MessengerIceBreakerLocaleCallToActionsInner `json:"call_to_actions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MessengerIceBreakerLocale MessengerIceBreakerLocale
@@ -108,6 +108,11 @@ func (o MessengerIceBreakerLocale) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["locale"] = o.Locale
 	toSerialize["call_to_actions"] = o.CallToActions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *MessengerIceBreakerLocale) UnmarshalJSON(data []byte) (err error) {
 
 	varMessengerIceBreakerLocale := _MessengerIceBreakerLocale{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMessengerIceBreakerLocale)
+	err = json.Unmarshal(data, &varMessengerIceBreakerLocale)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MessengerIceBreakerLocale(varMessengerIceBreakerLocale)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "call_to_actions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

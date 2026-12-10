@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpsertCommerceMarketingActivityRequestUtm{}
 
 // UpsertCommerceMarketingActivityRequestUtm struct for UpsertCommerceMarketingActivityRequestUtm
 type UpsertCommerceMarketingActivityRequestUtm struct {
-	Campaign string `json:"campaign"`
-	Source   string `json:"source"`
-	Medium   string `json:"medium"`
+	Campaign             string `json:"campaign"`
+	Source               string `json:"source"`
+	Medium               string `json:"medium"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpsertCommerceMarketingActivityRequestUtm UpsertCommerceMarketingActivityRequestUtm
@@ -134,6 +134,11 @@ func (o UpsertCommerceMarketingActivityRequestUtm) ToMap() (map[string]interface
 	toSerialize["campaign"] = o.Campaign
 	toSerialize["source"] = o.Source
 	toSerialize["medium"] = o.Medium
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *UpsertCommerceMarketingActivityRequestUtm) UnmarshalJSON(data []byte) (
 
 	varUpsertCommerceMarketingActivityRequestUtm := _UpsertCommerceMarketingActivityRequestUtm{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpsertCommerceMarketingActivityRequestUtm)
+	err = json.Unmarshal(data, &varUpsertCommerceMarketingActivityRequestUtm)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpsertCommerceMarketingActivityRequestUtm(varUpsertCommerceMarketingActivityRequestUtm)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "medium")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

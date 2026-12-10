@@ -20,12 +20,15 @@ var _ MappedNullable = &ConnectKlaviyoCredentials200Response{}
 
 // ConnectKlaviyoCredentials200Response struct for ConnectKlaviyoCredentials200Response
 type ConnectKlaviyoCredentials200Response struct {
-	AccountId        *string `json:"accountId,omitempty"`
-	KlaviyoAccountId *string `json:"klaviyoAccountId,omitempty"`
-	TestAccount      *bool   `json:"testAccount,omitempty"`
-	AccountName      *string `json:"accountName,omitempty"`
-	RedirectUrl      *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	KlaviyoAccountId     *string `json:"klaviyoAccountId,omitempty"`
+	TestAccount          *bool   `json:"testAccount,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectKlaviyoCredentials200Response ConnectKlaviyoCredentials200Response
 
 // NewConnectKlaviyoCredentials200Response instantiates a new ConnectKlaviyoCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ConnectKlaviyoCredentials200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectKlaviyoCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectKlaviyoCredentials200Response := _ConnectKlaviyoCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectKlaviyoCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectKlaviyoCredentials200Response(varConnectKlaviyoCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "klaviyoAccountId")
+		delete(additionalProperties, "testAccount")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectKlaviyoCredentials200Response struct {

@@ -24,8 +24,11 @@ type GetAdPreviews200ResponsePreviewsInner struct {
 	// The network's <iframe> snippet; null when it returned no preview.
 	Html NullableString `json:"html,omitempty"`
 	// Pinterest only: the preview page the iframe loads.
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdPreviews200ResponsePreviewsInner GetAdPreviews200ResponsePreviewsInner
 
 // NewGetAdPreviews200ResponsePreviewsInner instantiates a new GetAdPreviews200ResponsePreviewsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o GetAdPreviews200ResponsePreviewsInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdPreviews200ResponsePreviewsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdPreviews200ResponsePreviewsInner := _GetAdPreviews200ResponsePreviewsInner{}
+
+	err = json.Unmarshal(data, &varGetAdPreviews200ResponsePreviewsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdPreviews200ResponsePreviewsInner(varGetAdPreviews200ResponsePreviewsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdPreviews200ResponsePreviewsInner struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &GetValueRuleSet200Response{}
 
 // GetValueRuleSet200Response struct for GetValueRuleSet200Response
 type GetValueRuleSet200Response struct {
-	ValueRuleSet *ValueRuleSet `json:"valueRuleSet,omitempty"`
+	ValueRuleSet         *ValueRuleSet `json:"valueRuleSet,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetValueRuleSet200Response GetValueRuleSet200Response
 
 // NewGetValueRuleSet200Response instantiates a new GetValueRuleSet200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetValueRuleSet200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValueRuleSet) {
 		toSerialize["valueRuleSet"] = o.ValueRuleSet
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetValueRuleSet200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetValueRuleSet200Response := _GetValueRuleSet200Response{}
+
+	err = json.Unmarshal(data, &varGetValueRuleSet200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetValueRuleSet200Response(varGetValueRuleSet200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "valueRuleSet")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetValueRuleSet200Response struct {

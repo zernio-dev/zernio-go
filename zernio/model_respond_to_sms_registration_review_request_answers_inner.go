@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type RespondToSmsRegistrationReviewRequestAnswersInner struct {
 	// For `link` and `link_or_file` points.
 	Url *string `json:"url,omitempty"`
 	// Hosted document URLs from POST /v1/sms/opt-in-proof, for `file` and `link_or_file` points.
-	Files []string `json:"files,omitempty"`
+	Files                []string `json:"files,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RespondToSmsRegistrationReviewRequestAnswersInner RespondToSmsRegistrationReviewRequestAnswersInner
@@ -191,6 +191,11 @@ func (o RespondToSmsRegistrationReviewRequestAnswersInner) ToMap() (map[string]i
 	if !IsNil(o.Files) {
 		toSerialize["files"] = o.Files
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -218,15 +223,23 @@ func (o *RespondToSmsRegistrationReviewRequestAnswersInner) UnmarshalJSON(data [
 
 	varRespondToSmsRegistrationReviewRequestAnswersInner := _RespondToSmsRegistrationReviewRequestAnswersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRespondToSmsRegistrationReviewRequestAnswersInner)
+	err = json.Unmarshal(data, &varRespondToSmsRegistrationReviewRequestAnswersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RespondToSmsRegistrationReviewRequestAnswersInner(varRespondToSmsRegistrationReviewRequestAnswersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pointId")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "files")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

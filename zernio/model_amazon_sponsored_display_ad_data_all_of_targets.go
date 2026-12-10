@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AmazonSponsoredDisplayAdDataAllOfTargets{}
 
 // AmazonSponsoredDisplayAdDataAllOfTargets struct for AmazonSponsoredDisplayAdDataAllOfTargets
 type AmazonSponsoredDisplayAdDataAllOfTargets struct {
-	Expression []AmazonSponsoredDisplayAdDataAllOfExpression `json:"expression"`
-	Bid        *float32                                      `json:"bid,omitempty"`
+	Expression           []AmazonSponsoredDisplayAdDataAllOfExpression `json:"expression"`
+	Bid                  *float32                                      `json:"bid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredDisplayAdDataAllOfTargets AmazonSponsoredDisplayAdDataAllOfTargets
@@ -116,6 +116,11 @@ func (o AmazonSponsoredDisplayAdDataAllOfTargets) ToMap() (map[string]interface{
 	if !IsNil(o.Bid) {
 		toSerialize["bid"] = o.Bid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *AmazonSponsoredDisplayAdDataAllOfTargets) UnmarshalJSON(data []byte) (e
 
 	varAmazonSponsoredDisplayAdDataAllOfTargets := _AmazonSponsoredDisplayAdDataAllOfTargets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredDisplayAdDataAllOfTargets)
+	err = json.Unmarshal(data, &varAmazonSponsoredDisplayAdDataAllOfTargets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredDisplayAdDataAllOfTargets(varAmazonSponsoredDisplayAdDataAllOfTargets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "expression")
+		delete(additionalProperties, "bid")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

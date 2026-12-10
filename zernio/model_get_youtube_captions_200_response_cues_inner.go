@@ -21,10 +21,13 @@ var _ MappedNullable = &GetYoutubeCaptions200ResponseCuesInner{}
 // GetYoutubeCaptions200ResponseCuesInner struct for GetYoutubeCaptions200ResponseCuesInner
 type GetYoutubeCaptions200ResponseCuesInner struct {
 	// Seconds from the start of the video.
-	Start *float32 `json:"start,omitempty"`
-	End   *float32 `json:"end,omitempty"`
-	Text  *string  `json:"text,omitempty"`
+	Start                *float32 `json:"start,omitempty"`
+	End                  *float32 `json:"end,omitempty"`
+	Text                 *string  `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYoutubeCaptions200ResponseCuesInner GetYoutubeCaptions200ResponseCuesInner
 
 // NewGetYoutubeCaptions200ResponseCuesInner instantiates a new GetYoutubeCaptions200ResponseCuesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GetYoutubeCaptions200ResponseCuesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYoutubeCaptions200ResponseCuesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetYoutubeCaptions200ResponseCuesInner := _GetYoutubeCaptions200ResponseCuesInner{}
+
+	err = json.Unmarshal(data, &varGetYoutubeCaptions200ResponseCuesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYoutubeCaptions200ResponseCuesInner(varGetYoutubeCaptions200ResponseCuesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYoutubeCaptions200ResponseCuesInner struct {

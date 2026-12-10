@@ -26,9 +26,12 @@ type SetPostCommentsEnabledResponse struct {
 	// The Instagram media ID that was changed.
 	PlatformPostId *string `json:"platformPostId,omitempty"`
 	// The Zernio account whose post was changed.
-	AccountId *string `json:"accountId,omitempty"`
-	Message   *string `json:"message,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetPostCommentsEnabledResponse SetPostCommentsEnabledResponse
 
 // NewSetPostCommentsEnabledResponse instantiates a new SetPostCommentsEnabledResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o SetPostCommentsEnabledResponse) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetPostCommentsEnabledResponse) UnmarshalJSON(data []byte) (err error) {
+	varSetPostCommentsEnabledResponse := _SetPostCommentsEnabledResponse{}
+
+	err = json.Unmarshal(data, &varSetPostCommentsEnabledResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetPostCommentsEnabledResponse(varSetPostCommentsEnabledResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "commentsEnabled")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetPostCommentsEnabledResponse struct {

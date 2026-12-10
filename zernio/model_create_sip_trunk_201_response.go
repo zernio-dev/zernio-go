@@ -30,8 +30,11 @@ type CreateSipTrunk201Response struct {
 	NumbersAttached *int32                                          `json:"numbersAttached,omitempty"`
 	CreatedAt       NullableTime                                    `json:"createdAt,omitempty"`
 	// SIP digest password, shown only in this response.
-	DigestPassword *string `json:"digestPassword,omitempty"`
+	DigestPassword       *string `json:"digestPassword,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateSipTrunk201Response CreateSipTrunk201Response
 
 // NewCreateSipTrunk201Response instantiates a new CreateSipTrunk201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -386,7 +389,41 @@ func (o CreateSipTrunk201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DigestPassword) {
 		toSerialize["digestPassword"] = o.DigestPassword
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateSipTrunk201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateSipTrunk201Response := _CreateSipTrunk201Response{}
+
+	err = json.Unmarshal(data, &varCreateSipTrunk201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSipTrunk201Response(varCreateSipTrunk201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "sipHost")
+		delete(additionalProperties, "sipPort")
+		delete(additionalProperties, "transport")
+		delete(additionalProperties, "termination")
+		delete(additionalProperties, "numbersAttached")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "digestPassword")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateSipTrunk201Response struct {

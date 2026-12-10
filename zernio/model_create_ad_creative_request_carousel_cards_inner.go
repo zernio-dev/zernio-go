@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &CreateAdCreativeRequestCarouselCardsInner{}
 
 // CreateAdCreativeRequestCarouselCardsInner struct for CreateAdCreativeRequestCarouselCardsInner
 type CreateAdCreativeRequestCarouselCardsInner struct {
-	ImageUrl     string  `json:"imageUrl"`
-	LinkUrl      string  `json:"linkUrl"`
-	Headline     *string `json:"headline,omitempty"`
-	Description  *string `json:"description,omitempty"`
-	CallToAction *string `json:"callToAction,omitempty"`
+	ImageUrl             string  `json:"imageUrl"`
+	LinkUrl              string  `json:"linkUrl"`
+	Headline             *string `json:"headline,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	CallToAction         *string `json:"callToAction,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCreativeRequestCarouselCardsInner CreateAdCreativeRequestCarouselCardsInner
@@ -215,6 +215,11 @@ func (o CreateAdCreativeRequestCarouselCardsInner) ToMap() (map[string]interface
 	if !IsNil(o.CallToAction) {
 		toSerialize["callToAction"] = o.CallToAction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -243,15 +248,24 @@ func (o *CreateAdCreativeRequestCarouselCardsInner) UnmarshalJSON(data []byte) (
 
 	varCreateAdCreativeRequestCarouselCardsInner := _CreateAdCreativeRequestCarouselCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCreativeRequestCarouselCardsInner)
+	err = json.Unmarshal(data, &varCreateAdCreativeRequestCarouselCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCreativeRequestCarouselCardsInner(varCreateAdCreativeRequestCarouselCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type ConversionAuditAnswerTopFixesInner struct {
 	// Points the score gains when this fix alone lands, or null when the scan can't tell.
 	Points NullableInt32 `json:"points"`
 	// True when what's at stake is data sent without consent rather than lost signal.
-	Compliance bool `json:"compliance"`
+	Compliance           bool `json:"compliance"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditAnswerTopFixesInner ConversionAuditAnswerTopFixesInner
@@ -167,6 +167,11 @@ func (o ConversionAuditAnswerTopFixesInner) ToMap() (map[string]interface{}, err
 	toSerialize["why"] = o.Why
 	toSerialize["points"] = o.Points.Get()
 	toSerialize["compliance"] = o.Compliance
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *ConversionAuditAnswerTopFixesInner) UnmarshalJSON(data []byte) (err err
 
 	varConversionAuditAnswerTopFixesInner := _ConversionAuditAnswerTopFixesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditAnswerTopFixesInner)
+	err = json.Unmarshal(data, &varConversionAuditAnswerTopFixesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditAnswerTopFixesInner(varConversionAuditAnswerTopFixesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "why")
+		delete(additionalProperties, "points")
+		delete(additionalProperties, "compliance")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

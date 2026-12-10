@@ -31,8 +31,11 @@ type GetSubredditRules200ResponseRulesInner struct {
 	// Unix timestamp when the rule was created
 	CreatedUtc *float32 `json:"createdUtc,omitempty"`
 	// Display order of the rule
-	Priority *int32 `json:"priority,omitempty"`
+	Priority             *int32 `json:"priority,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSubredditRules200ResponseRulesInner GetSubredditRules200ResponseRulesInner
 
 // NewGetSubredditRules200ResponseRulesInner instantiates a new GetSubredditRules200ResponseRulesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o GetSubredditRules200ResponseRulesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Priority) {
 		toSerialize["priority"] = o.Priority
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSubredditRules200ResponseRulesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetSubredditRules200ResponseRulesInner := _GetSubredditRules200ResponseRulesInner{}
+
+	err = json.Unmarshal(data, &varGetSubredditRules200ResponseRulesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSubredditRules200ResponseRulesInner(varGetSubredditRules200ResponseRulesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "shortName")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "violationReason")
+		delete(additionalProperties, "createdUtc")
+		delete(additionalProperties, "priority")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSubredditRules200ResponseRulesInner struct {

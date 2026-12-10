@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,16 +25,17 @@ type AdRuleRunEvaluationActionsInner struct {
 	Type     string `json:"type"`
 	Status   string `json:"status"`
 	// Why it was skipped or failed, for example `already_paused`.
-	Reason              *string  `json:"reason,omitempty"`
-	PreviousDailyBudget *float32 `json:"previousDailyBudget,omitempty"`
-	NewDailyBudget      *float32 `json:"newDailyBudget,omitempty"`
-	PreviousName        *string  `json:"previousName,omitempty"`
-	NewName             *string  `json:"newName,omitempty"`
-	PreviousBidAmount   *float32 `json:"previousBidAmount,omitempty"`
-	NewBidAmount        *float32 `json:"newBidAmount,omitempty"`
-	TargetMetric        *string  `json:"targetMetric,omitempty"`
-	PreviousTarget      *float32 `json:"previousTarget,omitempty"`
-	NewTarget           *float32 `json:"newTarget,omitempty"`
+	Reason               *string  `json:"reason,omitempty"`
+	PreviousDailyBudget  *float32 `json:"previousDailyBudget,omitempty"`
+	NewDailyBudget       *float32 `json:"newDailyBudget,omitempty"`
+	PreviousName         *string  `json:"previousName,omitempty"`
+	NewName              *string  `json:"newName,omitempty"`
+	PreviousBidAmount    *float32 `json:"previousBidAmount,omitempty"`
+	NewBidAmount         *float32 `json:"newBidAmount,omitempty"`
+	TargetMetric         *string  `json:"targetMetric,omitempty"`
+	PreviousTarget       *float32 `json:"previousTarget,omitempty"`
+	NewTarget            *float32 `json:"newTarget,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleRunEvaluationActionsInner AdRuleRunEvaluationActionsInner
@@ -495,6 +495,11 @@ func (o AdRuleRunEvaluationActionsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.NewTarget) {
 		toSerialize["newTarget"] = o.NewTarget
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -524,15 +529,32 @@ func (o *AdRuleRunEvaluationActionsInner) UnmarshalJSON(data []byte) (err error)
 
 	varAdRuleRunEvaluationActionsInner := _AdRuleRunEvaluationActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleRunEvaluationActionsInner)
+	err = json.Unmarshal(data, &varAdRuleRunEvaluationActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleRunEvaluationActionsInner(varAdRuleRunEvaluationActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previousDailyBudget")
+		delete(additionalProperties, "newDailyBudget")
+		delete(additionalProperties, "previousName")
+		delete(additionalProperties, "newName")
+		delete(additionalProperties, "previousBidAmount")
+		delete(additionalProperties, "newBidAmount")
+		delete(additionalProperties, "targetMetric")
+		delete(additionalProperties, "previousTarget")
+		delete(additionalProperties, "newTarget")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ListTrackingSiteAdClicks200ResponseAdClicksInner{}
 
 // ListTrackingSiteAdClicks200ResponseAdClicksInner struct for ListTrackingSiteAdClicks200ResponseAdClicksInner
 type ListTrackingSiteAdClicks200ResponseAdClicksInner struct {
-	Platform string `json:"platform"`
-	Landings int32  `json:"landings"`
+	Platform             string `json:"platform"`
+	Landings             int32  `json:"landings"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingSiteAdClicks200ResponseAdClicksInner ListTrackingSiteAdClicks200ResponseAdClicksInner
@@ -107,6 +107,11 @@ func (o ListTrackingSiteAdClicks200ResponseAdClicksInner) ToMap() (map[string]in
 	toSerialize := map[string]interface{}{}
 	toSerialize["platform"] = o.Platform
 	toSerialize["landings"] = o.Landings
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ListTrackingSiteAdClicks200ResponseAdClicksInner) UnmarshalJSON(data []
 
 	varListTrackingSiteAdClicks200ResponseAdClicksInner := _ListTrackingSiteAdClicks200ResponseAdClicksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingSiteAdClicks200ResponseAdClicksInner)
+	err = json.Unmarshal(data, &varListTrackingSiteAdClicks200ResponseAdClicksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingSiteAdClicks200ResponseAdClicksInner(varListTrackingSiteAdClicks200ResponseAdClicksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "landings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

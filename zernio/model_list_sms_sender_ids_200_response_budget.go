@@ -25,9 +25,12 @@ type ListSmsSenderIds200ResponseBudget struct {
 	// Messages already counted against today's cap.
 	UsedToday *int32 `json:"usedToday,omitempty"`
 	// Cap tier (Level 1 = 500/day).
-	Level          *int32                                           `json:"level,omitempty"`
-	PendingRequest *ListSmsSenderIds200ResponseBudgetPendingRequest `json:"pendingRequest,omitempty"`
+	Level                *int32                                           `json:"level,omitempty"`
+	PendingRequest       *ListSmsSenderIds200ResponseBudgetPendingRequest `json:"pendingRequest,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsSenderIds200ResponseBudget ListSmsSenderIds200ResponseBudget
 
 // NewListSmsSenderIds200ResponseBudget instantiates a new ListSmsSenderIds200ResponseBudget object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o ListSmsSenderIds200ResponseBudget) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.PendingRequest) {
 		toSerialize["pendingRequest"] = o.PendingRequest
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsSenderIds200ResponseBudget) UnmarshalJSON(data []byte) (err error) {
+	varListSmsSenderIds200ResponseBudget := _ListSmsSenderIds200ResponseBudget{}
+
+	err = json.Unmarshal(data, &varListSmsSenderIds200ResponseBudget)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsSenderIds200ResponseBudget(varListSmsSenderIds200ResponseBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cap")
+		delete(additionalProperties, "usedToday")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "pendingRequest")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsSenderIds200ResponseBudget struct {

@@ -23,8 +23,11 @@ type TrackingSiteProxyGoogleTagsInner struct {
 	// The Google tag id, such as `GTM-XXXXXXX` or `G-XXXXXXXXXX`.
 	Id *string `json:"id,omitempty"`
 	// Such as `https://brand.com/zt/gtg/<hex>/?id=GTM-XXXXXXX`.
-	Src *string `json:"src,omitempty"`
+	Src                  *string `json:"src,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSiteProxyGoogleTagsInner TrackingSiteProxyGoogleTagsInner
 
 // NewTrackingSiteProxyGoogleTagsInner instantiates a new TrackingSiteProxyGoogleTagsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o TrackingSiteProxyGoogleTagsInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Src) {
 		toSerialize["src"] = o.Src
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSiteProxyGoogleTagsInner) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSiteProxyGoogleTagsInner := _TrackingSiteProxyGoogleTagsInner{}
+
+	err = json.Unmarshal(data, &varTrackingSiteProxyGoogleTagsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSiteProxyGoogleTagsInner(varTrackingSiteProxyGoogleTagsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "src")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSiteProxyGoogleTagsInner struct {

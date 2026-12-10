@@ -20,12 +20,15 @@ var _ MappedNullable = &SearchTweets200ResponseTweetsInnerAuthor{}
 
 // SearchTweets200ResponseTweetsInnerAuthor struct for SearchTweets200ResponseTweetsInnerAuthor
 type SearchTweets200ResponseTweetsInnerAuthor struct {
-	Id           *string `json:"id,omitempty"`
-	Username     *string `json:"username,omitempty"`
-	DisplayName  *string `json:"displayName,omitempty"`
-	Avatar       *string `json:"avatar,omitempty"`
-	VerifiedType *string `json:"verifiedType,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	Avatar               *string `json:"avatar,omitempty"`
+	VerifiedType         *string `json:"verifiedType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchTweets200ResponseTweetsInnerAuthor SearchTweets200ResponseTweetsInnerAuthor
 
 // NewSearchTweets200ResponseTweetsInnerAuthor instantiates a new SearchTweets200ResponseTweetsInnerAuthor object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o SearchTweets200ResponseTweetsInnerAuthor) ToMap() (map[string]interface{
 	if !IsNil(o.VerifiedType) {
 		toSerialize["verifiedType"] = o.VerifiedType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchTweets200ResponseTweetsInnerAuthor) UnmarshalJSON(data []byte) (err error) {
+	varSearchTweets200ResponseTweetsInnerAuthor := _SearchTweets200ResponseTweetsInnerAuthor{}
+
+	err = json.Unmarshal(data, &varSearchTweets200ResponseTweetsInnerAuthor)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchTweets200ResponseTweetsInnerAuthor(varSearchTweets200ResponseTweetsInnerAuthor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "avatar")
+		delete(additionalProperties, "verifiedType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchTweets200ResponseTweetsInnerAuthor struct {

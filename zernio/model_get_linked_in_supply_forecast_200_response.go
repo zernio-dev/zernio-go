@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &GetLinkedInSupplyForecast200Response{}
 
 // GetLinkedInSupplyForecast200Response struct for GetLinkedInSupplyForecast200Response
 type GetLinkedInSupplyForecast200Response struct {
-	Available bool                                                `json:"available"`
-	Forecast  []GetLinkedInSupplyForecast200ResponseForecastInner `json:"forecast,omitempty"`
+	Available            bool                                                `json:"available"`
+	Forecast             []GetLinkedInSupplyForecast200ResponseForecastInner `json:"forecast,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLinkedInSupplyForecast200Response GetLinkedInSupplyForecast200Response
@@ -116,6 +116,11 @@ func (o GetLinkedInSupplyForecast200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Forecast) {
 		toSerialize["forecast"] = o.Forecast
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *GetLinkedInSupplyForecast200Response) UnmarshalJSON(data []byte) (err e
 
 	varGetLinkedInSupplyForecast200Response := _GetLinkedInSupplyForecast200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLinkedInSupplyForecast200Response)
+	err = json.Unmarshal(data, &varGetLinkedInSupplyForecast200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLinkedInSupplyForecast200Response(varGetLinkedInSupplyForecast200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "forecast")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

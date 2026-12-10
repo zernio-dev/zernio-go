@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type UpdateQueueSlotRequest struct {
 	// Make this queue the default
 	SetAsDefault *bool `json:"setAsDefault,omitempty"`
 	// Whether to reschedule existing queued posts to match new slots
-	ReshuffleExisting *bool `json:"reshuffleExisting,omitempty"`
+	ReshuffleExisting    *bool `json:"reshuffleExisting,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateQueueSlotRequest UpdateQueueSlotRequest
@@ -326,6 +326,11 @@ func (o UpdateQueueSlotRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReshuffleExisting) {
 		toSerialize["reshuffleExisting"] = o.ReshuffleExisting
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -355,15 +360,27 @@ func (o *UpdateQueueSlotRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateQueueSlotRequest := _UpdateQueueSlotRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateQueueSlotRequest)
+	err = json.Unmarshal(data, &varUpdateQueueSlotRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateQueueSlotRequest(varUpdateQueueSlotRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "queueId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "slots")
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "setAsDefault")
+		delete(additionalProperties, "reshuffleExisting")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

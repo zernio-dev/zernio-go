@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &AddEmailSharedMailboxRequest{}
 // AddEmailSharedMailboxRequest struct for AddEmailSharedMailboxRequest
 type AddEmailSharedMailboxRequest struct {
 	// The connected Microsoft account that has access to the shared mailbox.
-	AccountId   string  `json:"accountId"`
-	Address     string  `json:"address"`
-	DisplayName *string `json:"displayName,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Address              string  `json:"address"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddEmailSharedMailboxRequest AddEmailSharedMailboxRequest
@@ -144,6 +144,11 @@ func (o AddEmailSharedMailboxRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *AddEmailSharedMailboxRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddEmailSharedMailboxRequest := _AddEmailSharedMailboxRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddEmailSharedMailboxRequest)
+	err = json.Unmarshal(data, &varAddEmailSharedMailboxRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddEmailSharedMailboxRequest(varAddEmailSharedMailboxRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

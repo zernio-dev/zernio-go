@@ -35,8 +35,11 @@ type GetPendingOAuthData200Response struct {
 	// Type of selection data
 	SelectionType *string `json:"selectionType,omitempty"`
 	// LinkedIn organizations (when selectionType is \"organizations\")
-	Organizations []GetPendingOAuthData200ResponseOrganizationsInner `json:"organizations,omitempty"`
+	Organizations        []GetPendingOAuthData200ResponseOrganizationsInner `json:"organizations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPendingOAuthData200Response GetPendingOAuthData200Response
 
 // NewGetPendingOAuthData200Response instantiates a new GetPendingOAuthData200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o GetPendingOAuthData200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Organizations) {
 		toSerialize["organizations"] = o.Organizations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPendingOAuthData200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPendingOAuthData200Response := _GetPendingOAuthData200Response{}
+
+	err = json.Unmarshal(data, &varGetPendingOAuthData200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPendingOAuthData200Response(varGetPendingOAuthData200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "refreshToken")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "userProfile")
+		delete(additionalProperties, "selectionType")
+		delete(additionalProperties, "organizations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPendingOAuthData200Response struct {

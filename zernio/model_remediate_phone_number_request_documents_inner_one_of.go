@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &RemediatePhoneNumberRequestDocumentsInnerOneOf{}
 
 // RemediatePhoneNumberRequestDocumentsInnerOneOf struct for RemediatePhoneNumberRequestDocumentsInnerOneOf
 type RemediatePhoneNumberRequestDocumentsInnerOneOf struct {
-	RequirementId string `json:"requirementId"`
-	DocumentId    string `json:"documentId"`
+	RequirementId        string `json:"requirementId"`
+	DocumentId           string `json:"documentId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RemediatePhoneNumberRequestDocumentsInnerOneOf RemediatePhoneNumberRequestDocumentsInnerOneOf
@@ -107,6 +107,11 @@ func (o RemediatePhoneNumberRequestDocumentsInnerOneOf) ToMap() (map[string]inte
 	toSerialize := map[string]interface{}{}
 	toSerialize["requirementId"] = o.RequirementId
 	toSerialize["documentId"] = o.DocumentId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *RemediatePhoneNumberRequestDocumentsInnerOneOf) UnmarshalJSON(data []by
 
 	varRemediatePhoneNumberRequestDocumentsInnerOneOf := _RemediatePhoneNumberRequestDocumentsInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRemediatePhoneNumberRequestDocumentsInnerOneOf)
+	err = json.Unmarshal(data, &varRemediatePhoneNumberRequestDocumentsInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RemediatePhoneNumberRequestDocumentsInnerOneOf(varRemediatePhoneNumberRequestDocumentsInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "documentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

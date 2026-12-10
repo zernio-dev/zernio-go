@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type UploadAdImageRequest struct {
 	// Raw base64 image bytes, or a full data URL (the data:image/...;base64, prefix is stripped).
 	ImageBase64 string `json:"imageBase64"`
 	// Optional filename shown in Meta's image library. Defaults to ad_image.jpg.
-	Filename *string `json:"filename,omitempty"`
+	Filename             *string `json:"filename,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadAdImageRequest UploadAdImageRequest
@@ -174,6 +174,11 @@ func (o UploadAdImageRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Filename) {
 		toSerialize["filename"] = o.Filename
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *UploadAdImageRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUploadAdImageRequest := _UploadAdImageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadAdImageRequest)
+	err = json.Unmarshal(data, &varUploadAdImageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadAdImageRequest(varUploadAdImageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "imageBase64")
+		delete(additionalProperties, "filename")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

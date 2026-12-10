@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -40,7 +39,8 @@ type GetAdSpendStatement200Response struct {
 	// Only with `currency: usd`: what the balance is below zero now.
 	OwedCents *int32 `json:"owedCents,omitempty"`
 	// Only with `currency: usd`: the sentence to show while something is owed.
-	OwedExplanation NullableString `json:"owedExplanation,omitempty"`
+	OwedExplanation      NullableString `json:"owedExplanation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdSpendStatement200Response GetAdSpendStatement200Response
@@ -396,6 +396,11 @@ func (o GetAdSpendStatement200Response) ToMap() (map[string]interface{}, error) 
 	if o.OwedExplanation.IsSet() {
 		toSerialize["owedExplanation"] = o.OwedExplanation.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -430,15 +435,30 @@ func (o *GetAdSpendStatement200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varGetAdSpendStatement200Response := _GetAdSpendStatement200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdSpendStatement200Response)
+	err = json.Unmarshal(data, &varGetAdSpendStatement200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdSpendStatement200Response(varGetAdSpendStatement200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "feeBps")
+		delete(additionalProperties, "spendCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "businesses")
+		delete(additionalProperties, "owedCurrency")
+		delete(additionalProperties, "owedCents")
+		delete(additionalProperties, "owedExplanation")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

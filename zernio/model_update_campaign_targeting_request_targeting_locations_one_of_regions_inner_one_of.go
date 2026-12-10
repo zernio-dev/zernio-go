@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdateCampaignTargetingRequestTargetingLocationsOneOfReg
 
 // UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf struct for UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf
 type UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf struct {
-	Key  string  `json:"key"`
-	Name *string `json:"name,omitempty"`
+	Key                  string  `json:"key"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf
@@ -116,6 +116,11 @@ func (o UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf) 
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf)
 
 	varUpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf := _UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf)
+	err = json.Unmarshal(data, &varUpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf(varUpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

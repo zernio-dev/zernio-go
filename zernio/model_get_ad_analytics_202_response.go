@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &GetAdAnalytics202Response{}
 // GetAdAnalytics202Response struct for GetAdAnalytics202Response
 type GetAdAnalytics202Response struct {
 	// Always true on this response. Part of the requested range is still being backfilled; retry until the request returns 200.
-	BackfillPending bool                          `json:"backfillPending"`
-	Ad              *AdAnalyticsResponseAd        `json:"ad,omitempty"`
-	Analytics       *AdAnalyticsResponseAnalytics `json:"analytics,omitempty"`
+	BackfillPending      bool                          `json:"backfillPending"`
+	Ad                   *AdAnalyticsResponseAd        `json:"ad,omitempty"`
+	Analytics            *AdAnalyticsResponseAnalytics `json:"analytics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdAnalytics202Response GetAdAnalytics202Response
@@ -153,6 +153,11 @@ func (o GetAdAnalytics202Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Analytics) {
 		toSerialize["analytics"] = o.Analytics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *GetAdAnalytics202Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdAnalytics202Response := _GetAdAnalytics202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdAnalytics202Response)
+	err = json.Unmarshal(data, &varGetAdAnalytics202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdAnalytics202Response(varGetAdAnalytics202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "analytics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

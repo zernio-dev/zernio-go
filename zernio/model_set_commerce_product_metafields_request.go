@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SetCommerceProductMetafieldsRequest{}
 
 // SetCommerceProductMetafieldsRequest struct for SetCommerceProductMetafieldsRequest
 type SetCommerceProductMetafieldsRequest struct {
-	AccountId  string              `json:"accountId"`
-	Metafields []CommerceMetafield `json:"metafields"`
+	AccountId            string              `json:"accountId"`
+	Metafields           []CommerceMetafield `json:"metafields"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCommerceProductMetafieldsRequest SetCommerceProductMetafieldsRequest
@@ -107,6 +107,11 @@ func (o SetCommerceProductMetafieldsRequest) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["metafields"] = o.Metafields
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SetCommerceProductMetafieldsRequest) UnmarshalJSON(data []byte) (err er
 
 	varSetCommerceProductMetafieldsRequest := _SetCommerceProductMetafieldsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCommerceProductMetafieldsRequest)
+	err = json.Unmarshal(data, &varSetCommerceProductMetafieldsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCommerceProductMetafieldsRequest(varSetCommerceProductMetafieldsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "metafields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

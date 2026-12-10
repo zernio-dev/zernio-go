@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -40,7 +39,8 @@ type GetManagedAdsEnrollment200ResponseGoogleVerificationsInner struct {
 	// With `documents_needed`: the documents still missing.
 	Needs []string `json:"needs,omitempty"`
 	// With `documents_needed` or `verify_with_google`: Google's deadline.
-	Deadline NullableTime `json:"deadline,omitempty"`
+	Deadline             NullableTime `json:"deadline,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedAdsEnrollment200ResponseGoogleVerificationsInner GetManagedAdsEnrollment200ResponseGoogleVerificationsInner
@@ -410,6 +410,11 @@ func (o GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) ToMap() (map
 	if o.Deadline.IsSet() {
 		toSerialize["deadline"] = o.Deadline.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -440,15 +445,29 @@ func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) UnmarshalJS
 
 	varGetManagedAdsEnrollment200ResponseGoogleVerificationsInner := _GetManagedAdsEnrollment200ResponseGoogleVerificationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedAdsEnrollment200ResponseGoogleVerificationsInner)
+	err = json.Unmarshal(data, &varGetManagedAdsEnrollment200ResponseGoogleVerificationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedAdsEnrollment200ResponseGoogleVerificationsInner(varGetManagedAdsEnrollment200ResponseGoogleVerificationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "managedAdAccountId")
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "display")
+		delete(additionalProperties, "verified")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "needs")
+		delete(additionalProperties, "deadline")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

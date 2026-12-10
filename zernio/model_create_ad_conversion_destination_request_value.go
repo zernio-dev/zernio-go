@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreateAdConversionDestinationRequestValue struct {
 	// ISO 4217 (e.g. \"USD\").
 	CurrencyCode string `json:"currencyCode"`
 	// Decimal string (e.g. \"49.99\").
-	Amount string `json:"amount"`
+	Amount               string `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdConversionDestinationRequestValue CreateAdConversionDestinationRequestValue
@@ -109,6 +109,11 @@ func (o CreateAdConversionDestinationRequestValue) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["currencyCode"] = o.CurrencyCode
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CreateAdConversionDestinationRequestValue) UnmarshalJSON(data []byte) (
 
 	varCreateAdConversionDestinationRequestValue := _CreateAdConversionDestinationRequestValue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdConversionDestinationRequestValue)
+	err = json.Unmarshal(data, &varCreateAdConversionDestinationRequestValue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdConversionDestinationRequestValue(varCreateAdConversionDestinationRequestValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currencyCode")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

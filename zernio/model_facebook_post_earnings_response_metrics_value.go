@@ -25,8 +25,11 @@ type FacebookPostEarningsResponseMetricsValue struct {
 	// \"micro_amount\": Meta returned an object shape carrying a micro amount, and \"total\" is that integer, unconverted. Zernio does not publish a divisor because Meta does not document one; divide by the scale you have verified against the Page's own Meta Business Suite export. This is always content_monetization_earnings.  \"unspecified\": Meta returned a bare number with no unit metadata, passed through as-is; Meta does not state whether it is major or minor currency units. This is always monetization_approximate_earnings.
 	Unit *string `json:"unit,omitempty"`
 	// ISO 4217 currency, or null when Meta omitted it. Always null on monetization_approximate_earnings; always present on content_monetization_earnings.
-	Currency NullableString `json:"currency,omitempty"`
+	Currency             NullableString `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FacebookPostEarningsResponseMetricsValue FacebookPostEarningsResponseMetricsValue
 
 // NewFacebookPostEarningsResponseMetricsValue instantiates a new FacebookPostEarningsResponseMetricsValue object
 // This constructor will assign default values to properties that have it defined,
@@ -171,7 +174,35 @@ func (o FacebookPostEarningsResponseMetricsValue) ToMap() (map[string]interface{
 	if o.Currency.IsSet() {
 		toSerialize["currency"] = o.Currency.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FacebookPostEarningsResponseMetricsValue) UnmarshalJSON(data []byte) (err error) {
+	varFacebookPostEarningsResponseMetricsValue := _FacebookPostEarningsResponseMetricsValue{}
+
+	err = json.Unmarshal(data, &varFacebookPostEarningsResponseMetricsValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FacebookPostEarningsResponseMetricsValue(varFacebookPostEarningsResponseMetricsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "unit")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFacebookPostEarningsResponseMetricsValue struct {

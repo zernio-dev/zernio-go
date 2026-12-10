@@ -20,10 +20,13 @@ var _ MappedNullable = &EnableVoiceOnNumber200ResponseBusinessHoursInner{}
 
 // EnableVoiceOnNumber200ResponseBusinessHoursInner struct for EnableVoiceOnNumber200ResponseBusinessHoursInner
 type EnableVoiceOnNumber200ResponseBusinessHoursInner struct {
-	Day   *int32  `json:"day,omitempty"`
-	Open  *string `json:"open,omitempty"`
-	Close *string `json:"close,omitempty"`
+	Day                  *int32  `json:"day,omitempty"`
+	Open                 *string `json:"open,omitempty"`
+	Close                *string `json:"close,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnableVoiceOnNumber200ResponseBusinessHoursInner EnableVoiceOnNumber200ResponseBusinessHoursInner
 
 // NewEnableVoiceOnNumber200ResponseBusinessHoursInner instantiates a new EnableVoiceOnNumber200ResponseBusinessHoursInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o EnableVoiceOnNumber200ResponseBusinessHoursInner) ToMap() (map[string]in
 	if !IsNil(o.Close) {
 		toSerialize["close"] = o.Close
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableVoiceOnNumber200ResponseBusinessHoursInner) UnmarshalJSON(data []byte) (err error) {
+	varEnableVoiceOnNumber200ResponseBusinessHoursInner := _EnableVoiceOnNumber200ResponseBusinessHoursInner{}
+
+	err = json.Unmarshal(data, &varEnableVoiceOnNumber200ResponseBusinessHoursInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableVoiceOnNumber200ResponseBusinessHoursInner(varEnableVoiceOnNumber200ResponseBusinessHoursInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day")
+		delete(additionalProperties, "open")
+		delete(additionalProperties, "close")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableVoiceOnNumber200ResponseBusinessHoursInner struct {

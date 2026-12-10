@@ -23,9 +23,12 @@ type WebhookPayloadMessageMetadataOrder struct {
 	// Meta catalog the ordered products belong to.
 	CatalogId *string `json:"catalog_id,omitempty"`
 	// Optional free-text note the user attached to the cart.
-	Text         *string                                               `json:"text,omitempty"`
-	ProductItems []WebhookPayloadMessageMetadataOrderProductItemsInner `json:"product_items,omitempty"`
+	Text                 *string                                               `json:"text,omitempty"`
+	ProductItems         []WebhookPayloadMessageMetadataOrderProductItemsInner `json:"product_items,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataOrder WebhookPayloadMessageMetadataOrder
 
 // NewWebhookPayloadMessageMetadataOrder instantiates a new WebhookPayloadMessageMetadataOrder object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o WebhookPayloadMessageMetadataOrder) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ProductItems) {
 		toSerialize["product_items"] = o.ProductItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataOrder) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataOrder := _WebhookPayloadMessageMetadataOrder{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataOrder)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataOrder(varWebhookPayloadMessageMetadataOrder)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "catalog_id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "product_items")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataOrder struct {

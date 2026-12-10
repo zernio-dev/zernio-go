@@ -23,8 +23,11 @@ type GetInstagramOnlineFollowers200ResponseDaysInner struct {
 	// The end_time Meta returns for this day.
 	EndTime *string `json:"endTime,omitempty"`
 	// Followers online per hour, keyed \"0\" to \"23\".
-	Hours map[string]int32 `json:"hours,omitempty"`
+	Hours                map[string]int32 `json:"hours,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInstagramOnlineFollowers200ResponseDaysInner GetInstagramOnlineFollowers200ResponseDaysInner
 
 // NewGetInstagramOnlineFollowers200ResponseDaysInner instantiates a new GetInstagramOnlineFollowers200ResponseDaysInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetInstagramOnlineFollowers200ResponseDaysInner) ToMap() (map[string]int
 	if !IsNil(o.Hours) {
 		toSerialize["hours"] = o.Hours
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInstagramOnlineFollowers200ResponseDaysInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInstagramOnlineFollowers200ResponseDaysInner := _GetInstagramOnlineFollowers200ResponseDaysInner{}
+
+	err = json.Unmarshal(data, &varGetInstagramOnlineFollowers200ResponseDaysInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInstagramOnlineFollowers200ResponseDaysInner(varGetInstagramOnlineFollowers200ResponseDaysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "endTime")
+		delete(additionalProperties, "hours")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInstagramOnlineFollowers200ResponseDaysInner struct {

@@ -21,9 +21,12 @@ var _ MappedNullable = &GetSipTrunk200ResponseNumbersInner{}
 // GetSipTrunk200ResponseNumbersInner struct for GetSipTrunk200ResponseNumbersInner
 type GetSipTrunk200ResponseNumbersInner struct {
 	// Phone number record ID.
-	Id          *string `json:"id,omitempty"`
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSipTrunk200ResponseNumbersInner GetSipTrunk200ResponseNumbersInner
 
 // NewGetSipTrunk200ResponseNumbersInner instantiates a new GetSipTrunk200ResponseNumbersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetSipTrunk200ResponseNumbersInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSipTrunk200ResponseNumbersInner) UnmarshalJSON(data []byte) (err error) {
+	varGetSipTrunk200ResponseNumbersInner := _GetSipTrunk200ResponseNumbersInner{}
+
+	err = json.Unmarshal(data, &varGetSipTrunk200ResponseNumbersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSipTrunk200ResponseNumbersInner(varGetSipTrunk200ResponseNumbersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSipTrunk200ResponseNumbersInner struct {

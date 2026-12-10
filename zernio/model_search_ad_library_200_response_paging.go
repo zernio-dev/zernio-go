@@ -23,8 +23,11 @@ type SearchAdLibrary200ResponsePaging struct {
 	// Cursor for the next page; null when exhausted.
 	After NullableString `json:"after,omitempty"`
 	// LinkedIn only. Total matching ads.
-	Total *int32 `json:"total,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchAdLibrary200ResponsePaging SearchAdLibrary200ResponsePaging
 
 // NewSearchAdLibrary200ResponsePaging instantiates a new SearchAdLibrary200ResponsePaging object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o SearchAdLibrary200ResponsePaging) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchAdLibrary200ResponsePaging) UnmarshalJSON(data []byte) (err error) {
+	varSearchAdLibrary200ResponsePaging := _SearchAdLibrary200ResponsePaging{}
+
+	err = json.Unmarshal(data, &varSearchAdLibrary200ResponsePaging)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAdLibrary200ResponsePaging(varSearchAdLibrary200ResponsePaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "after")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchAdLibrary200ResponsePaging struct {

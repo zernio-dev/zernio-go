@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -39,7 +38,8 @@ type AutomationPreview struct {
 	// Matches first, up to `limit`.
 	Subjects []AutomationPreviewSubjectsInner `json:"subjects"`
 	// Each group's totals against the conditions, when the rule has `subjects.groups`.
-	Groups []AutomationPreviewGroupsInner `json:"groups,omitempty"`
+	Groups               []AutomationPreviewGroupsInner `json:"groups,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationPreview AutomationPreview
@@ -388,6 +388,11 @@ func (o AutomationPreview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Groups) {
 		toSerialize["groups"] = o.Groups
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -423,15 +428,30 @@ func (o *AutomationPreview) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationPreview := _AutomationPreview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationPreview)
+	err = json.Unmarshal(data, &varAutomationPreview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationPreview(varAutomationPreview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "evaluatedAt")
+		delete(additionalProperties, "today")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "timezoneAssumed")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "hourlyThrough")
+		delete(additionalProperties, "evaluated")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "groups")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

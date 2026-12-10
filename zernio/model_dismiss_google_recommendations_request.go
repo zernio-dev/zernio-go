@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type DismissGoogleRecommendationsRequest struct {
 	// Google customer id, digits only. Required when the connection has several customers.
 	AdAccountId *string `json:"adAccountId,omitempty"`
 	// Recommendation resource names from the list, or their ids.
-	ResourceNames []string `json:"resourceNames"`
+	ResourceNames        []string `json:"resourceNames"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DismissGoogleRecommendationsRequest DismissGoogleRecommendationsRequest
@@ -183,6 +183,11 @@ func (o DismissGoogleRecommendationsRequest) ToMap() (map[string]interface{}, er
 		toSerialize["adAccountId"] = o.AdAccountId
 	}
 	toSerialize["resourceNames"] = o.ResourceNames
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *DismissGoogleRecommendationsRequest) UnmarshalJSON(data []byte) (err er
 
 	varDismissGoogleRecommendationsRequest := _DismissGoogleRecommendationsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDismissGoogleRecommendationsRequest)
+	err = json.Unmarshal(data, &varDismissGoogleRecommendationsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DismissGoogleRecommendationsRequest(varDismissGoogleRecommendationsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "resourceNames")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

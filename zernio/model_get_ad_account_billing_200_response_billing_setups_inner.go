@@ -25,9 +25,12 @@ type GetAdAccountBilling200ResponseBillingSetupsInner struct {
 	Status            *string        `json:"status,omitempty"`
 	PaymentsAccountId NullableString `json:"paymentsAccountId,omitempty"`
 	// In the account time zone, as Google returns it.
-	StartDateTime NullableString `json:"startDateTime,omitempty"`
-	EndDateTime   NullableString `json:"endDateTime,omitempty"`
+	StartDateTime        NullableString `json:"startDateTime,omitempty"`
+	EndDateTime          NullableString `json:"endDateTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountBilling200ResponseBillingSetupsInner GetAdAccountBilling200ResponseBillingSetupsInner
 
 // NewGetAdAccountBilling200ResponseBillingSetupsInner instantiates a new GetAdAccountBilling200ResponseBillingSetupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -264,7 +267,37 @@ func (o GetAdAccountBilling200ResponseBillingSetupsInner) ToMap() (map[string]in
 	if o.EndDateTime.IsSet() {
 		toSerialize["endDateTime"] = o.EndDateTime.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountBilling200ResponseBillingSetupsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountBilling200ResponseBillingSetupsInner := _GetAdAccountBilling200ResponseBillingSetupsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountBilling200ResponseBillingSetupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountBilling200ResponseBillingSetupsInner(varGetAdAccountBilling200ResponseBillingSetupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "billingSetupId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "paymentsAccountId")
+		delete(additionalProperties, "startDateTime")
+		delete(additionalProperties, "endDateTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountBilling200ResponseBillingSetupsInner struct {

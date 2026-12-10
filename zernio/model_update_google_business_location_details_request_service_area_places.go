@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestServiceAreaPla
 
 // UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces struct for UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces
 type UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces struct {
-	PlaceInfos []UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner `json:"placeInfos,omitempty"`
+	PlaceInfos           []UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlacesPlaceInfosInner `json:"placeInfos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces
 
 // NewUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces instantiates a new UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces) ToMap() (ma
 	if !IsNil(o.PlaceInfos) {
 		toSerialize["placeInfos"] = o.PlaceInfos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces := _UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces(varUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placeInfos")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces struct {

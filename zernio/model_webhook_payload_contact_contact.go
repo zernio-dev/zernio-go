@@ -20,9 +20,12 @@ var _ MappedNullable = &WebhookPayloadContactContact{}
 
 // WebhookPayloadContactContact struct for WebhookPayloadContactContact
 type WebhookPayloadContactContact struct {
-	Id         *string `json:"id,omitempty"`
-	ChangeType *string `json:"changeType,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	ChangeType           *string `json:"changeType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadContactContact WebhookPayloadContactContact
 
 // NewWebhookPayloadContactContact instantiates a new WebhookPayloadContactContact object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o WebhookPayloadContactContact) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ChangeType) {
 		toSerialize["changeType"] = o.ChangeType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadContactContact) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadContactContact := _WebhookPayloadContactContact{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadContactContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadContactContact(varWebhookPayloadContactContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "changeType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadContactContact struct {

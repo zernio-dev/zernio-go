@@ -23,8 +23,11 @@ type GetInboxUnreadCount200ResponseData struct {
 	// Conversations with at least one unread incoming message, capped at 1000.
 	UnreadConversations *int32 `json:"unreadConversations,omitempty"`
 	// true when the count reached the cap: there are at least 1000.
-	Capped *bool `json:"capped,omitempty"`
+	Capped               *bool `json:"capped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxUnreadCount200ResponseData GetInboxUnreadCount200ResponseData
 
 // NewGetInboxUnreadCount200ResponseData instantiates a new GetInboxUnreadCount200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetInboxUnreadCount200ResponseData) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Capped) {
 		toSerialize["capped"] = o.Capped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxUnreadCount200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxUnreadCount200ResponseData := _GetInboxUnreadCount200ResponseData{}
+
+	err = json.Unmarshal(data, &varGetInboxUnreadCount200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxUnreadCount200ResponseData(varGetInboxUnreadCount200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "unreadConversations")
+		delete(additionalProperties, "capped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxUnreadCount200ResponseData struct {

@@ -35,7 +35,10 @@ type GetVoiceCallEstimate200Response struct {
 	Rates                   *GetVoiceCallEstimate200ResponseRates                   `json:"rates,omitempty"`
 	Trunk                   *GetVoiceCallEstimate200ResponseTrunk                   `json:"trunk,omitempty"`
 	Breakdown               *GetVoiceCallEstimate200ResponseBreakdown               `json:"breakdown,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _GetVoiceCallEstimate200Response GetVoiceCallEstimate200Response
 
 // NewGetVoiceCallEstimate200Response instantiates a new GetVoiceCallEstimate200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -471,7 +474,43 @@ func (o GetVoiceCallEstimate200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Breakdown) {
 		toSerialize["breakdown"] = o.Breakdown
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetVoiceCallEstimate200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetVoiceCallEstimate200Response := _GetVoiceCallEstimate200Response{}
+
+	err = json.Unmarshal(data, &varGetVoiceCallEstimate200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetVoiceCallEstimate200Response(varGetVoiceCallEstimate200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "via")
+		delete(additionalProperties, "destinationCountry")
+		delete(additionalProperties, "lineType")
+		delete(additionalProperties, "callerId")
+		delete(additionalProperties, "callerCountry")
+		delete(additionalProperties, "minutes")
+		delete(additionalProperties, "perMinuteUsd")
+		delete(additionalProperties, "billingIncrementSeconds")
+		delete(additionalProperties, "rates")
+		delete(additionalProperties, "trunk")
+		delete(additionalProperties, "breakdown")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetVoiceCallEstimate200Response struct {

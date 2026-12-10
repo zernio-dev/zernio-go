@@ -20,9 +20,12 @@ var _ MappedNullable = &PreflightSmsRegistration200ResponseComposed{}
 
 // PreflightSmsRegistration200ResponseComposed The exact payloads a submission would store (post-branding, disclosures appended, auto-replies generated).
 type PreflightSmsRegistration200ResponseComposed struct {
-	Brand    map[string]interface{} `json:"brand,omitempty"`
-	Campaign map[string]interface{} `json:"campaign,omitempty"`
+	Brand                map[string]interface{} `json:"brand,omitempty"`
+	Campaign             map[string]interface{} `json:"campaign,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PreflightSmsRegistration200ResponseComposed PreflightSmsRegistration200ResponseComposed
 
 // NewPreflightSmsRegistration200ResponseComposed instantiates a new PreflightSmsRegistration200ResponseComposed object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PreflightSmsRegistration200ResponseComposed) ToMap() (map[string]interfa
 	if !IsNil(o.Campaign) {
 		toSerialize["campaign"] = o.Campaign
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PreflightSmsRegistration200ResponseComposed) UnmarshalJSON(data []byte) (err error) {
+	varPreflightSmsRegistration200ResponseComposed := _PreflightSmsRegistration200ResponseComposed{}
+
+	err = json.Unmarshal(data, &varPreflightSmsRegistration200ResponseComposed)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PreflightSmsRegistration200ResponseComposed(varPreflightSmsRegistration200ResponseComposed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "campaign")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePreflightSmsRegistration200ResponseComposed struct {

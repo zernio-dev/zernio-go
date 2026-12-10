@@ -20,10 +20,13 @@ var _ MappedNullable = &QueryGoogleSearchConsoleSearchAnalytics200Response{}
 
 // QueryGoogleSearchConsoleSearchAnalytics200Response struct for QueryGoogleSearchConsoleSearchAnalytics200Response
 type QueryGoogleSearchConsoleSearchAnalytics200Response struct {
-	Data       []QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner `json:"data,omitempty"`
-	Pagination *QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta       `json:"meta,omitempty"`
+	Data                 []QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner `json:"data,omitempty"`
+	Pagination           *QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta       `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryGoogleSearchConsoleSearchAnalytics200Response QueryGoogleSearchConsoleSearchAnalytics200Response
 
 // NewQueryGoogleSearchConsoleSearchAnalytics200Response instantiates a new QueryGoogleSearchConsoleSearchAnalytics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o QueryGoogleSearchConsoleSearchAnalytics200Response) ToMap() (map[string]
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryGoogleSearchConsoleSearchAnalytics200Response) UnmarshalJSON(data []byte) (err error) {
+	varQueryGoogleSearchConsoleSearchAnalytics200Response := _QueryGoogleSearchConsoleSearchAnalytics200Response{}
+
+	err = json.Unmarshal(data, &varQueryGoogleSearchConsoleSearchAnalytics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryGoogleSearchConsoleSearchAnalytics200Response(varQueryGoogleSearchConsoleSearchAnalytics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryGoogleSearchConsoleSearchAnalytics200Response struct {

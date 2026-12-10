@@ -27,7 +27,10 @@ type GoogleListingGroupDimension struct {
 	ProductCondition       *GoogleListingGroupDimensionProductCondition        `json:"productCondition,omitempty"`
 	ProductChannel         *GoogleListingGroupDimensionProductChannel          `json:"productChannel,omitempty"`
 	ProductCustomAttribute *GoogleListingGroupDimensionProductCustomAttribute  `json:"productCustomAttribute,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GoogleListingGroupDimension GoogleListingGroupDimension
 
 // NewGoogleListingGroupDimension instantiates a new GoogleListingGroupDimension object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o GoogleListingGroupDimension) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProductCustomAttribute) {
 		toSerialize["productCustomAttribute"] = o.ProductCustomAttribute
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleListingGroupDimension) UnmarshalJSON(data []byte) (err error) {
+	varGoogleListingGroupDimension := _GoogleListingGroupDimension{}
+
+	err = json.Unmarshal(data, &varGoogleListingGroupDimension)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleListingGroupDimension(varGoogleListingGroupDimension)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productBrand")
+		delete(additionalProperties, "productCategory")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "productItemId")
+		delete(additionalProperties, "productCondition")
+		delete(additionalProperties, "productChannel")
+		delete(additionalProperties, "productCustomAttribute")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleListingGroupDimension struct {

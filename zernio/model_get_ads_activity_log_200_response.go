@@ -20,10 +20,13 @@ var _ MappedNullable = &GetAdsActivityLog200Response{}
 
 // GetAdsActivityLog200Response struct for GetAdsActivityLog200Response
 type GetAdsActivityLog200Response struct {
-	AdAccountId *string                               `json:"adAccountId,omitempty"`
-	Data        []map[string]interface{}              `json:"data,omitempty"`
-	Paging      *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdAccountId          *string                               `json:"adAccountId,omitempty"`
+	Data                 []map[string]interface{}              `json:"data,omitempty"`
+	Paging               *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdsActivityLog200Response GetAdsActivityLog200Response
 
 // NewGetAdsActivityLog200Response instantiates a new GetAdsActivityLog200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetAdsActivityLog200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdsActivityLog200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdsActivityLog200Response := _GetAdsActivityLog200Response{}
+
+	err = json.Unmarshal(data, &varGetAdsActivityLog200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdsActivityLog200Response(varGetAdsActivityLog200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdsActivityLog200Response struct {

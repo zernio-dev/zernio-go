@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ConnectManagedAdAccountPage200Response{}
 
 // ConnectManagedAdAccountPage200Response struct for ConnectManagedAdAccountPage200Response
 type ConnectManagedAdAccountPage200Response struct {
-	PageConnection ManagedPageConnection `json:"pageConnection"`
+	PageConnection       ManagedPageConnection `json:"pageConnection"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectManagedAdAccountPage200Response ConnectManagedAdAccountPage200Response
@@ -80,6 +80,11 @@ func (o ConnectManagedAdAccountPage200Response) MarshalJSON() ([]byte, error) {
 func (o ConnectManagedAdAccountPage200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["pageConnection"] = o.PageConnection
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ConnectManagedAdAccountPage200Response) UnmarshalJSON(data []byte) (err
 
 	varConnectManagedAdAccountPage200Response := _ConnectManagedAdAccountPage200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectManagedAdAccountPage200Response)
+	err = json.Unmarshal(data, &varConnectManagedAdAccountPage200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectManagedAdAccountPage200Response(varConnectManagedAdAccountPage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageConnection")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

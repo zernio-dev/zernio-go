@@ -20,10 +20,13 @@ var _ MappedNullable = &ImapDiscoveryPreflightInner{}
 
 // ImapDiscoveryPreflightInner struct for ImapDiscoveryPreflightInner
 type ImapDiscoveryPreflightInner struct {
-	Id   *string `json:"id,omitempty"`
-	Text *string `json:"text,omitempty"`
-	Url  *string `json:"url,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscoveryPreflightInner ImapDiscoveryPreflightInner
 
 // NewImapDiscoveryPreflightInner instantiates a new ImapDiscoveryPreflightInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ImapDiscoveryPreflightInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscoveryPreflightInner) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscoveryPreflightInner := _ImapDiscoveryPreflightInner{}
+
+	err = json.Unmarshal(data, &varImapDiscoveryPreflightInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscoveryPreflightInner(varImapDiscoveryPreflightInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscoveryPreflightInner struct {

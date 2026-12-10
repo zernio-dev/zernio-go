@@ -20,9 +20,12 @@ var _ MappedNullable = &GetWhatsAppCallPermissions200Response{}
 
 // GetWhatsAppCallPermissions200Response struct for GetWhatsAppCallPermissions200Response
 type GetWhatsAppCallPermissions200Response struct {
-	Permission *GetWhatsAppCallPermissions200ResponsePermission    `json:"permission,omitempty"`
-	Actions    []GetWhatsAppCallPermissions200ResponseActionsInner `json:"actions,omitempty"`
+	Permission           *GetWhatsAppCallPermissions200ResponsePermission    `json:"permission,omitempty"`
+	Actions              []GetWhatsAppCallPermissions200ResponseActionsInner `json:"actions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppCallPermissions200Response GetWhatsAppCallPermissions200Response
 
 // NewGetWhatsAppCallPermissions200Response instantiates a new GetWhatsAppCallPermissions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetWhatsAppCallPermissions200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Actions) {
 		toSerialize["actions"] = o.Actions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppCallPermissions200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppCallPermissions200Response := _GetWhatsAppCallPermissions200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppCallPermissions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppCallPermissions200Response(varGetWhatsAppCallPermissions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "permission")
+		delete(additionalProperties, "actions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppCallPermissions200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &MetricEntityGroupByInner{}
 
 // MetricEntityGroupByInner struct for MetricEntityGroupByInner
 type MetricEntityGroupByInner struct {
-	Name           string `json:"name"`
-	Description    string `json:"description"`
-	MaxCardinality int32  `json:"maxCardinality"`
+	Name                 string `json:"name"`
+	Description          string `json:"description"`
+	MaxCardinality       int32  `json:"maxCardinality"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricEntityGroupByInner MetricEntityGroupByInner
@@ -134,6 +134,11 @@ func (o MetricEntityGroupByInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name
 	toSerialize["description"] = o.Description
 	toSerialize["maxCardinality"] = o.MaxCardinality
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *MetricEntityGroupByInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricEntityGroupByInner := _MetricEntityGroupByInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricEntityGroupByInner)
+	err = json.Unmarshal(data, &varMetricEntityGroupByInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricEntityGroupByInner(varMetricEntityGroupByInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "maxCardinality")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

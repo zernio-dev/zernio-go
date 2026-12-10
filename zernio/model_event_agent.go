@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type EventAgent struct {
 	// The agent's session, checkout or conversation id.
 	SessionId *string `json:"sessionId,omitempty"`
 	// The agent's run id, when it has one apart from the session.
-	RunId *string `json:"runId,omitempty"`
+	RunId                *string `json:"runId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EventAgent EventAgent
@@ -339,6 +339,11 @@ func (o EventAgent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RunId) {
 		toSerialize["runId"] = o.RunId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -366,15 +371,27 @@ func (o *EventAgent) UnmarshalJSON(data []byte) (err error) {
 
 	varEventAgent := _EventAgent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEventAgent)
+	err = json.Unmarshal(data, &varEventAgent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EventAgent(varEventAgent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "vendor")
+		delete(additionalProperties, "protocol")
+		delete(additionalProperties, "involvement")
+		delete(additionalProperties, "verified")
+		delete(additionalProperties, "verificationMethod")
+		delete(additionalProperties, "sessionId")
+		delete(additionalProperties, "runId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type InitiateTelegramConnectRequest struct {
 	// The profile ID to connect the account to
 	ProfileId string `json:"profileId"`
 	// Connect the account for notifications only. Slack and Telegram only: `GET /v1/connect/{platform}` returns 400 for any other platform, and other platforms' own connect endpoints ignore it.  The account is free, receives Zernio notifications, and cannot publish. To publish with it, connect it again without `purpose`. Refused with 400 when the channel or chat is already connected for publishing: connect a separate one for notifications.
-	Purpose *string `json:"purpose,omitempty"`
+	Purpose              *string `json:"purpose,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InitiateTelegramConnectRequest InitiateTelegramConnectRequest
@@ -146,6 +146,11 @@ func (o InitiateTelegramConnectRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Purpose) {
 		toSerialize["purpose"] = o.Purpose
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *InitiateTelegramConnectRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varInitiateTelegramConnectRequest := _InitiateTelegramConnectRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInitiateTelegramConnectRequest)
+	err = json.Unmarshal(data, &varInitiateTelegramConnectRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InitiateTelegramConnectRequest(varInitiateTelegramConnectRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "chatId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "purpose")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

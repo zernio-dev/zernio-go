@@ -25,9 +25,12 @@ type GetAdReview200Response struct {
 	Platform     *string        `json:"platform,omitempty"`
 	PlatformAdId *string        `json:"platformAdId,omitempty"`
 	// False when the ad was read live from Meta because it is not in Zernio's store.
-	Synced *bool                         `json:"synced,omitempty"`
-	Review *GetAdReview200ResponseReview `json:"review,omitempty"`
+	Synced               *bool                         `json:"synced,omitempty"`
+	Review               *GetAdReview200ResponseReview `json:"review,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdReview200Response GetAdReview200Response
 
 // NewGetAdReview200Response instantiates a new GetAdReview200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -242,7 +245,37 @@ func (o GetAdReview200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Review) {
 		toSerialize["review"] = o.Review
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdReview200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdReview200Response := _GetAdReview200Response{}
+
+	err = json.Unmarshal(data, &varGetAdReview200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdReview200Response(varGetAdReview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "review")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdReview200Response struct {

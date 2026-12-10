@@ -20,11 +20,14 @@ var _ MappedNullable = &RcsCard{}
 
 // RcsCard Needs a title, description or media.
 type RcsCard struct {
-	Title       *string         `json:"title,omitempty"`
-	Description *string         `json:"description,omitempty"`
-	Media       *RcsMedia       `json:"media,omitempty"`
-	Suggestions []RcsSuggestion `json:"suggestions,omitempty"`
+	Title                *string         `json:"title,omitempty"`
+	Description          *string         `json:"description,omitempty"`
+	Media                *RcsMedia       `json:"media,omitempty"`
+	Suggestions          []RcsSuggestion `json:"suggestions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RcsCard RcsCard
 
 // NewRcsCard instantiates a new RcsCard object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o RcsCard) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Suggestions) {
 		toSerialize["suggestions"] = o.Suggestions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RcsCard) UnmarshalJSON(data []byte) (err error) {
+	varRcsCard := _RcsCard{}
+
+	err = json.Unmarshal(data, &varRcsCard)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RcsCard(varRcsCard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "media")
+		delete(additionalProperties, "suggestions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRcsCard struct {

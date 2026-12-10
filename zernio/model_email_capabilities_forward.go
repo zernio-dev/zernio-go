@@ -21,9 +21,12 @@ var _ MappedNullable = &EmailCapabilitiesForward{}
 // EmailCapabilitiesForward struct for EmailCapabilitiesForward
 type EmailCapabilitiesForward struct {
 	// The provider forwards itself (Outlook's createForward); otherwise Zernio builds the forward.
-	Native       *bool `json:"native,omitempty"`
-	AsAttachment *bool `json:"asAttachment,omitempty"`
+	Native               *bool `json:"native,omitempty"`
+	AsAttachment         *bool `json:"asAttachment,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesForward EmailCapabilitiesForward
 
 // NewEmailCapabilitiesForward instantiates a new EmailCapabilitiesForward object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o EmailCapabilitiesForward) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AsAttachment) {
 		toSerialize["asAttachment"] = o.AsAttachment
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesForward) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesForward := _EmailCapabilitiesForward{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesForward)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesForward(varEmailCapabilitiesForward)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "native")
+		delete(additionalProperties, "asAttachment")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesForward struct {

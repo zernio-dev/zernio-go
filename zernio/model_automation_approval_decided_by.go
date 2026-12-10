@@ -20,8 +20,11 @@ var _ MappedNullable = &AutomationApprovalDecidedBy{}
 
 // AutomationApprovalDecidedBy Who approved or rejected it; null while undecided.
 type AutomationApprovalDecidedBy struct {
-	Email *string `json:"email,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationApprovalDecidedBy AutomationApprovalDecidedBy
 
 // NewAutomationApprovalDecidedBy instantiates a new AutomationApprovalDecidedBy object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AutomationApprovalDecidedBy) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationApprovalDecidedBy) UnmarshalJSON(data []byte) (err error) {
+	varAutomationApprovalDecidedBy := _AutomationApprovalDecidedBy{}
+
+	err = json.Unmarshal(data, &varAutomationApprovalDecidedBy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationApprovalDecidedBy(varAutomationApprovalDecidedBy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationApprovalDecidedBy struct {

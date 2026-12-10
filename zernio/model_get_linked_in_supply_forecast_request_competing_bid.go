@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &GetLinkedInSupplyForecastRequestCompetingBid{}
 
 // GetLinkedInSupplyForecastRequestCompetingBid Required for manual-bid forecasts (when optimizationTarget is not set).
 type GetLinkedInSupplyForecastRequestCompetingBid struct {
-	BidType string  `json:"bidType"`
-	Amount  float32 `json:"amount"`
+	BidType              string  `json:"bidType"`
+	Amount               float32 `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLinkedInSupplyForecastRequestCompetingBid GetLinkedInSupplyForecastRequestCompetingBid
@@ -107,6 +107,11 @@ func (o GetLinkedInSupplyForecastRequestCompetingBid) ToMap() (map[string]interf
 	toSerialize := map[string]interface{}{}
 	toSerialize["bidType"] = o.BidType
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *GetLinkedInSupplyForecastRequestCompetingBid) UnmarshalJSON(data []byte
 
 	varGetLinkedInSupplyForecastRequestCompetingBid := _GetLinkedInSupplyForecastRequestCompetingBid{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLinkedInSupplyForecastRequestCompetingBid)
+	err = json.Unmarshal(data, &varGetLinkedInSupplyForecastRequestCompetingBid)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLinkedInSupplyForecastRequestCompetingBid(varGetLinkedInSupplyForecastRequestCompetingBid)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bidType")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -26,8 +26,11 @@ type AutomationApprovalChangePrevious struct {
 	TargetCpa   *float32 `json:"targetCpa,omitempty"`
 	TargetRoas  *float32 `json:"targetRoas,omitempty"`
 	// The on or off switch of the object, on a pause or an activation.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationApprovalChangePrevious AutomationApprovalChangePrevious
 
 // NewAutomationApprovalChangePrevious instantiates a new AutomationApprovalChangePrevious object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o AutomationApprovalChangePrevious) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationApprovalChangePrevious) UnmarshalJSON(data []byte) (err error) {
+	varAutomationApprovalChangePrevious := _AutomationApprovalChangePrevious{}
+
+	err = json.Unmarshal(data, &varAutomationApprovalChangePrevious)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationApprovalChangePrevious(varAutomationApprovalChangePrevious)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dailyBudget")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "targetCpa")
+		delete(additionalProperties, "targetRoas")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationApprovalChangePrevious struct {

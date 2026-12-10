@@ -25,11 +25,14 @@ type SelectInstagramAccount200ResponseAccount struct {
 	Platform  *string `json:"platform,omitempty"`
 	Username  *string `json:"username,omitempty"`
 	// Name of the Facebook Page backing this account
-	DisplayName    *string `json:"displayName,omitempty"`
-	ProfilePicture *string `json:"profilePicture,omitempty"`
-	IsActive       *bool   `json:"isActive,omitempty"`
-	LoginMethod    *string `json:"loginMethod,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfilePicture       *string `json:"profilePicture,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	LoginMethod          *string `json:"loginMethod,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectInstagramAccount200ResponseAccount SelectInstagramAccount200ResponseAccount
 
 // NewSelectInstagramAccount200ResponseAccount instantiates a new SelectInstagramAccount200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o SelectInstagramAccount200ResponseAccount) ToMap() (map[string]interface{
 	if !IsNil(o.LoginMethod) {
 		toSerialize["loginMethod"] = o.LoginMethod
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectInstagramAccount200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varSelectInstagramAccount200ResponseAccount := _SelectInstagramAccount200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varSelectInstagramAccount200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectInstagramAccount200ResponseAccount(varSelectInstagramAccount200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "loginMethod")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectInstagramAccount200ResponseAccount struct {

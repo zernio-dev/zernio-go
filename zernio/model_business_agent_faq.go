@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type BusinessAgentFaq struct {
 	Metadata map[string]string `json:"metadata,omitempty"`
 	Id       string            `json:"id"`
 	// Unix seconds.
-	CreatedAt *int32 `json:"created_at,omitempty"`
+	CreatedAt            *int32 `json:"created_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentFaq BusinessAgentFaq
@@ -209,6 +209,11 @@ func (o BusinessAgentFaq) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["created_at"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -238,15 +243,24 @@ func (o *BusinessAgentFaq) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentFaq := _BusinessAgentFaq{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentFaq)
+	err = json.Unmarshal(data, &varBusinessAgentFaq)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentFaq(varBusinessAgentFaq)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "answer")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "created_at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

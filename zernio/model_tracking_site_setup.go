@@ -21,8 +21,11 @@ var _ MappedNullable = &TrackingSiteSetup{}
 // TrackingSiteSetup struct for TrackingSiteSetup
 type TrackingSiteSetup struct {
 	// `failed` when any check failed, `ready` when all passed.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSiteSetup TrackingSiteSetup
 
 // NewTrackingSiteSetup instantiates a new TrackingSiteSetup object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o TrackingSiteSetup) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSiteSetup) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSiteSetup := _TrackingSiteSetup{}
+
+	err = json.Unmarshal(data, &varTrackingSiteSetup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSiteSetup(varTrackingSiteSetup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSiteSetup struct {

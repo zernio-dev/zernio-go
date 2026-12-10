@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &JoinCreatorCampaign201Response{}
 
 // JoinCreatorCampaign201Response struct for JoinCreatorCampaign201Response
 type JoinCreatorCampaign201Response struct {
-	ParticipantToken string `json:"participantToken"`
+	ParticipantToken     string `json:"participantToken"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _JoinCreatorCampaign201Response JoinCreatorCampaign201Response
@@ -80,6 +80,11 @@ func (o JoinCreatorCampaign201Response) MarshalJSON() ([]byte, error) {
 func (o JoinCreatorCampaign201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["participantToken"] = o.ParticipantToken
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *JoinCreatorCampaign201Response) UnmarshalJSON(data []byte) (err error) 
 
 	varJoinCreatorCampaign201Response := _JoinCreatorCampaign201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varJoinCreatorCampaign201Response)
+	err = json.Unmarshal(data, &varJoinCreatorCampaign201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = JoinCreatorCampaign201Response(varJoinCreatorCampaign201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participantToken")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

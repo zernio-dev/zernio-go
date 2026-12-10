@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type TikTokDryRunVerdictTiktokInner struct {
 	// Whether this account already published a Direct Post today (an account that did can keep publishing). Absent for Creator Inbox drafts and when no per-user limit applies.
 	AlreadyPostedToday *bool `json:"alreadyPostedToday,omitempty"`
 	// Human-readable explanation of the verdict
-	Reason string `json:"reason"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TikTokDryRunVerdictTiktokInner TikTokDryRunVerdictTiktokInner
@@ -172,6 +172,11 @@ func (o TikTokDryRunVerdictTiktokInner) ToMap() (map[string]interface{}, error) 
 		toSerialize["alreadyPostedToday"] = o.AlreadyPostedToday
 	}
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -201,15 +206,23 @@ func (o *TikTokDryRunVerdictTiktokInner) UnmarshalJSON(data []byte) (err error) 
 
 	varTikTokDryRunVerdictTiktokInner := _TikTokDryRunVerdictTiktokInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTikTokDryRunVerdictTiktokInner)
+	err = json.Unmarshal(data, &varTikTokDryRunVerdictTiktokInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TikTokDryRunVerdictTiktokInner(varTikTokDryRunVerdictTiktokInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "canPublish")
+		delete(additionalProperties, "alreadyPostedToday")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

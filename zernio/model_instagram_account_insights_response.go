@@ -32,9 +32,12 @@ type InstagramAccountInsightsResponse struct {
 	// Object keyed by metric name.  - For time_series: each metric has \"total\" (number) and \"values\" (array of {date, value}). - For total_value: each metric has \"total\" (number) and optionally \"breakdowns\" (array of {dimension, value}).  **Monetary metrics** also carry \"unit\" and \"currency\". Zernio never rescales money: \"total\" and every \"values[].value\" are the platform's raw numbers in the stated unit.  Monetary metrics keep \"values\" even on metricType=total_value, because their \"total\" is the sum of the daily buckets the platform returned over the range. Keep the series to reconcile that sum against the platform's own reporting before invoicing on it.  A metric that could not be served is absent from this object and listed in \"unavailableMetrics\" instead, so an unavailable metric is never reported as a zero.
 	Metrics map[string]InstagramAccountInsightsResponseMetricsValue `json:"metrics,omitempty"`
 	// Requested metrics that could not be served. Present only when at least one metric is unavailable, absent otherwise.  Each listed metric is OMITTED from \"metrics\" rather than reported as 0, which is how an unavailable metric is distinguished from a genuine zero. The request itself still succeeds with HTTP 200.
-	UnavailableMetrics []InstagramAccountInsightsResponseUnavailableMetricsInner `json:"unavailableMetrics,omitempty"`
-	DataDelay          *string                                                   `json:"dataDelay,omitempty"`
+	UnavailableMetrics   []InstagramAccountInsightsResponseUnavailableMetricsInner `json:"unavailableMetrics,omitempty"`
+	DataDelay            *string                                                   `json:"dataDelay,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramAccountInsightsResponse InstagramAccountInsightsResponse
 
 // NewInstagramAccountInsightsResponse instantiates a new InstagramAccountInsightsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o InstagramAccountInsightsResponse) ToMap() (map[string]interface{}, error
 	if !IsNil(o.DataDelay) {
 		toSerialize["dataDelay"] = o.DataDelay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramAccountInsightsResponse) UnmarshalJSON(data []byte) (err error) {
+	varInstagramAccountInsightsResponse := _InstagramAccountInsightsResponse{}
+
+	err = json.Unmarshal(data, &varInstagramAccountInsightsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramAccountInsightsResponse(varInstagramAccountInsightsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "metricType")
+		delete(additionalProperties, "breakdown")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "unavailableMetrics")
+		delete(additionalProperties, "dataDelay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramAccountInsightsResponse struct {

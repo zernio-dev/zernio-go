@@ -20,10 +20,13 @@ var _ MappedNullable = &ImapDiscoveryHostReplacementsInner{}
 
 // ImapDiscoveryHostReplacementsInner struct for ImapDiscoveryHostReplacementsInner
 type ImapDiscoveryHostReplacementsInner struct {
-	Server *string `json:"server,omitempty"`
-	From   *string `json:"from,omitempty"`
-	To     *string `json:"to,omitempty"`
+	Server               *string `json:"server,omitempty"`
+	From                 *string `json:"from,omitempty"`
+	To                   *string `json:"to,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscoveryHostReplacementsInner ImapDiscoveryHostReplacementsInner
 
 // NewImapDiscoveryHostReplacementsInner instantiates a new ImapDiscoveryHostReplacementsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ImapDiscoveryHostReplacementsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.To) {
 		toSerialize["to"] = o.To
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscoveryHostReplacementsInner) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscoveryHostReplacementsInner := _ImapDiscoveryHostReplacementsInner{}
+
+	err = json.Unmarshal(data, &varImapDiscoveryHostReplacementsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscoveryHostReplacementsInner(varImapDiscoveryHostReplacementsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "server")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscoveryHostReplacementsInner struct {

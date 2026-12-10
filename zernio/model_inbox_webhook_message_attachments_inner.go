@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type InboxWebhookMessageAttachmentsInner struct {
 	// Attachment type (image, video, file, sticker, audio, share)
 	Type string `json:"type"`
 	// Where to fetch the attachment. The contract depends on direction and platform: inbound WhatsApp media points at the authenticated `GET /v1/whatsapp/media/{mediaId}` and requires `Authorization: Bearer <your API key>`, while outgoing media carries the URL originally supplied and Instagram / Facebook / Telegram carry direct platform CDN links that need no authentication.
-	Url     string                                      `json:"url"`
-	Payload *InboxWebhookMessageAttachmentsInnerPayload `json:"payload,omitempty"`
+	Url                  string                                      `json:"url"`
+	Payload              *InboxWebhookMessageAttachmentsInnerPayload `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxWebhookMessageAttachmentsInner InboxWebhookMessageAttachmentsInner
@@ -145,6 +145,11 @@ func (o InboxWebhookMessageAttachmentsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *InboxWebhookMessageAttachmentsInner) UnmarshalJSON(data []byte) (err er
 
 	varInboxWebhookMessageAttachmentsInner := _InboxWebhookMessageAttachmentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxWebhookMessageAttachmentsInner)
+	err = json.Unmarshal(data, &varInboxWebhookMessageAttachmentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxWebhookMessageAttachmentsInner(varInboxWebhookMessageAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

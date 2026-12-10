@@ -29,16 +29,19 @@ type ListSequences200ResponseSequencesInner struct {
 	// Display name of the sending account
 	AccountName *string `json:"accountName,omitempty"`
 	// First step template name or message text snippet
-	MessagePreview    *string    `json:"messagePreview,omitempty"`
-	Status            *string    `json:"status,omitempty"`
-	StepsCount        *int32     `json:"stepsCount,omitempty"`
-	ExitOnReply       *bool      `json:"exitOnReply,omitempty"`
-	ExitOnUnsubscribe *bool      `json:"exitOnUnsubscribe,omitempty"`
-	TotalEnrolled     *int32     `json:"totalEnrolled,omitempty"`
-	TotalCompleted    *int32     `json:"totalCompleted,omitempty"`
-	TotalExited       *int32     `json:"totalExited,omitempty"`
-	CreatedAt         *time.Time `json:"createdAt,omitempty"`
+	MessagePreview       *string    `json:"messagePreview,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	StepsCount           *int32     `json:"stepsCount,omitempty"`
+	ExitOnReply          *bool      `json:"exitOnReply,omitempty"`
+	ExitOnUnsubscribe    *bool      `json:"exitOnUnsubscribe,omitempty"`
+	TotalEnrolled        *int32     `json:"totalEnrolled,omitempty"`
+	TotalCompleted       *int32     `json:"totalCompleted,omitempty"`
+	TotalExited          *int32     `json:"totalExited,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSequences200ResponseSequencesInner ListSequences200ResponseSequencesInner
 
 // NewListSequences200ResponseSequencesInner instantiates a new ListSequences200ResponseSequencesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -603,7 +606,47 @@ func (o ListSequences200ResponseSequencesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSequences200ResponseSequencesInner) UnmarshalJSON(data []byte) (err error) {
+	varListSequences200ResponseSequencesInner := _ListSequences200ResponseSequencesInner{}
+
+	err = json.Unmarshal(data, &varListSequences200ResponseSequencesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSequences200ResponseSequencesInner(varListSequences200ResponseSequencesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "messagePreview")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "stepsCount")
+		delete(additionalProperties, "exitOnReply")
+		delete(additionalProperties, "exitOnUnsubscribe")
+		delete(additionalProperties, "totalEnrolled")
+		delete(additionalProperties, "totalCompleted")
+		delete(additionalProperties, "totalExited")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSequences200ResponseSequencesInner struct {

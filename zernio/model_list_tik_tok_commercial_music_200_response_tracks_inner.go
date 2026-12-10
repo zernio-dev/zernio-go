@@ -32,9 +32,12 @@ type ListTikTokCommercialMusic200ResponseTracksInner struct {
 	PreviewUrl   *string `json:"previewUrl,omitempty"`
 	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
 	// Position in the trending chart, 1 first
-	Rank *int32                                               `json:"rank,omitempty"`
-	Clip *ListTikTokCommercialMusic200ResponseTracksInnerClip `json:"clip,omitempty"`
+	Rank                 *int32                                               `json:"rank,omitempty"`
+	Clip                 *ListTikTokCommercialMusic200ResponseTracksInnerClip `json:"clip,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokCommercialMusic200ResponseTracksInner ListTikTokCommercialMusic200ResponseTracksInner
 
 // NewListTikTokCommercialMusic200ResponseTracksInner instantiates a new ListTikTokCommercialMusic200ResponseTracksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -413,7 +416,42 @@ func (o ListTikTokCommercialMusic200ResponseTracksInner) ToMap() (map[string]int
 	if !IsNil(o.Clip) {
 		toSerialize["clip"] = o.Clip
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokCommercialMusic200ResponseTracksInner) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokCommercialMusic200ResponseTracksInner := _ListTikTokCommercialMusic200ResponseTracksInner{}
+
+	err = json.Unmarshal(data, &varListTikTokCommercialMusic200ResponseTracksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokCommercialMusic200ResponseTracksInner(varListTikTokCommercialMusic200ResponseTracksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "commercialMusicId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "artist")
+		delete(additionalProperties, "durationSec")
+		delete(additionalProperties, "genres")
+		delete(additionalProperties, "previewUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "rank")
+		delete(additionalProperties, "clip")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokCommercialMusic200ResponseTracksInner struct {

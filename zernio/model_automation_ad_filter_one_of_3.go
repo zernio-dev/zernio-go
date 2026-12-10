@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &AutomationAdFilterOneOf3{}
 
 // AutomationAdFilterOneOf3 Days since the campaign's budget, bidding, status or goal last changed, from the platform's change history. Campaign rules on Meta and Google only.
 type AutomationAdFilterOneOf3 struct {
-	Field  string `json:"field"`
-	Change string `json:"change"`
-	Op     string `json:"op"`
-	Value  int32  `json:"value"`
+	Field                string `json:"field"`
+	Change               string `json:"change"`
+	Op                   string `json:"op"`
+	Value                int32  `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAdFilterOneOf3 AutomationAdFilterOneOf3
@@ -161,6 +161,11 @@ func (o AutomationAdFilterOneOf3) ToMap() (map[string]interface{}, error) {
 	toSerialize["change"] = o.Change
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *AutomationAdFilterOneOf3) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAdFilterOneOf3 := _AutomationAdFilterOneOf3{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAdFilterOneOf3)
+	err = json.Unmarshal(data, &varAutomationAdFilterOneOf3)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAdFilterOneOf3(varAutomationAdFilterOneOf3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "change")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

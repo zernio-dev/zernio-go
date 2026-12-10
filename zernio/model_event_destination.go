@@ -44,9 +44,12 @@ type EventDestination struct {
 	EventValues map[string]ForwardingRuleEventValue `json:"eventValues,omitempty"`
 	AgentPolicy *ForwardingRuleAgentPolicy          `json:"agentPolicy,omitempty"`
 	// The name a `rename` policy sends agent conversions under, `{event}` standing for the event name; null means `{event}_agent`.
-	AgentEventName *string    `json:"agentEventName,omitempty"`
-	CreatedAt      *time.Time `json:"createdAt,omitempty"`
+	AgentEventName       *string    `json:"agentEventName,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EventDestination EventDestination
 
 // NewEventDestination instantiates a new EventDestination object
 // This constructor will assign default values to properties that have it defined,
@@ -600,7 +603,47 @@ func (o EventDestination) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EventDestination) UnmarshalJSON(data []byte) (err error) {
+	varEventDestination := _EventDestination{}
+
+	err = json.Unmarshal(data, &varEventDestination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EventDestination(varEventDestination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "eventNames")
+		delete(additionalProperties, "sources")
+		delete(additionalProperties, "apiSecretVerified")
+		delete(additionalProperties, "trackingTagProblem")
+		delete(additionalProperties, "eventNameMap")
+		delete(additionalProperties, "valueOverride")
+		delete(additionalProperties, "valueCondition")
+		delete(additionalProperties, "eventValues")
+		delete(additionalProperties, "agentPolicy")
+		delete(additionalProperties, "agentEventName")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEventDestination struct {

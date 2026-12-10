@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &LinkedInLeadFormPlatformDataQuestionsInnerOneOf1{}
 
 // LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 struct for LinkedInLeadFormPlatformDataQuestionsInnerOneOf1
 type LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 struct {
-	Kind             string                                                         `json:"kind"`
-	Name             string                                                         `json:"name"`
-	Question         string                                                         `json:"question"`
-	Required         *bool                                                          `json:"required,omitempty"`
-	ResponseEditable *bool                                                          `json:"responseEditable,omitempty"`
-	Choices          []LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner `json:"choices"`
+	Kind                 string                                                         `json:"kind"`
+	Name                 string                                                         `json:"name"`
+	Question             string                                                         `json:"question"`
+	Required             *bool                                                          `json:"required,omitempty"`
+	ResponseEditable     *bool                                                          `json:"responseEditable,omitempty"`
+	Choices              []LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner `json:"choices"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInLeadFormPlatformDataQuestionsInnerOneOf1 LinkedInLeadFormPlatformDataQuestionsInnerOneOf1
@@ -233,6 +233,11 @@ func (o LinkedInLeadFormPlatformDataQuestionsInnerOneOf1) ToMap() (map[string]in
 		toSerialize["responseEditable"] = o.ResponseEditable
 	}
 	toSerialize["choices"] = o.Choices
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -263,15 +268,25 @@ func (o *LinkedInLeadFormPlatformDataQuestionsInnerOneOf1) UnmarshalJSON(data []
 
 	varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1 := _LinkedInLeadFormPlatformDataQuestionsInnerOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1)
+	err = json.Unmarshal(data, &varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInLeadFormPlatformDataQuestionsInnerOneOf1(varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "required")
+		delete(additionalProperties, "responseEditable")
+		delete(additionalProperties, "choices")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

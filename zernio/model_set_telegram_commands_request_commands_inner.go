@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SetTelegramCommandsRequestCommandsInner struct {
 	// Bot command without leading slash
 	Command string `json:"command" validate:"regexp=^[a-z0-9_]+$"`
 	// Command description
-	Description string `json:"description"`
+	Description          string `json:"description"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetTelegramCommandsRequestCommandsInner SetTelegramCommandsRequestCommandsInner
@@ -109,6 +109,11 @@ func (o SetTelegramCommandsRequestCommandsInner) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["command"] = o.Command
 	toSerialize["description"] = o.Description
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SetTelegramCommandsRequestCommandsInner) UnmarshalJSON(data []byte) (er
 
 	varSetTelegramCommandsRequestCommandsInner := _SetTelegramCommandsRequestCommandsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetTelegramCommandsRequestCommandsInner)
+	err = json.Unmarshal(data, &varSetTelegramCommandsRequestCommandsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetTelegramCommandsRequestCommandsInner(varSetTelegramCommandsRequestCommandsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "command")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

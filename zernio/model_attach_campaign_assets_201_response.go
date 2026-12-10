@@ -31,8 +31,11 @@ type AttachCampaignAssets201Response struct {
 	// Present when the business logo was attached.
 	BusinessLogoAssetResourceName *string `json:"businessLogoAssetResourceName,omitempty"`
 	// A business name or logo Google refused, while the rest of the request was attached.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AttachCampaignAssets201Response AttachCampaignAssets201Response
 
 // NewAttachCampaignAssets201Response instantiates a new AttachCampaignAssets201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -376,7 +379,41 @@ func (o AttachCampaignAssets201Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AttachCampaignAssets201Response) UnmarshalJSON(data []byte) (err error) {
+	varAttachCampaignAssets201Response := _AttachCampaignAssets201Response{}
+
+	err = json.Unmarshal(data, &varAttachCampaignAssets201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AttachCampaignAssets201Response(varAttachCampaignAssets201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "sitelinkAssetResourceNames")
+		delete(additionalProperties, "calloutAssetResourceNames")
+		delete(additionalProperties, "structuredSnippetAssetResourceNames")
+		delete(additionalProperties, "callAssetResourceNames")
+		delete(additionalProperties, "imageAssetResourceNames")
+		delete(additionalProperties, "businessNameAssetResourceName")
+		delete(additionalProperties, "businessLogoAssetResourceName")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAttachCampaignAssets201Response struct {

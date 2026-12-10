@@ -20,8 +20,11 @@ var _ MappedNullable = &GetWhatsAppConversationalAutomation200Response{}
 
 // GetWhatsAppConversationalAutomation200Response struct for GetWhatsAppConversationalAutomation200Response
 type GetWhatsAppConversationalAutomation200Response struct {
-	Data *WhatsAppConversationalAutomation `json:"data,omitempty"`
+	Data                 *WhatsAppConversationalAutomation `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppConversationalAutomation200Response GetWhatsAppConversationalAutomation200Response
 
 // NewGetWhatsAppConversationalAutomation200Response instantiates a new GetWhatsAppConversationalAutomation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetWhatsAppConversationalAutomation200Response) ToMap() (map[string]inte
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppConversationalAutomation200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppConversationalAutomation200Response := _GetWhatsAppConversationalAutomation200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppConversationalAutomation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppConversationalAutomation200Response(varGetWhatsAppConversationalAutomation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppConversationalAutomation200Response struct {

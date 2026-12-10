@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type CreateCustomFieldRequest struct {
 	Slug *string `json:"slug,omitempty"`
 	Type string  `json:"type"`
 	// Required for select type
-	Options []string `json:"options,omitempty"`
+	Options              []string `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCustomFieldRequest CreateCustomFieldRequest
@@ -208,6 +208,11 @@ func (o CreateCustomFieldRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -237,15 +242,24 @@ func (o *CreateCustomFieldRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCustomFieldRequest := _CreateCustomFieldRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCustomFieldRequest)
+	err = json.Unmarshal(data, &varCreateCustomFieldRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCustomFieldRequest(varCreateCustomFieldRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "slug")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

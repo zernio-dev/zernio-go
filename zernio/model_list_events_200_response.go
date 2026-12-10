@@ -22,8 +22,11 @@ var _ MappedNullable = &ListEvents200Response{}
 type ListEvents200Response struct {
 	Events []ListEvents200ResponseEventsInner `json:"events,omitempty"`
 	// Pass as `cursor` to get the next page; `null` on the last page.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEvents200Response ListEvents200Response
 
 // NewListEvents200Response instantiates a new ListEvents200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o ListEvents200Response) ToMap() (map[string]interface{}, error) {
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEvents200Response) UnmarshalJSON(data []byte) (err error) {
+	varListEvents200Response := _ListEvents200Response{}
+
+	err = json.Unmarshal(data, &varListEvents200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEvents200Response(varListEvents200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEvents200Response struct {

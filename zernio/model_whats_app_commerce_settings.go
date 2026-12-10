@@ -20,9 +20,12 @@ var _ MappedNullable = &WhatsAppCommerceSettings{}
 
 // WhatsAppCommerceSettings struct for WhatsAppCommerceSettings
 type WhatsAppCommerceSettings struct {
-	IsCartEnabled    *bool `json:"isCartEnabled,omitempty"`
-	IsCatalogVisible *bool `json:"isCatalogVisible,omitempty"`
+	IsCartEnabled        *bool `json:"isCartEnabled,omitempty"`
+	IsCatalogVisible     *bool `json:"isCatalogVisible,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WhatsAppCommerceSettings WhatsAppCommerceSettings
 
 // NewWhatsAppCommerceSettings instantiates a new WhatsAppCommerceSettings object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o WhatsAppCommerceSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsCatalogVisible) {
 		toSerialize["isCatalogVisible"] = o.IsCatalogVisible
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppCommerceSettings) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppCommerceSettings := _WhatsAppCommerceSettings{}
+
+	err = json.Unmarshal(data, &varWhatsAppCommerceSettings)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppCommerceSettings(varWhatsAppCommerceSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "isCartEnabled")
+		delete(additionalProperties, "isCatalogVisible")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppCommerceSettings struct {

@@ -27,8 +27,11 @@ type EventConsent struct {
 	// Personalized advertising and remarketing (`ad_personalization`).
 	AdPersonalization *string `json:"adPersonalization,omitempty"`
 	// Analytics cookies (`analytics_storage`): Google Analytics only.
-	AnalyticsStorage *string `json:"analyticsStorage,omitempty"`
+	AnalyticsStorage     *string `json:"analyticsStorage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EventConsent EventConsent
 
 // NewEventConsent instantiates a new EventConsent object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o EventConsent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AnalyticsStorage) {
 		toSerialize["analyticsStorage"] = o.AnalyticsStorage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EventConsent) UnmarshalJSON(data []byte) (err error) {
+	varEventConsent := _EventConsent{}
+
+	err = json.Unmarshal(data, &varEventConsent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EventConsent(varEventConsent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adStorage")
+		delete(additionalProperties, "adUserData")
+		delete(additionalProperties, "adPersonalization")
+		delete(additionalProperties, "analyticsStorage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEventConsent struct {

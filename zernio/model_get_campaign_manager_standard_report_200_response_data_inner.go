@@ -26,9 +26,12 @@ type GetCampaignManagerStandardReport200ResponseDataInner struct {
 	Impressions  *float32 `json:"impressions,omitempty"`
 	Clicks       *float32 `json:"clicks,omitempty"`
 	// In the advertiser's currency.
-	MediaCost        *float32 `json:"mediaCost,omitempty"`
-	TotalConversions *float32 `json:"totalConversions,omitempty"`
+	MediaCost            *float32 `json:"mediaCost,omitempty"`
+	TotalConversions     *float32 `json:"totalConversions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignManagerStandardReport200ResponseDataInner GetCampaignManagerStandardReport200ResponseDataInner
 
 // NewGetCampaignManagerStandardReport200ResponseDataInner instantiates a new GetCampaignManagerStandardReport200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o GetCampaignManagerStandardReport200ResponseDataInner) ToMap() (map[strin
 	if !IsNil(o.TotalConversions) {
 		toSerialize["totalConversions"] = o.TotalConversions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignManagerStandardReport200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignManagerStandardReport200ResponseDataInner := _GetCampaignManagerStandardReport200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignManagerStandardReport200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignManagerStandardReport200ResponseDataInner(varGetCampaignManagerStandardReport200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "mediaCost")
+		delete(additionalProperties, "totalConversions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignManagerStandardReport200ResponseDataInner struct {

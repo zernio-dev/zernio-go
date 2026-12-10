@@ -20,9 +20,12 @@ var _ MappedNullable = &WebhookPayloadEmailDeletedEmail{}
 
 // WebhookPayloadEmailDeletedEmail struct for WebhookPayloadEmailDeletedEmail
 type WebhookPayloadEmailDeletedEmail struct {
-	MessageId *string        `json:"messageId,omitempty"`
-	ThreadId  NullableString `json:"threadId,omitempty"`
+	MessageId            *string        `json:"messageId,omitempty"`
+	ThreadId             NullableString `json:"threadId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailDeletedEmail WebhookPayloadEmailDeletedEmail
 
 // NewWebhookPayloadEmailDeletedEmail instantiates a new WebhookPayloadEmailDeletedEmail object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o WebhookPayloadEmailDeletedEmail) ToMap() (map[string]interface{}, error)
 	if o.ThreadId.IsSet() {
 		toSerialize["threadId"] = o.ThreadId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailDeletedEmail) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailDeletedEmail := _WebhookPayloadEmailDeletedEmail{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailDeletedEmail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailDeletedEmail(varWebhookPayloadEmailDeletedEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "threadId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailDeletedEmail struct {

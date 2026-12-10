@@ -33,8 +33,11 @@ type AdTreeResponse struct {
 	// The `depth` this answer was built at (the request's, or `ad` by default). At `campaign` every `adSets[]` is empty and at `adset` every `ads[]` is empty, while the counts still count them.
 	Depth *string `json:"depth,omitempty"`
 	// Only when `depth` cut a level: what was left out and the `depth` that returns it, for example `adSets omitted at depth=campaign; pass depth=adset for ad sets or depth=ad for ad sets and ads.`
-	DepthNote *string `json:"depthNote,omitempty"`
+	DepthNote            *string `json:"depthNote,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdTreeResponse AdTreeResponse
 
 // NewAdTreeResponse instantiates a new AdTreeResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -354,7 +357,40 @@ func (o AdTreeResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DepthNote) {
 		toSerialize["depthNote"] = o.DepthNote
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdTreeResponse) UnmarshalJSON(data []byte) (err error) {
+	varAdTreeResponse := _AdTreeResponse{}
+
+	err = json.Unmarshal(data, &varAdTreeResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdTreeResponse(varAdTreeResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaigns")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "previousRange")
+		delete(additionalProperties, "resultMetrics")
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "depth")
+		delete(additionalProperties, "depthNote")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdTreeResponse struct {

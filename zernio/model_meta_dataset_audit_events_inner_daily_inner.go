@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &MetaDatasetAuditEventsInnerDailyInner{}
 
 // MetaDatasetAuditEventsInnerDailyInner struct for MetaDatasetAuditEventsInnerDailyInner
 type MetaDatasetAuditEventsInnerDailyInner struct {
-	Date  string `json:"date"`
-	Count int32  `json:"count"`
+	Date                 string `json:"date"`
+	Count                int32  `json:"count"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditEventsInnerDailyInner MetaDatasetAuditEventsInnerDailyInner
@@ -107,6 +107,11 @@ func (o MetaDatasetAuditEventsInnerDailyInner) ToMap() (map[string]interface{}, 
 	toSerialize := map[string]interface{}{}
 	toSerialize["date"] = o.Date
 	toSerialize["count"] = o.Count
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *MetaDatasetAuditEventsInnerDailyInner) UnmarshalJSON(data []byte) (err 
 
 	varMetaDatasetAuditEventsInnerDailyInner := _MetaDatasetAuditEventsInnerDailyInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditEventsInnerDailyInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditEventsInnerDailyInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditEventsInnerDailyInner(varMetaDatasetAuditEventsInnerDailyInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

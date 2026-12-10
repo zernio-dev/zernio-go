@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &PostMetricsResponseMetaAllOfMetricsSample{}
 
 // PostMetricsResponseMetaAllOfMetricsSample With groupBy=format: how many of the newest posts the metrics sum, and the most it reads. Below limit, every post of the range is counted.
 type PostMetricsResponseMetaAllOfMetricsSample struct {
-	Posts int32 `json:"posts"`
-	Limit int32 `json:"limit"`
+	Posts                int32 `json:"posts"`
+	Limit                int32 `json:"limit"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricsResponseMetaAllOfMetricsSample PostMetricsResponseMetaAllOfMetricsSample
@@ -107,6 +107,11 @@ func (o PostMetricsResponseMetaAllOfMetricsSample) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["posts"] = o.Posts
 	toSerialize["limit"] = o.Limit
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *PostMetricsResponseMetaAllOfMetricsSample) UnmarshalJSON(data []byte) (
 
 	varPostMetricsResponseMetaAllOfMetricsSample := _PostMetricsResponseMetaAllOfMetricsSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricsResponseMetaAllOfMetricsSample)
+	err = json.Unmarshal(data, &varPostMetricsResponseMetaAllOfMetricsSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricsResponseMetaAllOfMetricsSample(varPostMetricsResponseMetaAllOfMetricsSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "limit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

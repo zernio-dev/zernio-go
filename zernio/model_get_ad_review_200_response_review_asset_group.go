@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,6 +26,7 @@ type GetAdReview200ResponseReviewAssetGroup struct {
 	// asset_group.primary_status_reasons, verbatim, such as ASSET_GROUP_DISAPPROVED, ASSET_GROUP_UNDER_REVIEW, ASSET_GROUP_LIMITED, CAMPAIGN_PAUSED. Empty when the group serves without issues.
 	PrimaryStatusReasons []string                                            `json:"primaryStatusReasons"`
 	Assets               []GetAdReview200ResponseReviewAssetGroupAssetsInner `json:"assets"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdReview200ResponseReviewAssetGroup GetAdReview200ResponseReviewAssetGroup
@@ -138,6 +138,11 @@ func (o GetAdReview200ResponseReviewAssetGroup) ToMap() (map[string]interface{},
 	toSerialize["primaryStatus"] = o.PrimaryStatus.Get()
 	toSerialize["primaryStatusReasons"] = o.PrimaryStatusReasons
 	toSerialize["assets"] = o.Assets
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -167,15 +172,22 @@ func (o *GetAdReview200ResponseReviewAssetGroup) UnmarshalJSON(data []byte) (err
 
 	varGetAdReview200ResponseReviewAssetGroup := _GetAdReview200ResponseReviewAssetGroup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdReview200ResponseReviewAssetGroup)
+	err = json.Unmarshal(data, &varGetAdReview200ResponseReviewAssetGroup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdReview200ResponseReviewAssetGroup(varGetAdReview200ResponseReviewAssetGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "primaryStatus")
+		delete(additionalProperties, "primaryStatusReasons")
+		delete(additionalProperties, "assets")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

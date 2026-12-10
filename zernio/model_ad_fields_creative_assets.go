@@ -24,7 +24,10 @@ type AdFieldsCreativeAssets struct {
 	MarketingImages []AdFieldsCreativeAssetsMarketingImagesInner `json:"marketingImages,omitempty"`
 	// Square (1:1) marketing images.
 	SquareMarketingImages []AdFieldsCreativeAssetsMarketingImagesInner `json:"squareMarketingImages,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _AdFieldsCreativeAssets AdFieldsCreativeAssets
 
 // NewAdFieldsCreativeAssets instantiates a new AdFieldsCreativeAssets object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o AdFieldsCreativeAssets) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SquareMarketingImages) {
 		toSerialize["squareMarketingImages"] = o.SquareMarketingImages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeAssets) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeAssets := _AdFieldsCreativeAssets{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeAssets)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeAssets(varAdFieldsCreativeAssets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "marketingImages")
+		delete(additionalProperties, "squareMarketingImages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeAssets struct {

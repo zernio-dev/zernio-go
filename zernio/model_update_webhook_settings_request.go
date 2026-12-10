@@ -42,8 +42,11 @@ type UpdateWebhookSettingsRequest struct {
 	// Replaces the subscription's profile allowlist. Applies to events emitted after the update.  - Empty array: receive every profile again. - Omitted: the current list is left untouched. - Every id must be a profile in your team, otherwise the request fails with 404 `profile_not_found` and nothing changes.  Sending the stored list back unchanged is accepted without re-validation, so an endpoint stays editable after a listed profile is deleted.
 	ProfileIds []string `json:"profileIds,omitempty"`
 	// Replaces the subscription's account allowlist.  - Send an empty array to receive every account again. - Omit the field to leave the current list untouched. - Every id must be an account in your team, otherwise the request fails with 404 `account_not_found` and nothing changes. - Sending the stored list back unchanged is accepted without re-validation.
-	AccountIds []string `json:"accountIds,omitempty"`
+	AccountIds           []string `json:"accountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWebhookSettingsRequest UpdateWebhookSettingsRequest
 
 // NewUpdateWebhookSettingsRequest instantiates a new UpdateWebhookSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -460,7 +463,43 @@ func (o UpdateWebhookSettingsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountIds) {
 		toSerialize["accountIds"] = o.AccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWebhookSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWebhookSettingsRequest := _UpdateWebhookSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateWebhookSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWebhookSettingsRequest(varUpdateWebhookSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "webhookId")
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "secret")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "customHeaders")
+		delete(additionalProperties, "disabledResourceGroups")
+		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "accountIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWebhookSettingsRequest struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type GooglePmaxAssetGroupAssetsInnerPolicySummary struct {
 	// APPROVED, APPROVED_LIMITED, AREA_OF_INTEREST_ONLY, DISAPPROVED or UNKNOWN, verbatim.
 	ApprovalStatus NullableString `json:"approvalStatus"`
 	// REVIEW_IN_PROGRESS, REVIEWED, UNDER_APPEAL or ELIGIBLE_MAY_SERVE, verbatim.
-	ReviewStatus NullableString           `json:"reviewStatus"`
-	PolicyTopics []GooglePolicyTopicEntry `json:"policyTopics"`
+	ReviewStatus         NullableString           `json:"reviewStatus"`
+	PolicyTopics         []GooglePolicyTopicEntry `json:"policyTopics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GooglePmaxAssetGroupAssetsInnerPolicySummary GooglePmaxAssetGroupAssetsInnerPolicySummary
@@ -140,6 +140,11 @@ func (o GooglePmaxAssetGroupAssetsInnerPolicySummary) ToMap() (map[string]interf
 	toSerialize["approvalStatus"] = o.ApprovalStatus.Get()
 	toSerialize["reviewStatus"] = o.ReviewStatus.Get()
 	toSerialize["policyTopics"] = o.PolicyTopics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -169,15 +174,22 @@ func (o *GooglePmaxAssetGroupAssetsInnerPolicySummary) UnmarshalJSON(data []byte
 
 	varGooglePmaxAssetGroupAssetsInnerPolicySummary := _GooglePmaxAssetGroupAssetsInnerPolicySummary{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGooglePmaxAssetGroupAssetsInnerPolicySummary)
+	err = json.Unmarshal(data, &varGooglePmaxAssetGroupAssetsInnerPolicySummary)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GooglePmaxAssetGroupAssetsInnerPolicySummary(varGooglePmaxAssetGroupAssetsInnerPolicySummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "policyTopics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

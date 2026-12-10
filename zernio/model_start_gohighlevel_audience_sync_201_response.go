@@ -22,8 +22,11 @@ var _ MappedNullable = &StartGohighlevelAudienceSync201Response{}
 type StartGohighlevelAudienceSync201Response struct {
 	Sync *GohighlevelAudienceSync `json:"sync,omitempty"`
 	// The ad accounts that refused an audience, as `<connection label> · <adAccountId>`. The sync runs on the others.
-	FailedTargets []string `json:"failedTargets,omitempty"`
+	FailedTargets        []string `json:"failedTargets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StartGohighlevelAudienceSync201Response StartGohighlevelAudienceSync201Response
 
 // NewStartGohighlevelAudienceSync201Response instantiates a new StartGohighlevelAudienceSync201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o StartGohighlevelAudienceSync201Response) ToMap() (map[string]interface{}
 	if !IsNil(o.FailedTargets) {
 		toSerialize["failedTargets"] = o.FailedTargets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StartGohighlevelAudienceSync201Response) UnmarshalJSON(data []byte) (err error) {
+	varStartGohighlevelAudienceSync201Response := _StartGohighlevelAudienceSync201Response{}
+
+	err = json.Unmarshal(data, &varStartGohighlevelAudienceSync201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StartGohighlevelAudienceSync201Response(varStartGohighlevelAudienceSync201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sync")
+		delete(additionalProperties, "failedTargets")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStartGohighlevelAudienceSync201Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,7 +33,8 @@ type PostMetricSample struct {
 	// Average watch time; null when the platform gives no watch signal.
 	WatchSeconds NullableFloat32 `json:"watchSeconds"`
 	// null when the platform gives no watch signal.
-	CompletionRate NullableFloat32 `json:"completionRate"`
+	CompletionRate       NullableFloat32 `json:"completionRate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricSample PostMetricSample
@@ -282,6 +282,11 @@ func (o PostMetricSample) ToMap() (map[string]interface{}, error) {
 	toSerialize["saves"] = o.Saves.Get()
 	toSerialize["watchSeconds"] = o.WatchSeconds.Get()
 	toSerialize["completionRate"] = o.CompletionRate.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -316,15 +321,27 @@ func (o *PostMetricSample) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricSample := _PostMetricSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricSample)
+	err = json.Unmarshal(data, &varPostMetricSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricSample(varPostMetricSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "watchSeconds")
+		delete(additionalProperties, "completionRate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetAutomationApproval200Response{}
 
 // GetAutomationApproval200Response struct for GetAutomationApproval200Response
 type GetAutomationApproval200Response struct {
-	Approval AutomationApproval `json:"approval"`
+	Approval             AutomationApproval `json:"approval"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAutomationApproval200Response GetAutomationApproval200Response
@@ -80,6 +80,11 @@ func (o GetAutomationApproval200Response) MarshalJSON() ([]byte, error) {
 func (o GetAutomationApproval200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["approval"] = o.Approval
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetAutomationApproval200Response) UnmarshalJSON(data []byte) (err error
 
 	varGetAutomationApproval200Response := _GetAutomationApproval200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAutomationApproval200Response)
+	err = json.Unmarshal(data, &varGetAutomationApproval200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAutomationApproval200Response(varGetAutomationApproval200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "approval")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

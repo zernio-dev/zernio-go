@@ -25,8 +25,11 @@ type GetEventsOverviewDaily200ResponseBreakdownAssistantsInner struct {
 	// The conversions it touched.
 	Conversions *int32 `json:"conversions,omitempty"`
 	// Per credit model (first_touch, last_non_direct, linear, position_based, time_decay, w_shaped), its share of the conversions (summed, so fractional) and of their value in the currency of `totals`. A model where it got no share is absent.
-	Credit map[string]GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue `json:"credit,omitempty"`
+	Credit               map[string]GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue `json:"credit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseBreakdownAssistantsInner GetEventsOverviewDaily200ResponseBreakdownAssistantsInner
 
 // NewGetEventsOverviewDaily200ResponseBreakdownAssistantsInner instantiates a new GetEventsOverviewDaily200ResponseBreakdownAssistantsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GetEventsOverviewDaily200ResponseBreakdownAssistantsInner) ToMap() (map[
 	if !IsNil(o.Credit) {
 		toSerialize["credit"] = o.Credit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseBreakdownAssistantsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseBreakdownAssistantsInner := _GetEventsOverviewDaily200ResponseBreakdownAssistantsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseBreakdownAssistantsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseBreakdownAssistantsInner(varGetEventsOverviewDaily200ResponseBreakdownAssistantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assistant")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "credit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseBreakdownAssistantsInner struct {

@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectPaddleCredentials200Response{}
 
 // ConnectPaddleCredentials200Response struct for ConnectPaddleCredentials200Response
 type ConnectPaddleCredentials200Response struct {
-	AccountId      *string `json:"accountId,omitempty"`
-	PlatformUserId *string `json:"platformUserId,omitempty"`
-	AccountName    *string `json:"accountName,omitempty"`
-	RedirectUrl    *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	PlatformUserId       *string `json:"platformUserId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectPaddleCredentials200Response ConnectPaddleCredentials200Response
 
 // NewConnectPaddleCredentials200Response instantiates a new ConnectPaddleCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectPaddleCredentials200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectPaddleCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectPaddleCredentials200Response := _ConnectPaddleCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectPaddleCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectPaddleCredentials200Response(varConnectPaddleCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platformUserId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectPaddleCredentials200Response struct {

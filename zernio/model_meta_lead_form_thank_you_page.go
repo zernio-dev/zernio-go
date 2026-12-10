@@ -20,18 +20,21 @@ var _ MappedNullable = &MetaLeadFormThankYouPage{}
 
 // MetaLeadFormThankYouPage The form's single ending page, mirroring the thankYou* create fields. Meta has exactly one per form; there is no multiple-ending-page API (thank_you_pages and ending_pages are not Graph fields).
 type MetaLeadFormThankYouPage struct {
-	Id                  *string `json:"id,omitempty"`
-	Title               *string `json:"title,omitempty"`
-	Body                *string `json:"body,omitempty"`
-	ButtonText          *string `json:"button_text,omitempty"`
-	ButtonType          *string `json:"button_type,omitempty"`
-	WebsiteUrl          *string `json:"website_url,omitempty"`
-	EnableMessenger     *bool   `json:"enable_messenger,omitempty"`
-	Status              *string `json:"status,omitempty"`
-	LeadGenUseCase      *string `json:"lead_gen_use_case,omitempty"`
-	BusinessPhoneNumber *string `json:"business_phone_number,omitempty"`
-	CountryCode         *string `json:"country_code,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Title                *string `json:"title,omitempty"`
+	Body                 *string `json:"body,omitempty"`
+	ButtonText           *string `json:"button_text,omitempty"`
+	ButtonType           *string `json:"button_type,omitempty"`
+	WebsiteUrl           *string `json:"website_url,omitempty"`
+	EnableMessenger      *bool   `json:"enable_messenger,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	LeadGenUseCase       *string `json:"lead_gen_use_case,omitempty"`
+	BusinessPhoneNumber  *string `json:"business_phone_number,omitempty"`
+	CountryCode          *string `json:"country_code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaLeadFormThankYouPage MetaLeadFormThankYouPage
 
 // NewMetaLeadFormThankYouPage instantiates a new MetaLeadFormThankYouPage object
 // This constructor will assign default values to properties that have it defined,
@@ -445,7 +448,43 @@ func (o MetaLeadFormThankYouPage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CountryCode) {
 		toSerialize["country_code"] = o.CountryCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaLeadFormThankYouPage) UnmarshalJSON(data []byte) (err error) {
+	varMetaLeadFormThankYouPage := _MetaLeadFormThankYouPage{}
+
+	err = json.Unmarshal(data, &varMetaLeadFormThankYouPage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadFormThankYouPage(varMetaLeadFormThankYouPage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "button_text")
+		delete(additionalProperties, "button_type")
+		delete(additionalProperties, "website_url")
+		delete(additionalProperties, "enable_messenger")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "lead_gen_use_case")
+		delete(additionalProperties, "business_phone_number")
+		delete(additionalProperties, "country_code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaLeadFormThankYouPage struct {

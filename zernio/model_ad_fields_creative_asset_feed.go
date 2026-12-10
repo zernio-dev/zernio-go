@@ -21,10 +21,13 @@ var _ MappedNullable = &AdFieldsCreativeAssetFeed{}
 // AdFieldsCreativeAssetFeed Meta only. The media of an asset feed creative (placement or language customization, dynamic creative). Absent on other creatives.  Synced ads stored before this field existed fill it in when they next change on Meta.
 type AdFieldsCreativeAssetFeed struct {
 	// Meta `optimization_type`, e.g. PLACEMENT, LANGUAGE or REGULAR (dynamic creative).
-	OptimizationType NullableString                         `json:"optimizationType,omitempty"`
-	Images           []AdFieldsCreativeAssetFeedImagesInner `json:"images,omitempty"`
-	Videos           []AdFieldsCreativeAssetFeedVideosInner `json:"videos,omitempty"`
+	OptimizationType     NullableString                         `json:"optimizationType,omitempty"`
+	Images               []AdFieldsCreativeAssetFeedImagesInner `json:"images,omitempty"`
+	Videos               []AdFieldsCreativeAssetFeedVideosInner `json:"videos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsCreativeAssetFeed AdFieldsCreativeAssetFeed
 
 // NewAdFieldsCreativeAssetFeed instantiates a new AdFieldsCreativeAssetFeed object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o AdFieldsCreativeAssetFeed) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Videos) {
 		toSerialize["videos"] = o.Videos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeAssetFeed) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeAssetFeed := _AdFieldsCreativeAssetFeed{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeAssetFeed)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeAssetFeed(varAdFieldsCreativeAssetFeed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "optimizationType")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "videos")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeAssetFeed struct {

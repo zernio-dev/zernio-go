@@ -44,8 +44,11 @@ type SendEvents200ResponseDestinationsInner struct {
 	// The platform trace ID of the send (Meta `fbtrace_id`, Google `requestId`, TikTok `request_id`), to quote to the platform support. Absent when the platform returns none.
 	TraceId *string `json:"traceId,omitempty"`
 	// Meta's `messages` (warnings about the events it accepted), each distinct one once, at most 20. Absent when the platform sent none.
-	PlatformMessages []string `json:"platformMessages,omitempty"`
+	PlatformMessages     []string `json:"platformMessages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEvents200ResponseDestinationsInner SendEvents200ResponseDestinationsInner
 
 // NewSendEvents200ResponseDestinationsInner instantiates a new SendEvents200ResponseDestinationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -634,7 +637,48 @@ func (o SendEvents200ResponseDestinationsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.PlatformMessages) {
 		toSerialize["platformMessages"] = o.PlatformMessages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEvents200ResponseDestinationsInner) UnmarshalJSON(data []byte) (err error) {
+	varSendEvents200ResponseDestinationsInner := _SendEvents200ResponseDestinationsInner{}
+
+	err = json.Unmarshal(data, &varSendEvents200ResponseDestinationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEvents200ResponseDestinationsInner(varSendEvents200ResponseDestinationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "eventsSent")
+		delete(additionalProperties, "eventsFailed")
+		delete(additionalProperties, "eventsDropped")
+		delete(additionalProperties, "drops")
+		delete(additionalProperties, "eventsSkipped")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "failures")
+		delete(additionalProperties, "retryingEventIds")
+		delete(additionalProperties, "processingRequests")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "retrying")
+		delete(additionalProperties, "traceId")
+		delete(additionalProperties, "platformMessages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEvents200ResponseDestinationsInner struct {

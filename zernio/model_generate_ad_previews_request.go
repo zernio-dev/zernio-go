@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type GenerateAdPreviewsRequest struct {
 	// Raw Meta creative spec forwarded to /generatepreviews. Mutually exclusive with existingCreativeId. An `object_story_spec` without `page_id` or `instagram_user_id`, and a `source_instagram_media_id` spec without `instagram_user_id`, get the connection's Facebook Page and Instagram account, as a create would.
 	CreativeSpec map[string]interface{} `json:"creativeSpec,omitempty"`
 	// Meta catalog product item ids (or `catalog_id:base64url(retailer_id)`) to render in a catalog (Advantage+ catalog) creative, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the creative's product set.
-	ProductItemIds []string `json:"productItemIds,omitempty"`
+	ProductItemIds       []string `json:"productItemIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GenerateAdPreviewsRequest GenerateAdPreviewsRequest
@@ -257,6 +257,11 @@ func (o GenerateAdPreviewsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProductItemIds) {
 		toSerialize["productItemIds"] = o.ProductItemIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -285,15 +290,25 @@ func (o *GenerateAdPreviewsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varGenerateAdPreviewsRequest := _GenerateAdPreviewsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGenerateAdPreviewsRequest)
+	err = json.Unmarshal(data, &varGenerateAdPreviewsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GenerateAdPreviewsRequest(varGenerateAdPreviewsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "formats")
+		delete(additionalProperties, "existingCreativeId")
+		delete(additionalProperties, "creativeSpec")
+		delete(additionalProperties, "productItemIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

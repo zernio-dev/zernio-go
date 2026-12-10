@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ConnectWordPressWithApplicationPassword200Response{}
 
 // ConnectWordPressWithApplicationPassword200Response struct for ConnectWordPressWithApplicationPassword200Response
 type ConnectWordPressWithApplicationPassword200Response struct {
-	Account ConnectWordPressWithApplicationPassword200ResponseAccount `json:"account"`
+	Account              ConnectWordPressWithApplicationPassword200ResponseAccount `json:"account"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWordPressWithApplicationPassword200Response ConnectWordPressWithApplicationPassword200Response
@@ -80,6 +80,11 @@ func (o ConnectWordPressWithApplicationPassword200Response) MarshalJSON() ([]byt
 func (o ConnectWordPressWithApplicationPassword200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["account"] = o.Account
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ConnectWordPressWithApplicationPassword200Response) UnmarshalJSON(data 
 
 	varConnectWordPressWithApplicationPassword200Response := _ConnectWordPressWithApplicationPassword200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWordPressWithApplicationPassword200Response)
+	err = json.Unmarshal(data, &varConnectWordPressWithApplicationPassword200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWordPressWithApplicationPassword200Response(varConnectWordPressWithApplicationPassword200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

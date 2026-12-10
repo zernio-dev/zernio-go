@@ -39,7 +39,10 @@ type EmailThread struct {
 	EarliestMessageAt       NullableTime `json:"earliestMessageAt,omitempty"`
 	LatestMessageReceivedAt NullableTime `json:"latestMessageReceivedAt,omitempty"`
 	LatestMessageSentAt     NullableTime `json:"latestMessageSentAt,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _EmailThread EmailThread
 
 // NewEmailThread instantiates a new EmailThread object
 // This constructor will assign default values to properties that have it defined,
@@ -696,7 +699,49 @@ func (o EmailThread) ToMap() (map[string]interface{}, error) {
 	if o.LatestMessageSentAt.IsSet() {
 		toSerialize["latestMessageSentAt"] = o.LatestMessageSentAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailThread) UnmarshalJSON(data []byte) (err error) {
+	varEmailThread := _EmailThread{}
+
+	err = json.Unmarshal(data, &varEmailThread)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailThread(varEmailThread)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "snippet")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "messageIds")
+		delete(additionalProperties, "draftIds")
+		delete(additionalProperties, "folders")
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "hasAttachments")
+		delete(additionalProperties, "hasDrafts")
+		delete(additionalProperties, "unread")
+		delete(additionalProperties, "starred")
+		delete(additionalProperties, "earliestMessageAt")
+		delete(additionalProperties, "latestMessageReceivedAt")
+		delete(additionalProperties, "latestMessageSentAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailThread struct {

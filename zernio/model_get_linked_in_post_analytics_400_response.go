@@ -20,9 +20,12 @@ var _ MappedNullable = &GetLinkedInPostAnalytics400Response{}
 
 // GetLinkedInPostAnalytics400Response struct for GetLinkedInPostAnalytics400Response
 type GetLinkedInPostAnalytics400Response struct {
-	Error *string `json:"error,omitempty"`
-	Code  *string `json:"code,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostAnalytics400Response GetLinkedInPostAnalytics400Response
 
 // NewGetLinkedInPostAnalytics400Response instantiates a new GetLinkedInPostAnalytics400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetLinkedInPostAnalytics400Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostAnalytics400Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostAnalytics400Response := _GetLinkedInPostAnalytics400Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostAnalytics400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostAnalytics400Response(varGetLinkedInPostAnalytics400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostAnalytics400Response struct {

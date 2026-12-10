@@ -20,11 +20,14 @@ var _ MappedNullable = &MetaProductSet{}
 
 // MetaProductSet struct for MetaProductSet
 type MetaProductSet struct {
-	Id           *string                `json:"id,omitempty"`
-	Name         *string                `json:"name,omitempty"`
-	ProductCount *int32                 `json:"productCount,omitempty"`
-	Filter       map[string]interface{} `json:"filter,omitempty"`
+	Id                   *string                `json:"id,omitempty"`
+	Name                 *string                `json:"name,omitempty"`
+	ProductCount         *int32                 `json:"productCount,omitempty"`
+	Filter               map[string]interface{} `json:"filter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaProductSet MetaProductSet
 
 // NewMetaProductSet instantiates a new MetaProductSet object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o MetaProductSet) ToMap() (map[string]interface{}, error) {
 	if o.Filter != nil {
 		toSerialize["filter"] = o.Filter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaProductSet) UnmarshalJSON(data []byte) (err error) {
+	varMetaProductSet := _MetaProductSet{}
+
+	err = json.Unmarshal(data, &varMetaProductSet)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaProductSet(varMetaProductSet)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "productCount")
+		delete(additionalProperties, "filter")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaProductSet struct {

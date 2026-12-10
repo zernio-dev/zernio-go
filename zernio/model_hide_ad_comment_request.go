@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &HideAdCommentRequest{}
 // HideAdCommentRequest struct for HideAdCommentRequest
 type HideAdCommentRequest struct {
 	// True to hide the comment; false to restore it.
-	Hidden bool `json:"hidden"`
+	Hidden               bool `json:"hidden"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HideAdCommentRequest HideAdCommentRequest
@@ -81,6 +81,11 @@ func (o HideAdCommentRequest) MarshalJSON() ([]byte, error) {
 func (o HideAdCommentRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["hidden"] = o.Hidden
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *HideAdCommentRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varHideAdCommentRequest := _HideAdCommentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHideAdCommentRequest)
+	err = json.Unmarshal(data, &varHideAdCommentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HideAdCommentRequest(varHideAdCommentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hidden")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

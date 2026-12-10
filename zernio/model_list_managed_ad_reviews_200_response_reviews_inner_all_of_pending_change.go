@@ -21,10 +21,13 @@ var _ MappedNullable = &ListManagedAdReviews200ResponseReviewsInnerAllOfPendingC
 
 // ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange An edit of the ad waiting for its own check (`pending`) or refused (`rejected`). Null when none.
 type ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange struct {
-	Status      *string        `json:"status,omitempty"`
-	Reason      NullableString `json:"reason,omitempty"`
-	SubmittedAt *time.Time     `json:"submittedAt,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Reason               NullableString `json:"reason,omitempty"`
+	SubmittedAt          *time.Time     `json:"submittedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange
 
 // NewListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange instantiates a new ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange) ToMap() (
 	if !IsNil(o.SubmittedAt) {
 		toSerialize["submittedAt"] = o.SubmittedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange) UnmarshalJSON(data []byte) (err error) {
+	varListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange := _ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange{}
+
+	err = json.Unmarshal(data, &varListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange(varListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "submittedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange struct {

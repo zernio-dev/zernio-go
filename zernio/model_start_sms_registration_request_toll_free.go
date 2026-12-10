@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -49,6 +48,7 @@ type StartSmsRegistrationRequestTollFree struct {
 	BusinessRegistrationType string `json:"businessRegistrationType"`
 	// ISO 3166-1 alpha-2.
 	BusinessRegistrationCountry string `json:"businessRegistrationCountry"`
+	AdditionalProperties        map[string]interface{}
 }
 
 type _StartSmsRegistrationRequestTollFree StartSmsRegistrationRequestTollFree
@@ -661,6 +661,11 @@ func (o StartSmsRegistrationRequestTollFree) ToMap() (map[string]interface{}, er
 	toSerialize["businessRegistrationNumber"] = o.BusinessRegistrationNumber
 	toSerialize["businessRegistrationType"] = o.BusinessRegistrationType
 	toSerialize["businessRegistrationCountry"] = o.BusinessRegistrationCountry
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -708,15 +713,41 @@ func (o *StartSmsRegistrationRequestTollFree) UnmarshalJSON(data []byte) (err er
 
 	varStartSmsRegistrationRequestTollFree := _StartSmsRegistrationRequestTollFree{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartSmsRegistrationRequestTollFree)
+	err = json.Unmarshal(data, &varStartSmsRegistrationRequestTollFree)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartSmsRegistrationRequestTollFree(varStartSmsRegistrationRequestTollFree)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessName")
+		delete(additionalProperties, "corporateWebsite")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "useCase")
+		delete(additionalProperties, "useCaseSummary")
+		delete(additionalProperties, "productionMessageContent")
+		delete(additionalProperties, "optInWorkflow")
+		delete(additionalProperties, "optInWorkflowImageUrls")
+		delete(additionalProperties, "messageVolume")
+		delete(additionalProperties, "additionalInformation")
+		delete(additionalProperties, "businessAddr1")
+		delete(additionalProperties, "businessAddr2")
+		delete(additionalProperties, "businessCity")
+		delete(additionalProperties, "businessState")
+		delete(additionalProperties, "businessZip")
+		delete(additionalProperties, "businessContactFirstName")
+		delete(additionalProperties, "businessContactLastName")
+		delete(additionalProperties, "businessContactEmail")
+		delete(additionalProperties, "businessContactPhone")
+		delete(additionalProperties, "businessRegistrationNumber")
+		delete(additionalProperties, "businessRegistrationType")
+		delete(additionalProperties, "businessRegistrationCountry")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -29,10 +29,13 @@ type AdsPerformanceResponseAdsInner struct {
 	CampaignName NullableString `json:"campaignName,omitempty"`
 	AdSetName    NullableString `json:"adSetName,omitempty"`
 	// ISO 4217 code of the ad's money metrics.
-	Currency NullableString                          `json:"currency,omitempty"`
-	Creative *AdsPerformanceResponseAdsInnerCreative `json:"creative,omitempty"`
-	Metrics  *AdsPerformanceResponseAdsInnerMetrics  `json:"metrics,omitempty"`
+	Currency             NullableString                          `json:"currency,omitempty"`
+	Creative             *AdsPerformanceResponseAdsInnerCreative `json:"creative,omitempty"`
+	Metrics              *AdsPerformanceResponseAdsInnerMetrics  `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsPerformanceResponseAdsInner AdsPerformanceResponseAdsInner
 
 // NewAdsPerformanceResponseAdsInner instantiates a new AdsPerformanceResponseAdsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -466,7 +469,42 @@ func (o AdsPerformanceResponseAdsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsPerformanceResponseAdsInner) UnmarshalJSON(data []byte) (err error) {
+	varAdsPerformanceResponseAdsInner := _AdsPerformanceResponseAdsInner{}
+
+	err = json.Unmarshal(data, &varAdsPerformanceResponseAdsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsPerformanceResponseAdsInner(varAdsPerformanceResponseAdsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "creative")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsPerformanceResponseAdsInner struct {

@@ -22,10 +22,13 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseRegularHoursP
 type GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner struct {
 	OpenDay *string `json:"openDay,omitempty"`
 	// Opening time in HH:MM format
-	OpenTime  *string `json:"openTime,omitempty"`
-	CloseDay  *string `json:"closeDay,omitempty"`
-	CloseTime *string `json:"closeTime,omitempty"`
+	OpenTime             *string `json:"openTime,omitempty"`
+	CloseDay             *string `json:"closeDay,omitempty"`
+	CloseTime            *string `json:"closeTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner
 
 // NewGetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner instantiates a new GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner) ToM
 	if !IsNil(o.CloseTime) {
 		toSerialize["closeTime"] = o.CloseTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner := _GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner(varGetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "openDay")
+		delete(additionalProperties, "openTime")
+		delete(additionalProperties, "closeDay")
+		delete(additionalProperties, "closeTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner struct {

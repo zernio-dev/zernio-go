@@ -20,8 +20,11 @@ var _ MappedNullable = &GetGohighlevelSettings200Response{}
 
 // GetGohighlevelSettings200Response struct for GetGohighlevelSettings200Response
 type GetGohighlevelSettings200Response struct {
-	Account *GohighlevelSettings `json:"account,omitempty"`
+	Account              *GohighlevelSettings `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGohighlevelSettings200Response GetGohighlevelSettings200Response
 
 // NewGetGohighlevelSettings200Response instantiates a new GetGohighlevelSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetGohighlevelSettings200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGohighlevelSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGohighlevelSettings200Response := _GetGohighlevelSettings200Response{}
+
+	err = json.Unmarshal(data, &varGetGohighlevelSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGohighlevelSettings200Response(varGetGohighlevelSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGohighlevelSettings200Response struct {

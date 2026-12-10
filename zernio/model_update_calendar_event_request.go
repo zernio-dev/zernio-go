@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -46,7 +45,8 @@ type UpdateCalendarEventRequest struct {
 	NotifyParticipants *string `json:"notifyParticipants,omitempty"`
 	AccountId          string  `json:"accountId"`
 	// The calendar holding the event (an id from GET /v1/calendar/calendars). Defaults to the primary calendar.
-	CalendarId *string `json:"calendarId,omitempty"`
+	CalendarId           *string `json:"calendarId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCalendarEventRequest UpdateCalendarEventRequest
@@ -668,6 +668,11 @@ func (o UpdateCalendarEventRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CalendarId) {
 		toSerialize["calendarId"] = o.CalendarId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -695,15 +700,36 @@ func (o *UpdateCalendarEventRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateCalendarEventRequest := _UpdateCalendarEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCalendarEventRequest)
+	err = json.Unmarshal(data, &varUpdateCalendarEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCalendarEventRequest(varUpdateCalendarEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "allDay")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "recurrence")
+		delete(additionalProperties, "reminders")
+		delete(additionalProperties, "conferencing")
+		delete(additionalProperties, "busy")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "notifyParticipants")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "calendarId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AccountsListResponseStatusCounts struct {
 	// Accounts matching the filters in any status.
 	All int32 `json:"all"`
 	// Of those, the accounts that need reconnection.
-	Disconnected int32 `json:"disconnected"`
+	Disconnected         int32 `json:"disconnected"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountsListResponseStatusCounts AccountsListResponseStatusCounts
@@ -109,6 +109,11 @@ func (o AccountsListResponseStatusCounts) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["all"] = o.All
 	toSerialize["disconnected"] = o.Disconnected
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *AccountsListResponseStatusCounts) UnmarshalJSON(data []byte) (err error
 
 	varAccountsListResponseStatusCounts := _AccountsListResponseStatusCounts{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountsListResponseStatusCounts)
+	err = json.Unmarshal(data, &varAccountsListResponseStatusCounts)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountsListResponseStatusCounts(varAccountsListResponseStatusCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "all")
+		delete(additionalProperties, "disconnected")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

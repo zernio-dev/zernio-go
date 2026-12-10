@@ -29,8 +29,11 @@ type GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction struct {
 	FirstSeenAt *time.Time     `json:"firstSeenAt,omitempty"`
 	LastSeenAt  *time.Time     `json:"lastSeenAt,omitempty"`
 	// When held automation DMs are next retried. Null when nothing is held.
-	PausedUntil NullableTime `json:"pausedUntil,omitempty"`
+	PausedUntil          NullableTime `json:"pausedUntil,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction
 
 // NewGetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction instantiates a new GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction object
 // This constructor will assign default values to properties that have it defined,
@@ -313,7 +316,38 @@ func (o GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction) ToMap(
 	if o.PausedUntil.IsSet() {
 		toSerialize["pausedUntil"] = o.PausedUntil.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction) UnmarshalJSON(data []byte) (err error) {
+	varGetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction := _GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction{}
+
+	err = json.Unmarshal(data, &varGetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction(varGetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "firstSeenAt")
+		delete(additionalProperties, "lastSeenAt")
+		delete(additionalProperties, "pausedUntil")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction struct {

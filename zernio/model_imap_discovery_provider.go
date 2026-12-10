@@ -20,9 +20,12 @@ var _ MappedNullable = &ImapDiscoveryProvider{}
 
 // ImapDiscoveryProvider struct for ImapDiscoveryProvider
 type ImapDiscoveryProvider struct {
-	Id   NullableString `json:"id,omitempty"`
-	Name NullableString `json:"name,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscoveryProvider ImapDiscoveryProvider
 
 // NewImapDiscoveryProvider instantiates a new ImapDiscoveryProvider object
 // This constructor will assign default values to properties that have it defined,
@@ -143,7 +146,34 @@ func (o ImapDiscoveryProvider) ToMap() (map[string]interface{}, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscoveryProvider) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscoveryProvider := _ImapDiscoveryProvider{}
+
+	err = json.Unmarshal(data, &varImapDiscoveryProvider)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscoveryProvider(varImapDiscoveryProvider)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscoveryProvider struct {

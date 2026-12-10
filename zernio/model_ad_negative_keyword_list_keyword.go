@@ -23,9 +23,12 @@ type AdNegativeKeywordListKeyword struct {
 	// Google shared criterion id.
 	CriterionId *string `json:"criterionId,omitempty" validate:"regexp=^\\\\d+$"`
 	// Keyword text.
-	Text      *string `json:"text,omitempty"`
-	MatchType *string `json:"matchType,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	MatchType            *string `json:"matchType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdNegativeKeywordListKeyword AdNegativeKeywordListKeyword
 
 // NewAdNegativeKeywordListKeyword instantiates a new AdNegativeKeywordListKeyword object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o AdNegativeKeywordListKeyword) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MatchType) {
 		toSerialize["matchType"] = o.MatchType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdNegativeKeywordListKeyword) UnmarshalJSON(data []byte) (err error) {
+	varAdNegativeKeywordListKeyword := _AdNegativeKeywordListKeyword{}
+
+	err = json.Unmarshal(data, &varAdNegativeKeywordListKeyword)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdNegativeKeywordListKeyword(varAdNegativeKeywordListKeyword)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "criterionId")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "matchType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdNegativeKeywordListKeyword struct {

@@ -31,7 +31,10 @@ type UpdateConversionAction200ResponseAction struct {
 	AlwaysUseDefaultValue          *bool    `json:"alwaysUseDefaultValue,omitempty"`
 	ClickThroughLookbackWindowDays *int32   `json:"clickThroughLookbackWindowDays,omitempty"`
 	ViewThroughLookbackWindowDays  *int32   `json:"viewThroughLookbackWindowDays,omitempty"`
+	AdditionalProperties           map[string]interface{}
 }
+
+type _UpdateConversionAction200ResponseAction UpdateConversionAction200ResponseAction
 
 // NewUpdateConversionAction200ResponseAction instantiates a new UpdateConversionAction200ResponseAction object
 // This constructor will assign default values to properties that have it defined,
@@ -445,7 +448,43 @@ func (o UpdateConversionAction200ResponseAction) ToMap() (map[string]interface{}
 	if !IsNil(o.ViewThroughLookbackWindowDays) {
 		toSerialize["viewThroughLookbackWindowDays"] = o.ViewThroughLookbackWindowDays
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateConversionAction200ResponseAction) UnmarshalJSON(data []byte) (err error) {
+	varUpdateConversionAction200ResponseAction := _UpdateConversionAction200ResponseAction{}
+
+	err = json.Unmarshal(data, &varUpdateConversionAction200ResponseAction)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateConversionAction200ResponseAction(varUpdateConversionAction200ResponseAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "primaryForGoal")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "countingType")
+		delete(additionalProperties, "defaultValue")
+		delete(additionalProperties, "defaultCurrency")
+		delete(additionalProperties, "alwaysUseDefaultValue")
+		delete(additionalProperties, "clickThroughLookbackWindowDays")
+		delete(additionalProperties, "viewThroughLookbackWindowDays")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateConversionAction200ResponseAction struct {

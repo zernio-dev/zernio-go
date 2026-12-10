@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SendBusinessAgentEventRequest struct {
 	Type        string `json:"type"`
 	Description string `json:"description"`
 	// JSON string passed to the agent verbatim.
-	Payload string `json:"payload"`
+	Payload              string `json:"payload"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendBusinessAgentEventRequest SendBusinessAgentEventRequest
@@ -163,6 +163,11 @@ func (o SendBusinessAgentEventRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["type"] = o.Type
 	toSerialize["description"] = o.Description
 	toSerialize["payload"] = o.Payload
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *SendBusinessAgentEventRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendBusinessAgentEventRequest := _SendBusinessAgentEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendBusinessAgentEventRequest)
+	err = json.Unmarshal(data, &varSendBusinessAgentEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendBusinessAgentEventRequest(varSendBusinessAgentEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

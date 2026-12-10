@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationTemplateInputOptionsInner{}
 
 // AutomationTemplateInputOptionsInner struct for AutomationTemplateInputOptionsInner
 type AutomationTemplateInputOptionsInner struct {
-	Value AutomationFactConditionOneOfValue `json:"value"`
-	Label string                            `json:"label"`
+	Value                AutomationFactConditionOneOfValue `json:"value"`
+	Label                string                            `json:"label"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateInputOptionsInner AutomationTemplateInputOptionsInner
@@ -107,6 +107,11 @@ func (o AutomationTemplateInputOptionsInner) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["value"] = o.Value
 	toSerialize["label"] = o.Label
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AutomationTemplateInputOptionsInner) UnmarshalJSON(data []byte) (err er
 
 	varAutomationTemplateInputOptionsInner := _AutomationTemplateInputOptionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateInputOptionsInner)
+	err = json.Unmarshal(data, &varAutomationTemplateInputOptionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateInputOptionsInner(varAutomationTemplateInputOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

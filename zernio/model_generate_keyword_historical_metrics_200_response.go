@@ -24,7 +24,10 @@ type GenerateKeywordHistoricalMetrics200Response struct {
 	CustomerId             *string                  `json:"customerId,omitempty"`
 	Data                   []map[string]interface{} `json:"data,omitempty"`
 	AggregateMetricResults map[string]interface{}   `json:"aggregateMetricResults,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GenerateKeywordHistoricalMetrics200Response GenerateKeywordHistoricalMetrics200Response
 
 // NewGenerateKeywordHistoricalMetrics200Response instantiates a new GenerateKeywordHistoricalMetrics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GenerateKeywordHistoricalMetrics200Response) ToMap() (map[string]interfa
 	if o.AggregateMetricResults != nil {
 		toSerialize["aggregateMetricResults"] = o.AggregateMetricResults
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GenerateKeywordHistoricalMetrics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGenerateKeywordHistoricalMetrics200Response := _GenerateKeywordHistoricalMetrics200Response{}
+
+	err = json.Unmarshal(data, &varGenerateKeywordHistoricalMetrics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GenerateKeywordHistoricalMetrics200Response(varGenerateKeywordHistoricalMetrics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "aggregateMetricResults")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGenerateKeywordHistoricalMetrics200Response struct {

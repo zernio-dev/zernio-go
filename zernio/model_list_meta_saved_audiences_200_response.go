@@ -20,10 +20,13 @@ var _ MappedNullable = &ListMetaSavedAudiences200Response{}
 
 // ListMetaSavedAudiences200Response struct for ListMetaSavedAudiences200Response
 type ListMetaSavedAudiences200Response struct {
-	AdAccountId *string                               `json:"adAccountId,omitempty"`
-	Data        []MetaSavedAudience                   `json:"data,omitempty"`
-	Paging      *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdAccountId          *string                               `json:"adAccountId,omitempty"`
+	Data                 []MetaSavedAudience                   `json:"data,omitempty"`
+	Paging               *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListMetaSavedAudiences200Response ListMetaSavedAudiences200Response
 
 // NewListMetaSavedAudiences200Response instantiates a new ListMetaSavedAudiences200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListMetaSavedAudiences200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListMetaSavedAudiences200Response) UnmarshalJSON(data []byte) (err error) {
+	varListMetaSavedAudiences200Response := _ListMetaSavedAudiences200Response{}
+
+	err = json.Unmarshal(data, &varListMetaSavedAudiences200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListMetaSavedAudiences200Response(varListMetaSavedAudiences200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListMetaSavedAudiences200Response struct {

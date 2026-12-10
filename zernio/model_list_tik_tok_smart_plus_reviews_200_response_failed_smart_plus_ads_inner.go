@@ -26,8 +26,11 @@ type ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner struct {
 	CampaignId    NullableString                                                     `json:"campaignId,omitempty"`
 	Error         *ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInnerError `json:"error,omitempty"`
 	// When TikTok refused this ad. Null for a refusal stored before this field existed.
-	RefusedAt NullableTime `json:"refusedAt,omitempty"`
+	RefusedAt            NullableTime `json:"refusedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner
 
 // NewListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner instantiates a new ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -264,7 +267,37 @@ func (o ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner) ToMap() (m
 	if o.RefusedAt.IsSet() {
 		toSerialize["refusedAt"] = o.RefusedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner := _ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner(varListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "smartPlusAdId")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "refusedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200ResponseFailedSmartPlusAdsInner struct {

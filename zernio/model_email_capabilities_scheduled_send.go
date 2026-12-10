@@ -20,8 +20,11 @@ var _ MappedNullable = &EmailCapabilitiesScheduledSend{}
 
 // EmailCapabilitiesScheduledSend struct for EmailCapabilitiesScheduledSend
 type EmailCapabilitiesScheduledSend struct {
-	HoldAsDraft *bool `json:"holdAsDraft,omitempty"`
+	HoldAsDraft          *bool `json:"holdAsDraft,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesScheduledSend EmailCapabilitiesScheduledSend
 
 // NewEmailCapabilitiesScheduledSend instantiates a new EmailCapabilitiesScheduledSend object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o EmailCapabilitiesScheduledSend) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.HoldAsDraft) {
 		toSerialize["holdAsDraft"] = o.HoldAsDraft
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesScheduledSend) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesScheduledSend := _EmailCapabilitiesScheduledSend{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesScheduledSend)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesScheduledSend(varEmailCapabilitiesScheduledSend)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "holdAsDraft")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesScheduledSend struct {

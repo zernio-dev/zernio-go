@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type UpdateCommerceOrderRequestShippingAddress struct {
 	Region     NullableString `json:"region,omitempty"`
 	PostalCode NullableString `json:"postalCode,omitempty"`
 	// ISO 3166 code, e.g. \"US\".
-	CountryCode string `json:"countryCode"`
+	CountryCode          string `json:"countryCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceOrderRequestShippingAddress UpdateCommerceOrderRequestShippingAddress
@@ -505,6 +505,11 @@ func (o UpdateCommerceOrderRequestShippingAddress) ToMap() (map[string]interface
 		toSerialize["postalCode"] = o.PostalCode.Get()
 	}
 	toSerialize["countryCode"] = o.CountryCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -532,15 +537,29 @@ func (o *UpdateCommerceOrderRequestShippingAddress) UnmarshalJSON(data []byte) (
 
 	varUpdateCommerceOrderRequestShippingAddress := _UpdateCommerceOrderRequestShippingAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceOrderRequestShippingAddress)
+	err = json.Unmarshal(data, &varUpdateCommerceOrderRequestShippingAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceOrderRequestShippingAddress(varUpdateCommerceOrderRequestShippingAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "countryCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

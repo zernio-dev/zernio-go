@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type WebhookPayloadAnalyticsSyncedAccount struct {
 	// The account's unique identifier (same as used in /v1/accounts/{accountId})
 	AccountId string `json:"accountId"`
 	// The profile this account belongs to
-	ProfileId string `json:"profileId"`
-	Platform  string `json:"platform"`
-	Username  string `json:"username"`
+	ProfileId            string `json:"profileId"`
+	Platform             string `json:"platform"`
+	Username             string `json:"username"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAnalyticsSyncedAccount WebhookPayloadAnalyticsSyncedAccount
@@ -163,6 +163,11 @@ func (o WebhookPayloadAnalyticsSyncedAccount) ToMap() (map[string]interface{}, e
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["platform"] = o.Platform
 	toSerialize["username"] = o.Username
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *WebhookPayloadAnalyticsSyncedAccount) UnmarshalJSON(data []byte) (err e
 
 	varWebhookPayloadAnalyticsSyncedAccount := _WebhookPayloadAnalyticsSyncedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAnalyticsSyncedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAnalyticsSyncedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAnalyticsSyncedAccount(varWebhookPayloadAnalyticsSyncedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

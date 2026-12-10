@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CtwaAdRequestBodyWelcomeMessage struct {
 	// Message put into the user's text input, ready to send. Replaces Meta's default (\"Hi! I want more info.\"). Lets one ad steer the opening message toward what it promotes (e.g. a specific product). Exactly one of prefillText or quickReplies.
 	PrefillText *string `json:"prefillText,omitempty"`
 	// Tappable chips under the greeting instead of a prefilled message. Exactly one of prefillText or quickReplies.  Put your own campaign or ad key in each payload. The tap arrives on the messages webhook with that payload even where Meta delivers no ad referral (Pages owned by an EU business under the Europe/Japan Messenger restrictions).
-	QuickReplies []CtwaAdRequestBodyWelcomeMessageQuickRepliesInner `json:"quickReplies,omitempty"`
+	QuickReplies         []CtwaAdRequestBodyWelcomeMessageQuickRepliesInner `json:"quickReplies,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaAdRequestBodyWelcomeMessage CtwaAdRequestBodyWelcomeMessage
@@ -155,6 +155,11 @@ func (o CtwaAdRequestBodyWelcomeMessage) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.QuickReplies) {
 		toSerialize["quickReplies"] = o.QuickReplies
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *CtwaAdRequestBodyWelcomeMessage) UnmarshalJSON(data []byte) (err error)
 
 	varCtwaAdRequestBodyWelcomeMessage := _CtwaAdRequestBodyWelcomeMessage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBodyWelcomeMessage)
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyWelcomeMessage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBodyWelcomeMessage(varCtwaAdRequestBodyWelcomeMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "prefillText")
+		delete(additionalProperties, "quickReplies")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

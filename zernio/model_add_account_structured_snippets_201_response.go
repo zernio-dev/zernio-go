@@ -20,9 +20,12 @@ var _ MappedNullable = &AddAccountStructuredSnippets201Response{}
 
 // AddAccountStructuredSnippets201Response struct for AddAccountStructuredSnippets201Response
 type AddAccountStructuredSnippets201Response struct {
-	CustomerId         *string                                                          `json:"customerId,omitempty"`
-	StructuredSnippets []AddAccountStructuredSnippets201ResponseStructuredSnippetsInner `json:"structuredSnippets,omitempty"`
+	CustomerId           *string                                                          `json:"customerId,omitempty"`
+	StructuredSnippets   []AddAccountStructuredSnippets201ResponseStructuredSnippetsInner `json:"structuredSnippets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAccountStructuredSnippets201Response AddAccountStructuredSnippets201Response
 
 // NewAddAccountStructuredSnippets201Response instantiates a new AddAccountStructuredSnippets201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AddAccountStructuredSnippets201Response) ToMap() (map[string]interface{}
 	if !IsNil(o.StructuredSnippets) {
 		toSerialize["structuredSnippets"] = o.StructuredSnippets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAccountStructuredSnippets201Response) UnmarshalJSON(data []byte) (err error) {
+	varAddAccountStructuredSnippets201Response := _AddAccountStructuredSnippets201Response{}
+
+	err = json.Unmarshal(data, &varAddAccountStructuredSnippets201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAccountStructuredSnippets201Response(varAddAccountStructuredSnippets201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "structuredSnippets")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAccountStructuredSnippets201Response struct {

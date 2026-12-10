@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -47,7 +46,8 @@ type WebhookPayloadConversionConversion struct {
 	// The profile the event belongs to, the same as the top-level `profileId`.
 	ProfileId *string `json:"profileId,omitempty"`
 	// Always `true` on this event. Whether the event counts in campaign results is `campaignMatch`: `not_counted` when it does not.
-	Counted *bool `json:"counted,omitempty"`
+	Counted              *bool `json:"counted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadConversionConversion WebhookPayloadConversionConversion
@@ -771,6 +771,11 @@ func (o WebhookPayloadConversionConversion) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Counted) {
 		toSerialize["counted"] = o.Counted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -804,15 +809,39 @@ func (o *WebhookPayloadConversionConversion) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadConversionConversion := _WebhookPayloadConversionConversion{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadConversionConversion)
+	err = json.Unmarshal(data, &varWebhookPayloadConversionConversion)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadConversionConversion(varWebhookPayloadConversionConversion)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "eventTime")
+		delete(additionalProperties, "receivedAt")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "actionSource")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "utm")
+		delete(additionalProperties, "zrn")
+		delete(additionalProperties, "clickIds")
+		delete(additionalProperties, "destinationsSent")
+		delete(additionalProperties, "hasEmail")
+		delete(additionalProperties, "hasPhone")
+		delete(additionalProperties, "hasExternalId")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "campaignMatch")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "counted")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

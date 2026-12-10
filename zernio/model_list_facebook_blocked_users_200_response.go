@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListFacebookBlockedUsers200Response{}
 type ListFacebookBlockedUsers200Response struct {
 	Data []FacebookBlockedUser `json:"data"`
 	// Pass as `cursor` to read the next page. Null when there are no more pages.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListFacebookBlockedUsers200Response ListFacebookBlockedUsers200Response
@@ -110,6 +110,11 @@ func (o ListFacebookBlockedUsers200Response) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["data"] = o.Data
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ListFacebookBlockedUsers200Response) UnmarshalJSON(data []byte) (err er
 
 	varListFacebookBlockedUsers200Response := _ListFacebookBlockedUsers200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListFacebookBlockedUsers200Response)
+	err = json.Unmarshal(data, &varListFacebookBlockedUsers200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListFacebookBlockedUsers200Response(varListFacebookBlockedUsers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

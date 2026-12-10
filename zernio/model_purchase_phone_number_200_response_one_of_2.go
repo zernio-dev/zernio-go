@@ -24,8 +24,11 @@ type PurchasePhoneNumber200ResponseOneOf2 struct {
 	NumberId    *string `json:"numberId,omitempty"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	// The profile the number was actually assigned to.
-	ProfileId *string `json:"profileId,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchasePhoneNumber200ResponseOneOf2 PurchasePhoneNumber200ResponseOneOf2
 
 // NewPurchasePhoneNumber200ResponseOneOf2 instantiates a new PurchasePhoneNumber200ResponseOneOf2 object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o PurchasePhoneNumber200ResponseOneOf2) ToMap() (map[string]interface{}, e
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchasePhoneNumber200ResponseOneOf2) UnmarshalJSON(data []byte) (err error) {
+	varPurchasePhoneNumber200ResponseOneOf2 := _PurchasePhoneNumber200ResponseOneOf2{}
+
+	err = json.Unmarshal(data, &varPurchasePhoneNumber200ResponseOneOf2)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchasePhoneNumber200ResponseOneOf2(varPurchasePhoneNumber200ResponseOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "numberId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchasePhoneNumber200ResponseOneOf2 struct {

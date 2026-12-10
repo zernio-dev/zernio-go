@@ -20,10 +20,13 @@ var _ MappedNullable = &BulkUpdateAdCampaignStatus200ResponseTotals{}
 
 // BulkUpdateAdCampaignStatus200ResponseTotals struct for BulkUpdateAdCampaignStatus200ResponseTotals
 type BulkUpdateAdCampaignStatus200ResponseTotals struct {
-	Updated *int32 `json:"updated,omitempty"`
-	Skipped *int32 `json:"skipped,omitempty"`
-	Failed  *int32 `json:"failed,omitempty"`
+	Updated              *int32 `json:"updated,omitempty"`
+	Skipped              *int32 `json:"skipped,omitempty"`
+	Failed               *int32 `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkUpdateAdCampaignStatus200ResponseTotals BulkUpdateAdCampaignStatus200ResponseTotals
 
 // NewBulkUpdateAdCampaignStatus200ResponseTotals instantiates a new BulkUpdateAdCampaignStatus200ResponseTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BulkUpdateAdCampaignStatus200ResponseTotals) ToMap() (map[string]interfa
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkUpdateAdCampaignStatus200ResponseTotals) UnmarshalJSON(data []byte) (err error) {
+	varBulkUpdateAdCampaignStatus200ResponseTotals := _BulkUpdateAdCampaignStatus200ResponseTotals{}
+
+	err = json.Unmarshal(data, &varBulkUpdateAdCampaignStatus200ResponseTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkUpdateAdCampaignStatus200ResponseTotals(varBulkUpdateAdCampaignStatus200ResponseTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkUpdateAdCampaignStatus200ResponseTotals struct {

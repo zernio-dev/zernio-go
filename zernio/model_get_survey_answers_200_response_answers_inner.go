@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type GetSurveyAnswers200ResponseAnswersInner struct {
 	// How many orders gave this answer.
 	Orders int32 `json:"orders"`
 	// What those orders are worth now, as sent.
-	Revenue float32 `json:"revenue"`
+	Revenue              float32 `json:"revenue"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetSurveyAnswers200ResponseAnswersInner GetSurveyAnswers200ResponseAnswersInner
@@ -137,6 +137,11 @@ func (o GetSurveyAnswers200ResponseAnswersInner) ToMap() (map[string]interface{}
 	toSerialize["answer"] = o.Answer
 	toSerialize["orders"] = o.Orders
 	toSerialize["revenue"] = o.Revenue
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *GetSurveyAnswers200ResponseAnswersInner) UnmarshalJSON(data []byte) (er
 
 	varGetSurveyAnswers200ResponseAnswersInner := _GetSurveyAnswers200ResponseAnswersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetSurveyAnswers200ResponseAnswersInner)
+	err = json.Unmarshal(data, &varGetSurveyAnswers200ResponseAnswersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetSurveyAnswers200ResponseAnswersInner(varGetSurveyAnswers200ResponseAnswersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "answer")
+		delete(additionalProperties, "orders")
+		delete(additionalProperties, "revenue")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

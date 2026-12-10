@@ -20,10 +20,13 @@ var _ MappedNullable = &ListEmailMessages200Response{}
 
 // ListEmailMessages200Response struct for ListEmailMessages200Response
 type ListEmailMessages200Response struct {
-	Data       []EmailMessage    `json:"data,omitempty"`
-	Pagination *CursorPagination `json:"pagination,omitempty"`
-	Meta       *EmailListMeta    `json:"meta,omitempty"`
+	Data                 []EmailMessage    `json:"data,omitempty"`
+	Pagination           *CursorPagination `json:"pagination,omitempty"`
+	Meta                 *EmailListMeta    `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEmailMessages200Response ListEmailMessages200Response
 
 // NewListEmailMessages200Response instantiates a new ListEmailMessages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListEmailMessages200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEmailMessages200Response) UnmarshalJSON(data []byte) (err error) {
+	varListEmailMessages200Response := _ListEmailMessages200Response{}
+
+	err = json.Unmarshal(data, &varListEmailMessages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEmailMessages200Response(varListEmailMessages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEmailMessages200Response struct {

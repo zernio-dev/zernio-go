@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &CommentAutomationDefinitionGraph{}
 // CommentAutomationDefinitionGraph struct for CommentAutomationDefinitionGraph
 type CommentAutomationDefinitionGraph struct {
 	// Steps with fixed ids: `like`, `hide`, `reply` (the public reply), `delay`, `dm`, `audience` (follower rules), `gate`, `decline`, `gate_wait`, `gate_check`, `nudge`, `nudge_end`. On TikTok, Threads, LinkedIn and YouTube only `delay` and `reply` exist.
-	Nodes []CommentAutomationDefinitionGraphNodesInner `json:"nodes"`
-	Edges []CommentAutomationDefinitionGraphEdgesInner `json:"edges"`
+	Nodes                []CommentAutomationDefinitionGraphNodesInner `json:"nodes"`
+	Edges                []CommentAutomationDefinitionGraphEdgesInner `json:"edges"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionGraph CommentAutomationDefinitionGraph
@@ -108,6 +108,11 @@ func (o CommentAutomationDefinitionGraph) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["nodes"] = o.Nodes
 	toSerialize["edges"] = o.Edges
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CommentAutomationDefinitionGraph) UnmarshalJSON(data []byte) (err error
 
 	varCommentAutomationDefinitionGraph := _CommentAutomationDefinitionGraph{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionGraph)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionGraph)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionGraph(varCommentAutomationDefinitionGraph)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nodes")
+		delete(additionalProperties, "edges")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

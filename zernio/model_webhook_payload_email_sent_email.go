@@ -22,17 +22,20 @@ var _ MappedNullable = &WebhookPayloadEmailSentEmail{}
 // WebhookPayloadEmailSentEmail struct for WebhookPayloadEmailSentEmail
 type WebhookPayloadEmailSentEmail struct {
 	// Provider id of the sent mail.
-	MessageId  *string              `json:"messageId,omitempty"`
-	ThreadId   *string              `json:"threadId,omitempty"`
-	TrackingId NullableString       `json:"trackingId,omitempty"`
-	Metadata   map[string]string    `json:"metadata,omitempty"`
-	Subject    *string              `json:"subject,omitempty"`
-	From       NullableEmailAddress `json:"from,omitempty"`
-	To         []EmailAddress       `json:"to,omitempty"`
-	Cc         []EmailAddress       `json:"cc,omitempty"`
-	Bcc        []EmailAddress       `json:"bcc,omitempty"`
-	SentAt     *time.Time           `json:"sentAt,omitempty"`
+	MessageId            *string              `json:"messageId,omitempty"`
+	ThreadId             *string              `json:"threadId,omitempty"`
+	TrackingId           NullableString       `json:"trackingId,omitempty"`
+	Metadata             map[string]string    `json:"metadata,omitempty"`
+	Subject              *string              `json:"subject,omitempty"`
+	From                 NullableEmailAddress `json:"from,omitempty"`
+	To                   []EmailAddress       `json:"to,omitempty"`
+	Cc                   []EmailAddress       `json:"cc,omitempty"`
+	Bcc                  []EmailAddress       `json:"bcc,omitempty"`
+	SentAt               *time.Time           `json:"sentAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailSentEmail WebhookPayloadEmailSentEmail
 
 // NewWebhookPayloadEmailSentEmail instantiates a new WebhookPayloadEmailSentEmail object
 // This constructor will assign default values to properties that have it defined,
@@ -433,7 +436,42 @@ func (o WebhookPayloadEmailSentEmail) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SentAt) {
 		toSerialize["sentAt"] = o.SentAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailSentEmail) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailSentEmail := _WebhookPayloadEmailSentEmail{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailSentEmail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailSentEmail(varWebhookPayloadEmailSentEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "trackingId")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "cc")
+		delete(additionalProperties, "bcc")
+		delete(additionalProperties, "sentAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailSentEmail struct {

@@ -25,8 +25,11 @@ type InstagramAccountInsightsResponseUnavailableMetricsInner struct {
 	// Why the metric is unavailable:  - \"not_enrolled\": the account is not enrolled in the program behind this metric. - \"permission_missing\": the connected user lacks access to this metric. - \"unsupported_metric\": the platform does not accept this metric name on the API version Zernio uses. - \"no_data\": the platform returned no bucket for this metric over the requested range. - \"unreadable_value\": the platform returned a value shape Zernio cannot read, so no total is reported. - \"mixed_currency\": readable values disagree on currency or unit within the range. - \"upstream_error\": any other platform failure.  \"no_data\" is the common case in practice. The others are defensive: \"not_enrolled\" and \"unsupported_metric\" in particular have not been observed on live Facebook traffic, since a non-enrolled Page returns zeros rather than an error and metric names are validated before any platform call.
 	Reason *string `json:"reason,omitempty"`
 	// Platform-provided explanation when available (access tokens redacted), otherwise Zernio copy.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramAccountInsightsResponseUnavailableMetricsInner InstagramAccountInsightsResponseUnavailableMetricsInner
 
 // NewInstagramAccountInsightsResponseUnavailableMetricsInner instantiates a new InstagramAccountInsightsResponseUnavailableMetricsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o InstagramAccountInsightsResponseUnavailableMetricsInner) ToMap() (map[st
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramAccountInsightsResponseUnavailableMetricsInner) UnmarshalJSON(data []byte) (err error) {
+	varInstagramAccountInsightsResponseUnavailableMetricsInner := _InstagramAccountInsightsResponseUnavailableMetricsInner{}
+
+	err = json.Unmarshal(data, &varInstagramAccountInsightsResponseUnavailableMetricsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramAccountInsightsResponseUnavailableMetricsInner(varInstagramAccountInsightsResponseUnavailableMetricsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramAccountInsightsResponseUnavailableMetricsInner struct {

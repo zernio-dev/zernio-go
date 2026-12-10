@@ -20,8 +20,11 @@ var _ MappedNullable = &GetVoiceCall200Response{}
 
 // GetVoiceCall200Response struct for GetVoiceCall200Response
 type GetVoiceCall200Response struct {
-	Call *CallRecord `json:"call,omitempty"`
+	Call                 *CallRecord `json:"call,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetVoiceCall200Response GetVoiceCall200Response
 
 // NewGetVoiceCall200Response instantiates a new GetVoiceCall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetVoiceCall200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Call) {
 		toSerialize["call"] = o.Call
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetVoiceCall200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetVoiceCall200Response := _GetVoiceCall200Response{}
+
+	err = json.Unmarshal(data, &varGetVoiceCall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetVoiceCall200Response(varGetVoiceCall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "call")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetVoiceCall200Response struct {

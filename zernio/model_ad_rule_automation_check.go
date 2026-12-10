@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,11 +27,12 @@ type AdRuleAutomationCheck struct {
 	CheckedAt    time.Time `json:"checkedAt"`
 	Outcome      string    `json:"outcome"`
 	// Objects judged.
-	Evaluated    int32                                `json:"evaluated"`
-	Subjects     []AdRuleAutomationCheckSubjectsInner `json:"subjects"`
-	Actions      []AdRuleAutomationCheckActionsInner  `json:"actions"`
-	Notification AdRuleAutomationCheckNotification    `json:"notification"`
-	Error        NullableString                       `json:"error"`
+	Evaluated            int32                                `json:"evaluated"`
+	Subjects             []AdRuleAutomationCheckSubjectsInner `json:"subjects"`
+	Actions              []AdRuleAutomationCheckActionsInner  `json:"actions"`
+	Notification         AdRuleAutomationCheckNotification    `json:"notification"`
+	Error                NullableString                       `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleAutomationCheck AdRuleAutomationCheck
@@ -300,6 +300,11 @@ func (o AdRuleAutomationCheck) ToMap() (map[string]interface{}, error) {
 	toSerialize["actions"] = o.Actions
 	toSerialize["notification"] = o.Notification
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -335,15 +340,28 @@ func (o *AdRuleAutomationCheck) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleAutomationCheck := _AdRuleAutomationCheck{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleAutomationCheck)
+	err = json.Unmarshal(data, &varAdRuleAutomationCheck)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleAutomationCheck(varAdRuleAutomationCheck)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "evaluated")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "notification")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

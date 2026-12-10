@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type RcsSuggestionOneOf1 struct {
 	Type string `json:"type"`
 	Text string `json:"text"`
 	// E.164
-	PhoneNumber  string  `json:"phoneNumber"`
-	PostbackData *string `json:"postbackData,omitempty"`
+	PhoneNumber          string  `json:"phoneNumber"`
+	PostbackData         *string `json:"postbackData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsSuggestionOneOf1 RcsSuggestionOneOf1
@@ -171,6 +171,11 @@ func (o RcsSuggestionOneOf1) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PostbackData) {
 		toSerialize["postbackData"] = o.PostbackData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *RcsSuggestionOneOf1) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsSuggestionOneOf1 := _RcsSuggestionOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsSuggestionOneOf1)
+	err = json.Unmarshal(data, &varRcsSuggestionOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsSuggestionOneOf1(varRcsSuggestionOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "postbackData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

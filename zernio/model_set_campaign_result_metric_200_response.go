@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SetCampaignResultMetric200Response{}
 
 // SetCampaignResultMetric200Response struct for SetCampaignResultMetric200Response
 type SetCampaignResultMetric200Response struct {
-	Metric CampaignResultMetric `json:"metric"`
+	Metric               CampaignResultMetric `json:"metric"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCampaignResultMetric200Response SetCampaignResultMetric200Response
@@ -80,6 +80,11 @@ func (o SetCampaignResultMetric200Response) MarshalJSON() ([]byte, error) {
 func (o SetCampaignResultMetric200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["metric"] = o.Metric
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SetCampaignResultMetric200Response) UnmarshalJSON(data []byte) (err err
 
 	varSetCampaignResultMetric200Response := _SetCampaignResultMetric200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCampaignResultMetric200Response)
+	err = json.Unmarshal(data, &varSetCampaignResultMetric200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCampaignResultMetric200Response(varSetCampaignResultMetric200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

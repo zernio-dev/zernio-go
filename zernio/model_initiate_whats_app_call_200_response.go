@@ -24,13 +24,16 @@ type InitiateWhatsAppCall200Response struct {
 	// Internal Call doc ID
 	CallId *string `json:"callId,omitempty"`
 	// Telnyx call_control_id of the outbound leg
-	TelnyxCallControlId *string        `json:"telnyxCallControlId,omitempty"`
-	Status              *string        `json:"status,omitempty"`
-	Direction           *string        `json:"direction,omitempty"`
-	To                  *string        `json:"to,omitempty"`
-	ForwardTo           NullableString `json:"forwardTo,omitempty"`
-	RecordingEnabled    *bool          `json:"recordingEnabled,omitempty"`
+	TelnyxCallControlId  *string        `json:"telnyxCallControlId,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Direction            *string        `json:"direction,omitempty"`
+	To                   *string        `json:"to,omitempty"`
+	ForwardTo            NullableString `json:"forwardTo,omitempty"`
+	RecordingEnabled     *bool          `json:"recordingEnabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InitiateWhatsAppCall200Response InitiateWhatsAppCall200Response
 
 // NewInitiateWhatsAppCall200Response instantiates a new InitiateWhatsAppCall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -350,7 +353,40 @@ func (o InitiateWhatsAppCall200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.RecordingEnabled) {
 		toSerialize["recordingEnabled"] = o.RecordingEnabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InitiateWhatsAppCall200Response) UnmarshalJSON(data []byte) (err error) {
+	varInitiateWhatsAppCall200Response := _InitiateWhatsAppCall200Response{}
+
+	err = json.Unmarshal(data, &varInitiateWhatsAppCall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InitiateWhatsAppCall200Response(varInitiateWhatsAppCall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "callId")
+		delete(additionalProperties, "telnyxCallControlId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "recordingEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInitiateWhatsAppCall200Response struct {

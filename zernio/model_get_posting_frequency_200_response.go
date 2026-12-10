@@ -20,8 +20,11 @@ var _ MappedNullable = &GetPostingFrequency200Response{}
 
 // GetPostingFrequency200Response struct for GetPostingFrequency200Response
 type GetPostingFrequency200Response struct {
-	Frequency []GetPostingFrequency200ResponseFrequencyInner `json:"frequency,omitempty"`
+	Frequency            []GetPostingFrequency200ResponseFrequencyInner `json:"frequency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPostingFrequency200Response GetPostingFrequency200Response
 
 // NewGetPostingFrequency200Response instantiates a new GetPostingFrequency200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetPostingFrequency200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Frequency) {
 		toSerialize["frequency"] = o.Frequency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPostingFrequency200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPostingFrequency200Response := _GetPostingFrequency200Response{}
+
+	err = json.Unmarshal(data, &varGetPostingFrequency200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPostingFrequency200Response(varGetPostingFrequency200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "frequency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPostingFrequency200Response struct {

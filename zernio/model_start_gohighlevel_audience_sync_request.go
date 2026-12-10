@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type StartGohighlevelAudienceSyncRequest struct {
 	// The ad accounts to keep the audience on, each one of `targetChoices`.
 	Targets []StartGohighlevelAudienceSyncRequestTargetsInner `json:"targets"`
 	// The audience name on the ad accounts. Default `CRM tag: <tag>`.
-	AudienceName *string `json:"audienceName,omitempty"`
+	AudienceName         *string `json:"audienceName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartGohighlevelAudienceSyncRequest StartGohighlevelAudienceSyncRequest
@@ -146,6 +146,11 @@ func (o StartGohighlevelAudienceSyncRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.AudienceName) {
 		toSerialize["audienceName"] = o.AudienceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *StartGohighlevelAudienceSyncRequest) UnmarshalJSON(data []byte) (err er
 
 	varStartGohighlevelAudienceSyncRequest := _StartGohighlevelAudienceSyncRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartGohighlevelAudienceSyncRequest)
+	err = json.Unmarshal(data, &varStartGohighlevelAudienceSyncRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartGohighlevelAudienceSyncRequest(varStartGohighlevelAudienceSyncRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tag")
+		delete(additionalProperties, "targets")
+		delete(additionalProperties, "audienceName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &WebhookPayloadCampaignBudgetDepletedBudget{}
 // WebhookPayloadCampaignBudgetDepletedBudget struct for WebhookPayloadCampaignBudgetDepletedBudget
 type WebhookPayloadCampaignBudgetDepletedBudget struct {
 	// Platform-native status string, forwarded verbatim (TikTok `AD_STATUS_CAMPAIGN_EXCEED`).
-	Raw string `json:"raw"`
+	Raw                  string `json:"raw"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignBudgetDepletedBudget WebhookPayloadCampaignBudgetDepletedBudget
@@ -81,6 +81,11 @@ func (o WebhookPayloadCampaignBudgetDepletedBudget) MarshalJSON() ([]byte, error
 func (o WebhookPayloadCampaignBudgetDepletedBudget) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["raw"] = o.Raw
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *WebhookPayloadCampaignBudgetDepletedBudget) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadCampaignBudgetDepletedBudget := _WebhookPayloadCampaignBudgetDepletedBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignBudgetDepletedBudget)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignBudgetDepletedBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignBudgetDepletedBudget(varWebhookPayloadCampaignBudgetDepletedBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "raw")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

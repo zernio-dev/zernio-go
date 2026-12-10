@@ -22,9 +22,12 @@ var _ MappedNullable = &AddAdConversionAssociations200Response{}
 type AddAdConversionAssociations200Response struct {
 	Platform *string `json:"platform,omitempty"`
 	// Numeric campaign IDs that were successfully associated.
-	Succeeded []string                                            `json:"succeeded,omitempty"`
-	Failed    []AddAdConversionAssociations200ResponseFailedInner `json:"failed,omitempty"`
+	Succeeded            []string                                            `json:"succeeded,omitempty"`
+	Failed               []AddAdConversionAssociations200ResponseFailedInner `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAdConversionAssociations200Response AddAdConversionAssociations200Response
 
 // NewAddAdConversionAssociations200Response instantiates a new AddAdConversionAssociations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o AddAdConversionAssociations200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAdConversionAssociations200Response) UnmarshalJSON(data []byte) (err error) {
+	varAddAdConversionAssociations200Response := _AddAdConversionAssociations200Response{}
+
+	err = json.Unmarshal(data, &varAddAdConversionAssociations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAdConversionAssociations200Response(varAddAdConversionAssociations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "succeeded")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAdConversionAssociations200Response struct {

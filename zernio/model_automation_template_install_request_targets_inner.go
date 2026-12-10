@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &AutomationTemplateInstallRequestTargetsInner{}
 
 // AutomationTemplateInstallRequestTargetsInner struct for AutomationTemplateInstallRequestTargetsInner
 type AutomationTemplateInstallRequestTargetsInner struct {
-	Inputs map[string]interface{} `json:"inputs"`
+	Inputs               map[string]interface{} `json:"inputs"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateInstallRequestTargetsInner AutomationTemplateInstallRequestTargetsInner
@@ -80,6 +80,11 @@ func (o AutomationTemplateInstallRequestTargetsInner) MarshalJSON() ([]byte, err
 func (o AutomationTemplateInstallRequestTargetsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["inputs"] = o.Inputs
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *AutomationTemplateInstallRequestTargetsInner) UnmarshalJSON(data []byte
 
 	varAutomationTemplateInstallRequestTargetsInner := _AutomationTemplateInstallRequestTargetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateInstallRequestTargetsInner)
+	err = json.Unmarshal(data, &varAutomationTemplateInstallRequestTargetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateInstallRequestTargetsInner(varAutomationTemplateInstallRequestTargetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "inputs")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

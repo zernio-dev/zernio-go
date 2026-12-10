@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CreateCommerceMetaobjectRequest{}
 
 // CreateCommerceMetaobjectRequest struct for CreateCommerceMetaobjectRequest
 type CreateCommerceMetaobjectRequest struct {
-	AccountId string                                    `json:"accountId"`
-	Type      string                                    `json:"type"`
-	Handle    *string                                   `json:"handle,omitempty"`
-	Fields    []UpdateAdTrackingTagsRequestUrlTagsInner `json:"fields"`
+	AccountId            string                                    `json:"accountId"`
+	Type                 string                                    `json:"type"`
+	Handle               *string                                   `json:"handle,omitempty"`
+	Fields               []UpdateAdTrackingTagsRequestUrlTagsInner `json:"fields"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceMetaobjectRequest CreateCommerceMetaobjectRequest
@@ -170,6 +170,11 @@ func (o CreateCommerceMetaobjectRequest) ToMap() (map[string]interface{}, error)
 		toSerialize["handle"] = o.Handle
 	}
 	toSerialize["fields"] = o.Fields
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *CreateCommerceMetaobjectRequest) UnmarshalJSON(data []byte) (err error)
 
 	varCreateCommerceMetaobjectRequest := _CreateCommerceMetaobjectRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceMetaobjectRequest)
+	err = json.Unmarshal(data, &varCreateCommerceMetaobjectRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceMetaobjectRequest(varCreateCommerceMetaobjectRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &OneInstall{}
 
 // OneInstall struct for OneInstall
 type OneInstall struct {
-	Installation AutomationTemplateInstallation `json:"installation"`
+	Installation         AutomationTemplateInstallation `json:"installation"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OneInstall OneInstall
@@ -80,6 +80,11 @@ func (o OneInstall) MarshalJSON() ([]byte, error) {
 func (o OneInstall) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["installation"] = o.Installation
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *OneInstall) UnmarshalJSON(data []byte) (err error) {
 
 	varOneInstall := _OneInstall{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOneInstall)
+	err = json.Unmarshal(data, &varOneInstall)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OneInstall(varOneInstall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "installation")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

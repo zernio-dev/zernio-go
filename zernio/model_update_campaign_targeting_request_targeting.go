@@ -32,8 +32,11 @@ type UpdateCampaignTargetingRequestTargeting struct {
 	// Google Ads user list ids the campaign excludes. Replaces the excluded set; [] or null clears it.
 	AudienceExclude []string `json:"audienceExclude,omitempty"`
 	// How every included list on the campaign acts: observation (bid only) or targeting (restricts the campaign to its lists). Left out with included lists: the campaign keeps its mode, or gets observation when it has none.
-	AudienceMode *string `json:"audienceMode,omitempty"`
+	AudienceMode         *string `json:"audienceMode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCampaignTargetingRequestTargeting UpdateCampaignTargetingRequestTargeting
 
 // NewUpdateCampaignTargetingRequestTargeting instantiates a new UpdateCampaignTargetingRequestTargeting object
 // This constructor will assign default values to properties that have it defined,
@@ -344,7 +347,40 @@ func (o UpdateCampaignTargetingRequestTargeting) ToMap() (map[string]interface{}
 	if !IsNil(o.AudienceMode) {
 		toSerialize["audienceMode"] = o.AudienceMode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCampaignTargetingRequestTargeting) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCampaignTargetingRequestTargeting := _UpdateCampaignTargetingRequestTargeting{}
+
+	err = json.Unmarshal(data, &varUpdateCampaignTargetingRequestTargeting)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCampaignTargetingRequestTargeting(varUpdateCampaignTargetingRequestTargeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "devices")
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "locationTargetingType")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "audienceMode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCampaignTargetingRequestTargeting struct {

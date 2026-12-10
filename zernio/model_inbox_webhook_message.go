@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,8 +35,9 @@ type InboxWebhookMessage struct {
 	Attachments []InboxWebhookMessageAttachmentsInner `json:"attachments"`
 	Sender      InboxWebhookMessageSender             `json:"sender"`
 	// When the message was sent, as reported by the platform and passed through unmodified. Use it as the chronological ordering key.  Full ISO 8601 date-time: Instagram and Facebook carry millisecond precision, while some platforms (for example WhatsApp and Telegram) report whole seconds. If two messages share the same value, fetch the conversation messages with sortOrder=desc for the deterministic order.
-	SentAt time.Time `json:"sentAt"`
-	IsRead bool      `json:"isRead"`
+	SentAt               time.Time `json:"sentAt"`
+	IsRead               bool      `json:"isRead"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxWebhookMessage InboxWebhookMessage
@@ -331,6 +331,11 @@ func (o InboxWebhookMessage) ToMap() (map[string]interface{}, error) {
 	toSerialize["sender"] = o.Sender
 	toSerialize["sentAt"] = o.SentAt
 	toSerialize["isRead"] = o.IsRead
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -367,15 +372,29 @@ func (o *InboxWebhookMessage) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxWebhookMessage := _InboxWebhookMessage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxWebhookMessage)
+	err = json.Unmarshal(data, &varInboxWebhookMessage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxWebhookMessage(varInboxWebhookMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformMessageId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "isRead")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

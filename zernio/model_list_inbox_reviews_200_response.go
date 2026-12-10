@@ -20,12 +20,15 @@ var _ MappedNullable = &ListInboxReviews200Response{}
 
 // ListInboxReviews200Response struct for ListInboxReviews200Response
 type ListInboxReviews200Response struct {
-	Status     *string                                          `json:"status,omitempty"`
-	Data       []ListInboxReviews200ResponseDataInner           `json:"data,omitempty"`
-	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *ListInboxReviews200ResponseMeta                 `json:"meta,omitempty"`
-	Summary    *ListInboxReviews200ResponseSummary              `json:"summary,omitempty"`
+	Status               *string                                          `json:"status,omitempty"`
+	Data                 []ListInboxReviews200ResponseDataInner           `json:"data,omitempty"`
+	Pagination           *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *ListInboxReviews200ResponseMeta                 `json:"meta,omitempty"`
+	Summary              *ListInboxReviews200ResponseSummary              `json:"summary,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200Response ListInboxReviews200Response
 
 // NewListInboxReviews200Response instantiates a new ListInboxReviews200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ListInboxReviews200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Summary) {
 		toSerialize["summary"] = o.Summary
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200Response) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200Response := _ListInboxReviews200Response{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200Response(varListInboxReviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		delete(additionalProperties, "summary")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200Response struct {

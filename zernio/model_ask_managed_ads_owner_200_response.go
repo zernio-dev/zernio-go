@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AskManagedAdsOwner200Response{}
 // AskManagedAdsOwner200Response struct for AskManagedAdsOwner200Response
 type AskManagedAdsOwner200Response struct {
 	// How many people were emailed.
-	Asked int32 `json:"asked"`
+	Asked                int32 `json:"asked"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AskManagedAdsOwner200Response AskManagedAdsOwner200Response
@@ -81,6 +81,11 @@ func (o AskManagedAdsOwner200Response) MarshalJSON() ([]byte, error) {
 func (o AskManagedAdsOwner200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["asked"] = o.Asked
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AskManagedAdsOwner200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varAskManagedAdsOwner200Response := _AskManagedAdsOwner200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAskManagedAdsOwner200Response)
+	err = json.Unmarshal(data, &varAskManagedAdsOwner200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AskManagedAdsOwner200Response(varAskManagedAdsOwner200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "asked")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

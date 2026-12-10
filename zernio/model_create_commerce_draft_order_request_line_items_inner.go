@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type CreateCommerceDraftOrderRequestLineItemsInner struct {
 	// Custom item only.
 	Taxable *bool `json:"taxable,omitempty"`
 	// Custom item only.
-	RequiresShipping *bool `json:"requiresShipping,omitempty"`
+	RequiresShipping     *bool `json:"requiresShipping,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceDraftOrderRequestLineItemsInner CreateCommerceDraftOrderRequestLineItemsInner
@@ -272,6 +272,11 @@ func (o CreateCommerceDraftOrderRequestLineItemsInner) ToMap() (map[string]inter
 	if !IsNil(o.RequiresShipping) {
 		toSerialize["requiresShipping"] = o.RequiresShipping
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -299,15 +304,25 @@ func (o *CreateCommerceDraftOrderRequestLineItemsInner) UnmarshalJSON(data []byt
 
 	varCreateCommerceDraftOrderRequestLineItemsInner := _CreateCommerceDraftOrderRequestLineItemsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceDraftOrderRequestLineItemsInner)
+	err = json.Unmarshal(data, &varCreateCommerceDraftOrderRequestLineItemsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceDraftOrderRequestLineItemsInner(varCreateCommerceDraftOrderRequestLineItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "taxable")
+		delete(additionalProperties, "requiresShipping")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

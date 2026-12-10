@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,10 +26,11 @@ type LinkedInLeadFormPlatformData struct {
 	Headline    string `json:"headline"`
 	Description string `json:"description"`
 	// Defaults to DRAFT.
-	State     *string                                      `json:"state,omitempty"`
-	Locale    *LinkedInLeadFormPlatformDataLocale          `json:"locale,omitempty"`
-	Consents  []LinkedInLeadFormPlatformDataConsentsInner  `json:"consents,omitempty"`
-	Questions []LinkedInLeadFormPlatformDataQuestionsInner `json:"questions"`
+	State                *string                                      `json:"state,omitempty"`
+	Locale               *LinkedInLeadFormPlatformDataLocale          `json:"locale,omitempty"`
+	Consents             []LinkedInLeadFormPlatformDataConsentsInner  `json:"consents,omitempty"`
+	Questions            []LinkedInLeadFormPlatformDataQuestionsInner `json:"questions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInLeadFormPlatformData LinkedInLeadFormPlatformData
@@ -271,6 +271,11 @@ func (o LinkedInLeadFormPlatformData) ToMap() (map[string]interface{}, error) {
 		toSerialize["consents"] = o.Consents
 	}
 	toSerialize["questions"] = o.Questions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -301,15 +306,26 @@ func (o *LinkedInLeadFormPlatformData) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInLeadFormPlatformData := _LinkedInLeadFormPlatformData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInLeadFormPlatformData)
+	err = json.Unmarshal(data, &varLinkedInLeadFormPlatformData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInLeadFormPlatformData(varLinkedInLeadFormPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "consents")
+		delete(additionalProperties, "questions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

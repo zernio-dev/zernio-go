@@ -27,8 +27,11 @@ type SendWhatsAppConversion200ResponseFailuresInner struct {
 	Message *string                                    `json:"message,omitempty"`
 	Code    *SendConversions200ResponseQueuedInnerCode `json:"code,omitempty"`
 	// Meta's own error for the rejected event, with credentials redacted: `message`, `type`, `code`, `error_subcode`, `error_user_title`, `error_user_msg` and `fbtrace_id` when Meta sends them. `message` above already ends with `error_user_msg`. Absent when Meta returned no error body.
-	PlatformError map[string]interface{} `json:"platformError,omitempty"`
+	PlatformError        map[string]interface{} `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendWhatsAppConversion200ResponseFailuresInner SendWhatsAppConversion200ResponseFailuresInner
 
 // NewSendWhatsAppConversion200ResponseFailuresInner instantiates a new SendWhatsAppConversion200ResponseFailuresInner object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o SendWhatsAppConversion200ResponseFailuresInner) ToMap() (map[string]inte
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendWhatsAppConversion200ResponseFailuresInner) UnmarshalJSON(data []byte) (err error) {
+	varSendWhatsAppConversion200ResponseFailuresInner := _SendWhatsAppConversion200ResponseFailuresInner{}
+
+	err = json.Unmarshal(data, &varSendWhatsAppConversion200ResponseFailuresInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendWhatsAppConversion200ResponseFailuresInner(varSendWhatsAppConversion200ResponseFailuresInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventIndex")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendWhatsAppConversion200ResponseFailuresInner struct {

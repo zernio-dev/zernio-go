@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,6 +30,7 @@ type CreatePostRequestPlatformsInner struct {
 	// Optional per-platform scheduled time override. When omitted, the top-level scheduledFor is used.
 	ScheduledFor         *time.Time                                           `json:"scheduledFor,omitempty"`
 	PlatformSpecificData *CreatePostRequestPlatformsInnerPlatformSpecificData `json:"platformSpecificData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePostRequestPlatformsInner CreatePostRequestPlatformsInner
@@ -254,6 +254,11 @@ func (o CreatePostRequestPlatformsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.PlatformSpecificData) {
 		toSerialize["platformSpecificData"] = o.PlatformSpecificData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -282,15 +287,25 @@ func (o *CreatePostRequestPlatformsInner) UnmarshalJSON(data []byte) (err error)
 
 	varCreatePostRequestPlatformsInner := _CreatePostRequestPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePostRequestPlatformsInner)
+	err = json.Unmarshal(data, &varCreatePostRequestPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePostRequestPlatformsInner(varCreatePostRequestPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "customContent")
+		delete(additionalProperties, "customMedia")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "platformSpecificData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

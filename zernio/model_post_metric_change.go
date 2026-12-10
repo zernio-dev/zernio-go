@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,8 +31,9 @@ type PostMetricChange struct {
 	// True when the post was removed from the platform.
 	Deleted bool `json:"deleted"`
 	// Each metric asked, as the platform reported it in this change; null when the post's platform does not report it.
-	Metrics    map[string]float32                      `json:"metrics"`
-	Breakdowns map[string]PostMetricRowBreakdownsValue `json:"breakdowns,omitempty"`
+	Metrics              map[string]float32                      `json:"metrics"`
+	Breakdowns           map[string]PostMetricRowBreakdownsValue `json:"breakdowns,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricChange PostMetricChange
@@ -308,6 +308,11 @@ func (o PostMetricChange) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Breakdowns) {
 		toSerialize["breakdowns"] = o.Breakdowns
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -342,15 +347,28 @@ func (o *PostMetricChange) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricChange := _PostMetricChange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricChange)
+	err = json.Unmarshal(data, &varPostMetricChange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricChange(varPostMetricChange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "breakdowns")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,11 +20,14 @@ var _ MappedNullable = &UnpinDiscordMessage200Response{}
 
 // UnpinDiscordMessage200Response struct for UnpinDiscordMessage200Response
 type UnpinDiscordMessage200Response struct {
-	Success   *bool   `json:"success,omitempty"`
-	Operation *string `json:"operation,omitempty"`
-	ChannelId *string `json:"channelId,omitempty"`
-	MessageId *string `json:"messageId,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Operation            *string `json:"operation,omitempty"`
+	ChannelId            *string `json:"channelId,omitempty"`
+	MessageId            *string `json:"messageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnpinDiscordMessage200Response UnpinDiscordMessage200Response
 
 // NewUnpinDiscordMessage200Response instantiates a new UnpinDiscordMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o UnpinDiscordMessage200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.MessageId) {
 		toSerialize["messageId"] = o.MessageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnpinDiscordMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnpinDiscordMessage200Response := _UnpinDiscordMessage200Response{}
+
+	err = json.Unmarshal(data, &varUnpinDiscordMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnpinDiscordMessage200Response(varUnpinDiscordMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "messageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnpinDiscordMessage200Response struct {

@@ -23,8 +23,11 @@ type WhatsAppBodyComponentExample struct {
 	// Sample values for body variables (array of arrays)
 	BodyText [][]string `json:"body_text,omitempty"`
 	// Sample values for NAMED body variables (templates using {{customer_name}}-style tokens with parameter_format: NAMED).
-	BodyTextNamedParams []WhatsAppNamedParamExample `json:"body_text_named_params,omitempty"`
+	BodyTextNamedParams  []WhatsAppNamedParamExample `json:"body_text_named_params,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WhatsAppBodyComponentExample WhatsAppBodyComponentExample
 
 // NewWhatsAppBodyComponentExample instantiates a new WhatsAppBodyComponentExample object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o WhatsAppBodyComponentExample) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BodyTextNamedParams) {
 		toSerialize["body_text_named_params"] = o.BodyTextNamedParams
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppBodyComponentExample) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppBodyComponentExample := _WhatsAppBodyComponentExample{}
+
+	err = json.Unmarshal(data, &varWhatsAppBodyComponentExample)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppBodyComponentExample(varWhatsAppBodyComponentExample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "body_text")
+		delete(additionalProperties, "body_text_named_params")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppBodyComponentExample struct {

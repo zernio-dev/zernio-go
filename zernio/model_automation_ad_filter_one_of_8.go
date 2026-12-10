@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationAdFilterOneOf8{}
 
 // AutomationAdFilterOneOf8 Whether a negative keyword on the ad group, the campaign or a shared list applied to it now stops the keyword or search term. Keyword and search term subjects only.
 type AutomationAdFilterOneOf8 struct {
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value bool   `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                bool   `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAdFilterOneOf8 AutomationAdFilterOneOf8
@@ -134,6 +134,11 @@ func (o AutomationAdFilterOneOf8) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationAdFilterOneOf8) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAdFilterOneOf8 := _AutomationAdFilterOneOf8{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAdFilterOneOf8)
+	err = json.Unmarshal(data, &varAutomationAdFilterOneOf8)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAdFilterOneOf8(varAutomationAdFilterOneOf8)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

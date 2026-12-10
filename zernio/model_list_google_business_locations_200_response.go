@@ -22,8 +22,11 @@ var _ MappedNullable = &ListGoogleBusinessLocations200Response{}
 type ListGoogleBusinessLocations200Response struct {
 	Locations []ListGoogleBusinessLocations200ResponseLocationsInner `json:"locations,omitempty"`
 	// True when more locations exist than were returned (the list is bounded). Prompt the user to narrow the result set with search.
-	HasMore *bool `json:"hasMore,omitempty"`
+	HasMore              *bool `json:"hasMore,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessLocations200Response ListGoogleBusinessLocations200Response
 
 // NewListGoogleBusinessLocations200Response instantiates a new ListGoogleBusinessLocations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ListGoogleBusinessLocations200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.HasMore) {
 		toSerialize["hasMore"] = o.HasMore
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessLocations200Response) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessLocations200Response := _ListGoogleBusinessLocations200Response{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessLocations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessLocations200Response(varListGoogleBusinessLocations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "hasMore")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessLocations200Response struct {

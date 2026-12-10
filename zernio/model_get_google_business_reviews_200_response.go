@@ -29,8 +29,11 @@ type GetGoogleBusinessReviews200Response struct {
 	// Total number of reviews
 	TotalReviewCount *int32 `json:"totalReviewCount,omitempty"`
 	// Token for next page
-	NextPageToken NullableString `json:"nextPageToken,omitempty"`
+	NextPageToken        NullableString `json:"nextPageToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessReviews200Response GetGoogleBusinessReviews200Response
 
 // NewGetGoogleBusinessReviews200Response instantiates a new GetGoogleBusinessReviews200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -315,7 +318,39 @@ func (o GetGoogleBusinessReviews200Response) ToMap() (map[string]interface{}, er
 	if o.NextPageToken.IsSet() {
 		toSerialize["nextPageToken"] = o.NextPageToken.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessReviews200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessReviews200Response := _GetGoogleBusinessReviews200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessReviews200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessReviews200Response(varGetGoogleBusinessReviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "reviews")
+		delete(additionalProperties, "averageRating")
+		delete(additionalProperties, "totalReviewCount")
+		delete(additionalProperties, "nextPageToken")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessReviews200Response struct {

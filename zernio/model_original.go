@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &Original{}
 
 // Original struct for Original
 type Original struct {
-	Mode string `json:"mode"`
+	Mode                 string `json:"mode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Original Original
@@ -80,6 +80,11 @@ func (o Original) MarshalJSON() ([]byte, error) {
 func (o Original) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["mode"] = o.Mode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *Original) UnmarshalJSON(data []byte) (err error) {
 
 	varOriginal := _Original{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOriginal)
+	err = json.Unmarshal(data, &varOriginal)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Original(varOriginal)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

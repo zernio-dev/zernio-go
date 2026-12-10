@@ -27,8 +27,11 @@ type RequestPhoneNumberWhatsAppCode200Response struct {
 	// Meta refused the original number, which had never been live, so it was replaced on the same record.
 	Replaced *bool `json:"replaced,omitempty"`
 	// The replacement number, present when `replaced` is true.
-	NewPhoneNumber *string `json:"newPhoneNumber,omitempty"`
+	NewPhoneNumber       *string `json:"newPhoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RequestPhoneNumberWhatsAppCode200Response RequestPhoneNumberWhatsAppCode200Response
 
 // NewRequestPhoneNumberWhatsAppCode200Response instantiates a new RequestPhoneNumberWhatsAppCode200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o RequestPhoneNumberWhatsAppCode200Response) ToMap() (map[string]interface
 	if !IsNil(o.NewPhoneNumber) {
 		toSerialize["newPhoneNumber"] = o.NewPhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RequestPhoneNumberWhatsAppCode200Response) UnmarshalJSON(data []byte) (err error) {
+	varRequestPhoneNumberWhatsAppCode200Response := _RequestPhoneNumberWhatsAppCode200Response{}
+
+	err = json.Unmarshal(data, &varRequestPhoneNumberWhatsAppCode200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RequestPhoneNumberWhatsAppCode200Response(varRequestPhoneNumberWhatsAppCode200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "alreadyVerified")
+		delete(additionalProperties, "replaced")
+		delete(additionalProperties, "newPhoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRequestPhoneNumberWhatsAppCode200Response struct {

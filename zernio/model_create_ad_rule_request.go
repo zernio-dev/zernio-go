@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -42,8 +41,9 @@ type CreateAdRuleRequest struct {
 	// Leave it out to run every 60 minutes.
 	Schedule *AdRuleSchedule `json:"schedule,omitempty"`
 	// How long the rule leaves an object alone after acting on it.
-	CooldownMinutes *int32 `json:"cooldownMinutes,omitempty"`
-	Enabled         *bool  `json:"enabled,omitempty"`
+	CooldownMinutes      *int32 `json:"cooldownMinutes,omitempty"`
+	Enabled              *bool  `json:"enabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdRuleRequest CreateAdRuleRequest
@@ -497,6 +497,11 @@ func (o CreateAdRuleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -529,15 +534,32 @@ func (o *CreateAdRuleRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdRuleRequest := _CreateAdRuleRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdRuleRequest)
+	err = json.Unmarshal(data, &varCreateAdRuleRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdRuleRequest(varCreateAdRuleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "campaignIds")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "lifecycle")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "cooldownMinutes")
+		delete(additionalProperties, "enabled")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

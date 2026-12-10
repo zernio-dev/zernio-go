@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type TestWebhookRequest struct {
 	// ID of the webhook to test
 	WebhookId string `json:"webhookId"`
 	// Send a sample payload of this event instead of `webhook.test`. The sample is marked with `test: true`.
-	Event *string `json:"event,omitempty"`
+	Event                *string `json:"event,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TestWebhookRequest TestWebhookRequest
@@ -118,6 +118,11 @@ func (o TestWebhookRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Event) {
 		toSerialize["event"] = o.Event
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *TestWebhookRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varTestWebhookRequest := _TestWebhookRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTestWebhookRequest)
+	err = json.Unmarshal(data, &varTestWebhookRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TestWebhookRequest(varTestWebhookRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "webhookId")
+		delete(additionalProperties, "event")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

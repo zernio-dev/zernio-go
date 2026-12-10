@@ -29,8 +29,11 @@ type GetRedditSubreddits200ResponseSubredditsInner struct {
 	// Subreddit URL path
 	Url *string `json:"url,omitempty"`
 	// Whether the subreddit is NSFW
-	Over18 *bool `json:"over18,omitempty"`
+	Over18               *bool `json:"over18,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetRedditSubreddits200ResponseSubredditsInner GetRedditSubreddits200ResponseSubredditsInner
 
 // NewGetRedditSubreddits200ResponseSubredditsInner instantiates a new GetRedditSubreddits200ResponseSubredditsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o GetRedditSubreddits200ResponseSubredditsInner) ToMap() (map[string]inter
 	if !IsNil(o.Over18) {
 		toSerialize["over18"] = o.Over18
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetRedditSubreddits200ResponseSubredditsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetRedditSubreddits200ResponseSubredditsInner := _GetRedditSubreddits200ResponseSubredditsInner{}
+
+	err = json.Unmarshal(data, &varGetRedditSubreddits200ResponseSubredditsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetRedditSubreddits200ResponseSubredditsInner(varGetRedditSubreddits200ResponseSubredditsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "over18")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetRedditSubreddits200ResponseSubredditsInner struct {

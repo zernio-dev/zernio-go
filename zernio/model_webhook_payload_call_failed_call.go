@@ -21,16 +21,19 @@ var _ MappedNullable = &WebhookPayloadCallFailedCall{}
 
 // WebhookPayloadCallFailedCall struct for WebhookPayloadCallFailedCall
 type WebhookPayloadCallFailedCall struct {
-	Id            *string                    `json:"id,omitempty"`
-	MetaCallId    NullableString             `json:"metaCallId,omitempty"`
-	AccountId     *string                    `json:"accountId,omitempty"`
-	PhoneNumberId *string                    `json:"phoneNumberId,omitempty"`
-	Direction     *string                    `json:"direction,omitempty"`
-	From          *string                    `json:"from,omitempty"`
-	To            *string                    `json:"to,omitempty"`
-	FailedAt      *time.Time                 `json:"failedAt,omitempty"`
-	Error         *CallRecordCallErrorsInner `json:"error,omitempty"`
+	Id                   *string                    `json:"id,omitempty"`
+	MetaCallId           NullableString             `json:"metaCallId,omitempty"`
+	AccountId            *string                    `json:"accountId,omitempty"`
+	PhoneNumberId        *string                    `json:"phoneNumberId,omitempty"`
+	Direction            *string                    `json:"direction,omitempty"`
+	From                 *string                    `json:"from,omitempty"`
+	To                   *string                    `json:"to,omitempty"`
+	FailedAt             *time.Time                 `json:"failedAt,omitempty"`
+	Error                *CallRecordCallErrorsInner `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallFailedCall WebhookPayloadCallFailedCall
 
 // NewWebhookPayloadCallFailedCall instantiates a new WebhookPayloadCallFailedCall object
 // This constructor will assign default values to properties that have it defined,
@@ -385,7 +388,41 @@ func (o WebhookPayloadCallFailedCall) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallFailedCall) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallFailedCall := _WebhookPayloadCallFailedCall{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallFailedCall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallFailedCall(varWebhookPayloadCallFailedCall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "metaCallId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "failedAt")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallFailedCall struct {

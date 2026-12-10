@@ -20,12 +20,15 @@ var _ MappedNullable = &Connected{}
 
 // Connected struct for Connected
 type Connected struct {
-	Status    *string           `json:"status,omitempty"`
-	ChatId    *string           `json:"chatId,omitempty"`
-	ChatTitle *string           `json:"chatTitle,omitempty"`
-	ChatType  *string           `json:"chatType,omitempty"`
-	Account   *ConnectedAccount `json:"account,omitempty"`
+	Status               *string           `json:"status,omitempty"`
+	ChatId               *string           `json:"chatId,omitempty"`
+	ChatTitle            *string           `json:"chatTitle,omitempty"`
+	ChatType             *string           `json:"chatType,omitempty"`
+	Account              *ConnectedAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Connected Connected
 
 // NewConnected instantiates a new Connected object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o Connected) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Connected) UnmarshalJSON(data []byte) (err error) {
+	varConnected := _Connected{}
+
+	err = json.Unmarshal(data, &varConnected)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Connected(varConnected)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "chatId")
+		delete(additionalProperties, "chatTitle")
+		delete(additionalProperties, "chatType")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnected struct {

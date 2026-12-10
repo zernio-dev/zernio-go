@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,8 +35,9 @@ type AdRuleObjectEvaluationConditionsInner struct {
 	// Reads the usual value of the metric over `window` (as `compareTo: usual` defines it) instead of its current value, such as campaigns that usually get at least 50 impressions in the last 3 hours. Not combined with `compareTo`.
 	Of *string `json:"of,omitempty"`
 	// The object's value over the window. Null when it cannot be computed.
-	Actual NullableFloat32 `json:"actual"`
-	Met    bool            `json:"met"`
+	Actual               NullableFloat32 `json:"actual"`
+	Met                  bool            `json:"met"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleObjectEvaluationConditionsInner AdRuleObjectEvaluationConditionsInner
@@ -332,6 +332,11 @@ func (o AdRuleObjectEvaluationConditionsInner) ToMap() (map[string]interface{}, 
 	}
 	toSerialize["actual"] = o.Actual.Get()
 	toSerialize["met"] = o.Met
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -364,15 +369,28 @@ func (o *AdRuleObjectEvaluationConditionsInner) UnmarshalJSON(data []byte) (err 
 
 	varAdRuleObjectEvaluationConditionsInner := _AdRuleObjectEvaluationConditionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleObjectEvaluationConditionsInner)
+	err = json.Unmarshal(data, &varAdRuleObjectEvaluationConditionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleObjectEvaluationConditionsInner(varAdRuleObjectEvaluationConditionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "model")
+		delete(additionalProperties, "compareTo")
+		delete(additionalProperties, "of")
+		delete(additionalProperties, "actual")
+		delete(additionalProperties, "met")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &AddUsersToAdAudienceRequest{}
 
 // AddUsersToAdAudienceRequest struct for AddUsersToAdAudienceRequest
 type AddUsersToAdAudienceRequest struct {
-	Users []AudienceUploadUser `json:"users"`
+	Users                []AudienceUploadUser `json:"users"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddUsersToAdAudienceRequest AddUsersToAdAudienceRequest
@@ -80,6 +80,11 @@ func (o AddUsersToAdAudienceRequest) MarshalJSON() ([]byte, error) {
 func (o AddUsersToAdAudienceRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["users"] = o.Users
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *AddUsersToAdAudienceRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddUsersToAdAudienceRequest := _AddUsersToAdAudienceRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddUsersToAdAudienceRequest)
+	err = json.Unmarshal(data, &varAddUsersToAdAudienceRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddUsersToAdAudienceRequest(varAddUsersToAdAudienceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "users")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

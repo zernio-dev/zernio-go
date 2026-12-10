@@ -20,9 +20,12 @@ var _ MappedNullable = &AssignPageUser201ResponseUser{}
 
 // AssignPageUser201ResponseUser struct for AssignPageUser201ResponseUser
 type AssignPageUser201ResponseUser struct {
-	Id    *string  `json:"id,omitempty"`
-	Tasks []string `json:"tasks,omitempty"`
+	Id                   *string  `json:"id,omitempty"`
+	Tasks                []string `json:"tasks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AssignPageUser201ResponseUser AssignPageUser201ResponseUser
 
 // NewAssignPageUser201ResponseUser instantiates a new AssignPageUser201ResponseUser object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AssignPageUser201ResponseUser) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Tasks) {
 		toSerialize["tasks"] = o.Tasks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AssignPageUser201ResponseUser) UnmarshalJSON(data []byte) (err error) {
+	varAssignPageUser201ResponseUser := _AssignPageUser201ResponseUser{}
+
+	err = json.Unmarshal(data, &varAssignPageUser201ResponseUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AssignPageUser201ResponseUser(varAssignPageUser201ResponseUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "tasks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAssignPageUser201ResponseUser struct {

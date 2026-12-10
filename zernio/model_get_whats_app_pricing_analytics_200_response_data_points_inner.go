@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type GetWhatsAppPricingAnalytics200ResponseDataPointsInner struct {
 	// Messages delivered.
 	Volume NullableInt32 `json:"volume"`
 	// Approximate charge, in the currency given by `currency`.
-	Cost NullableFloat32 `json:"cost"`
+	Cost                 NullableFloat32 `json:"cost"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWhatsAppPricingAnalytics200ResponseDataPointsInner GetWhatsAppPricingAnalytics200ResponseDataPointsInner
@@ -318,6 +318,11 @@ func (o GetWhatsAppPricingAnalytics200ResponseDataPointsInner) ToMap() (map[stri
 	toSerialize["pricingCategory"] = o.PricingCategory.Get()
 	toSerialize["volume"] = o.Volume.Get()
 	toSerialize["cost"] = o.Cost.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -353,15 +358,28 @@ func (o *GetWhatsAppPricingAnalytics200ResponseDataPointsInner) UnmarshalJSON(da
 
 	varGetWhatsAppPricingAnalytics200ResponseDataPointsInner := _GetWhatsAppPricingAnalytics200ResponseDataPointsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWhatsAppPricingAnalytics200ResponseDataPointsInner)
+	err = json.Unmarshal(data, &varGetWhatsAppPricingAnalytics200ResponseDataPointsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWhatsAppPricingAnalytics200ResponseDataPointsInner(varGetWhatsAppPricingAnalytics200ResponseDataPointsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "pricingType")
+		delete(additionalProperties, "pricingCategory")
+		delete(additionalProperties, "volume")
+		delete(additionalProperties, "cost")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

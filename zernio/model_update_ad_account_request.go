@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type UpdateAdAccountRequest struct {
 	// **Google only.** Account tracking template (customer.tracking_url_template); an empty string clears it.
 	TrackingUrlTemplate *string `json:"trackingUrlTemplate,omitempty"`
 	// **Google only.** Account final URL suffix (customer.final_url_suffix); an empty string clears it.
-	FinalUrlSuffix *string `json:"finalUrlSuffix,omitempty"`
+	FinalUrlSuffix       *string `json:"finalUrlSuffix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdAccountRequest UpdateAdAccountRequest
@@ -416,6 +416,11 @@ func (o UpdateAdAccountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FinalUrlSuffix) {
 		toSerialize["finalUrlSuffix"] = o.FinalUrlSuffix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -444,15 +449,29 @@ func (o *UpdateAdAccountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdAccountRequest := _UpdateAdAccountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdAccountRequest)
+	err = json.Unmarshal(data, &varUpdateAdAccountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdAccountRequest(varUpdateAdAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "spendCap")
+		delete(additionalProperties, "resetAmountSpent")
+		delete(additionalProperties, "defaultDsaBeneficiary")
+		delete(additionalProperties, "defaultDsaPayor")
+		delete(additionalProperties, "trackingUrlTemplate")
+		delete(additionalProperties, "finalUrlSuffix")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

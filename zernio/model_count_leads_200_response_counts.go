@@ -20,13 +20,16 @@ var _ MappedNullable = &CountLeads200ResponseCounts{}
 
 // CountLeads200ResponseCounts struct for CountLeads200ResponseCounts
 type CountLeads200ResponseCounts struct {
-	New          *int32 `json:"new,omitempty"`
-	Contacted    *int32 `json:"contacted,omitempty"`
-	Unreachable  *int32 `json:"unreachable,omitempty"`
-	Qualified    *int32 `json:"qualified,omitempty"`
-	Converted    *int32 `json:"converted,omitempty"`
-	Disqualified *int32 `json:"disqualified,omitempty"`
+	New                  *int32 `json:"new,omitempty"`
+	Contacted            *int32 `json:"contacted,omitempty"`
+	Unreachable          *int32 `json:"unreachable,omitempty"`
+	Qualified            *int32 `json:"qualified,omitempty"`
+	Converted            *int32 `json:"converted,omitempty"`
+	Disqualified         *int32 `json:"disqualified,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CountLeads200ResponseCounts CountLeads200ResponseCounts
 
 // NewCountLeads200ResponseCounts instantiates a new CountLeads200ResponseCounts object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o CountLeads200ResponseCounts) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Disqualified) {
 		toSerialize["disqualified"] = o.Disqualified
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CountLeads200ResponseCounts) UnmarshalJSON(data []byte) (err error) {
+	varCountLeads200ResponseCounts := _CountLeads200ResponseCounts{}
+
+	err = json.Unmarshal(data, &varCountLeads200ResponseCounts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CountLeads200ResponseCounts(varCountLeads200ResponseCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "new")
+		delete(additionalProperties, "contacted")
+		delete(additionalProperties, "unreachable")
+		delete(additionalProperties, "qualified")
+		delete(additionalProperties, "converted")
+		delete(additionalProperties, "disqualified")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCountLeads200ResponseCounts struct {

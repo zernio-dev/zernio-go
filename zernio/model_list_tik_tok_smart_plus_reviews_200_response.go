@@ -47,8 +47,11 @@ type ListTikTokSmartPlusReviews200Response struct {
 	// Seconds until Zernio calls TikTok's review endpoint for this advertiser and connection again (the stored pause with its jitter). Set exactly when `refreshState` is `paused` or `refused`, including stale items with nothing pending. Always equals the `Retry-After` header, which is sent exactly when this is not null.  Client rule:  - Present: wait that long before reading the page again. - null with stale or pending ads: a retry is not blocked. Read again now or on your `maxAgeSeconds` schedule; with `refreshState: error`, check `reviewError` first.
 	RetryAfterSeconds NullableInt32 `json:"retryAfterSeconds,omitempty"`
 	// Whether this request could refresh the due (stale or pending) Smart+ ads of the page.  - `refused`: TikTok refused a review call of this request over quota (40002 `OVER_QPS_LIMIT` or 40100) and Zernio paused. Carries `retryAfterSeconds`. - `paused`: no call was sent for the due ads, because a pause from an earlier refusal is still running or another request is refreshing the same advertiser (then `retryAfterSeconds` is 20). Carries `retryAfterSeconds`. - `error`: TikTok refused the batch for another reason (both halves the same way). The page is served from stored reviews and `reviewError` holds TikTok's error. `retryAfterSeconds` is null because retrying soon repeats the refusal. - `ok`: nothing blocks a retry. Every due ad was read, none was due, or the split cap or the 20-second request budget left some for the next read, which can come right away.
-	RefreshState *string `json:"refreshState,omitempty"`
+	RefreshState         *string `json:"refreshState,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200Response ListTikTokSmartPlusReviews200Response
 
 // NewListTikTokSmartPlusReviews200Response instantiates a new ListTikTokSmartPlusReviews200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -729,7 +732,50 @@ func (o ListTikTokSmartPlusReviews200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.RefreshState) {
 		toSerialize["refreshState"] = o.RefreshState
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200Response) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200Response := _ListTikTokSmartPlusReviews200Response{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200Response(varListTikTokSmartPlusReviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "includeDeleted")
+		delete(additionalProperties, "maxAgeSeconds")
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "pageSize")
+		delete(additionalProperties, "totalPages")
+		delete(additionalProperties, "totalSmartPlusAds")
+		delete(additionalProperties, "listing")
+		delete(additionalProperties, "reviewError")
+		delete(additionalProperties, "counts")
+		delete(additionalProperties, "oldestReadAt")
+		delete(additionalProperties, "items")
+		delete(additionalProperties, "failedSmartPlusAds")
+		delete(additionalProperties, "incomplete")
+		delete(additionalProperties, "allFresh")
+		delete(additionalProperties, "pendingSmartPlusAdIds")
+		delete(additionalProperties, "retryAfterSeconds")
+		delete(additionalProperties, "refreshState")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200Response struct {

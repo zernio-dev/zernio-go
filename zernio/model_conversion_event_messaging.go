@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,6 +34,7 @@ type ConversionEventMessaging struct {
 	PageScopedUserId *string `json:"pageScopedUserId,omitempty"`
 	// Instagram Direct only. The Instagram-scoped user id (IGSID) your Instagram messaging webhook gives for the person, sent as `ig_sid`.
 	InstagramScopedUserId *string `json:"instagramScopedUserId,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _ConversionEventMessaging ConversionEventMessaging
@@ -302,6 +302,11 @@ func (o ConversionEventMessaging) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InstagramScopedUserId) {
 		toSerialize["instagramScopedUserId"] = o.InstagramScopedUserId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -329,15 +334,26 @@ func (o *ConversionEventMessaging) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionEventMessaging := _ConversionEventMessaging{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionEventMessaging)
+	err = json.Unmarshal(data, &varConversionEventMessaging)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionEventMessaging(varConversionEventMessaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "wabaId")
+		delete(additionalProperties, "ctwaClid")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "instagramBusinessAccountId")
+		delete(additionalProperties, "pageScopedUserId")
+		delete(additionalProperties, "instagramScopedUserId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

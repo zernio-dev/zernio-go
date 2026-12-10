@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &AutomationFactConditionOneOf{}
 // AutomationFactConditionOneOf struct for AutomationFactConditionOneOf
 type AutomationFactConditionOneOf struct {
 	// A fact name from the catalog.
-	Field string                            `json:"field"`
-	Op    string                            `json:"op"`
-	Value AutomationFactConditionOneOfValue `json:"value"`
+	Field                string                            `json:"field"`
+	Op                   string                            `json:"op"`
+	Value                AutomationFactConditionOneOfValue `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationFactConditionOneOf AutomationFactConditionOneOf
@@ -135,6 +135,11 @@ func (o AutomationFactConditionOneOf) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *AutomationFactConditionOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationFactConditionOneOf := _AutomationFactConditionOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationFactConditionOneOf)
+	err = json.Unmarshal(data, &varAutomationFactConditionOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationFactConditionOneOf(varAutomationFactConditionOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

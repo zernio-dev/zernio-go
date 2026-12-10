@@ -40,9 +40,12 @@ type YouTubeVideoRetentionResponse struct {
 	// Up to 100 points covering the video timeline, aggregated over the date range. Contains only the buckets YouTube reports for that range and is never zero-filled, so it can end before 1.0, skip positions, or be empty.
 	RetentionCurve []YouTubeVideoRetentionResponseRetentionCurveInner `json:"retentionCurve,omitempty"`
 	// Present only when the curve is empty, explaining why
-	Note        *string                               `json:"note,omitempty"`
-	ScopeStatus *YouTubeDailyViewsResponseScopeStatus `json:"scopeStatus,omitempty"`
+	Note                 *string                               `json:"note,omitempty"`
+	ScopeStatus          *YouTubeDailyViewsResponseScopeStatus `json:"scopeStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeVideoRetentionResponse YouTubeVideoRetentionResponse
 
 // NewYouTubeVideoRetentionResponse instantiates a new YouTubeVideoRetentionResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -524,7 +527,44 @@ func (o YouTubeVideoRetentionResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ScopeStatus) {
 		toSerialize["scopeStatus"] = o.ScopeStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeVideoRetentionResponse) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeVideoRetentionResponse := _YouTubeVideoRetentionResponse{}
+
+	err = json.Unmarshal(data, &varYouTubeVideoRetentionResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeVideoRetentionResponse(varYouTubeVideoRetentionResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "provisionalSince")
+		delete(additionalProperties, "segmentMetricsAvailable")
+		delete(additionalProperties, "retentionCurve")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "scopeStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeVideoRetentionResponse struct {

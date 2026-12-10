@@ -22,8 +22,11 @@ var _ MappedNullable = &UpdateAdNegativeKeywordList200Response{}
 type UpdateAdNegativeKeywordList200Response struct {
 	Updated *bool `json:"updated,omitempty"`
 	// Resolved Google Ads customer id.
-	CustomerId *string `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	CustomerId           *string `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdNegativeKeywordList200Response UpdateAdNegativeKeywordList200Response
 
 // NewUpdateAdNegativeKeywordList200Response instantiates a new UpdateAdNegativeKeywordList200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o UpdateAdNegativeKeywordList200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.CustomerId) {
 		toSerialize["customerId"] = o.CustomerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdNegativeKeywordList200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdNegativeKeywordList200Response := _UpdateAdNegativeKeywordList200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdNegativeKeywordList200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdNegativeKeywordList200Response(varUpdateAdNegativeKeywordList200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "customerId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdNegativeKeywordList200Response struct {

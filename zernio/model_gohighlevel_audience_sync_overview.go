@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type GohighlevelAudienceSyncOverview struct {
 	// The sub-account's tags, null when LeadConnector does not let Zernio read them. Any tag still syncs.
 	Tags []string `json:"tags"`
 	// The Meta and Reddit ad accounts of the profile a tag can sync to.
-	TargetChoices []GohighlevelAudienceSyncOverviewTargetChoicesInner `json:"targetChoices"`
-	Syncs         []GohighlevelAudienceSync                           `json:"syncs"`
+	TargetChoices        []GohighlevelAudienceSyncOverviewTargetChoicesInner `json:"targetChoices"`
+	Syncs                []GohighlevelAudienceSync                           `json:"syncs"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelAudienceSyncOverview GohighlevelAudienceSyncOverview
@@ -140,6 +140,11 @@ func (o GohighlevelAudienceSyncOverview) ToMap() (map[string]interface{}, error)
 	}
 	toSerialize["targetChoices"] = o.TargetChoices
 	toSerialize["syncs"] = o.Syncs
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -169,15 +174,22 @@ func (o *GohighlevelAudienceSyncOverview) UnmarshalJSON(data []byte) (err error)
 
 	varGohighlevelAudienceSyncOverview := _GohighlevelAudienceSyncOverview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelAudienceSyncOverview)
+	err = json.Unmarshal(data, &varGohighlevelAudienceSyncOverview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelAudienceSyncOverview(varGohighlevelAudienceSyncOverview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "targetChoices")
+		delete(additionalProperties, "syncs")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

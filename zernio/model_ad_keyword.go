@@ -51,9 +51,12 @@ type AdKeyword struct {
 	QualityScore NullableInt32     `json:"qualityScore,omitempty"`
 	Quality      *AdKeywordQuality `json:"quality,omitempty"`
 	// When Zernio last read this keyword from Google: the last successful keyword sync of its ad account, or a later edit through Zernio.
-	SyncedAt NullableTime      `json:"syncedAt,omitempty"`
-	Metrics  *AdKeywordMetrics `json:"metrics,omitempty"`
+	SyncedAt             NullableTime      `json:"syncedAt,omitempty"`
+	Metrics              *AdKeywordMetrics `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdKeyword AdKeyword
 
 // NewAdKeyword instantiates a new AdKeyword object
 // This constructor will assign default values to properties that have it defined,
@@ -929,7 +932,54 @@ func (o AdKeyword) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdKeyword) UnmarshalJSON(data []byte) (err error) {
+	varAdKeyword := _AdKeyword{}
+
+	err = json.Unmarshal(data, &varAdKeyword)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdKeyword(varAdKeyword)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platformCriterionId")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "adSetStatus")
+		delete(additionalProperties, "keyword")
+		delete(additionalProperties, "matchType")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "negative")
+		delete(additionalProperties, "cpcBid")
+		delete(additionalProperties, "qualityScore")
+		delete(additionalProperties, "quality")
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdKeyword struct {

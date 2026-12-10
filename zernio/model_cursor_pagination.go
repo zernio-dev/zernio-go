@@ -22,8 +22,11 @@ var _ MappedNullable = &CursorPagination{}
 type CursorPagination struct {
 	HasMore *bool `json:"hasMore,omitempty"`
 	// Opaque; pass it back as `cursor`.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CursorPagination CursorPagination
 
 // NewCursorPagination instantiates a new CursorPagination object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o CursorPagination) ToMap() (map[string]interface{}, error) {
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CursorPagination) UnmarshalJSON(data []byte) (err error) {
+	varCursorPagination := _CursorPagination{}
+
+	err = json.Unmarshal(data, &varCursorPagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CursorPagination(varCursorPagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCursorPagination struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadReactionReactionSender struct {
 	Username  *string `json:"username,omitempty"`
 	Picture   *string `json:"picture,omitempty"`
 	// WhatsApp only. Sender's phone number in E.164 format (with leading `+`), when available.
-	PhoneNumber NullableString `json:"phoneNumber,omitempty"`
+	PhoneNumber          NullableString `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadReactionReactionSender WebhookPayloadReactionReactionSender
@@ -273,6 +273,11 @@ func (o WebhookPayloadReactionReactionSender) ToMap() (map[string]interface{}, e
 	if o.PhoneNumber.IsSet() {
 		toSerialize["phoneNumber"] = o.PhoneNumber.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -300,15 +305,25 @@ func (o *WebhookPayloadReactionReactionSender) UnmarshalJSON(data []byte) (err e
 
 	varWebhookPayloadReactionReactionSender := _WebhookPayloadReactionReactionSender{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadReactionReactionSender)
+	err = json.Unmarshal(data, &varWebhookPayloadReactionReactionSender)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadReactionReactionSender(varWebhookPayloadReactionReactionSender)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

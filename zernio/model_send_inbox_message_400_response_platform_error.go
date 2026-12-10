@@ -31,8 +31,11 @@ type SendInboxMessage400ResponsePlatformError struct {
 	// TikTok error message. On WhatsApp, Meta's own error text, set only when error carries Zernio's explanation instead (code 10, subcode 2593184).
 	Message *string `json:"message,omitempty"`
 	// TikTok request_id, quote this in a TikTok support ticket
-	RequestId *string `json:"request_id,omitempty"`
+	RequestId            *string `json:"request_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage400ResponsePlatformError SendInboxMessage400ResponsePlatformError
 
 // NewSendInboxMessage400ResponsePlatformError instantiates a new SendInboxMessage400ResponsePlatformError object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o SendInboxMessage400ResponsePlatformError) ToMap() (map[string]interface{
 	if !IsNil(o.RequestId) {
 		toSerialize["request_id"] = o.RequestId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage400ResponsePlatformError) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage400ResponsePlatformError := _SendInboxMessage400ResponsePlatformError{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage400ResponsePlatformError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage400ResponsePlatformError(varSendInboxMessage400ResponsePlatformError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "fbtraceId")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "request_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage400ResponsePlatformError struct {

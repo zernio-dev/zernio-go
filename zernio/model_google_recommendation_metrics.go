@@ -23,11 +23,14 @@ type GoogleRecommendationMetrics struct {
 	Impressions *float32 `json:"impressions,omitempty"`
 	Clicks      *float32 `json:"clicks,omitempty"`
 	// Account currency units.
-	Cost             *float32 `json:"cost,omitempty"`
-	Conversions      *float32 `json:"conversions,omitempty"`
-	ConversionsValue *float32 `json:"conversionsValue,omitempty"`
-	VideoViews       *float32 `json:"videoViews,omitempty"`
+	Cost                 *float32 `json:"cost,omitempty"`
+	Conversions          *float32 `json:"conversions,omitempty"`
+	ConversionsValue     *float32 `json:"conversionsValue,omitempty"`
+	VideoViews           *float32 `json:"videoViews,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleRecommendationMetrics GoogleRecommendationMetrics
 
 // NewGoogleRecommendationMetrics instantiates a new GoogleRecommendationMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o GoogleRecommendationMetrics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.VideoViews) {
 		toSerialize["videoViews"] = o.VideoViews
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleRecommendationMetrics) UnmarshalJSON(data []byte) (err error) {
+	varGoogleRecommendationMetrics := _GoogleRecommendationMetrics{}
+
+	err = json.Unmarshal(data, &varGoogleRecommendationMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleRecommendationMetrics(varGoogleRecommendationMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "cost")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "conversionsValue")
+		delete(additionalProperties, "videoViews")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleRecommendationMetrics struct {

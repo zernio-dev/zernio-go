@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,8 +31,9 @@ type DisputeManagedAdReview200ResponseReview struct {
 	// The sentence to show.
 	Message string `json:"message"`
 	// When a person should have checked the ad. Only on `staff_review`.
-	ExpectedBy time.Time    `json:"expectedBy"`
-	DisputedAt NullableTime `json:"disputedAt"`
+	ExpectedBy           time.Time    `json:"expectedBy"`
+	DisputedAt           NullableTime `json:"disputedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DisputeManagedAdReview200ResponseReview DisputeManagedAdReview200ResponseReview
@@ -249,6 +249,11 @@ func (o DisputeManagedAdReview200ResponseReview) ToMap() (map[string]interface{}
 	toSerialize["message"] = o.Message
 	toSerialize["expectedBy"] = o.ExpectedBy
 	toSerialize["disputedAt"] = o.DisputedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -282,15 +287,26 @@ func (o *DisputeManagedAdReview200ResponseReview) UnmarshalJSON(data []byte) (er
 
 	varDisputeManagedAdReview200ResponseReview := _DisputeManagedAdReview200ResponseReview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDisputeManagedAdReview200ResponseReview)
+	err = json.Unmarshal(data, &varDisputeManagedAdReview200ResponseReview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DisputeManagedAdReview200ResponseReview(varDisputeManagedAdReview200ResponseReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "expectedBy")
+		delete(additionalProperties, "disputedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

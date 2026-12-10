@@ -98,8 +98,11 @@ type AdMetrics struct {
 	// Meta only, GET /v1/ads/{adId}/analytics only. Meta's `conversion_rate_ranking`, verbatim. On `summary` it is the last day's value. Absent when Meta reports none.
 	ConversionRateRanking *string `json:"conversionRateRanking,omitempty"`
 	// Present on individual ads only, not on campaign aggregations. Null when the ad has never been synced or has no stored metrics in the range.
-	LastSyncedAt NullableTime `json:"lastSyncedAt,omitempty"`
+	LastSyncedAt         NullableTime `json:"lastSyncedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdMetrics AdMetrics
 
 // NewAdMetrics instantiates a new AdMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -1609,7 +1612,74 @@ func (o AdMetrics) ToMap() (map[string]interface{}, error) {
 	if o.LastSyncedAt.IsSet() {
 		toSerialize["lastSyncedAt"] = o.LastSyncedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdMetrics) UnmarshalJSON(data []byte) (err error) {
+	varAdMetrics := _AdMetrics{}
+
+	err = json.Unmarshal(data, &varAdMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdMetrics(varAdMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "cpc")
+		delete(additionalProperties, "cpm")
+		delete(additionalProperties, "engagement")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "allConversions")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "actionValues")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "costPerAction")
+		delete(additionalProperties, "outboundClicks")
+		delete(additionalProperties, "outboundClicksCtr")
+		delete(additionalProperties, "inlineLinkClicks")
+		delete(additionalProperties, "inlineLinkClickCtr")
+		delete(additionalProperties, "uniqueClicks")
+		delete(additionalProperties, "uniqueCtr")
+		delete(additionalProperties, "videoPlayActions")
+		delete(additionalProperties, "video30SecWatchedActions")
+		delete(additionalProperties, "videoThruplayWatchedActions")
+		delete(additionalProperties, "videoP25WatchedActions")
+		delete(additionalProperties, "videoP50WatchedActions")
+		delete(additionalProperties, "videoP75WatchedActions")
+		delete(additionalProperties, "videoP95WatchedActions")
+		delete(additionalProperties, "videoP100WatchedActions")
+		delete(additionalProperties, "video2SecWatchedActions")
+		delete(additionalProperties, "video6SecWatchedActions")
+		delete(additionalProperties, "video6SecFocusedViews")
+		delete(additionalProperties, "videoAvgTimeWatchedActions")
+		delete(additionalProperties, "costPerThruplay")
+		delete(additionalProperties, "funnel")
+		delete(additionalProperties, "engagementBreakdown")
+		delete(additionalProperties, "videoTotalWatchTime")
+		delete(additionalProperties, "qualityRanking")
+		delete(additionalProperties, "engagementRateRanking")
+		delete(additionalProperties, "conversionRateRanking")
+		delete(additionalProperties, "lastSyncedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdMetrics struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,8 +32,9 @@ type WebhookPayloadAutomationActionAction struct {
 	// The value before the change, such as `{ \"dailyBudget\": 40 }`.
 	Previous map[string]interface{} `json:"previous"`
 	// The value the change sets, such as `{ \"dailyBudget\": 48 }` or `{ \"status\": \"paused\" }`.
-	Target  map[string]interface{} `json:"target"`
-	ActedAt time.Time              `json:"actedAt"`
+	Target               map[string]interface{} `json:"target"`
+	ActedAt              time.Time              `json:"actedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAutomationActionAction WebhookPayloadAutomationActionAction
@@ -284,6 +284,11 @@ func (o WebhookPayloadAutomationActionAction) ToMap() (map[string]interface{}, e
 		toSerialize["target"] = o.Target
 	}
 	toSerialize["actedAt"] = o.ActedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -318,15 +323,27 @@ func (o *WebhookPayloadAutomationActionAction) UnmarshalJSON(data []byte) (err e
 
 	varWebhookPayloadAutomationActionAction := _WebhookPayloadAutomationActionAction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAutomationActionAction)
+	err = json.Unmarshal(data, &varWebhookPayloadAutomationActionAction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAutomationActionAction(varWebhookPayloadAutomationActionAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "subjectId")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "actedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

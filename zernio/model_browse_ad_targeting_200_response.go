@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &BrowseAdTargeting200Response{}
 
 // BrowseAdTargeting200Response struct for BrowseAdTargeting200Response
 type BrowseAdTargeting200Response struct {
-	AdAccountId string                                   `json:"adAccountId"`
-	Nodes       []BrowseAdTargeting200ResponseNodesInner `json:"nodes"`
+	AdAccountId          string                                   `json:"adAccountId"`
+	Nodes                []BrowseAdTargeting200ResponseNodesInner `json:"nodes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BrowseAdTargeting200Response BrowseAdTargeting200Response
@@ -107,6 +107,11 @@ func (o BrowseAdTargeting200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["nodes"] = o.Nodes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *BrowseAdTargeting200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varBrowseAdTargeting200Response := _BrowseAdTargeting200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBrowseAdTargeting200Response)
+	err = json.Unmarshal(data, &varBrowseAdTargeting200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BrowseAdTargeting200Response(varBrowseAdTargeting200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "nodes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

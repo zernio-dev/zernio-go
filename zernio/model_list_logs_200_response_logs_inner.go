@@ -57,8 +57,11 @@ type ListLogs200ResponseLogsInner struct {
 	// Client IP address (api_request logs)
 	IpAddress *string `json:"ip_address,omitempty"`
 	// Client user-agent (api_request logs)
-	UserAgent *string `json:"user_agent,omitempty"`
+	UserAgent            *string `json:"user_agent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLogs200ResponseLogsInner ListLogs200ResponseLogsInner
 
 // NewListLogs200ResponseLogsInner instantiates a new ListLogs200ResponseLogsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -892,7 +895,55 @@ func (o ListLogs200ResponseLogsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UserAgent) {
 		toSerialize["user_agent"] = o.UserAgent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLogs200ResponseLogsInner) UnmarshalJSON(data []byte) (err error) {
+	varListLogs200ResponseLogsInner := _ListLogs200ResponseLogsInner{}
+
+	err = json.Unmarshal(data, &varListLogs200ResponseLogsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLogs200ResponseLogsInner(varListLogs200ResponseLogsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "user_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "account_id")
+		delete(additionalProperties, "profile_id")
+		delete(additionalProperties, "operation_id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "status_code")
+		delete(additionalProperties, "error_message")
+		delete(additionalProperties, "error_code")
+		delete(additionalProperties, "duration_ms")
+		delete(additionalProperties, "endpoint")
+		delete(additionalProperties, "request_body")
+		delete(additionalProperties, "response_body")
+		delete(additionalProperties, "created_at")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "request_id")
+		delete(additionalProperties, "api_key_id")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "ip_address")
+		delete(additionalProperties, "user_agent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLogs200ResponseLogsInner struct {

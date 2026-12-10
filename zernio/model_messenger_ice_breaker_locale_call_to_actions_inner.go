@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &MessengerIceBreakerLocaleCallToActionsInner{}
 type MessengerIceBreakerLocaleCallToActionsInner struct {
 	Question string `json:"question"`
 	// Postback payload sent on tap. `zernio:workflow:<workflowId>` starts that workflow.
-	Payload string `json:"payload"`
+	Payload              string `json:"payload"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MessengerIceBreakerLocaleCallToActionsInner MessengerIceBreakerLocaleCallToActionsInner
@@ -108,6 +108,11 @@ func (o MessengerIceBreakerLocaleCallToActionsInner) ToMap() (map[string]interfa
 	toSerialize := map[string]interface{}{}
 	toSerialize["question"] = o.Question
 	toSerialize["payload"] = o.Payload
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *MessengerIceBreakerLocaleCallToActionsInner) UnmarshalJSON(data []byte)
 
 	varMessengerIceBreakerLocaleCallToActionsInner := _MessengerIceBreakerLocaleCallToActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMessengerIceBreakerLocaleCallToActionsInner)
+	err = json.Unmarshal(data, &varMessengerIceBreakerLocaleCallToActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MessengerIceBreakerLocaleCallToActionsInner(varMessengerIceBreakerLocaleCallToActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

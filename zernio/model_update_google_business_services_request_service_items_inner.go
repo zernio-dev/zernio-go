@@ -23,7 +23,10 @@ type UpdateGoogleBusinessServicesRequestServiceItemsInner struct {
 	StructuredServiceItem *UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem `json:"structuredServiceItem,omitempty"`
 	FreeFormServiceItem   *UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem   `json:"freeFormServiceItem,omitempty"`
 	Price                 *UpdateGoogleBusinessServicesRequestServiceItemsInnerPrice                 `json:"price,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _UpdateGoogleBusinessServicesRequestServiceItemsInner UpdateGoogleBusinessServicesRequestServiceItemsInner
 
 // NewUpdateGoogleBusinessServicesRequestServiceItemsInner instantiates a new UpdateGoogleBusinessServicesRequestServiceItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UpdateGoogleBusinessServicesRequestServiceItemsInner) ToMap() (map[strin
 	if !IsNil(o.Price) {
 		toSerialize["price"] = o.Price
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessServicesRequestServiceItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessServicesRequestServiceItemsInner := _UpdateGoogleBusinessServicesRequestServiceItemsInner{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessServicesRequestServiceItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessServicesRequestServiceItemsInner(varUpdateGoogleBusinessServicesRequestServiceItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "structuredServiceItem")
+		delete(additionalProperties, "freeFormServiceItem")
+		delete(additionalProperties, "price")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessServicesRequestServiceItemsInner struct {

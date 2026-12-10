@@ -21,10 +21,13 @@ var _ MappedNullable = &GetEventsOverview200ResponseWebsiteStepsInner{}
 // GetEventsOverview200ResponseWebsiteStepsInner struct for GetEventsOverview200ResponseWebsiteStepsInner
 type GetEventsOverview200ResponseWebsiteStepsInner struct {
 	// Event name, such as `PageView`.
-	Name  *string `json:"name,omitempty"`
-	Label *string `json:"label,omitempty"`
-	Count *int32  `json:"count,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	Count                *int32  `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponseWebsiteStepsInner GetEventsOverview200ResponseWebsiteStepsInner
 
 // NewGetEventsOverview200ResponseWebsiteStepsInner instantiates a new GetEventsOverview200ResponseWebsiteStepsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GetEventsOverview200ResponseWebsiteStepsInner) ToMap() (map[string]inter
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponseWebsiteStepsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponseWebsiteStepsInner := _GetEventsOverview200ResponseWebsiteStepsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponseWebsiteStepsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponseWebsiteStepsInner(varGetEventsOverview200ResponseWebsiteStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponseWebsiteStepsInner struct {

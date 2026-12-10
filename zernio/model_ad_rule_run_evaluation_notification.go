@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &AdRuleRunEvaluationNotification{}
 type AdRuleRunEvaluationNotification struct {
 	Status string `json:"status"`
 	// Why the webhook could not be queued.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleRunEvaluationNotification AdRuleRunEvaluationNotification
@@ -117,6 +117,11 @@ func (o AdRuleRunEvaluationNotification) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *AdRuleRunEvaluationNotification) UnmarshalJSON(data []byte) (err error)
 
 	varAdRuleRunEvaluationNotification := _AdRuleRunEvaluationNotification{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleRunEvaluationNotification)
+	err = json.Unmarshal(data, &varAdRuleRunEvaluationNotification)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleRunEvaluationNotification(varAdRuleRunEvaluationNotification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -28,8 +28,11 @@ type CampaignAnalyticsResponseCampaign struct {
 	// Google only. Latest synced campaign budget, or null before sync.
 	Budget NullableAdCampaignBudget `json:"budget,omitempty"`
 	// ISO 4217 code of the ad account (e.g. USD, THB). All money values in `summary` and `daily` are in this currency.
-	Currency NullableString `json:"currency,omitempty"`
+	Currency             NullableString `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CampaignAnalyticsResponseCampaign CampaignAnalyticsResponseCampaign
 
 // NewCampaignAnalyticsResponseCampaign instantiates a new CampaignAnalyticsResponseCampaign object
 // This constructor will assign default values to properties that have it defined,
@@ -312,7 +315,38 @@ func (o CampaignAnalyticsResponseCampaign) ToMap() (map[string]interface{}, erro
 	if o.Currency.IsSet() {
 		toSerialize["currency"] = o.Currency.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignAnalyticsResponseCampaign) UnmarshalJSON(data []byte) (err error) {
+	varCampaignAnalyticsResponseCampaign := _CampaignAnalyticsResponseCampaign{}
+
+	err = json.Unmarshal(data, &varCampaignAnalyticsResponseCampaign)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignAnalyticsResponseCampaign(varCampaignAnalyticsResponseCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignAnalyticsResponseCampaign struct {

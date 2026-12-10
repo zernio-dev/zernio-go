@@ -20,11 +20,14 @@ var _ MappedNullable = &MetaProductFeedSchedule{}
 
 // MetaProductFeedSchedule struct for MetaProductFeedSchedule
 type MetaProductFeedSchedule struct {
-	Interval  *string        `json:"interval,omitempty"`
-	Url       *string        `json:"url,omitempty"`
-	Hour      NullableInt32  `json:"hour,omitempty"`
-	DayOfWeek NullableString `json:"dayOfWeek,omitempty"`
+	Interval             *string        `json:"interval,omitempty"`
+	Url                  *string        `json:"url,omitempty"`
+	Hour                 NullableInt32  `json:"hour,omitempty"`
+	DayOfWeek            NullableString `json:"dayOfWeek,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaProductFeedSchedule MetaProductFeedSchedule
 
 // NewMetaProductFeedSchedule instantiates a new MetaProductFeedSchedule object
 // This constructor will assign default values to properties that have it defined,
@@ -215,7 +218,36 @@ func (o MetaProductFeedSchedule) ToMap() (map[string]interface{}, error) {
 	if o.DayOfWeek.IsSet() {
 		toSerialize["dayOfWeek"] = o.DayOfWeek.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaProductFeedSchedule) UnmarshalJSON(data []byte) (err error) {
+	varMetaProductFeedSchedule := _MetaProductFeedSchedule{}
+
+	err = json.Unmarshal(data, &varMetaProductFeedSchedule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaProductFeedSchedule(varMetaProductFeedSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "interval")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "dayOfWeek")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaProductFeedSchedule struct {

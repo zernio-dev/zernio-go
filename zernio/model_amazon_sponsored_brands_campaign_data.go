@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,6 +29,7 @@ type AmazonSponsoredBrandsCampaignData struct {
 	// Only with bidOptimization false (400 otherwise).
 	PlacementAdjustments []AmazonSponsoredBrandsCampaignDataPlacementAdjustmentsInner `json:"placementAdjustments,omitempty"`
 	PortfolioId          *string                                                      `json:"portfolioId,omitempty" validate:"regexp=^\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsCampaignData AmazonSponsoredBrandsCampaignData
@@ -231,6 +231,11 @@ func (o AmazonSponsoredBrandsCampaignData) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.PortfolioId) {
 		toSerialize["portfolioId"] = o.PortfolioId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -258,15 +263,24 @@ func (o *AmazonSponsoredBrandsCampaignData) UnmarshalJSON(data []byte) (err erro
 
 	varAmazonSponsoredBrandsCampaignData := _AmazonSponsoredBrandsCampaignData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsCampaignData)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsCampaignData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsCampaignData(varAmazonSponsoredBrandsCampaignData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adProduct")
+		delete(additionalProperties, "brandEntityId")
+		delete(additionalProperties, "bidOptimization")
+		delete(additionalProperties, "placementAdjustments")
+		delete(additionalProperties, "portfolioId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

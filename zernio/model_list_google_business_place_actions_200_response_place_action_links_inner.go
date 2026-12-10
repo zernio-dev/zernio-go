@@ -24,11 +24,14 @@ type ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner struct {
 	// Resource name
 	Name *string `json:"name,omitempty"`
 	// Action URL
-	Uri             *string    `json:"uri,omitempty"`
-	PlaceActionType *string    `json:"placeActionType,omitempty"`
-	CreateTime      *time.Time `json:"createTime,omitempty"`
-	UpdateTime      *time.Time `json:"updateTime,omitempty"`
+	Uri                  *string    `json:"uri,omitempty"`
+	PlaceActionType      *string    `json:"placeActionType,omitempty"`
+	CreateTime           *time.Time `json:"createTime,omitempty"`
+	UpdateTime           *time.Time `json:"updateTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner
 
 // NewListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner instantiates a new ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner) ToMap() 
 	if !IsNil(o.UpdateTime) {
 		toSerialize["updateTime"] = o.UpdateTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner := _ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner(varListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "uri")
+		delete(additionalProperties, "placeActionType")
+		delete(additionalProperties, "createTime")
+		delete(additionalProperties, "updateTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessPlaceActions200ResponsePlaceActionLinksInner struct {

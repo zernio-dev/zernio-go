@@ -22,12 +22,15 @@ var _ MappedNullable = &GetEventsAccuracy200ResponseDestinationsInnerMatch{}
 type GetEventsAccuracy200ResponseDestinationsInnerMatch struct {
 	Events *int32 `json:"events,omitempty"`
 	// Events with at least one of the identifiers below.
-	Identified *int32 `json:"identified,omitempty"`
-	Email      *int32 `json:"email,omitempty"`
-	Phone      *int32 `json:"phone,omitempty"`
-	ExternalId *int32 `json:"externalId,omitempty"`
-	ClickId    *int32 `json:"clickId,omitempty"`
+	Identified           *int32 `json:"identified,omitempty"`
+	Email                *int32 `json:"email,omitempty"`
+	Phone                *int32 `json:"phone,omitempty"`
+	ExternalId           *int32 `json:"externalId,omitempty"`
+	ClickId              *int32 `json:"clickId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsAccuracy200ResponseDestinationsInnerMatch GetEventsAccuracy200ResponseDestinationsInnerMatch
 
 // NewGetEventsAccuracy200ResponseDestinationsInnerMatch instantiates a new GetEventsAccuracy200ResponseDestinationsInnerMatch object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o GetEventsAccuracy200ResponseDestinationsInnerMatch) ToMap() (map[string]
 	if !IsNil(o.ClickId) {
 		toSerialize["clickId"] = o.ClickId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsAccuracy200ResponseDestinationsInnerMatch) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsAccuracy200ResponseDestinationsInnerMatch := _GetEventsAccuracy200ResponseDestinationsInnerMatch{}
+
+	err = json.Unmarshal(data, &varGetEventsAccuracy200ResponseDestinationsInnerMatch)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsAccuracy200ResponseDestinationsInnerMatch(varGetEventsAccuracy200ResponseDestinationsInnerMatch)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "identified")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "clickId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsAccuracy200ResponseDestinationsInnerMatch struct {

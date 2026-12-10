@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GetManagedAdAccountPage200Response{}
 
 // GetManagedAdAccountPage200Response struct for GetManagedAdAccountPage200Response
 type GetManagedAdAccountPage200Response struct {
-	PageConnection  ManagedPageConnection                               `json:"pageConnection"`
-	Candidates      []GetManagedAdAccountPage200ResponseCandidatesInner `json:"candidates"`
-	SuggestedPageId NullableString                                      `json:"suggestedPageId"`
+	PageConnection       ManagedPageConnection                               `json:"pageConnection"`
+	Candidates           []GetManagedAdAccountPage200ResponseCandidatesInner `json:"candidates"`
+	SuggestedPageId      NullableString                                      `json:"suggestedPageId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedAdAccountPage200Response GetManagedAdAccountPage200Response
@@ -136,6 +136,11 @@ func (o GetManagedAdAccountPage200Response) ToMap() (map[string]interface{}, err
 	toSerialize["pageConnection"] = o.PageConnection
 	toSerialize["candidates"] = o.Candidates
 	toSerialize["suggestedPageId"] = o.SuggestedPageId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GetManagedAdAccountPage200Response) UnmarshalJSON(data []byte) (err err
 
 	varGetManagedAdAccountPage200Response := _GetManagedAdAccountPage200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedAdAccountPage200Response)
+	err = json.Unmarshal(data, &varGetManagedAdAccountPage200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedAdAccountPage200Response(varGetManagedAdAccountPage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageConnection")
+		delete(additionalProperties, "candidates")
+		delete(additionalProperties, "suggestedPageId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

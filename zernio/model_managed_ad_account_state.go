@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -44,7 +43,8 @@ type ManagedAdAccountState struct {
 	// Whether `POST /v1/ads/accounts/{accountId}/pause` works now.
 	CanPause bool `json:"canPause"`
 	// Whether `POST /v1/ads/accounts/{accountId}/resume` works now.
-	CanResume bool `json:"canResume"`
+	CanResume            bool `json:"canResume"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedAdAccountState ManagedAdAccountState
@@ -374,6 +374,11 @@ func (o ManagedAdAccountState) ToMap() (map[string]interface{}, error) {
 	toSerialize["canKeep"] = o.CanKeep
 	toSerialize["canPause"] = o.CanPause
 	toSerialize["canResume"] = o.CanResume
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -411,15 +416,30 @@ func (o *ManagedAdAccountState) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedAdAccountState := _ManagedAdAccountState{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedAdAccountState)
+	err = json.Unmarshal(data, &varManagedAdAccountState)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedAdAccountState(varManagedAdAccountState)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "takingLonger")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "settlesAt")
+		delete(additionalProperties, "closesUnusedAt")
+		delete(additionalProperties, "canKeep")
+		delete(additionalProperties, "canPause")
+		delete(additionalProperties, "canResume")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

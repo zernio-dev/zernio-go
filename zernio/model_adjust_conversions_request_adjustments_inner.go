@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type AdjustConversionsRequestAdjustmentsInner struct {
 	Currency *string                                       `json:"currency,omitempty"`
 	User     *AdjustConversionsRequestAdjustmentsInnerUser `json:"user,omitempty"`
 	// ENHANCEMENT only. The original conversion's user agent (improves match quality).
-	UserAgent *string `json:"userAgent,omitempty"`
+	UserAgent            *string `json:"userAgent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdjustConversionsRequestAdjustmentsInner AdjustConversionsRequestAdjustmentsInner
@@ -403,6 +403,11 @@ func (o AdjustConversionsRequestAdjustmentsInner) ToMap() (map[string]interface{
 	if !IsNil(o.UserAgent) {
 		toSerialize["userAgent"] = o.UserAgent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -431,15 +436,29 @@ func (o *AdjustConversionsRequestAdjustmentsInner) UnmarshalJSON(data []byte) (e
 
 	varAdjustConversionsRequestAdjustmentsInner := _AdjustConversionsRequestAdjustmentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdjustConversionsRequestAdjustmentsInner)
+	err = json.Unmarshal(data, &varAdjustConversionsRequestAdjustmentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdjustConversionsRequestAdjustmentsInner(varAdjustConversionsRequestAdjustmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adjustmentType")
+		delete(additionalProperties, "adjustmentTime")
+		delete(additionalProperties, "orderId")
+		delete(additionalProperties, "gclid")
+		delete(additionalProperties, "conversionTime")
+		delete(additionalProperties, "msclkid")
+		delete(additionalProperties, "restatementValue")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "user")
+		delete(additionalProperties, "userAgent")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

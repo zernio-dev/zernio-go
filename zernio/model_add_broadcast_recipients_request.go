@@ -25,8 +25,11 @@ type AddBroadcastRecipientsRequest struct {
 	// Raw phone numbers (auto-creates contacts). Useful for WhatsApp/Telegram manual entry
 	Phones []string `json:"phones,omitempty"`
 	// Auto-populate from broadcast segment filters
-	UseSegment *bool `json:"useSegment,omitempty"`
+	UseSegment           *bool `json:"useSegment,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddBroadcastRecipientsRequest AddBroadcastRecipientsRequest
 
 // NewAddBroadcastRecipientsRequest instantiates a new AddBroadcastRecipientsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o AddBroadcastRecipientsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UseSegment) {
 		toSerialize["useSegment"] = o.UseSegment
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddBroadcastRecipientsRequest) UnmarshalJSON(data []byte) (err error) {
+	varAddBroadcastRecipientsRequest := _AddBroadcastRecipientsRequest{}
+
+	err = json.Unmarshal(data, &varAddBroadcastRecipientsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddBroadcastRecipientsRequest(varAddBroadcastRecipientsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contactIds")
+		delete(additionalProperties, "phones")
+		delete(additionalProperties, "useSegment")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddBroadcastRecipientsRequest struct {

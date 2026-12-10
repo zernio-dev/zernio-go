@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &PrefillManagedAdsEnrollment200ResponsePrefill{}
 
 // PrefillManagedAdsEnrollment200ResponsePrefill struct for PrefillManagedAdsEnrollment200ResponsePrefill
 type PrefillManagedAdsEnrollment200ResponsePrefill struct {
-	LegalName         NullableString                                        `json:"legalName"`
-	RegisteredAddress NullableString                                        `json:"registeredAddress"`
-	Source            NullableString                                        `json:"source"`
-	Website           *PrefillManagedAdsEnrollment200ResponsePrefillWebsite `json:"website,omitempty"`
+	LegalName            NullableString                                        `json:"legalName"`
+	RegisteredAddress    NullableString                                        `json:"registeredAddress"`
+	Source               NullableString                                        `json:"source"`
+	Website              *PrefillManagedAdsEnrollment200ResponsePrefillWebsite `json:"website,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PrefillManagedAdsEnrollment200ResponsePrefill PrefillManagedAdsEnrollment200ResponsePrefill
@@ -176,6 +176,11 @@ func (o PrefillManagedAdsEnrollment200ResponsePrefill) ToMap() (map[string]inter
 	if !IsNil(o.Website) {
 		toSerialize["website"] = o.Website
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -205,15 +210,23 @@ func (o *PrefillManagedAdsEnrollment200ResponsePrefill) UnmarshalJSON(data []byt
 
 	varPrefillManagedAdsEnrollment200ResponsePrefill := _PrefillManagedAdsEnrollment200ResponsePrefill{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPrefillManagedAdsEnrollment200ResponsePrefill)
+	err = json.Unmarshal(data, &varPrefillManagedAdsEnrollment200ResponsePrefill)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PrefillManagedAdsEnrollment200ResponsePrefill(varPrefillManagedAdsEnrollment200ResponsePrefill)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "registeredAddress")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "website")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

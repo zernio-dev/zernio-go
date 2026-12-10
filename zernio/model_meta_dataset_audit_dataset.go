@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,6 +30,7 @@ type MetaDatasetAuditDataset struct {
 	// The keys automatic matching collects, as Meta names them (em, ph, fn).
 	AutomaticMatchingKeys []string     `json:"automaticMatchingKeys"`
 	FirstPartyCookies     NullableBool `json:"firstPartyCookies"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _MetaDatasetAuditDataset MetaDatasetAuditDataset
@@ -222,6 +222,11 @@ func (o MetaDatasetAuditDataset) ToMap() (map[string]interface{}, error) {
 	toSerialize["automaticMatching"] = o.AutomaticMatching
 	toSerialize["automaticMatchingKeys"] = o.AutomaticMatchingKeys
 	toSerialize["firstPartyCookies"] = o.FirstPartyCookies.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,25 @@ func (o *MetaDatasetAuditDataset) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaDatasetAuditDataset := _MetaDatasetAuditDataset{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditDataset)
+	err = json.Unmarshal(data, &varMetaDatasetAuditDataset)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditDataset(varMetaDatasetAuditDataset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "lastFiredAt")
+		delete(additionalProperties, "automaticMatching")
+		delete(additionalProperties, "automaticMatchingKeys")
+		delete(additionalProperties, "firstPartyCookies")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

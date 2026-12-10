@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateGoogleBusinessLocationRequestServiceAreaPlacesPlac
 
 // CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner struct for CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner
 type CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner struct {
-	PlaceName string `json:"placeName"`
-	PlaceId   string `json:"placeId"`
+	PlaceName            string `json:"placeName"`
+	PlaceId              string `json:"placeId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner
@@ -107,6 +107,11 @@ func (o CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner) ToM
 	toSerialize := map[string]interface{}{}
 	toSerialize["placeName"] = o.PlaceName
 	toSerialize["placeId"] = o.PlaceId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner) Un
 
 	varCreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner := _CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner)
+	err = json.Unmarshal(data, &varCreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner(varCreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placeName")
+		delete(additionalProperties, "placeId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

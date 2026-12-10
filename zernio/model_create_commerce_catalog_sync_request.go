@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CreateCommerceCatalogSyncRequest struct {
 	AccountId        string `json:"accountId"`
 	CatalogAccountId string `json:"catalogAccountId"`
 	// Meta product catalog id.
-	CatalogId string `json:"catalogId" validate:"regexp=^\\\\d+$"`
+	CatalogId            string `json:"catalogId" validate:"regexp=^\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceCatalogSyncRequest CreateCommerceCatalogSyncRequest
@@ -136,6 +136,11 @@ func (o CreateCommerceCatalogSyncRequest) ToMap() (map[string]interface{}, error
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["catalogAccountId"] = o.CatalogAccountId
 	toSerialize["catalogId"] = o.CatalogId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *CreateCommerceCatalogSyncRequest) UnmarshalJSON(data []byte) (err error
 
 	varCreateCommerceCatalogSyncRequest := _CreateCommerceCatalogSyncRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceCatalogSyncRequest)
+	err = json.Unmarshal(data, &varCreateCommerceCatalogSyncRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceCatalogSyncRequest(varCreateCommerceCatalogSyncRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "catalogId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,12 +22,13 @@ var _ MappedNullable = &CreateGoogleBusinessLocationRequestStorefrontAddress{}
 // CreateGoogleBusinessLocationRequestStorefrontAddress Physical address of the business. Required unless serviceArea is provided.
 type CreateGoogleBusinessLocationRequestStorefrontAddress struct {
 	// CLDR region code (e.g. \"ES\").
-	RegionCode         string   `json:"regionCode"`
-	LanguageCode       *string  `json:"languageCode,omitempty"`
-	PostalCode         *string  `json:"postalCode,omitempty"`
-	AdministrativeArea *string  `json:"administrativeArea,omitempty"`
-	Locality           *string  `json:"locality,omitempty"`
-	AddressLines       []string `json:"addressLines"`
+	RegionCode           string   `json:"regionCode"`
+	LanguageCode         *string  `json:"languageCode,omitempty"`
+	PostalCode           *string  `json:"postalCode,omitempty"`
+	AdministrativeArea   *string  `json:"administrativeArea,omitempty"`
+	Locality             *string  `json:"locality,omitempty"`
+	AddressLines         []string `json:"addressLines"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleBusinessLocationRequestStorefrontAddress CreateGoogleBusinessLocationRequestStorefrontAddress
@@ -252,6 +252,11 @@ func (o CreateGoogleBusinessLocationRequestStorefrontAddress) ToMap() (map[strin
 		toSerialize["locality"] = o.Locality
 	}
 	toSerialize["addressLines"] = o.AddressLines
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -280,15 +285,25 @@ func (o *CreateGoogleBusinessLocationRequestStorefrontAddress) UnmarshalJSON(dat
 
 	varCreateGoogleBusinessLocationRequestStorefrontAddress := _CreateGoogleBusinessLocationRequestStorefrontAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleBusinessLocationRequestStorefrontAddress)
+	err = json.Unmarshal(data, &varCreateGoogleBusinessLocationRequestStorefrontAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleBusinessLocationRequestStorefrontAddress(varCreateGoogleBusinessLocationRequestStorefrontAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "regionCode")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "administrativeArea")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "addressLines")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

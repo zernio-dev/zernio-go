@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreatePhoneNumberStockWatchRequest struct {
 	// Narrow the watch to one number type. Omit to be notified when any type in the country is back.
 	NumberType *string `json:"numberType,omitempty"`
 	// Narrow the watch to one area code (NDC). Requires numberType.
-	AreaCode *string `json:"areaCode,omitempty" validate:"regexp=^\\\\d{1,4}$"`
+	AreaCode             *string `json:"areaCode,omitempty" validate:"regexp=^\\\\d{1,4}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePhoneNumberStockWatchRequest CreatePhoneNumberStockWatchRequest
@@ -155,6 +155,11 @@ func (o CreatePhoneNumberStockWatchRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.AreaCode) {
 		toSerialize["areaCode"] = o.AreaCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *CreatePhoneNumberStockWatchRequest) UnmarshalJSON(data []byte) (err err
 
 	varCreatePhoneNumberStockWatchRequest := _CreatePhoneNumberStockWatchRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePhoneNumberStockWatchRequest)
+	err = json.Unmarshal(data, &varCreatePhoneNumberStockWatchRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePhoneNumberStockWatchRequest(varCreatePhoneNumberStockWatchRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "areaCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

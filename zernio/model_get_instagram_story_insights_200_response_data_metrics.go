@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -44,7 +43,8 @@ type GetInstagramStoryInsights200ResponseDataMetrics struct {
 	Reposts           int32 `json:"reposts"`
 	TotalInteractions int32 `json:"totalInteractions"`
 	// Taps on links in the story (the link sticker). Facebook Login accounts only; always 0 for Instagram Login accounts. Taps on other stickers (mentions, hashtags, locations) are not reported by Meta.
-	LinkClicks int32 `json:"linkClicks"`
+	LinkClicks           int32 `json:"linkClicks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetInstagramStoryInsights200ResponseDataMetrics GetInstagramStoryInsights200ResponseDataMetrics
@@ -440,6 +440,11 @@ func (o GetInstagramStoryInsights200ResponseDataMetrics) ToMap() (map[string]int
 	toSerialize["reposts"] = o.Reposts
 	toSerialize["totalInteractions"] = o.TotalInteractions
 	toSerialize["linkClicks"] = o.LinkClicks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -480,15 +485,33 @@ func (o *GetInstagramStoryInsights200ResponseDataMetrics) UnmarshalJSON(data []b
 
 	varGetInstagramStoryInsights200ResponseDataMetrics := _GetInstagramStoryInsights200ResponseDataMetrics{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetInstagramStoryInsights200ResponseDataMetrics)
+	err = json.Unmarshal(data, &varGetInstagramStoryInsights200ResponseDataMetrics)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetInstagramStoryInsights200ResponseDataMetrics(varGetInstagramStoryInsights200ResponseDataMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "replies")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "navigation")
+		delete(additionalProperties, "tapsForward")
+		delete(additionalProperties, "tapsBack")
+		delete(additionalProperties, "exits")
+		delete(additionalProperties, "swipesForward")
+		delete(additionalProperties, "profileVisits")
+		delete(additionalProperties, "follows")
+		delete(additionalProperties, "reposts")
+		delete(additionalProperties, "totalInteractions")
+		delete(additionalProperties, "linkClicks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,9 +24,12 @@ type ConnectHandoff struct {
 	Status   *string `json:"status,omitempty"`
 	Platform *string `json:"platform,omitempty"`
 	// Filled when `status` is `connected`: every account the connect added (several when the user picked several pages, locations or organizations), each checked to be on the profile the connect was started for and written during this handoff. Empty otherwise.
-	Accounts []ConnectHandoffAccountsInner `json:"accounts,omitempty"`
-	Error    *ConnectHandoffError          `json:"error,omitempty"`
+	Accounts             []ConnectHandoffAccountsInner `json:"accounts,omitempty"`
+	Error                *ConnectHandoffError          `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectHandoff ConnectHandoff
 
 // NewConnectHandoff instantiates a new ConnectHandoff object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ConnectHandoff) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectHandoff) UnmarshalJSON(data []byte) (err error) {
+	varConnectHandoff := _ConnectHandoff{}
+
+	err = json.Unmarshal(data, &varConnectHandoff)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectHandoff(varConnectHandoff)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectHandoff struct {

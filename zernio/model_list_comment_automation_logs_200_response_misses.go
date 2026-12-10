@@ -25,8 +25,11 @@ type ListCommentAutomationLogs200ResponseMisses struct {
 	// How many days of non-matching comments the total covers
 	RetentionDays *int32 `json:"retentionDays,omitempty"`
 	// A few of the most recent non-matching comments, for diagnosing a keyword setup.
-	Samples []ListCommentAutomationLogs200ResponseMissesSamplesInner `json:"samples,omitempty"`
+	Samples              []ListCommentAutomationLogs200ResponseMissesSamplesInner `json:"samples,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCommentAutomationLogs200ResponseMisses ListCommentAutomationLogs200ResponseMisses
 
 // NewListCommentAutomationLogs200ResponseMisses instantiates a new ListCommentAutomationLogs200ResponseMisses object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ListCommentAutomationLogs200ResponseMisses) ToMap() (map[string]interfac
 	if !IsNil(o.Samples) {
 		toSerialize["samples"] = o.Samples
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCommentAutomationLogs200ResponseMisses) UnmarshalJSON(data []byte) (err error) {
+	varListCommentAutomationLogs200ResponseMisses := _ListCommentAutomationLogs200ResponseMisses{}
+
+	err = json.Unmarshal(data, &varListCommentAutomationLogs200ResponseMisses)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCommentAutomationLogs200ResponseMisses(varListCommentAutomationLogs200ResponseMisses)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "retentionDays")
+		delete(additionalProperties, "samples")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCommentAutomationLogs200ResponseMisses struct {

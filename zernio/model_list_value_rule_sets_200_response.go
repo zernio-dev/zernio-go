@@ -20,10 +20,13 @@ var _ MappedNullable = &ListValueRuleSets200Response{}
 
 // ListValueRuleSets200Response struct for ListValueRuleSets200Response
 type ListValueRuleSets200Response struct {
-	AdAccountId *string                               `json:"adAccountId,omitempty"`
-	Data        []ValueRuleSet                        `json:"data,omitempty"`
-	Paging      *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdAccountId          *string                               `json:"adAccountId,omitempty"`
+	Data                 []ValueRuleSet                        `json:"data,omitempty"`
+	Paging               *GetAdInsightsReport200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListValueRuleSets200Response ListValueRuleSets200Response
 
 // NewListValueRuleSets200Response instantiates a new ListValueRuleSets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListValueRuleSets200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListValueRuleSets200Response) UnmarshalJSON(data []byte) (err error) {
+	varListValueRuleSets200Response := _ListValueRuleSets200Response{}
+
+	err = json.Unmarshal(data, &varListValueRuleSets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListValueRuleSets200Response(varListValueRuleSets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListValueRuleSets200Response struct {

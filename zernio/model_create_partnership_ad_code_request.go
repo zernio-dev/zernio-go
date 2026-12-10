@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CreatePartnershipAdCodeRequest{}
 type CreatePartnershipAdCodeRequest struct {
 	AccountId string `json:"accountId" validate:"regexp=^[a-fA-F0-9]{24}$"`
 	// Instagram media ID of one of the creator account posts.
-	MediaId string `json:"mediaId"`
+	MediaId              string `json:"mediaId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePartnershipAdCodeRequest CreatePartnershipAdCodeRequest
@@ -108,6 +108,11 @@ func (o CreatePartnershipAdCodeRequest) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["mediaId"] = o.MediaId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CreatePartnershipAdCodeRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreatePartnershipAdCodeRequest := _CreatePartnershipAdCodeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePartnershipAdCodeRequest)
+	err = json.Unmarshal(data, &varCreatePartnershipAdCodeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePartnershipAdCodeRequest(varCreatePartnershipAdCodeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "mediaId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

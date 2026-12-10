@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type AdjustConversionsRequest struct {
 	// SocialAccount ID. Must be a `googleads`, `impact` or `microsoftads` account.
 	AccountId string `json:"accountId"`
 	// Conversion action resource name on Google, e.g. `customers/1234567890/conversionActions/987654321`; `<program id>:<event type id>` on Impact; `accounts/{adAccountId}/conversionGoals/{goalId}` on Microsoft Ads.
-	DestinationId string                                     `json:"destinationId"`
-	Adjustments   []AdjustConversionsRequestAdjustmentsInner `json:"adjustments"`
+	DestinationId        string                                     `json:"destinationId"`
+	Adjustments          []AdjustConversionsRequestAdjustmentsInner `json:"adjustments"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdjustConversionsRequest AdjustConversionsRequest
@@ -136,6 +136,11 @@ func (o AdjustConversionsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["destinationId"] = o.DestinationId
 	toSerialize["adjustments"] = o.Adjustments
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *AdjustConversionsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAdjustConversionsRequest := _AdjustConversionsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdjustConversionsRequest)
+	err = json.Unmarshal(data, &varAdjustConversionsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdjustConversionsRequest(varAdjustConversionsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "adjustments")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -37,55 +37,35 @@ func AnalyticsSinglePostResponseAsGetAnalytics200Response(v *AnalyticsSinglePost
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *GetAnalytics200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AnalyticsListResponse
-	err = newStrictDecoder(data).Decode(&dst.AnalyticsListResponse)
-	if err == nil {
-		jsonAnalyticsListResponse, _ := json.Marshal(dst.AnalyticsListResponse)
-		if string(jsonAnalyticsListResponse) == "{}" { // empty struct
-			dst.AnalyticsListResponse = nil
-		} else {
-			if err = validator.Validate(dst.AnalyticsListResponse); err != nil {
-				dst.AnalyticsListResponse = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AnalyticsListResponse, validator.Validate),
+		fitVariant(data, &dst.AnalyticsSinglePostResponse, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AnalyticsListResponse = nil
 	}
-
-	// try to unmarshal data into AnalyticsSinglePostResponse
-	err = newStrictDecoder(data).Decode(&dst.AnalyticsSinglePostResponse)
-	if err == nil {
-		jsonAnalyticsSinglePostResponse, _ := json.Marshal(dst.AnalyticsSinglePostResponse)
-		if string(jsonAnalyticsSinglePostResponse) == "{}" { // empty struct
-			dst.AnalyticsSinglePostResponse = nil
-		} else {
-			if err = validator.Validate(dst.AnalyticsSinglePostResponse); err != nil {
-				dst.AnalyticsSinglePostResponse = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AnalyticsSinglePostResponse = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AnalyticsListResponse = nil
-		dst.AnalyticsSinglePostResponse = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(GetAnalytics200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(GetAnalytics200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

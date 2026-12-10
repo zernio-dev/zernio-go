@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListTagManagerContainers200Response{}
 
 // ListTagManagerContainers200Response struct for ListTagManagerContainers200Response
 type ListTagManagerContainers200Response struct {
-	Containers []ListTagManagerContainers200ResponseContainersInner `json:"containers"`
+	Containers           []ListTagManagerContainers200ResponseContainersInner `json:"containers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTagManagerContainers200Response ListTagManagerContainers200Response
@@ -80,6 +80,11 @@ func (o ListTagManagerContainers200Response) MarshalJSON() ([]byte, error) {
 func (o ListTagManagerContainers200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["containers"] = o.Containers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListTagManagerContainers200Response) UnmarshalJSON(data []byte) (err er
 
 	varListTagManagerContainers200Response := _ListTagManagerContainers200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTagManagerContainers200Response)
+	err = json.Unmarshal(data, &varListTagManagerContainers200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTagManagerContainers200Response(varListTagManagerContainers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "containers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type CreatePhoneNumberKycLinkRequest struct {
 	Language *string                                  `json:"language,omitempty"`
 	Branding *CreatePhoneNumberKycLinkRequestBranding `json:"branding,omitempty"`
 	// Where to send the end customer's browser after a successful submit. On completion Zernio appends `kyc=submitted` and `country=<ISO-2>` as query params. When omitted, the hosted page shows a built-in confirmation screen instead.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePhoneNumberKycLinkRequest CreatePhoneNumberKycLinkRequest
@@ -292,6 +292,11 @@ func (o CreatePhoneNumberKycLinkRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -320,15 +325,26 @@ func (o *CreatePhoneNumberKycLinkRequest) UnmarshalJSON(data []byte) (err error)
 
 	varCreatePhoneNumberKycLinkRequest := _CreatePhoneNumberKycLinkRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePhoneNumberKycLinkRequest)
+	err = json.Unmarshal(data, &varCreatePhoneNumberKycLinkRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePhoneNumberKycLinkRequest(varCreatePhoneNumberKycLinkRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "areaCode")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "branding")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type PerPost struct {
 	PerApprovedPostCents   int32  `json:"perApprovedPostCents"`
 	MaxPostsPerParticipant *int32 `json:"maxPostsPerParticipant,omitempty"`
 	// What `maxPostsPerParticipant` counts over. Unset means `campaign`.
-	MaxPostsPeriod *string                     `json:"maxPostsPeriod,omitempty"`
-	ViewBonuses    *CreatorCampaignViewBonuses `json:"viewBonuses,omitempty"`
+	MaxPostsPeriod       *string                     `json:"maxPostsPeriod,omitempty"`
+	ViewBonuses          *CreatorCampaignViewBonuses `json:"viewBonuses,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PerPost PerPost
@@ -216,6 +216,11 @@ func (o PerPost) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ViewBonuses) {
 		toSerialize["viewBonuses"] = o.ViewBonuses
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -244,15 +249,24 @@ func (o *PerPost) UnmarshalJSON(data []byte) (err error) {
 
 	varPerPost := _PerPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPerPost)
+	err = json.Unmarshal(data, &varPerPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PerPost(varPerPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "perApprovedPostCents")
+		delete(additionalProperties, "maxPostsPerParticipant")
+		delete(additionalProperties, "maxPostsPeriod")
+		delete(additionalProperties, "viewBonuses")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &XArticleEntityOneOf3ValueData{}
 
 // XArticleEntityOneOf3ValueData struct for XArticleEntityOneOf3ValueData
 type XArticleEntityOneOf3ValueData struct {
-	EntityKey string `json:"entity_key"`
+	EntityKey            string `json:"entity_key"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleEntityOneOf3ValueData XArticleEntityOneOf3ValueData
@@ -80,6 +80,11 @@ func (o XArticleEntityOneOf3ValueData) MarshalJSON() ([]byte, error) {
 func (o XArticleEntityOneOf3ValueData) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["entity_key"] = o.EntityKey
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *XArticleEntityOneOf3ValueData) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleEntityOneOf3ValueData := _XArticleEntityOneOf3ValueData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleEntityOneOf3ValueData)
+	err = json.Unmarshal(data, &varXArticleEntityOneOf3ValueData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleEntityOneOf3ValueData(varXArticleEntityOneOf3ValueData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entity_key")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

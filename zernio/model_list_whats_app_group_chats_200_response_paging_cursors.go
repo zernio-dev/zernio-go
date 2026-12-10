@@ -20,9 +20,12 @@ var _ MappedNullable = &ListWhatsAppGroupChats200ResponsePagingCursors{}
 
 // ListWhatsAppGroupChats200ResponsePagingCursors struct for ListWhatsAppGroupChats200ResponsePagingCursors
 type ListWhatsAppGroupChats200ResponsePagingCursors struct {
-	After  *string `json:"after,omitempty"`
-	Before *string `json:"before,omitempty"`
+	After                *string `json:"after,omitempty"`
+	Before               *string `json:"before,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppGroupChats200ResponsePagingCursors ListWhatsAppGroupChats200ResponsePagingCursors
 
 // NewListWhatsAppGroupChats200ResponsePagingCursors instantiates a new ListWhatsAppGroupChats200ResponsePagingCursors object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListWhatsAppGroupChats200ResponsePagingCursors) ToMap() (map[string]inte
 	if !IsNil(o.Before) {
 		toSerialize["before"] = o.Before
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppGroupChats200ResponsePagingCursors) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppGroupChats200ResponsePagingCursors := _ListWhatsAppGroupChats200ResponsePagingCursors{}
+
+	err = json.Unmarshal(data, &varListWhatsAppGroupChats200ResponsePagingCursors)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppGroupChats200ResponsePagingCursors(varListWhatsAppGroupChats200ResponsePagingCursors)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "after")
+		delete(additionalProperties, "before")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppGroupChats200ResponsePagingCursors struct {

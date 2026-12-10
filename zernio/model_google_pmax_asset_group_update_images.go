@@ -25,8 +25,11 @@ type GooglePmaxAssetGroupUpdateImages struct {
 	// Replaces SQUARE_MARKETING_IMAGE assets. Aspect ratio 1:1, minimum 300 x 300 pixels.
 	Square []string `json:"square,omitempty"`
 	// Replaces LOGO assets. Aspect ratio 1:1, minimum 128 x 128 pixels.
-	Logo []string `json:"logo,omitempty"`
+	Logo                 []string `json:"logo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GooglePmaxAssetGroupUpdateImages GooglePmaxAssetGroupUpdateImages
 
 // NewGooglePmaxAssetGroupUpdateImages instantiates a new GooglePmaxAssetGroupUpdateImages object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GooglePmaxAssetGroupUpdateImages) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Logo) {
 		toSerialize["logo"] = o.Logo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GooglePmaxAssetGroupUpdateImages) UnmarshalJSON(data []byte) (err error) {
+	varGooglePmaxAssetGroupUpdateImages := _GooglePmaxAssetGroupUpdateImages{}
+
+	err = json.Unmarshal(data, &varGooglePmaxAssetGroupUpdateImages)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GooglePmaxAssetGroupUpdateImages(varGooglePmaxAssetGroupUpdateImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landscape")
+		delete(additionalProperties, "square")
+		delete(additionalProperties, "logo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGooglePmaxAssetGroupUpdateImages struct {

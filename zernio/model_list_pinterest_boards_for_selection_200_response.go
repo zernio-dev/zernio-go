@@ -20,8 +20,11 @@ var _ MappedNullable = &ListPinterestBoardsForSelection200Response{}
 
 // ListPinterestBoardsForSelection200Response struct for ListPinterestBoardsForSelection200Response
 type ListPinterestBoardsForSelection200Response struct {
-	Boards []ListPinterestBoardsForSelection200ResponseBoardsInner `json:"boards,omitempty"`
+	Boards               []ListPinterestBoardsForSelection200ResponseBoardsInner `json:"boards,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPinterestBoardsForSelection200Response ListPinterestBoardsForSelection200Response
 
 // NewListPinterestBoardsForSelection200Response instantiates a new ListPinterestBoardsForSelection200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListPinterestBoardsForSelection200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Boards) {
 		toSerialize["boards"] = o.Boards
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPinterestBoardsForSelection200Response) UnmarshalJSON(data []byte) (err error) {
+	varListPinterestBoardsForSelection200Response := _ListPinterestBoardsForSelection200Response{}
+
+	err = json.Unmarshal(data, &varListPinterestBoardsForSelection200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPinterestBoardsForSelection200Response(varListPinterestBoardsForSelection200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "boards")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPinterestBoardsForSelection200Response struct {

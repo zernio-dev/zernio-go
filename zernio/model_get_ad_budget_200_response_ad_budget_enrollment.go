@@ -27,8 +27,11 @@ type GetAdBudget200ResponseAdBudgetEnrollment struct {
 	LegalName     *string        `json:"legalName,omitempty"`
 	FeeAcceptedAt *time.Time     `json:"feeAcceptedAt,omitempty"`
 	// While `pending`: `automatic` while the automatic check decides it (usually a few minutes), `person` once a person at Zernio reviews it (usually within a business day). Null once decided.
-	Review NullableString `json:"review,omitempty"`
+	Review               NullableString `json:"review,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdBudget200ResponseAdBudgetEnrollment GetAdBudget200ResponseAdBudgetEnrollment
 
 // NewGetAdBudget200ResponseAdBudgetEnrollment instantiates a new GetAdBudget200ResponseAdBudgetEnrollment object
 // This constructor will assign default values to properties that have it defined,
@@ -254,7 +257,37 @@ func (o GetAdBudget200ResponseAdBudgetEnrollment) ToMap() (map[string]interface{
 	if o.Review.IsSet() {
 		toSerialize["review"] = o.Review.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdBudget200ResponseAdBudgetEnrollment) UnmarshalJSON(data []byte) (err error) {
+	varGetAdBudget200ResponseAdBudgetEnrollment := _GetAdBudget200ResponseAdBudgetEnrollment{}
+
+	err = json.Unmarshal(data, &varGetAdBudget200ResponseAdBudgetEnrollment)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdBudget200ResponseAdBudgetEnrollment(varGetAdBudget200ResponseAdBudgetEnrollment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "feeAcceptedAt")
+		delete(additionalProperties, "review")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdBudget200ResponseAdBudgetEnrollment struct {

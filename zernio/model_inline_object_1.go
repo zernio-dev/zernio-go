@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type InlineObject1 struct {
 	// Request fields this endpoint does not accept, top level or per creative (as `creatives[1].bodies`). Nothing is applied from them.
 	IgnoredFields []string `json:"ignoredFields,omitempty"`
 	// Present with `ignoredFields` and names the ignored fields.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InlineObject1 InlineObject1
@@ -209,6 +209,11 @@ func (o InlineObject1) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -238,15 +243,24 @@ func (o *InlineObject1) UnmarshalJSON(data []byte) (err error) {
 
 	varInlineObject1 := _InlineObject1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInlineObject1)
+	err = json.Unmarshal(data, &varInlineObject1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InlineObject1(varInlineObject1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "ignoredFields")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

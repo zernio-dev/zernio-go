@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type CreateTopup201Response struct {
 	FeeIsExact bool   `json:"feeIsExact"`
 	Status     string `json:"status"`
 	// PaymentIntent client secret for Stripe.js handleNextAction; set only when status is requires_action
-	ClientSecret NullableString `json:"clientSecret"`
+	ClientSecret         NullableString `json:"clientSecret"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTopup201Response CreateTopup201Response
@@ -363,6 +363,11 @@ func (o CreateTopup201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["feeIsExact"] = o.FeeIsExact
 	toSerialize["status"] = o.Status
 	toSerialize["clientSecret"] = o.ClientSecret.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -400,15 +405,30 @@ func (o *CreateTopup201Response) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateTopup201Response := _CreateTopup201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTopup201Response)
+	err = json.Unmarshal(data, &varCreateTopup201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTopup201Response(varCreateTopup201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "topupId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "taxCents")
+		delete(additionalProperties, "totalCents")
+		delete(additionalProperties, "taxLabel")
+		delete(additionalProperties, "reverseCharge")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "chargedCents")
+		delete(additionalProperties, "feeIsExact")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "clientSecret")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &GetWhatsAppCallPermissions200ResponseActionsInner{}
 
 // GetWhatsAppCallPermissions200ResponseActionsInner struct for GetWhatsAppCallPermissions200ResponseActionsInner
 type GetWhatsAppCallPermissions200ResponseActionsInner struct {
-	ActionName       *string `json:"action_name,omitempty"`
-	CanPerformAction *bool   `json:"can_perform_action,omitempty"`
+	ActionName           *string `json:"action_name,omitempty"`
+	CanPerformAction     *bool   `json:"can_perform_action,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppCallPermissions200ResponseActionsInner GetWhatsAppCallPermissions200ResponseActionsInner
 
 // NewGetWhatsAppCallPermissions200ResponseActionsInner instantiates a new GetWhatsAppCallPermissions200ResponseActionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetWhatsAppCallPermissions200ResponseActionsInner) ToMap() (map[string]i
 	if !IsNil(o.CanPerformAction) {
 		toSerialize["can_perform_action"] = o.CanPerformAction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppCallPermissions200ResponseActionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppCallPermissions200ResponseActionsInner := _GetWhatsAppCallPermissions200ResponseActionsInner{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppCallPermissions200ResponseActionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppCallPermissions200ResponseActionsInner(varGetWhatsAppCallPermissions200ResponseActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "action_name")
+		delete(additionalProperties, "can_perform_action")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppCallPermissions200ResponseActionsInner struct {

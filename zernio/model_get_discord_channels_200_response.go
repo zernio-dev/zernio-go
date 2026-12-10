@@ -20,8 +20,11 @@ var _ MappedNullable = &GetDiscordChannels200Response{}
 
 // GetDiscordChannels200Response struct for GetDiscordChannels200Response
 type GetDiscordChannels200Response struct {
-	Channels []GetDiscordChannels200ResponseChannelsInner `json:"channels,omitempty"`
+	Channels             []GetDiscordChannels200ResponseChannelsInner `json:"channels,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDiscordChannels200Response GetDiscordChannels200Response
 
 // NewGetDiscordChannels200Response instantiates a new GetDiscordChannels200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetDiscordChannels200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Channels) {
 		toSerialize["channels"] = o.Channels
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDiscordChannels200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetDiscordChannels200Response := _GetDiscordChannels200Response{}
+
+	err = json.Unmarshal(data, &varGetDiscordChannels200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDiscordChannels200Response(varGetDiscordChannels200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channels")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDiscordChannels200Response struct {

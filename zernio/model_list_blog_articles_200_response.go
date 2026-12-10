@@ -23,8 +23,11 @@ type ListBlogArticles200Response struct {
 	Platform *string       `json:"platform,omitempty"`
 	Articles []BlogArticle `json:"articles,omitempty"`
 	// Cursor for the next page; null when there are no more pages.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBlogArticles200Response ListBlogArticles200Response
 
 // NewListBlogArticles200Response instantiates a new ListBlogArticles200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o ListBlogArticles200Response) ToMap() (map[string]interface{}, error) {
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBlogArticles200Response) UnmarshalJSON(data []byte) (err error) {
+	varListBlogArticles200Response := _ListBlogArticles200Response{}
+
+	err = json.Unmarshal(data, &varListBlogArticles200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBlogArticles200Response(varListBlogArticles200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "articles")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBlogArticles200Response struct {

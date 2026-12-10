@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreatorPortalInvite{}
 
 // CreatorPortalInvite struct for CreatorPortalInvite
 type CreatorPortalInvite struct {
-	Kind     string                `json:"kind"`
-	Campaign CreatorPortalCampaign `json:"campaign"`
+	Kind                 string                `json:"kind"`
+	Campaign             CreatorPortalCampaign `json:"campaign"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalInvite CreatorPortalInvite
@@ -107,6 +107,11 @@ func (o CreatorPortalInvite) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["kind"] = o.Kind
 	toSerialize["campaign"] = o.Campaign
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreatorPortalInvite) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalInvite := _CreatorPortalInvite{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalInvite)
+	err = json.Unmarshal(data, &varCreatorPortalInvite)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalInvite(varCreatorPortalInvite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "campaign")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

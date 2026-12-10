@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type BusinessAgentSettings struct {
 	// EVERYONE answers all consumers; ALLOWLISTED_ONLY answers only the allowlist and needs no payment method.
 	AiAudience NullableString `json:"ai_audience,omitempty"`
 	// Exact phrases the agent must never say.
-	NeverSayPhrases []string `json:"never_say_phrases,omitempty"`
+	NeverSayPhrases      []string `json:"never_say_phrases,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentSettings BusinessAgentSettings
@@ -291,6 +291,11 @@ func (o BusinessAgentSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NeverSayPhrases) {
 		toSerialize["never_say_phrases"] = o.NeverSayPhrases
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -320,15 +325,26 @@ func (o *BusinessAgentSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentSettings := _BusinessAgentSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentSettings)
+	err = json.Unmarshal(data, &varBusinessAgentSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentSettings(varBusinessAgentSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "agent_id")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "rollout")
+		delete(additionalProperties, "handoff")
+		delete(additionalProperties, "followup")
+		delete(additionalProperties, "ai_audience")
+		delete(additionalProperties, "never_say_phrases")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -46,9 +46,12 @@ type AudienceUploadUser struct {
 	// The person's X @handle (with or without the @), or SHA-256 of it without the @ and lowercased. X only.
 	XHandle *string `json:"xHandle,omitempty"`
 	// Where the person is (ISO country, or US-CA). With no granted consent, EEA, UK and CH people are dropped before upload.
-	Region  *string                    `json:"region,omitempty"`
-	Consent *AudienceUploadUserConsent `json:"consent,omitempty"`
+	Region               *string                    `json:"region,omitempty"`
+	Consent              *AudienceUploadUserConsent `json:"consent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AudienceUploadUser AudienceUploadUser
 
 // NewAudienceUploadUser instantiates a new AudienceUploadUser object
 // This constructor will assign default values to properties that have it defined,
@@ -637,7 +640,48 @@ func (o AudienceUploadUser) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Consent) {
 		toSerialize["consent"] = o.Consent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AudienceUploadUser) UnmarshalJSON(data []byte) (err error) {
+	varAudienceUploadUser := _AudienceUploadUser{}
+
+	err = json.Unmarshal(data, &varAudienceUploadUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AudienceUploadUser(varAudienceUploadUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "birthYear")
+		delete(additionalProperties, "birthMonth")
+		delete(additionalProperties, "birthDay")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "zip")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "xHandle")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "consent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAudienceUploadUser struct {

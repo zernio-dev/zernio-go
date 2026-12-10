@@ -24,9 +24,12 @@ type ReleasePhoneNumber200ResponsePhoneNumber struct {
 	Id          *string `json:"id,omitempty"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	// \"released\"
-	Status     *string    `json:"status,omitempty"`
-	ReleasedAt *time.Time `json:"releasedAt,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	ReleasedAt           *time.Time `json:"releasedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReleasePhoneNumber200ResponsePhoneNumber ReleasePhoneNumber200ResponsePhoneNumber
 
 // NewReleasePhoneNumber200ResponsePhoneNumber instantiates a new ReleasePhoneNumber200ResponsePhoneNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o ReleasePhoneNumber200ResponsePhoneNumber) ToMap() (map[string]interface{
 	if !IsNil(o.ReleasedAt) {
 		toSerialize["releasedAt"] = o.ReleasedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReleasePhoneNumber200ResponsePhoneNumber) UnmarshalJSON(data []byte) (err error) {
+	varReleasePhoneNumber200ResponsePhoneNumber := _ReleasePhoneNumber200ResponsePhoneNumber{}
+
+	err = json.Unmarshal(data, &varReleasePhoneNumber200ResponsePhoneNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReleasePhoneNumber200ResponsePhoneNumber(varReleasePhoneNumber200ResponsePhoneNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "releasedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReleasePhoneNumber200ResponsePhoneNumber struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type WebhookPayloadCampaignCreatedAdObject struct {
 	// Platform-native campaign ID, usable as campaignId with /v1/ads/campaigns/{campaignId}.
 	PlatformId string `json:"platformId"`
 	// Platform-native ad account ID.
-	PlatformAdAccountId string         `json:"platformAdAccountId"`
-	Name                NullableString `json:"name"`
+	PlatformAdAccountId  string         `json:"platformAdAccountId"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignCreatedAdObject WebhookPayloadCampaignCreatedAdObject
@@ -166,6 +166,11 @@ func (o WebhookPayloadCampaignCreatedAdObject) ToMap() (map[string]interface{}, 
 	toSerialize["platformId"] = o.PlatformId
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -196,15 +201,23 @@ func (o *WebhookPayloadCampaignCreatedAdObject) UnmarshalJSON(data []byte) (err 
 
 	varWebhookPayloadCampaignCreatedAdObject := _WebhookPayloadCampaignCreatedAdObject{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignCreatedAdObject)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignCreatedAdObject)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignCreatedAdObject(varWebhookPayloadCampaignCreatedAdObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "platformId")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

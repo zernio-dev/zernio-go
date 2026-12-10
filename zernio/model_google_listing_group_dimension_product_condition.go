@@ -20,8 +20,11 @@ var _ MappedNullable = &GoogleListingGroupDimensionProductCondition{}
 
 // GoogleListingGroupDimensionProductCondition struct for GoogleListingGroupDimensionProductCondition
 type GoogleListingGroupDimensionProductCondition struct {
-	Condition *string `json:"condition,omitempty"`
+	Condition            *string `json:"condition,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleListingGroupDimensionProductCondition GoogleListingGroupDimensionProductCondition
 
 // NewGoogleListingGroupDimensionProductCondition instantiates a new GoogleListingGroupDimensionProductCondition object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GoogleListingGroupDimensionProductCondition) ToMap() (map[string]interfa
 	if !IsNil(o.Condition) {
 		toSerialize["condition"] = o.Condition
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleListingGroupDimensionProductCondition) UnmarshalJSON(data []byte) (err error) {
+	varGoogleListingGroupDimensionProductCondition := _GoogleListingGroupDimensionProductCondition{}
+
+	err = json.Unmarshal(data, &varGoogleListingGroupDimensionProductCondition)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleListingGroupDimensionProductCondition(varGoogleListingGroupDimensionProductCondition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "condition")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleListingGroupDimensionProductCondition struct {

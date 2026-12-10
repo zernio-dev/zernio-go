@@ -25,8 +25,11 @@ type WhatsAppHeaderComponentExample struct {
 	// Sample values for NAMED header variables (templates using {{customer_name}}-style tokens with parameter_format: NAMED).
 	HeaderTextNamedParams []WhatsAppNamedParamExample `json:"header_text_named_params,omitempty"`
 	// When the header format is a media type (image, video, gif, document), provide a public URL here. Zernio will download and upload it to WhatsApp on your behalf, replacing it with the internal file handle before creating the template.
-	HeaderHandle []string `json:"header_handle,omitempty"`
+	HeaderHandle         []string `json:"header_handle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WhatsAppHeaderComponentExample WhatsAppHeaderComponentExample
 
 // NewWhatsAppHeaderComponentExample instantiates a new WhatsAppHeaderComponentExample object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o WhatsAppHeaderComponentExample) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.HeaderHandle) {
 		toSerialize["header_handle"] = o.HeaderHandle
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppHeaderComponentExample) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppHeaderComponentExample := _WhatsAppHeaderComponentExample{}
+
+	err = json.Unmarshal(data, &varWhatsAppHeaderComponentExample)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppHeaderComponentExample(varWhatsAppHeaderComponentExample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "header_text")
+		delete(additionalProperties, "header_text_named_params")
+		delete(additionalProperties, "header_handle")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppHeaderComponentExample struct {

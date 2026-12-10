@@ -20,9 +20,12 @@ var _ MappedNullable = &UsageMeteringCallUsage{}
 
 // UsageMeteringCallUsage Billable call volumes over the window. Null when `profileId` / `accountId` is set.
 type UsageMeteringCallUsage struct {
-	Whatsapp *UsageMeteringCallUsageWhatsapp `json:"whatsapp,omitempty"`
-	Pstn     *UsageMeteringCallUsageWhatsapp `json:"pstn,omitempty"`
+	Whatsapp             *UsageMeteringCallUsageWhatsapp `json:"whatsapp,omitempty"`
+	Pstn                 *UsageMeteringCallUsageWhatsapp `json:"pstn,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringCallUsage UsageMeteringCallUsage
 
 // NewUsageMeteringCallUsage instantiates a new UsageMeteringCallUsage object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UsageMeteringCallUsage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pstn) {
 		toSerialize["pstn"] = o.Pstn
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringCallUsage) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringCallUsage := _UsageMeteringCallUsage{}
+
+	err = json.Unmarshal(data, &varUsageMeteringCallUsage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringCallUsage(varUsageMeteringCallUsage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "whatsapp")
+		delete(additionalProperties, "pstn")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringCallUsage struct {

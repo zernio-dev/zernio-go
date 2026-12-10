@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,12 +27,13 @@ type RcsAgentProfile struct {
 	// Banner, 1440x448, max 200 KB. Upload through POST /v1/rcs/assets.
 	HeroUrl string `json:"heroUrl"`
 	// Hex colour, e.g. #1A73E8. Needs 4.5:1 contrast against white.
-	BrandColor       string                  `json:"brandColor"`
-	PrivacyPolicyUrl string                  `json:"privacyPolicyUrl"`
-	TermsUrl         string                  `json:"termsUrl"`
-	Phone            *RcsAgentProfilePhone   `json:"phone,omitempty"`
-	Website          *RcsAgentProfileWebsite `json:"website,omitempty"`
-	Email            *RcsAgentProfileEmail   `json:"email,omitempty"`
+	BrandColor           string                  `json:"brandColor"`
+	PrivacyPolicyUrl     string                  `json:"privacyPolicyUrl"`
+	TermsUrl             string                  `json:"termsUrl"`
+	Phone                *RcsAgentProfilePhone   `json:"phone,omitempty"`
+	Website              *RcsAgentProfileWebsite `json:"website,omitempty"`
+	Email                *RcsAgentProfileEmail   `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsAgentProfile RcsAgentProfile
@@ -326,6 +326,11 @@ func (o RcsAgentProfile) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -358,15 +363,28 @@ func (o *RcsAgentProfile) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsAgentProfile := _RcsAgentProfile{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsAgentProfile)
+	err = json.Unmarshal(data, &varRcsAgentProfile)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsAgentProfile(varRcsAgentProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "heroUrl")
+		delete(additionalProperties, "brandColor")
+		delete(additionalProperties, "privacyPolicyUrl")
+		delete(additionalProperties, "termsUrl")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

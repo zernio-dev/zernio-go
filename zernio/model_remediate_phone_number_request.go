@@ -23,8 +23,11 @@ type RemediatePhoneNumberRequest struct {
 	Values    map[string]string                           `json:"values,omitempty"`
 	Documents []RemediatePhoneNumberRequestDocumentsInner `json:"documents,omitempty"`
 	// Same shape as the KYC submit address.
-	Address map[string]interface{} `json:"address,omitempty"`
+	Address              map[string]interface{} `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemediatePhoneNumberRequest RemediatePhoneNumberRequest
 
 // NewRemediatePhoneNumberRequest instantiates a new RemediatePhoneNumberRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o RemediatePhoneNumberRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemediatePhoneNumberRequest) UnmarshalJSON(data []byte) (err error) {
+	varRemediatePhoneNumberRequest := _RemediatePhoneNumberRequest{}
+
+	err = json.Unmarshal(data, &varRemediatePhoneNumberRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemediatePhoneNumberRequest(varRemediatePhoneNumberRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "documents")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemediatePhoneNumberRequest struct {

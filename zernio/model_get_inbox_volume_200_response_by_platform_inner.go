@@ -20,12 +20,15 @@ var _ MappedNullable = &GetInboxVolume200ResponseByPlatformInner{}
 
 // GetInboxVolume200ResponseByPlatformInner struct for GetInboxVolume200ResponseByPlatformInner
 type GetInboxVolume200ResponseByPlatformInner struct {
-	Platform *string `json:"platform,omitempty"`
-	Sent     *int32  `json:"sent,omitempty"`
-	Received *int32  `json:"received,omitempty"`
-	Read     *int32  `json:"read,omitempty"`
-	Failed   *int32  `json:"failed,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Sent                 *int32  `json:"sent,omitempty"`
+	Received             *int32  `json:"received,omitempty"`
+	Read                 *int32  `json:"read,omitempty"`
+	Failed               *int32  `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxVolume200ResponseByPlatformInner GetInboxVolume200ResponseByPlatformInner
 
 // NewGetInboxVolume200ResponseByPlatformInner instantiates a new GetInboxVolume200ResponseByPlatformInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetInboxVolume200ResponseByPlatformInner) ToMap() (map[string]interface{
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxVolume200ResponseByPlatformInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxVolume200ResponseByPlatformInner := _GetInboxVolume200ResponseByPlatformInner{}
+
+	err = json.Unmarshal(data, &varGetInboxVolume200ResponseByPlatformInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxVolume200ResponseByPlatformInner(varGetInboxVolume200ResponseByPlatformInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxVolume200ResponseByPlatformInner struct {

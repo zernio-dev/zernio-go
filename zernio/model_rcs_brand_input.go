@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,9 +30,10 @@ type RcsBrandInput struct {
 	// US: the EIN, 9 digits, optionally NN-NNNNNNN. Elsewhere: the national tax or company registration id.
 	TaxId string `json:"taxId"`
 	// EXCHANGE:SYMBOL. Required for PUBLIC_PROFIT.
-	StockSymbol *string              `json:"stockSymbol,omitempty"`
-	Address     RcsBrandInputAddress `json:"address"`
-	Contact     RcsBrandInputContact `json:"contact"`
+	StockSymbol          *string              `json:"stockSymbol,omitempty"`
+	Address              RcsBrandInputAddress `json:"address"`
+	Contact              RcsBrandInputContact `json:"contact"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsBrandInput RcsBrandInput
@@ -308,6 +308,11 @@ func (o RcsBrandInput) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["address"] = o.Address
 	toSerialize["contact"] = o.Contact
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -342,15 +347,28 @@ func (o *RcsBrandInput) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsBrandInput := _RcsBrandInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsBrandInput)
+	err = json.Unmarshal(data, &varRcsBrandInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsBrandInput(varRcsBrandInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "legalEntityType")
+		delete(additionalProperties, "organizationType")
+		delete(additionalProperties, "websiteUrl")
+		delete(additionalProperties, "taxId")
+		delete(additionalProperties, "stockSymbol")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "contact")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

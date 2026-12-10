@@ -20,10 +20,13 @@ var _ MappedNullable = &StartWhatsAppCallerIdVerification200Response{}
 
 // StartWhatsAppCallerIdVerification200Response struct for StartWhatsAppCallerIdVerification200Response
 type StartWhatsAppCallerIdVerification200Response struct {
-	Verified *bool   `json:"verified,omitempty"`
-	CodeSent *bool   `json:"codeSent,omitempty"`
-	Method   *string `json:"method,omitempty"`
+	Verified             *bool   `json:"verified,omitempty"`
+	CodeSent             *bool   `json:"codeSent,omitempty"`
+	Method               *string `json:"method,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StartWhatsAppCallerIdVerification200Response StartWhatsAppCallerIdVerification200Response
 
 // NewStartWhatsAppCallerIdVerification200Response instantiates a new StartWhatsAppCallerIdVerification200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o StartWhatsAppCallerIdVerification200Response) ToMap() (map[string]interf
 	if !IsNil(o.Method) {
 		toSerialize["method"] = o.Method
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StartWhatsAppCallerIdVerification200Response) UnmarshalJSON(data []byte) (err error) {
+	varStartWhatsAppCallerIdVerification200Response := _StartWhatsAppCallerIdVerification200Response{}
+
+	err = json.Unmarshal(data, &varStartWhatsAppCallerIdVerification200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StartWhatsAppCallerIdVerification200Response(varStartWhatsAppCallerIdVerification200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "verified")
+		delete(additionalProperties, "codeSent")
+		delete(additionalProperties, "method")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStartWhatsAppCallerIdVerification200Response struct {

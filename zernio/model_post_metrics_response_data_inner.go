@@ -27,84 +27,47 @@ type PostMetricsResponseDataInner struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *PostMetricsResponseDataInner) UnmarshalJSON(data []byte) error {
-	var err error
-	// try to unmarshal JSON data into PostMetricAge
-	err = json.Unmarshal(data, &dst.PostMetricAge)
-	if err == nil {
-		jsonPostMetricAge, _ := json.Marshal(dst.PostMetricAge)
-		if string(jsonPostMetricAge) == "{}" { // empty struct
-			dst.PostMetricAge = nil
-		} else {
-			return nil // data stored in dst.PostMetricAge, return on the first match
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.PostMetricAge, nil),
+		fitVariant(data, &dst.PostMetricChange, nil),
+		fitVariant(data, &dst.PostMetricFormat, nil),
+		fitVariant(data, &dst.PostMetricGroup, nil),
+		fitVariant(data, &dst.PostMetricRow, nil),
+		fitVariant(data, &dst.PostMetricSlot, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.PostMetricAge = nil
 	}
-
-	// try to unmarshal JSON data into PostMetricChange
-	err = json.Unmarshal(data, &dst.PostMetricChange)
-	if err == nil {
-		jsonPostMetricChange, _ := json.Marshal(dst.PostMetricChange)
-		if string(jsonPostMetricChange) == "{}" { // empty struct
-			dst.PostMetricChange = nil
-		} else {
-			return nil // data stored in dst.PostMetricChange, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.PostMetricChange = nil
 	}
-
-	// try to unmarshal JSON data into PostMetricFormat
-	err = json.Unmarshal(data, &dst.PostMetricFormat)
-	if err == nil {
-		jsonPostMetricFormat, _ := json.Marshal(dst.PostMetricFormat)
-		if string(jsonPostMetricFormat) == "{}" { // empty struct
-			dst.PostMetricFormat = nil
-		} else {
-			return nil // data stored in dst.PostMetricFormat, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.PostMetricFormat = nil
 	}
-
-	// try to unmarshal JSON data into PostMetricGroup
-	err = json.Unmarshal(data, &dst.PostMetricGroup)
-	if err == nil {
-		jsonPostMetricGroup, _ := json.Marshal(dst.PostMetricGroup)
-		if string(jsonPostMetricGroup) == "{}" { // empty struct
-			dst.PostMetricGroup = nil
-		} else {
-			return nil // data stored in dst.PostMetricGroup, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.PostMetricGroup = nil
 	}
-
-	// try to unmarshal JSON data into PostMetricRow
-	err = json.Unmarshal(data, &dst.PostMetricRow)
-	if err == nil {
-		jsonPostMetricRow, _ := json.Marshal(dst.PostMetricRow)
-		if string(jsonPostMetricRow) == "{}" { // empty struct
-			dst.PostMetricRow = nil
-		} else {
-			return nil // data stored in dst.PostMetricRow, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.PostMetricRow = nil
 	}
-
-	// try to unmarshal JSON data into PostMetricSlot
-	err = json.Unmarshal(data, &dst.PostMetricSlot)
-	if err == nil {
-		jsonPostMetricSlot, _ := json.Marshal(dst.PostMetricSlot)
-		if string(jsonPostMetricSlot) == "{}" { // empty struct
-			dst.PostMetricSlot = nil
-		} else {
-			return nil // data stored in dst.PostMetricSlot, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.PostMetricSlot = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(PostMetricsResponseDataInner)")

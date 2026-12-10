@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &ChangeCommerceProductChannelsRequest{}
 type ChangeCommerceProductChannelsRequest struct {
 	AccountId string `json:"accountId"`
 	// Channel ids from GET /v1/commerce/channels.
-	Publish   []string `json:"publish,omitempty"`
-	Unpublish []string `json:"unpublish,omitempty"`
+	Publish              []string `json:"publish,omitempty"`
+	Unpublish            []string `json:"unpublish,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChangeCommerceProductChannelsRequest ChangeCommerceProductChannelsRequest
@@ -153,6 +153,11 @@ func (o ChangeCommerceProductChannelsRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Unpublish) {
 		toSerialize["unpublish"] = o.Unpublish
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *ChangeCommerceProductChannelsRequest) UnmarshalJSON(data []byte) (err e
 
 	varChangeCommerceProductChannelsRequest := _ChangeCommerceProductChannelsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChangeCommerceProductChannelsRequest)
+	err = json.Unmarshal(data, &varChangeCommerceProductChannelsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChangeCommerceProductChannelsRequest(varChangeCommerceProductChannelsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "publish")
+		delete(additionalProperties, "unpublish")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,11 +24,14 @@ type GetAdAccountHealth200Response struct {
 	AdAccountId *string `json:"adAccountId,omitempty"`
 	Status      *string `json:"status,omitempty"`
 	// False when a create or boost on this ad account would be refused; `blockers` says why.
-	Ready     *bool                                        `json:"ready,omitempty"`
-	Blockers  []GetAdAccountHealth200ResponseBlockersInner `json:"blockers,omitempty"`
-	CheckedAt *time.Time                                   `json:"checkedAt,omitempty"`
-	Checks    []GetAdAccountHealth200ResponseChecksInner   `json:"checks,omitempty"`
+	Ready                *bool                                        `json:"ready,omitempty"`
+	Blockers             []GetAdAccountHealth200ResponseBlockersInner `json:"blockers,omitempty"`
+	CheckedAt            *time.Time                                   `json:"checkedAt,omitempty"`
+	Checks               []GetAdAccountHealth200ResponseChecksInner   `json:"checks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHealth200Response GetAdAccountHealth200Response
 
 // NewGetAdAccountHealth200Response instantiates a new GetAdAccountHealth200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o GetAdAccountHealth200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Checks) {
 		toSerialize["checks"] = o.Checks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHealth200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHealth200Response := _GetAdAccountHealth200Response{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHealth200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHealth200Response(varGetAdAccountHealth200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "ready")
+		delete(additionalProperties, "blockers")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "checks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHealth200Response struct {

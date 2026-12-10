@@ -21,10 +21,13 @@ var _ MappedNullable = &InstallTrackingTagOnStore422Response{}
 // InstallTrackingTagOnStore422Response struct for InstallTrackingTagOnStore422Response
 type InstallTrackingTagOnStore422Response struct {
 	// What blocked the install and the manual alternative.
-	Error   *string                                      `json:"error,omitempty"`
-	Code    *string                                      `json:"code,omitempty"`
-	Details *InstallTrackingTagOnStore422ResponseDetails `json:"details,omitempty"`
+	Error                *string                                      `json:"error,omitempty"`
+	Code                 *string                                      `json:"code,omitempty"`
+	Details              *InstallTrackingTagOnStore422ResponseDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstallTrackingTagOnStore422Response InstallTrackingTagOnStore422Response
 
 // NewInstallTrackingTagOnStore422Response instantiates a new InstallTrackingTagOnStore422Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o InstallTrackingTagOnStore422Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstallTrackingTagOnStore422Response) UnmarshalJSON(data []byte) (err error) {
+	varInstallTrackingTagOnStore422Response := _InstallTrackingTagOnStore422Response{}
+
+	err = json.Unmarshal(data, &varInstallTrackingTagOnStore422Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstallTrackingTagOnStore422Response(varInstallTrackingTagOnStore422Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstallTrackingTagOnStore422Response struct {

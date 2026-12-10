@@ -20,9 +20,12 @@ var _ MappedNullable = &UploadAdImage201Response{}
 
 // UploadAdImage201Response struct for UploadAdImage201Response
 type UploadAdImage201Response struct {
-	AdAccountId *string                        `json:"adAccountId,omitempty"`
-	Image       *UploadAdImage201ResponseImage `json:"image,omitempty"`
+	AdAccountId          *string                        `json:"adAccountId,omitempty"`
+	Image                *UploadAdImage201ResponseImage `json:"image,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadAdImage201Response UploadAdImage201Response
 
 // NewUploadAdImage201Response instantiates a new UploadAdImage201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UploadAdImage201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Image) {
 		toSerialize["image"] = o.Image
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadAdImage201Response) UnmarshalJSON(data []byte) (err error) {
+	varUploadAdImage201Response := _UploadAdImage201Response{}
+
+	err = json.Unmarshal(data, &varUploadAdImage201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadAdImage201Response(varUploadAdImage201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "image")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadAdImage201Response struct {

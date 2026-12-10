@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AddMessageReactionRequest struct {
 	// Account ID
 	AccountId string `json:"accountId"`
 	// Emoji character (e.g. \"👍\", \"❤️\")
-	Emoji string `json:"emoji"`
+	Emoji                string `json:"emoji"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddMessageReactionRequest AddMessageReactionRequest
@@ -109,6 +109,11 @@ func (o AddMessageReactionRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["emoji"] = o.Emoji
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *AddMessageReactionRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddMessageReactionRequest := _AddMessageReactionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddMessageReactionRequest)
+	err = json.Unmarshal(data, &varAddMessageReactionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddMessageReactionRequest(varAddMessageReactionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "emoji")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type CampaignSubmissionPost struct {
 	// The @handle of the connected account that published the post, without the @.
 	AccountHandle NullableString `json:"accountHandle"`
 	// When the post went live; the submission time if that is not known.
-	PublishedAt time.Time `json:"publishedAt"`
+	PublishedAt          time.Time `json:"publishedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionPost CampaignSubmissionPost
@@ -170,6 +170,11 @@ func (o CampaignSubmissionPost) ToMap() (map[string]interface{}, error) {
 	toSerialize["caption"] = o.Caption.Get()
 	toSerialize["accountHandle"] = o.AccountHandle.Get()
 	toSerialize["publishedAt"] = o.PublishedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *CampaignSubmissionPost) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSubmissionPost := _CampaignSubmissionPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionPost)
+	err = json.Unmarshal(data, &varCampaignSubmissionPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionPost(varCampaignSubmissionPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "accountHandle")
+		delete(additionalProperties, "publishedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

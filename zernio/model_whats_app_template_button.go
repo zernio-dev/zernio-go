@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,15 +30,16 @@ type WhatsAppTemplateButton struct {
 	// Required when type is phone_number
 	PhoneNumber *string `json:"phone_number,omitempty"`
 	// Required when type is otp
-	OtpType        *string `json:"otp_type,omitempty"`
-	AutofillText   *string `json:"autofill_text,omitempty"`
-	PackageName    *string `json:"package_name,omitempty"`
-	SignatureHash  *string `json:"signature_hash,omitempty"`
-	FlowId         *string `json:"flow_id,omitempty"`
-	FlowName       *string `json:"flow_name,omitempty"`
-	FlowJson       *string `json:"flow_json,omitempty"`
-	FlowAction     *string `json:"flow_action,omitempty"`
-	NavigateScreen *string `json:"navigate_screen,omitempty"`
+	OtpType              *string `json:"otp_type,omitempty"`
+	AutofillText         *string `json:"autofill_text,omitempty"`
+	PackageName          *string `json:"package_name,omitempty"`
+	SignatureHash        *string `json:"signature_hash,omitempty"`
+	FlowId               *string `json:"flow_id,omitempty"`
+	FlowName             *string `json:"flow_name,omitempty"`
+	FlowJson             *string `json:"flow_json,omitempty"`
+	FlowAction           *string `json:"flow_action,omitempty"`
+	NavigateScreen       *string `json:"navigate_screen,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppTemplateButton WhatsAppTemplateButton
@@ -553,6 +553,11 @@ func (o WhatsAppTemplateButton) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NavigateScreen) {
 		toSerialize["navigate_screen"] = o.NavigateScreen
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -580,15 +585,33 @@ func (o *WhatsAppTemplateButton) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppTemplateButton := _WhatsAppTemplateButton{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppTemplateButton)
+	err = json.Unmarshal(data, &varWhatsAppTemplateButton)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppTemplateButton(varWhatsAppTemplateButton)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "example")
+		delete(additionalProperties, "phone_number")
+		delete(additionalProperties, "otp_type")
+		delete(additionalProperties, "autofill_text")
+		delete(additionalProperties, "package_name")
+		delete(additionalProperties, "signature_hash")
+		delete(additionalProperties, "flow_id")
+		delete(additionalProperties, "flow_name")
+		delete(additionalProperties, "flow_json")
+		delete(additionalProperties, "flow_action")
+		delete(additionalProperties, "navigate_screen")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type TikTokDryRunVerdict struct {
 	// True only when every evaluated TikTok account can publish now
 	CanPublish bool `json:"canPublish"`
 	// One verdict per `tiktok` entry in the request, in request order
-	Tiktok []TikTokDryRunVerdictTiktokInner `json:"tiktok"`
+	Tiktok               []TikTokDryRunVerdictTiktokInner `json:"tiktok"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TikTokDryRunVerdict TikTokDryRunVerdict
@@ -137,6 +137,11 @@ func (o TikTokDryRunVerdict) ToMap() (map[string]interface{}, error) {
 	toSerialize["dryRun"] = o.DryRun
 	toSerialize["canPublish"] = o.CanPublish
 	toSerialize["tiktok"] = o.Tiktok
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *TikTokDryRunVerdict) UnmarshalJSON(data []byte) (err error) {
 
 	varTikTokDryRunVerdict := _TikTokDryRunVerdict{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTikTokDryRunVerdict)
+	err = json.Unmarshal(data, &varTikTokDryRunVerdict)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TikTokDryRunVerdict(varTikTokDryRunVerdict)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dryRun")
+		delete(additionalProperties, "canPublish")
+		delete(additionalProperties, "tiktok")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

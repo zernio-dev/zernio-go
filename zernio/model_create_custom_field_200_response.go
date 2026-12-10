@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateCustomField200Response{}
 
 // CreateCustomField200Response struct for CreateCustomField200Response
 type CreateCustomField200Response struct {
-	Success *bool                                   `json:"success,omitempty"`
-	Field   *ListCustomFields200ResponseFieldsInner `json:"field,omitempty"`
+	Success              *bool                                   `json:"success,omitempty"`
+	Field                *ListCustomFields200ResponseFieldsInner `json:"field,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCustomField200Response CreateCustomField200Response
 
 // NewCreateCustomField200Response instantiates a new CreateCustomField200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateCustomField200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Field) {
 		toSerialize["field"] = o.Field
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCustomField200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCustomField200Response := _CreateCustomField200Response{}
+
+	err = json.Unmarshal(data, &varCreateCustomField200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCustomField200Response(varCreateCustomField200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "field")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCustomField200Response struct {

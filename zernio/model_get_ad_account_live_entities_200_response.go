@@ -31,9 +31,12 @@ type GetAdAccountLiveEntities200Response struct {
 	// Absent when `level=adSet`.
 	Campaigns []GetAdAccountLiveEntities200ResponseCampaignsInner `json:"campaigns,omitempty"`
 	// Absent when `level=campaign`.
-	AdSets []GetAdAccountLiveEntities200ResponseAdSetsInner `json:"adSets,omitempty"`
-	Paging *GetAdAccountLiveEntities200ResponsePaging       `json:"paging,omitempty"`
+	AdSets               []GetAdAccountLiveEntities200ResponseAdSetsInner `json:"adSets,omitempty"`
+	Paging               *GetAdAccountLiveEntities200ResponsePaging       `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountLiveEntities200Response GetAdAccountLiveEntities200Response
 
 // NewGetAdAccountLiveEntities200Response instantiates a new GetAdAccountLiveEntities200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o GetAdAccountLiveEntities200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountLiveEntities200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountLiveEntities200Response := _GetAdAccountLiveEntities200Response{}
+
+	err = json.Unmarshal(data, &varGetAdAccountLiveEntities200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountLiveEntities200Response(varGetAdAccountLiveEntities200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "readAt")
+		delete(additionalProperties, "campaigns")
+		delete(additionalProperties, "adSets")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountLiveEntities200Response struct {

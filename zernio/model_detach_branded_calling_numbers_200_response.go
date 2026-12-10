@@ -20,8 +20,11 @@ var _ MappedNullable = &DetachBrandedCallingNumbers200Response{}
 
 // DetachBrandedCallingNumbers200Response struct for DetachBrandedCallingNumbers200Response
 type DetachBrandedCallingNumbers200Response struct {
-	Removed []string `json:"removed,omitempty"`
+	Removed              []string `json:"removed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DetachBrandedCallingNumbers200Response DetachBrandedCallingNumbers200Response
 
 // NewDetachBrandedCallingNumbers200Response instantiates a new DetachBrandedCallingNumbers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o DetachBrandedCallingNumbers200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Removed) {
 		toSerialize["removed"] = o.Removed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DetachBrandedCallingNumbers200Response) UnmarshalJSON(data []byte) (err error) {
+	varDetachBrandedCallingNumbers200Response := _DetachBrandedCallingNumbers200Response{}
+
+	err = json.Unmarshal(data, &varDetachBrandedCallingNumbers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DetachBrandedCallingNumbers200Response(varDetachBrandedCallingNumbers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDetachBrandedCallingNumbers200Response struct {

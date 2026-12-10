@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &CommentAutomationFilterRight{}
 // CommentAutomationFilterRight struct for CommentAutomationFilterRight
 type CommentAutomationFilterRight struct {
 	// Empty matches every comment.
-	Keywords      []string     `json:"keywords"`
-	Mode          string       `json:"mode"`
-	Exclude       []string     `json:"exclude,omitempty"`
-	TypoTolerance NullableBool `json:"typoTolerance,omitempty"`
+	Keywords             []string     `json:"keywords"`
+	Mode                 string       `json:"mode"`
+	Exclude              []string     `json:"exclude,omitempty"`
+	TypoTolerance        NullableBool `json:"typoTolerance,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationFilterRight CommentAutomationFilterRight
@@ -192,6 +192,11 @@ func (o CommentAutomationFilterRight) ToMap() (map[string]interface{}, error) {
 	if o.TypoTolerance.IsSet() {
 		toSerialize["typoTolerance"] = o.TypoTolerance.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,23 @@ func (o *CommentAutomationFilterRight) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationFilterRight := _CommentAutomationFilterRight{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationFilterRight)
+	err = json.Unmarshal(data, &varCommentAutomationFilterRight)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationFilterRight(varCommentAutomationFilterRight)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "exclude")
+		delete(additionalProperties, "typoTolerance")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

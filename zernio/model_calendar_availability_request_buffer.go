@@ -20,9 +20,12 @@ var _ MappedNullable = &CalendarAvailabilityRequestBuffer{}
 
 // CalendarAvailabilityRequestBuffer struct for CalendarAvailabilityRequestBuffer
 type CalendarAvailabilityRequestBuffer struct {
-	Before *int32 `json:"before,omitempty"`
-	After  *int32 `json:"after,omitempty"`
+	Before               *int32 `json:"before,omitempty"`
+	After                *int32 `json:"after,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarAvailabilityRequestBuffer CalendarAvailabilityRequestBuffer
 
 // NewCalendarAvailabilityRequestBuffer instantiates a new CalendarAvailabilityRequestBuffer object
 // This constructor will assign default values to properties that have it defined,
@@ -129,7 +132,34 @@ func (o CalendarAvailabilityRequestBuffer) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.After) {
 		toSerialize["after"] = o.After
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarAvailabilityRequestBuffer) UnmarshalJSON(data []byte) (err error) {
+	varCalendarAvailabilityRequestBuffer := _CalendarAvailabilityRequestBuffer{}
+
+	err = json.Unmarshal(data, &varCalendarAvailabilityRequestBuffer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarAvailabilityRequestBuffer(varCalendarAvailabilityRequestBuffer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "before")
+		delete(additionalProperties, "after")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarAvailabilityRequestBuffer struct {

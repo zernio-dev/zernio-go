@@ -29,8 +29,11 @@ type AnalyticsDashboardTotals struct {
 	Clicks      *int32 `json:"clicks,omitempty"`
 	Views       *int32 `json:"views,omitempty"`
 	// Percentage. Likes, comments, shares and saves over impressions, pooled per platform (reach, then views, when a platform has no impressions).
-	EngagementRate *float32 `json:"engagementRate,omitempty"`
+	EngagementRate       *float32 `json:"engagementRate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsDashboardTotals AnalyticsDashboardTotals
 
 // NewAnalyticsDashboardTotals instantiates a new AnalyticsDashboardTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -374,7 +377,41 @@ func (o AnalyticsDashboardTotals) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EngagementRate) {
 		toSerialize["engagementRate"] = o.EngagementRate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsDashboardTotals) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsDashboardTotals := _AnalyticsDashboardTotals{}
+
+	err = json.Unmarshal(data, &varAnalyticsDashboardTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsDashboardTotals(varAnalyticsDashboardTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "engagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsDashboardTotals struct {

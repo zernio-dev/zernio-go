@@ -20,10 +20,13 @@ var _ MappedNullable = &WebhookPayloadManagedAdsAd{}
 
 // WebhookPayloadManagedAdsAd managed_ads.ad.review only.
 type WebhookPayloadManagedAdsAd struct {
-	Id           *string        `json:"id,omitempty"`
-	PlatformAdId NullableString `json:"platformAdId,omitempty"`
-	Name         NullableString `json:"name,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	PlatformAdId         NullableString `json:"platformAdId,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadManagedAdsAd WebhookPayloadManagedAdsAd
 
 // NewWebhookPayloadManagedAdsAd instantiates a new WebhookPayloadManagedAdsAd object
 // This constructor will assign default values to properties that have it defined,
@@ -179,7 +182,35 @@ func (o WebhookPayloadManagedAdsAd) ToMap() (map[string]interface{}, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadManagedAdsAd) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadManagedAdsAd := _WebhookPayloadManagedAdsAd{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAdsAd)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadManagedAdsAd(varWebhookPayloadManagedAdsAd)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadManagedAdsAd struct {

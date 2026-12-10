@@ -37,8 +37,11 @@ type MetaSavedAudience struct {
 	// Meta's time_created.
 	CreatedAt NullableString `json:"createdAt,omitempty"`
 	// Meta's time_updated.
-	UpdatedAt NullableString `json:"updatedAt,omitempty"`
+	UpdatedAt            NullableString `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaSavedAudience MetaSavedAudience
 
 // NewMetaSavedAudience instantiates a new MetaSavedAudience object
 // This constructor will assign default values to properties that have it defined,
@@ -495,7 +498,42 @@ func (o MetaSavedAudience) ToMap() (map[string]interface{}, error) {
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaSavedAudience) UnmarshalJSON(data []byte) (err error) {
+	varMetaSavedAudience := _MetaSavedAudience{}
+
+	err = json.Unmarshal(data, &varMetaSavedAudience)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaSavedAudience(varMetaSavedAudience)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "approximateCountLowerBound")
+		delete(additionalProperties, "approximateCountUpperBound")
+		delete(additionalProperties, "runStatus")
+		delete(additionalProperties, "sentenceLines")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaSavedAudience struct {

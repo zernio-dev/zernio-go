@@ -28,8 +28,11 @@ type GetSmsUsage200Response struct {
 	Profile *UsageProfileRef              `json:"profile,omitempty"`
 	Totals  *GetSmsUsage200ResponseTotals `json:"totals,omitempty"`
 	// Present (possibly empty) when `groupBy` is set.
-	Groups []GetSmsUsage200ResponseGroupsInner `json:"groups,omitempty"`
+	Groups               []GetSmsUsage200ResponseGroupsInner `json:"groups,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSmsUsage200Response GetSmsUsage200Response
 
 // NewGetSmsUsage200Response instantiates a new GetSmsUsage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o GetSmsUsage200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Groups) {
 		toSerialize["groups"] = o.Groups
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSmsUsage200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetSmsUsage200Response := _GetSmsUsage200Response{}
+
+	err = json.Unmarshal(data, &varGetSmsUsage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSmsUsage200Response(varGetSmsUsage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "since")
+		delete(additionalProperties, "until")
+		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "groups")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSmsUsage200Response struct {

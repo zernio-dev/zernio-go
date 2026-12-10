@@ -29,9 +29,12 @@ type GetContact200ResponseChannelsInner struct {
 	IsSubscribed       *bool   `json:"isSubscribed,omitempty"`
 	ConversationId     *string `json:"conversationId,omitempty"`
 	// Most recent message (either direction) in this channel's conversation, or null if none.
-	LastActiveAt NullableTime `json:"lastActiveAt,omitempty"`
-	CreatedAt    *time.Time   `json:"createdAt,omitempty"`
+	LastActiveAt         NullableTime `json:"lastActiveAt,omitempty"`
+	CreatedAt            *time.Time   `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetContact200ResponseChannelsInner GetContact200ResponseChannelsInner
 
 // NewGetContact200ResponseChannelsInner instantiates a new GetContact200ResponseChannelsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -386,7 +389,41 @@ func (o GetContact200ResponseChannelsInner) ToMap() (map[string]interface{}, err
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetContact200ResponseChannelsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetContact200ResponseChannelsInner := _GetContact200ResponseChannelsInner{}
+
+	err = json.Unmarshal(data, &varGetContact200ResponseChannelsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetContact200ResponseChannelsInner(varGetContact200ResponseChannelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "displayIdentifier")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "lastActiveAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetContact200ResponseChannelsInner struct {

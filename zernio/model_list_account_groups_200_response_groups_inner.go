@@ -25,8 +25,11 @@ type ListAccountGroups200ResponseGroupsInner struct {
 	AccountIds []string `json:"accountIds,omitempty"`
 	CreatedBy  *string  `json:"createdBy,omitempty"`
 	// Legacy field. Present only on groups created before cross-profile groups were supported. New groups omit it.
-	ProfileId *string `json:"profileId,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAccountGroups200ResponseGroupsInner ListAccountGroups200ResponseGroupsInner
 
 // NewListAccountGroups200ResponseGroupsInner instantiates a new ListAccountGroups200ResponseGroupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ListAccountGroups200ResponseGroupsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountGroups200ResponseGroupsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAccountGroups200ResponseGroupsInner := _ListAccountGroups200ResponseGroupsInner{}
+
+	err = json.Unmarshal(data, &varListAccountGroups200ResponseGroupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountGroups200ResponseGroupsInner(varListAccountGroups200ResponseGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountIds")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountGroups200ResponseGroupsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,6 +26,7 @@ type BusinessAgentOAuthClientCredentials struct {
 	TokenRequestContentType *string  `json:"token_request_content_type,omitempty"`
 	ClientId                string   `json:"client_id"`
 	ClientSecret            string   `json:"client_secret"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _BusinessAgentOAuthClientCredentials BusinessAgentOAuthClientCredentials
@@ -206,6 +206,11 @@ func (o BusinessAgentOAuthClientCredentials) ToMap() (map[string]interface{}, er
 	}
 	toSerialize["client_id"] = o.ClientId
 	toSerialize["client_secret"] = o.ClientSecret
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -235,15 +240,24 @@ func (o *BusinessAgentOAuthClientCredentials) UnmarshalJSON(data []byte) (err er
 
 	varBusinessAgentOAuthClientCredentials := _BusinessAgentOAuthClientCredentials{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentOAuthClientCredentials)
+	err = json.Unmarshal(data, &varBusinessAgentOAuthClientCredentials)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentOAuthClientCredentials(varBusinessAgentOAuthClientCredentials)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "token_url")
+		delete(additionalProperties, "scopes_to_request")
+		delete(additionalProperties, "token_request_content_type")
+		delete(additionalProperties, "client_id")
+		delete(additionalProperties, "client_secret")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

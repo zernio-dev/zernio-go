@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateImessageOptInLink200Response{}
 
 // CreateImessageOptInLink200Response struct for CreateImessageOptInLink200Response
 type CreateImessageOptInLink200Response struct {
-	Success *bool                                   `json:"success,omitempty"`
-	Link    *CreateImessageOptInLink200ResponseLink `json:"link,omitempty"`
+	Success              *bool                                   `json:"success,omitempty"`
+	Link                 *CreateImessageOptInLink200ResponseLink `json:"link,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateImessageOptInLink200Response CreateImessageOptInLink200Response
 
 // NewCreateImessageOptInLink200Response instantiates a new CreateImessageOptInLink200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateImessageOptInLink200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Link) {
 		toSerialize["link"] = o.Link
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateImessageOptInLink200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateImessageOptInLink200Response := _CreateImessageOptInLink200Response{}
+
+	err = json.Unmarshal(data, &varCreateImessageOptInLink200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateImessageOptInLink200Response(varCreateImessageOptInLink200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "link")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateImessageOptInLink200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,6 +42,7 @@ type OAuthClientRegistration struct {
 	RegistrationAccessToken *string `json:"registration_access_token,omitempty"`
 	// https://zernio.com/api/oauth/register/{client_id}. Absent on a shared client.
 	RegistrationClientUri *string `json:"registration_client_uri,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _OAuthClientRegistration OAuthClientRegistration
@@ -439,6 +439,11 @@ func (o OAuthClientRegistration) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RegistrationClientUri) {
 		toSerialize["registration_client_uri"] = o.RegistrationClientUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -475,15 +480,32 @@ func (o *OAuthClientRegistration) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthClientRegistration := _OAuthClientRegistration{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthClientRegistration)
+	err = json.Unmarshal(data, &varOAuthClientRegistration)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthClientRegistration(varOAuthClientRegistration)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "client_id")
+		delete(additionalProperties, "client_name")
+		delete(additionalProperties, "client_secret")
+		delete(additionalProperties, "client_id_issued_at")
+		delete(additionalProperties, "client_secret_expires_at")
+		delete(additionalProperties, "redirect_uris")
+		delete(additionalProperties, "grant_types")
+		delete(additionalProperties, "response_types")
+		delete(additionalProperties, "token_endpoint_auth_method")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "logo_uri")
+		delete(additionalProperties, "registration_access_token")
+		delete(additionalProperties, "registration_client_uri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

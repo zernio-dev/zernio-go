@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type RcsBrandInputContact struct {
 	// A personal address on the company domain; free-mail and group addresses (info@, support@) are rejected by the carriers.
 	Email string `json:"email"`
 	// E.164
-	Phone string `json:"phone"`
+	Phone                string `json:"phone"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsBrandInputContact RcsBrandInputContact
@@ -199,6 +199,11 @@ func (o RcsBrandInputContact) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["email"] = o.Email
 	toSerialize["phone"] = o.Phone
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -229,15 +234,24 @@ func (o *RcsBrandInputContact) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsBrandInputContact := _RcsBrandInputContact{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsBrandInputContact)
+	err = json.Unmarshal(data, &varRcsBrandInputContact)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsBrandInputContact(varRcsBrandInputContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

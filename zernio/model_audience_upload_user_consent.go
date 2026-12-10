@@ -20,9 +20,12 @@ var _ MappedNullable = &AudienceUploadUserConsent{}
 
 // AudienceUploadUserConsent struct for AudienceUploadUserConsent
 type AudienceUploadUserConsent struct {
-	AdUserData        *string `json:"adUserData,omitempty"`
-	AdPersonalization *string `json:"adPersonalization,omitempty"`
+	AdUserData           *string `json:"adUserData,omitempty"`
+	AdPersonalization    *string `json:"adPersonalization,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AudienceUploadUserConsent AudienceUploadUserConsent
 
 // NewAudienceUploadUserConsent instantiates a new AudienceUploadUserConsent object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AudienceUploadUserConsent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdPersonalization) {
 		toSerialize["adPersonalization"] = o.AdPersonalization
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AudienceUploadUserConsent) UnmarshalJSON(data []byte) (err error) {
+	varAudienceUploadUserConsent := _AudienceUploadUserConsent{}
+
+	err = json.Unmarshal(data, &varAudienceUploadUserConsent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AudienceUploadUserConsent(varAudienceUploadUserConsent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adUserData")
+		delete(additionalProperties, "adPersonalization")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAudienceUploadUserConsent struct {

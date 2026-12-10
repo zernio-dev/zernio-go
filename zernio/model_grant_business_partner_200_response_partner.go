@@ -22,8 +22,11 @@ var _ MappedNullable = &GrantBusinessPartner200ResponsePartner{}
 type GrantBusinessPartner200ResponsePartner struct {
 	BusinessId *string `json:"businessId,omitempty"`
 	// Tasks the partner currently holds.
-	PermittedTasks []string `json:"permittedTasks,omitempty"`
+	PermittedTasks       []string `json:"permittedTasks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GrantBusinessPartner200ResponsePartner GrantBusinessPartner200ResponsePartner
 
 // NewGrantBusinessPartner200ResponsePartner instantiates a new GrantBusinessPartner200ResponsePartner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GrantBusinessPartner200ResponsePartner) ToMap() (map[string]interface{},
 	if !IsNil(o.PermittedTasks) {
 		toSerialize["permittedTasks"] = o.PermittedTasks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GrantBusinessPartner200ResponsePartner) UnmarshalJSON(data []byte) (err error) {
+	varGrantBusinessPartner200ResponsePartner := _GrantBusinessPartner200ResponsePartner{}
+
+	err = json.Unmarshal(data, &varGrantBusinessPartner200ResponsePartner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GrantBusinessPartner200ResponsePartner(varGrantBusinessPartner200ResponsePartner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "permittedTasks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGrantBusinessPartner200ResponsePartner struct {

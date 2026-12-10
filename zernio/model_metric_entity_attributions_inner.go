@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &MetricEntityAttributionsInner{}
 
 // MetricEntityAttributionsInner struct for MetricEntityAttributionsInner
 type MetricEntityAttributionsInner struct {
-	Name         string `json:"name"`
-	Description  string `json:"description"`
-	MaxRangeDays int32  `json:"maxRangeDays"`
+	Name                 string `json:"name"`
+	Description          string `json:"description"`
+	MaxRangeDays         int32  `json:"maxRangeDays"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricEntityAttributionsInner MetricEntityAttributionsInner
@@ -134,6 +134,11 @@ func (o MetricEntityAttributionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name
 	toSerialize["description"] = o.Description
 	toSerialize["maxRangeDays"] = o.MaxRangeDays
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *MetricEntityAttributionsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricEntityAttributionsInner := _MetricEntityAttributionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricEntityAttributionsInner)
+	err = json.Unmarshal(data, &varMetricEntityAttributionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricEntityAttributionsInner(varMetricEntityAttributionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "maxRangeDays")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

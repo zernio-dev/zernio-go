@@ -29,8 +29,11 @@ type Workspace struct {
 	Role      *string    `json:"role,omitempty"`
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 	// When a scheduled deletion runs; null when none is scheduled.
-	DeletionScheduledAt NullableTime `json:"deletionScheduledAt,omitempty"`
+	DeletionScheduledAt  NullableTime `json:"deletionScheduledAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Workspace Workspace
 
 // NewWorkspace instantiates a new Workspace object
 // This constructor will assign default values to properties that have it defined,
@@ -280,7 +283,38 @@ func (o Workspace) ToMap() (map[string]interface{}, error) {
 	if o.DeletionScheduledAt.IsSet() {
 		toSerialize["deletionScheduledAt"] = o.DeletionScheduledAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Workspace) UnmarshalJSON(data []byte) (err error) {
+	varWorkspace := _Workspace{}
+
+	err = json.Unmarshal(data, &varWorkspace)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Workspace(varWorkspace)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "personal")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "deletionScheduledAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWorkspace struct {

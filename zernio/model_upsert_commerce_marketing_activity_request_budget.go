@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &UpsertCommerceMarketingActivityRequestBudget{}
 type UpsertCommerceMarketingActivityRequestBudget struct {
 	Type string `json:"type"`
 	// Decimal in the store currency.
-	Amount string `json:"amount"`
+	Amount               string `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpsertCommerceMarketingActivityRequestBudget UpsertCommerceMarketingActivityRequestBudget
@@ -108,6 +108,11 @@ func (o UpsertCommerceMarketingActivityRequestBudget) ToMap() (map[string]interf
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UpsertCommerceMarketingActivityRequestBudget) UnmarshalJSON(data []byte
 
 	varUpsertCommerceMarketingActivityRequestBudget := _UpsertCommerceMarketingActivityRequestBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpsertCommerceMarketingActivityRequestBudget)
+	err = json.Unmarshal(data, &varUpsertCommerceMarketingActivityRequestBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpsertCommerceMarketingActivityRequestBudget(varUpsertCommerceMarketingActivityRequestBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

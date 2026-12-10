@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &StartOAuth{}
 
 // StartOAuth struct for StartOAuth
 type StartOAuth struct {
-	AuthUrl string `json:"authUrl"`
-	State   string `json:"state"`
+	AuthUrl              string `json:"authUrl"`
+	State                string `json:"state"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartOAuth StartOAuth
@@ -107,6 +107,11 @@ func (o StartOAuth) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["authUrl"] = o.AuthUrl
 	toSerialize["state"] = o.State
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *StartOAuth) UnmarshalJSON(data []byte) (err error) {
 
 	varStartOAuth := _StartOAuth{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartOAuth)
+	err = json.Unmarshal(data, &varStartOAuth)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartOAuth(varStartOAuth)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authUrl")
+		delete(additionalProperties, "state")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

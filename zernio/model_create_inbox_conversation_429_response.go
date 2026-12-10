@@ -37,55 +37,35 @@ func CreateInboxConversation429ResponseOneOfAsCreateInboxConversation429Response
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateInboxConversation429Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into ApiKeyRateLimitError
-	err = newStrictDecoder(data).Decode(&dst.ApiKeyRateLimitError)
-	if err == nil {
-		jsonApiKeyRateLimitError, _ := json.Marshal(dst.ApiKeyRateLimitError)
-		if string(jsonApiKeyRateLimitError) == "{}" { // empty struct
-			dst.ApiKeyRateLimitError = nil
-		} else {
-			if err = validator.Validate(dst.ApiKeyRateLimitError); err != nil {
-				dst.ApiKeyRateLimitError = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.ApiKeyRateLimitError, validator.Validate),
+		fitVariant(data, &dst.CreateInboxConversation429ResponseOneOf, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.ApiKeyRateLimitError = nil
 	}
-
-	// try to unmarshal data into CreateInboxConversation429ResponseOneOf
-	err = newStrictDecoder(data).Decode(&dst.CreateInboxConversation429ResponseOneOf)
-	if err == nil {
-		jsonCreateInboxConversation429ResponseOneOf, _ := json.Marshal(dst.CreateInboxConversation429ResponseOneOf)
-		if string(jsonCreateInboxConversation429ResponseOneOf) == "{}" { // empty struct
-			dst.CreateInboxConversation429ResponseOneOf = nil
-		} else {
-			if err = validator.Validate(dst.CreateInboxConversation429ResponseOneOf); err != nil {
-				dst.CreateInboxConversation429ResponseOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreateInboxConversation429ResponseOneOf = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.ApiKeyRateLimitError = nil
-		dst.CreateInboxConversation429ResponseOneOf = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateInboxConversation429Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateInboxConversation429Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

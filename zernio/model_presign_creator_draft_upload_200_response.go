@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type PresignCreatorDraftUpload200Response struct {
 	PublicUrl string `json:"publicUrl"`
 	Key       string `json:"key"`
 	// Seconds until `uploadUrl` expires.
-	ExpiresIn int32 `json:"expiresIn"`
+	ExpiresIn            int32 `json:"expiresIn"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PresignCreatorDraftUpload200Response PresignCreatorDraftUpload200Response
@@ -164,6 +164,11 @@ func (o PresignCreatorDraftUpload200Response) ToMap() (map[string]interface{}, e
 	toSerialize["publicUrl"] = o.PublicUrl
 	toSerialize["key"] = o.Key
 	toSerialize["expiresIn"] = o.ExpiresIn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *PresignCreatorDraftUpload200Response) UnmarshalJSON(data []byte) (err e
 
 	varPresignCreatorDraftUpload200Response := _PresignCreatorDraftUpload200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPresignCreatorDraftUpload200Response)
+	err = json.Unmarshal(data, &varPresignCreatorDraftUpload200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PresignCreatorDraftUpload200Response(varPresignCreatorDraftUpload200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploadUrl")
+		delete(additionalProperties, "publicUrl")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "expiresIn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

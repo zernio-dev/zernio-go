@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -24,12 +23,13 @@ var _ MappedNullable = &CreatorCampaignAdResultsSubmissionsInnerLaunchesInner{}
 // CreatorCampaignAdResultsSubmissionsInnerLaunchesInner struct for CreatorCampaignAdResultsSubmissionsInnerLaunchesInner
 type CreatorCampaignAdResultsSubmissionsInnerLaunchesInner struct {
 	// Ad account and ad set or campaign the post was launched into.
-	PlacementKey string         `json:"placementKey"`
-	Identity     string         `json:"identity"`
-	Status       string         `json:"status"`
-	AdId         NullableString `json:"adId"`
-	Error        NullableString `json:"error"`
-	UpdatedAt    time.Time      `json:"updatedAt"`
+	PlacementKey         string         `json:"placementKey"`
+	Identity             string         `json:"identity"`
+	Status               string         `json:"status"`
+	AdId                 NullableString `json:"adId"`
+	Error                NullableString `json:"error"`
+	UpdatedAt            time.Time      `json:"updatedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResultsSubmissionsInnerLaunchesInner CreatorCampaignAdResultsSubmissionsInnerLaunchesInner
@@ -221,6 +221,11 @@ func (o CreatorCampaignAdResultsSubmissionsInnerLaunchesInner) ToMap() (map[stri
 	toSerialize["adId"] = o.AdId.Get()
 	toSerialize["error"] = o.Error.Get()
 	toSerialize["updatedAt"] = o.UpdatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -253,15 +258,25 @@ func (o *CreatorCampaignAdResultsSubmissionsInnerLaunchesInner) UnmarshalJSON(da
 
 	varCreatorCampaignAdResultsSubmissionsInnerLaunchesInner := _CreatorCampaignAdResultsSubmissionsInnerLaunchesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResultsSubmissionsInnerLaunchesInner)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResultsSubmissionsInnerLaunchesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResultsSubmissionsInnerLaunchesInner(varCreatorCampaignAdResultsSubmissionsInnerLaunchesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placementKey")
+		delete(additionalProperties, "identity")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

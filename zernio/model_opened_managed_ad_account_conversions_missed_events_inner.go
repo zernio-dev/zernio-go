@@ -20,9 +20,12 @@ var _ MappedNullable = &OpenedManagedAdAccountConversionsMissedEventsInner{}
 
 // OpenedManagedAdAccountConversionsMissedEventsInner struct for OpenedManagedAdAccountConversionsMissedEventsInner
 type OpenedManagedAdAccountConversionsMissedEventsInner struct {
-	EventName *string `json:"eventName,omitempty"`
-	Reason    *string `json:"reason,omitempty"`
+	EventName            *string `json:"eventName,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OpenedManagedAdAccountConversionsMissedEventsInner OpenedManagedAdAccountConversionsMissedEventsInner
 
 // NewOpenedManagedAdAccountConversionsMissedEventsInner instantiates a new OpenedManagedAdAccountConversionsMissedEventsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o OpenedManagedAdAccountConversionsMissedEventsInner) ToMap() (map[string]
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OpenedManagedAdAccountConversionsMissedEventsInner) UnmarshalJSON(data []byte) (err error) {
+	varOpenedManagedAdAccountConversionsMissedEventsInner := _OpenedManagedAdAccountConversionsMissedEventsInner{}
+
+	err = json.Unmarshal(data, &varOpenedManagedAdAccountConversionsMissedEventsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OpenedManagedAdAccountConversionsMissedEventsInner(varOpenedManagedAdAccountConversionsMissedEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOpenedManagedAdAccountConversionsMissedEventsInner struct {

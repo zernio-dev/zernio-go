@@ -20,9 +20,12 @@ var _ MappedNullable = &GetVoiceCallEstimate200ResponseRates{}
 
 // GetVoiceCallEstimate200ResponseRates Billed per-minute rates for each line type at this destination. Null where the carrier publishes none.
 type GetVoiceCallEstimate200ResponseRates struct {
-	Mobile   *VoiceCallLineRates `json:"mobile,omitempty"`
-	Landline *VoiceCallLineRates `json:"landline,omitempty"`
+	Mobile               *VoiceCallLineRates `json:"mobile,omitempty"`
+	Landline             *VoiceCallLineRates `json:"landline,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetVoiceCallEstimate200ResponseRates GetVoiceCallEstimate200ResponseRates
 
 // NewGetVoiceCallEstimate200ResponseRates instantiates a new GetVoiceCallEstimate200ResponseRates object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetVoiceCallEstimate200ResponseRates) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Landline) {
 		toSerialize["landline"] = o.Landline
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetVoiceCallEstimate200ResponseRates) UnmarshalJSON(data []byte) (err error) {
+	varGetVoiceCallEstimate200ResponseRates := _GetVoiceCallEstimate200ResponseRates{}
+
+	err = json.Unmarshal(data, &varGetVoiceCallEstimate200ResponseRates)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetVoiceCallEstimate200ResponseRates(varGetVoiceCallEstimate200ResponseRates)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mobile")
+		delete(additionalProperties, "landline")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetVoiceCallEstimate200ResponseRates struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &AutomationStepOneOf7{}
 
 // AutomationStepOneOf7 Changes a Google campaign's target CPA or target ROAS by a percent, bounded like a budget change.
 type AutomationStepOneOf7 struct {
-	Id     *string  `json:"id,omitempty"`
-	Type   string   `json:"type"`
-	Target string   `json:"target"`
-	By     string   `json:"by" validate:"regexp=^[+-][0-9]{1,3}%$"`
-	Max    *float32 `json:"max,omitempty"`
-	Min    *float32 `json:"min,omitempty"`
+	Id                   *string  `json:"id,omitempty"`
+	Type                 string   `json:"type"`
+	Target               string   `json:"target"`
+	By                   string   `json:"by" validate:"regexp=^[+-][0-9]{1,3}%$"`
+	Max                  *float32 `json:"max,omitempty"`
+	Min                  *float32 `json:"min,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf7 AutomationStepOneOf7
@@ -242,6 +242,11 @@ func (o AutomationStepOneOf7) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Min) {
 		toSerialize["min"] = o.Min
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -271,15 +276,25 @@ func (o *AutomationStepOneOf7) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf7 := _AutomationStepOneOf7{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf7)
+	err = json.Unmarshal(data, &varAutomationStepOneOf7)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf7(varAutomationStepOneOf7)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "by")
+		delete(additionalProperties, "max")
+		delete(additionalProperties, "min")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

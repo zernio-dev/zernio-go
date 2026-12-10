@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &DeleteAccount200ResponseWarning{}
 
 // DeleteAccount200ResponseWarning Present for a WhatsApp Business app number, whose synced chat history is kept 30 days and comes back only on a reconnect in the same workspace.
 type DeleteAccount200ResponseWarning struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code                 string `json:"code"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeleteAccount200ResponseWarning DeleteAccount200ResponseWarning
@@ -107,6 +107,11 @@ func (o DeleteAccount200ResponseWarning) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *DeleteAccount200ResponseWarning) UnmarshalJSON(data []byte) (err error)
 
 	varDeleteAccount200ResponseWarning := _DeleteAccount200ResponseWarning{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeleteAccount200ResponseWarning)
+	err = json.Unmarshal(data, &varDeleteAccount200ResponseWarning)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeleteAccount200ResponseWarning(varDeleteAccount200ResponseWarning)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

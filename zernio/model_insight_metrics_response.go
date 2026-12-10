@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type InsightMetricsResponse struct {
 	Pagination MetricsPagination          `json:"pagination"`
 	Meta       InsightMetricsResponseMeta `json:"meta"`
 	// With include=retentionCurve on a YouTube video.
-	RetentionCurve *InsightRetentionCurve `json:"retentionCurve,omitempty"`
+	RetentionCurve       *InsightRetentionCurve `json:"retentionCurve,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InsightMetricsResponse InsightMetricsResponse
@@ -171,6 +171,11 @@ func (o InsightMetricsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RetentionCurve) {
 		toSerialize["retentionCurve"] = o.RetentionCurve
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *InsightMetricsResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varInsightMetricsResponse := _InsightMetricsResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightMetricsResponse)
+	err = json.Unmarshal(data, &varInsightMetricsResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightMetricsResponse(varInsightMetricsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		delete(additionalProperties, "retentionCurve")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

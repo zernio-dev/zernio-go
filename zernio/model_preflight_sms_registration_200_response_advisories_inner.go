@@ -23,10 +23,13 @@ type PreflightSmsRegistration200ResponseAdvisoriesInner struct {
 	// The payload field the finding is about, when attributable.
 	Field NullableString `json:"field,omitempty"`
 	// Stable rule id for deterministic findings; absent on AI findings.
-	Code     NullableString `json:"code,omitempty"`
-	Concern  *string        `json:"concern,omitempty"`
-	Severity *string        `json:"severity,omitempty"`
+	Code                 NullableString `json:"code,omitempty"`
+	Concern              *string        `json:"concern,omitempty"`
+	Severity             *string        `json:"severity,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PreflightSmsRegistration200ResponseAdvisoriesInner PreflightSmsRegistration200ResponseAdvisoriesInner
 
 // NewPreflightSmsRegistration200ResponseAdvisoriesInner instantiates a new PreflightSmsRegistration200ResponseAdvisoriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -217,7 +220,36 @@ func (o PreflightSmsRegistration200ResponseAdvisoriesInner) ToMap() (map[string]
 	if !IsNil(o.Severity) {
 		toSerialize["severity"] = o.Severity
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PreflightSmsRegistration200ResponseAdvisoriesInner) UnmarshalJSON(data []byte) (err error) {
+	varPreflightSmsRegistration200ResponseAdvisoriesInner := _PreflightSmsRegistration200ResponseAdvisoriesInner{}
+
+	err = json.Unmarshal(data, &varPreflightSmsRegistration200ResponseAdvisoriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PreflightSmsRegistration200ResponseAdvisoriesInner(varPreflightSmsRegistration200ResponseAdvisoriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "concern")
+		delete(additionalProperties, "severity")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePreflightSmsRegistration200ResponseAdvisoriesInner struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &GetAdConversionMetrics200Response{}
 
 // GetAdConversionMetrics200Response struct for GetAdConversionMetrics200Response
 type GetAdConversionMetrics200Response struct {
-	Platform    *string                                      `json:"platform,omitempty"`
-	Granularity *string                                      `json:"granularity,omitempty"`
-	Rows        []GetAdConversionMetrics200ResponseRowsInner `json:"rows,omitempty"`
+	Platform             *string                                      `json:"platform,omitempty"`
+	Granularity          *string                                      `json:"granularity,omitempty"`
+	Rows                 []GetAdConversionMetrics200ResponseRowsInner `json:"rows,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdConversionMetrics200Response GetAdConversionMetrics200Response
 
 // NewGetAdConversionMetrics200Response instantiates a new GetAdConversionMetrics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetAdConversionMetrics200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Rows) {
 		toSerialize["rows"] = o.Rows
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdConversionMetrics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdConversionMetrics200Response := _GetAdConversionMetrics200Response{}
+
+	err = json.Unmarshal(data, &varGetAdConversionMetrics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdConversionMetrics200Response(varGetAdConversionMetrics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdConversionMetrics200Response struct {

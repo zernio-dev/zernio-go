@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &UpdateProductRequestVariantsInner{}
 // UpdateProductRequestVariantsInner struct for UpdateProductRequestVariantsInner
 type UpdateProductRequestVariantsInner struct {
 	// Variant id from the product response.
-	Id             string                                                  `json:"id" validate:"regexp=^\\\\d+$"`
-	Price          *UpdateProductRequestVariantsInnerPrice                 `json:"price,omitempty"`
-	CompareAtPrice NullableUpdateProductRequestVariantsInnerCompareAtPrice `json:"compareAtPrice,omitempty"`
+	Id                   string                                                  `json:"id" validate:"regexp=^\\\\d+$"`
+	Price                *UpdateProductRequestVariantsInnerPrice                 `json:"price,omitempty"`
+	CompareAtPrice       NullableUpdateProductRequestVariantsInnerCompareAtPrice `json:"compareAtPrice,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateProductRequestVariantsInner UpdateProductRequestVariantsInner
@@ -164,6 +164,11 @@ func (o UpdateProductRequestVariantsInner) ToMap() (map[string]interface{}, erro
 	if o.CompareAtPrice.IsSet() {
 		toSerialize["compareAtPrice"] = o.CompareAtPrice.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,22 @@ func (o *UpdateProductRequestVariantsInner) UnmarshalJSON(data []byte) (err erro
 
 	varUpdateProductRequestVariantsInner := _UpdateProductRequestVariantsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateProductRequestVariantsInner)
+	err = json.Unmarshal(data, &varUpdateProductRequestVariantsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateProductRequestVariantsInner(varUpdateProductRequestVariantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "compareAtPrice")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

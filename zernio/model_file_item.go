@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,10 +36,11 @@ type FileItem struct {
 	// False for folders and for Drive files whose owner disabled downloading.
 	Downloadable bool `json:"downloadable"`
 	// Google Docs, Slides and Drawings download as PDF/PNG and Sheets as XLSX; this is the type the download carries.
-	ExportMimeType NullableString `json:"exportMimeType,omitempty"`
-	CreatedAt      NullableTime   `json:"createdAt"`
-	ModifiedAt     NullableTime   `json:"modifiedAt"`
-	Trashed        bool           `json:"trashed"`
+	ExportMimeType       NullableString `json:"exportMimeType,omitempty"`
+	CreatedAt            NullableTime   `json:"createdAt"`
+	ModifiedAt           NullableTime   `json:"modifiedAt"`
+	Trashed              bool           `json:"trashed"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FileItem FileItem
@@ -468,6 +468,11 @@ func (o FileItem) ToMap() (map[string]interface{}, error) {
 	toSerialize["createdAt"] = o.CreatedAt.Get()
 	toSerialize["modifiedAt"] = o.ModifiedAt.Get()
 	toSerialize["trashed"] = o.Trashed
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -507,15 +512,33 @@ func (o *FileItem) UnmarshalJSON(data []byte) (err error) {
 
 	varFileItem := _FileItem{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFileItem)
+	err = json.Unmarshal(data, &varFileItem)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FileItem(varFileItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "mimeType")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "parentId")
+		delete(additionalProperties, "webUrl")
+		delete(additionalProperties, "downloadable")
+		delete(additionalProperties, "exportMimeType")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "modifiedAt")
+		delete(additionalProperties, "trashed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

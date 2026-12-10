@@ -43,9 +43,12 @@ type ScheduledEmail struct {
 	SentMessageId NullableString `json:"sentMessageId,omitempty"`
 	SentThreadId  NullableString `json:"sentThreadId,omitempty"`
 	// Why a failed send did not leave.
-	Error     NullableString `json:"error,omitempty"`
-	CreatedAt *time.Time     `json:"createdAt,omitempty"`
+	Error                NullableString `json:"error,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ScheduledEmail ScheduledEmail
 
 // NewScheduledEmail instantiates a new ScheduledEmail object
 // This constructor will assign default values to properties that have it defined,
@@ -711,7 +714,48 @@ func (o ScheduledEmail) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ScheduledEmail) UnmarshalJSON(data []byte) (err error) {
+	varScheduledEmail := _ScheduledEmail{}
+
+	err = json.Unmarshal(data, &varScheduledEmail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ScheduledEmail(varScheduledEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "holdAsDraft")
+		delete(additionalProperties, "draftId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "replyToMessageId")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "sentMessageId")
+		delete(additionalProperties, "sentThreadId")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableScheduledEmail struct {

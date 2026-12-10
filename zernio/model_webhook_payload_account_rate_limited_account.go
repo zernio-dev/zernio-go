@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,14 +22,15 @@ var _ MappedNullable = &WebhookPayloadAccountRateLimitedAccount{}
 
 // WebhookPayloadAccountRateLimitedAccount struct for WebhookPayloadAccountRateLimitedAccount
 type WebhookPayloadAccountRateLimitedAccount struct {
-	AccountId       string         `json:"accountId"`
-	ProfileId       string         `json:"profileId"`
-	Platform        string         `json:"platform"`
-	Username        string         `json:"username"`
-	DisplayName     NullableString `json:"displayName,omitempty"`
-	Reason          string         `json:"reason"`
-	CooldownMinutes int32          `json:"cooldownMinutes"`
-	ResetsAt        time.Time      `json:"resetsAt"`
+	AccountId            string         `json:"accountId"`
+	ProfileId            string         `json:"profileId"`
+	Platform             string         `json:"platform"`
+	Username             string         `json:"username"`
+	DisplayName          NullableString `json:"displayName,omitempty"`
+	Reason               string         `json:"reason"`
+	CooldownMinutes      int32          `json:"cooldownMinutes"`
+	ResetsAt             time.Time      `json:"resetsAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountRateLimitedAccount WebhookPayloadAccountRateLimitedAccount
@@ -290,6 +290,11 @@ func (o WebhookPayloadAccountRateLimitedAccount) ToMap() (map[string]interface{}
 	toSerialize["reason"] = o.Reason
 	toSerialize["cooldownMinutes"] = o.CooldownMinutes
 	toSerialize["resetsAt"] = o.ResetsAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -323,15 +328,27 @@ func (o *WebhookPayloadAccountRateLimitedAccount) UnmarshalJSON(data []byte) (er
 
 	varWebhookPayloadAccountRateLimitedAccount := _WebhookPayloadAccountRateLimitedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountRateLimitedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountRateLimitedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountRateLimitedAccount(varWebhookPayloadAccountRateLimitedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "cooldownMinutes")
+		delete(additionalProperties, "resetsAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

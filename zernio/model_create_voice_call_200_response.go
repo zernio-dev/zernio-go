@@ -33,7 +33,10 @@ type CreateVoiceCall200Response struct {
 	RecordingEnabled      *bool          `json:"recordingEnabled,omitempty"`
 	TranscriptionEnabled  *bool          `json:"transcriptionEnabled,omitempty"`
 	TranscriptionLanguage *string        `json:"transcriptionLanguage,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _CreateVoiceCall200Response CreateVoiceCall200Response
 
 // NewCreateVoiceCall200Response instantiates a new CreateVoiceCall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -493,7 +496,44 @@ func (o CreateVoiceCall200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TranscriptionLanguage) {
 		toSerialize["transcriptionLanguage"] = o.TranscriptionLanguage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateVoiceCall200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateVoiceCall200Response := _CreateVoiceCall200Response{}
+
+	err = json.Unmarshal(data, &varCreateVoiceCall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateVoiceCall200Response(varCreateVoiceCall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "callId")
+		delete(additionalProperties, "telnyxCallControlId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "greeting")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "transcriptionEnabled")
+		delete(additionalProperties, "transcriptionLanguage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateVoiceCall200Response struct {

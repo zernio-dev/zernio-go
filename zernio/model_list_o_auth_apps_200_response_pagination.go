@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &ListOAuthApps200ResponsePagination{}
 // ListOAuthApps200ResponsePagination struct for ListOAuthApps200ResponsePagination
 type ListOAuthApps200ResponsePagination struct {
 	// Null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListOAuthApps200ResponsePagination ListOAuthApps200ResponsePagination
@@ -83,6 +83,11 @@ func (o ListOAuthApps200ResponsePagination) MarshalJSON() ([]byte, error) {
 func (o ListOAuthApps200ResponsePagination) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -110,15 +115,20 @@ func (o *ListOAuthApps200ResponsePagination) UnmarshalJSON(data []byte) (err err
 
 	varListOAuthApps200ResponsePagination := _ListOAuthApps200ResponsePagination{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListOAuthApps200ResponsePagination)
+	err = json.Unmarshal(data, &varListOAuthApps200ResponsePagination)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListOAuthApps200ResponsePagination(varListOAuthApps200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateAdAccount200ResponseDsaDefaults{}
 
 // UpdateAdAccount200ResponseDsaDefaults Present when defaultDsaBeneficiary was passed.
 type UpdateAdAccount200ResponseDsaDefaults struct {
-	Beneficiary *string `json:"beneficiary,omitempty"`
-	Payor       *string `json:"payor,omitempty"`
+	Beneficiary          *string `json:"beneficiary,omitempty"`
+	Payor                *string `json:"payor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdAccount200ResponseDsaDefaults UpdateAdAccount200ResponseDsaDefaults
 
 // NewUpdateAdAccount200ResponseDsaDefaults instantiates a new UpdateAdAccount200ResponseDsaDefaults object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateAdAccount200ResponseDsaDefaults) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Payor) {
 		toSerialize["payor"] = o.Payor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdAccount200ResponseDsaDefaults) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdAccount200ResponseDsaDefaults := _UpdateAdAccount200ResponseDsaDefaults{}
+
+	err = json.Unmarshal(data, &varUpdateAdAccount200ResponseDsaDefaults)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdAccount200ResponseDsaDefaults(varUpdateAdAccount200ResponseDsaDefaults)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "beneficiary")
+		delete(additionalProperties, "payor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdAccount200ResponseDsaDefaults struct {

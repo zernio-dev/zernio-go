@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &GetLinkedInBidPricing200Response{}
 
 // GetLinkedInBidPricing200Response struct for GetLinkedInBidPricing200Response
 type GetLinkedInBidPricing200Response struct {
-	Available bool                                     `json:"available"`
-	Pricing   *GetLinkedInBidPricing200ResponsePricing `json:"pricing,omitempty"`
+	Available            bool                                     `json:"available"`
+	Pricing              *GetLinkedInBidPricing200ResponsePricing `json:"pricing,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLinkedInBidPricing200Response GetLinkedInBidPricing200Response
@@ -116,6 +116,11 @@ func (o GetLinkedInBidPricing200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Pricing) {
 		toSerialize["pricing"] = o.Pricing
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *GetLinkedInBidPricing200Response) UnmarshalJSON(data []byte) (err error
 
 	varGetLinkedInBidPricing200Response := _GetLinkedInBidPricing200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLinkedInBidPricing200Response)
+	err = json.Unmarshal(data, &varGetLinkedInBidPricing200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLinkedInBidPricing200Response(varGetLinkedInBidPricing200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "pricing")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

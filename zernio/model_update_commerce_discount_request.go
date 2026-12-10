@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -41,8 +40,9 @@ type UpdateCommerceDiscountRequest struct {
 	// Code discounts only.
 	OncePerCustomer *bool `json:"oncePerCustomer,omitempty"`
 	// Defaults to now.
-	StartsAt *time.Time   `json:"startsAt,omitempty"`
-	EndsAt   NullableTime `json:"endsAt,omitempty"`
+	StartsAt             *time.Time   `json:"startsAt,omitempty"`
+	EndsAt               NullableTime `json:"endsAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceDiscountRequest UpdateCommerceDiscountRequest
@@ -529,6 +529,11 @@ func (o UpdateCommerceDiscountRequest) ToMap() (map[string]interface{}, error) {
 	if o.EndsAt.IsSet() {
 		toSerialize["endsAt"] = o.EndsAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -556,15 +561,31 @@ func (o *UpdateCommerceDiscountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateCommerceDiscountRequest := _UpdateCommerceDiscountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceDiscountRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceDiscountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceDiscountRequest(varUpdateCommerceDiscountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "percentage")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "appliesOnEachItem")
+		delete(additionalProperties, "minimumSubtotal")
+		delete(additionalProperties, "minimumQuantity")
+		delete(additionalProperties, "usageLimit")
+		delete(additionalProperties, "oncePerCustomer")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

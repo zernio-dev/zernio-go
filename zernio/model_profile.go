@@ -44,9 +44,12 @@ type Profile struct {
 	// Only present when includeOverLimit=true. Indicates if this profile exceeds the plan limit.
 	IsOverLimit *bool `json:"isOverLimit,omitempty"`
 	// In the profile list. Connected accounts on the profile, including ones that need reconnecting; phone and SMS number internals and posting accounts hidden by an ads connect are not counted.
-	AccountCount *int32     `json:"accountCount,omitempty"`
-	CreatedAt    *time.Time `json:"createdAt,omitempty"`
+	AccountCount         *int32     `json:"accountCount,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Profile Profile
 
 // NewProfile instantiates a new Profile object
 // This constructor will assign default values to properties that have it defined,
@@ -690,7 +693,48 @@ func (o Profile) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Profile) UnmarshalJSON(data []byte) (err error) {
+	varProfile := _Profile{}
+
+	err = json.Unmarshal(data, &varProfile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Profile(varProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "contentRetention")
+		delete(additionalProperties, "effectiveContentRetention")
+		delete(additionalProperties, "maxOutboundCallsPerHour")
+		delete(additionalProperties, "maxDailyCallSpendUsd")
+		delete(additionalProperties, "maxForwardedMinutesPerDay")
+		delete(additionalProperties, "isDefault")
+		delete(additionalProperties, "isOverLimit")
+		delete(additionalProperties, "accountCount")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProfile struct {

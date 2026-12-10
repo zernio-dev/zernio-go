@@ -21,14 +21,17 @@ var _ MappedNullable = &SelectPinterestBoard200ResponseAccount{}
 // SelectPinterestBoard200ResponseAccount struct for SelectPinterestBoard200ResponseAccount
 type SelectPinterestBoard200ResponseAccount struct {
 	// ID of the created SocialAccount
-	AccountId        *string `json:"accountId,omitempty"`
-	Platform         *string `json:"platform,omitempty"`
-	Username         *string `json:"username,omitempty"`
-	DisplayName      *string `json:"displayName,omitempty"`
-	ProfilePicture   *string `json:"profilePicture,omitempty"`
-	IsActive         *bool   `json:"isActive,omitempty"`
-	DefaultBoardName *string `json:"defaultBoardName,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfilePicture       *string `json:"profilePicture,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	DefaultBoardName     *string `json:"defaultBoardName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectPinterestBoard200ResponseAccount SelectPinterestBoard200ResponseAccount
 
 // NewSelectPinterestBoard200ResponseAccount instantiates a new SelectPinterestBoard200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o SelectPinterestBoard200ResponseAccount) ToMap() (map[string]interface{},
 	if !IsNil(o.DefaultBoardName) {
 		toSerialize["defaultBoardName"] = o.DefaultBoardName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectPinterestBoard200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varSelectPinterestBoard200ResponseAccount := _SelectPinterestBoard200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varSelectPinterestBoard200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectPinterestBoard200ResponseAccount(varSelectPinterestBoard200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "defaultBoardName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectPinterestBoard200ResponseAccount struct {

@@ -28,8 +28,11 @@ type ListAdLabels200Response struct {
 	// Google only. When the served list was fetched from Google.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// Google only. True when Google quota was exhausted and the last cached list was served.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdLabels200Response ListAdLabels200Response
 
 // NewListAdLabels200Response instantiates a new ListAdLabels200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -244,7 +247,37 @@ func (o ListAdLabels200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdLabels200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdLabels200Response := _ListAdLabels200Response{}
+
+	err = json.Unmarshal(data, &varListAdLabels200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdLabels200Response(varListAdLabels200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdLabels200Response struct {

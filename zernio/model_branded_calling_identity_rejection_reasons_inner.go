@@ -24,8 +24,11 @@ type BrandedCallingIdentityRejectionReasonsInner struct {
 	Title  *string `json:"title,omitempty"`
 	Detail *string `json:"detail,omitempty"`
 	// Free-text note from the vetting team, on the first entry only.
-	Message NullableString `json:"message,omitempty"`
+	Message              NullableString `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentityRejectionReasonsInner BrandedCallingIdentityRejectionReasonsInner
 
 // NewBrandedCallingIdentityRejectionReasonsInner instantiates a new BrandedCallingIdentityRejectionReasonsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o BrandedCallingIdentityRejectionReasonsInner) ToMap() (map[string]interfa
 	if o.Message.IsSet() {
 		toSerialize["message"] = o.Message.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentityRejectionReasonsInner) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentityRejectionReasonsInner := _BrandedCallingIdentityRejectionReasonsInner{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentityRejectionReasonsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentityRejectionReasonsInner(varBrandedCallingIdentityRejectionReasonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentityRejectionReasonsInner struct {

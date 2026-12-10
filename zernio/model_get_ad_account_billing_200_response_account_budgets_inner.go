@@ -27,8 +27,11 @@ type GetAdAccountBilling200ResponseAccountBudgetsInner struct {
 	// INFINITE for an unlimited budget.
 	ApprovedSpendingLimitType NullableString `json:"approvedSpendingLimitType,omitempty"`
 	// Account budget proposal still waiting for Google's review.
-	PendingProposalId NullableString `json:"pendingProposalId,omitempty"`
+	PendingProposalId    NullableString `json:"pendingProposalId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountBilling200ResponseAccountBudgetsInner GetAdAccountBilling200ResponseAccountBudgetsInner
 
 // NewGetAdAccountBilling200ResponseAccountBudgetsInner instantiates a new GetAdAccountBilling200ResponseAccountBudgetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -311,7 +314,38 @@ func (o GetAdAccountBilling200ResponseAccountBudgetsInner) ToMap() (map[string]i
 	if o.PendingProposalId.IsSet() {
 		toSerialize["pendingProposalId"] = o.PendingProposalId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountBilling200ResponseAccountBudgetsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountBilling200ResponseAccountBudgetsInner := _GetAdAccountBilling200ResponseAccountBudgetsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountBilling200ResponseAccountBudgetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountBilling200ResponseAccountBudgetsInner(varGetAdAccountBilling200ResponseAccountBudgetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountBudgetId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "billingSetupId")
+		delete(additionalProperties, "approvedSpendingLimitMicros")
+		delete(additionalProperties, "approvedSpendingLimitType")
+		delete(additionalProperties, "pendingProposalId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountBilling200ResponseAccountBudgetsInner struct {

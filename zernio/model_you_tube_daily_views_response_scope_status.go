@@ -20,8 +20,11 @@ var _ MappedNullable = &YouTubeDailyViewsResponseScopeStatus{}
 
 // YouTubeDailyViewsResponseScopeStatus struct for YouTubeDailyViewsResponseScopeStatus
 type YouTubeDailyViewsResponseScopeStatus struct {
-	HasAnalyticsScope *bool `json:"hasAnalyticsScope,omitempty"`
+	HasAnalyticsScope    *bool `json:"hasAnalyticsScope,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeDailyViewsResponseScopeStatus YouTubeDailyViewsResponseScopeStatus
 
 // NewYouTubeDailyViewsResponseScopeStatus instantiates a new YouTubeDailyViewsResponseScopeStatus object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o YouTubeDailyViewsResponseScopeStatus) ToMap() (map[string]interface{}, e
 	if !IsNil(o.HasAnalyticsScope) {
 		toSerialize["hasAnalyticsScope"] = o.HasAnalyticsScope
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeDailyViewsResponseScopeStatus) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeDailyViewsResponseScopeStatus := _YouTubeDailyViewsResponseScopeStatus{}
+
+	err = json.Unmarshal(data, &varYouTubeDailyViewsResponseScopeStatus)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeDailyViewsResponseScopeStatus(varYouTubeDailyViewsResponseScopeStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasAnalyticsScope")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeDailyViewsResponseScopeStatus struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &ChangeCommerceProductChannels200Response{}
 
 // ChangeCommerceProductChannels200Response struct for ChangeCommerceProductChannels200Response
 type ChangeCommerceProductChannels200Response struct {
-	ProductId   *string  `json:"productId,omitempty"`
-	Published   []string `json:"published,omitempty"`
-	Unpublished []string `json:"unpublished,omitempty"`
+	ProductId            *string  `json:"productId,omitempty"`
+	Published            []string `json:"published,omitempty"`
+	Unpublished          []string `json:"unpublished,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ChangeCommerceProductChannels200Response ChangeCommerceProductChannels200Response
 
 // NewChangeCommerceProductChannels200Response instantiates a new ChangeCommerceProductChannels200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ChangeCommerceProductChannels200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Unpublished) {
 		toSerialize["unpublished"] = o.Unpublished
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ChangeCommerceProductChannels200Response) UnmarshalJSON(data []byte) (err error) {
+	varChangeCommerceProductChannels200Response := _ChangeCommerceProductChannels200Response{}
+
+	err = json.Unmarshal(data, &varChangeCommerceProductChannels200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ChangeCommerceProductChannels200Response(varChangeCommerceProductChannels200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "published")
+		delete(additionalProperties, "unpublished")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableChangeCommerceProductChannels200Response struct {

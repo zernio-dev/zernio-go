@@ -23,8 +23,11 @@ type FacebookBlockedUserRef struct {
 	// Page-scoped id of a Messenger contact, the `platformUserId` of a Facebook inbox conversation participant.
 	Psid *string `json:"psid,omitempty" validate:"regexp=^\\\\d{1,30}$"`
 	// A page-scoped Facebook user id or a Page id.
-	UserId *string `json:"userId,omitempty" validate:"regexp=^\\\\d{1,30}$"`
+	UserId               *string `json:"userId,omitempty" validate:"regexp=^\\\\d{1,30}$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FacebookBlockedUserRef FacebookBlockedUserRef
 
 // NewFacebookBlockedUserRef instantiates a new FacebookBlockedUserRef object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o FacebookBlockedUserRef) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UserId) {
 		toSerialize["userId"] = o.UserId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FacebookBlockedUserRef) UnmarshalJSON(data []byte) (err error) {
+	varFacebookBlockedUserRef := _FacebookBlockedUserRef{}
+
+	err = json.Unmarshal(data, &varFacebookBlockedUserRef)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FacebookBlockedUserRef(varFacebookBlockedUserRef)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "psid")
+		delete(additionalProperties, "userId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFacebookBlockedUserRef struct {

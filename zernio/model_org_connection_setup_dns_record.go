@@ -20,10 +20,13 @@ var _ MappedNullable = &OrgConnectionSetupDnsRecord{}
 
 // OrgConnectionSetupDnsRecord struct for OrgConnectionSetupDnsRecord
 type OrgConnectionSetupDnsRecord struct {
-	Type  *string `json:"type,omitempty"`
-	Host  *string `json:"host,omitempty"`
-	Value *string `json:"value,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Host                 *string `json:"host,omitempty"`
+	Value                *string `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OrgConnectionSetupDnsRecord OrgConnectionSetupDnsRecord
 
 // NewOrgConnectionSetupDnsRecord instantiates a new OrgConnectionSetupDnsRecord object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o OrgConnectionSetupDnsRecord) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OrgConnectionSetupDnsRecord) UnmarshalJSON(data []byte) (err error) {
+	varOrgConnectionSetupDnsRecord := _OrgConnectionSetupDnsRecord{}
+
+	err = json.Unmarshal(data, &varOrgConnectionSetupDnsRecord)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OrgConnectionSetupDnsRecord(varOrgConnectionSetupDnsRecord)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOrgConnectionSetupDnsRecord struct {

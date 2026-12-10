@@ -25,9 +25,12 @@ type GetLinkedInDemographics200Response struct {
 	Platform  *string `json:"platform,omitempty"`
 	Metric    *string `json:"metric,omitempty"`
 	// Only the requested breakdowns are present. Entries are sorted by value, largest first.
-	Demographics map[string][]GetLinkedInDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
-	Note         *string                                                               `json:"note,omitempty"`
+	Demographics         map[string][]GetLinkedInDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
+	Note                 *string                                                               `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInDemographics200Response GetLinkedInDemographics200Response
 
 // NewGetLinkedInDemographics200Response instantiates a new GetLinkedInDemographics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o GetLinkedInDemographics200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInDemographics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInDemographics200Response := _GetLinkedInDemographics200Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInDemographics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInDemographics200Response(varGetLinkedInDemographics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "demographics")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInDemographics200Response struct {

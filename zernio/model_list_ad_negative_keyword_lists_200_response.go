@@ -27,8 +27,11 @@ type ListAdNegativeKeywordLists200Response struct {
 	// Last successful fetch time, or null without cache storage.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when quota exhaustion caused the last successful cached result to be served.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdNegativeKeywordLists200Response ListAdNegativeKeywordLists200Response
 
 // NewListAdNegativeKeywordLists200Response instantiates a new ListAdNegativeKeywordLists200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -208,7 +211,36 @@ func (o ListAdNegativeKeywordLists200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdNegativeKeywordLists200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdNegativeKeywordLists200Response := _ListAdNegativeKeywordLists200Response{}
+
+	err = json.Unmarshal(data, &varListAdNegativeKeywordLists200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdNegativeKeywordLists200Response(varListAdNegativeKeywordLists200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lists")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdNegativeKeywordLists200Response struct {

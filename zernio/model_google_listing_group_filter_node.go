@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type GoogleListingGroupFilterNode struct {
 	Type               string         `json:"type"`
 	ListingSource      string         `json:"listingSource"`
 	// Google's case value for the node, such as { productBrand: { value: 'Acme' } }. A dimension with no value is the everything-else node. Null for the root.
-	Dimension map[string]interface{} `json:"dimension"`
+	Dimension            map[string]interface{} `json:"dimension"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleListingGroupFilterNode GoogleListingGroupFilterNode
@@ -224,6 +224,11 @@ func (o GoogleListingGroupFilterNode) ToMap() (map[string]interface{}, error) {
 	if o.Dimension != nil {
 		toSerialize["dimension"] = o.Dimension
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,25 @@ func (o *GoogleListingGroupFilterNode) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleListingGroupFilterNode := _GoogleListingGroupFilterNode{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleListingGroupFilterNode)
+	err = json.Unmarshal(data, &varGoogleListingGroupFilterNode)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleListingGroupFilterNode(varGoogleListingGroupFilterNode)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "parentResourceName")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "listingSource")
+		delete(additionalProperties, "dimension")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

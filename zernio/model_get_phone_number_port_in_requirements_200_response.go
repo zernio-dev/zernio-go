@@ -23,9 +23,12 @@ type GetPhoneNumberPortInRequirements200Response struct {
 	Country    *string `json:"country,omitempty"`
 	NumberType *string `json:"numberType,omitempty"`
 	// false when the combination includes a step that can't be completed through the API (e.g. an in-person identity verification). Porting it needs support.
-	Supported *bool                                                    `json:"supported,omitempty"`
-	Fields    []GetPhoneNumberPortInRequirements200ResponseFieldsInner `json:"fields,omitempty"`
+	Supported            *bool                                                    `json:"supported,omitempty"`
+	Fields               []GetPhoneNumberPortInRequirements200ResponseFieldsInner `json:"fields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberPortInRequirements200Response GetPhoneNumberPortInRequirements200Response
 
 // NewGetPhoneNumberPortInRequirements200Response instantiates a new GetPhoneNumberPortInRequirements200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetPhoneNumberPortInRequirements200Response) ToMap() (map[string]interfa
 	if !IsNil(o.Fields) {
 		toSerialize["fields"] = o.Fields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberPortInRequirements200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberPortInRequirements200Response := _GetPhoneNumberPortInRequirements200Response{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberPortInRequirements200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberPortInRequirements200Response(varGetPhoneNumberPortInRequirements200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "supported")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberPortInRequirements200Response struct {

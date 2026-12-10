@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &InstagramBusinessDiscoveryMediaInnerChildrenInner{}
 
 // InstagramBusinessDiscoveryMediaInnerChildrenInner struct for InstagramBusinessDiscoveryMediaInnerChildrenInner
 type InstagramBusinessDiscoveryMediaInnerChildrenInner struct {
-	Id           string         `json:"id"`
-	MediaType    NullableString `json:"mediaType"`
-	MediaUrl     NullableString `json:"mediaUrl"`
-	ThumbnailUrl NullableString `json:"thumbnailUrl"`
+	Id                   string         `json:"id"`
+	MediaType            NullableString `json:"mediaType"`
+	MediaUrl             NullableString `json:"mediaUrl"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramBusinessDiscoveryMediaInnerChildrenInner InstagramBusinessDiscoveryMediaInnerChildrenInner
@@ -167,6 +167,11 @@ func (o InstagramBusinessDiscoveryMediaInnerChildrenInner) ToMap() (map[string]i
 	toSerialize["mediaType"] = o.MediaType.Get()
 	toSerialize["mediaUrl"] = o.MediaUrl.Get()
 	toSerialize["thumbnailUrl"] = o.ThumbnailUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *InstagramBusinessDiscoveryMediaInnerChildrenInner) UnmarshalJSON(data [
 
 	varInstagramBusinessDiscoveryMediaInnerChildrenInner := _InstagramBusinessDiscoveryMediaInnerChildrenInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramBusinessDiscoveryMediaInnerChildrenInner)
+	err = json.Unmarshal(data, &varInstagramBusinessDiscoveryMediaInnerChildrenInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramBusinessDiscoveryMediaInnerChildrenInner(varInstagramBusinessDiscoveryMediaInnerChildrenInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

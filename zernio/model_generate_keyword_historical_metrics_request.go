@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type GenerateKeywordHistoricalMetricsRequest struct {
 	Network              *string `json:"network,omitempty"`
 	IncludeAdultKeywords *bool   `json:"includeAdultKeywords,omitempty"`
 	// Adds averageCpcMicros to each row's keywordMetrics.
-	IncludeAverageCpc *bool `json:"includeAverageCpc,omitempty"`
+	IncludeAverageCpc    *bool `json:"includeAverageCpc,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GenerateKeywordHistoricalMetricsRequest GenerateKeywordHistoricalMetricsRequest
@@ -377,6 +377,11 @@ func (o GenerateKeywordHistoricalMetricsRequest) ToMap() (map[string]interface{}
 	if !IsNil(o.IncludeAverageCpc) {
 		toSerialize["includeAverageCpc"] = o.IncludeAverageCpc
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -405,15 +410,28 @@ func (o *GenerateKeywordHistoricalMetricsRequest) UnmarshalJSON(data []byte) (er
 
 	varGenerateKeywordHistoricalMetricsRequest := _GenerateKeywordHistoricalMetricsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGenerateKeywordHistoricalMetricsRequest)
+	err = json.Unmarshal(data, &varGenerateKeywordHistoricalMetricsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GenerateKeywordHistoricalMetricsRequest(varGenerateKeywordHistoricalMetricsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "languageConstantId")
+		delete(additionalProperties, "network")
+		delete(additionalProperties, "includeAdultKeywords")
+		delete(additionalProperties, "includeAverageCpc")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

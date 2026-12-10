@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type InstagramPlatformDataAudioConfiguration struct {
 	// Volume of the attached audio track, 0-100. Defaults to 100.
 	AudioVolume *int32 `json:"audioVolume,omitempty"`
 	// Volume of the video's own sound, 0-100. Defaults to 100. Set 0 to mute the original video audio.
-	VideoVolume *int32 `json:"videoVolume,omitempty"`
+	VideoVolume          *int32 `json:"videoVolume,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramPlatformDataAudioConfiguration InstagramPlatformDataAudioConfiguration
@@ -155,6 +155,11 @@ func (o InstagramPlatformDataAudioConfiguration) ToMap() (map[string]interface{}
 	if !IsNil(o.VideoVolume) {
 		toSerialize["videoVolume"] = o.VideoVolume
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *InstagramPlatformDataAudioConfiguration) UnmarshalJSON(data []byte) (er
 
 	varInstagramPlatformDataAudioConfiguration := _InstagramPlatformDataAudioConfiguration{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramPlatformDataAudioConfiguration)
+	err = json.Unmarshal(data, &varInstagramPlatformDataAudioConfiguration)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramPlatformDataAudioConfiguration(varInstagramPlatformDataAudioConfiguration)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "audioId")
+		delete(additionalProperties, "audioVolume")
+		delete(additionalProperties, "videoVolume")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type AutomationLimits struct {
 	// Most changes across the last 24 hours. Needs an `ads.*` step.
 	MaxChangesPerDay *int32 `json:"maxChangesPerDay,omitempty"`
 	// Most times the rule may change one object, counted over the last 400 days. Needs an `ads.*` step.
-	MaxChangesPerObject *int32 `json:"maxChangesPerObject,omitempty"`
+	MaxChangesPerObject  *int32 `json:"maxChangesPerObject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationLimits AutomationLimits
 
 // NewAutomationLimits instantiates a new AutomationLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -164,7 +167,35 @@ func (o AutomationLimits) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxChangesPerObject) {
 		toSerialize["maxChangesPerObject"] = o.MaxChangesPerObject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationLimits) UnmarshalJSON(data []byte) (err error) {
+	varAutomationLimits := _AutomationLimits{}
+
+	err = json.Unmarshal(data, &varAutomationLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationLimits(varAutomationLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cooldown")
+		delete(additionalProperties, "maxChangesPerDay")
+		delete(additionalProperties, "maxChangesPerObject")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationLimits struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &RemovePageUser200Response{}
 
 // RemovePageUser200Response struct for RemovePageUser200Response
 type RemovePageUser200Response struct {
-	PageId  *string `json:"pageId,omitempty"`
-	UserId  *string `json:"userId,omitempty"`
-	Removed *bool   `json:"removed,omitempty"`
+	PageId               *string `json:"pageId,omitempty"`
+	UserId               *string `json:"userId,omitempty"`
+	Removed              *bool   `json:"removed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemovePageUser200Response RemovePageUser200Response
 
 // NewRemovePageUser200Response instantiates a new RemovePageUser200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o RemovePageUser200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Removed) {
 		toSerialize["removed"] = o.Removed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemovePageUser200Response) UnmarshalJSON(data []byte) (err error) {
+	varRemovePageUser200Response := _RemovePageUser200Response{}
+
+	err = json.Unmarshal(data, &varRemovePageUser200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemovePageUser200Response(varRemovePageUser200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemovePageUser200Response struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &PostUpdateResponse{}
 
 // PostUpdateResponse struct for PostUpdateResponse
 type PostUpdateResponse struct {
-	Message  *string  `json:"message,omitempty"`
-	Post     *Post    `json:"post,omitempty"`
-	Warnings []string `json:"warnings,omitempty"`
+	Message              *string  `json:"message,omitempty"`
+	Post                 *Post    `json:"post,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostUpdateResponse PostUpdateResponse
 
 // NewPostUpdateResponse instantiates a new PostUpdateResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o PostUpdateResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostUpdateResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostUpdateResponse := _PostUpdateResponse{}
+
+	err = json.Unmarshal(data, &varPostUpdateResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostUpdateResponse(varPostUpdateResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostUpdateResponse struct {

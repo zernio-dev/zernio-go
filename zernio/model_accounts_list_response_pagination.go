@@ -37,55 +37,35 @@ func PaginationAsAccountsListResponsePagination(v *Pagination) AccountsListRespo
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AccountsListResponsePagination) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AccountCursorPagination
-	err = newStrictDecoder(data).Decode(&dst.AccountCursorPagination)
-	if err == nil {
-		jsonAccountCursorPagination, _ := json.Marshal(dst.AccountCursorPagination)
-		if string(jsonAccountCursorPagination) == "{}" { // empty struct
-			dst.AccountCursorPagination = nil
-		} else {
-			if err = validator.Validate(dst.AccountCursorPagination); err != nil {
-				dst.AccountCursorPagination = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AccountCursorPagination, validator.Validate),
+		fitVariant(data, &dst.Pagination, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AccountCursorPagination = nil
 	}
-
-	// try to unmarshal data into Pagination
-	err = newStrictDecoder(data).Decode(&dst.Pagination)
-	if err == nil {
-		jsonPagination, _ := json.Marshal(dst.Pagination)
-		if string(jsonPagination) == "{}" { // empty struct
-			dst.Pagination = nil
-		} else {
-			if err = validator.Validate(dst.Pagination); err != nil {
-				dst.Pagination = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Pagination = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AccountCursorPagination = nil
-		dst.Pagination = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AccountsListResponsePagination)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AccountsListResponsePagination)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

@@ -24,9 +24,12 @@ type PinPostResponse struct {
 	// Whether the post is now pinned to the top of the Page.
 	Pinned *bool `json:"pinned,omitempty"`
 	// The Facebook post ID that was changed.
-	PlatformPostId *string `json:"platformPostId,omitempty"`
-	Message        *string `json:"message,omitempty"`
+	PlatformPostId       *string `json:"platformPostId,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PinPostResponse PinPostResponse
 
 // NewPinPostResponse instantiates a new PinPostResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o PinPostResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PinPostResponse) UnmarshalJSON(data []byte) (err error) {
+	varPinPostResponse := _PinPostResponse{}
+
+	err = json.Unmarshal(data, &varPinPostResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PinPostResponse(varPinPostResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "pinned")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePinPostResponse struct {

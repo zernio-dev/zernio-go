@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,8 +27,9 @@ type GetAdAccountHealth200ResponseBlockersInner struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 	// What to do, in English.
-	Hint string                                         `json:"hint"`
-	Fix  *GetAdAccountHealth200ResponseBlockersInnerFix `json:"fix,omitempty"`
+	Hint                 string                                         `json:"hint"`
+	Fix                  *GetAdAccountHealth200ResponseBlockersInnerFix `json:"fix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdAccountHealth200ResponseBlockersInner GetAdAccountHealth200ResponseBlockersInner
@@ -200,6 +200,11 @@ func (o GetAdAccountHealth200ResponseBlockersInner) ToMap() (map[string]interfac
 	if !IsNil(o.Fix) {
 		toSerialize["fix"] = o.Fix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -230,15 +235,24 @@ func (o *GetAdAccountHealth200ResponseBlockersInner) UnmarshalJSON(data []byte) 
 
 	varGetAdAccountHealth200ResponseBlockersInner := _GetAdAccountHealth200ResponseBlockersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdAccountHealth200ResponseBlockersInner)
+	err = json.Unmarshal(data, &varGetAdAccountHealth200ResponseBlockersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdAccountHealth200ResponseBlockersInner(varGetAdAccountHealth200ResponseBlockersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "check")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "hint")
+		delete(additionalProperties, "fix")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

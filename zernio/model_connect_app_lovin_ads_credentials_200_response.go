@@ -24,10 +24,13 @@ type ConnectAppLovinAdsCredentials200Response struct {
 	// Present when the request sent the conversion keys.
 	EventKey *string `json:"eventKey,omitempty"`
 	// The AppLovin account id. Present when the request sent the Campaign Management keys.
-	AxonAccountId *string `json:"axonAccountId,omitempty"`
-	AccountName   *string `json:"accountName,omitempty"`
-	RedirectUrl   *string `json:"redirectUrl,omitempty"`
+	AxonAccountId        *string `json:"axonAccountId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectAppLovinAdsCredentials200Response ConnectAppLovinAdsCredentials200Response
 
 // NewConnectAppLovinAdsCredentials200Response instantiates a new ConnectAppLovinAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o ConnectAppLovinAdsCredentials200Response) ToMap() (map[string]interface{
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectAppLovinAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectAppLovinAdsCredentials200Response := _ConnectAppLovinAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectAppLovinAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectAppLovinAdsCredentials200Response(varConnectAppLovinAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "eventKey")
+		delete(additionalProperties, "axonAccountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectAppLovinAdsCredentials200Response struct {

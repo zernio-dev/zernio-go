@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,8 +35,9 @@ type EventAutomationCheck struct {
 	Facts  map[string]interface{} `json:"facts"`
 	Filter []AutomationFactResult `json:"filter"`
 	// One per step, in order, with what it did. A step refused for good, such as a closed WhatsApp window, is `skipped` with its reason.
-	Actions []AutomationRunResult `json:"actions"`
-	Error   NullableString        `json:"error"`
+	Actions              []AutomationRunResult `json:"actions"`
+	Error                NullableString        `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EventAutomationCheck EventAutomationCheck
@@ -391,6 +391,11 @@ func (o EventAutomationCheck) ToMap() (map[string]interface{}, error) {
 	toSerialize["filter"] = o.Filter
 	toSerialize["actions"] = o.Actions
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -429,15 +434,31 @@ func (o *EventAutomationCheck) UnmarshalJSON(data []byte) (err error) {
 
 	varEventAutomationCheck := _EventAutomationCheck{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEventAutomationCheck)
+	err = json.Unmarshal(data, &varEventAutomationCheck)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EventAutomationCheck(varEventAutomationCheck)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "evaluated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "facts")
+		delete(additionalProperties, "filter")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

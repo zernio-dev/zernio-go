@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateAdAccount200ResponseUrlTracking{}
 
 // UpdateAdAccount200ResponseUrlTracking Google only. The URL tracking fields written.
 type UpdateAdAccount200ResponseUrlTracking struct {
-	TrackingUrlTemplate *string `json:"trackingUrlTemplate,omitempty"`
-	FinalUrlSuffix      *string `json:"finalUrlSuffix,omitempty"`
+	TrackingUrlTemplate  *string `json:"trackingUrlTemplate,omitempty"`
+	FinalUrlSuffix       *string `json:"finalUrlSuffix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdAccount200ResponseUrlTracking UpdateAdAccount200ResponseUrlTracking
 
 // NewUpdateAdAccount200ResponseUrlTracking instantiates a new UpdateAdAccount200ResponseUrlTracking object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateAdAccount200ResponseUrlTracking) ToMap() (map[string]interface{}, 
 	if !IsNil(o.FinalUrlSuffix) {
 		toSerialize["finalUrlSuffix"] = o.FinalUrlSuffix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdAccount200ResponseUrlTracking) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdAccount200ResponseUrlTracking := _UpdateAdAccount200ResponseUrlTracking{}
+
+	err = json.Unmarshal(data, &varUpdateAdAccount200ResponseUrlTracking)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdAccount200ResponseUrlTracking(varUpdateAdAccount200ResponseUrlTracking)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "trackingUrlTemplate")
+		delete(additionalProperties, "finalUrlSuffix")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdAccount200ResponseUrlTracking struct {

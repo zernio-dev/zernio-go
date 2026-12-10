@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,8 +35,9 @@ type CreatorPortalParticipant struct {
 	Earnings CreatorPortalParticipantEarnings `json:"earnings"`
 	Payouts  CreatorPortalPayoutSetup         `json:"payouts"`
 	// On a campaign that pays commission on a linked store: the creator's discount code, tracking link and the orders credited to them. Null otherwise, and for a creator who is not active.
-	Referral NullableCreatorPortalReferral            `json:"referral,omitempty"`
-	Retainer NullableCreatorPortalParticipantRetainer `json:"retainer,omitempty"`
+	Referral             NullableCreatorPortalReferral            `json:"referral,omitempty"`
+	Retainer             NullableCreatorPortalParticipantRetainer `json:"retainer,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalParticipant CreatorPortalParticipant
@@ -395,6 +395,11 @@ func (o CreatorPortalParticipant) ToMap() (map[string]interface{}, error) {
 	if o.Retainer.IsSet() {
 		toSerialize["retainer"] = o.Retainer.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -430,15 +435,30 @@ func (o *CreatorPortalParticipant) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalParticipant := _CreatorPortalParticipant{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalParticipant)
+	err = json.Unmarshal(data, &varCreatorPortalParticipant)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalParticipant(varCreatorPortalParticipant)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "participant")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "submissions")
+		delete(additionalProperties, "drafts")
+		delete(additionalProperties, "samples")
+		delete(additionalProperties, "earnings")
+		delete(additionalProperties, "payouts")
+		delete(additionalProperties, "referral")
+		delete(additionalProperties, "retainer")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,8 +24,11 @@ type CalendarAvailability200ResponseDataTimeSlotsInner struct {
 	From *time.Time `json:"from,omitempty"`
 	To   *time.Time `json:"to,omitempty"`
 	// The participants free in this slot.
-	AccountIds []string `json:"accountIds,omitempty"`
+	AccountIds           []string `json:"accountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarAvailability200ResponseDataTimeSlotsInner CalendarAvailability200ResponseDataTimeSlotsInner
 
 // NewCalendarAvailability200ResponseDataTimeSlotsInner instantiates a new CalendarAvailability200ResponseDataTimeSlotsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o CalendarAvailability200ResponseDataTimeSlotsInner) ToMap() (map[string]i
 	if !IsNil(o.AccountIds) {
 		toSerialize["accountIds"] = o.AccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarAvailability200ResponseDataTimeSlotsInner) UnmarshalJSON(data []byte) (err error) {
+	varCalendarAvailability200ResponseDataTimeSlotsInner := _CalendarAvailability200ResponseDataTimeSlotsInner{}
+
+	err = json.Unmarshal(data, &varCalendarAvailability200ResponseDataTimeSlotsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarAvailability200ResponseDataTimeSlotsInner(varCalendarAvailability200ResponseDataTimeSlotsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "accountIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarAvailability200ResponseDataTimeSlotsInner struct {

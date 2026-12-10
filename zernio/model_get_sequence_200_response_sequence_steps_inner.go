@@ -20,11 +20,14 @@ var _ MappedNullable = &GetSequence200ResponseSequenceStepsInner{}
 
 // GetSequence200ResponseSequenceStepsInner struct for GetSequence200ResponseSequenceStepsInner
 type GetSequence200ResponseSequenceStepsInner struct {
-	Order        *int32                                            `json:"order,omitempty"`
-	DelayMinutes *int32                                            `json:"delayMinutes,omitempty"`
-	Message      *SendInboxMessageRequestInteractiveFooter         `json:"message,omitempty"`
-	Template     *GetSequence200ResponseSequenceStepsInnerTemplate `json:"template,omitempty"`
+	Order                *int32                                            `json:"order,omitempty"`
+	DelayMinutes         *int32                                            `json:"delayMinutes,omitempty"`
+	Message              *SendInboxMessageRequestInteractiveFooter         `json:"message,omitempty"`
+	Template             *GetSequence200ResponseSequenceStepsInnerTemplate `json:"template,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSequence200ResponseSequenceStepsInner GetSequence200ResponseSequenceStepsInner
 
 // NewGetSequence200ResponseSequenceStepsInner instantiates a new GetSequence200ResponseSequenceStepsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetSequence200ResponseSequenceStepsInner) ToMap() (map[string]interface{
 	if !IsNil(o.Template) {
 		toSerialize["template"] = o.Template
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSequence200ResponseSequenceStepsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetSequence200ResponseSequenceStepsInner := _GetSequence200ResponseSequenceStepsInner{}
+
+	err = json.Unmarshal(data, &varGetSequence200ResponseSequenceStepsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSequence200ResponseSequenceStepsInner(varGetSequence200ResponseSequenceStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "order")
+		delete(additionalProperties, "delayMinutes")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "template")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSequence200ResponseSequenceStepsInner struct {

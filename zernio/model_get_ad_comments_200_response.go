@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &GetAdComments200Response{}
 
 // GetAdComments200Response struct for GetAdComments200Response
 type GetAdComments200Response struct {
-	Status     string                             `json:"status"`
-	Comments   []map[string]interface{}           `json:"comments"`
-	Pagination GetAdComments200ResponsePagination `json:"pagination"`
-	Meta       GetAdComments200ResponseMeta       `json:"meta"`
+	Status               string                             `json:"status"`
+	Comments             []map[string]interface{}           `json:"comments"`
+	Pagination           GetAdComments200ResponsePagination `json:"pagination"`
+	Meta                 GetAdComments200ResponseMeta       `json:"meta"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdComments200Response GetAdComments200Response
@@ -161,6 +161,11 @@ func (o GetAdComments200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["comments"] = o.Comments
 	toSerialize["pagination"] = o.Pagination
 	toSerialize["meta"] = o.Meta
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *GetAdComments200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdComments200Response := _GetAdComments200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdComments200Response)
+	err = json.Unmarshal(data, &varGetAdComments200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdComments200Response(varGetAdComments200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

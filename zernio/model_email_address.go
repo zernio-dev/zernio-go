@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &EmailAddress{}
 
 // EmailAddress struct for EmailAddress
 type EmailAddress struct {
-	Email string         `json:"email"`
-	Name  NullableString `json:"name,omitempty"`
+	Email                string         `json:"email"`
+	Name                 NullableString `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EmailAddress EmailAddress
@@ -127,6 +127,11 @@ func (o EmailAddress) ToMap() (map[string]interface{}, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -154,15 +159,21 @@ func (o *EmailAddress) UnmarshalJSON(data []byte) (err error) {
 
 	varEmailAddress := _EmailAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEmailAddress)
+	err = json.Unmarshal(data, &varEmailAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EmailAddress(varEmailAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

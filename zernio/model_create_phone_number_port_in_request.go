@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type CreatePhoneNumberPortInRequest struct {
 	// Profile the ported numbers land on. When omitted, a profile is picked the same way as for a number purchase. Must be a profile the caller can access.
 	ProfileId *string `json:"profileId,omitempty"`
 	// Country-specific requirement values for international ports (from GET /v1/phone-numbers/port-in/requirements). Not needed for US/CA. The LOA and invoice requirements are satisfied automatically by loaDocumentId/invoiceDocumentId, and address-type requirements by the endUser service address.
-	Requirements []CreatePhoneNumberPortInRequestRequirementsInner `json:"requirements,omitempty"`
+	Requirements         []CreatePhoneNumberPortInRequestRequirementsInner `json:"requirements,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePhoneNumberPortInRequest CreatePhoneNumberPortInRequest
@@ -353,6 +353,11 @@ func (o CreatePhoneNumberPortInRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Requirements) {
 		toSerialize["requirements"] = o.Requirements
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -383,15 +388,28 @@ func (o *CreatePhoneNumberPortInRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreatePhoneNumberPortInRequest := _CreatePhoneNumberPortInRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePhoneNumberPortInRequest)
+	err = json.Unmarshal(data, &varCreatePhoneNumberPortInRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePhoneNumberPortInRequest(varCreatePhoneNumberPortInRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "loaDocumentId")
+		delete(additionalProperties, "invoiceDocumentId")
+		delete(additionalProperties, "focDatetimeRequested")
+		delete(additionalProperties, "customerReference")
+		delete(additionalProperties, "portType")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "requirements")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

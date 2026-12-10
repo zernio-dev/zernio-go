@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,9 +22,10 @@ var _ MappedNullable = &CreatorPortalParticipantParticipant{}
 
 // CreatorPortalParticipantParticipant struct for CreatorPortalParticipantParticipant
 type CreatorPortalParticipantParticipant struct {
-	DisplayName string       `json:"displayName"`
-	Status      string       `json:"status"`
-	JoinedAt    NullableTime `json:"joinedAt"`
+	DisplayName          string       `json:"displayName"`
+	Status               string       `json:"status"`
+	JoinedAt             NullableTime `json:"joinedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalParticipantParticipant CreatorPortalParticipantParticipant
@@ -137,6 +137,11 @@ func (o CreatorPortalParticipantParticipant) ToMap() (map[string]interface{}, er
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["status"] = o.Status
 	toSerialize["joinedAt"] = o.JoinedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *CreatorPortalParticipantParticipant) UnmarshalJSON(data []byte) (err er
 
 	varCreatorPortalParticipantParticipant := _CreatorPortalParticipantParticipant{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalParticipantParticipant)
+	err = json.Unmarshal(data, &varCreatorPortalParticipantParticipant)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalParticipantParticipant(varCreatorPortalParticipantParticipant)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "joinedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

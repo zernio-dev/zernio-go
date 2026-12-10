@@ -21,12 +21,15 @@ var _ MappedNullable = &CommerceOrderRefund{}
 
 // CommerceOrderRefund struct for CommerceOrderRefund
 type CommerceOrderRefund struct {
-	Id        *string                             `json:"id,omitempty"`
-	CreatedAt NullableTime                        `json:"createdAt,omitempty"`
-	Note      NullableString                      `json:"note,omitempty"`
-	Amount    *CommerceMoney                      `json:"amount,omitempty"`
-	LineItems []CommerceOrderRefundLineItemsInner `json:"lineItems,omitempty"`
+	Id                   *string                             `json:"id,omitempty"`
+	CreatedAt            NullableTime                        `json:"createdAt,omitempty"`
+	Note                 NullableString                      `json:"note,omitempty"`
+	Amount               *CommerceMoney                      `json:"amount,omitempty"`
+	LineItems            []CommerceOrderRefundLineItemsInner `json:"lineItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderRefund CommerceOrderRefund
 
 // NewCommerceOrderRefund instantiates a new CommerceOrderRefund object
 // This constructor will assign default values to properties that have it defined,
@@ -252,7 +255,37 @@ func (o CommerceOrderRefund) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LineItems) {
 		toSerialize["lineItems"] = o.LineItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderRefund) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderRefund := _CommerceOrderRefund{}
+
+	err = json.Unmarshal(data, &varCommerceOrderRefund)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderRefund(varCommerceOrderRefund)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "lineItems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderRefund struct {

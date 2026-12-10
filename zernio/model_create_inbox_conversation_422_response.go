@@ -23,32 +23,27 @@ type CreateInboxConversation422Response struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *CreateInboxConversation422Response) UnmarshalJSON(data []byte) error {
-	var err error
-	// try to unmarshal JSON data into CreateInboxConversation422ResponseAnyOf
-	err = json.Unmarshal(data, &dst.CreateInboxConversation422ResponseAnyOf)
-	if err == nil {
-		jsonCreateInboxConversation422ResponseAnyOf, _ := json.Marshal(dst.CreateInboxConversation422ResponseAnyOf)
-		if string(jsonCreateInboxConversation422ResponseAnyOf) == "{}" { // empty struct
-			dst.CreateInboxConversation422ResponseAnyOf = nil
-		} else {
-			return nil // data stored in dst.CreateInboxConversation422ResponseAnyOf, return on the first match
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CreateInboxConversation422ResponseAnyOf, nil),
+		fitVariant(data, &dst.WhatsAppTemplateLookupError, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.CreateInboxConversation422ResponseAnyOf = nil
 	}
-
-	// try to unmarshal JSON data into WhatsAppTemplateLookupError
-	err = json.Unmarshal(data, &dst.WhatsAppTemplateLookupError)
-	if err == nil {
-		jsonWhatsAppTemplateLookupError, _ := json.Marshal(dst.WhatsAppTemplateLookupError)
-		if string(jsonWhatsAppTemplateLookupError) == "{}" { // empty struct
-			dst.WhatsAppTemplateLookupError = nil
-		} else {
-			return nil // data stored in dst.WhatsAppTemplateLookupError, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.WhatsAppTemplateLookupError = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(CreateInboxConversation422Response)")

@@ -20,10 +20,13 @@ var _ MappedNullable = &BusinessAgentBusinessInformationContactInfo{}
 
 // BusinessAgentBusinessInformationContactInfo struct for BusinessAgentBusinessInformationContactInfo
 type BusinessAgentBusinessInformationContactInfo struct {
-	Email            *string `json:"email,omitempty"`
-	HoursOfOperation *string `json:"hours_of_operation,omitempty"`
-	Address          *string `json:"address,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	HoursOfOperation     *string `json:"hours_of_operation,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessAgentBusinessInformationContactInfo BusinessAgentBusinessInformationContactInfo
 
 // NewBusinessAgentBusinessInformationContactInfo instantiates a new BusinessAgentBusinessInformationContactInfo object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BusinessAgentBusinessInformationContactInfo) ToMap() (map[string]interfa
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentBusinessInformationContactInfo) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentBusinessInformationContactInfo := _BusinessAgentBusinessInformationContactInfo{}
+
+	err = json.Unmarshal(data, &varBusinessAgentBusinessInformationContactInfo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentBusinessInformationContactInfo(varBusinessAgentBusinessInformationContactInfo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "hours_of_operation")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentBusinessInformationContactInfo struct {

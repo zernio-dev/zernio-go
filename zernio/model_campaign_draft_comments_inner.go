@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,9 +24,10 @@ var _ MappedNullable = &CampaignDraftCommentsInner{}
 type CampaignDraftCommentsInner struct {
 	Id string `json:"id"`
 	// Milliseconds into the video; null for a general comment.
-	AtMs      NullableInt32 `json:"atMs"`
-	Body      string        `json:"body"`
-	CreatedAt time.Time     `json:"createdAt"`
+	AtMs                 NullableInt32 `json:"atMs"`
+	Body                 string        `json:"body"`
+	CreatedAt            time.Time     `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignDraftCommentsInner CampaignDraftCommentsInner
@@ -165,6 +165,11 @@ func (o CampaignDraftCommentsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["atMs"] = o.AtMs.Get()
 	toSerialize["body"] = o.Body
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *CampaignDraftCommentsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignDraftCommentsInner := _CampaignDraftCommentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignDraftCommentsInner)
+	err = json.Unmarshal(data, &varCampaignDraftCommentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignDraftCommentsInner(varCampaignDraftCommentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "atMs")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -50,7 +50,10 @@ type MetaCatalogProduct struct {
 	// Meta's commerce review status (approved, rejected, pending, ...)
 	ReviewStatus           NullableString `json:"reviewStatus,omitempty"`
 	ReviewRejectionReasons []string       `json:"reviewRejectionReasons,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _MetaCatalogProduct MetaCatalogProduct
 
 // NewMetaCatalogProduct instantiates a new MetaCatalogProduct object
 // This constructor will assign default values to properties that have it defined,
@@ -1220,7 +1223,58 @@ func (o MetaCatalogProduct) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReviewRejectionReasons) {
 		toSerialize["reviewRejectionReasons"] = o.ReviewRejectionReasons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaCatalogProduct) UnmarshalJSON(data []byte) (err error) {
+	varMetaCatalogProduct := _MetaCatalogProduct{}
+
+	err = json.Unmarshal(data, &varMetaCatalogProduct)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaCatalogProduct(varMetaCatalogProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "retailerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "additionalImageUrls")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "salePrice")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "availability")
+		delete(additionalProperties, "condition")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "gtin")
+		delete(additionalProperties, "inventory")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "material")
+		delete(additionalProperties, "pattern")
+		delete(additionalProperties, "customLabels")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "reviewRejectionReasons")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaCatalogProduct struct {

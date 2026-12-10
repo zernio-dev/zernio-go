@@ -20,10 +20,13 @@ var _ MappedNullable = &AdRuleAutomationCheckSubjectsInnerSubject{}
 
 // AdRuleAutomationCheckSubjectsInnerSubject struct for AdRuleAutomationCheckSubjectsInnerSubject
 type AdRuleAutomationCheckSubjectsInnerSubject struct {
-	Id         *string        `json:"id,omitempty"`
-	Name       *string        `json:"name,omitempty"`
-	CampaignId NullableString `json:"campaignId,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	CampaignId           NullableString `json:"campaignId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleAutomationCheckSubjectsInnerSubject AdRuleAutomationCheckSubjectsInnerSubject
 
 // NewAdRuleAutomationCheckSubjectsInnerSubject instantiates a new AdRuleAutomationCheckSubjectsInnerSubject object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o AdRuleAutomationCheckSubjectsInnerSubject) ToMap() (map[string]interface
 	if o.CampaignId.IsSet() {
 		toSerialize["campaignId"] = o.CampaignId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleAutomationCheckSubjectsInnerSubject) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleAutomationCheckSubjectsInnerSubject := _AdRuleAutomationCheckSubjectsInnerSubject{}
+
+	err = json.Unmarshal(data, &varAdRuleAutomationCheckSubjectsInnerSubject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleAutomationCheckSubjectsInnerSubject(varAdRuleAutomationCheckSubjectsInnerSubject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleAutomationCheckSubjectsInnerSubject struct {

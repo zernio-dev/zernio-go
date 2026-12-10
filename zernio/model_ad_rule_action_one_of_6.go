@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type AdRuleActionOneOf6 struct {
 	// At most this many objects changed in any 24 hours, across runs. Matches over the limit are skipped with `daily_limit_reached` and tried again later.
 	MaxChangesPerDay *int32 `json:"maxChangesPerDay,omitempty"`
 	// At most this many changes to one object by this rule, counted over the last 400 days. An object at the limit is left alone like one in cooldown.
-	MaxChangesPerObject *int32 `json:"maxChangesPerObject,omitempty"`
+	MaxChangesPerObject  *int32 `json:"maxChangesPerObject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActionOneOf6 AdRuleActionOneOf6
@@ -450,6 +450,11 @@ func (o AdRuleActionOneOf6) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxChangesPerObject) {
 		toSerialize["maxChangesPerObject"] = o.MaxChangesPerObject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -481,15 +486,31 @@ func (o *AdRuleActionOneOf6) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleActionOneOf6 := _AdRuleActionOneOf6{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActionOneOf6)
+	err = json.Unmarshal(data, &varAdRuleActionOneOf6)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActionOneOf6(varAdRuleActionOneOf6)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "best")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "percent")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "minBudget")
+		delete(additionalProperties, "maxBudget")
+		delete(additionalProperties, "maxChangesPerDay")
+		delete(additionalProperties, "maxChangesPerObject")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

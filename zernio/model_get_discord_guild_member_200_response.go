@@ -20,8 +20,11 @@ var _ MappedNullable = &GetDiscordGuildMember200Response{}
 
 // GetDiscordGuildMember200Response struct for GetDiscordGuildMember200Response
 type GetDiscordGuildMember200Response struct {
-	Data *DiscordGuildMember `json:"data,omitempty"`
+	Data                 *DiscordGuildMember `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDiscordGuildMember200Response GetDiscordGuildMember200Response
 
 // NewGetDiscordGuildMember200Response instantiates a new GetDiscordGuildMember200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetDiscordGuildMember200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDiscordGuildMember200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetDiscordGuildMember200Response := _GetDiscordGuildMember200Response{}
+
+	err = json.Unmarshal(data, &varGetDiscordGuildMember200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDiscordGuildMember200Response(varGetDiscordGuildMember200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDiscordGuildMember200Response struct {

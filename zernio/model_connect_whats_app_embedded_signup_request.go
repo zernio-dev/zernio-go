@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type ConnectWhatsAppEmbeddedSignupRequest struct {
 	// Hosted signup page only. When present, the response also carries `redirectUrl`, the URL the user should land on, with the outcome mapped exactly like the redirect flow (success params, or `error` and `platform` with the same values).  Must be an absolute http(s) URL or a custom app scheme. The legacy spelling `redirectUrl` remains accepted as an alias.
 	RedirectUrl *string `json:"redirect_url,omitempty"`
 	// Hosted signup page only. Append the connect token to the success redirect, as the redirect flow does for API-key callers.
-	EchoConnectToken *bool `json:"echoConnectToken,omitempty"`
+	EchoConnectToken     *bool `json:"echoConnectToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWhatsAppEmbeddedSignupRequest ConnectWhatsAppEmbeddedSignupRequest
@@ -329,6 +329,11 @@ func (o ConnectWhatsAppEmbeddedSignupRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.EchoConnectToken) {
 		toSerialize["echoConnectToken"] = o.EchoConnectToken
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -357,15 +362,27 @@ func (o *ConnectWhatsAppEmbeddedSignupRequest) UnmarshalJSON(data []byte) (err e
 
 	varConnectWhatsAppEmbeddedSignupRequest := _ConnectWhatsAppEmbeddedSignupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWhatsAppEmbeddedSignupRequest)
+	err = json.Unmarshal(data, &varConnectWhatsAppEmbeddedSignupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWhatsAppEmbeddedSignupRequest(varConnectWhatsAppEmbeddedSignupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "wabaId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "isCoexistence")
+		delete(additionalProperties, "expectedPhoneNumber")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "echoConnectToken")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

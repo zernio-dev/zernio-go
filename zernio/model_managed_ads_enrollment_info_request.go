@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,8 +28,9 @@ type ManagedAdsEnrollmentInfoRequest struct {
 	Request     string       `json:"request"`
 	RequestedAt NullableTime `json:"requestedAt"`
 	// Your answer, once sent.
-	Answer     NullableString `json:"answer"`
-	AnsweredAt NullableTime   `json:"answeredAt"`
+	Answer               NullableString `json:"answer"`
+	AnsweredAt           NullableTime   `json:"answeredAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedAdsEnrollmentInfoRequest ManagedAdsEnrollmentInfoRequest
@@ -200,6 +200,11 @@ func (o ManagedAdsEnrollmentInfoRequest) ToMap() (map[string]interface{}, error)
 	toSerialize["requestedAt"] = o.RequestedAt.Get()
 	toSerialize["answer"] = o.Answer.Get()
 	toSerialize["answeredAt"] = o.AnsweredAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -231,15 +236,24 @@ func (o *ManagedAdsEnrollmentInfoRequest) UnmarshalJSON(data []byte) (err error)
 
 	varManagedAdsEnrollmentInfoRequest := _ManagedAdsEnrollmentInfoRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedAdsEnrollmentInfoRequest)
+	err = json.Unmarshal(data, &varManagedAdsEnrollmentInfoRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedAdsEnrollmentInfoRequest(varManagedAdsEnrollmentInfoRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "request")
+		delete(additionalProperties, "requestedAt")
+		delete(additionalProperties, "answer")
+		delete(additionalProperties, "answeredAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

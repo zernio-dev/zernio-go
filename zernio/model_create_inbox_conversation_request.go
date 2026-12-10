@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -49,9 +48,10 @@ type CreateInboxConversationRequest struct {
 	// WhatsApp only. Values for template buttons that take one at send time, each addressed by the button's position in the approved template.  This is the only way to send a copy-code button's payload (a Pix payment code, a coupon) or a flow token, since templateParams is a flat array of text variables covering dynamic URL buttons only.  - A button here overrides what templateParams would derive for that index, so no button is sent twice. - Repeating an index within this array is rejected with 400. - Each index must name a button of the matching kind on the approved template. This is checked before the send and returns 400 (INVALID_TEMPLATE_BUTTON_PARAM) rather than a Meta rejection.
 	TemplateButtonParams []CreateInboxConversationRequestTemplateButtonParamsInner `json:"templateButtonParams,omitempty"`
 	// WhatsApp only. Per-card overrides for a CAROUSEL template, each addressed by the card's card_index.  Carousel card body variables restart at {{1}} per card, so they cannot be expressed in the flat templateParams slot order; use this instead.  Rejected with 400 (INVALID_TEMPLATE_CARD_PARAM): a cardIndex naming a card the approved template lacks, a duplicate cardIndex, or a params count that does not match the card body's token count.
-	TemplateCards  []CreateInboxConversationRequestTemplateCardsInner `json:"templateCards,omitempty"`
-	HeaderMedia    *CreateInboxConversationRequestHeaderMedia         `json:"headerMedia,omitempty"`
-	HeaderLocation *CreateInboxConversationRequestHeaderLocation      `json:"headerLocation,omitempty"`
+	TemplateCards        []CreateInboxConversationRequestTemplateCardsInner `json:"templateCards,omitempty"`
+	HeaderMedia          *CreateInboxConversationRequestHeaderMedia         `json:"headerMedia,omitempty"`
+	HeaderLocation       *CreateInboxConversationRequestHeaderLocation      `json:"headerLocation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequest CreateInboxConversationRequest
@@ -642,6 +642,11 @@ func (o CreateInboxConversationRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.HeaderLocation) {
 		toSerialize["headerLocation"] = o.HeaderLocation
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -669,15 +674,35 @@ func (o *CreateInboxConversationRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateInboxConversationRequest := _CreateInboxConversationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequest)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequest(varCreateInboxConversationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantUsername")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "cc")
+		delete(additionalProperties, "skipDmCheck")
+		delete(additionalProperties, "templateName")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "linkPreview")
+		delete(additionalProperties, "templateLanguage")
+		delete(additionalProperties, "templateParams")
+		delete(additionalProperties, "templateButtonParams")
+		delete(additionalProperties, "templateCards")
+		delete(additionalProperties, "headerMedia")
+		delete(additionalProperties, "headerLocation")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

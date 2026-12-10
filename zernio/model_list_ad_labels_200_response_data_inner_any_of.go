@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &ListAdLabels200ResponseDataInnerAnyOf{}
 
 // ListAdLabels200ResponseDataInnerAnyOf Raw Meta ad label row (id, name, created_time, updated_time).
 type ListAdLabels200ResponseDataInnerAnyOf struct {
-	Id          string  `json:"id"`
-	Name        string  `json:"name"`
-	CreatedTime *string `json:"created_time,omitempty"`
-	UpdatedTime *string `json:"updated_time,omitempty"`
+	Id                   string  `json:"id"`
+	Name                 string  `json:"name"`
+	CreatedTime          *string `json:"created_time,omitempty"`
+	UpdatedTime          *string `json:"updated_time,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdLabels200ResponseDataInnerAnyOf ListAdLabels200ResponseDataInnerAnyOf
@@ -179,6 +179,11 @@ func (o ListAdLabels200ResponseDataInnerAnyOf) ToMap() (map[string]interface{}, 
 	if !IsNil(o.UpdatedTime) {
 		toSerialize["updated_time"] = o.UpdatedTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *ListAdLabels200ResponseDataInnerAnyOf) UnmarshalJSON(data []byte) (err 
 
 	varListAdLabels200ResponseDataInnerAnyOf := _ListAdLabels200ResponseDataInnerAnyOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdLabels200ResponseDataInnerAnyOf)
+	err = json.Unmarshal(data, &varListAdLabels200ResponseDataInnerAnyOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdLabels200ResponseDataInnerAnyOf(varListAdLabels200ResponseDataInnerAnyOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "created_time")
+		delete(additionalProperties, "updated_time")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

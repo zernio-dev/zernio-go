@@ -26,8 +26,11 @@ type DiscordGuildMemberUser struct {
 	Discriminator *string        `json:"discriminator,omitempty"`
 	Avatar        NullableString `json:"avatar,omitempty"`
 	// User's display name (post-2023 Discord rebrand)
-	GlobalName NullableString `json:"global_name,omitempty"`
+	GlobalName           NullableString `json:"global_name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordGuildMemberUser DiscordGuildMemberUser
 
 // NewDiscordGuildMemberUser instantiates a new DiscordGuildMemberUser object
 // This constructor will assign default values to properties that have it defined,
@@ -253,7 +256,37 @@ func (o DiscordGuildMemberUser) ToMap() (map[string]interface{}, error) {
 	if o.GlobalName.IsSet() {
 		toSerialize["global_name"] = o.GlobalName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordGuildMemberUser) UnmarshalJSON(data []byte) (err error) {
+	varDiscordGuildMemberUser := _DiscordGuildMemberUser{}
+
+	err = json.Unmarshal(data, &varDiscordGuildMemberUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordGuildMemberUser(varDiscordGuildMemberUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "discriminator")
+		delete(additionalProperties, "avatar")
+		delete(additionalProperties, "global_name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordGuildMemberUser struct {

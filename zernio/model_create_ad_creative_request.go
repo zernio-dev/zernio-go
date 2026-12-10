@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -58,7 +57,8 @@ type CreateAdCreativeRequest struct {
 	// Meta only. Multi-advertiser ads: whether Meta may show this ad alongside other advertisers' in one unit. Meta auto-enrols since Aug 2024, so send OPT_OUT to leave. It is a top-level creative field, NOT a `creativeFeatures` key, and Meta rejects it there.
 	MultiAdvertiser *string `json:"multiAdvertiser,omitempty"`
 	// Meta only. Meta's \"Ad includes media created or edited with AI\" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`.  - OPT_IN: checks it. - OPT_OUT: explicitly declares no AI media. - Omitted: leaves Meta's default.  Applied to each new creative (standalone, creatives[] and attach shapes) and preserved when a creative is rebuilt. This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
-	AiDisclosure *string `json:"aiDisclosure,omitempty"`
+	AiDisclosure         *string `json:"aiDisclosure,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCreativeRequest CreateAdCreativeRequest
@@ -750,6 +750,11 @@ func (o CreateAdCreativeRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AiDisclosure) {
 		toSerialize["aiDisclosure"] = o.AiDisclosure
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -781,15 +786,39 @@ func (o *CreateAdCreativeRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdCreativeRequest := _CreateAdCreativeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCreativeRequest)
+	err = json.Unmarshal(data, &varCreateAdCreativeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCreativeRequest(varCreateAdCreativeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "callToActionLink")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "imageHash")
+		delete(additionalProperties, "carouselCards")
+		delete(additionalProperties, "instagramAccountId")
+		delete(additionalProperties, "optimizeCardOrder")
+		delete(additionalProperties, "urlTags")
+		delete(additionalProperties, "promotion")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "multiAdvertiser")
+		delete(additionalProperties, "aiDisclosure")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type WebhookPayloadAdReviewAdObject struct {
 	// Platform-native ad account ID.
 	PlatformAdAccountId string `json:"platformAdAccountId"`
 	// Zernio ad ID, usable with GET /v1/ads/{adId}.
-	AdId string `json:"adId"`
-	Name string `json:"name"`
+	AdId                 string `json:"adId"`
+	Name                 string `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdReviewAdObject WebhookPayloadAdReviewAdObject
@@ -192,6 +192,11 @@ func (o WebhookPayloadAdReviewAdObject) ToMap() (map[string]interface{}, error) 
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId
 	toSerialize["adId"] = o.AdId
 	toSerialize["name"] = o.Name
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,24 @@ func (o *WebhookPayloadAdReviewAdObject) UnmarshalJSON(data []byte) (err error) 
 
 	varWebhookPayloadAdReviewAdObject := _WebhookPayloadAdReviewAdObject{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdReviewAdObject)
+	err = json.Unmarshal(data, &varWebhookPayloadAdReviewAdObject)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdReviewAdObject(varWebhookPayloadAdReviewAdObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "platformId")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

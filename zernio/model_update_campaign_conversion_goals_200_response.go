@@ -25,7 +25,10 @@ type UpdateCampaignConversionGoals200Response struct {
 	CustomConversionGoalId *string                                   `json:"customConversionGoalId,omitempty"`
 	Goals                  []GoogleCampaignConversionGoalsGoalsInner `json:"goals,omitempty"`
 	CustomerId             *string                                   `json:"customerId,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _UpdateCampaignConversionGoals200Response UpdateCampaignConversionGoals200Response
 
 // NewUpdateCampaignConversionGoals200Response instantiates a new UpdateCampaignConversionGoals200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o UpdateCampaignConversionGoals200Response) ToMap() (map[string]interface{
 	if !IsNil(o.CustomerId) {
 		toSerialize["customerId"] = o.CustomerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCampaignConversionGoals200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCampaignConversionGoals200Response := _UpdateCampaignConversionGoals200Response{}
+
+	err = json.Unmarshal(data, &varUpdateCampaignConversionGoals200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCampaignConversionGoals200Response(varUpdateCampaignConversionGoals200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "goalConfigLevel")
+		delete(additionalProperties, "customConversionGoalId")
+		delete(additionalProperties, "goals")
+		delete(additionalProperties, "customerId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCampaignConversionGoals200Response struct {

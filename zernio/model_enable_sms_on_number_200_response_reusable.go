@@ -20,9 +20,12 @@ var _ MappedNullable = &EnableSmsOnNumber200ResponseReusable{}
 
 // EnableSmsOnNumber200ResponseReusable Present when an existing approved registration can cover this number via /sms/reuse-registration.
 type EnableSmsOnNumber200ResponseReusable struct {
-	RegistrationId *string `json:"registrationId,omitempty"`
-	Status         *string `json:"status,omitempty"`
+	RegistrationId       *string `json:"registrationId,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnableSmsOnNumber200ResponseReusable EnableSmsOnNumber200ResponseReusable
 
 // NewEnableSmsOnNumber200ResponseReusable instantiates a new EnableSmsOnNumber200ResponseReusable object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o EnableSmsOnNumber200ResponseReusable) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableSmsOnNumber200ResponseReusable) UnmarshalJSON(data []byte) (err error) {
+	varEnableSmsOnNumber200ResponseReusable := _EnableSmsOnNumber200ResponseReusable{}
+
+	err = json.Unmarshal(data, &varEnableSmsOnNumber200ResponseReusable)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableSmsOnNumber200ResponseReusable(varEnableSmsOnNumber200ResponseReusable)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registrationId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableSmsOnNumber200ResponseReusable struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &RunBusinessAgentConnectorTool200Response{}
 
 // RunBusinessAgentConnectorTool200Response struct for RunBusinessAgentConnectorTool200Response
 type RunBusinessAgentConnectorTool200Response struct {
-	Output *string `json:"output,omitempty"`
-	Status *string `json:"status,omitempty"`
+	Output               *string `json:"output,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RunBusinessAgentConnectorTool200Response RunBusinessAgentConnectorTool200Response
 
 // NewRunBusinessAgentConnectorTool200Response instantiates a new RunBusinessAgentConnectorTool200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o RunBusinessAgentConnectorTool200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RunBusinessAgentConnectorTool200Response) UnmarshalJSON(data []byte) (err error) {
+	varRunBusinessAgentConnectorTool200Response := _RunBusinessAgentConnectorTool200Response{}
+
+	err = json.Unmarshal(data, &varRunBusinessAgentConnectorTool200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RunBusinessAgentConnectorTool200Response(varRunBusinessAgentConnectorTool200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "output")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRunBusinessAgentConnectorTool200Response struct {

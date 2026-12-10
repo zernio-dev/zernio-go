@@ -21,9 +21,12 @@ var _ MappedNullable = &DetachNumberFromSipTrunk200Response{}
 // DetachNumberFromSipTrunk200Response struct for DetachNumberFromSipTrunk200Response
 type DetachNumberFromSipTrunk200Response struct {
 	// Always false after a successful detach.
-	Attached    *bool   `json:"attached,omitempty"`
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	Attached             *bool   `json:"attached,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DetachNumberFromSipTrunk200Response DetachNumberFromSipTrunk200Response
 
 // NewDetachNumberFromSipTrunk200Response instantiates a new DetachNumberFromSipTrunk200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DetachNumberFromSipTrunk200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DetachNumberFromSipTrunk200Response) UnmarshalJSON(data []byte) (err error) {
+	varDetachNumberFromSipTrunk200Response := _DetachNumberFromSipTrunk200Response{}
+
+	err = json.Unmarshal(data, &varDetachNumberFromSipTrunk200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DetachNumberFromSipTrunk200Response(varDetachNumberFromSipTrunk200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "attached")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDetachNumberFromSipTrunk200Response struct {

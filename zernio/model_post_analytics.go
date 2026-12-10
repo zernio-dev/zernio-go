@@ -66,9 +66,12 @@ type PostAnalytics struct {
 	// Video length in seconds. Null when unknown: platforms that do not report a length, non-video media, or when Instagram does not expose the media URL (e.g. reels with copyrighted audio).  - YouTube: filled for public videos once their analytics next refresh (from the Data API; live streams may report null). The Data API has no Shorts flag: a video over 180 seconds cannot be a Short, but a shorter one may be a regular upload. - Instagram Reels: also filled. Combine with igReelsAvgWatchTime (ms) to estimate retention.
 	VideoDurationSeconds NullableInt32 `json:"videoDurationSeconds,omitempty"`
 	// Percentage, rounded to 2 decimals: (likes + comments + shares + saves) / (impressions or reach or views) * 100. Clicks and follows are never counted.  The denominator is the FIRST of impressions, reach, views that is non-zero, so the basis varies by post: impressions if present, else reach, else views. For a single consistent basis (e.g. interactions / reach), compute it from the raw fields above.  On the post-level roll-up of a cross-posted post, the denominator is the SUM of the denominators resolved per platform entry. An entry reporting none of impressions, reach or views is excluded from both sides of the ratio. Each platformAnalytics entry below keeps its own single denominator.  The engagementRate on the LinkedIn account endpoints uses a different formula.
-	EngagementRate *float32   `json:"engagementRate,omitempty"`
-	LastUpdated    *time.Time `json:"lastUpdated,omitempty"`
+	EngagementRate       *float32   `json:"engagementRate,omitempty"`
+	LastUpdated          *time.Time `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostAnalytics PostAnalytics
 
 // NewPostAnalytics instantiates a new PostAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -1097,7 +1100,59 @@ func (o PostAnalytics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varPostAnalytics := _PostAnalytics{}
+
+	err = json.Unmarshal(data, &varPostAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostAnalytics(varPostAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "follows")
+		delete(additionalProperties, "igReelsAvgWatchTime")
+		delete(additionalProperties, "igReelsVideoViewTotalTime")
+		delete(additionalProperties, "reelsSkipRate")
+		delete(additionalProperties, "completionRate")
+		delete(additionalProperties, "profileViews")
+		delete(additionalProperties, "websiteClicks")
+		delete(additionalProperties, "impressionSources")
+		delete(additionalProperties, "audienceTypes")
+		delete(additionalProperties, "audienceCountries")
+		delete(additionalProperties, "replays")
+		delete(additionalProperties, "retentionCurve")
+		delete(additionalProperties, "reposts")
+		delete(additionalProperties, "totalViews")
+		delete(additionalProperties, "totalLikes")
+		delete(additionalProperties, "totalComments")
+		delete(additionalProperties, "videoDurationSeconds")
+		delete(additionalProperties, "engagementRate")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostAnalytics struct {

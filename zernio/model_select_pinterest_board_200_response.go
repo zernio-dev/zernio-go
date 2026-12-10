@@ -22,9 +22,12 @@ var _ MappedNullable = &SelectPinterestBoard200Response{}
 type SelectPinterestBoard200Response struct {
 	Message *string `json:"message,omitempty"`
 	// Redirect URL with connection params (if provided)
-	RedirectUrl *string                                 `json:"redirect_url,omitempty"`
-	Account     *SelectPinterestBoard200ResponseAccount `json:"account,omitempty"`
+	RedirectUrl          *string                                 `json:"redirect_url,omitempty"`
+	Account              *SelectPinterestBoard200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectPinterestBoard200Response SelectPinterestBoard200Response
 
 // NewSelectPinterestBoard200Response instantiates a new SelectPinterestBoard200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o SelectPinterestBoard200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectPinterestBoard200Response) UnmarshalJSON(data []byte) (err error) {
+	varSelectPinterestBoard200Response := _SelectPinterestBoard200Response{}
+
+	err = json.Unmarshal(data, &varSelectPinterestBoard200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectPinterestBoard200Response(varSelectPinterestBoard200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectPinterestBoard200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateTopupRequest struct {
 	// Only card is available. bank_transfer returns 400 \"Bank transfers are not available yet.\"
 	Method string `json:"method"`
 	// A saved card of the billing owner's (`pm_...`). Defaults to the default payment method.
-	PaymentMethodId *string `json:"paymentMethodId,omitempty"`
+	PaymentMethodId      *string `json:"paymentMethodId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTopupRequest CreateTopupRequest
@@ -146,6 +146,11 @@ func (o CreateTopupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PaymentMethodId) {
 		toSerialize["paymentMethodId"] = o.PaymentMethodId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *CreateTopupRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateTopupRequest := _CreateTopupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTopupRequest)
+	err = json.Unmarshal(data, &varCreateTopupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTopupRequest(varCreateTopupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "paymentMethodId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

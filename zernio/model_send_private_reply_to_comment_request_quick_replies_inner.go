@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SendPrivateReplyToCommentRequestQuickRepliesInner struct {
 	// Opaque value returned in the inbound webhook when the user taps the chip.
 	Payload string `json:"payload"`
 	// Optional thumbnail shown next to the chip title.
-	ImageUrl *string `json:"imageUrl,omitempty"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendPrivateReplyToCommentRequestQuickRepliesInner SendPrivateReplyToCommentRequestQuickRepliesInner
@@ -146,6 +146,11 @@ func (o SendPrivateReplyToCommentRequestQuickRepliesInner) ToMap() (map[string]i
 	if !IsNil(o.ImageUrl) {
 		toSerialize["imageUrl"] = o.ImageUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *SendPrivateReplyToCommentRequestQuickRepliesInner) UnmarshalJSON(data [
 
 	varSendPrivateReplyToCommentRequestQuickRepliesInner := _SendPrivateReplyToCommentRequestQuickRepliesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendPrivateReplyToCommentRequestQuickRepliesInner)
+	err = json.Unmarshal(data, &varSendPrivateReplyToCommentRequestQuickRepliesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendPrivateReplyToCommentRequestQuickRepliesInner(varSendPrivateReplyToCommentRequestQuickRepliesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "payload")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

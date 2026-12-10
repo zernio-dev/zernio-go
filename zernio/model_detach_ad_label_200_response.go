@@ -25,8 +25,11 @@ type DetachAdLabel200Response struct {
 	// Links removed by this call
 	Detached *int32 `json:"detached,omitempty"`
 	// Targets that did not carry the label
-	Unchanged *int32 `json:"unchanged,omitempty"`
+	Unchanged            *int32 `json:"unchanged,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DetachAdLabel200Response DetachAdLabel200Response
 
 // NewDetachAdLabel200Response instantiates a new DetachAdLabel200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o DetachAdLabel200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Unchanged) {
 		toSerialize["unchanged"] = o.Unchanged
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DetachAdLabel200Response) UnmarshalJSON(data []byte) (err error) {
+	varDetachAdLabel200Response := _DetachAdLabel200Response{}
+
+	err = json.Unmarshal(data, &varDetachAdLabel200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DetachAdLabel200Response(varDetachAdLabel200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "labelId")
+		delete(additionalProperties, "detached")
+		delete(additionalProperties, "unchanged")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDetachAdLabel200Response struct {

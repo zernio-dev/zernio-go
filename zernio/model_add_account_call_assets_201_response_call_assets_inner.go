@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,8 +30,9 @@ type AddAccountCallAssets201ResponseCallAssetsInner struct {
 	// Conversion action resource name that counts calls from this asset. Required when conversionReportingState is USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, and only allowed then.
 	ConversionAction *string `json:"conversionAction,omitempty" validate:"regexp=^customers\\/\\\\d+\\/conversionActions\\/\\\\d+$"`
 	// When the call asset can show. It shows at all times when omitted.
-	AdSchedule []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
-	AssetId    *string                         `json:"assetId,omitempty"`
+	AdSchedule           []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
+	AssetId              *string                         `json:"assetId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddAccountCallAssets201ResponseCallAssetsInner AddAccountCallAssets201ResponseCallAssetsInner
@@ -256,6 +256,11 @@ func (o AddAccountCallAssets201ResponseCallAssetsInner) ToMap() (map[string]inte
 	if !IsNil(o.AssetId) {
 		toSerialize["assetId"] = o.AssetId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,25 @@ func (o *AddAccountCallAssets201ResponseCallAssetsInner) UnmarshalJSON(data []by
 
 	varAddAccountCallAssets201ResponseCallAssetsInner := _AddAccountCallAssets201ResponseCallAssetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddAccountCallAssets201ResponseCallAssetsInner)
+	err = json.Unmarshal(data, &varAddAccountCallAssets201ResponseCallAssetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddAccountCallAssets201ResponseCallAssetsInner(varAddAccountCallAssets201ResponseCallAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "conversionReportingState")
+		delete(additionalProperties, "conversionAction")
+		delete(additionalProperties, "adSchedule")
+		delete(additionalProperties, "assetId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

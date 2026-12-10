@@ -20,9 +20,12 @@ var _ MappedNullable = &AdRuleAutomationCheckNotification{}
 
 // AdRuleAutomationCheckNotification struct for AdRuleAutomationCheckNotification
 type AdRuleAutomationCheckNotification struct {
-	Status *string `json:"status,omitempty"`
-	Reason *string `json:"reason,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleAutomationCheckNotification AdRuleAutomationCheckNotification
 
 // NewAdRuleAutomationCheckNotification instantiates a new AdRuleAutomationCheckNotification object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AdRuleAutomationCheckNotification) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleAutomationCheckNotification) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleAutomationCheckNotification := _AdRuleAutomationCheckNotification{}
+
+	err = json.Unmarshal(data, &varAdRuleAutomationCheckNotification)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleAutomationCheckNotification(varAdRuleAutomationCheckNotification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleAutomationCheckNotification struct {

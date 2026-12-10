@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type OAuthAppWebhook struct {
 	VerifyToken string                `json:"verifyToken"`
 	Object      OAuthAppWebhookObject `json:"object"`
 	// Subscribe the app to these fields.
-	Fields []string `json:"fields"`
+	Fields               []string `json:"fields"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OAuthAppWebhook OAuthAppWebhook
@@ -162,6 +162,11 @@ func (o OAuthAppWebhook) ToMap() (map[string]interface{}, error) {
 	toSerialize["verifyToken"] = o.VerifyToken
 	toSerialize["object"] = o.Object
 	toSerialize["fields"] = o.Fields
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -192,15 +197,23 @@ func (o *OAuthAppWebhook) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthAppWebhook := _OAuthAppWebhook{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthAppWebhook)
+	err = json.Unmarshal(data, &varOAuthAppWebhook)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthAppWebhook(varOAuthAppWebhook)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "callbackUrl")
+		delete(additionalProperties, "verifyToken")
+		delete(additionalProperties, "object")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

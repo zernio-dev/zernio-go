@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type BusinessAgentFaqInput struct {
 	// Phrase it the way a customer would ask it; one topic per entry.
 	Question string `json:"question"`
 	// Self-contained; the agent retrieves entries independently.
-	Answer   string            `json:"answer"`
-	Metadata map[string]string `json:"metadata,omitempty"`
+	Answer               string            `json:"answer"`
+	Metadata             map[string]string `json:"metadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentFaqInput BusinessAgentFaqInput
@@ -145,6 +145,11 @@ func (o BusinessAgentFaqInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *BusinessAgentFaqInput) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentFaqInput := _BusinessAgentFaqInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentFaqInput)
+	err = json.Unmarshal(data, &varBusinessAgentFaqInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentFaqInput(varBusinessAgentFaqInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "answer")
+		delete(additionalProperties, "metadata")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

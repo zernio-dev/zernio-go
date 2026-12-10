@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause{}
 
 // GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause Why the account is not delivering, with the sentence to show. Null while it may deliver.
 type GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause struct {
-	Reason  *string `json:"reason,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause
 
 // NewGetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause instantiates a new GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause) ToMap() (map[stri
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause) UnmarshalJSON(data []byte) (err error) {
+	varGetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause := _GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause{}
+
+	err = json.Unmarshal(data, &varGetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause(varGetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause struct {

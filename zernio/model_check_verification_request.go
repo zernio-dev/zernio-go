@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CheckVerificationRequest{}
 
 // CheckVerificationRequest struct for CheckVerificationRequest
 type CheckVerificationRequest struct {
-	Code string `json:"code" validate:"regexp=^\\\\d{4,8}$"`
+	Code                 string `json:"code" validate:"regexp=^\\\\d{4,8}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CheckVerificationRequest CheckVerificationRequest
@@ -80,6 +80,11 @@ func (o CheckVerificationRequest) MarshalJSON() ([]byte, error) {
 func (o CheckVerificationRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CheckVerificationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCheckVerificationRequest := _CheckVerificationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCheckVerificationRequest)
+	err = json.Unmarshal(data, &varCheckVerificationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CheckVerificationRequest(varCheckVerificationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

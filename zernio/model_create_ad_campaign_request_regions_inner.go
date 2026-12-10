@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateAdCampaignRequestRegionsInner{}
 
 // CreateAdCampaignRequestRegionsInner struct for CreateAdCampaignRequestRegionsInner
 type CreateAdCampaignRequestRegionsInner struct {
-	Key string `json:"key"`
+	Key                  string `json:"key"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCampaignRequestRegionsInner CreateAdCampaignRequestRegionsInner
@@ -80,6 +80,11 @@ func (o CreateAdCampaignRequestRegionsInner) MarshalJSON() ([]byte, error) {
 func (o CreateAdCampaignRequestRegionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["key"] = o.Key
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateAdCampaignRequestRegionsInner) UnmarshalJSON(data []byte) (err er
 
 	varCreateAdCampaignRequestRegionsInner := _CreateAdCampaignRequestRegionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCampaignRequestRegionsInner)
+	err = json.Unmarshal(data, &varCreateAdCampaignRequestRegionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCampaignRequestRegionsInner(varCreateAdCampaignRequestRegionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

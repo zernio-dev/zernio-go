@@ -34,8 +34,11 @@ type RecyclingConfig struct {
 	// Stop recycling after this date, regardless of count. Send null on update to clear this limit.
 	ExpireDate NullableTime `json:"expireDate,omitempty"`
 	// Content variations for recycled copies. Each recycle uses the next variation, in round-robin order. Recommended for X and Pinterest to avoid duplicate content flags.  - If omitted, the original post content is used for all recycled copies. - Send an empty array [] to clear existing variations. - Must have 2+ entries when setting variations. - Platform-level customContent still overrides the base content per platform.
-	ContentVariations []string `json:"contentVariations,omitempty"`
+	ContentVariations    []string `json:"contentVariations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RecyclingConfig RecyclingConfig
 
 // NewRecyclingConfig instantiates a new RecyclingConfig object
 // This constructor will assign default values to properties that have it defined,
@@ -339,7 +342,39 @@ func (o RecyclingConfig) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContentVariations) {
 		toSerialize["contentVariations"] = o.ContentVariations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RecyclingConfig) UnmarshalJSON(data []byte) (err error) {
+	varRecyclingConfig := _RecyclingConfig{}
+
+	err = json.Unmarshal(data, &varRecyclingConfig)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RecyclingConfig(varRecyclingConfig)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "gap")
+		delete(additionalProperties, "gapFreq")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "expireCount")
+		delete(additionalProperties, "expireDate")
+		delete(additionalProperties, "contentVariations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRecyclingConfig struct {

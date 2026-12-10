@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type WebhookPayloadMessage struct {
 	Account      InboxWebhookAccount            `json:"account"`
 	Metadata     *WebhookPayloadMessageMetadata `json:"metadata,omitempty"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessage WebhookPayloadMessage
@@ -365,6 +365,11 @@ func (o WebhookPayloadMessage) ToMap() (map[string]interface{}, error) {
 		toSerialize["metadata"] = o.Metadata
 	}
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -397,15 +402,29 @@ func (o *WebhookPayloadMessage) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadMessage := _WebhookPayloadMessage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessage)
+	err = json.Unmarshal(data, &varWebhookPayloadMessage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessage(varWebhookPayloadMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "conversation")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

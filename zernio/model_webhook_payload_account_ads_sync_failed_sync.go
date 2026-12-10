@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,7 +28,8 @@ type WebhookPayloadAccountAdsSyncFailedSync struct {
 	// Why the ad account stopped syncing. New values may be added.  - `ad_account_not_listed`: the platform no longer returns the ad account to this connection (access removed, or a platform-side change). - `ad_account_inactive`: the platform still returns the ad account but reports it disabled, closed or restricted. Resolve it with the platform; a reconnect does not help. - `sync_error`: the platform returned an error, see `error`. - `stale`: no sync succeeded and no error was recorded.
 	ErrorCategory string `json:"errorCategory"`
 	// Human-readable detail, for display and debugging. Branch on errorCategory.
-	Error string `json:"error"`
+	Error                string `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountAdsSyncFailedSync WebhookPayloadAccountAdsSyncFailedSync
@@ -165,6 +165,11 @@ func (o WebhookPayloadAccountAdsSyncFailedSync) ToMap() (map[string]interface{},
 	toSerialize["failureCount"] = o.FailureCount
 	toSerialize["errorCategory"] = o.ErrorCategory
 	toSerialize["error"] = o.Error
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *WebhookPayloadAccountAdsSyncFailedSync) UnmarshalJSON(data []byte) (err
 
 	varWebhookPayloadAccountAdsSyncFailedSync := _WebhookPayloadAccountAdsSyncFailedSync{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountAdsSyncFailedSync)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountAdsSyncFailedSync)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountAdsSyncFailedSync(varWebhookPayloadAccountAdsSyncFailedSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lastSuccessfulSyncAt")
+		delete(additionalProperties, "failureCount")
+		delete(additionalProperties, "errorCategory")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

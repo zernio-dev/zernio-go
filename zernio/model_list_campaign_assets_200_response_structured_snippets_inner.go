@@ -24,7 +24,10 @@ type ListCampaignAssets200ResponseStructuredSnippetsInner struct {
 	CampaignAssetResourceName *string  `json:"campaignAssetResourceName,omitempty"`
 	Header                    *string  `json:"header,omitempty"`
 	Values                    []string `json:"values,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseStructuredSnippetsInner ListCampaignAssets200ResponseStructuredSnippetsInner
 
 // NewListCampaignAssets200ResponseStructuredSnippetsInner instantiates a new ListCampaignAssets200ResponseStructuredSnippetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListCampaignAssets200ResponseStructuredSnippetsInner) ToMap() (map[strin
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseStructuredSnippetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseStructuredSnippetsInner := _ListCampaignAssets200ResponseStructuredSnippetsInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseStructuredSnippetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseStructuredSnippetsInner(varListCampaignAssets200ResponseStructuredSnippetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "campaignAssetResourceName")
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseStructuredSnippetsInner struct {

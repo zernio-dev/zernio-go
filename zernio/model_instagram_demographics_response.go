@@ -28,9 +28,12 @@ type InstagramDemographicsResponse struct {
 	// The timeframe used for demographic data
 	Timeframe *string `json:"timeframe,omitempty"`
 	// Object keyed by breakdown dimension (age, city, country, gender)
-	Demographics map[string][]GetTikTokDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
-	Note         *string                                                             `json:"note,omitempty"`
+	Demographics         map[string][]GetTikTokDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
+	Note                 *string                                                             `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramDemographicsResponse InstagramDemographicsResponse
 
 // NewInstagramDemographicsResponse instantiates a new InstagramDemographicsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -304,7 +307,39 @@ func (o InstagramDemographicsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramDemographicsResponse) UnmarshalJSON(data []byte) (err error) {
+	varInstagramDemographicsResponse := _InstagramDemographicsResponse{}
+
+	err = json.Unmarshal(data, &varInstagramDemographicsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramDemographicsResponse(varInstagramDemographicsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "timeframe")
+		delete(additionalProperties, "demographics")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramDemographicsResponse struct {

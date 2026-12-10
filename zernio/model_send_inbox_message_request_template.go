@@ -23,9 +23,12 @@ type SendInboxMessageRequestTemplate struct {
 	// Template type. Required for Instagram/Facebook generic templates; ignored on WhatsApp.
 	Type *string `json:"type,omitempty"`
 	// Facebook only. Aspect ratio Messenger renders element images at: horizontal (1.91:1, default) or square (1:1). A 400 on Instagram.
-	ImageAspectRatio *string                                        `json:"imageAspectRatio,omitempty"`
-	Elements         []SendInboxMessageRequestTemplateElementsInner `json:"elements,omitempty"`
+	ImageAspectRatio     *string                                        `json:"imageAspectRatio,omitempty"`
+	Elements             []SendInboxMessageRequestTemplateElementsInner `json:"elements,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestTemplate SendInboxMessageRequestTemplate
 
 // NewSendInboxMessageRequestTemplate instantiates a new SendInboxMessageRequestTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o SendInboxMessageRequestTemplate) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Elements) {
 		toSerialize["elements"] = o.Elements
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestTemplate) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestTemplate := _SendInboxMessageRequestTemplate{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestTemplate(varSendInboxMessageRequestTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "imageAspectRatio")
+		delete(additionalProperties, "elements")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestTemplate struct {

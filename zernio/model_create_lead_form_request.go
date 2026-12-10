@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -60,6 +59,7 @@ type CreateLeadFormRequest struct {
 	// Deprecated
 	IsOptimizedForQuality *bool                                      `json:"isOptimizedForQuality,omitempty"`
 	PlatformSpecificData  *CreateLeadFormRequestPlatformSpecificData `json:"platformSpecificData,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreateLeadFormRequest CreateLeadFormRequest
@@ -654,6 +654,11 @@ func (o CreateLeadFormRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformSpecificData) {
 		toSerialize["platformSpecificData"] = o.PlatformSpecificData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -683,15 +688,35 @@ func (o *CreateLeadFormRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateLeadFormRequest := _CreateLeadFormRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateLeadFormRequest)
+	err = json.Unmarshal(data, &varCreateLeadFormRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateLeadFormRequest(varCreateLeadFormRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "questions")
+		delete(additionalProperties, "privacyPolicyUrl")
+		delete(additionalProperties, "privacyPolicyLinkText")
+		delete(additionalProperties, "followUpActionUrl")
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "thankYouTitle")
+		delete(additionalProperties, "thankYouBody")
+		delete(additionalProperties, "thankYouButtonText")
+		delete(additionalProperties, "thankYouButtonType")
+		delete(additionalProperties, "thankYouWebsiteUrl")
+		delete(additionalProperties, "isOptimizedForQuality")
+		delete(additionalProperties, "platformSpecificData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

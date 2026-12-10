@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AdRuleActionOneOfSendInnerOneOf1 struct {
 	// A connected Gmail, Outlook or IMAP mailbox with email access.
 	AccountId string `json:"accountId"`
 	// The address that receives the alert, sent as a new email from that mailbox.
-	To string `json:"to"`
+	To                   string `json:"to"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActionOneOfSendInnerOneOf1 AdRuleActionOneOfSendInnerOneOf1
@@ -109,6 +109,11 @@ func (o AdRuleActionOneOfSendInnerOneOf1) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["to"] = o.To
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *AdRuleActionOneOfSendInnerOneOf1) UnmarshalJSON(data []byte) (err error
 
 	varAdRuleActionOneOfSendInnerOneOf1 := _AdRuleActionOneOfSendInnerOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActionOneOfSendInnerOneOf1)
+	err = json.Unmarshal(data, &varAdRuleActionOneOfSendInnerOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActionOneOfSendInnerOneOf1(varAdRuleActionOneOfSendInnerOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -33,8 +33,11 @@ type GetPageWebhookSubscription200Response struct {
 	// Instagram accounts only. Id of the subscription record on Meta; null when there is none.
 	SubscriptionId NullableString `json:"subscriptionId,omitempty"`
 	// Instagram accounts only. Webhook fields Zernio expects that Meta did not subscribe.
-	MissingFields []string `json:"missingFields,omitempty"`
+	MissingFields        []string `json:"missingFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPageWebhookSubscription200Response GetPageWebhookSubscription200Response
 
 // NewGetPageWebhookSubscription200Response instantiates a new GetPageWebhookSubscription200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -365,7 +368,40 @@ func (o GetPageWebhookSubscription200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.MissingFields) {
 		toSerialize["missingFields"] = o.MissingFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPageWebhookSubscription200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPageWebhookSubscription200Response := _GetPageWebhookSubscription200Response{}
+
+	err = json.Unmarshal(data, &varGetPageWebhookSubscription200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPageWebhookSubscription200Response(varGetPageWebhookSubscription200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "appSubscribed")
+		delete(additionalProperties, "leadgen")
+		delete(additionalProperties, "subscribedFields")
+		delete(additionalProperties, "warning")
+		delete(additionalProperties, "instagramUserId")
+		delete(additionalProperties, "subscriptionId")
+		delete(additionalProperties, "missingFields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPageWebhookSubscription200Response struct {

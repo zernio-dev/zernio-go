@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpdateFileRequest{}
 
 // UpdateFileRequest struct for UpdateFileRequest
 type UpdateFileRequest struct {
-	AccountId string  `json:"accountId"`
-	Name      *string `json:"name,omitempty"`
-	ParentId  *string `json:"parentId,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Name                 *string `json:"name,omitempty"`
+	ParentId             *string `json:"parentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateFileRequest UpdateFileRequest
@@ -152,6 +152,11 @@ func (o UpdateFileRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ParentId) {
 		toSerialize["parentId"] = o.ParentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *UpdateFileRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateFileRequest := _UpdateFileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateFileRequest)
+	err = json.Unmarshal(data, &varUpdateFileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateFileRequest(varUpdateFileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "parentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

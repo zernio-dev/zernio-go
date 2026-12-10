@@ -22,8 +22,11 @@ var _ MappedNullable = &UpdateBlogRequest{}
 type UpdateBlogRequest struct {
 	Title *string `json:"title,omitempty"`
 	// URL slug. Changing it changes the blog URL on the store.
-	Handle *string `json:"handle,omitempty"`
+	Handle               *string `json:"handle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBlogRequest UpdateBlogRequest
 
 // NewUpdateBlogRequest instantiates a new UpdateBlogRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o UpdateBlogRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Handle) {
 		toSerialize["handle"] = o.Handle
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBlogRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBlogRequest := _UpdateBlogRequest{}
+
+	err = json.Unmarshal(data, &varUpdateBlogRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBlogRequest(varUpdateBlogRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBlogRequest struct {

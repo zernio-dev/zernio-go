@@ -61,109 +61,50 @@ func RetainerAsCreatorPortalEconomics(v *Retainer) CreatorPortalEconomics {
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreatorPortalEconomics) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into CPM
-	err = newStrictDecoder(data).Decode(&dst.CPM)
-	if err == nil {
-		jsonCPM, _ := json.Marshal(dst.CPM)
-		if string(jsonCPM) == "{}" { // empty struct
-			dst.CPM = nil
-		} else {
-			if err = validator.Validate(dst.CPM); err != nil {
-				dst.CPM = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CPM, validator.Validate),
+		fitVariant(data, &dst.CreatorPortalEconomicsOneOf, validator.Validate),
+		fitVariant(data, &dst.PerPost, validator.Validate),
+		fitVariant(data, &dst.Pool, validator.Validate),
+		fitVariant(data, &dst.Retainer, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.CPM = nil
 	}
-
-	// try to unmarshal data into CreatorPortalEconomicsOneOf
-	err = newStrictDecoder(data).Decode(&dst.CreatorPortalEconomicsOneOf)
-	if err == nil {
-		jsonCreatorPortalEconomicsOneOf, _ := json.Marshal(dst.CreatorPortalEconomicsOneOf)
-		if string(jsonCreatorPortalEconomicsOneOf) == "{}" { // empty struct
-			dst.CreatorPortalEconomicsOneOf = nil
-		} else {
-			if err = validator.Validate(dst.CreatorPortalEconomicsOneOf); err != nil {
-				dst.CreatorPortalEconomicsOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorPortalEconomicsOneOf = nil
 	}
-
-	// try to unmarshal data into PerPost
-	err = newStrictDecoder(data).Decode(&dst.PerPost)
-	if err == nil {
-		jsonPerPost, _ := json.Marshal(dst.PerPost)
-		if string(jsonPerPost) == "{}" { // empty struct
-			dst.PerPost = nil
-		} else {
-			if err = validator.Validate(dst.PerPost); err != nil {
-				dst.PerPost = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.PerPost = nil
 	}
-
-	// try to unmarshal data into Pool
-	err = newStrictDecoder(data).Decode(&dst.Pool)
-	if err == nil {
-		jsonPool, _ := json.Marshal(dst.Pool)
-		if string(jsonPool) == "{}" { // empty struct
-			dst.Pool = nil
-		} else {
-			if err = validator.Validate(dst.Pool); err != nil {
-				dst.Pool = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Pool = nil
 	}
-
-	// try to unmarshal data into Retainer
-	err = newStrictDecoder(data).Decode(&dst.Retainer)
-	if err == nil {
-		jsonRetainer, _ := json.Marshal(dst.Retainer)
-		if string(jsonRetainer) == "{}" { // empty struct
-			dst.Retainer = nil
-		} else {
-			if err = validator.Validate(dst.Retainer); err != nil {
-				dst.Retainer = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Retainer = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.CPM = nil
-		dst.CreatorPortalEconomicsOneOf = nil
-		dst.PerPost = nil
-		dst.Pool = nil
-		dst.Retainer = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreatorPortalEconomics)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreatorPortalEconomics)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

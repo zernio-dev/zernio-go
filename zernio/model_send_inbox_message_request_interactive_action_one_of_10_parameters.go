@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type SendInboxMessageRequestInteractiveActionOneOf10Parameters struct {
 	// Optional list of the recipient's previously saved addresses to offer as quick picks.
 	SavedAddresses []map[string]interface{} `json:"saved_addresses,omitempty"`
 	// Optional per-field error messages to show when re-prompting after a failed validation.
-	ValidationErrors map[string]string `json:"validation_errors,omitempty"`
+	ValidationErrors     map[string]string `json:"validation_errors,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf10Parameters SendInboxMessageRequestInteractiveActionOneOf10Parameters
@@ -192,6 +192,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf10Parameters) ToMap() (map[
 	if !IsNil(o.ValidationErrors) {
 		toSerialize["validation_errors"] = o.ValidationErrors
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf10Parameters) UnmarshalJSO
 
 	varSendInboxMessageRequestInteractiveActionOneOf10Parameters := _SendInboxMessageRequestInteractiveActionOneOf10Parameters{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf10Parameters)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf10Parameters)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf10Parameters(varSendInboxMessageRequestInteractiveActionOneOf10Parameters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "saved_addresses")
+		delete(additionalProperties, "validation_errors")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateSharedBudget201Response{}
 
 // CreateSharedBudget201Response struct for CreateSharedBudget201Response
 type CreateSharedBudget201Response struct {
-	Budget *CreateBidStrategy201ResponseStrategy `json:"budget,omitempty"`
+	Budget               *CreateBidStrategy201ResponseStrategy `json:"budget,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateSharedBudget201Response CreateSharedBudget201Response
 
 // NewCreateSharedBudget201Response instantiates a new CreateSharedBudget201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateSharedBudget201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Budget) {
 		toSerialize["budget"] = o.Budget
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateSharedBudget201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateSharedBudget201Response := _CreateSharedBudget201Response{}
+
+	err = json.Unmarshal(data, &varCreateSharedBudget201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSharedBudget201Response(varCreateSharedBudget201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "budget")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateSharedBudget201Response struct {

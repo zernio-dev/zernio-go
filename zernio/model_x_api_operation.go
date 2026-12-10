@@ -32,8 +32,11 @@ type XApiOperation struct {
 	// Tier key derived from `pricePerCallUsd` (e.g. `x_api_005` for $0.005, `x_api_200` for $0.200). Useful for grouping operations by price in dashboards.
 	Tier *string `json:"tier,omitempty"`
 	// Zernio platform methods that emit this operation, with their metering rule.
-	TriggeredBy []XApiOperationTriggeredByInner `json:"triggeredBy,omitempty"`
+	TriggeredBy          []XApiOperationTriggeredByInner `json:"triggeredBy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _XApiOperation XApiOperation
 
 // NewXApiOperation instantiates a new XApiOperation object
 // This constructor will assign default values to properties that have it defined,
@@ -307,7 +310,39 @@ func (o XApiOperation) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TriggeredBy) {
 		toSerialize["triggeredBy"] = o.TriggeredBy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *XApiOperation) UnmarshalJSON(data []byte) (err error) {
+	varXApiOperation := _XApiOperation{}
+
+	err = json.Unmarshal(data, &varXApiOperation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = XApiOperation(varXApiOperation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "eventType")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "pricePerCallUsd")
+		delete(additionalProperties, "pricePerCallCents")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "triggeredBy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableXApiOperation struct {

@@ -32,8 +32,11 @@ type SearchAvailablePhoneNumbers200Response struct {
 	// Keyless calls only: a claim for any number matching this search's country, type and area.
 	ClaimId *string `json:"claimId,omitempty"`
 	// Keyless calls only: signup link for any number matching this search.
-	ClaimUrl *string `json:"claimUrl,omitempty"`
+	ClaimUrl             *string `json:"claimUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchAvailablePhoneNumbers200Response SearchAvailablePhoneNumbers200Response
 
 // NewSearchAvailablePhoneNumbers200Response instantiates a new SearchAvailablePhoneNumbers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -353,7 +356,40 @@ func (o SearchAvailablePhoneNumbers200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.ClaimUrl) {
 		toSerialize["claimUrl"] = o.ClaimUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchAvailablePhoneNumbers200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchAvailablePhoneNumbers200Response := _SearchAvailablePhoneNumbers200Response{}
+
+	err = json.Unmarshal(data, &varSearchAvailablePhoneNumbers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAvailablePhoneNumbers200Response(varSearchAvailablePhoneNumbers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "requireSms")
+		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "masked")
+		delete(additionalProperties, "near")
+		delete(additionalProperties, "claimId")
+		delete(additionalProperties, "claimUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchAvailablePhoneNumbers200Response struct {

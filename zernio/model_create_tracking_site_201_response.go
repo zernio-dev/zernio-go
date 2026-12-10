@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateTrackingSite201Response{}
 
 // CreateTrackingSite201Response struct for CreateTrackingSite201Response
 type CreateTrackingSite201Response struct {
-	Site *TrackingSite `json:"site,omitempty"`
+	Site                 *TrackingSite `json:"site,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateTrackingSite201Response CreateTrackingSite201Response
 
 // NewCreateTrackingSite201Response instantiates a new CreateTrackingSite201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateTrackingSite201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Site) {
 		toSerialize["site"] = o.Site
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateTrackingSite201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateTrackingSite201Response := _CreateTrackingSite201Response{}
+
+	err = json.Unmarshal(data, &varCreateTrackingSite201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateTrackingSite201Response(varCreateTrackingSite201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "site")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateTrackingSite201Response struct {

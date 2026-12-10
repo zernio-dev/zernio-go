@@ -28,8 +28,11 @@ type GetEventsOverview200ResponseEventNamesInner struct {
 	// Website copies today.
 	WebsiteToday *int32 `json:"websiteToday,omitempty"`
 	// Server copies today.
-	ServerToday *int32 `json:"serverToday,omitempty"`
+	ServerToday          *int32 `json:"serverToday,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponseEventNamesInner GetEventsOverview200ResponseEventNamesInner
 
 // NewGetEventsOverview200ResponseEventNamesInner instantiates a new GetEventsOverview200ResponseEventNamesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o GetEventsOverview200ResponseEventNamesInner) ToMap() (map[string]interfa
 	if !IsNil(o.ServerToday) {
 		toSerialize["serverToday"] = o.ServerToday
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponseEventNamesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponseEventNamesInner := _GetEventsOverview200ResponseEventNamesInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponseEventNamesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponseEventNamesInner(varGetEventsOverview200ResponseEventNamesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "serverSources")
+		delete(additionalProperties, "fromWebsite")
+		delete(additionalProperties, "websiteToday")
+		delete(additionalProperties, "serverToday")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponseEventNamesInner struct {

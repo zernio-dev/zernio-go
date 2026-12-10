@@ -23,8 +23,11 @@ type WebhookPayloadWorkflowRunTrigger struct {
 	// The trigger node type, e.g. inbound_message (the default when the node sets none). Null when the workflow was deleted while the run was live.
 	Type NullableString `json:"type,omitempty"`
 	// The inbound message that started the run, when there was one.
-	Text *string `json:"text,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadWorkflowRunTrigger WebhookPayloadWorkflowRunTrigger
 
 // NewWebhookPayloadWorkflowRunTrigger instantiates a new WebhookPayloadWorkflowRunTrigger object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o WebhookPayloadWorkflowRunTrigger) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadWorkflowRunTrigger) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadWorkflowRunTrigger := _WebhookPayloadWorkflowRunTrigger{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadWorkflowRunTrigger)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadWorkflowRunTrigger(varWebhookPayloadWorkflowRunTrigger)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadWorkflowRunTrigger struct {

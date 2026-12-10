@@ -23,8 +23,11 @@ type GetInboxUnreadCount200ResponseMeta struct {
 	// Connected messaging accounts the count covers
 	AccountsQueried *int32 `json:"accountsQueried,omitempty"`
 	// Connected accounts that were not counted: their platform does not support direct messages, or the account is not enabled for them
-	AccountsSkipped []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
+	AccountsSkipped      []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxUnreadCount200ResponseMeta GetInboxUnreadCount200ResponseMeta
 
 // NewGetInboxUnreadCount200ResponseMeta instantiates a new GetInboxUnreadCount200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetInboxUnreadCount200ResponseMeta) ToMap() (map[string]interface{}, err
 	if !IsNil(o.AccountsSkipped) {
 		toSerialize["accountsSkipped"] = o.AccountsSkipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxUnreadCount200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxUnreadCount200ResponseMeta := _GetInboxUnreadCount200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varGetInboxUnreadCount200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxUnreadCount200ResponseMeta(varGetInboxUnreadCount200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountsQueried")
+		delete(additionalProperties, "accountsSkipped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxUnreadCount200ResponseMeta struct {

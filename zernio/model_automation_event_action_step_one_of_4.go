@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &AutomationEventActionStepOneOf4{}
 
 // AutomationEventActionStepOneOf4 Adds a tag to the person's contact, or removes it. Skipped when the person is not a contact yet.
 type AutomationEventActionStepOneOf4 struct {
-	Id     *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
-	Type   string  `json:"type"`
-	Action string  `json:"action"`
-	Tag    string  `json:"tag"`
+	Id                   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
+	Type                 string  `json:"type"`
+	Action               string  `json:"action"`
+	Tag                  string  `json:"tag"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationEventActionStepOneOf4 AutomationEventActionStepOneOf4
@@ -170,6 +170,11 @@ func (o AutomationEventActionStepOneOf4) ToMap() (map[string]interface{}, error)
 	toSerialize["type"] = o.Type
 	toSerialize["action"] = o.Action
 	toSerialize["tag"] = o.Tag
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *AutomationEventActionStepOneOf4) UnmarshalJSON(data []byte) (err error)
 
 	varAutomationEventActionStepOneOf4 := _AutomationEventActionStepOneOf4{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationEventActionStepOneOf4)
+	err = json.Unmarshal(data, &varAutomationEventActionStepOneOf4)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationEventActionStepOneOf4(varAutomationEventActionStepOneOf4)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "tag")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

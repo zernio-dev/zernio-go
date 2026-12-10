@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type CampaignParticipantAccountsInner struct {
 	// Null when the account is no longer active on the creator profile.
 	Platform NullableString `json:"platform"`
 	// The handle on the platform; null when the account is no longer active.
-	Username NullableString `json:"username"`
+	Username             NullableString `json:"username"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignParticipantAccountsInner CampaignParticipantAccountsInner
@@ -170,6 +170,11 @@ func (o CampaignParticipantAccountsInner) ToMap() (map[string]interface{}, error
 	toSerialize["verifiedAt"] = o.VerifiedAt.Get()
 	toSerialize["platform"] = o.Platform.Get()
 	toSerialize["username"] = o.Username.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *CampaignParticipantAccountsInner) UnmarshalJSON(data []byte) (err error
 
 	varCampaignParticipantAccountsInner := _CampaignParticipantAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignParticipantAccountsInner)
+	err = json.Unmarshal(data, &varCampaignParticipantAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignParticipantAccountsInner(varCampaignParticipantAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "verifiedAt")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

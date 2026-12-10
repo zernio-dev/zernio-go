@@ -66,8 +66,11 @@ type CommerceOrder struct {
 	// One entry per tracking number. A shipment without tracking still has one entry, with the tracking fields null. Always empty on WooCommerce.
 	Fulfillments []CommerceOrderFulfillmentsInner `json:"fulfillments,omitempty"`
 	// Platform-only fields. Null when the platform has none.
-	PlatformData map[string]interface{} `json:"platformData,omitempty"`
+	PlatformData         map[string]interface{} `json:"platformData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrder CommerceOrder
 
 // NewCommerceOrder instantiates a new CommerceOrder object
 // This constructor will assign default values to properties that have it defined,
@@ -1410,7 +1413,67 @@ func (o CommerceOrder) ToMap() (map[string]interface{}, error) {
 	if o.PlatformData != nil {
 		toSerialize["platformData"] = o.PlatformData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrder) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrder := _CommerceOrder{}
+
+	err = json.Unmarshal(data, &varCommerceOrder)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrder(varCommerceOrder)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "number")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "paymentStatus")
+		delete(additionalProperties, "platformPaymentStatus")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "taxesIncluded")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "paidAt")
+		delete(additionalProperties, "cancelledAt")
+		delete(additionalProperties, "cancelReason")
+		delete(additionalProperties, "subtotal")
+		delete(additionalProperties, "discountTotal")
+		delete(additionalProperties, "shippingTotal")
+		delete(additionalProperties, "taxTotal")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "refundedTotal")
+		delete(additionalProperties, "discountCodes")
+		delete(additionalProperties, "paymentMethods")
+		delete(additionalProperties, "customer")
+		delete(additionalProperties, "billingAddress")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "buyerNote")
+		delete(additionalProperties, "attribution")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "shippingLines")
+		delete(additionalProperties, "feeLines")
+		delete(additionalProperties, "taxLines")
+		delete(additionalProperties, "refunds")
+		delete(additionalProperties, "fulfillments")
+		delete(additionalProperties, "platformData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrder struct {

@@ -42,10 +42,13 @@ type GetInsightMetrics401Response struct {
 	// Email API: the request id, also in the `X-Request-Id` header. Quote it when you contact support.
 	RequestId *string `json:"requestId,omitempty"`
 	// Email API: where this `code` is documented.
-	DocsUrl *string               `json:"docsUrl,omitempty"`
-	Details *ErrorResponseDetails `json:"details,omitempty"`
-	Action  *string               `json:"action,omitempty"`
+	DocsUrl              *string               `json:"docsUrl,omitempty"`
+	Details              *ErrorResponseDetails `json:"details,omitempty"`
+	Action               *string               `json:"action,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInsightMetrics401Response GetInsightMetrics401Response
 
 // NewGetInsightMetrics401Response instantiates a new GetInsightMetrics401Response object
 // This constructor will assign default values to properties that have it defined,
@@ -564,7 +567,46 @@ func (o GetInsightMetrics401Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Action) {
 		toSerialize["action"] = o.Action
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInsightMetrics401Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInsightMetrics401Response := _GetInsightMetrics401Response{}
+
+	err = json.Unmarshal(data, &varGetInsightMetrics401Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInsightMetrics401Response(varGetInsightMetrics401Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "docUrl")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "docsUrl")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInsightMetrics401Response struct {

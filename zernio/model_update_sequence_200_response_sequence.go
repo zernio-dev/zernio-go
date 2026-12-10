@@ -21,15 +21,18 @@ var _ MappedNullable = &UpdateSequence200ResponseSequence{}
 
 // UpdateSequence200ResponseSequence struct for UpdateSequence200ResponseSequence
 type UpdateSequence200ResponseSequence struct {
-	Id                *string                  `json:"id,omitempty"`
-	Name              *string                  `json:"name,omitempty"`
-	Description       NullableString           `json:"description,omitempty"`
-	Status            *string                  `json:"status,omitempty"`
-	Steps             []map[string]interface{} `json:"steps,omitempty"`
-	ExitOnReply       *bool                    `json:"exitOnReply,omitempty"`
-	ExitOnUnsubscribe *bool                    `json:"exitOnUnsubscribe,omitempty"`
-	UpdatedAt         *time.Time               `json:"updatedAt,omitempty"`
+	Id                   *string                  `json:"id,omitempty"`
+	Name                 *string                  `json:"name,omitempty"`
+	Description          NullableString           `json:"description,omitempty"`
+	Status               *string                  `json:"status,omitempty"`
+	Steps                []map[string]interface{} `json:"steps,omitempty"`
+	ExitOnReply          *bool                    `json:"exitOnReply,omitempty"`
+	ExitOnUnsubscribe    *bool                    `json:"exitOnUnsubscribe,omitempty"`
+	UpdatedAt            *time.Time               `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateSequence200ResponseSequence UpdateSequence200ResponseSequence
 
 // NewUpdateSequence200ResponseSequence instantiates a new UpdateSequence200ResponseSequence object
 // This constructor will assign default values to properties that have it defined,
@@ -349,7 +352,40 @@ func (o UpdateSequence200ResponseSequence) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateSequence200ResponseSequence) UnmarshalJSON(data []byte) (err error) {
+	varUpdateSequence200ResponseSequence := _UpdateSequence200ResponseSequence{}
+
+	err = json.Unmarshal(data, &varUpdateSequence200ResponseSequence)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateSequence200ResponseSequence(varUpdateSequence200ResponseSequence)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "exitOnReply")
+		delete(additionalProperties, "exitOnUnsubscribe")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateSequence200ResponseSequence struct {

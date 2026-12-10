@@ -20,10 +20,13 @@ var _ MappedNullable = &ReplyToInboxReview200Response{}
 
 // ReplyToInboxReview200Response struct for ReplyToInboxReview200Response
 type ReplyToInboxReview200Response struct {
-	Status   *string                             `json:"status,omitempty"`
-	Reply    *ReplyToInboxReview200ResponseReply `json:"reply,omitempty"`
-	Platform *string                             `json:"platform,omitempty"`
+	Status               *string                             `json:"status,omitempty"`
+	Reply                *ReplyToInboxReview200ResponseReply `json:"reply,omitempty"`
+	Platform             *string                             `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplyToInboxReview200Response ReplyToInboxReview200Response
 
 // NewReplyToInboxReview200Response instantiates a new ReplyToInboxReview200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ReplyToInboxReview200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplyToInboxReview200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplyToInboxReview200Response := _ReplyToInboxReview200Response{}
+
+	err = json.Unmarshal(data, &varReplyToInboxReview200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplyToInboxReview200Response(varReplyToInboxReview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reply")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplyToInboxReview200Response struct {

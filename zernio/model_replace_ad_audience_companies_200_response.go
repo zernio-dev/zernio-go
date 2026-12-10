@@ -22,8 +22,11 @@ var _ MappedNullable = &ReplaceAdAudienceCompanies200Response{}
 type ReplaceAdAudienceCompanies200Response struct {
 	Message *string `json:"message,omitempty"`
 	// Rows sent to LinkedIn. Matching happens asynchronously, so this is not the matched company count.
-	NumReceived *int32 `json:"numReceived,omitempty"`
+	NumReceived          *int32 `json:"numReceived,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplaceAdAudienceCompanies200Response ReplaceAdAudienceCompanies200Response
 
 // NewReplaceAdAudienceCompanies200Response instantiates a new ReplaceAdAudienceCompanies200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ReplaceAdAudienceCompanies200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.NumReceived) {
 		toSerialize["numReceived"] = o.NumReceived
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplaceAdAudienceCompanies200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplaceAdAudienceCompanies200Response := _ReplaceAdAudienceCompanies200Response{}
+
+	err = json.Unmarshal(data, &varReplaceAdAudienceCompanies200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplaceAdAudienceCompanies200Response(varReplaceAdAudienceCompanies200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "numReceived")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplaceAdAudienceCompanies200Response struct {

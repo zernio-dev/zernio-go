@@ -33,7 +33,10 @@ type CommerceOrderFulfillmentsInner struct {
 	EstimatedDeliveryAt    NullableTime   `json:"estimatedDeliveryAt,omitempty"`
 	InTransitAt            NullableTime   `json:"inTransitAt,omitempty"`
 	DeliveredAt            NullableTime   `json:"deliveredAt,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _CommerceOrderFulfillmentsInner CommerceOrderFulfillmentsInner
 
 // NewCommerceOrderFulfillmentsInner instantiates a new CommerceOrderFulfillmentsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -465,7 +468,41 @@ func (o CommerceOrderFulfillmentsInner) ToMap() (map[string]interface{}, error) 
 	if o.DeliveredAt.IsSet() {
 		toSerialize["deliveredAt"] = o.DeliveredAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderFulfillmentsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderFulfillmentsInner := _CommerceOrderFulfillmentsInner{}
+
+	err = json.Unmarshal(data, &varCommerceOrderFulfillmentsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderFulfillmentsInner(varCommerceOrderFulfillmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "carrierName")
+		delete(additionalProperties, "trackingNumber")
+		delete(additionalProperties, "trackingUrl")
+		delete(additionalProperties, "deliveryStatus")
+		delete(additionalProperties, "platformDeliveryStatus")
+		delete(additionalProperties, "estimatedDeliveryAt")
+		delete(additionalProperties, "inTransitAt")
+		delete(additionalProperties, "deliveredAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderFulfillmentsInner struct {

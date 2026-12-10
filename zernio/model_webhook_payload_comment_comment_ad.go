@@ -29,8 +29,11 @@ type WebhookPayloadCommentCommentAd struct {
 	// Facebook only. The parent post's promotion_status as the Graph API returns it, for example \"active\" (organic post currently boosted). Ad dark posts usually report \"inactive\" and sometimes \"ineligible\", so use isDarkPost, not this value, to tell an ad comment apart.
 	PromotionStatus *string `json:"promotionStatus,omitempty"`
 	// Facebook only: true when the post is an unpublished ad creative (dark post), false for a boosted organic post.
-	IsDarkPost *bool `json:"isDarkPost,omitempty"`
+	IsDarkPost           *bool `json:"isDarkPost,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommentCommentAd WebhookPayloadCommentCommentAd
 
 // NewWebhookPayloadCommentCommentAd instantiates a new WebhookPayloadCommentCommentAd object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o WebhookPayloadCommentCommentAd) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.IsDarkPost) {
 		toSerialize["isDarkPost"] = o.IsDarkPost
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommentCommentAd) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommentCommentAd := _WebhookPayloadCommentCommentAd{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommentCommentAd)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommentCommentAd(varWebhookPayloadCommentCommentAd)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "originalMediaId")
+		delete(additionalProperties, "promotionStatus")
+		delete(additionalProperties, "isDarkPost")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommentCommentAd struct {

@@ -28,8 +28,11 @@ type AdLeadAttribution struct {
 	// The page the form was submitted on.
 	SourceUrl *string `json:"sourceUrl,omitempty"`
 	// The tracked website, for a website form lead.
-	SiteId *string `json:"siteId,omitempty"`
+	SiteId               *string `json:"siteId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdLeadAttribution AdLeadAttribution
 
 // NewAdLeadAttribution instantiates a new AdLeadAttribution object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o AdLeadAttribution) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SiteId) {
 		toSerialize["siteId"] = o.SiteId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdLeadAttribution) UnmarshalJSON(data []byte) (err error) {
+	varAdLeadAttribution := _AdLeadAttribution{}
+
+	err = json.Unmarshal(data, &varAdLeadAttribution)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdLeadAttribution(varAdLeadAttribution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "clickIds")
+		delete(additionalProperties, "utm")
+		delete(additionalProperties, "visitorId")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "siteId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdLeadAttribution struct {

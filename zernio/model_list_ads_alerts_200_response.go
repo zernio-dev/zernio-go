@@ -20,9 +20,12 @@ var _ MappedNullable = &ListAdsAlerts200Response{}
 
 // ListAdsAlerts200Response struct for ListAdsAlerts200Response
 type ListAdsAlerts200Response struct {
-	Alerts []AdsAlert                      `json:"alerts,omitempty"`
-	Counts *ListAdsAlerts200ResponseCounts `json:"counts,omitempty"`
+	Alerts               []AdsAlert                      `json:"alerts,omitempty"`
+	Counts               *ListAdsAlerts200ResponseCounts `json:"counts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdsAlerts200Response ListAdsAlerts200Response
 
 // NewListAdsAlerts200Response instantiates a new ListAdsAlerts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListAdsAlerts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Counts) {
 		toSerialize["counts"] = o.Counts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdsAlerts200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdsAlerts200Response := _ListAdsAlerts200Response{}
+
+	err = json.Unmarshal(data, &varListAdsAlerts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdsAlerts200Response(varListAdsAlerts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "alerts")
+		delete(additionalProperties, "counts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdsAlerts200Response struct {

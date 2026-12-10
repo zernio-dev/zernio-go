@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type PreflightSmsRegistrationRequest struct {
 	// Same shape as the registration `brand`.
 	Brand map[string]interface{} `json:"brand"`
 	// Same shape as the registration `campaign`.
-	Campaign           map[string]interface{} `json:"campaign"`
-	MessagingBrandName *string                `json:"messagingBrandName,omitempty"`
+	Campaign             map[string]interface{} `json:"campaign"`
+	MessagingBrandName   *string                `json:"messagingBrandName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PreflightSmsRegistrationRequest PreflightSmsRegistrationRequest
@@ -208,6 +208,11 @@ func (o PreflightSmsRegistrationRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.MessagingBrandName) {
 		toSerialize["messagingBrandName"] = o.MessagingBrandName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -237,15 +242,24 @@ func (o *PreflightSmsRegistrationRequest) UnmarshalJSON(data []byte) (err error)
 
 	varPreflightSmsRegistrationRequest := _PreflightSmsRegistrationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPreflightSmsRegistrationRequest)
+	err = json.Unmarshal(data, &varPreflightSmsRegistrationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PreflightSmsRegistrationRequest(varPreflightSmsRegistrationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registrationType")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "messagingBrandName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

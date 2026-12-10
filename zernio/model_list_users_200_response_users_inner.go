@@ -29,8 +29,11 @@ type ListUsers200ResponseUsersInner struct {
 	ProfileAccess []string   `json:"profileAccess,omitempty"`
 	CreatedAt     *time.Time `json:"createdAt,omitempty"`
 	// Last sign-in, stamped at most once an hour, so it is accurate to within an hour rather than to the exact session. Omitted for members with no recorded sign-in since the field shipped, which does not mean they never signed in.
-	LastLoginAt *time.Time `json:"lastLoginAt,omitempty"`
+	LastLoginAt          *time.Time `json:"lastLoginAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListUsers200ResponseUsersInner ListUsers200ResponseUsersInner
 
 // NewListUsers200ResponseUsersInner instantiates a new ListUsers200ResponseUsersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -339,7 +342,40 @@ func (o ListUsers200ResponseUsersInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.LastLoginAt) {
 		toSerialize["lastLoginAt"] = o.LastLoginAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListUsers200ResponseUsersInner) UnmarshalJSON(data []byte) (err error) {
+	varListUsers200ResponseUsersInner := _ListUsers200ResponseUsersInner{}
+
+	err = json.Unmarshal(data, &varListUsers200ResponseUsersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListUsers200ResponseUsersInner(varListUsers200ResponseUsersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "isRoot")
+		delete(additionalProperties, "profileAccess")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "lastLoginAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListUsers200ResponseUsersInner struct {

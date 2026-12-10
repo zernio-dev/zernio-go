@@ -23,8 +23,11 @@ type EndVoiceCall200Response struct {
 	Success *bool   `json:"success,omitempty"`
 	CallId  *string `json:"callId,omitempty"`
 	// `ending` when a hangup was issued; otherwise the call's current status.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EndVoiceCall200Response EndVoiceCall200Response
 
 // NewEndVoiceCall200Response instantiates a new EndVoiceCall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o EndVoiceCall200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EndVoiceCall200Response) UnmarshalJSON(data []byte) (err error) {
+	varEndVoiceCall200Response := _EndVoiceCall200Response{}
+
+	err = json.Unmarshal(data, &varEndVoiceCall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EndVoiceCall200Response(varEndVoiceCall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "callId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEndVoiceCall200Response struct {

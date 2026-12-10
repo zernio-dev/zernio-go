@@ -21,8 +21,11 @@ var _ MappedNullable = &CreateVoiceWebInboundSessionRequest{}
 // CreateVoiceWebInboundSessionRequest struct for CreateVoiceWebInboundSessionRequest
 type CreateVoiceWebInboundSessionRequest struct {
 	// The phone number to ring this browser for (the `id` from GET /v1/phone-numbers). Required with an API key or OAuth token.
-	PhoneNumberId *string `json:"phoneNumberId,omitempty"`
+	PhoneNumberId        *string `json:"phoneNumberId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateVoiceWebInboundSessionRequest CreateVoiceWebInboundSessionRequest
 
 // NewCreateVoiceWebInboundSessionRequest instantiates a new CreateVoiceWebInboundSessionRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o CreateVoiceWebInboundSessionRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.PhoneNumberId) {
 		toSerialize["phoneNumberId"] = o.PhoneNumberId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateVoiceWebInboundSessionRequest) UnmarshalJSON(data []byte) (err error) {
+	varCreateVoiceWebInboundSessionRequest := _CreateVoiceWebInboundSessionRequest{}
+
+	err = json.Unmarshal(data, &varCreateVoiceWebInboundSessionRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateVoiceWebInboundSessionRequest(varCreateVoiceWebInboundSessionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumberId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateVoiceWebInboundSessionRequest struct {

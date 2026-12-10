@@ -25,12 +25,15 @@ type ListWhatsAppAccountEvents200ResponseEventsInner struct {
 	// WhatsApp account the event belongs to
 	AccountId *string `json:"accountId,omitempty"`
 	// Event kind, e.g. template_approved, template_rejected, account_restricted, account_disconnected
-	Type      *string        `json:"type,omitempty"`
-	Severity  *string        `json:"severity,omitempty"`
-	Title     *string        `json:"title,omitempty"`
-	Detail    NullableString `json:"detail,omitempty"`
-	CreatedAt *time.Time     `json:"createdAt,omitempty"`
+	Type                 *string        `json:"type,omitempty"`
+	Severity             *string        `json:"severity,omitempty"`
+	Title                *string        `json:"title,omitempty"`
+	Detail               NullableString `json:"detail,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppAccountEvents200ResponseEventsInner ListWhatsAppAccountEvents200ResponseEventsInner
 
 // NewListWhatsAppAccountEvents200ResponseEventsInner instantiates a new ListWhatsAppAccountEvents200ResponseEventsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -315,7 +318,39 @@ func (o ListWhatsAppAccountEvents200ResponseEventsInner) ToMap() (map[string]int
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppAccountEvents200ResponseEventsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppAccountEvents200ResponseEventsInner := _ListWhatsAppAccountEvents200ResponseEventsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppAccountEvents200ResponseEventsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppAccountEvents200ResponseEventsInner(varListWhatsAppAccountEvents200ResponseEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppAccountEvents200ResponseEventsInner struct {

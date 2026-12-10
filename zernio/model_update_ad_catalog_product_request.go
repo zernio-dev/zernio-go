@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpdateAdCatalogProductRequest{}
 
 // UpdateAdCatalogProductRequest struct for UpdateAdCatalogProductRequest
 type UpdateAdCatalogProductRequest struct {
-	AccountId        string                  `json:"accountId"`
-	CatalogAccountId *string                 `json:"catalogAccountId,omitempty"`
-	Product          MetaCatalogProductInput `json:"product"`
+	AccountId            string                  `json:"accountId"`
+	CatalogAccountId     *string                 `json:"catalogAccountId,omitempty"`
+	Product              MetaCatalogProductInput `json:"product"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdCatalogProductRequest UpdateAdCatalogProductRequest
@@ -143,6 +143,11 @@ func (o UpdateAdCatalogProductRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["catalogAccountId"] = o.CatalogAccountId
 	}
 	toSerialize["product"] = o.Product
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *UpdateAdCatalogProductRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdCatalogProductRequest := _UpdateAdCatalogProductRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdCatalogProductRequest)
+	err = json.Unmarshal(data, &varUpdateAdCatalogProductRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdCatalogProductRequest(varUpdateAdCatalogProductRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "product")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

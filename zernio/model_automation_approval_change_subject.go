@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationApprovalChangeSubject{}
 
 // AutomationApprovalChangeSubject struct for AutomationApprovalChangeSubject
 type AutomationApprovalChangeSubject struct {
-	Kind string         `json:"kind"`
-	Id   string         `json:"id"`
-	Name NullableString `json:"name"`
+	Kind                 string         `json:"kind"`
+	Id                   string         `json:"id"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationApprovalChangeSubject AutomationApprovalChangeSubject
@@ -136,6 +136,11 @@ func (o AutomationApprovalChangeSubject) ToMap() (map[string]interface{}, error)
 	toSerialize["kind"] = o.Kind
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *AutomationApprovalChangeSubject) UnmarshalJSON(data []byte) (err error)
 
 	varAutomationApprovalChangeSubject := _AutomationApprovalChangeSubject{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationApprovalChangeSubject)
+	err = json.Unmarshal(data, &varAutomationApprovalChangeSubject)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationApprovalChangeSubject(varAutomationApprovalChangeSubject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &UpdateWorkspaceRequest{}
 // UpdateWorkspaceRequest struct for UpdateWorkspaceRequest
 type UpdateWorkspaceRequest struct {
 	// The new name. \"Personal\" is reserved.
-	Name string `json:"name"`
+	Name                 string `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateWorkspaceRequest UpdateWorkspaceRequest
@@ -81,6 +81,11 @@ func (o UpdateWorkspaceRequest) MarshalJSON() ([]byte, error) {
 func (o UpdateWorkspaceRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *UpdateWorkspaceRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateWorkspaceRequest := _UpdateWorkspaceRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateWorkspaceRequest)
+	err = json.Unmarshal(data, &varUpdateWorkspaceRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateWorkspaceRequest(varUpdateWorkspaceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

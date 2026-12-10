@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,6 +38,7 @@ type CreateBidStrategyRequest struct {
 	TargetRoas *float32 `json:"targetRoas,omitempty"`
 	// Required when type is TARGET_IMPRESSION_SHARE, and refused with any other type.
 	TargetImpressionShare *GoogleTargetImpressionShare `json:"targetImpressionShare,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreateBidStrategyRequest CreateBidStrategyRequest
@@ -361,6 +361,11 @@ func (o CreateBidStrategyRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TargetImpressionShare) {
 		toSerialize["targetImpressionShare"] = o.TargetImpressionShare
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -390,15 +395,28 @@ func (o *CreateBidStrategyRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateBidStrategyRequest := _CreateBidStrategyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateBidStrategyRequest)
+	err = json.Unmarshal(data, &varCreateBidStrategyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateBidStrategyRequest(varCreateBidStrategyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "targetCpa")
+		delete(additionalProperties, "targetRoas")
+		delete(additionalProperties, "targetImpressionShare")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

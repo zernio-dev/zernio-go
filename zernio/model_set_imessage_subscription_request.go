@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &SetImessageSubscriptionRequest{}
 
 // SetImessageSubscriptionRequest struct for SetImessageSubscriptionRequest
 type SetImessageSubscriptionRequest struct {
-	AccountId      string `json:"accountId"`
-	ConversationId string `json:"conversationId"`
-	Subscribed     bool   `json:"subscribed"`
+	AccountId            string `json:"accountId"`
+	ConversationId       string `json:"conversationId"`
+	Subscribed           bool   `json:"subscribed"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetImessageSubscriptionRequest SetImessageSubscriptionRequest
@@ -134,6 +134,11 @@ func (o SetImessageSubscriptionRequest) ToMap() (map[string]interface{}, error) 
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["conversationId"] = o.ConversationId
 	toSerialize["subscribed"] = o.Subscribed
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *SetImessageSubscriptionRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSetImessageSubscriptionRequest := _SetImessageSubscriptionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetImessageSubscriptionRequest)
+	err = json.Unmarshal(data, &varSetImessageSubscriptionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetImessageSubscriptionRequest(varSetImessageSubscriptionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "subscribed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -30,8 +30,11 @@ type GetAdMedia200ResponseMediaInner struct {
 	// Video length in seconds (videos only).
 	Length *float32 `json:"length,omitempty"`
 	// 0-based position for carousel children or asset_feed_spec entries.
-	Index *int32 `json:"index,omitempty"`
+	Index                *int32 `json:"index,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdMedia200ResponseMediaInner GetAdMedia200ResponseMediaInner
 
 // NewGetAdMedia200ResponseMediaInner instantiates a new GetAdMedia200ResponseMediaInner object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o GetAdMedia200ResponseMediaInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Index) {
 		toSerialize["index"] = o.Index
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdMedia200ResponseMediaInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdMedia200ResponseMediaInner := _GetAdMedia200ResponseMediaInner{}
+
+	err = json.Unmarshal(data, &varGetAdMedia200ResponseMediaInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdMedia200ResponseMediaInner(varGetAdMedia200ResponseMediaInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "length")
+		delete(additionalProperties, "index")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdMedia200ResponseMediaInner struct {

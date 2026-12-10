@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,13 +21,14 @@ var _ MappedNullable = &UpdateCommerceCollectionRequest{}
 
 // UpdateCommerceCollectionRequest struct for UpdateCommerceCollectionRequest
 type UpdateCommerceCollectionRequest struct {
-	AccountId       string                         `json:"accountId"`
-	Title           *string                        `json:"title,omitempty"`
-	DescriptionHtml *string                        `json:"descriptionHtml,omitempty"`
-	Handle          *string                        `json:"handle,omitempty"`
-	SortOrder       *string                        `json:"sortOrder,omitempty"`
-	Seo             *CreateBlogArticleRequestSeo   `json:"seo,omitempty"`
-	Image           *CreateBlogArticleRequestImage `json:"image,omitempty"`
+	AccountId            string                         `json:"accountId"`
+	Title                *string                        `json:"title,omitempty"`
+	DescriptionHtml      *string                        `json:"descriptionHtml,omitempty"`
+	Handle               *string                        `json:"handle,omitempty"`
+	SortOrder            *string                        `json:"sortOrder,omitempty"`
+	Seo                  *CreateBlogArticleRequestSeo   `json:"seo,omitempty"`
+	Image                *CreateBlogArticleRequestImage `json:"image,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceCollectionRequest UpdateCommerceCollectionRequest
@@ -296,6 +296,11 @@ func (o UpdateCommerceCollectionRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Image) {
 		toSerialize["image"] = o.Image
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -323,15 +328,26 @@ func (o *UpdateCommerceCollectionRequest) UnmarshalJSON(data []byte) (err error)
 
 	varUpdateCommerceCollectionRequest := _UpdateCommerceCollectionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceCollectionRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceCollectionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceCollectionRequest(varUpdateCommerceCollectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "sortOrder")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "image")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

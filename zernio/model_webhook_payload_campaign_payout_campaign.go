@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &WebhookPayloadCampaignPayoutCampaign{}
 
 // WebhookPayloadCampaignPayoutCampaign struct for WebhookPayloadCampaignPayoutCampaign
 type WebhookPayloadCampaignPayoutCampaign struct {
-	Id         string `json:"id"`
-	Name       string `json:"name"`
-	Settlement string `json:"settlement"`
+	Id                   string `json:"id"`
+	Name                 string `json:"name"`
+	Settlement           string `json:"settlement"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignPayoutCampaign WebhookPayloadCampaignPayoutCampaign
@@ -134,6 +134,11 @@ func (o WebhookPayloadCampaignPayoutCampaign) ToMap() (map[string]interface{}, e
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
 	toSerialize["settlement"] = o.Settlement
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *WebhookPayloadCampaignPayoutCampaign) UnmarshalJSON(data []byte) (err e
 
 	varWebhookPayloadCampaignPayoutCampaign := _WebhookPayloadCampaignPayoutCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignPayoutCampaign)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignPayoutCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignPayoutCampaign(varWebhookPayloadCampaignPayoutCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "settlement")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

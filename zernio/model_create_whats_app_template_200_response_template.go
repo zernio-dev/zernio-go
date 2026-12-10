@@ -28,7 +28,10 @@ type CreateWhatsAppTemplate200ResponseTemplate struct {
 	Language *string `json:"language,omitempty"`
 	// Echoed when supplied on the request.
 	MessageSendTtlSeconds *int32 `json:"message_send_ttl_seconds,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _CreateWhatsAppTemplate200ResponseTemplate CreateWhatsAppTemplate200ResponseTemplate
 
 // NewCreateWhatsAppTemplate200ResponseTemplate instantiates a new CreateWhatsAppTemplate200ResponseTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o CreateWhatsAppTemplate200ResponseTemplate) ToMap() (map[string]interface
 	if !IsNil(o.MessageSendTtlSeconds) {
 		toSerialize["message_send_ttl_seconds"] = o.MessageSendTtlSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppTemplate200ResponseTemplate) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppTemplate200ResponseTemplate := _CreateWhatsAppTemplate200ResponseTemplate{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppTemplate200ResponseTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppTemplate200ResponseTemplate(varCreateWhatsAppTemplate200ResponseTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "message_send_ttl_seconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppTemplate200ResponseTemplate struct {

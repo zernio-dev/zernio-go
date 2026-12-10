@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &BusinessAgentApiKeyParamsInner{}
 
 // BusinessAgentApiKeyParamsInner struct for BusinessAgentApiKeyParamsInner
 type BusinessAgentApiKeyParamsInner struct {
-	FieldName string  `json:"field_name"`
-	Value     string  `json:"value"`
-	Prefix    *string `json:"prefix,omitempty"`
+	FieldName            string  `json:"field_name"`
+	Value                string  `json:"value"`
+	Prefix               *string `json:"prefix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentApiKeyParamsInner BusinessAgentApiKeyParamsInner
@@ -143,6 +143,11 @@ func (o BusinessAgentApiKeyParamsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Prefix) {
 		toSerialize["prefix"] = o.Prefix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *BusinessAgentApiKeyParamsInner) UnmarshalJSON(data []byte) (err error) 
 
 	varBusinessAgentApiKeyParamsInner := _BusinessAgentApiKeyParamsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentApiKeyParamsInner)
+	err = json.Unmarshal(data, &varBusinessAgentApiKeyParamsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentApiKeyParamsInner(varBusinessAgentApiKeyParamsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field_name")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "prefix")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

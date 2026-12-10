@@ -23,9 +23,12 @@ type CommerceOrderEditPreview struct {
 	Subtotal *CommerceMoney `json:"subtotal,omitempty"`
 	Total    *CommerceMoney `json:"total,omitempty"`
 	// What the buyer still owes. Negative when the edit leaves them overpaid: refund that with the refunds endpoint.
-	Outstanding *CommerceMoney                           `json:"outstanding,omitempty"`
-	LineItems   []CommerceOrderEditPreviewLineItemsInner `json:"lineItems,omitempty"`
+	Outstanding          *CommerceMoney                           `json:"outstanding,omitempty"`
+	LineItems            []CommerceOrderEditPreviewLineItemsInner `json:"lineItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderEditPreview CommerceOrderEditPreview
 
 // NewCommerceOrderEditPreview instantiates a new CommerceOrderEditPreview object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o CommerceOrderEditPreview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LineItems) {
 		toSerialize["lineItems"] = o.LineItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderEditPreview) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderEditPreview := _CommerceOrderEditPreview{}
+
+	err = json.Unmarshal(data, &varCommerceOrderEditPreview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderEditPreview(varCommerceOrderEditPreview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subtotal")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "outstanding")
+		delete(additionalProperties, "lineItems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderEditPreview struct {

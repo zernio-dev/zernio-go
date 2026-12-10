@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,10 +26,11 @@ type PostMetricAuthenticity struct {
 	// How much data the score rests on, 0 to 1.
 	Confidence float32 `json:"confidence"`
 	// Each factor that lowered the score.
-	Reasons     []PostMetricAuthenticityReasonsInner `json:"reasons"`
-	Version     string                               `json:"version"`
-	ComputedAt  string                               `json:"computedAt"`
-	SampleCount int32                                `json:"sampleCount"`
+	Reasons              []PostMetricAuthenticityReasonsInner `json:"reasons"`
+	Version              string                               `json:"version"`
+	ComputedAt           string                               `json:"computedAt"`
+	SampleCount          int32                                `json:"sampleCount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricAuthenticity PostMetricAuthenticity
@@ -218,6 +218,11 @@ func (o PostMetricAuthenticity) ToMap() (map[string]interface{}, error) {
 	toSerialize["version"] = o.Version
 	toSerialize["computedAt"] = o.ComputedAt
 	toSerialize["sampleCount"] = o.SampleCount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -250,15 +255,25 @@ func (o *PostMetricAuthenticity) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricAuthenticity := _PostMetricAuthenticity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricAuthenticity)
+	err = json.Unmarshal(data, &varPostMetricAuthenticity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricAuthenticity(varPostMetricAuthenticity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "reasons")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "computedAt")
+		delete(additionalProperties, "sampleCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

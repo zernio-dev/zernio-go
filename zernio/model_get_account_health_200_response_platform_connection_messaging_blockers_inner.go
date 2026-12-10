@@ -29,8 +29,11 @@ type GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner struct 
 	// Meta's error description, or the `additional_info` line as Meta wrote it
 	Description *string `json:"description,omitempty"`
 	// Meta's suggested fix, when it gives one
-	PossibleSolution NullableString `json:"possibleSolution,omitempty"`
+	PossibleSolution     NullableString `json:"possibleSolution,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner
 
 // NewGetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner instantiates a new GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,37 @@ func (o GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner) ToM
 	if o.PossibleSolution.IsSet() {
 		toSerialize["possibleSolution"] = o.PossibleSolution.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner := _GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner(varGetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entityType")
+		delete(additionalProperties, "canSendMessage")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "possibleSolution")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner struct {

@@ -27,9 +27,12 @@ type AutomationConditionResult struct {
 	Value     *float32 `json:"value,omitempty"`
 	CompareTo *string  `json:"compareTo,omitempty"`
 	// Null when the value is unknown; such a condition never holds.
-	Actual NullableFloat32 `json:"actual,omitempty"`
-	Met    *bool           `json:"met,omitempty"`
+	Actual               NullableFloat32 `json:"actual,omitempty"`
+	Met                  *bool           `json:"met,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationConditionResult AutomationConditionResult
 
 // NewAutomationConditionResult instantiates a new AutomationConditionResult object
 // This constructor will assign default values to properties that have it defined,
@@ -349,7 +352,40 @@ func (o AutomationConditionResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Met) {
 		toSerialize["met"] = o.Met
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationConditionResult) UnmarshalJSON(data []byte) (err error) {
+	varAutomationConditionResult := _AutomationConditionResult{}
+
+	err = json.Unmarshal(data, &varAutomationConditionResult)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationConditionResult(varAutomationConditionResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "compareTo")
+		delete(additionalProperties, "actual")
+		delete(additionalProperties, "met")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationConditionResult struct {

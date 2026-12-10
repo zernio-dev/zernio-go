@@ -20,12 +20,15 @@ var _ MappedNullable = &GetInboxVolume200ResponseTimeseriesInner{}
 
 // GetInboxVolume200ResponseTimeseriesInner struct for GetInboxVolume200ResponseTimeseriesInner
 type GetInboxVolume200ResponseTimeseriesInner struct {
-	Date     *string `json:"date,omitempty"`
-	Sent     *int32  `json:"sent,omitempty"`
-	Received *int32  `json:"received,omitempty"`
-	Read     *int32  `json:"read,omitempty"`
-	Failed   *int32  `json:"failed,omitempty"`
+	Date                 *string `json:"date,omitempty"`
+	Sent                 *int32  `json:"sent,omitempty"`
+	Received             *int32  `json:"received,omitempty"`
+	Read                 *int32  `json:"read,omitempty"`
+	Failed               *int32  `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxVolume200ResponseTimeseriesInner GetInboxVolume200ResponseTimeseriesInner
 
 // NewGetInboxVolume200ResponseTimeseriesInner instantiates a new GetInboxVolume200ResponseTimeseriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetInboxVolume200ResponseTimeseriesInner) ToMap() (map[string]interface{
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxVolume200ResponseTimeseriesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxVolume200ResponseTimeseriesInner := _GetInboxVolume200ResponseTimeseriesInner{}
+
+	err = json.Unmarshal(data, &varGetInboxVolume200ResponseTimeseriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxVolume200ResponseTimeseriesInner(varGetInboxVolume200ResponseTimeseriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxVolume200ResponseTimeseriesInner struct {

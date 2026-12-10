@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner struct {
 	// The threshold set on the rule.
 	Value float32 `json:"value"`
 	// The object's value for the metric over the window. Null when it cannot be computed, for example a cost per action with no actions.
-	Actual NullableFloat32 `json:"actual"`
+	Actual               NullableFloat32 `json:"actual"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner
@@ -195,6 +195,11 @@ func (o WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner) ToMap() (map[s
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
 	toSerialize["actual"] = o.Actual.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -226,15 +231,24 @@ func (o *WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner) UnmarshalJSON
 
 	varWebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner := _WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner(varWebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "actual")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

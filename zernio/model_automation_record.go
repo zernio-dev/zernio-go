@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,10 +31,11 @@ type AutomationRecord struct {
 	// Null until an ad rule first checks. Always null for every other kind; the checks of event and scheduled automations list when they ran.
 	LastCheckAt NullableTime `json:"lastCheckAt"`
 	// Null while paused. Always null for every kind but ad rules.
-	NextCheckAt NullableTime              `json:"nextCheckAt"`
-	CreatedAt   time.Time                 `json:"createdAt"`
-	UpdatedAt   time.Time                 `json:"updatedAt"`
-	Template    *AutomationRecordTemplate `json:"template,omitempty"`
+	NextCheckAt          NullableTime              `json:"nextCheckAt"`
+	CreatedAt            time.Time                 `json:"createdAt"`
+	UpdatedAt            time.Time                 `json:"updatedAt"`
+	Template             *AutomationRecordTemplate `json:"template,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationRecord AutomationRecord
@@ -314,6 +314,11 @@ func (o AutomationRecord) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Template) {
 		toSerialize["template"] = o.Template
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -348,15 +353,28 @@ func (o *AutomationRecord) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationRecord := _AutomationRecord{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationRecord)
+	err = json.Unmarshal(data, &varAutomationRecord)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationRecord(varAutomationRecord)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lastCheckAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "template")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

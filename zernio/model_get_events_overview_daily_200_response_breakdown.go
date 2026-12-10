@@ -27,8 +27,11 @@ type GetEventsOverviewDaily200ResponseBreakdown struct {
 	// The counted conversions (the events that count as campaign results) per matched campaign, most first. Those not tied to one are rows with a `reason`: `not_from_an_ad`, or `campaign_not_found` for an ad Zernio could not match.
 	Campaigns []GetEventsOverviewDaily200ResponseBreakdownCampaignsInner `json:"campaigns,omitempty"`
 	// The conversions an AI assistant sent people to (a visit tagged `utm_source=chatgpt.com` or coming from perplexity.ai, claude.ai...), per assistant, most first, with the credit it gets under each credit model. A conversion with an assistant touch counts here even when the assistant was its only touch.
-	Assistants []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner `json:"assistants,omitempty"`
+	Assistants           []GetEventsOverviewDaily200ResponseBreakdownAssistantsInner `json:"assistants,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseBreakdown GetEventsOverviewDaily200ResponseBreakdown
 
 // NewGetEventsOverviewDaily200ResponseBreakdown instantiates a new GetEventsOverviewDaily200ResponseBreakdown object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetEventsOverviewDaily200ResponseBreakdown) ToMap() (map[string]interfac
 	if !IsNil(o.Assistants) {
 		toSerialize["assistants"] = o.Assistants
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseBreakdown) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseBreakdown := _GetEventsOverviewDaily200ResponseBreakdown{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseBreakdown)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseBreakdown(varGetEventsOverviewDaily200ResponseBreakdown)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "sources")
+		delete(additionalProperties, "campaigns")
+		delete(additionalProperties, "assistants")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseBreakdown struct {

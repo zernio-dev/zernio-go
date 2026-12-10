@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,8 +30,9 @@ type WebhookPayloadMessageMessageAttachmentsInner struct {
 	// Set when the media has no `url` because the platform refuses Zernio its download (TikTok without Advanced Access for direct message media).
 	UnavailableReason *string `json:"unavailableReason,omitempty"`
 	// Where to fetch the attachment. **The contract differs by platform.**  - **WhatsApp**: points at `GET /v1/whatsapp/media/{mediaId}`, an authenticated Zernio endpoint. You MUST send `Authorization: Bearer <your API key>`; without it you get `401`. Download the bytes when this webhook arrives: Meta drops inbound media after a limited retention window, then the endpoint answers `400` permanently. - **Instagram / Facebook / Telegram**: a direct platform CDN link that needs no authentication and expires on the platform's own schedule.  **Webhook attachments carry no `refreshUrl`.** It is stamped only when you read a message over REST (`GET /v1/inbox/conversations/{conversationId}/messages`).  On Instagram and Facebook the url is a signed, expiring Meta CDN link, so do not persist it. Store the message id and resolve media through `GET /v1/inbox/conversations/{conversationId}/messages/{messageId}/attachments/{index}?accountId={accountId}`, which re-mints it on demand.  Every value that URL needs is in this payload: `message.conversationId`, `message.platformMessageId`, `account.accountId`, and the attachment's zero-based position in this array.
-	Url     string                                      `json:"url"`
-	Payload *InboxWebhookMessageAttachmentsInnerPayload `json:"payload,omitempty"`
+	Url                  string                                      `json:"url"`
+	Payload              *InboxWebhookMessageAttachmentsInnerPayload `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageMessageAttachmentsInner WebhookPayloadMessageMessageAttachmentsInner
@@ -256,6 +256,11 @@ func (o WebhookPayloadMessageMessageAttachmentsInner) ToMap() (map[string]interf
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,25 @@ func (o *WebhookPayloadMessageMessageAttachmentsInner) UnmarshalJSON(data []byte
 
 	varWebhookPayloadMessageMessageAttachmentsInner := _WebhookPayloadMessageMessageAttachmentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageMessageAttachmentsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMessageAttachmentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageMessageAttachmentsInner(varWebhookPayloadMessageMessageAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "originalType")
+		delete(additionalProperties, "mimeType")
+		delete(additionalProperties, "unavailableReason")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

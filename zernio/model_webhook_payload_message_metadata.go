@@ -78,8 +78,11 @@ type WebhookPayloadMessageMetadata struct {
 	// iMessage only. Provider transcription of a voice message.
 	Transcript *string `json:"transcript,omitempty"`
 	// iMessage only. Rich-text markup rendered to markdown; `text` stays plain.
-	MarkdownText *string `json:"markdownText,omitempty"`
+	MarkdownText         *string `json:"markdownText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadata WebhookPayloadMessageMetadata
 
 // NewWebhookPayloadMessageMetadata instantiates a new WebhookPayloadMessageMetadata object
 // This constructor will assign default values to properties that have it defined,
@@ -1263,7 +1266,65 @@ func (o WebhookPayloadMessageMetadata) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MarkdownText) {
 		toSerialize["markdownText"] = o.MarkdownText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadata) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadata := _WebhookPayloadMessageMetadata{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadata)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadata(varWebhookPayloadMessageMetadata)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "standby")
+		delete(additionalProperties, "quotedMessageId")
+		delete(additionalProperties, "quotedMessage")
+		delete(additionalProperties, "quickReplyPayload")
+		delete(additionalProperties, "postbackPayload")
+		delete(additionalProperties, "postbackTitle")
+		delete(additionalProperties, "callbackData")
+		delete(additionalProperties, "interactiveType")
+		delete(additionalProperties, "interactiveId")
+		delete(additionalProperties, "buttonPayload")
+		delete(additionalProperties, "flowResponseJson")
+		delete(additionalProperties, "flowResponseData")
+		delete(additionalProperties, "nfmReplyName")
+		delete(additionalProperties, "order")
+		delete(additionalProperties, "referredProduct")
+		delete(additionalProperties, "forwarded")
+		delete(additionalProperties, "frequentlyForwarded")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "contacts")
+		delete(additionalProperties, "contactsOrigin")
+		delete(additionalProperties, "storyReply")
+		delete(additionalProperties, "isStoryMention")
+		delete(additionalProperties, "referral")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "unsupported")
+		delete(additionalProperties, "noRenderableContent")
+		delete(additionalProperties, "tiktokMessageType")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "messageType")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "transcript")
+		delete(additionalProperties, "markdownText")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadata struct {

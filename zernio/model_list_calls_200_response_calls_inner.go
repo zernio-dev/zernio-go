@@ -77,8 +77,11 @@ type ListCalls200ResponseCallsInner struct {
 	CreatedAt  *time.Time                  `json:"createdAt,omitempty"`
 	UpdatedAt  *time.Time                  `json:"updatedAt,omitempty"`
 	// CRM contact name for the counterparty, when resolved.
-	ContactName *string `json:"contactName,omitempty"`
+	ContactName          *string `json:"contactName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCalls200ResponseCallsInner ListCalls200ResponseCallsInner
 
 // NewListCalls200ResponseCallsInner instantiates a new ListCalls200ResponseCallsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -1332,7 +1335,67 @@ func (o ListCalls200ResponseCallsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.ContactName) {
 		toSerialize["contactName"] = o.ContactName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCalls200ResponseCallsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCalls200ResponseCallsInner := _ListCalls200ResponseCallsInner{}
+
+	err = json.Unmarshal(data, &varListCalls200ResponseCallsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCalls200ResponseCallsInner(varListCalls200ResponseCallsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "greeting")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "isVoicemail")
+		delete(additionalProperties, "amd")
+		delete(additionalProperties, "answeredMachine")
+		delete(additionalProperties, "forwardCallerId")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "transcriptionEnabled")
+		delete(additionalProperties, "transcriptionLanguage")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "answeredAt")
+		delete(additionalProperties, "endedAt")
+		delete(additionalProperties, "transferredAt")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "endReason")
+		delete(additionalProperties, "hangupCause")
+		delete(additionalProperties, "sipHangupCause")
+		delete(additionalProperties, "callErrors")
+		delete(additionalProperties, "recordingUrl")
+		delete(additionalProperties, "lastTranscriptSnippet")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "transcript")
+		delete(additionalProperties, "billing")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "contactName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCalls200ResponseCallsInner struct {

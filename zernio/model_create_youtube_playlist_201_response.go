@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateYoutubePlaylist201Response{}
 
 // CreateYoutubePlaylist201Response struct for CreateYoutubePlaylist201Response
 type CreateYoutubePlaylist201Response struct {
-	Playlist CreateYoutubePlaylist201ResponsePlaylist `json:"playlist"`
+	Playlist             CreateYoutubePlaylist201ResponsePlaylist `json:"playlist"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateYoutubePlaylist201Response CreateYoutubePlaylist201Response
@@ -80,6 +80,11 @@ func (o CreateYoutubePlaylist201Response) MarshalJSON() ([]byte, error) {
 func (o CreateYoutubePlaylist201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["playlist"] = o.Playlist
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateYoutubePlaylist201Response) UnmarshalJSON(data []byte) (err error
 
 	varCreateYoutubePlaylist201Response := _CreateYoutubePlaylist201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateYoutubePlaylist201Response)
+	err = json.Unmarshal(data, &varCreateYoutubePlaylist201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateYoutubePlaylist201Response(varCreateYoutubePlaylist201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "playlist")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

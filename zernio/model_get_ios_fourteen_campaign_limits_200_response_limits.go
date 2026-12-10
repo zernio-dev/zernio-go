@@ -26,7 +26,10 @@ type GetIosFourteenCampaignLimits200ResponseLimits struct {
 	CampaignLimit NullableFloat32 `json:"campaignLimit,omitempty"`
 	// Campaign group limit details returned by Meta.
 	CampaignGroupLimitsDetails []interface{} `json:"campaignGroupLimitsDetails,omitempty"`
+	AdditionalProperties       map[string]interface{}
 }
+
+type _GetIosFourteenCampaignLimits200ResponseLimits GetIosFourteenCampaignLimits200ResponseLimits
 
 // NewGetIosFourteenCampaignLimits200ResponseLimits instantiates a new GetIosFourteenCampaignLimits200ResponseLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -182,7 +185,35 @@ func (o GetIosFourteenCampaignLimits200ResponseLimits) ToMap() (map[string]inter
 	if !IsNil(o.CampaignGroupLimitsDetails) {
 		toSerialize["campaignGroupLimitsDetails"] = o.CampaignGroupLimitsDetails
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetIosFourteenCampaignLimits200ResponseLimits) UnmarshalJSON(data []byte) (err error) {
+	varGetIosFourteenCampaignLimits200ResponseLimits := _GetIosFourteenCampaignLimits200ResponseLimits{}
+
+	err = json.Unmarshal(data, &varGetIosFourteenCampaignLimits200ResponseLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetIosFourteenCampaignLimits200ResponseLimits(varGetIosFourteenCampaignLimits200ResponseLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignGroupLimit")
+		delete(additionalProperties, "campaignLimit")
+		delete(additionalProperties, "campaignGroupLimitsDetails")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetIosFourteenCampaignLimits200ResponseLimits struct {

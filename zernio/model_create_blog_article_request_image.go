@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateBlogArticleRequestImage{}
 
 // CreateBlogArticleRequestImage Featured image from a public URL. WordPress downloads it into the media library and Wix imports it into the Media Manager; JPEG, PNG, GIF and WebP are accepted up to 10 MB.
 type CreateBlogArticleRequestImage struct {
-	Url     string  `json:"url"`
-	AltText *string `json:"altText,omitempty"`
+	Url                  string  `json:"url"`
+	AltText              *string `json:"altText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateBlogArticleRequestImage CreateBlogArticleRequestImage
@@ -116,6 +116,11 @@ func (o CreateBlogArticleRequestImage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AltText) {
 		toSerialize["altText"] = o.AltText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *CreateBlogArticleRequestImage) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateBlogArticleRequestImage := _CreateBlogArticleRequestImage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateBlogArticleRequestImage)
+	err = json.Unmarshal(data, &varCreateBlogArticleRequestImage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateBlogArticleRequestImage(varCreateBlogArticleRequestImage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "altText")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

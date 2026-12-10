@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,7 +37,8 @@ type ReplyToInboxPostRequest struct {
 	// (Bluesky only) Root post URI
 	RootUri *string `json:"rootUri,omitempty"`
 	// (Bluesky only) Root post CID
-	RootCid *string `json:"rootCid,omitempty"`
+	RootCid              *string `json:"rootCid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplyToInboxPostRequest ReplyToInboxPostRequest
@@ -367,6 +367,11 @@ func (o ReplyToInboxPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RootCid) {
 		toSerialize["rootCid"] = o.RootCid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -395,15 +400,28 @@ func (o *ReplyToInboxPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varReplyToInboxPostRequest := _ReplyToInboxPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplyToInboxPostRequest)
+	err = json.Unmarshal(data, &varReplyToInboxPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplyToInboxPostRequest(varReplyToInboxPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "attachmentUrl")
+		delete(additionalProperties, "attachmentType")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "mentionAuthor")
+		delete(additionalProperties, "parentCid")
+		delete(additionalProperties, "rootUri")
+		delete(additionalProperties, "rootCid")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

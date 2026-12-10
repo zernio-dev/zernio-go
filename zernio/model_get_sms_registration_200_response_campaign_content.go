@@ -20,10 +20,13 @@ var _ MappedNullable = &GetSmsRegistration200ResponseCampaignContent{}
 
 // GetSmsRegistration200ResponseCampaignContent The submitted campaign content, present only for rejected registrations with a campaign. Edit and resubmit it via the appeal endpoint's optional content fields.
 type GetSmsRegistration200ResponseCampaignContent struct {
-	MessageFlow *string `json:"messageFlow,omitempty"`
-	Sample1     *string `json:"sample1,omitempty"`
-	Sample2     *string `json:"sample2,omitempty"`
+	MessageFlow          *string `json:"messageFlow,omitempty"`
+	Sample1              *string `json:"sample1,omitempty"`
+	Sample2              *string `json:"sample2,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSmsRegistration200ResponseCampaignContent GetSmsRegistration200ResponseCampaignContent
 
 // NewGetSmsRegistration200ResponseCampaignContent instantiates a new GetSmsRegistration200ResponseCampaignContent object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetSmsRegistration200ResponseCampaignContent) ToMap() (map[string]interf
 	if !IsNil(o.Sample2) {
 		toSerialize["sample2"] = o.Sample2
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSmsRegistration200ResponseCampaignContent) UnmarshalJSON(data []byte) (err error) {
+	varGetSmsRegistration200ResponseCampaignContent := _GetSmsRegistration200ResponseCampaignContent{}
+
+	err = json.Unmarshal(data, &varGetSmsRegistration200ResponseCampaignContent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSmsRegistration200ResponseCampaignContent(varGetSmsRegistration200ResponseCampaignContent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageFlow")
+		delete(additionalProperties, "sample1")
+		delete(additionalProperties, "sample2")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSmsRegistration200ResponseCampaignContent struct {

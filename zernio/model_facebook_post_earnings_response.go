@@ -30,9 +30,12 @@ type FacebookPostEarningsResponse struct {
 	// One entry per served metric. A metric reported here with \"total\": 0 genuinely earned nothing (or its Page is not enrolled, which Meta reports identically).
 	Metrics map[string]FacebookPostEarningsResponseMetricsValue `json:"metrics,omitempty"`
 	// Requested metrics Meta could not serve. Present only when at least one metric is unavailable, and absent otherwise. Each listed metric is OMITTED from \"metrics\" rather than reported as 0. The request itself still succeeds with HTTP 200.
-	UnavailableMetrics []InstagramAccountInsightsResponseUnavailableMetricsInner `json:"unavailableMetrics,omitempty"`
-	DataDelay          *string                                                   `json:"dataDelay,omitempty"`
+	UnavailableMetrics   []InstagramAccountInsightsResponseUnavailableMetricsInner `json:"unavailableMetrics,omitempty"`
+	DataDelay            *string                                                   `json:"dataDelay,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FacebookPostEarningsResponse FacebookPostEarningsResponse
 
 // NewFacebookPostEarningsResponse instantiates a new FacebookPostEarningsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -341,7 +344,40 @@ func (o FacebookPostEarningsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DataDelay) {
 		toSerialize["dataDelay"] = o.DataDelay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FacebookPostEarningsResponse) UnmarshalJSON(data []byte) (err error) {
+	varFacebookPostEarningsResponse := _FacebookPostEarningsResponse{}
+
+	err = json.Unmarshal(data, &varFacebookPostEarningsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FacebookPostEarningsResponse(varFacebookPostEarningsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "unavailableMetrics")
+		delete(additionalProperties, "dataDelay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFacebookPostEarningsResponse struct {

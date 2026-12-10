@@ -20,9 +20,12 @@ var _ MappedNullable = &GetConversionsQuality200ResponseRowsInnerMatchKeysInner{
 
 // GetConversionsQuality200ResponseRowsInnerMatchKeysInner struct for GetConversionsQuality200ResponseRowsInnerMatchKeysInner
 type GetConversionsQuality200ResponseRowsInnerMatchKeysInner struct {
-	Identifier         *string  `json:"identifier,omitempty"`
-	CoveragePercentage *float32 `json:"coveragePercentage,omitempty"`
+	Identifier           *string  `json:"identifier,omitempty"`
+	CoveragePercentage   *float32 `json:"coveragePercentage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetConversionsQuality200ResponseRowsInnerMatchKeysInner GetConversionsQuality200ResponseRowsInnerMatchKeysInner
 
 // NewGetConversionsQuality200ResponseRowsInnerMatchKeysInner instantiates a new GetConversionsQuality200ResponseRowsInnerMatchKeysInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetConversionsQuality200ResponseRowsInnerMatchKeysInner) ToMap() (map[st
 	if !IsNil(o.CoveragePercentage) {
 		toSerialize["coveragePercentage"] = o.CoveragePercentage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetConversionsQuality200ResponseRowsInnerMatchKeysInner) UnmarshalJSON(data []byte) (err error) {
+	varGetConversionsQuality200ResponseRowsInnerMatchKeysInner := _GetConversionsQuality200ResponseRowsInnerMatchKeysInner{}
+
+	err = json.Unmarshal(data, &varGetConversionsQuality200ResponseRowsInnerMatchKeysInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetConversionsQuality200ResponseRowsInnerMatchKeysInner(varGetConversionsQuality200ResponseRowsInnerMatchKeysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "identifier")
+		delete(additionalProperties, "coveragePercentage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetConversionsQuality200ResponseRowsInnerMatchKeysInner struct {

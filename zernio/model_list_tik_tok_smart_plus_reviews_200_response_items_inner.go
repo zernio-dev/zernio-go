@@ -28,8 +28,11 @@ type ListTikTokSmartPlusReviews200ResponseItemsInner struct {
 	// One entry per creative TikTok reviewed (`material_review_infos`).
 	Materials []TikTokSmartPlusMaterialReview `json:"materials,omitempty"`
 	// When the verdict was read from TikTok, kept as is when served from the store. Older than `maxAgeSeconds` means stale.
-	ReadAt *time.Time `json:"readAt,omitempty"`
+	ReadAt               *time.Time `json:"readAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200ResponseItemsInner ListTikTokSmartPlusReviews200ResponseItemsInner
 
 // NewListTikTokSmartPlusReviews200ResponseItemsInner instantiates a new ListTikTokSmartPlusReviews200ResponseItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -290,7 +293,38 @@ func (o ListTikTokSmartPlusReviews200ResponseItemsInner) ToMap() (map[string]int
 	if !IsNil(o.ReadAt) {
 		toSerialize["readAt"] = o.ReadAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200ResponseItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200ResponseItemsInner := _ListTikTokSmartPlusReviews200ResponseItemsInner{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200ResponseItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200ResponseItemsInner(varListTikTokSmartPlusReviews200ResponseItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "smartPlusAdId")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "review")
+		delete(additionalProperties, "materials")
+		delete(additionalProperties, "readAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200ResponseItemsInner struct {

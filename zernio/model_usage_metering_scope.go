@@ -37,55 +37,35 @@ func UsageProfileRefAsUsageMeteringScope(v *UsageProfileRef) UsageMeteringScope 
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *UsageMeteringScope) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into SendTypingIndicatorRequest
-	err = newStrictDecoder(data).Decode(&dst.SendTypingIndicatorRequest)
-	if err == nil {
-		jsonSendTypingIndicatorRequest, _ := json.Marshal(dst.SendTypingIndicatorRequest)
-		if string(jsonSendTypingIndicatorRequest) == "{}" { // empty struct
-			dst.SendTypingIndicatorRequest = nil
-		} else {
-			if err = validator.Validate(dst.SendTypingIndicatorRequest); err != nil {
-				dst.SendTypingIndicatorRequest = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.SendTypingIndicatorRequest, validator.Validate),
+		fitVariant(data, &dst.UsageProfileRef, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.SendTypingIndicatorRequest = nil
 	}
-
-	// try to unmarshal data into UsageProfileRef
-	err = newStrictDecoder(data).Decode(&dst.UsageProfileRef)
-	if err == nil {
-		jsonUsageProfileRef, _ := json.Marshal(dst.UsageProfileRef)
-		if string(jsonUsageProfileRef) == "{}" { // empty struct
-			dst.UsageProfileRef = nil
-		} else {
-			if err = validator.Validate(dst.UsageProfileRef); err != nil {
-				dst.UsageProfileRef = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.UsageProfileRef = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.SendTypingIndicatorRequest = nil
-		dst.UsageProfileRef = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(UsageMeteringScope)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(UsageMeteringScope)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

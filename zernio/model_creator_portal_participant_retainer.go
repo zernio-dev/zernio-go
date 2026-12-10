@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,7 +28,8 @@ type CreatorPortalParticipantRetainer struct {
 	ApprovedPosts         int32        `json:"approvedPosts"`
 	RequiredApprovedPosts int32        `json:"requiredApprovedPosts"`
 	// Commission earned in the period; a smart retainer tops it up to its amount.
-	CommissionCents int32 `json:"commissionCents"`
+	CommissionCents      int32 `json:"commissionCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalParticipantRetainer CreatorPortalParticipantRetainer
@@ -193,6 +193,11 @@ func (o CreatorPortalParticipantRetainer) ToMap() (map[string]interface{}, error
 	toSerialize["approvedPosts"] = o.ApprovedPosts
 	toSerialize["requiredApprovedPosts"] = o.RequiredApprovedPosts
 	toSerialize["commissionCents"] = o.CommissionCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -224,15 +229,24 @@ func (o *CreatorPortalParticipantRetainer) UnmarshalJSON(data []byte) (err error
 
 	varCreatorPortalParticipantRetainer := _CreatorPortalParticipantRetainer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalParticipantRetainer)
+	err = json.Unmarshal(data, &varCreatorPortalParticipantRetainer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalParticipantRetainer(varCreatorPortalParticipantRetainer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "periodStart")
+		delete(additionalProperties, "periodEnd")
+		delete(additionalProperties, "approvedPosts")
+		delete(additionalProperties, "requiredApprovedPosts")
+		delete(additionalProperties, "commissionCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

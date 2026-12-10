@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SetWhatsAppFlowsEncryptionKeyRequest struct {
 	// WhatsApp account ID
 	AccountId string `json:"accountId"`
 	// RSA public key in PEM format. Rejected if it is a private key or not a valid RSA public key PEM.
-	BusinessPublicKey string `json:"businessPublicKey"`
+	BusinessPublicKey    string `json:"businessPublicKey"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetWhatsAppFlowsEncryptionKeyRequest SetWhatsAppFlowsEncryptionKeyRequest
@@ -109,6 +109,11 @@ func (o SetWhatsAppFlowsEncryptionKeyRequest) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["businessPublicKey"] = o.BusinessPublicKey
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SetWhatsAppFlowsEncryptionKeyRequest) UnmarshalJSON(data []byte) (err e
 
 	varSetWhatsAppFlowsEncryptionKeyRequest := _SetWhatsAppFlowsEncryptionKeyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetWhatsAppFlowsEncryptionKeyRequest)
+	err = json.Unmarshal(data, &varSetWhatsAppFlowsEncryptionKeyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetWhatsAppFlowsEncryptionKeyRequest(varSetWhatsAppFlowsEncryptionKeyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "businessPublicKey")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

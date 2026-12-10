@@ -20,11 +20,14 @@ var _ MappedNullable = &ListFormLeads200Response{}
 
 // ListFormLeads200Response struct for ListFormLeads200Response
 type ListFormLeads200Response struct {
-	Status     *string                                    `json:"status,omitempty"`
-	Leads      []ListFormLeads200ResponseLeadsInner       `json:"leads,omitempty"`
-	Pagination *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *ListFormLeads200ResponseMeta              `json:"meta,omitempty"`
+	Status               *string                                    `json:"status,omitempty"`
+	Leads                []ListFormLeads200ResponseLeadsInner       `json:"leads,omitempty"`
+	Pagination           *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *ListFormLeads200ResponseMeta              `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListFormLeads200Response ListFormLeads200Response
 
 // NewListFormLeads200Response instantiates a new ListFormLeads200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListFormLeads200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListFormLeads200Response) UnmarshalJSON(data []byte) (err error) {
+	varListFormLeads200Response := _ListFormLeads200Response{}
+
+	err = json.Unmarshal(data, &varListFormLeads200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListFormLeads200Response(varListFormLeads200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "leads")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListFormLeads200Response struct {

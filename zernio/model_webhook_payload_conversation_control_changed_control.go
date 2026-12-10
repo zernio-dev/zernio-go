@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadConversationControlChangedControl struct {
 	// Meta app id of the new owner, when Meta names it (Facebook and Instagram handovers, WhatsApp partner apps). Page Inbox is 263902037430900.
 	OwnerAppId *string `json:"ownerAppId,omitempty"`
 	// Free-form string the transferring app attached to the handover, forwarded verbatim.
-	Metadata *string `json:"metadata,omitempty"`
+	Metadata             *string `json:"metadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadConversationControlChangedControl WebhookPayloadConversationControlChangedControl
@@ -185,6 +185,11 @@ func (o WebhookPayloadConversationControlChangedControl) ToMap() (map[string]int
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -213,15 +218,23 @@ func (o *WebhookPayloadConversationControlChangedControl) UnmarshalJSON(data []b
 
 	varWebhookPayloadConversationControlChangedControl := _WebhookPayloadConversationControlChangedControl{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadConversationControlChangedControl)
+	err = json.Unmarshal(data, &varWebhookPayloadConversationControlChangedControl)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadConversationControlChangedControl(varWebhookPayloadConversationControlChangedControl)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "owner")
+		delete(additionalProperties, "previousOwner")
+		delete(additionalProperties, "ownerAppId")
+		delete(additionalProperties, "metadata")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

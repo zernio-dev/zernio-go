@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesI
 
 // LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner struct for LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner
 type LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner struct {
-	Id   int32  `json:"id"`
-	Text string `json:"text"`
+	Id                   int32  `json:"id"`
+	Text                 string `json:"text"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner
@@ -107,6 +107,11 @@ func (o LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner) ToMap() (m
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["text"] = o.Text
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner) Unmarshal
 
 	varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner := _LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner)
+	err = json.Unmarshal(data, &varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner(varLinkedInLeadFormPlatformDataQuestionsInnerOneOf1ChoicesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

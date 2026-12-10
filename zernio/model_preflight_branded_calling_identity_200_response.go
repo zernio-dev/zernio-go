@@ -21,9 +21,12 @@ var _ MappedNullable = &PreflightBrandedCallingIdentity200Response{}
 // PreflightBrandedCallingIdentity200Response struct for PreflightBrandedCallingIdentity200Response
 type PreflightBrandedCallingIdentity200Response struct {
 	// True when no finding is a block.
-	Ok       *bool                                                     `json:"ok,omitempty"`
-	Findings []PreflightBrandedCallingIdentity200ResponseFindingsInner `json:"findings,omitempty"`
+	Ok                   *bool                                                     `json:"ok,omitempty"`
+	Findings             []PreflightBrandedCallingIdentity200ResponseFindingsInner `json:"findings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PreflightBrandedCallingIdentity200Response PreflightBrandedCallingIdentity200Response
 
 // NewPreflightBrandedCallingIdentity200Response instantiates a new PreflightBrandedCallingIdentity200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o PreflightBrandedCallingIdentity200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Findings) {
 		toSerialize["findings"] = o.Findings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PreflightBrandedCallingIdentity200Response) UnmarshalJSON(data []byte) (err error) {
+	varPreflightBrandedCallingIdentity200Response := _PreflightBrandedCallingIdentity200Response{}
+
+	err = json.Unmarshal(data, &varPreflightBrandedCallingIdentity200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PreflightBrandedCallingIdentity200Response(varPreflightBrandedCallingIdentity200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ok")
+		delete(additionalProperties, "findings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePreflightBrandedCallingIdentity200Response struct {

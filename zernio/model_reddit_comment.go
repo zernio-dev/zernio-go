@@ -44,8 +44,11 @@ type RedditComment struct {
 	Edited      *bool `json:"edited,omitempty"`
 	Stickied    *bool `json:"stickied,omitempty"`
 	// \"moderator\" or \"admin\" when the comment is distinguished, else null
-	Distinguished NullableString `json:"distinguished,omitempty"`
+	Distinguished        NullableString `json:"distinguished,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RedditComment RedditComment
 
 // NewRedditComment instantiates a new RedditComment object
 // This constructor will assign default values to properties that have it defined,
@@ -575,7 +578,46 @@ func (o RedditComment) ToMap() (map[string]interface{}, error) {
 	if o.Distinguished.IsSet() {
 		toSerialize["distinguished"] = o.Distinguished.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RedditComment) UnmarshalJSON(data []byte) (err error) {
+	varRedditComment := _RedditComment{}
+
+	err = json.Unmarshal(data, &varRedditComment)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RedditComment(varRedditComment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "fullname")
+		delete(additionalProperties, "parentId")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "createdUtc")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "numReplies")
+		delete(additionalProperties, "depth")
+		delete(additionalProperties, "isSubmitter")
+		delete(additionalProperties, "edited")
+		delete(additionalProperties, "stickied")
+		delete(additionalProperties, "distinguished")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRedditComment struct {

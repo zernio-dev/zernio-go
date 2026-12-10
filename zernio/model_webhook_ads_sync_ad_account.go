@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &WebhookAdsSyncAdAccount{}
 // WebhookAdsSyncAdAccount struct for WebhookAdsSyncAdAccount
 type WebhookAdsSyncAdAccount struct {
 	// The platform ad account ID, e.g. act_1489036928764209 on Meta
-	PlatformAdAccountId string         `json:"platformAdAccountId"`
-	Name                NullableString `json:"name"`
+	PlatformAdAccountId  string         `json:"platformAdAccountId"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookAdsSyncAdAccount WebhookAdsSyncAdAccount
@@ -110,6 +110,11 @@ func (o WebhookAdsSyncAdAccount) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *WebhookAdsSyncAdAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookAdsSyncAdAccount := _WebhookAdsSyncAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookAdsSyncAdAccount)
+	err = json.Unmarshal(data, &varWebhookAdsSyncAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookAdsSyncAdAccount(varWebhookAdsSyncAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

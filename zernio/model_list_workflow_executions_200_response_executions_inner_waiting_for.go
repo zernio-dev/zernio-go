@@ -20,9 +20,12 @@ var _ MappedNullable = &ListWorkflowExecutions200ResponseExecutionsInnerWaitingF
 
 // ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor struct for ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor
 type ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor struct {
-	Kind   *string `json:"kind,omitempty"`
-	NodeId *string `json:"nodeId,omitempty"`
+	Kind                 *string `json:"kind,omitempty"`
+	NodeId               *string `json:"nodeId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor
 
 // NewListWorkflowExecutions200ResponseExecutionsInnerWaitingFor instantiates a new ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor) ToMap() (map
 	if !IsNil(o.NodeId) {
 		toSerialize["nodeId"] = o.NodeId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowExecutions200ResponseExecutionsInnerWaitingFor := _ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor{}
+
+	err = json.Unmarshal(data, &varListWorkflowExecutions200ResponseExecutionsInnerWaitingFor)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowExecutions200ResponseExecutionsInnerWaitingFor(varListWorkflowExecutions200ResponseExecutionsInnerWaitingFor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "nodeId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowExecutions200ResponseExecutionsInnerWaitingFor struct {

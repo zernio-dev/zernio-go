@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type RedeliverWebhookEventRequest struct {
 	// ID of the webhook subscription that delivered the event
 	WebhookId string `json:"webhookId"`
 	// Stable event ID of the delivery to replay
-	EventId string `json:"eventId"`
+	EventId              string `json:"eventId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RedeliverWebhookEventRequest RedeliverWebhookEventRequest
@@ -109,6 +109,11 @@ func (o RedeliverWebhookEventRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["webhookId"] = o.WebhookId
 	toSerialize["eventId"] = o.EventId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *RedeliverWebhookEventRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRedeliverWebhookEventRequest := _RedeliverWebhookEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRedeliverWebhookEventRequest)
+	err = json.Unmarshal(data, &varRedeliverWebhookEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RedeliverWebhookEventRequest(varRedeliverWebhookEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "webhookId")
+		delete(additionalProperties, "eventId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

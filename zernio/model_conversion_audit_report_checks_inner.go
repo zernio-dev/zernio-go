@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,8 +31,9 @@ type ConversionAuditReportChecksInner struct {
 	Weight float32 `json:"weight"`
 	Detail string  `json:"detail"`
 	// Points the score gains when this check alone is fixed.
-	PointsToGain *float32                                `json:"pointsToGain,omitempty"`
-	Verify       *ConversionAuditReportChecksInnerVerify `json:"verify,omitempty"`
+	PointsToGain         *float32                                `json:"pointsToGain,omitempty"`
+	Verify               *ConversionAuditReportChecksInnerVerify `json:"verify,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportChecksInner ConversionAuditReportChecksInner
@@ -300,6 +300,11 @@ func (o ConversionAuditReportChecksInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Verify) {
 		toSerialize["verify"] = o.Verify
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -331,15 +336,27 @@ func (o *ConversionAuditReportChecksInner) UnmarshalJSON(data []byte) (err error
 
 	varConversionAuditReportChecksInner := _ConversionAuditReportChecksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportChecksInner)
+	err = json.Unmarshal(data, &varConversionAuditReportChecksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportChecksInner(varConversionAuditReportChecksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "weight")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "pointsToGain")
+		delete(additionalProperties, "verify")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

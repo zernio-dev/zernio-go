@@ -29,8 +29,11 @@ type GetAdSetTargeting200Response struct {
 	EndDate           NullableString                                 `json:"endDate,omitempty"`
 	UnmappedTargeting *GetAdSetTargeting200ResponseUnmappedTargeting `json:"unmappedTargeting,omitempty"`
 	// LinkedIn only. The ad set's ads, read live.
-	Creatives []GetAdSetTargeting200ResponseCreativesInner `json:"creatives,omitempty"`
+	Creatives            []GetAdSetTargeting200ResponseCreativesInner `json:"creatives,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdSetTargeting200Response GetAdSetTargeting200Response
 
 // NewGetAdSetTargeting200Response instantiates a new GetAdSetTargeting200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,38 @@ func (o GetAdSetTargeting200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Creatives) {
 		toSerialize["creatives"] = o.Creatives
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdSetTargeting200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdSetTargeting200Response := _GetAdSetTargeting200Response{}
+
+	err = json.Unmarshal(data, &varGetAdSetTargeting200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdSetTargeting200Response(varGetAdSetTargeting200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "unmappedTargeting")
+		delete(additionalProperties, "creatives")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdSetTargeting200Response struct {

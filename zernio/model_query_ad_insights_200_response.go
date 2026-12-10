@@ -27,10 +27,13 @@ type QueryAdInsights200Response struct {
 	// Google responses only: the customer the query ran against.
 	CustomerId *string `json:"customerId,omitempty"`
 	// Google responses only: the selected fields echoed by Google.
-	FieldMask NullableString                    `json:"fieldMask,omitempty"`
-	Data      []map[string]interface{}          `json:"data,omitempty"`
-	Paging    *QueryAdInsights200ResponsePaging `json:"paging,omitempty"`
+	FieldMask            NullableString                    `json:"fieldMask,omitempty"`
+	Data                 []map[string]interface{}          `json:"data,omitempty"`
+	Paging               *QueryAdInsights200ResponsePaging `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryAdInsights200Response QueryAdInsights200Response
 
 // NewQueryAdInsights200Response instantiates a new QueryAdInsights200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -280,7 +283,38 @@ func (o QueryAdInsights200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryAdInsights200Response) UnmarshalJSON(data []byte) (err error) {
+	varQueryAdInsights200Response := _QueryAdInsights200Response{}
+
+	err = json.Unmarshal(data, &varQueryAdInsights200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryAdInsights200Response(varQueryAdInsights200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "fieldMask")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryAdInsights200Response struct {

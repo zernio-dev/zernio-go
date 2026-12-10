@@ -22,7 +22,10 @@ var _ MappedNullable = &BillingSnapshotBalance{}
 type BillingSnapshotBalance struct {
 	AccruedThisPeriodCents *int32 `json:"accruedThisPeriodCents,omitempty"`
 	CreditsRemainingCents  *int32 `json:"creditsRemainingCents,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _BillingSnapshotBalance BillingSnapshotBalance
 
 // NewBillingSnapshotBalance instantiates a new BillingSnapshotBalance object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o BillingSnapshotBalance) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreditsRemainingCents) {
 		toSerialize["creditsRemainingCents"] = o.CreditsRemainingCents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotBalance) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotBalance := _BillingSnapshotBalance{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotBalance)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotBalance(varBillingSnapshotBalance)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accruedThisPeriodCents")
+		delete(additionalProperties, "creditsRemainingCents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotBalance struct {

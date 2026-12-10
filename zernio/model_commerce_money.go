@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CommerceMoney{}
 type CommerceMoney struct {
 	Amount string `json:"amount"`
 	// ISO 4217 code. Never null: the store currency is filled in when the platform omits it.
-	Currency string `json:"currency"`
+	Currency             string `json:"currency"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommerceMoney CommerceMoney
@@ -108,6 +108,11 @@ func (o CommerceMoney) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amount"] = o.Amount
 	toSerialize["currency"] = o.Currency
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CommerceMoney) UnmarshalJSON(data []byte) (err error) {
 
 	varCommerceMoney := _CommerceMoney{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommerceMoney)
+	err = json.Unmarshal(data, &varCommerceMoney)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommerceMoney(varCommerceMoney)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

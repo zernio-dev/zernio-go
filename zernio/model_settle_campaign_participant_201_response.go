@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SettleCampaignParticipant201Response{}
 
 // SettleCampaignParticipant201Response struct for SettleCampaignParticipant201Response
 type SettleCampaignParticipant201Response struct {
-	Settlement CampaignSettlement `json:"settlement"`
+	Settlement           CampaignSettlement `json:"settlement"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SettleCampaignParticipant201Response SettleCampaignParticipant201Response
@@ -80,6 +80,11 @@ func (o SettleCampaignParticipant201Response) MarshalJSON() ([]byte, error) {
 func (o SettleCampaignParticipant201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["settlement"] = o.Settlement
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SettleCampaignParticipant201Response) UnmarshalJSON(data []byte) (err e
 
 	varSettleCampaignParticipant201Response := _SettleCampaignParticipant201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSettleCampaignParticipant201Response)
+	err = json.Unmarshal(data, &varSettleCampaignParticipant201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SettleCampaignParticipant201Response(varSettleCampaignParticipant201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "settlement")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &SendInboxMessageRequestContactsInnerName{}
 // SendInboxMessageRequestContactsInnerName struct for SendInboxMessageRequestContactsInnerName
 type SendInboxMessageRequestContactsInnerName struct {
 	// Full display name.
-	FormattedName string  `json:"formatted_name"`
-	FirstName     *string `json:"first_name,omitempty"`
-	LastName      *string `json:"last_name,omitempty"`
+	FormattedName        string  `json:"formatted_name"`
+	FirstName            *string `json:"first_name,omitempty"`
+	LastName             *string `json:"last_name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestContactsInnerName SendInboxMessageRequestContactsInnerName
@@ -153,6 +153,11 @@ func (o SendInboxMessageRequestContactsInnerName) ToMap() (map[string]interface{
 	if !IsNil(o.LastName) {
 		toSerialize["last_name"] = o.LastName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *SendInboxMessageRequestContactsInnerName) UnmarshalJSON(data []byte) (e
 
 	varSendInboxMessageRequestContactsInnerName := _SendInboxMessageRequestContactsInnerName{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestContactsInnerName)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestContactsInnerName)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestContactsInnerName(varSendInboxMessageRequestContactsInnerName)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "formatted_name")
+		delete(additionalProperties, "first_name")
+		delete(additionalProperties, "last_name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

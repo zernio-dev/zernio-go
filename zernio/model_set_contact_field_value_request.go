@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SetContactFieldValueRequest{}
 
 // SetContactFieldValueRequest struct for SetContactFieldValueRequest
 type SetContactFieldValueRequest struct {
-	Value interface{} `json:"value"`
+	Value                interface{} `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetContactFieldValueRequest SetContactFieldValueRequest
@@ -84,6 +84,11 @@ func (o SetContactFieldValueRequest) ToMap() (map[string]interface{}, error) {
 	if o.Value != nil {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -111,15 +116,20 @@ func (o *SetContactFieldValueRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetContactFieldValueRequest := _SetContactFieldValueRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetContactFieldValueRequest)
+	err = json.Unmarshal(data, &varSetContactFieldValueRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetContactFieldValueRequest(varSetContactFieldValueRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

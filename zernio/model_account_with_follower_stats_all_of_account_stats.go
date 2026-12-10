@@ -43,8 +43,11 @@ type AccountWithFollowerStatsAllOfAccountStats struct {
 	// Lists the user appears on (X)
 	ListedCount *float32 `json:"listedCount,omitempty"`
 	// Total boards (Pinterest)
-	BoardCount *float32 `json:"boardCount,omitempty"`
+	BoardCount           *float32 `json:"boardCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AccountWithFollowerStatsAllOfAccountStats AccountWithFollowerStatsAllOfAccountStats
 
 // NewAccountWithFollowerStatsAllOfAccountStats instantiates a new AccountWithFollowerStatsAllOfAccountStats object
 // This constructor will assign default values to properties that have it defined,
@@ -504,7 +507,44 @@ func (o AccountWithFollowerStatsAllOfAccountStats) ToMap() (map[string]interface
 	if !IsNil(o.BoardCount) {
 		toSerialize["boardCount"] = o.BoardCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AccountWithFollowerStatsAllOfAccountStats) UnmarshalJSON(data []byte) (err error) {
+	varAccountWithFollowerStatsAllOfAccountStats := _AccountWithFollowerStatsAllOfAccountStats{}
+
+	err = json.Unmarshal(data, &varAccountWithFollowerStatsAllOfAccountStats)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AccountWithFollowerStatsAllOfAccountStats(varAccountWithFollowerStatsAllOfAccountStats)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "followingCount")
+		delete(additionalProperties, "followsCount")
+		delete(additionalProperties, "mediaCount")
+		delete(additionalProperties, "videoCount")
+		delete(additionalProperties, "tweetCount")
+		delete(additionalProperties, "postsCount")
+		delete(additionalProperties, "pinCount")
+		delete(additionalProperties, "totalViews")
+		delete(additionalProperties, "likesCount")
+		delete(additionalProperties, "monthlyViews")
+		delete(additionalProperties, "listedCount")
+		delete(additionalProperties, "boardCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAccountWithFollowerStatsAllOfAccountStats struct {

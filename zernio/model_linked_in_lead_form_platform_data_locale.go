@@ -20,9 +20,12 @@ var _ MappedNullable = &LinkedInLeadFormPlatformDataLocale{}
 
 // LinkedInLeadFormPlatformDataLocale struct for LinkedInLeadFormPlatformDataLocale
 type LinkedInLeadFormPlatformDataLocale struct {
-	Country  *string `json:"country,omitempty"`
-	Language *string `json:"language,omitempty"`
+	Country              *string `json:"country,omitempty"`
+	Language             *string `json:"language,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInLeadFormPlatformDataLocale LinkedInLeadFormPlatformDataLocale
 
 // NewLinkedInLeadFormPlatformDataLocale instantiates a new LinkedInLeadFormPlatformDataLocale object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o LinkedInLeadFormPlatformDataLocale) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Language) {
 		toSerialize["language"] = o.Language
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInLeadFormPlatformDataLocale) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInLeadFormPlatformDataLocale := _LinkedInLeadFormPlatformDataLocale{}
+
+	err = json.Unmarshal(data, &varLinkedInLeadFormPlatformDataLocale)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInLeadFormPlatformDataLocale(varLinkedInLeadFormPlatformDataLocale)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "language")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInLeadFormPlatformDataLocale struct {

@@ -35,8 +35,11 @@ type PlatformAnalytics struct {
 	// Stable machine-readable reason for errorMessage. New values may be added.  - post_not_found: the post was deleted or is no longer visible to the account. - not_post_owner: the post is owned by another Page or user (collab or visitor post); its analytics cannot be read with this Page's token. - permission_missing: the last analytics sync of the Facebook account failed because the Page no longer grants pages_read_engagement (pending entries only). - null: no stable code; read errorMessage.
 	ErrorCode NullableString `json:"errorCode,omitempty"`
 	// Facebook: true when the connected Page authored the post, false when Facebook reports another author (a collab post). Pinterest: true when the account created the Pin, false when it saved it from another user. Null when unknown or for other platforms.
-	IsOwner NullableBool `json:"isOwner,omitempty"`
+	IsOwner              NullableBool `json:"isOwner,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PlatformAnalytics PlatformAnalytics
 
 // NewPlatformAnalytics instantiates a new PlatformAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -527,7 +530,43 @@ func (o PlatformAnalytics) ToMap() (map[string]interface{}, error) {
 	if o.IsOwner.IsSet() {
 		toSerialize["isOwner"] = o.IsOwner.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PlatformAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varPlatformAnalytics := _PlatformAnalytics{}
+
+	err = json.Unmarshal(data, &varPlatformAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PlatformAnalytics(varPlatformAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "syncStatus")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "errorMessage")
+		delete(additionalProperties, "errorCode")
+		delete(additionalProperties, "isOwner")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePlatformAnalytics struct {

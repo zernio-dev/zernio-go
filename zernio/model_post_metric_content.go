@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -34,7 +33,8 @@ type PostMetricContent struct {
 	IsSharedToFeed       *bool                 `json:"isSharedToFeed,omitempty"`
 	MediaAudioType       *string               `json:"mediaAudioType,omitempty"`
 	// YouTube only. Start time of an upcoming Premiere or scheduled live stream. Absent once it airs. While it is present, publishedAt is the upload time; after it airs, publishedAt is the time it actually started.
-	UpcomingStartAt *time.Time `json:"upcomingStartAt,omitempty"`
+	UpcomingStartAt      *time.Time `json:"upcomingStartAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricContent PostMetricContent
@@ -414,6 +414,11 @@ func (o PostMetricContent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpcomingStartAt) {
 		toSerialize["upcomingStartAt"] = o.UpcomingStartAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -445,15 +450,30 @@ func (o *PostMetricContent) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricContent := _PostMetricContent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricContent)
+	err = json.Unmarshal(data, &varPostMetricContent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricContent(varPostMetricContent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "videoDurationSeconds")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "isSharedToFeed")
+		delete(additionalProperties, "mediaAudioType")
+		delete(additionalProperties, "upcomingStartAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

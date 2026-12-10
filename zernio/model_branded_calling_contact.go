@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type BrandedCallingContact struct {
 	// Required on organizationContact.
 	JobTitle *string `json:"jobTitle,omitempty"`
 	// E.164 with a leading +.
-	PhoneNumber string `json:"phoneNumber"`
+	PhoneNumber          string `json:"phoneNumber"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BrandedCallingContact BrandedCallingContact
@@ -199,6 +199,11 @@ func (o BrandedCallingContact) ToMap() (map[string]interface{}, error) {
 		toSerialize["jobTitle"] = o.JobTitle
 	}
 	toSerialize["phoneNumber"] = o.PhoneNumber
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -229,15 +234,24 @@ func (o *BrandedCallingContact) UnmarshalJSON(data []byte) (err error) {
 
 	varBrandedCallingContact := _BrandedCallingContact{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBrandedCallingContact)
+	err = json.Unmarshal(data, &varBrandedCallingContact)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BrandedCallingContact(varBrandedCallingContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "jobTitle")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -27,8 +27,11 @@ type UsageMeteringAttribution struct {
 	// The window totals; for a restricted principal, the sum of the visible groups.
 	Totals *UsageAttributionSlice `json:"totals,omitempty"`
 	// True when the caller (profile-scoped API key or member) cannot see every profile: `groups` are filtered, `totals` sum them, `unattributed` is zero, and the top-level `days` / `totals` / `lineItems` are projected onto the visible groups with `peaks`, `callUsage` and `tax` null.
-	Restricted *bool `json:"restricted,omitempty"`
+	Restricted           *bool `json:"restricted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringAttribution UsageMeteringAttribution
 
 // NewUsageMeteringAttribution instantiates a new UsageMeteringAttribution object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o UsageMeteringAttribution) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Restricted) {
 		toSerialize["restricted"] = o.Restricted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringAttribution) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringAttribution := _UsageMeteringAttribution{}
+
+	err = json.Unmarshal(data, &varUsageMeteringAttribution)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringAttribution(varUsageMeteringAttribution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "unattributed")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "restricted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringAttribution struct {

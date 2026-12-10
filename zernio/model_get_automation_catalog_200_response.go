@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type GetAutomationCatalog200Response struct {
 	Conditions map[string]interface{} `json:"conditions"`
 	Limits     []string               `json:"limits"`
 	// Where `approval.request` goes, how many approvers and how long it can wait.
-	Approval map[string]interface{} `json:"approval"`
+	Approval             map[string]interface{} `json:"approval"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAutomationCatalog200Response GetAutomationCatalog200Response
@@ -303,6 +303,11 @@ func (o GetAutomationCatalog200Response) ToMap() (map[string]interface{}, error)
 	toSerialize["conditions"] = o.Conditions
 	toSerialize["limits"] = o.Limits
 	toSerialize["approval"] = o.Approval
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -338,15 +343,28 @@ func (o *GetAutomationCatalog200Response) UnmarshalJSON(data []byte) (err error)
 
 	varGetAutomationCatalog200Response := _GetAutomationCatalog200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAutomationCatalog200Response)
+	err = json.Unmarshal(data, &varGetAutomationCatalog200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAutomationCatalog200Response(varGetAutomationCatalog200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "schema")
+		delete(additionalProperties, "triggers")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "alert")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "limits")
+		delete(additionalProperties, "approval")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

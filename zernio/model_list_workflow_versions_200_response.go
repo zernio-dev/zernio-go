@@ -22,8 +22,11 @@ var _ MappedNullable = &ListWorkflowVersions200Response{}
 type ListWorkflowVersions200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// Versions in reverse chronological order (newest first).
-	Versions []ListWorkflowVersions200ResponseVersionsInner `json:"versions,omitempty"`
+	Versions             []ListWorkflowVersions200ResponseVersionsInner `json:"versions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowVersions200Response ListWorkflowVersions200Response
 
 // NewListWorkflowVersions200Response instantiates a new ListWorkflowVersions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ListWorkflowVersions200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Versions) {
 		toSerialize["versions"] = o.Versions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowVersions200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowVersions200Response := _ListWorkflowVersions200Response{}
+
+	err = json.Unmarshal(data, &varListWorkflowVersions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowVersions200Response(varListWorkflowVersions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "versions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowVersions200Response struct {

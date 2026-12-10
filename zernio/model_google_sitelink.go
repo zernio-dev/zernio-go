@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &GoogleSitelink{}
 
 // GoogleSitelink struct for GoogleSitelink
 type GoogleSitelink struct {
-	Text         string  `json:"text"`
-	LinkUrl      string  `json:"linkUrl"`
-	Description1 *string `json:"description1,omitempty"`
-	Description2 *string `json:"description2,omitempty"`
+	Text                 string  `json:"text"`
+	LinkUrl              string  `json:"linkUrl"`
+	Description1         *string `json:"description1,omitempty"`
+	Description2         *string `json:"description2,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleSitelink GoogleSitelink
@@ -179,6 +179,11 @@ func (o GoogleSitelink) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Description2) {
 		toSerialize["description2"] = o.Description2
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *GoogleSitelink) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleSitelink := _GoogleSitelink{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleSitelink)
+	err = json.Unmarshal(data, &varGoogleSitelink)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleSitelink(varGoogleSitelink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "description1")
+		delete(additionalProperties, "description2")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

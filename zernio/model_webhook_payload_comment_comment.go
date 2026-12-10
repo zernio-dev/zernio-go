@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -42,7 +41,8 @@ type WebhookPayloadCommentComment struct {
 	IsLive *bool                           `json:"isLive,omitempty"`
 	Ad     *WebhookPayloadCommentCommentAd `json:"ad,omitempty"`
 	// Facebook only. Present on graphic-only comments (sticker, GIF, photo) that carry no text: the webhook only includes it when the comment has no text. The REST comments API returns it whenever Facebook returns one, text or not.
-	Attachment *CommentAttachment `json:"attachment,omitempty"`
+	Attachment           *CommentAttachment `json:"attachment,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCommentComment WebhookPayloadCommentComment
@@ -417,6 +417,11 @@ func (o WebhookPayloadCommentComment) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Attachment) {
 		toSerialize["attachment"] = o.Attachment
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -452,15 +457,31 @@ func (o *WebhookPayloadCommentComment) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadCommentComment := _WebhookPayloadCommentComment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCommentComment)
+	err = json.Unmarshal(data, &varWebhookPayloadCommentComment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCommentComment(varWebhookPayloadCommentComment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "isReply")
+		delete(additionalProperties, "parentCommentId")
+		delete(additionalProperties, "isLive")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "attachment")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

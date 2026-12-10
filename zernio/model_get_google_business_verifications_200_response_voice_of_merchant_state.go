@@ -25,7 +25,10 @@ type GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState struct {
 	// True when the authenticated user has owner/manager authority over the listing.
 	HasBusinessAuthority *bool                                                                `json:"hasBusinessAuthority,omitempty"`
 	Verify               *GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify `json:"verify,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState
 
 // NewGetGoogleBusinessVerifications200ResponseVoiceOfMerchantState instantiates a new GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState) ToMap() (
 	if !IsNil(o.Verify) {
 		toSerialize["verify"] = o.Verify
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessVerifications200ResponseVoiceOfMerchantState := _GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessVerifications200ResponseVoiceOfMerchantState)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState(varGetGoogleBusinessVerifications200ResponseVoiceOfMerchantState)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasVoiceOfMerchant")
+		delete(additionalProperties, "hasBusinessAuthority")
+		delete(additionalProperties, "verify")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessVerifications200ResponseVoiceOfMerchantState struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -48,9 +47,10 @@ type AdRule struct {
 	Enabled         bool           `json:"enabled"`
 	LastRunAt       NullableTime   `json:"lastRunAt"`
 	// Null while the rule is disabled.
-	NextRunAt NullableTime `json:"nextRunAt"`
-	CreatedAt time.Time    `json:"createdAt"`
-	UpdatedAt time.Time    `json:"updatedAt"`
+	NextRunAt            NullableTime `json:"nextRunAt"`
+	CreatedAt            time.Time    `json:"createdAt"`
+	UpdatedAt            time.Time    `json:"updatedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRule AdRule
@@ -590,6 +590,11 @@ func (o AdRule) ToMap() (map[string]interface{}, error) {
 	toSerialize["nextRunAt"] = o.NextRunAt.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["updatedAt"] = o.UpdatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -635,15 +640,38 @@ func (o *AdRule) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRule := _AdRule{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRule)
+	err = json.Unmarshal(data, &varAdRule)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRule(varAdRule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "campaignIds")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "groups")
+		delete(additionalProperties, "lifecycle")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "cooldownMinutes")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "lastRunAt")
+		delete(additionalProperties, "nextRunAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

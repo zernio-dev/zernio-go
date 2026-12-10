@@ -25,8 +25,11 @@ type WhatsAppConversationalAutomation struct {
 	// Ice breakers shown to a person opening a chat. Tapping one sends its text as a normal message.
 	Prompts []string `json:"prompts,omitempty"`
 	// Slash commands shown when a person types `/`. Names are unique, letters, digits and underscores, without the slash.
-	Commands []WhatsAppConversationalAutomationCommandsInner `json:"commands,omitempty"`
+	Commands             []WhatsAppConversationalAutomationCommandsInner `json:"commands,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WhatsAppConversationalAutomation WhatsAppConversationalAutomation
 
 // NewWhatsAppConversationalAutomation instantiates a new WhatsAppConversationalAutomation object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o WhatsAppConversationalAutomation) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Commands) {
 		toSerialize["commands"] = o.Commands
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppConversationalAutomation) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppConversationalAutomation := _WhatsAppConversationalAutomation{}
+
+	err = json.Unmarshal(data, &varWhatsAppConversationalAutomation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppConversationalAutomation(varWhatsAppConversationalAutomation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enable_welcome_message")
+		delete(additionalProperties, "prompts")
+		delete(additionalProperties, "commands")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppConversationalAutomation struct {

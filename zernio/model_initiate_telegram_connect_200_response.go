@@ -20,9 +20,12 @@ var _ MappedNullable = &InitiateTelegramConnect200Response{}
 
 // InitiateTelegramConnect200Response struct for InitiateTelegramConnect200Response
 type InitiateTelegramConnect200Response struct {
-	Message *string                                    `json:"message,omitempty"`
-	Account *InitiateTelegramConnect200ResponseAccount `json:"account,omitempty"`
+	Message              *string                                    `json:"message,omitempty"`
+	Account              *InitiateTelegramConnect200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InitiateTelegramConnect200Response InitiateTelegramConnect200Response
 
 // NewInitiateTelegramConnect200Response instantiates a new InitiateTelegramConnect200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o InitiateTelegramConnect200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InitiateTelegramConnect200Response) UnmarshalJSON(data []byte) (err error) {
+	varInitiateTelegramConnect200Response := _InitiateTelegramConnect200Response{}
+
+	err = json.Unmarshal(data, &varInitiateTelegramConnect200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InitiateTelegramConnect200Response(varInitiateTelegramConnect200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInitiateTelegramConnect200Response struct {

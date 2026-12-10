@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type FlowAutomationDefinition struct {
 	Name        string  `json:"name"`
 	Description *string `json:"description,omitempty"`
 	// A new flow is `draft` (the default) or `active`, which needs a complete graph. An active or paused flow never goes back to draft, and only an active flow can be paused.
-	Status  *string                         `json:"status,omitempty"`
-	Trigger FlowAutomationDefinitionTrigger `json:"trigger"`
-	Graph   FlowAutomationDefinitionGraph   `json:"graph"`
+	Status               *string                         `json:"status,omitempty"`
+	Trigger              FlowAutomationDefinitionTrigger `json:"trigger"`
+	Graph                FlowAutomationDefinitionGraph   `json:"graph"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FlowAutomationDefinition FlowAutomationDefinition
@@ -207,6 +207,11 @@ func (o FlowAutomationDefinition) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["trigger"] = o.Trigger
 	toSerialize["graph"] = o.Graph
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -236,15 +241,24 @@ func (o *FlowAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varFlowAutomationDefinition := _FlowAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFlowAutomationDefinition)
+	err = json.Unmarshal(data, &varFlowAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FlowAutomationDefinition(varFlowAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "graph")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

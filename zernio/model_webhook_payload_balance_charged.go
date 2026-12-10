@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,7 +32,8 @@ type WebhookPayloadBalanceCharged struct {
 	Topup     WebhookPayloadBalanceChargedTopup `json:"topup"`
 	Balance   WebhookPayloadBalanceEmptyBalance `json:"balance"`
 	// UTC time at which Zernio generated this event. Retries and redeliveries keep the original value.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBalanceCharged WebhookPayloadBalanceCharged
@@ -265,6 +265,11 @@ func (o WebhookPayloadBalanceCharged) ToMap() (map[string]interface{}, error) {
 	toSerialize["topup"] = o.Topup
 	toSerialize["balance"] = o.Balance
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -296,15 +301,26 @@ func (o *WebhookPayloadBalanceCharged) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadBalanceCharged := _WebhookPayloadBalanceCharged{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBalanceCharged)
+	err = json.Unmarshal(data, &varWebhookPayloadBalanceCharged)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBalanceCharged(varWebhookPayloadBalanceCharged)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "topup")
+		delete(additionalProperties, "balance")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type GoogleAssetGroupAssetLink struct {
 	// Public http(s) image. Links as an image role or LOGO / LANDSCAPE_LOGO.
 	ImageUrl *string `json:"imageUrl,omitempty"`
 	// Links as YOUTUBE_VIDEO.
-	YoutubeVideoId *string `json:"youtubeVideoId,omitempty" validate:"regexp=^[A-Za-z0-9_-]{11}$"`
+	YoutubeVideoId       *string `json:"youtubeVideoId,omitempty" validate:"regexp=^[A-Za-z0-9_-]{11}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAssetGroupAssetLink GoogleAssetGroupAssetLink
@@ -229,6 +229,11 @@ func (o GoogleAssetGroupAssetLink) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.YoutubeVideoId) {
 		toSerialize["youtubeVideoId"] = o.YoutubeVideoId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,24 @@ func (o *GoogleAssetGroupAssetLink) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleAssetGroupAssetLink := _GoogleAssetGroupAssetLink{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAssetGroupAssetLink)
+	err = json.Unmarshal(data, &varGoogleAssetGroupAssetLink)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAssetGroupAssetLink(varGoogleAssetGroupAssetLink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "asset")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "youtubeVideoId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

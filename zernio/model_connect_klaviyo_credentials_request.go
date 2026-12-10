@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type ConnectKlaviyoCredentialsRequest struct {
 	// Optional state passthrough for the connect flow.
 	State *string `json:"state,omitempty"`
 	// Optional URL to redirect to after a successful connection, echoed back as redirectUrl.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectKlaviyoCredentialsRequest ConnectKlaviyoCredentialsRequest
@@ -220,6 +220,11 @@ func (o ConnectKlaviyoCredentialsRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *ConnectKlaviyoCredentialsRequest) UnmarshalJSON(data []byte) (err error
 
 	varConnectKlaviyoCredentialsRequest := _ConnectKlaviyoCredentialsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectKlaviyoCredentialsRequest)
+	err = json.Unmarshal(data, &varConnectKlaviyoCredentialsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectKlaviyoCredentialsRequest(varConnectKlaviyoCredentialsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "apiKey")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SelectGoogleSearchConsoleSiteRequest struct {
 	// Token from the headless redirect.
 	PendingDataToken string `json:"pendingDataToken"`
 	// A siteUrl from the sites list.
-	SiteUrl string `json:"siteUrl"`
+	SiteUrl              string `json:"siteUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectGoogleSearchConsoleSiteRequest SelectGoogleSearchConsoleSiteRequest
@@ -109,6 +109,11 @@ func (o SelectGoogleSearchConsoleSiteRequest) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["pendingDataToken"] = o.PendingDataToken
 	toSerialize["siteUrl"] = o.SiteUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SelectGoogleSearchConsoleSiteRequest) UnmarshalJSON(data []byte) (err e
 
 	varSelectGoogleSearchConsoleSiteRequest := _SelectGoogleSearchConsoleSiteRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectGoogleSearchConsoleSiteRequest)
+	err = json.Unmarshal(data, &varSelectGoogleSearchConsoleSiteRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectGoogleSearchConsoleSiteRequest(varSelectGoogleSearchConsoleSiteRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pendingDataToken")
+		delete(additionalProperties, "siteUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type CreateImapAccountRequest struct {
 	// On-premise servers only: accept a certificate that cannot be verified. The hosted page never offers it.
 	AllowSelfSignedCertificate *bool `json:"allowSelfSignedCertificate,omitempty"`
 	// Reconnect this account in place with a new password; the stored servers are reused.
-	ReconnectAccountId *string `json:"reconnectAccountId,omitempty"`
+	ReconnectAccountId   *string `json:"reconnectAccountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateImapAccountRequest CreateImapAccountRequest
@@ -401,6 +401,11 @@ func (o CreateImapAccountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReconnectAccountId) {
 		toSerialize["reconnectAccountId"] = o.ReconnectAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -429,15 +434,29 @@ func (o *CreateImapAccountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateImapAccountRequest := _CreateImapAccountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateImapAccountRequest)
+	err = json.Unmarshal(data, &varCreateImapAccountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateImapAccountRequest(varCreateImapAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "password")
+		delete(additionalProperties, "imap")
+		delete(additionalProperties, "smtp")
+		delete(additionalProperties, "identities")
+		delete(additionalProperties, "dryRun")
+		delete(additionalProperties, "allowSelfSignedCertificate")
+		delete(additionalProperties, "reconnectAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

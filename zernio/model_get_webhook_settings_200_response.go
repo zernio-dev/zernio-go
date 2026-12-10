@@ -20,8 +20,11 @@ var _ MappedNullable = &GetWebhookSettings200Response{}
 
 // GetWebhookSettings200Response struct for GetWebhookSettings200Response
 type GetWebhookSettings200Response struct {
-	Webhooks []Webhook `json:"webhooks,omitempty"`
+	Webhooks             []Webhook `json:"webhooks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWebhookSettings200Response GetWebhookSettings200Response
 
 // NewGetWebhookSettings200Response instantiates a new GetWebhookSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetWebhookSettings200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Webhooks) {
 		toSerialize["webhooks"] = o.Webhooks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWebhookSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWebhookSettings200Response := _GetWebhookSettings200Response{}
+
+	err = json.Unmarshal(data, &varGetWebhookSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWebhookSettings200Response(varGetWebhookSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "webhooks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWebhookSettings200Response struct {

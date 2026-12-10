@@ -25,8 +25,11 @@ type GoogleAdsUserAccessInvitation struct {
 	AccessRole   *string `json:"accessRole,omitempty"`
 	Status       *string `json:"status,omitempty"`
 	// Google's creation time, yyyy-MM-dd HH:mm:ss.ssssss in the account's time zone.
-	CreatedAt NullableString `json:"createdAt,omitempty"`
+	CreatedAt            NullableString `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAdsUserAccessInvitation GoogleAdsUserAccessInvitation
 
 // NewGoogleAdsUserAccessInvitation instantiates a new GoogleAdsUserAccessInvitation object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o GoogleAdsUserAccessInvitation) ToMap() (map[string]interface{}, error) {
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAdsUserAccessInvitation) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAdsUserAccessInvitation := _GoogleAdsUserAccessInvitation{}
+
+	err = json.Unmarshal(data, &varGoogleAdsUserAccessInvitation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAdsUserAccessInvitation(varGoogleAdsUserAccessInvitation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "invitationId")
+		delete(additionalProperties, "emailAddress")
+		delete(additionalProperties, "accessRole")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAdsUserAccessInvitation struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &SetConversationThreadControl200Response{}
 
 // SetConversationThreadControl200Response struct for SetConversationThreadControl200Response
 type SetConversationThreadControl200Response struct {
-	Success *bool                                           `json:"success,omitempty"`
-	Control *SetConversationThreadControl200ResponseControl `json:"control,omitempty"`
+	Success              *bool                                           `json:"success,omitempty"`
+	Control              *SetConversationThreadControl200ResponseControl `json:"control,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetConversationThreadControl200Response SetConversationThreadControl200Response
 
 // NewSetConversationThreadControl200Response instantiates a new SetConversationThreadControl200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SetConversationThreadControl200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Control) {
 		toSerialize["control"] = o.Control
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetConversationThreadControl200Response) UnmarshalJSON(data []byte) (err error) {
+	varSetConversationThreadControl200Response := _SetConversationThreadControl200Response{}
+
+	err = json.Unmarshal(data, &varSetConversationThreadControl200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetConversationThreadControl200Response(varSetConversationThreadControl200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "control")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetConversationThreadControl200Response struct {

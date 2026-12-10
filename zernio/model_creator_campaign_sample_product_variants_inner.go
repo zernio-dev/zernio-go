@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreatorCampaignSampleProductVariantsInner{}
 
 // CreatorCampaignSampleProductVariantsInner struct for CreatorCampaignSampleProductVariantsInner
 type CreatorCampaignSampleProductVariantsInner struct {
-	Id    string `json:"id"`
-	Title string `json:"title"`
+	Id                   string `json:"id"`
+	Title                string `json:"title"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignSampleProductVariantsInner CreatorCampaignSampleProductVariantsInner
@@ -107,6 +107,11 @@ func (o CreatorCampaignSampleProductVariantsInner) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["title"] = o.Title
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreatorCampaignSampleProductVariantsInner) UnmarshalJSON(data []byte) (
 
 	varCreatorCampaignSampleProductVariantsInner := _CreatorCampaignSampleProductVariantsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignSampleProductVariantsInner)
+	err = json.Unmarshal(data, &varCreatorCampaignSampleProductVariantsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignSampleProductVariantsInner(varCreatorCampaignSampleProductVariantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

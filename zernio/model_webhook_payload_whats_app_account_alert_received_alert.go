@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type WebhookPayloadWhatsAppAccountAlertReceivedAlert struct {
 	// ACTIVE or NONE.
 	Status NullableString `json:"status"`
 	// For example INCREASED_CAPABILITIES_ELIGIBILITY_DEFERRED, INCREASED_CAPABILITIES_ELIGIBILITY_FAILED, INCREASED_CAPABILITIES_ELIGIBILITY_NEED_MORE_INFO, OBA_APPROVED, OBA_REJECTED, PROFILE_PICTURE_LOST.
-	Type        NullableString `json:"type"`
-	Description NullableString `json:"description"`
+	Type                 NullableString `json:"type"`
+	Description          NullableString `json:"description"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppAccountAlertReceivedAlert WebhookPayloadWhatsAppAccountAlertReceivedAlert
@@ -231,6 +231,11 @@ func (o WebhookPayloadWhatsAppAccountAlertReceivedAlert) ToMap() (map[string]int
 	toSerialize["status"] = o.Status.Get()
 	toSerialize["type"] = o.Type.Get()
 	toSerialize["description"] = o.Description.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -263,15 +268,25 @@ func (o *WebhookPayloadWhatsAppAccountAlertReceivedAlert) UnmarshalJSON(data []b
 
 	varWebhookPayloadWhatsAppAccountAlertReceivedAlert := _WebhookPayloadWhatsAppAccountAlertReceivedAlert{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppAccountAlertReceivedAlert)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppAccountAlertReceivedAlert)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppAccountAlertReceivedAlert(varWebhookPayloadWhatsAppAccountAlertReceivedAlert)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entityType")
+		delete(additionalProperties, "entityId")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

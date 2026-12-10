@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &WebhookPayloadAdAccountStatusChangedAdAccount{}
 // WebhookPayloadAdAccountStatusChangedAdAccount struct for WebhookPayloadAdAccountStatusChangedAdAccount
 type WebhookPayloadAdAccountStatusChangedAdAccount struct {
 	// Platform-native ad account ID.
-	PlatformAdAccountId string         `json:"platformAdAccountId"`
-	Name                NullableString `json:"name"`
+	PlatformAdAccountId  string         `json:"platformAdAccountId"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdAccountStatusChangedAdAccount WebhookPayloadAdAccountStatusChangedAdAccount
@@ -110,6 +110,11 @@ func (o WebhookPayloadAdAccountStatusChangedAdAccount) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *WebhookPayloadAdAccountStatusChangedAdAccount) UnmarshalJSON(data []byt
 
 	varWebhookPayloadAdAccountStatusChangedAdAccount := _WebhookPayloadAdAccountStatusChangedAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdAccountStatusChangedAdAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAdAccountStatusChangedAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdAccountStatusChangedAdAccount(varWebhookPayloadAdAccountStatusChangedAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

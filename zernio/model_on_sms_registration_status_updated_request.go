@@ -35,8 +35,11 @@ type OnSmsRegistrationStatusUpdatedRequest struct {
 	Registration *OnSmsRegistrationActionRequiredRequestRegistration `json:"registration,omitempty"`
 	Status       *string                                             `json:"status,omitempty"`
 	// The carriers' decline reason, on rejected.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnSmsRegistrationStatusUpdatedRequest OnSmsRegistrationStatusUpdatedRequest
 
 // NewOnSmsRegistrationStatusUpdatedRequest instantiates a new OnSmsRegistrationStatusUpdatedRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -380,7 +383,41 @@ func (o OnSmsRegistrationStatusUpdatedRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnSmsRegistrationStatusUpdatedRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnSmsRegistrationStatusUpdatedRequest := _OnSmsRegistrationStatusUpdatedRequest{}
+
+	err = json.Unmarshal(data, &varOnSmsRegistrationStatusUpdatedRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnSmsRegistrationStatusUpdatedRequest(varOnSmsRegistrationStatusUpdatedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "registration")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnSmsRegistrationStatusUpdatedRequest struct {

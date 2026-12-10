@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -47,7 +46,8 @@ type SendWhatsAppConversionRequest struct {
 	// Stable customer identifier. Lowercased + SHA-256 hashed before sending to Meta.
 	ExternalId *string `json:"externalId,omitempty"`
 	// Meta `test_event_code` passthrough, sent at the request root (a root-level `test_event_code` is accepted as an alias). The event shows in Events Manager's Test Events tab for the dataset whose current test code matches. Meta still processes it like any other event, so remove it in production.
-	TestCode *string `json:"testCode,omitempty"`
+	TestCode             *string `json:"testCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendWhatsAppConversionRequest SendWhatsAppConversionRequest
@@ -507,6 +507,11 @@ func (o SendWhatsAppConversionRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TestCode) {
 		toSerialize["testCode"] = o.TestCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -536,15 +541,32 @@ func (o *SendWhatsAppConversionRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendWhatsAppConversionRequest := _SendWhatsAppConversionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendWhatsAppConversionRequest)
+	err = json.Unmarshal(data, &varSendWhatsAppConversionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendWhatsAppConversionRequest(varSendWhatsAppConversionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "eventTime")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "phoneE164")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "contentIds")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "testCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

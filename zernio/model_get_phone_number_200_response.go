@@ -20,8 +20,11 @@ var _ MappedNullable = &GetPhoneNumber200Response{}
 
 // GetPhoneNumber200Response struct for GetPhoneNumber200Response
 type GetPhoneNumber200Response struct {
-	PhoneNumber *GetPhoneNumber200ResponsePhoneNumber `json:"phoneNumber,omitempty"`
+	PhoneNumber          *GetPhoneNumber200ResponsePhoneNumber `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumber200Response GetPhoneNumber200Response
 
 // NewGetPhoneNumber200Response instantiates a new GetPhoneNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetPhoneNumber200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumber200Response := _GetPhoneNumber200Response{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumber200Response(varGetPhoneNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumber200Response struct {

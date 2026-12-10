@@ -21,9 +21,12 @@ var _ MappedNullable = &GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInne
 // GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner struct for GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner
 type GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner struct {
 	// QUICK_REPLY, URL, PHONE_NUMBER, OTP, FLOW, ...
-	Type *string `json:"type,omitempty"`
-	Text *string `json:"text,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner
 
 // NewGetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner instantiates a new GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner) ToMap() (map[
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner := _GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner(varGetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner struct {

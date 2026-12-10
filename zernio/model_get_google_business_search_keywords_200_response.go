@@ -26,9 +26,12 @@ type GetGoogleBusinessSearchKeywords200Response struct {
 	MonthRange *GetGoogleBusinessSearchKeywords200ResponseMonthRange     `json:"monthRange,omitempty"`
 	Keywords   []GetGoogleBusinessSearchKeywords200ResponseKeywordsInner `json:"keywords,omitempty"`
 	// Pass as pageToken to fetch the next page. null on the last page.
-	NextPageToken NullableString `json:"nextPageToken,omitempty"`
-	Note          *string        `json:"note,omitempty"`
+	NextPageToken        NullableString `json:"nextPageToken,omitempty"`
+	Note                 *string        `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessSearchKeywords200Response GetGoogleBusinessSearchKeywords200Response
 
 // NewGetGoogleBusinessSearchKeywords200Response instantiates a new GetGoogleBusinessSearchKeywords200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -313,7 +316,39 @@ func (o GetGoogleBusinessSearchKeywords200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessSearchKeywords200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessSearchKeywords200Response := _GetGoogleBusinessSearchKeywords200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessSearchKeywords200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessSearchKeywords200Response(varGetGoogleBusinessSearchKeywords200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "monthRange")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "nextPageToken")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessSearchKeywords200Response struct {

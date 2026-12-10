@@ -42,8 +42,11 @@ type WebhookPayloadEmailBouncedBounce struct {
 	// When the report arrived in the mailbox.
 	BouncedAt *time.Time `json:"bouncedAt,omitempty"`
 	// When Zernio read it. Reports can arrive minutes to days after the send.
-	DetectedAt *time.Time `json:"detectedAt,omitempty"`
+	DetectedAt           *time.Time `json:"detectedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailBouncedBounce WebhookPayloadEmailBouncedBounce
 
 // NewWebhookPayloadEmailBouncedBounce instantiates a new WebhookPayloadEmailBouncedBounce object
 // This constructor will assign default values to properties that have it defined,
@@ -536,7 +539,44 @@ func (o WebhookPayloadEmailBouncedBounce) ToMap() (map[string]interface{}, error
 	if !IsNil(o.DetectedAt) {
 		toSerialize["detectedAt"] = o.DetectedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailBouncedBounce) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailBouncedBounce := _WebhookPayloadEmailBouncedBounce{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailBouncedBounce)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailBouncedBounce(varWebhookPayloadEmailBouncedBounce)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "recipient")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "smtpCode")
+		delete(additionalProperties, "diagnostic")
+		delete(additionalProperties, "recommendedAction")
+		delete(additionalProperties, "reportingMta")
+		delete(additionalProperties, "detection")
+		delete(additionalProperties, "bounceMessageId")
+		delete(additionalProperties, "bouncedAt")
+		delete(additionalProperties, "detectedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailBouncedBounce struct {

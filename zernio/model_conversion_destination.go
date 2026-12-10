@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type ConversionDestination struct {
 	// For LinkedIn, `inactive` means the rule is soft-deleted (`enabled: false`).
 	Status *string `json:"status,omitempty"`
 	// Set by adapters whose destinations are scoped to a specific ad account (LinkedIn). Pass back on subsequent CRUD calls to identify the parent ad account.
-	AdAccountId *string `json:"adAccountId,omitempty"`
+	AdAccountId          *string `json:"adAccountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionDestination ConversionDestination
@@ -219,6 +219,11 @@ func (o ConversionDestination) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdAccountId) {
 		toSerialize["adAccountId"] = o.AdAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -247,15 +252,24 @@ func (o *ConversionDestination) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionDestination := _ConversionDestination{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionDestination)
+	err = json.Unmarshal(data, &varConversionDestination)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionDestination(varConversionDestination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

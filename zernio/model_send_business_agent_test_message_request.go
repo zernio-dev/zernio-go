@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SendBusinessAgentTestMessageRequest{}
 
 // SendBusinessAgentTestMessageRequest struct for SendBusinessAgentTestMessageRequest
 type SendBusinessAgentTestMessageRequest struct {
-	Message        string  `json:"message"`
-	ConversationId *string `json:"conversationId,omitempty"`
+	Message              string  `json:"message"`
+	ConversationId       *string `json:"conversationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendBusinessAgentTestMessageRequest SendBusinessAgentTestMessageRequest
@@ -116,6 +116,11 @@ func (o SendBusinessAgentTestMessageRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ConversationId) {
 		toSerialize["conversationId"] = o.ConversationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *SendBusinessAgentTestMessageRequest) UnmarshalJSON(data []byte) (err er
 
 	varSendBusinessAgentTestMessageRequest := _SendBusinessAgentTestMessageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendBusinessAgentTestMessageRequest)
+	err = json.Unmarshal(data, &varSendBusinessAgentTestMessageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendBusinessAgentTestMessageRequest(varSendBusinessAgentTestMessageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "conversationId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

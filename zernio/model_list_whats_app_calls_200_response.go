@@ -23,8 +23,11 @@ var _ MappedNullable = &ListWhatsAppCalls200Response{}
 type ListWhatsAppCalls200Response struct {
 	Calls []ListWhatsAppCalls200ResponseCallsInner `json:"calls,omitempty"`
 	// Pass as `before` for the next page; null on the last page.
-	NextCursor NullableTime `json:"nextCursor,omitempty"`
+	NextCursor           NullableTime `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppCalls200Response ListWhatsAppCalls200Response
 
 // NewListWhatsAppCalls200Response instantiates a new ListWhatsAppCalls200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o ListWhatsAppCalls200Response) ToMap() (map[string]interface{}, error) {
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppCalls200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppCalls200Response := _ListWhatsAppCalls200Response{}
+
+	err = json.Unmarshal(data, &varListWhatsAppCalls200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppCalls200Response(varListWhatsAppCalls200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppCalls200Response struct {

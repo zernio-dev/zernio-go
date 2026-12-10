@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -51,7 +50,8 @@ type ExternalPostWebhookPost struct {
 	// Always \"external\". Distinguishes these from Zernio-originated post.* events.
 	Source string `json:"source"`
 	// Detection time of deletion. Present on post.external.deleted; null/absent otherwise.
-	DeletedAt NullableTime `json:"deletedAt,omitempty"`
+	DeletedAt            NullableTime `json:"deletedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ExternalPostWebhookPost ExternalPostWebhookPost
@@ -568,6 +568,11 @@ func (o ExternalPostWebhookPost) ToMap() (map[string]interface{}, error) {
 	if o.DeletedAt.IsSet() {
 		toSerialize["deletedAt"] = o.DeletedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -604,15 +609,35 @@ func (o *ExternalPostWebhookPost) UnmarshalJSON(data []byte) (err error) {
 
 	varExternalPostWebhookPost := _ExternalPostWebhookPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varExternalPostWebhookPost)
+	err = json.Unmarshal(data, &varExternalPostWebhookPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ExternalPostWebhookPost(varExternalPostWebhookPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "isSharedToFeed")
+		delete(additionalProperties, "mediaAudioType")
+		delete(additionalProperties, "upcomingStartAt")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "deletedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

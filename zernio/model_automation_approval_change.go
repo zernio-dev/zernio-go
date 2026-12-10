@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type AutomationApprovalChange struct {
 	// `pending` until the request is decided.
 	Status string `json:"status"`
 	// Why the change was made, skipped or failed, when known.
-	Reason NullableString `json:"reason"`
+	Reason               NullableString `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationApprovalChange AutomationApprovalChange
@@ -274,6 +274,11 @@ func (o AutomationApprovalChange) ToMap() (map[string]interface{}, error) {
 	toSerialize["conditions"] = o.Conditions
 	toSerialize["status"] = o.Status
 	toSerialize["reason"] = o.Reason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -308,15 +313,27 @@ func (o *AutomationApprovalChange) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationApprovalChange := _AutomationApprovalChange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationApprovalChange)
+	err = json.Unmarshal(data, &varAutomationApprovalChange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationApprovalChange(varAutomationApprovalChange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "actionId")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

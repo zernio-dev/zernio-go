@@ -21,17 +21,20 @@ var _ MappedNullable = &CreateContact200ResponseContact{}
 
 // CreateContact200ResponseContact struct for CreateContact200ResponseContact
 type CreateContact200ResponseContact struct {
-	Id           *string                `json:"id,omitempty"`
-	Name         NullableString         `json:"name,omitempty"`
-	Email        *string                `json:"email,omitempty"`
-	Company      *string                `json:"company,omitempty"`
-	Tags         []string               `json:"tags,omitempty"`
-	IsSubscribed *bool                  `json:"isSubscribed,omitempty"`
-	IsBlocked    *bool                  `json:"isBlocked,omitempty"`
-	CustomFields map[string]interface{} `json:"customFields,omitempty"`
-	Notes        *string                `json:"notes,omitempty"`
-	CreatedAt    *time.Time             `json:"createdAt,omitempty"`
+	Id                   *string                `json:"id,omitempty"`
+	Name                 NullableString         `json:"name,omitempty"`
+	Email                *string                `json:"email,omitempty"`
+	Company              *string                `json:"company,omitempty"`
+	Tags                 []string               `json:"tags,omitempty"`
+	IsSubscribed         *bool                  `json:"isSubscribed,omitempty"`
+	IsBlocked            *bool                  `json:"isBlocked,omitempty"`
+	CustomFields         map[string]interface{} `json:"customFields,omitempty"`
+	Notes                *string                `json:"notes,omitempty"`
+	CreatedAt            *time.Time             `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateContact200ResponseContact CreateContact200ResponseContact
 
 // NewCreateContact200ResponseContact instantiates a new CreateContact200ResponseContact object
 // This constructor will assign default values to properties that have it defined,
@@ -421,7 +424,42 @@ func (o CreateContact200ResponseContact) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateContact200ResponseContact) UnmarshalJSON(data []byte) (err error) {
+	varCreateContact200ResponseContact := _CreateContact200ResponseContact{}
+
+	err = json.Unmarshal(data, &varCreateContact200ResponseContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateContact200ResponseContact(varCreateContact200ResponseContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "isBlocked")
+		delete(additionalProperties, "customFields")
+		delete(additionalProperties, "notes")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateContact200ResponseContact struct {

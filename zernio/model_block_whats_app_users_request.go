@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type BlockWhatsAppUsersRequest struct {
 	// WhatsApp account ID
 	AccountId string `json:"accountId"`
 	// Phone numbers (E.164, e.g. \"+16505551234\") or WhatsApp user IDs to block.
-	Users []string `json:"users"`
+	Users                []string `json:"users"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BlockWhatsAppUsersRequest BlockWhatsAppUsersRequest
@@ -109,6 +109,11 @@ func (o BlockWhatsAppUsersRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["users"] = o.Users
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *BlockWhatsAppUsersRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varBlockWhatsAppUsersRequest := _BlockWhatsAppUsersRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBlockWhatsAppUsersRequest)
+	err = json.Unmarshal(data, &varBlockWhatsAppUsersRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BlockWhatsAppUsersRequest(varBlockWhatsAppUsersRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "users")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

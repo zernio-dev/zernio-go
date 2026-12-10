@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -49,7 +48,8 @@ type BalanceRequiredError struct {
 	// Dashboard link to Billing that opens the Add funds drawer (the add-card drawer first when there is no card). Send the user there, then retry.
 	FundingUrl string `json:"funding_url"`
 	// Only when an item debited later (a phone number's first month, all numbers of the order) is refused: what the balance must hold, in cents.
-	RequiredCents *int32 `json:"required_cents,omitempty"`
+	RequiredCents        *int32 `json:"required_cents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BalanceRequiredError BalanceRequiredError
@@ -597,6 +597,11 @@ func (o BalanceRequiredError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequiredCents) {
 		toSerialize["required_cents"] = o.RequiredCents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -624,15 +629,34 @@ func (o *BalanceRequiredError) UnmarshalJSON(data []byte) (err error) {
 
 	varBalanceRequiredError := _BalanceRequiredError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBalanceRequiredError)
+	err = json.Unmarshal(data, &varBalanceRequiredError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BalanceRequiredError(varBalanceRequiredError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "docUrl")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "docsUrl")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "funding_url")
+		delete(additionalProperties, "required_cents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ApproveCampaignSubmission200Response{}
 
 // ApproveCampaignSubmission200Response struct for ApproveCampaignSubmission200Response
 type ApproveCampaignSubmission200Response struct {
-	Submission CampaignSubmission `json:"submission"`
+	Submission           CampaignSubmission `json:"submission"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApproveCampaignSubmission200Response ApproveCampaignSubmission200Response
@@ -80,6 +80,11 @@ func (o ApproveCampaignSubmission200Response) MarshalJSON() ([]byte, error) {
 func (o ApproveCampaignSubmission200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["submission"] = o.Submission
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ApproveCampaignSubmission200Response) UnmarshalJSON(data []byte) (err e
 
 	varApproveCampaignSubmission200Response := _ApproveCampaignSubmission200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApproveCampaignSubmission200Response)
+	err = json.Unmarshal(data, &varApproveCampaignSubmission200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApproveCampaignSubmission200Response(varApproveCampaignSubmission200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "submission")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &DeleteOrgConnection200ResponseData{}
 
 // DeleteOrgConnection200ResponseData struct for DeleteOrgConnection200ResponseData
 type DeleteOrgConnection200ResponseData struct {
-	Deleted           *bool    `json:"deleted,omitempty"`
-	MailboxAccountIds []string `json:"mailboxAccountIds,omitempty"`
+	Deleted              *bool    `json:"deleted,omitempty"`
+	MailboxAccountIds    []string `json:"mailboxAccountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteOrgConnection200ResponseData DeleteOrgConnection200ResponseData
 
 // NewDeleteOrgConnection200ResponseData instantiates a new DeleteOrgConnection200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o DeleteOrgConnection200ResponseData) ToMap() (map[string]interface{}, err
 	if !IsNil(o.MailboxAccountIds) {
 		toSerialize["mailboxAccountIds"] = o.MailboxAccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteOrgConnection200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varDeleteOrgConnection200ResponseData := _DeleteOrgConnection200ResponseData{}
+
+	err = json.Unmarshal(data, &varDeleteOrgConnection200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteOrgConnection200ResponseData(varDeleteOrgConnection200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "mailboxAccountIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteOrgConnection200ResponseData struct {

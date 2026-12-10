@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &AutomationScheduleTriggerQuietHours{}
 type AutomationScheduleTriggerQuietHours struct {
 	From string `json:"from" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
 	// Differs from `from`.
-	To string `json:"to" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	To                   string `json:"to" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationScheduleTriggerQuietHours AutomationScheduleTriggerQuietHours
@@ -108,6 +108,11 @@ func (o AutomationScheduleTriggerQuietHours) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["from"] = o.From
 	toSerialize["to"] = o.To
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AutomationScheduleTriggerQuietHours) UnmarshalJSON(data []byte) (err er
 
 	varAutomationScheduleTriggerQuietHours := _AutomationScheduleTriggerQuietHours{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationScheduleTriggerQuietHours)
+	err = json.Unmarshal(data, &varAutomationScheduleTriggerQuietHours)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationScheduleTriggerQuietHours(varAutomationScheduleTriggerQuietHours)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

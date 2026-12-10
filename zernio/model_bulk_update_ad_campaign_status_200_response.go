@@ -20,10 +20,13 @@ var _ MappedNullable = &BulkUpdateAdCampaignStatus200Response{}
 
 // BulkUpdateAdCampaignStatus200Response struct for BulkUpdateAdCampaignStatus200Response
 type BulkUpdateAdCampaignStatus200Response struct {
-	Status  *string                                             `json:"status,omitempty"`
-	Totals  *BulkUpdateAdCampaignStatus200ResponseTotals        `json:"totals,omitempty"`
-	Results []BulkUpdateAdCampaignStatus200ResponseResultsInner `json:"results,omitempty"`
+	Status               *string                                             `json:"status,omitempty"`
+	Totals               *BulkUpdateAdCampaignStatus200ResponseTotals        `json:"totals,omitempty"`
+	Results              []BulkUpdateAdCampaignStatus200ResponseResultsInner `json:"results,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkUpdateAdCampaignStatus200Response BulkUpdateAdCampaignStatus200Response
 
 // NewBulkUpdateAdCampaignStatus200Response instantiates a new BulkUpdateAdCampaignStatus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BulkUpdateAdCampaignStatus200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Results) {
 		toSerialize["results"] = o.Results
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkUpdateAdCampaignStatus200Response) UnmarshalJSON(data []byte) (err error) {
+	varBulkUpdateAdCampaignStatus200Response := _BulkUpdateAdCampaignStatus200Response{}
+
+	err = json.Unmarshal(data, &varBulkUpdateAdCampaignStatus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkUpdateAdCampaignStatus200Response(varBulkUpdateAdCampaignStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkUpdateAdCampaignStatus200Response struct {

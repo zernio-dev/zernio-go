@@ -31,10 +31,13 @@ type ListCampaignAssets200ResponseBusinessLogosInner struct {
 	AssetResourceName         *string `json:"assetResourceName,omitempty"`
 	CampaignAssetResourceName *string `json:"campaignAssetResourceName,omitempty"`
 	// Google-hosted copy of the logo.
-	ImageUrl *string `json:"imageUrl,omitempty"`
-	Width    *int32  `json:"width,omitempty"`
-	Height   *int32  `json:"height,omitempty"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	Width                *int32  `json:"width,omitempty"`
+	Height               *int32  `json:"height,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseBusinessLogosInner ListCampaignAssets200ResponseBusinessLogosInner
 
 // NewListCampaignAssets200ResponseBusinessLogosInner instantiates a new ListCampaignAssets200ResponseBusinessLogosInner object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o ListCampaignAssets200ResponseBusinessLogosInner) ToMap() (map[string]int
 	if !IsNil(o.Height) {
 		toSerialize["height"] = o.Height
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseBusinessLogosInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseBusinessLogosInner := _ListCampaignAssets200ResponseBusinessLogosInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseBusinessLogosInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseBusinessLogosInner(varListCampaignAssets200ResponseBusinessLogosInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "primaryStatus")
+		delete(additionalProperties, "primaryStatusReasons")
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "campaignAssetResourceName")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "width")
+		delete(additionalProperties, "height")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseBusinessLogosInner struct {

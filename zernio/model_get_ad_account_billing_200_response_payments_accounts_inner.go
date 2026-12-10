@@ -27,7 +27,10 @@ type GetAdAccountBilling200ResponsePaymentsAccountsInner struct {
 	PaymentsProfileId NullableString `json:"paymentsProfileId,omitempty"`
 	// Manager whose monthly invoice pays this account.
 	PayingManagerCustomerId NullableString `json:"payingManagerCustomerId,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _GetAdAccountBilling200ResponsePaymentsAccountsInner GetAdAccountBilling200ResponsePaymentsAccountsInner
 
 // NewGetAdAccountBilling200ResponsePaymentsAccountsInner instantiates a new GetAdAccountBilling200ResponsePaymentsAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -275,7 +278,37 @@ func (o GetAdAccountBilling200ResponsePaymentsAccountsInner) ToMap() (map[string
 	if o.PayingManagerCustomerId.IsSet() {
 		toSerialize["payingManagerCustomerId"] = o.PayingManagerCustomerId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountBilling200ResponsePaymentsAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountBilling200ResponsePaymentsAccountsInner := _GetAdAccountBilling200ResponsePaymentsAccountsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountBilling200ResponsePaymentsAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountBilling200ResponsePaymentsAccountsInner(varGetAdAccountBilling200ResponsePaymentsAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "paymentsAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "paymentsProfileId")
+		delete(additionalProperties, "payingManagerCustomerId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountBilling200ResponsePaymentsAccountsInner struct {

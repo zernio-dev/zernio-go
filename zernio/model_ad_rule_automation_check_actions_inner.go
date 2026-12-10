@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,10 +26,11 @@ type AdRuleAutomationCheckActionsInner struct {
 	Type   string `json:"type"`
 	Status string `json:"status"`
 	// Why it was skipped or failed, such as `already_paused`, `daily_limit_reached` or `awaiting_approval`.
-	Reason    string                 `json:"reason"`
-	Previous  AutomationChangedValue `json:"previous"`
-	Target    AutomationChangedValue `json:"target"`
-	SubjectId *string                `json:"subjectId,omitempty"`
+	Reason               string                 `json:"reason"`
+	Previous             AutomationChangedValue `json:"previous"`
+	Target               AutomationChangedValue `json:"target"`
+	SubjectId            *string                `json:"subjectId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleAutomationCheckActionsInner AdRuleAutomationCheckActionsInner
@@ -253,6 +253,11 @@ func (o AdRuleAutomationCheckActionsInner) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.SubjectId) {
 		toSerialize["subjectId"] = o.SubjectId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -285,15 +290,26 @@ func (o *AdRuleAutomationCheckActionsInner) UnmarshalJSON(data []byte) (err erro
 
 	varAdRuleAutomationCheckActionsInner := _AdRuleAutomationCheckActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleAutomationCheckActionsInner)
+	err = json.Unmarshal(data, &varAdRuleAutomationCheckActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleAutomationCheckActionsInner(varAdRuleAutomationCheckActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "step")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "subjectId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

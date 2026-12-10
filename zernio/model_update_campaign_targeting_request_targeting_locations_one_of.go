@@ -20,12 +20,15 @@ var _ MappedNullable = &UpdateCampaignTargetingRequestTargetingLocationsOneOf{}
 
 // UpdateCampaignTargetingRequestTargetingLocationsOneOf struct for UpdateCampaignTargetingRequestTargetingLocationsOneOf
 type UpdateCampaignTargetingRequestTargetingLocationsOneOf struct {
-	Countries []string                                                            `json:"countries,omitempty"`
-	Regions   []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"regions,omitempty"`
-	Cities    []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"cities,omitempty"`
-	Zips      []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"zips,omitempty"`
-	Metros    []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"metros,omitempty"`
+	Countries            []string                                                            `json:"countries,omitempty"`
+	Regions              []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"regions,omitempty"`
+	Cities               []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"cities,omitempty"`
+	Zips                 []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"zips,omitempty"`
+	Metros               []UpdateCampaignTargetingRequestTargetingLocationsOneOfRegionsInner `json:"metros,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCampaignTargetingRequestTargetingLocationsOneOf UpdateCampaignTargetingRequestTargetingLocationsOneOf
 
 // NewUpdateCampaignTargetingRequestTargetingLocationsOneOf instantiates a new UpdateCampaignTargetingRequestTargetingLocationsOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o UpdateCampaignTargetingRequestTargetingLocationsOneOf) ToMap() (map[stri
 	if !IsNil(o.Metros) {
 		toSerialize["metros"] = o.Metros
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCampaignTargetingRequestTargetingLocationsOneOf) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCampaignTargetingRequestTargetingLocationsOneOf := _UpdateCampaignTargetingRequestTargetingLocationsOneOf{}
+
+	err = json.Unmarshal(data, &varUpdateCampaignTargetingRequestTargetingLocationsOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCampaignTargetingRequestTargetingLocationsOneOf(varUpdateCampaignTargetingRequestTargetingLocationsOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCampaignTargetingRequestTargetingLocationsOneOf struct {

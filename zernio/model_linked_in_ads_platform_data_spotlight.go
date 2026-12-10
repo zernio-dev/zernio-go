@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type LinkedInAdsPlatformDataSpotlight struct {
 	// Defaults to true.
 	ShowMemberProfilePhoto *bool `json:"showMemberProfilePhoto,omitempty"`
 	// Custom background. Replaces the description and the profile photo.
-	BackgroundImageUrl *string `json:"backgroundImageUrl,omitempty"`
+	BackgroundImageUrl   *string `json:"backgroundImageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataSpotlight LinkedInAdsPlatformDataSpotlight
@@ -318,6 +318,11 @@ func (o LinkedInAdsPlatformDataSpotlight) ToMap() (map[string]interface{}, error
 	if !IsNil(o.BackgroundImageUrl) {
 		toSerialize["backgroundImageUrl"] = o.BackgroundImageUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -347,15 +352,27 @@ func (o *LinkedInAdsPlatformDataSpotlight) UnmarshalJSON(data []byte) (err error
 
 	varLinkedInAdsPlatformDataSpotlight := _LinkedInAdsPlatformDataSpotlight{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataSpotlight)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataSpotlight)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataSpotlight(varLinkedInAdsPlatformDataSpotlight)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "landingUrl")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "organizationName")
+		delete(additionalProperties, "showMemberProfilePhoto")
+		delete(additionalProperties, "backgroundImageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

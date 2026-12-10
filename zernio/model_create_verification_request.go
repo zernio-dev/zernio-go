@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,9 +27,10 @@ type CreateVerificationRequest struct {
 	// The number on your account to send from: an SMS-enabled number for `sms`, a connected WhatsApp number for `whatsapp`. Defaults to your only number on that channel.
 	From *string `json:"from,omitempty"`
 	// Your app or business name, rendered in the SMS message. Defaults to your account name. Not shown on WhatsApp, where Meta fixes the message and shows your WhatsApp display name. Letters, numbers, and basic punctuation only.
-	BrandName  *string `json:"brandName,omitempty"`
-	CodeLength *int32  `json:"codeLength,omitempty"`
-	TtlMinutes *int32  `json:"ttlMinutes,omitempty"`
+	BrandName            *string `json:"brandName,omitempty"`
+	CodeLength           *int32  `json:"codeLength,omitempty"`
+	TtlMinutes           *int32  `json:"ttlMinutes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateVerificationRequest CreateVerificationRequest
@@ -262,6 +262,11 @@ func (o CreateVerificationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TtlMinutes) {
 		toSerialize["ttlMinutes"] = o.TtlMinutes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -290,15 +295,25 @@ func (o *CreateVerificationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateVerificationRequest := _CreateVerificationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateVerificationRequest)
+	err = json.Unmarshal(data, &varCreateVerificationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateVerificationRequest(varCreateVerificationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "codeLength")
+		delete(additionalProperties, "ttlMinutes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

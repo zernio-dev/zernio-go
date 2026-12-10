@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type PostMetricFormat struct {
 	// Posts of the format published in the range.
 	PostCount int32 `json:"postCount"`
 	// Each metric asked, summed over the newest posts of the range up to meta.metricsSample.limit; engagementRate pools them.
-	Metrics map[string]float32 `json:"metrics"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricFormat PostMetricFormat
@@ -137,6 +137,11 @@ func (o PostMetricFormat) ToMap() (map[string]interface{}, error) {
 	toSerialize["format"] = o.Format
 	toSerialize["postCount"] = o.PostCount
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *PostMetricFormat) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricFormat := _PostMetricFormat{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricFormat)
+	err = json.Unmarshal(data, &varPostMetricFormat)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricFormat(varPostMetricFormat)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

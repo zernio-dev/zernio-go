@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &DeleteAutomationTemplate200Response{}
 // DeleteAutomationTemplate200Response struct for DeleteAutomationTemplate200Response
 type DeleteAutomationTemplate200Response struct {
 	// Always true.
-	Deleted bool `json:"deleted"`
+	Deleted              bool `json:"deleted"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeleteAutomationTemplate200Response DeleteAutomationTemplate200Response
@@ -81,6 +81,11 @@ func (o DeleteAutomationTemplate200Response) MarshalJSON() ([]byte, error) {
 func (o DeleteAutomationTemplate200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["deleted"] = o.Deleted
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *DeleteAutomationTemplate200Response) UnmarshalJSON(data []byte) (err er
 
 	varDeleteAutomationTemplate200Response := _DeleteAutomationTemplate200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeleteAutomationTemplate200Response)
+	err = json.Unmarshal(data, &varDeleteAutomationTemplate200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeleteAutomationTemplate200Response(varDeleteAutomationTemplate200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "deleted")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -33,7 +33,10 @@ type UsageStatsUsage struct {
 	XApiCalls *UsageStatsUsageXApiCalls `json:"xApiCalls,omitempty"`
 	// Usage-based billing only. Per-operation X API call counts keyed by operation (e.g. `posts_read`, `content_create`, `content_create_with_url`). Resolve each key to price and metadata via `GET /v1/billing/x-pricing`. This is the canonical source: it covers every price tier including the $0.200 URL tier that `xApiCalls` excludes.
 	XApiCallsByOperation map[string]int32 `json:"xApiCallsByOperation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageStatsUsage UsageStatsUsage
 
 // NewUsageStatsUsage instantiates a new UsageStatsUsage object
 // This constructor will assign default values to properties that have it defined,
@@ -275,7 +278,38 @@ func (o UsageStatsUsage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.XApiCallsByOperation) {
 		toSerialize["xApiCallsByOperation"] = o.XApiCallsByOperation
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageStatsUsage) UnmarshalJSON(data []byte) (err error) {
+	varUsageStatsUsage := _UsageStatsUsage{}
+
+	err = json.Unmarshal(data, &varUsageStatsUsage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageStatsUsage(varUsageStatsUsage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploads")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "lastReset")
+		delete(additionalProperties, "connectedAccounts")
+		delete(additionalProperties, "xApiCalls")
+		delete(additionalProperties, "xApiCallsByOperation")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageStatsUsage struct {

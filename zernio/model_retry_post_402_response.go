@@ -23,32 +23,27 @@ type RetryPost402Response struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *RetryPost402Response) UnmarshalJSON(data []byte) error {
-	var err error
-	// try to unmarshal JSON data into BalanceRequiredError
-	err = json.Unmarshal(data, &dst.BalanceRequiredError)
-	if err == nil {
-		jsonBalanceRequiredError, _ := json.Marshal(dst.BalanceRequiredError)
-		if string(jsonBalanceRequiredError) == "{}" { // empty struct
-			dst.BalanceRequiredError = nil
-		} else {
-			return nil // data stored in dst.BalanceRequiredError, return on the first match
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.BalanceRequiredError, nil),
+		fitVariant(data, &dst.GetYouTubeDailyViews400Response, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.BalanceRequiredError = nil
 	}
-
-	// try to unmarshal JSON data into GetYouTubeDailyViews400Response
-	err = json.Unmarshal(data, &dst.GetYouTubeDailyViews400Response)
-	if err == nil {
-		jsonGetYouTubeDailyViews400Response, _ := json.Marshal(dst.GetYouTubeDailyViews400Response)
-		if string(jsonGetYouTubeDailyViews400Response) == "{}" { // empty struct
-			dst.GetYouTubeDailyViews400Response = nil
-		} else {
-			return nil // data stored in dst.GetYouTubeDailyViews400Response, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.GetYouTubeDailyViews400Response = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(RetryPost402Response)")

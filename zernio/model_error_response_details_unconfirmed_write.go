@@ -22,8 +22,11 @@ var _ MappedNullable = &ErrorResponseDetailsUnconfirmedWrite{}
 type ErrorResponseDetailsUnconfirmedWrite struct {
 	Type *string `json:"type,omitempty"`
 	// Where to look for it: the ad set for an ad, the campaign for an ad set, the ad account otherwise.
-	ParentId *string `json:"parentId,omitempty"`
+	ParentId             *string `json:"parentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ErrorResponseDetailsUnconfirmedWrite ErrorResponseDetailsUnconfirmedWrite
 
 // NewErrorResponseDetailsUnconfirmedWrite instantiates a new ErrorResponseDetailsUnconfirmedWrite object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ErrorResponseDetailsUnconfirmedWrite) ToMap() (map[string]interface{}, e
 	if !IsNil(o.ParentId) {
 		toSerialize["parentId"] = o.ParentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ErrorResponseDetailsUnconfirmedWrite) UnmarshalJSON(data []byte) (err error) {
+	varErrorResponseDetailsUnconfirmedWrite := _ErrorResponseDetailsUnconfirmedWrite{}
+
+	err = json.Unmarshal(data, &varErrorResponseDetailsUnconfirmedWrite)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ErrorResponseDetailsUnconfirmedWrite(varErrorResponseDetailsUnconfirmedWrite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "parentId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableErrorResponseDetailsUnconfirmedWrite struct {

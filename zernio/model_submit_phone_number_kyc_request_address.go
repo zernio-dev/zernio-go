@@ -27,11 +27,14 @@ type SubmitPhoneNumberKycRequestAddress struct {
 	LastName      *string `json:"last_name,omitempty"`
 	StreetAddress *string `json:"street_address,omitempty"`
 	// Address complement: apartment, suite, unit, or the quadra/lote used in some countries. Optional. Does not substitute for a building number on street_address.
-	ExtendedAddress    *string `json:"extended_address,omitempty"`
-	Locality           *string `json:"locality,omitempty"`
-	AdministrativeArea *string `json:"administrative_area,omitempty"`
-	PostalCode         *string `json:"postal_code,omitempty"`
+	ExtendedAddress      *string `json:"extended_address,omitempty"`
+	Locality             *string `json:"locality,omitempty"`
+	AdministrativeArea   *string `json:"administrative_area,omitempty"`
+	PostalCode           *string `json:"postal_code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SubmitPhoneNumberKycRequestAddress SubmitPhoneNumberKycRequestAddress
 
 // NewSubmitPhoneNumberKycRequestAddress instantiates a new SubmitPhoneNumberKycRequestAddress object
 // This constructor will assign default values to properties that have it defined,
@@ -410,7 +413,42 @@ func (o SubmitPhoneNumberKycRequestAddress) ToMap() (map[string]interface{}, err
 	if !IsNil(o.PostalCode) {
 		toSerialize["postal_code"] = o.PostalCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SubmitPhoneNumberKycRequestAddress) UnmarshalJSON(data []byte) (err error) {
+	varSubmitPhoneNumberKycRequestAddress := _SubmitPhoneNumberKycRequestAddress{}
+
+	err = json.Unmarshal(data, &varSubmitPhoneNumberKycRequestAddress)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SubmitPhoneNumberKycRequestAddress(varSubmitPhoneNumberKycRequestAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "country_code")
+		delete(additionalProperties, "business_name")
+		delete(additionalProperties, "first_name")
+		delete(additionalProperties, "last_name")
+		delete(additionalProperties, "street_address")
+		delete(additionalProperties, "extended_address")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "administrative_area")
+		delete(additionalProperties, "postal_code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSubmitPhoneNumberKycRequestAddress struct {

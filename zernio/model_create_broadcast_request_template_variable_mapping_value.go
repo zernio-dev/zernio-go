@@ -22,8 +22,11 @@ var _ MappedNullable = &CreateBroadcastRequestTemplateVariableMappingValue{}
 type CreateBroadcastRequestTemplateVariableMappingValue struct {
 	Field *string `json:"field,omitempty"`
 	// Static value used when field is \"custom\"
-	CustomValue *string `json:"customValue,omitempty"`
+	CustomValue          *string `json:"customValue,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBroadcastRequestTemplateVariableMappingValue CreateBroadcastRequestTemplateVariableMappingValue
 
 // NewCreateBroadcastRequestTemplateVariableMappingValue instantiates a new CreateBroadcastRequestTemplateVariableMappingValue object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o CreateBroadcastRequestTemplateVariableMappingValue) ToMap() (map[string]
 	if !IsNil(o.CustomValue) {
 		toSerialize["customValue"] = o.CustomValue
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBroadcastRequestTemplateVariableMappingValue) UnmarshalJSON(data []byte) (err error) {
+	varCreateBroadcastRequestTemplateVariableMappingValue := _CreateBroadcastRequestTemplateVariableMappingValue{}
+
+	err = json.Unmarshal(data, &varCreateBroadcastRequestTemplateVariableMappingValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBroadcastRequestTemplateVariableMappingValue(varCreateBroadcastRequestTemplateVariableMappingValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "customValue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBroadcastRequestTemplateVariableMappingValue struct {

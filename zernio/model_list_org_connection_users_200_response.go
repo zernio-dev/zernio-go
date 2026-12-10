@@ -20,9 +20,12 @@ var _ MappedNullable = &ListOrgConnectionUsers200Response{}
 
 // ListOrgConnectionUsers200Response struct for ListOrgConnectionUsers200Response
 type ListOrgConnectionUsers200Response struct {
-	Data       []ListOrgConnectionUsers200ResponseDataInner `json:"data,omitempty"`
-	NextCursor NullableString                               `json:"nextCursor,omitempty"`
+	Data                 []ListOrgConnectionUsers200ResponseDataInner `json:"data,omitempty"`
+	NextCursor           NullableString                               `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListOrgConnectionUsers200Response ListOrgConnectionUsers200Response
 
 // NewListOrgConnectionUsers200Response instantiates a new ListOrgConnectionUsers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o ListOrgConnectionUsers200Response) ToMap() (map[string]interface{}, erro
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListOrgConnectionUsers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListOrgConnectionUsers200Response := _ListOrgConnectionUsers200Response{}
+
+	err = json.Unmarshal(data, &varListOrgConnectionUsers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListOrgConnectionUsers200Response(varListOrgConnectionUsers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListOrgConnectionUsers200Response struct {

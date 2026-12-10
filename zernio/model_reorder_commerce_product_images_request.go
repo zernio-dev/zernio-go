@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ReorderCommerceProductImagesRequest{}
 
 // ReorderCommerceProductImagesRequest struct for ReorderCommerceProductImagesRequest
 type ReorderCommerceProductImagesRequest struct {
-	AccountId string   `json:"accountId"`
-	ImageIds  []string `json:"imageIds"`
+	AccountId            string   `json:"accountId"`
+	ImageIds             []string `json:"imageIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReorderCommerceProductImagesRequest ReorderCommerceProductImagesRequest
@@ -107,6 +107,11 @@ func (o ReorderCommerceProductImagesRequest) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["imageIds"] = o.ImageIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ReorderCommerceProductImagesRequest) UnmarshalJSON(data []byte) (err er
 
 	varReorderCommerceProductImagesRequest := _ReorderCommerceProductImagesRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReorderCommerceProductImagesRequest)
+	err = json.Unmarshal(data, &varReorderCommerceProductImagesRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReorderCommerceProductImagesRequest(varReorderCommerceProductImagesRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "imageIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

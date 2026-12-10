@@ -24,8 +24,11 @@ type OnRcsAgentStatusUpdatedRequestAgent struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	ProfileId   *string `json:"profileId,omitempty"`
 	// The rcs inbox account, once the agent exists with the carriers.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnRcsAgentStatusUpdatedRequestAgent OnRcsAgentStatusUpdatedRequestAgent
 
 // NewOnRcsAgentStatusUpdatedRequestAgent instantiates a new OnRcsAgentStatusUpdatedRequestAgent object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o OnRcsAgentStatusUpdatedRequestAgent) ToMap() (map[string]interface{}, er
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnRcsAgentStatusUpdatedRequestAgent) UnmarshalJSON(data []byte) (err error) {
+	varOnRcsAgentStatusUpdatedRequestAgent := _OnRcsAgentStatusUpdatedRequestAgent{}
+
+	err = json.Unmarshal(data, &varOnRcsAgentStatusUpdatedRequestAgent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnRcsAgentStatusUpdatedRequestAgent(varOnRcsAgentStatusUpdatedRequestAgent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnRcsAgentStatusUpdatedRequestAgent struct {

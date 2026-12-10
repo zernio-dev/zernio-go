@@ -23,9 +23,12 @@ type SmsRegistrationReviewRequest struct {
 	// Changes with every request. Send it back as `requestId` when answering, so a reply to a replaced request is refused (409) instead of filed under the new points.
 	Id *string `json:"id,omitempty"`
 	// Context from the reviewer, e.g. what was already fixed on our side.
-	Intro  *string                                   `json:"intro,omitempty"`
-	Points []SmsRegistrationReviewRequestPointsInner `json:"points,omitempty"`
+	Intro                *string                                   `json:"intro,omitempty"`
+	Points               []SmsRegistrationReviewRequestPointsInner `json:"points,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SmsRegistrationReviewRequest SmsRegistrationReviewRequest
 
 // NewSmsRegistrationReviewRequest instantiates a new SmsRegistrationReviewRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o SmsRegistrationReviewRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Points) {
 		toSerialize["points"] = o.Points
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SmsRegistrationReviewRequest) UnmarshalJSON(data []byte) (err error) {
+	varSmsRegistrationReviewRequest := _SmsRegistrationReviewRequest{}
+
+	err = json.Unmarshal(data, &varSmsRegistrationReviewRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SmsRegistrationReviewRequest(varSmsRegistrationReviewRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "intro")
+		delete(additionalProperties, "points")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSmsRegistrationReviewRequest struct {

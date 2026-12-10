@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -64,7 +63,8 @@ type CreateCreatorCampaignRequest struct {
 	// Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.
 	HostedJoinPage *bool `json:"hostedJoinPage,omitempty"`
 	// Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).
-	CreatorPortalUrl NullableString `json:"creatorPortalUrl,omitempty"`
+	CreatorPortalUrl     NullableString `json:"creatorPortalUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCreatorCampaignRequest CreateCreatorCampaignRequest
@@ -1112,6 +1112,11 @@ func (o CreateCreatorCampaignRequest) ToMap() (map[string]interface{}, error) {
 	if o.CreatorPortalUrl.IsSet() {
 		toSerialize["creatorPortalUrl"] = o.CreatorPortalUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1142,15 +1147,45 @@ func (o *CreateCreatorCampaignRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCreatorCampaignRequest := _CreateCreatorCampaignRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCreatorCampaignRequest)
+	err = json.Unmarshal(data, &varCreateCreatorCampaignRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCreatorCampaignRequest(varCreateCreatorCampaignRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "economics")
+		delete(additionalProperties, "caps")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "contentRules")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "trackingDays")
+		delete(additionalProperties, "trackingFrom")
+		delete(additionalProperties, "holdDays")
+		delete(additionalProperties, "maxPostAgeMinutes")
+		delete(additionalProperties, "settlement")
+		delete(additionalProperties, "branding")
+		delete(additionalProperties, "landingUrl")
+		delete(additionalProperties, "codeDiscountPercent")
+		delete(additionalProperties, "autoPayout")
+		delete(additionalProperties, "joinApproval")
+		delete(additionalProperties, "requireDraftApproval")
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "sampleProductIds")
+		delete(additionalProperties, "sampleContentDueDays")
+		delete(additionalProperties, "creatorReturnOrigins")
+		delete(additionalProperties, "hostedJoinPage")
+		delete(additionalProperties, "creatorPortalUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

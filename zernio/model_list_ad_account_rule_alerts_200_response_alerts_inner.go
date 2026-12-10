@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type ListAdAccountRuleAlerts200ResponseAlertsInner struct {
 	// Always null here: only open alerts are listed.
 	ResolvedAt NullableTime `json:"resolvedAt"`
 	// Always null here: only open alerts are listed.
-	ResolvedReason NullableString `json:"resolvedReason"`
+	ResolvedReason       NullableString `json:"resolvedReason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdAccountRuleAlerts200ResponseAlertsInner ListAdAccountRuleAlerts200ResponseAlertsInner
@@ -364,6 +364,11 @@ func (o ListAdAccountRuleAlerts200ResponseAlertsInner) ToMap() (map[string]inter
 	toSerialize["lastEvaluatedAt"] = o.LastEvaluatedAt
 	toSerialize["resolvedAt"] = o.ResolvedAt.Get()
 	toSerialize["resolvedReason"] = o.ResolvedReason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -401,15 +406,30 @@ func (o *ListAdAccountRuleAlerts200ResponseAlertsInner) UnmarshalJSON(data []byt
 
 	varListAdAccountRuleAlerts200ResponseAlertsInner := _ListAdAccountRuleAlerts200ResponseAlertsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdAccountRuleAlerts200ResponseAlertsInner)
+	err = json.Unmarshal(data, &varListAdAccountRuleAlerts200ResponseAlertsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdAccountRuleAlerts200ResponseAlertsInner(varListAdAccountRuleAlerts200ResponseAlertsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ruleId")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "consecutiveMatches")
+		delete(additionalProperties, "openedAt")
+		delete(additionalProperties, "lastMatchedAt")
+		delete(additionalProperties, "lastEvaluatedAt")
+		delete(additionalProperties, "resolvedAt")
+		delete(additionalProperties, "resolvedReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

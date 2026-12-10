@@ -20,14 +20,17 @@ var _ MappedNullable = &GetWhatsAppFlow200ResponseFlow{}
 
 // GetWhatsAppFlow200ResponseFlow struct for GetWhatsAppFlow200ResponseFlow
 type GetWhatsAppFlow200ResponseFlow struct {
-	Id               *string                                `json:"id,omitempty"`
-	Name             *string                                `json:"name,omitempty"`
-	Status           *string                                `json:"status,omitempty"`
-	Categories       []string                               `json:"categories,omitempty"`
-	ValidationErrors []map[string]interface{}               `json:"validation_errors,omitempty"`
-	JsonVersion      *string                                `json:"json_version,omitempty"`
-	Preview          *GetWhatsAppFlow200ResponseFlowPreview `json:"preview,omitempty"`
+	Id                   *string                                `json:"id,omitempty"`
+	Name                 *string                                `json:"name,omitempty"`
+	Status               *string                                `json:"status,omitempty"`
+	Categories           []string                               `json:"categories,omitempty"`
+	ValidationErrors     []map[string]interface{}               `json:"validation_errors,omitempty"`
+	JsonVersion          *string                                `json:"json_version,omitempty"`
+	Preview              *GetWhatsAppFlow200ResponseFlowPreview `json:"preview,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppFlow200ResponseFlow GetWhatsAppFlow200ResponseFlow
 
 // NewGetWhatsAppFlow200ResponseFlow instantiates a new GetWhatsAppFlow200ResponseFlow object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o GetWhatsAppFlow200ResponseFlow) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Preview) {
 		toSerialize["preview"] = o.Preview
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppFlow200ResponseFlow) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppFlow200ResponseFlow := _GetWhatsAppFlow200ResponseFlow{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppFlow200ResponseFlow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppFlow200ResponseFlow(varGetWhatsAppFlow200ResponseFlow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "categories")
+		delete(additionalProperties, "validation_errors")
+		delete(additionalProperties, "json_version")
+		delete(additionalProperties, "preview")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppFlow200ResponseFlow struct {

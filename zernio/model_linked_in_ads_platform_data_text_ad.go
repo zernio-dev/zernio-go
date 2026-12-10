@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type LinkedInAdsPlatformDataTextAd struct {
 	Description string `json:"description"`
 	LandingUrl  string `json:"landingUrl"`
 	// Optional 100x100 image.
-	ImageUrl *string `json:"imageUrl,omitempty"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataTextAd LinkedInAdsPlatformDataTextAd
@@ -171,6 +171,11 @@ func (o LinkedInAdsPlatformDataTextAd) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ImageUrl) {
 		toSerialize["imageUrl"] = o.ImageUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *LinkedInAdsPlatformDataTextAd) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInAdsPlatformDataTextAd := _LinkedInAdsPlatformDataTextAd{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataTextAd)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataTextAd)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataTextAd(varLinkedInAdsPlatformDataTextAd)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "landingUrl")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

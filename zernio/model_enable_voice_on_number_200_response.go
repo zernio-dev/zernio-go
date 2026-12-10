@@ -37,7 +37,10 @@ type EnableVoiceOnNumber200Response struct {
 	IvrEnabled            *bool                                              `json:"ivrEnabled,omitempty"`
 	IvrPrompt             NullableString                                     `json:"ivrPrompt,omitempty"`
 	IvrOptions            []EnableVoiceOnNumber200ResponseIvrOptionsInner    `json:"ivrOptions,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _EnableVoiceOnNumber200Response EnableVoiceOnNumber200Response
 
 // NewEnableVoiceOnNumber200Response instantiates a new EnableVoiceOnNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -705,7 +708,49 @@ func (o EnableVoiceOnNumber200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.IvrOptions) {
 		toSerialize["ivrOptions"] = o.IvrOptions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableVoiceOnNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varEnableVoiceOnNumber200Response := _EnableVoiceOnNumber200Response{}
+
+	err = json.Unmarshal(data, &varEnableVoiceOnNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableVoiceOnNumber200Response(varEnableVoiceOnNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "pstnForwardTo")
+		delete(additionalProperties, "ringInBrowser")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "transcriptionEnabled")
+		delete(additionalProperties, "transcriptionLanguage")
+		delete(additionalProperties, "voicemailEnabled")
+		delete(additionalProperties, "voicemailGreeting")
+		delete(additionalProperties, "businessHoursEnabled")
+		delete(additionalProperties, "businessHoursTimezone")
+		delete(additionalProperties, "businessHours")
+		delete(additionalProperties, "blockedCallers")
+		delete(additionalProperties, "forwardCallerId")
+		delete(additionalProperties, "ivrEnabled")
+		delete(additionalProperties, "ivrPrompt")
+		delete(additionalProperties, "ivrOptions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableVoiceOnNumber200Response struct {

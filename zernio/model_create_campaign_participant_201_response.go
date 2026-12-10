@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CreateCampaignParticipant201Response{}
 type CreateCampaignParticipant201Response struct {
 	Participant CampaignParticipant `json:"participant"`
 	// The creator's personal join link. Treat it as a secret.
-	InviteUrl string `json:"inviteUrl"`
+	InviteUrl            string `json:"inviteUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCampaignParticipant201Response CreateCampaignParticipant201Response
@@ -108,6 +108,11 @@ func (o CreateCampaignParticipant201Response) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["participant"] = o.Participant
 	toSerialize["inviteUrl"] = o.InviteUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CreateCampaignParticipant201Response) UnmarshalJSON(data []byte) (err e
 
 	varCreateCampaignParticipant201Response := _CreateCampaignParticipant201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCampaignParticipant201Response)
+	err = json.Unmarshal(data, &varCreateCampaignParticipant201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCampaignParticipant201Response(varCreateCampaignParticipant201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participant")
+		delete(additionalProperties, "inviteUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

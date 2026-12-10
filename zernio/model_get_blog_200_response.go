@@ -20,9 +20,12 @@ var _ MappedNullable = &GetBlog200Response{}
 
 // GetBlog200Response struct for GetBlog200Response
 type GetBlog200Response struct {
-	Platform *string `json:"platform,omitempty"`
-	Blog     *Blog   `json:"blog,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Blog                 *Blog   `json:"blog,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBlog200Response GetBlog200Response
 
 // NewGetBlog200Response instantiates a new GetBlog200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetBlog200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Blog) {
 		toSerialize["blog"] = o.Blog
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBlog200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBlog200Response := _GetBlog200Response{}
+
+	err = json.Unmarshal(data, &varGetBlog200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBlog200Response(varGetBlog200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "blog")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBlog200Response struct {

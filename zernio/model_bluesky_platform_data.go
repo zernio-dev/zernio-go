@@ -23,8 +23,11 @@ type BlueskyPlatformData struct {
 	// Language(s) of the post text as 1-3 BCP-47 codes (e.g. \"pt\", \"en-US\"), written to the post record's langs field. Bluesky feed generators filter on it, so posts without it never appear in language-scoped feeds.  - Can only be set at creation (Bluesky has no post editing). - With threadItems, every item in the thread carries the same langs. - When omitted, the account's default (set via PATCH /v1/accounts/{accountId}/bluesky-settings) applies. With no default either, the field is absent from the record.
 	Langs []string `json:"langs,omitempty"`
 	// Complete sequence of posts in a Bluesky thread. The first item becomes the root post, subsequent items are chained as replies. When threadItems is provided, the top-level content field is used only for display and search purposes, it is NOT published. You must include your first post as threadItems[0].
-	ThreadItems []TwitterPlatformDataThreadItemsInner `json:"threadItems,omitempty"`
+	ThreadItems          []TwitterPlatformDataThreadItemsInner `json:"threadItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BlueskyPlatformData BlueskyPlatformData
 
 // NewBlueskyPlatformData instantiates a new BlueskyPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o BlueskyPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ThreadItems) {
 		toSerialize["threadItems"] = o.ThreadItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BlueskyPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varBlueskyPlatformData := _BlueskyPlatformData{}
+
+	err = json.Unmarshal(data, &varBlueskyPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BlueskyPlatformData(varBlueskyPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "langs")
+		delete(additionalProperties, "threadItems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBlueskyPlatformData struct {

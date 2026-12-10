@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,7 +33,8 @@ type CreateGoogleAdAccountRequest struct {
 	// IANA time zone name, for example Europe/Madrid. Cannot be changed after creation.
 	TimeZone string `json:"timeZone"`
 	// Ask Google to validate the request without creating the account.
-	ValidateOnly *bool `json:"validateOnly,omitempty"`
+	ValidateOnly         *bool `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleAdAccountRequest CreateGoogleAdAccountRequest
@@ -261,6 +261,11 @@ func (o CreateGoogleAdAccountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -293,15 +298,26 @@ func (o *CreateGoogleAdAccountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateGoogleAdAccountRequest := _CreateGoogleAdAccountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleAdAccountRequest)
+	err = json.Unmarshal(data, &varCreateGoogleAdAccountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleAdAccountRequest(varCreateGoogleAdAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "timeZone")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

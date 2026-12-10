@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -79,7 +78,8 @@ type CreateCommentAutomationRequest struct {
 	QuickReplies []CommentAutomationQuickReply    `json:"quickReplies,omitempty"`
 	DmMedia      NullableCommentAutomationDmMedia `json:"dmMedia,omitempty"`
 	// Create the automation paused with false. Once switched on, it answers only comments posted from that moment.
-	IsActive *bool `json:"isActive,omitempty"`
+	IsActive             *bool `json:"isActive,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommentAutomationRequest CreateCommentAutomationRequest
@@ -1265,6 +1265,11 @@ func (o CreateCommentAutomationRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.IsActive) {
 		toSerialize["isActive"] = o.IsActive
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1294,15 +1299,51 @@ func (o *CreateCommentAutomationRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateCommentAutomationRequest := _CreateCommentAutomationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommentAutomationRequest)
+	err = json.Unmarshal(data, &varCreateCommentAutomationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommentAutomationRequest(varCreateCommentAutomationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "targetType")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "postTitle")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "matchMode")
+		delete(additionalProperties, "excludeKeywords")
+		delete(additionalProperties, "typoTolerance")
+		delete(additionalProperties, "dmMessage")
+		delete(additionalProperties, "buttons")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "commentReply")
+		delete(additionalProperties, "dmMessageVariations")
+		delete(additionalProperties, "commentReplyVariations")
+		delete(additionalProperties, "linkTracking")
+		delete(additionalProperties, "clickTag")
+		delete(additionalProperties, "dmDelaySeconds")
+		delete(additionalProperties, "commentReplyDelaySeconds")
+		delete(additionalProperties, "alsoMatchInDms")
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "followGate")
+		delete(additionalProperties, "repeatPolicy")
+		delete(additionalProperties, "dedupeSameTextHours")
+		delete(additionalProperties, "publicReplyPolicy")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "quickReplies")
+		delete(additionalProperties, "dmMedia")
+		delete(additionalProperties, "isActive")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

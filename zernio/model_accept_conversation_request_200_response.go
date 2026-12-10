@@ -20,9 +20,12 @@ var _ MappedNullable = &AcceptConversationRequest200Response{}
 
 // AcceptConversationRequest200Response struct for AcceptConversationRequest200Response
 type AcceptConversationRequest200Response struct {
-	Success *bool                                     `json:"success,omitempty"`
-	Data    *AcceptConversationRequest200ResponseData `json:"data,omitempty"`
+	Success              *bool                                     `json:"success,omitempty"`
+	Data                 *AcceptConversationRequest200ResponseData `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AcceptConversationRequest200Response AcceptConversationRequest200Response
 
 // NewAcceptConversationRequest200Response instantiates a new AcceptConversationRequest200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AcceptConversationRequest200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AcceptConversationRequest200Response) UnmarshalJSON(data []byte) (err error) {
+	varAcceptConversationRequest200Response := _AcceptConversationRequest200Response{}
+
+	err = json.Unmarshal(data, &varAcceptConversationRequest200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AcceptConversationRequest200Response(varAcceptConversationRequest200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAcceptConversationRequest200Response struct {

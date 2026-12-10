@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset{}
 
 // UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset struct for UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset
 type UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset struct {
-	CalloutText string `json:"calloutText"`
+	CalloutText          string `json:"calloutText"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset
@@ -80,6 +80,11 @@ func (o UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset) MarshalJSON() ([]b
 func (o UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["calloutText"] = o.CalloutText
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset) UnmarshalJSON(dat
 
 	varUpdateAccountCalloutsRequestUpdatesInnerCalloutAsset := _UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAccountCalloutsRequestUpdatesInnerCalloutAsset)
+	err = json.Unmarshal(data, &varUpdateAccountCalloutsRequestUpdatesInnerCalloutAsset)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAccountCalloutsRequestUpdatesInnerCalloutAsset(varUpdateAccountCalloutsRequestUpdatesInnerCalloutAsset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "calloutText")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

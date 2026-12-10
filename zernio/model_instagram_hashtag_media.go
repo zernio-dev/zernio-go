@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,8 +37,9 @@ type InstagramHashtagMedia struct {
 	// Publication time as Meta returns it (ISO 8601).
 	Timestamp NullableString `json:"timestamp"`
 	// Null when the owner hides like counts.
-	LikeCount     NullableInt32 `json:"likeCount"`
-	CommentsCount NullableInt32 `json:"commentsCount"`
+	LikeCount            NullableInt32 `json:"likeCount"`
+	CommentsCount        NullableInt32 `json:"commentsCount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramHashtagMedia InstagramHashtagMedia
@@ -349,6 +349,11 @@ func (o InstagramHashtagMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize["timestamp"] = o.Timestamp.Get()
 	toSerialize["likeCount"] = o.LikeCount.Get()
 	toSerialize["commentsCount"] = o.CommentsCount.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -385,15 +390,29 @@ func (o *InstagramHashtagMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramHashtagMedia := _InstagramHashtagMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramHashtagMedia)
+	err = json.Unmarshal(data, &varInstagramHashtagMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramHashtagMedia(varInstagramHashtagMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "commentsCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

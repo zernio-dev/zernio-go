@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type AutomationPostSubjects struct {
 	// Only posts of these accounts. Each must be active on the profile.
 	AccountIds []string `json:"accountIds,omitempty"`
 	// How far back posts are checked, by when they were published. Whole days, from `1d` to `30d` (`48h` is 2 days).
-	PublishedWithin *string `json:"publishedWithin,omitempty" validate:"regexp=^[0-9]{1,5}(m|h|d)$"`
+	PublishedWithin      *string `json:"publishedWithin,omitempty" validate:"regexp=^[0-9]{1,5}(m|h|d)$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationPostSubjects AutomationPostSubjects
@@ -186,6 +186,11 @@ func (o AutomationPostSubjects) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PublishedWithin) {
 		toSerialize["publishedWithin"] = o.PublishedWithin
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -214,15 +219,23 @@ func (o *AutomationPostSubjects) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationPostSubjects := _AutomationPostSubjects{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationPostSubjects)
+	err = json.Unmarshal(data, &varAutomationPostSubjects)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationPostSubjects(varAutomationPostSubjects)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "each")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountIds")
+		delete(additionalProperties, "publishedWithin")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

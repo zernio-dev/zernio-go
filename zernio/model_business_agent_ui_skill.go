@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type BusinessAgentUiSkill struct {
 	// Unix seconds.
 	CreatedAt *int32 `json:"created_at,omitempty"`
 	// Unix seconds.
-	UpdatedAt *int32 `json:"updated_at,omitempty"`
+	UpdatedAt            *int32 `json:"updated_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentUiSkill BusinessAgentUiSkill
@@ -309,6 +309,11 @@ func (o BusinessAgentUiSkill) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updated_at"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -339,15 +344,27 @@ func (o *BusinessAgentUiSkill) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentUiSkill := _BusinessAgentUiSkill{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentUiSkill)
+	err = json.Unmarshal(data, &varBusinessAgentUiSkill)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentUiSkill(varBusinessAgentUiSkill)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "component_type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "instruction")
+		delete(additionalProperties, "flow_id")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "created_at")
+		delete(additionalProperties, "updated_at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

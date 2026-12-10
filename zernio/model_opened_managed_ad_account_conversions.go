@@ -26,8 +26,11 @@ type OpenedManagedAdAccountConversions struct {
 	// With `connected`: events the network refused while the others connected. Set them up from Conversions.
 	MissedEvents []OpenedManagedAdAccountConversionsMissedEventsInner `json:"missedEvents,omitempty"`
 	// With `not_connected`: why.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OpenedManagedAdAccountConversions OpenedManagedAdAccountConversions
 
 // NewOpenedManagedAdAccountConversions instantiates a new OpenedManagedAdAccountConversions object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o OpenedManagedAdAccountConversions) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OpenedManagedAdAccountConversions) UnmarshalJSON(data []byte) (err error) {
+	varOpenedManagedAdAccountConversions := _OpenedManagedAdAccountConversions{}
+
+	err = json.Unmarshal(data, &varOpenedManagedAdAccountConversions)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OpenedManagedAdAccountConversions(varOpenedManagedAdAccountConversions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "automatic")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "missedEvents")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOpenedManagedAdAccountConversions struct {

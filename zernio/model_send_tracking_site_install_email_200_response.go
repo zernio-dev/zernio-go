@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SendTrackingSiteInstallEmail200Response{}
 // SendTrackingSiteInstallEmail200Response struct for SendTrackingSiteInstallEmail200Response
 type SendTrackingSiteInstallEmail200Response struct {
 	// Always `true`.
-	Sent bool `json:"sent"`
+	Sent                 bool `json:"sent"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendTrackingSiteInstallEmail200Response SendTrackingSiteInstallEmail200Response
@@ -81,6 +81,11 @@ func (o SendTrackingSiteInstallEmail200Response) MarshalJSON() ([]byte, error) {
 func (o SendTrackingSiteInstallEmail200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["sent"] = o.Sent
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SendTrackingSiteInstallEmail200Response) UnmarshalJSON(data []byte) (er
 
 	varSendTrackingSiteInstallEmail200Response := _SendTrackingSiteInstallEmail200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendTrackingSiteInstallEmail200Response)
+	err = json.Unmarshal(data, &varSendTrackingSiteInstallEmail200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendTrackingSiteInstallEmail200Response(varSendTrackingSiteInstallEmail200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sent")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

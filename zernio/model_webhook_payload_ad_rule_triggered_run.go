@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -34,7 +33,8 @@ type WebhookPayloadAdRuleTriggeredRun struct {
 	// True when the ad account has no known timezone and UTC was assumed.
 	TimezoneAssumed bool `json:"timezoneAssumed"`
 	// ISO 4217 currency of the ad account, which money metrics (`spend`, `cpc`, `cpm`, `cpa`) and condition values are in. Null when unknown.
-	Currency NullableString `json:"currency"`
+	Currency             NullableString `json:"currency"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdRuleTriggeredRun WebhookPayloadAdRuleTriggeredRun
@@ -224,6 +224,11 @@ func (o WebhookPayloadAdRuleTriggeredRun) ToMap() (map[string]interface{}, error
 	toSerialize["timezone"] = o.Timezone
 	toSerialize["timezoneAssumed"] = o.TimezoneAssumed
 	toSerialize["currency"] = o.Currency.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,25 @@ func (o *WebhookPayloadAdRuleTriggeredRun) UnmarshalJSON(data []byte) (err error
 
 	varWebhookPayloadAdRuleTriggeredRun := _WebhookPayloadAdRuleTriggeredRun{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdRuleTriggeredRun)
+	err = json.Unmarshal(data, &varWebhookPayloadAdRuleTriggeredRun)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdRuleTriggeredRun(varWebhookPayloadAdRuleTriggeredRun)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "ranAt")
+		delete(additionalProperties, "today")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "timezoneAssumed")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

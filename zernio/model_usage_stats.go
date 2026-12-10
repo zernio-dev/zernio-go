@@ -39,10 +39,13 @@ type UsageStats struct {
 	Limits             *BillingSnapshotLegacyLimits `json:"limits,omitempty"`
 	Usage              *UsageStatsUsage             `json:"usage,omitempty"`
 	// Profile-scoped API keys and members only, without a filter: one block per profile the caller can see, shaped like `profile`.
-	Profiles []UsageStatsProfilesInner `json:"profiles,omitempty"`
-	Profile  *UsageStatsProfilesInner  `json:"profile,omitempty"`
-	Spend    *UsageStatsSpend          `json:"spend,omitempty"`
+	Profiles             []UsageStatsProfilesInner `json:"profiles,omitempty"`
+	Profile              *UsageStatsProfilesInner  `json:"profile,omitempty"`
+	Spend                *UsageStatsSpend          `json:"spend,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageStats UsageStats
 
 // NewUsageStats instantiates a new UsageStats object
 // This constructor will assign default values to properties that have it defined,
@@ -572,7 +575,46 @@ func (o UsageStats) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Spend) {
 		toSerialize["spend"] = o.Spend
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageStats) UnmarshalJSON(data []byte) (err error) {
+	varUsageStats := _UsageStats{}
+
+	err = json.Unmarshal(data, &varUsageStats)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageStats(varUsageStats)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "billingSystem")
+		delete(additionalProperties, "planName")
+		delete(additionalProperties, "billingPeriod")
+		delete(additionalProperties, "signupDate")
+		delete(additionalProperties, "billingAnchorDay")
+		delete(additionalProperties, "hasAccess")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "isInvitedUser")
+		delete(additionalProperties, "autoUpgradeEnabled")
+		delete(additionalProperties, "limits")
+		delete(additionalProperties, "usage")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "spend")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageStats struct {

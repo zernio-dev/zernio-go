@@ -24,8 +24,11 @@ type LookupSmsNumber200Response struct {
 	CarrierName NullableString `json:"carrierName,omitempty"`
 	LineType    *string        `json:"lineType,omitempty"`
 	// False for landlines, toll-free numbers, ambiguous fixed-or-mobile lines and carriers whose numbers are not SMS-routable. True is a best guess, not a delivery guarantee.
-	SmsReachable *bool `json:"smsReachable,omitempty"`
+	SmsReachable         *bool `json:"smsReachable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LookupSmsNumber200Response LookupSmsNumber200Response
 
 // NewLookupSmsNumber200Response instantiates a new LookupSmsNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o LookupSmsNumber200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SmsReachable) {
 		toSerialize["smsReachable"] = o.SmsReachable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LookupSmsNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varLookupSmsNumber200Response := _LookupSmsNumber200Response{}
+
+	err = json.Unmarshal(data, &varLookupSmsNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LookupSmsNumber200Response(varLookupSmsNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "carrierName")
+		delete(additionalProperties, "lineType")
+		delete(additionalProperties, "smsReachable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLookupSmsNumber200Response struct {

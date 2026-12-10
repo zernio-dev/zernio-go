@@ -20,11 +20,14 @@ var _ MappedNullable = &ListInboxConversations200Response{}
 
 // ListInboxConversations200Response struct for ListInboxConversations200Response
 type ListInboxConversations200Response struct {
-	Data       []ListInboxConversations200ResponseDataInner     `json:"data,omitempty"`
-	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
-	Sync       *ListInboxConversations200ResponseSync           `json:"sync,omitempty"`
-	Meta       *ListInboxConversations200ResponseMeta           `json:"meta,omitempty"`
+	Data                 []ListInboxConversations200ResponseDataInner     `json:"data,omitempty"`
+	Pagination           *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	Sync                 *ListInboxConversations200ResponseSync           `json:"sync,omitempty"`
+	Meta                 *ListInboxConversations200ResponseMeta           `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200Response ListInboxConversations200Response
 
 // NewListInboxConversations200Response instantiates a new ListInboxConversations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListInboxConversations200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200Response) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200Response := _ListInboxConversations200Response{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200Response(varListInboxConversations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "sync")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200Response struct {

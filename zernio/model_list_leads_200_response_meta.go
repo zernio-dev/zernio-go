@@ -25,8 +25,11 @@ type ListLeads200ResponseMeta struct {
 	LastCheckedAt NullableTime `json:"lastCheckedAt,omitempty"`
 	LastUpdated   *time.Time   `json:"lastUpdated,omitempty"`
 	// True when this team does not retain content. Answers and form names are not searchable with `q`.
-	ContentNotRetained *bool `json:"contentNotRetained,omitempty"`
+	ContentNotRetained   *bool `json:"contentNotRetained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLeads200ResponseMeta ListLeads200ResponseMeta
 
 // NewListLeads200ResponseMeta instantiates a new ListLeads200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -171,7 +174,35 @@ func (o ListLeads200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContentNotRetained) {
 		toSerialize["contentNotRetained"] = o.ContentNotRetained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLeads200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListLeads200ResponseMeta := _ListLeads200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListLeads200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLeads200ResponseMeta(varListLeads200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lastCheckedAt")
+		delete(additionalProperties, "lastUpdated")
+		delete(additionalProperties, "contentNotRetained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLeads200ResponseMeta struct {

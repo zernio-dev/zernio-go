@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetWebhookLogHistogram200Response{}
 
 // GetWebhookLogHistogram200Response struct for GetWebhookLogHistogram200Response
 type GetWebhookLogHistogram200Response struct {
-	Buckets []LogHistogramBucket `json:"buckets"`
+	Buckets              []LogHistogramBucket `json:"buckets"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWebhookLogHistogram200Response GetWebhookLogHistogram200Response
@@ -80,6 +80,11 @@ func (o GetWebhookLogHistogram200Response) MarshalJSON() ([]byte, error) {
 func (o GetWebhookLogHistogram200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["buckets"] = o.Buckets
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetWebhookLogHistogram200Response) UnmarshalJSON(data []byte) (err erro
 
 	varGetWebhookLogHistogram200Response := _GetWebhookLogHistogram200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWebhookLogHistogram200Response)
+	err = json.Unmarshal(data, &varGetWebhookLogHistogram200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWebhookLogHistogram200Response(varGetWebhookLogHistogram200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "buckets")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

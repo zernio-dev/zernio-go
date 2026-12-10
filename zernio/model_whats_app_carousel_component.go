@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &WhatsAppCarouselComponent{}
 type WhatsAppCarouselComponent struct {
 	Type string `json:"type"`
 	// 2-10 cards. Meta requires all cards to share the same component structure; a mismatch surfaces as a rejected_reason. MARKETING category only.
-	Cards []WhatsAppCarouselComponentCardsInner `json:"cards"`
+	Cards                []WhatsAppCarouselComponentCardsInner `json:"cards"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppCarouselComponent WhatsAppCarouselComponent
@@ -108,6 +108,11 @@ func (o WhatsAppCarouselComponent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["cards"] = o.Cards
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *WhatsAppCarouselComponent) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppCarouselComponent := _WhatsAppCarouselComponent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppCarouselComponent)
+	err = json.Unmarshal(data, &varWhatsAppCarouselComponent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppCarouselComponent(varWhatsAppCarouselComponent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "cards")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

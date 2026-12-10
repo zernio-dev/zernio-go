@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -44,6 +43,7 @@ type WebhookPayloadMentionMention struct {
 	// The mentioned organization, Page or Instagram account.
 	OrganizationalEntity string    `json:"organizationalEntity"`
 	PublishedAt          time.Time `json:"publishedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMentionMention WebhookPayloadMentionMention
@@ -459,6 +459,11 @@ func (o WebhookPayloadMentionMention) ToMap() (map[string]interface{}, error) {
 	toSerialize["authorPicture"] = o.AuthorPicture.Get()
 	toSerialize["organizationalEntity"] = o.OrganizationalEntity
 	toSerialize["publishedAt"] = o.PublishedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -499,15 +504,33 @@ func (o *WebhookPayloadMentionMention) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadMentionMention := _WebhookPayloadMentionMention{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMentionMention)
+	err = json.Unmarshal(data, &varWebhookPayloadMentionMention)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMentionMention(varWebhookPayloadMentionMention)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "authorUrn")
+		delete(additionalProperties, "authorName")
+		delete(additionalProperties, "authorUsername")
+		delete(additionalProperties, "authorPicture")
+		delete(additionalProperties, "organizationalEntity")
+		delete(additionalProperties, "publishedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &CreateVoiceWebInboundSession200Response{}
 type CreateVoiceWebInboundSession200Response struct {
 	Enabled bool `json:"enabled"`
 	// Login token for the browser WebRTC SDK. Present when enabled.
-	Token *string `json:"token,omitempty"`
-	Sdk   *string `json:"sdk,omitempty"`
+	Token                *string `json:"token,omitempty"`
+	Sdk                  *string `json:"sdk,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateVoiceWebInboundSession200Response CreateVoiceWebInboundSession200Response
@@ -153,6 +153,11 @@ func (o CreateVoiceWebInboundSession200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Sdk) {
 		toSerialize["sdk"] = o.Sdk
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *CreateVoiceWebInboundSession200Response) UnmarshalJSON(data []byte) (er
 
 	varCreateVoiceWebInboundSession200Response := _CreateVoiceWebInboundSession200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateVoiceWebInboundSession200Response)
+	err = json.Unmarshal(data, &varCreateVoiceWebInboundSession200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateVoiceWebInboundSession200Response(varCreateVoiceWebInboundSession200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "sdk")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

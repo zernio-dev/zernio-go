@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,10 +36,11 @@ type WebhookPayloadEmailSent struct {
 	// The draft it was sent from (`source: draft`, or a scheduled draft).
 	DraftId NullableString `json:"draftId,omitempty"`
 	// The scheduled send (`source: scheduled`).
-	ScheduleId       NullableString `json:"scheduleId,omitempty"`
-	ReplyToMessageId NullableString `json:"replyToMessageId,omitempty"`
-	ForwardedFrom    NullableString `json:"forwardedFrom,omitempty"`
-	Timestamp        time.Time      `json:"timestamp"`
+	ScheduleId           NullableString `json:"scheduleId,omitempty"`
+	ReplyToMessageId     NullableString `json:"replyToMessageId,omitempty"`
+	ForwardedFrom        NullableString `json:"forwardedFrom,omitempty"`
+	Timestamp            time.Time      `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadEmailSent WebhookPayloadEmailSent
@@ -517,6 +517,11 @@ func (o WebhookPayloadEmailSent) ToMap() (map[string]interface{}, error) {
 		toSerialize["forwardedFrom"] = o.ForwardedFrom.Get()
 	}
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -549,15 +554,32 @@ func (o *WebhookPayloadEmailSent) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadEmailSent := _WebhookPayloadEmailSent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadEmailSent)
+	err = json.Unmarshal(data, &varWebhookPayloadEmailSent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadEmailSent(varWebhookPayloadEmailSent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "draftId")
+		delete(additionalProperties, "scheduleId")
+		delete(additionalProperties, "replyToMessageId")
+		delete(additionalProperties, "forwardedFrom")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

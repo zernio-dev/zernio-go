@@ -28,8 +28,11 @@ type ListWhatsAppFlows200ResponseFlowsInner struct {
 	// 1-based version within the flow's clone lineage (Zernio-tracked; Meta has no native versioning). Standalone flows are version 1.
 	Version *int32 `json:"version,omitempty"`
 	// Stable group key for the flow's version lineage (the root flow's ID).
-	LineageId *string `json:"lineageId,omitempty"`
+	LineageId            *string `json:"lineageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppFlows200ResponseFlowsInner ListWhatsAppFlows200ResponseFlowsInner
 
 // NewListWhatsAppFlows200ResponseFlowsInner instantiates a new ListWhatsAppFlows200ResponseFlowsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o ListWhatsAppFlows200ResponseFlowsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.LineageId) {
 		toSerialize["lineageId"] = o.LineageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppFlows200ResponseFlowsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppFlows200ResponseFlowsInner := _ListWhatsAppFlows200ResponseFlowsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppFlows200ResponseFlowsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppFlows200ResponseFlowsInner(varListWhatsAppFlows200ResponseFlowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "categories")
+		delete(additionalProperties, "validation_errors")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lineageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppFlows200ResponseFlowsInner struct {

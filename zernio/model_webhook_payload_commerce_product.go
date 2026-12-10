@@ -28,10 +28,13 @@ type WebhookPayloadCommerceProduct struct {
 	Id        *string `json:"id,omitempty"`
 	Event     *string `json:"event,omitempty"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp *time.Time                             `json:"timestamp,omitempty"`
-	Store     *WebhookPayloadCommerceProductStore    `json:"store,omitempty"`
-	Resource  *WebhookPayloadCommerceProductResource `json:"resource,omitempty"`
+	Timestamp            *time.Time                             `json:"timestamp,omitempty"`
+	Store                *WebhookPayloadCommerceProductStore    `json:"store,omitempty"`
+	Resource             *WebhookPayloadCommerceProductResource `json:"resource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommerceProduct WebhookPayloadCommerceProduct
 
 // NewWebhookPayloadCommerceProduct instantiates a new WebhookPayloadCommerceProduct object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o WebhookPayloadCommerceProduct) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Resource) {
 		toSerialize["resource"] = o.Resource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommerceProduct) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommerceProduct := _WebhookPayloadCommerceProduct{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommerceProduct)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommerceProduct(varWebhookPayloadCommerceProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "store")
+		delete(additionalProperties, "resource")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommerceProduct struct {

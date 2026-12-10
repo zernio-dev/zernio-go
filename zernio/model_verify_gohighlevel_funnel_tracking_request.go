@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &VerifyGohighlevelFunnelTrackingRequest{}
 // VerifyGohighlevelFunnelTrackingRequest struct for VerifyGohighlevelFunnelTrackingRequest
 type VerifyGohighlevelFunnelTrackingRequest struct {
 	// The full address of a live funnel or website page (http or https).
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyGohighlevelFunnelTrackingRequest VerifyGohighlevelFunnelTrackingRequest
@@ -81,6 +81,11 @@ func (o VerifyGohighlevelFunnelTrackingRequest) MarshalJSON() ([]byte, error) {
 func (o VerifyGohighlevelFunnelTrackingRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *VerifyGohighlevelFunnelTrackingRequest) UnmarshalJSON(data []byte) (err
 
 	varVerifyGohighlevelFunnelTrackingRequest := _VerifyGohighlevelFunnelTrackingRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyGohighlevelFunnelTrackingRequest)
+	err = json.Unmarshal(data, &varVerifyGohighlevelFunnelTrackingRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyGohighlevelFunnelTrackingRequest(varVerifyGohighlevelFunnelTrackingRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

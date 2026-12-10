@@ -124,7 +124,10 @@ type AdFieldsCreative struct {
 	PinterestImageUrl      *string                 `json:"pinterestImageUrl,omitempty"`
 	PinterestTitle         *string                 `json:"pinterestTitle,omitempty"`
 	PinterestDescription   *string                 `json:"pinterestDescription,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _AdFieldsCreative AdFieldsCreative
 
 // NewAdFieldsCreative instantiates a new AdFieldsCreative object
 // This constructor will assign default values to properties that have it defined,
@@ -2259,7 +2262,87 @@ func (o AdFieldsCreative) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PinterestDescription) {
 		toSerialize["pinterestDescription"] = o.PinterestDescription
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreative) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreative := _AdFieldsCreative{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreative)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreative(varAdFieldsCreative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetGroup")
+		delete(additionalProperties, "assetGroupResourceName")
+		delete(additionalProperties, "headlines")
+		delete(additionalProperties, "descriptions")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "bodies")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "identityId")
+		delete(additionalProperties, "identityType")
+		delete(additionalProperties, "identityAuthorizedBcId")
+		delete(additionalProperties, "tiktokItemId")
+		delete(additionalProperties, "leadGenFormId")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "callToActionLink")
+		delete(additionalProperties, "imageHash")
+		delete(additionalProperties, "urlTags")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "assets")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "videoUrl")
+		delete(additionalProperties, "creativeId")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "catalog")
+		delete(additionalProperties, "objectType")
+		delete(additionalProperties, "objectStoryId")
+		delete(additionalProperties, "effectiveObjectStoryId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "effectiveInstagramMediaId")
+		delete(additionalProperties, "instagramUserId")
+		delete(additionalProperties, "instagramPermalinkUrl")
+		delete(additionalProperties, "mediaUrls")
+		delete(additionalProperties, "carouselCards")
+		delete(additionalProperties, "assetFeed")
+		delete(additionalProperties, "isServing")
+		delete(additionalProperties, "adFormat")
+		delete(additionalProperties, "servingHoldReasons")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "googleHeadline")
+		delete(additionalProperties, "googleDescription")
+		delete(additionalProperties, "googleHeadlines")
+		delete(additionalProperties, "googleDescriptions")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "bodyFingerprints")
+		delete(additionalProperties, "youtubeVideoIds")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		delete(additionalProperties, "instagramVideoFallback")
+		delete(additionalProperties, "pinterestImageUrl")
+		delete(additionalProperties, "pinterestTitle")
+		delete(additionalProperties, "pinterestDescription")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreative struct {

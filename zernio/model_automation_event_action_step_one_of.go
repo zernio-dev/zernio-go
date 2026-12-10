@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationEventActionStepOneOf{}
 
 // AutomationEventActionStepOneOf Sends `text` in the person's conversation, from the account they reached. `{{event.<fact>}}` reads the event's facts.  On WhatsApp it sends only within 24 hours of the person's last message or call, and is skipped otherwise.
 type AutomationEventActionStepOneOf struct {
-	Id   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
-	Type string  `json:"type"`
-	Text string  `json:"text"`
+	Id                   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
+	Type                 string  `json:"type"`
+	Text                 string  `json:"text"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationEventActionStepOneOf AutomationEventActionStepOneOf
@@ -143,6 +143,11 @@ func (o AutomationEventActionStepOneOf) ToMap() (map[string]interface{}, error) 
 	}
 	toSerialize["type"] = o.Type
 	toSerialize["text"] = o.Text
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *AutomationEventActionStepOneOf) UnmarshalJSON(data []byte) (err error) 
 
 	varAutomationEventActionStepOneOf := _AutomationEventActionStepOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationEventActionStepOneOf)
+	err = json.Unmarshal(data, &varAutomationEventActionStepOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationEventActionStepOneOf(varAutomationEventActionStepOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

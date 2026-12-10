@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type TrackingTagEvent struct {
 	// Primary conversions count toward bidding and the Conversions column; secondary ones are observation only (Google `primary_for_goal`).
 	Primary *bool `json:"primary,omitempty"`
 	// `one` counts at most one conversion per ad interaction (leads), `every` counts each (purchases).
-	CountingType *string `json:"countingType,omitempty"`
+	CountingType         *string `json:"countingType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingTagEvent TrackingTagEvent
@@ -547,6 +547,11 @@ func (o TrackingTagEvent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CountingType) {
 		toSerialize["countingType"] = o.CountingType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -575,15 +580,33 @@ func (o *TrackingTagEvent) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingTagEvent := _TrackingTagEvent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingTagEvent)
+	err = json.Unmarshal(data, &varTrackingTagEvent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingTagEvent(varTrackingTagEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "siteEvent")
+		delete(additionalProperties, "siteEventId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "defaultValue")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "clickWindowDays")
+		delete(additionalProperties, "viewWindowDays")
+		delete(additionalProperties, "urlContains")
+		delete(additionalProperties, "alwaysUseDefaultValue")
+		delete(additionalProperties, "primary")
+		delete(additionalProperties, "countingType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

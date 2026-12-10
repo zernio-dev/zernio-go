@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AutomationTemplatePublisher{}
 // AutomationTemplatePublisher struct for AutomationTemplatePublisher
 type AutomationTemplatePublisher struct {
 	// `team` for your team's templates and shared ones, `zernio` for Zernio's own.
-	Type string `json:"type"`
+	Type                 string `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplatePublisher AutomationTemplatePublisher
@@ -81,6 +81,11 @@ func (o AutomationTemplatePublisher) MarshalJSON() ([]byte, error) {
 func (o AutomationTemplatePublisher) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AutomationTemplatePublisher) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationTemplatePublisher := _AutomationTemplatePublisher{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplatePublisher)
+	err = json.Unmarshal(data, &varAutomationTemplatePublisher)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplatePublisher(varAutomationTemplatePublisher)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

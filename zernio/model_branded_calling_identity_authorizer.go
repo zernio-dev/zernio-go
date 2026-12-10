@@ -20,9 +20,12 @@ var _ MappedNullable = &BrandedCallingIdentityAuthorizer{}
 
 // BrandedCallingIdentityAuthorizer struct for BrandedCallingIdentityAuthorizer
 type BrandedCallingIdentityAuthorizer struct {
-	Name  *string `json:"name,omitempty"`
-	Email *string `json:"email,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentityAuthorizer BrandedCallingIdentityAuthorizer
 
 // NewBrandedCallingIdentityAuthorizer instantiates a new BrandedCallingIdentityAuthorizer object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o BrandedCallingIdentityAuthorizer) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentityAuthorizer) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentityAuthorizer := _BrandedCallingIdentityAuthorizer{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentityAuthorizer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentityAuthorizer(varBrandedCallingIdentityAuthorizer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentityAuthorizer struct {

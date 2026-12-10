@@ -20,9 +20,12 @@ var _ MappedNullable = &UsageAttributionSlice{}
 
 // UsageAttributionSlice struct for UsageAttributionSlice
 type UsageAttributionSlice struct {
-	ByProduct *UsageAttributionSliceByProduct `json:"byProduct,omitempty"`
-	TotalUsd  *float32                        `json:"totalUsd,omitempty"`
+	ByProduct            *UsageAttributionSliceByProduct `json:"byProduct,omitempty"`
+	TotalUsd             *float32                        `json:"totalUsd,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageAttributionSlice UsageAttributionSlice
 
 // NewUsageAttributionSlice instantiates a new UsageAttributionSlice object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UsageAttributionSlice) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TotalUsd) {
 		toSerialize["totalUsd"] = o.TotalUsd
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageAttributionSlice) UnmarshalJSON(data []byte) (err error) {
+	varUsageAttributionSlice := _UsageAttributionSlice{}
+
+	err = json.Unmarshal(data, &varUsageAttributionSlice)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageAttributionSlice(varUsageAttributionSlice)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "byProduct")
+		delete(additionalProperties, "totalUsd")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageAttributionSlice struct {

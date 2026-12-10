@@ -72,11 +72,14 @@ type CallRecord struct {
 	// True when this team does not retain content and the call asked for a recording, a transcript or a voicemail. Use the `call.transcript_segment` and `call.recording_ready` webhooks.
 	ContentNotRetained *bool `json:"contentNotRetained,omitempty"`
 	// Full transcript segments (detail endpoint only; omitted from lists).
-	Transcript []CallRecordTranscriptInner `json:"transcript,omitempty"`
-	Billing    *CallRecordBilling          `json:"billing,omitempty"`
-	CreatedAt  *time.Time                  `json:"createdAt,omitempty"`
-	UpdatedAt  *time.Time                  `json:"updatedAt,omitempty"`
+	Transcript           []CallRecordTranscriptInner `json:"transcript,omitempty"`
+	Billing              *CallRecordBilling          `json:"billing,omitempty"`
+	CreatedAt            *time.Time                  `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time                  `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CallRecord CallRecord
 
 // NewCallRecord instantiates a new CallRecord object
 // This constructor will assign default values to properties that have it defined,
@@ -1427,7 +1430,66 @@ func (o CallRecord) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CallRecord) UnmarshalJSON(data []byte) (err error) {
+	varCallRecord := _CallRecord{}
+
+	err = json.Unmarshal(data, &varCallRecord)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CallRecord(varCallRecord)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "greeting")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "isVoicemail")
+		delete(additionalProperties, "amd")
+		delete(additionalProperties, "answeredMachine")
+		delete(additionalProperties, "forwardCallerId")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "transcriptionEnabled")
+		delete(additionalProperties, "transcriptionLanguage")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "answeredAt")
+		delete(additionalProperties, "endedAt")
+		delete(additionalProperties, "transferredAt")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "endReason")
+		delete(additionalProperties, "hangupCause")
+		delete(additionalProperties, "sipHangupCause")
+		delete(additionalProperties, "callErrors")
+		delete(additionalProperties, "recordingUrl")
+		delete(additionalProperties, "lastTranscriptSnippet")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "transcript")
+		delete(additionalProperties, "billing")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCallRecord struct {

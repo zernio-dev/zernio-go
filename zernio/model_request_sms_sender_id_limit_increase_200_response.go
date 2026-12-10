@@ -20,9 +20,12 @@ var _ MappedNullable = &RequestSmsSenderIdLimitIncrease200Response{}
 
 // RequestSmsSenderIdLimitIncrease200Response struct for RequestSmsSenderIdLimitIncrease200Response
 type RequestSmsSenderIdLimitIncrease200Response struct {
-	Requested    *bool  `json:"requested,omitempty"`
-	RequestedCap *int32 `json:"requestedCap,omitempty"`
+	Requested            *bool  `json:"requested,omitempty"`
+	RequestedCap         *int32 `json:"requestedCap,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RequestSmsSenderIdLimitIncrease200Response RequestSmsSenderIdLimitIncrease200Response
 
 // NewRequestSmsSenderIdLimitIncrease200Response instantiates a new RequestSmsSenderIdLimitIncrease200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o RequestSmsSenderIdLimitIncrease200Response) ToMap() (map[string]interfac
 	if !IsNil(o.RequestedCap) {
 		toSerialize["requestedCap"] = o.RequestedCap
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RequestSmsSenderIdLimitIncrease200Response) UnmarshalJSON(data []byte) (err error) {
+	varRequestSmsSenderIdLimitIncrease200Response := _RequestSmsSenderIdLimitIncrease200Response{}
+
+	err = json.Unmarshal(data, &varRequestSmsSenderIdLimitIncrease200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RequestSmsSenderIdLimitIncrease200Response(varRequestSmsSenderIdLimitIncrease200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requested")
+		delete(additionalProperties, "requestedCap")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRequestSmsSenderIdLimitIncrease200Response struct {

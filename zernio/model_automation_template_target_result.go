@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &AutomationTemplateTargetResult{}
 // AutomationTemplateTargetResult struct for AutomationTemplateTargetResult
 type AutomationTemplateTargetResult struct {
 	// The index of the entry in `targets`.
-	Target       int32                                `json:"target"`
-	Status       string                               `json:"status"`
-	Installation *AutomationTemplateInstallation      `json:"installation,omitempty"`
-	Error        *AutomationTemplateTargetResultError `json:"error,omitempty"`
+	Target               int32                                `json:"target"`
+	Status               string                               `json:"status"`
+	Installation         *AutomationTemplateInstallation      `json:"installation,omitempty"`
+	Error                *AutomationTemplateTargetResultError `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateTargetResult AutomationTemplateTargetResult
@@ -180,6 +180,11 @@ func (o AutomationTemplateTargetResult) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *AutomationTemplateTargetResult) UnmarshalJSON(data []byte) (err error) 
 
 	varAutomationTemplateTargetResult := _AutomationTemplateTargetResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateTargetResult)
+	err = json.Unmarshal(data, &varAutomationTemplateTargetResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateTargetResult(varAutomationTemplateTargetResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "installation")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

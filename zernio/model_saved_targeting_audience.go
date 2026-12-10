@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type SavedTargetingAudience struct {
 	Name        string  `json:"name"`
 	Description *string `json:"description,omitempty"`
 	// The targeting spec to store.
-	Spec NullableTargetingSpec `json:"spec"`
+	Spec                 NullableTargetingSpec `json:"spec"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SavedTargetingAudience SavedTargetingAudience
@@ -238,6 +238,11 @@ func (o SavedTargetingAudience) ToMap() (map[string]interface{}, error) {
 		toSerialize["description"] = o.Description
 	}
 	toSerialize["spec"] = o.Spec.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -268,15 +273,25 @@ func (o *SavedTargetingAudience) UnmarshalJSON(data []byte) (err error) {
 
 	varSavedTargetingAudience := _SavedTargetingAudience{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSavedTargetingAudience)
+	err = json.Unmarshal(data, &varSavedTargetingAudience)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SavedTargetingAudience(varSavedTargetingAudience)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "spec")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

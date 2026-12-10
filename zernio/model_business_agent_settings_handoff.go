@@ -21,10 +21,13 @@ var _ MappedNullable = &BusinessAgentSettingsHandoff{}
 // BusinessAgentSettingsHandoff struct for BusinessAgentSettingsHandoff
 type BusinessAgentSettingsHandoff struct {
 	// Whether the agent releases the thread after sending its handoff message.
-	Enabled          *bool   `json:"enabled,omitempty"`
-	Message          *string `json:"message,omitempty"`
-	MessageSelection *string `json:"message_selection,omitempty"`
+	Enabled              *bool   `json:"enabled,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	MessageSelection     *string `json:"message_selection,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessAgentSettingsHandoff BusinessAgentSettingsHandoff
 
 // NewBusinessAgentSettingsHandoff instantiates a new BusinessAgentSettingsHandoff object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o BusinessAgentSettingsHandoff) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MessageSelection) {
 		toSerialize["message_selection"] = o.MessageSelection
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentSettingsHandoff) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentSettingsHandoff := _BusinessAgentSettingsHandoff{}
+
+	err = json.Unmarshal(data, &varBusinessAgentSettingsHandoff)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentSettingsHandoff(varBusinessAgentSettingsHandoff)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "message_selection")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentSettingsHandoff struct {

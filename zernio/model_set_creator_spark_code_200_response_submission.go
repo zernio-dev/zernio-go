@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SetCreatorSparkCode200ResponseSubmission{}
 
 // SetCreatorSparkCode200ResponseSubmission struct for SetCreatorSparkCode200ResponseSubmission
 type SetCreatorSparkCode200ResponseSubmission struct {
-	Id           string `json:"id"`
-	HasSparkCode bool   `json:"hasSparkCode"`
+	Id                   string `json:"id"`
+	HasSparkCode         bool   `json:"hasSparkCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCreatorSparkCode200ResponseSubmission SetCreatorSparkCode200ResponseSubmission
@@ -107,6 +107,11 @@ func (o SetCreatorSparkCode200ResponseSubmission) ToMap() (map[string]interface{
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["hasSparkCode"] = o.HasSparkCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SetCreatorSparkCode200ResponseSubmission) UnmarshalJSON(data []byte) (e
 
 	varSetCreatorSparkCode200ResponseSubmission := _SetCreatorSparkCode200ResponseSubmission{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCreatorSparkCode200ResponseSubmission)
+	err = json.Unmarshal(data, &varSetCreatorSparkCode200ResponseSubmission)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCreatorSparkCode200ResponseSubmission(varSetCreatorSparkCode200ResponseSubmission)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "hasSparkCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -48,7 +47,8 @@ type CreateCommerceDiscountRequest struct {
 	ProductIds    []string     `json:"productIds,omitempty"`
 	CollectionIds []string     `json:"collectionIds,omitempty"`
 	// Only these customers can use the code (`customer.id` on an order, or `id` from the customers endpoints). Code discounts on Shopify only; WooCommerce answers 400.
-	CustomerIds []string `json:"customerIds,omitempty"`
+	CustomerIds          []string `json:"customerIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceDiscountRequest CreateCommerceDiscountRequest
@@ -683,6 +683,11 @@ func (o CreateCommerceDiscountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomerIds) {
 		toSerialize["customerIds"] = o.CustomerIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -713,15 +718,36 @@ func (o *CreateCommerceDiscountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCommerceDiscountRequest := _CreateCommerceDiscountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceDiscountRequest)
+	err = json.Unmarshal(data, &varCreateCommerceDiscountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceDiscountRequest(varCreateCommerceDiscountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "percentage")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "appliesOnEachItem")
+		delete(additionalProperties, "minimumSubtotal")
+		delete(additionalProperties, "minimumQuantity")
+		delete(additionalProperties, "usageLimit")
+		delete(additionalProperties, "oncePerCustomer")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "productIds")
+		delete(additionalProperties, "collectionIds")
+		delete(additionalProperties, "customerIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

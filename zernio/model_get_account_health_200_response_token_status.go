@@ -27,8 +27,11 @@ type GetAccountHealth200ResponseTokenStatus struct {
 	// Human-readable time until expiry
 	ExpiresIn *string `json:"expiresIn,omitempty"`
 	// Whether token expires within 24 hours
-	NeedsRefresh *bool `json:"needsRefresh,omitempty"`
+	NeedsRefresh         *bool `json:"needsRefresh,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponseTokenStatus GetAccountHealth200ResponseTokenStatus
 
 // NewGetAccountHealth200ResponseTokenStatus instantiates a new GetAccountHealth200ResponseTokenStatus object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetAccountHealth200ResponseTokenStatus) ToMap() (map[string]interface{},
 	if !IsNil(o.NeedsRefresh) {
 		toSerialize["needsRefresh"] = o.NeedsRefresh
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponseTokenStatus) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponseTokenStatus := _GetAccountHealth200ResponseTokenStatus{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponseTokenStatus)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponseTokenStatus(varGetAccountHealth200ResponseTokenStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "valid")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "needsRefresh")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponseTokenStatus struct {

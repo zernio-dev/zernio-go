@@ -26,10 +26,13 @@ type GetFacebookPostReactions200Response struct {
 	Username  *string `json:"username,omitempty"`
 	PostId    *string `json:"postId,omitempty"`
 	// Total reactions across all types
-	Total       *int32                                        `json:"total,omitempty"`
-	Breakdown   *GetFacebookPostReactions200ResponseBreakdown `json:"breakdown,omitempty"`
-	LastUpdated *time.Time                                    `json:"lastUpdated,omitempty"`
+	Total                *int32                                        `json:"total,omitempty"`
+	Breakdown            *GetFacebookPostReactions200ResponseBreakdown `json:"breakdown,omitempty"`
+	LastUpdated          *time.Time                                    `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookPostReactions200Response GetFacebookPostReactions200Response
 
 // NewGetFacebookPostReactions200Response instantiates a new GetFacebookPostReactions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o GetFacebookPostReactions200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookPostReactions200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookPostReactions200Response := _GetFacebookPostReactions200Response{}
+
+	err = json.Unmarshal(data, &varGetFacebookPostReactions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookPostReactions200Response(varGetFacebookPostReactions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "breakdown")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookPostReactions200Response struct {

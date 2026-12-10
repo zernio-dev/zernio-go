@@ -23,9 +23,12 @@ type GetCampaignTargeting200ResponseLanguagesInner struct {
 	// Google's language code (ISO 639-1, plus variants such as `zh_CN`). Empty when the campaign's language_constant id is not in Zernio's checked-in table.
 	Code *string `json:"code,omitempty"`
 	// Google's languageConstants/{id} numeric id.
-	Id   *string `json:"id,omitempty"`
-	Name *string `json:"name,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignTargeting200ResponseLanguagesInner GetCampaignTargeting200ResponseLanguagesInner
 
 // NewGetCampaignTargeting200ResponseLanguagesInner instantiates a new GetCampaignTargeting200ResponseLanguagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetCampaignTargeting200ResponseLanguagesInner) ToMap() (map[string]inter
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignTargeting200ResponseLanguagesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignTargeting200ResponseLanguagesInner := _GetCampaignTargeting200ResponseLanguagesInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignTargeting200ResponseLanguagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignTargeting200ResponseLanguagesInner(varGetCampaignTargeting200ResponseLanguagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignTargeting200ResponseLanguagesInner struct {

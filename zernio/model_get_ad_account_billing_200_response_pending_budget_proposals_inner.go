@@ -22,7 +22,10 @@ var _ MappedNullable = &GetAdAccountBilling200ResponsePendingBudgetProposalsInne
 type GetAdAccountBilling200ResponsePendingBudgetProposalsInner struct {
 	AccountBudgetProposalId *string        `json:"accountBudgetProposalId,omitempty"`
 	BillingSetupId          NullableString `json:"billingSetupId,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _GetAdAccountBilling200ResponsePendingBudgetProposalsInner GetAdAccountBilling200ResponsePendingBudgetProposalsInner
 
 // NewGetAdAccountBilling200ResponsePendingBudgetProposalsInner instantiates a new GetAdAccountBilling200ResponsePendingBudgetProposalsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o GetAdAccountBilling200ResponsePendingBudgetProposalsInner) ToMap() (map[
 	if o.BillingSetupId.IsSet() {
 		toSerialize["billingSetupId"] = o.BillingSetupId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountBilling200ResponsePendingBudgetProposalsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountBilling200ResponsePendingBudgetProposalsInner := _GetAdAccountBilling200ResponsePendingBudgetProposalsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountBilling200ResponsePendingBudgetProposalsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountBilling200ResponsePendingBudgetProposalsInner(varGetAdAccountBilling200ResponsePendingBudgetProposalsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountBudgetProposalId")
+		delete(additionalProperties, "billingSetupId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountBilling200ResponsePendingBudgetProposalsInner struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &PurchasePhoneNumber200ResponseOneOf{}
 
 // PurchasePhoneNumber200ResponseOneOf Checkout session created (first number)
 type PurchasePhoneNumber200ResponseOneOf struct {
-	Message     *string `json:"message,omitempty"`
-	CheckoutUrl *string `json:"checkoutUrl,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	CheckoutUrl          *string `json:"checkoutUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchasePhoneNumber200ResponseOneOf PurchasePhoneNumber200ResponseOneOf
 
 // NewPurchasePhoneNumber200ResponseOneOf instantiates a new PurchasePhoneNumber200ResponseOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PurchasePhoneNumber200ResponseOneOf) ToMap() (map[string]interface{}, er
 	if !IsNil(o.CheckoutUrl) {
 		toSerialize["checkoutUrl"] = o.CheckoutUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchasePhoneNumber200ResponseOneOf) UnmarshalJSON(data []byte) (err error) {
+	varPurchasePhoneNumber200ResponseOneOf := _PurchasePhoneNumber200ResponseOneOf{}
+
+	err = json.Unmarshal(data, &varPurchasePhoneNumber200ResponseOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchasePhoneNumber200ResponseOneOf(varPurchasePhoneNumber200ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "checkoutUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchasePhoneNumber200ResponseOneOf struct {

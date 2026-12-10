@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &CreateEmailSignatureRequest{}
 
 // CreateEmailSignatureRequest struct for CreateEmailSignatureRequest
 type CreateEmailSignatureRequest struct {
-	AccountId  *string  `json:"accountId,omitempty"`
-	Name       string   `json:"name"`
-	Html       string   `json:"html"`
-	Text       *string  `json:"text,omitempty"`
-	DefaultFor []string `json:"defaultFor,omitempty"`
+	AccountId            *string  `json:"accountId,omitempty"`
+	Name                 string   `json:"name"`
+	Html                 string   `json:"html"`
+	Text                 *string  `json:"text,omitempty"`
+	DefaultFor           []string `json:"defaultFor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateEmailSignatureRequest CreateEmailSignatureRequest
@@ -215,6 +215,11 @@ func (o CreateEmailSignatureRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DefaultFor) {
 		toSerialize["defaultFor"] = o.DefaultFor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -243,15 +248,24 @@ func (o *CreateEmailSignatureRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateEmailSignatureRequest := _CreateEmailSignatureRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateEmailSignatureRequest)
+	err = json.Unmarshal(data, &varCreateEmailSignatureRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateEmailSignatureRequest(varCreateEmailSignatureRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "defaultFor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

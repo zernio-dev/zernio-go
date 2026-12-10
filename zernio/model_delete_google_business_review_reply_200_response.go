@@ -20,10 +20,13 @@ var _ MappedNullable = &DeleteGoogleBusinessReviewReply200Response{}
 
 // DeleteGoogleBusinessReviewReply200Response struct for DeleteGoogleBusinessReviewReply200Response
 type DeleteGoogleBusinessReviewReply200Response struct {
-	Success  *bool   `json:"success,omitempty"`
-	Message  *string `json:"message,omitempty"`
-	Platform *string `json:"platform,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteGoogleBusinessReviewReply200Response DeleteGoogleBusinessReviewReply200Response
 
 // NewDeleteGoogleBusinessReviewReply200Response instantiates a new DeleteGoogleBusinessReviewReply200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o DeleteGoogleBusinessReviewReply200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteGoogleBusinessReviewReply200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteGoogleBusinessReviewReply200Response := _DeleteGoogleBusinessReviewReply200Response{}
+
+	err = json.Unmarshal(data, &varDeleteGoogleBusinessReviewReply200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteGoogleBusinessReviewReply200Response(varDeleteGoogleBusinessReviewReply200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteGoogleBusinessReviewReply200Response struct {

@@ -25,8 +25,11 @@ type UpdateDiscordSettingsRequest struct {
 	// Custom avatar URL. Empty string resets to default bot avatar. Zernio upload URLs (temp/) are copied to permanent storage; an expired one returns 400.
 	WebhookAvatarUrl *string `json:"webhookAvatarUrl,omitempty"`
 	// Switch to a different channel in the same guild. Must be a text (0), announcement (5), or forum (15) channel.
-	ChannelId *string `json:"channelId,omitempty"`
+	ChannelId            *string `json:"channelId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateDiscordSettingsRequest UpdateDiscordSettingsRequest
 
 // NewUpdateDiscordSettingsRequest instantiates a new UpdateDiscordSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o UpdateDiscordSettingsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ChannelId) {
 		toSerialize["channelId"] = o.ChannelId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateDiscordSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateDiscordSettingsRequest := _UpdateDiscordSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateDiscordSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateDiscordSettingsRequest(varUpdateDiscordSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "webhookUsername")
+		delete(additionalProperties, "webhookAvatarUrl")
+		delete(additionalProperties, "channelId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateDiscordSettingsRequest struct {

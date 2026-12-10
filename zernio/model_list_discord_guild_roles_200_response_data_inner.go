@@ -33,8 +33,11 @@ type ListDiscordGuildRoles200ResponseDataInner struct {
 	Managed     *bool `json:"managed,omitempty"`
 	Mentionable *bool `json:"mentionable,omitempty"`
 	// True if role is displayed separately in member list
-	Hoist *bool `json:"hoist,omitempty"`
+	Hoist                *bool `json:"hoist,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDiscordGuildRoles200ResponseDataInner ListDiscordGuildRoles200ResponseDataInner
 
 // NewListDiscordGuildRoles200ResponseDataInner instantiates a new ListDiscordGuildRoles200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -343,7 +346,40 @@ func (o ListDiscordGuildRoles200ResponseDataInner) ToMap() (map[string]interface
 	if !IsNil(o.Hoist) {
 		toSerialize["hoist"] = o.Hoist
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDiscordGuildRoles200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListDiscordGuildRoles200ResponseDataInner := _ListDiscordGuildRoles200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListDiscordGuildRoles200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDiscordGuildRoles200ResponseDataInner(varListDiscordGuildRoles200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "position")
+		delete(additionalProperties, "permissions")
+		delete(additionalProperties, "managed")
+		delete(additionalProperties, "mentionable")
+		delete(additionalProperties, "hoist")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDiscordGuildRoles200ResponseDataInner struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &CreateBroadcastRequestMessageAttachmentsInner{}
 
 // CreateBroadcastRequestMessageAttachmentsInner struct for CreateBroadcastRequestMessageAttachmentsInner
 type CreateBroadcastRequestMessageAttachmentsInner struct {
-	Type     *string `json:"type,omitempty"`
-	Url      *string `json:"url,omitempty"`
-	Filename *string `json:"filename,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	Filename             *string `json:"filename,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBroadcastRequestMessageAttachmentsInner CreateBroadcastRequestMessageAttachmentsInner
 
 // NewCreateBroadcastRequestMessageAttachmentsInner instantiates a new CreateBroadcastRequestMessageAttachmentsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreateBroadcastRequestMessageAttachmentsInner) ToMap() (map[string]inter
 	if !IsNil(o.Filename) {
 		toSerialize["filename"] = o.Filename
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBroadcastRequestMessageAttachmentsInner) UnmarshalJSON(data []byte) (err error) {
+	varCreateBroadcastRequestMessageAttachmentsInner := _CreateBroadcastRequestMessageAttachmentsInner{}
+
+	err = json.Unmarshal(data, &varCreateBroadcastRequestMessageAttachmentsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBroadcastRequestMessageAttachmentsInner(varCreateBroadcastRequestMessageAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "filename")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBroadcastRequestMessageAttachmentsInner struct {

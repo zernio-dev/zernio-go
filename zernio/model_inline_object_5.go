@@ -23,8 +23,11 @@ type InlineObject5 struct {
 	Error *string `json:"error,omitempty"`
 	Code  *string `json:"code,omitempty"`
 	// The resource group the key needs for this operation. Absent on admin-plane and unclassified-path denials.
-	RequiredGroup *string `json:"required_group,omitempty"`
+	RequiredGroup        *string `json:"required_group,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject5 InlineObject5
 
 // NewInlineObject5 instantiates a new InlineObject5 object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o InlineObject5) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequiredGroup) {
 		toSerialize["required_group"] = o.RequiredGroup
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject5) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject5 := _InlineObject5{}
+
+	err = json.Unmarshal(data, &varInlineObject5)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject5(varInlineObject5)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "required_group")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject5 struct {

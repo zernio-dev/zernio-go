@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type UpdateWhatsAppCallingLegacyRequest struct {
 	// Hard cap (seconds) on forwarded calls; null clears the cap.
 	MaxCallDurationSeconds NullableInt32 `json:"maxCallDurationSeconds,omitempty"`
 	// caller = present the WhatsApp user's number to the forward destination (sip: only).
-	ForwardCallerId *string `json:"forwardCallerId,omitempty"`
+	ForwardCallerId      *string `json:"forwardCallerId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateWhatsAppCallingLegacyRequest UpdateWhatsAppCallingLegacyRequest
@@ -368,6 +368,11 @@ func (o UpdateWhatsAppCallingLegacyRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ForwardCallerId) {
 		toSerialize["forwardCallerId"] = o.ForwardCallerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -395,15 +400,27 @@ func (o *UpdateWhatsAppCallingLegacyRequest) UnmarshalJSON(data []byte) (err err
 
 	varUpdateWhatsAppCallingLegacyRequest := _UpdateWhatsAppCallingLegacyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateWhatsAppCallingLegacyRequest)
+	err = json.Unmarshal(data, &varUpdateWhatsAppCallingLegacyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateWhatsAppCallingLegacyRequest(varUpdateWhatsAppCallingLegacyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "sipAuthUsername")
+		delete(additionalProperties, "sipAuthPassword")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "callIconCountries")
+		delete(additionalProperties, "maxCallDurationSeconds")
+		delete(additionalProperties, "forwardCallerId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

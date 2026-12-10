@@ -20,9 +20,12 @@ var _ MappedNullable = &AddAccountCallouts201ResponseCalloutsInner{}
 
 // AddAccountCallouts201ResponseCalloutsInner struct for AddAccountCallouts201ResponseCalloutsInner
 type AddAccountCallouts201ResponseCalloutsInner struct {
-	AssetId *string `json:"assetId,omitempty"`
-	Text    *string `json:"text,omitempty"`
+	AssetId              *string `json:"assetId,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAccountCallouts201ResponseCalloutsInner AddAccountCallouts201ResponseCalloutsInner
 
 // NewAddAccountCallouts201ResponseCalloutsInner instantiates a new AddAccountCallouts201ResponseCalloutsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AddAccountCallouts201ResponseCalloutsInner) ToMap() (map[string]interfac
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAccountCallouts201ResponseCalloutsInner) UnmarshalJSON(data []byte) (err error) {
+	varAddAccountCallouts201ResponseCalloutsInner := _AddAccountCallouts201ResponseCalloutsInner{}
+
+	err = json.Unmarshal(data, &varAddAccountCallouts201ResponseCalloutsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAccountCallouts201ResponseCalloutsInner(varAddAccountCallouts201ResponseCalloutsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAccountCallouts201ResponseCalloutsInner struct {

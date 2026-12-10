@@ -32,8 +32,11 @@ type UpdateAdAudienceRequest struct {
 	// Google Ads combined (logical) lists only. The full new set of rules; a person who matches every rule is a member. To take a list out, send the rules without it.
 	CombinedListRules []UpdateAdAudienceRequestCombinedListRulesInner `json:"combinedListRules,omitempty"`
 	// Google Ads user lists only. `closed` stops the list from gaining members and from being used for targeting; `open` reopens it. The reversible alternative to a delete.
-	MembershipStatus *string `json:"membershipStatus,omitempty"`
+	MembershipStatus     *string `json:"membershipStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdAudienceRequest UpdateAdAudienceRequest
 
 // NewUpdateAdAudienceRequest instantiates a new UpdateAdAudienceRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -375,7 +378,40 @@ func (o UpdateAdAudienceRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MembershipStatus) {
 		toSerialize["membershipStatus"] = o.MembershipStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdAudienceRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdAudienceRequest := _UpdateAdAudienceRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAdAudienceRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdAudienceRequest(varUpdateAdAudienceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "spec")
+		delete(additionalProperties, "urlContains")
+		delete(additionalProperties, "retentionDays")
+		delete(additionalProperties, "combinedListRules")
+		delete(additionalProperties, "membershipStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdAudienceRequest struct {

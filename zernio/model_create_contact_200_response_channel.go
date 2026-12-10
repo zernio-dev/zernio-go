@@ -20,11 +20,14 @@ var _ MappedNullable = &CreateContact200ResponseChannel{}
 
 // CreateContact200ResponseChannel Created when accountId, platform, and platformIdentifier are provided
 type CreateContact200ResponseChannel struct {
-	Id                 *string `json:"id,omitempty"`
-	Platform           *string `json:"platform,omitempty"`
-	PlatformIdentifier *string `json:"platformIdentifier,omitempty"`
-	DisplayIdentifier  *string `json:"displayIdentifier,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	PlatformIdentifier   *string `json:"platformIdentifier,omitempty"`
+	DisplayIdentifier    *string `json:"displayIdentifier,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateContact200ResponseChannel CreateContact200ResponseChannel
 
 // NewCreateContact200ResponseChannel instantiates a new CreateContact200ResponseChannel object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CreateContact200ResponseChannel) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.DisplayIdentifier) {
 		toSerialize["displayIdentifier"] = o.DisplayIdentifier
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateContact200ResponseChannel) UnmarshalJSON(data []byte) (err error) {
+	varCreateContact200ResponseChannel := _CreateContact200ResponseChannel{}
+
+	err = json.Unmarshal(data, &varCreateContact200ResponseChannel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateContact200ResponseChannel(varCreateContact200ResponseChannel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "displayIdentifier")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateContact200ResponseChannel struct {

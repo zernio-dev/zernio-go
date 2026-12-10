@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GrantBusinessPartnerRequest struct {
 	// Meta business portfolio id of the partner (numeric string).
 	BusinessId string `json:"businessId"`
 	// Tasks granted on the Page, Meta's permitted_tasks vocabulary. Defaults to ADVERTISE and ANALYZE. The bare names are what Business Settings shows; the PROFILE_PLUS_ names are the New Pages Experience tasks and the only way to grant FACEBOOK_ACCESS or REVENUE. Granting MANAGE also yields MANAGE_LEADS.
-	PermittedTasks []string `json:"permittedTasks,omitempty"`
+	PermittedTasks       []string `json:"permittedTasks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GrantBusinessPartnerRequest GrantBusinessPartnerRequest
@@ -118,6 +118,11 @@ func (o GrantBusinessPartnerRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PermittedTasks) {
 		toSerialize["permittedTasks"] = o.PermittedTasks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *GrantBusinessPartnerRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varGrantBusinessPartnerRequest := _GrantBusinessPartnerRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGrantBusinessPartnerRequest)
+	err = json.Unmarshal(data, &varGrantBusinessPartnerRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GrantBusinessPartnerRequest(varGrantBusinessPartnerRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "permittedTasks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

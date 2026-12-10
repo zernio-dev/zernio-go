@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateWhatsAppSandboxSession200Response{}
 
 // CreateWhatsAppSandboxSession200Response struct for CreateWhatsAppSandboxSession200Response
 type CreateWhatsAppSandboxSession200Response struct {
-	Session       *WhatsAppSandboxSession `json:"session,omitempty"`
-	SandboxNumber *string                 `json:"sandboxNumber,omitempty"`
+	Session              *WhatsAppSandboxSession `json:"session,omitempty"`
+	SandboxNumber        *string                 `json:"sandboxNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppSandboxSession200Response CreateWhatsAppSandboxSession200Response
 
 // NewCreateWhatsAppSandboxSession200Response instantiates a new CreateWhatsAppSandboxSession200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateWhatsAppSandboxSession200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.SandboxNumber) {
 		toSerialize["sandboxNumber"] = o.SandboxNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppSandboxSession200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppSandboxSession200Response := _CreateWhatsAppSandboxSession200Response{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppSandboxSession200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppSandboxSession200Response(varCreateWhatsAppSandboxSession200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "session")
+		delete(additionalProperties, "sandboxNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppSandboxSession200Response struct {

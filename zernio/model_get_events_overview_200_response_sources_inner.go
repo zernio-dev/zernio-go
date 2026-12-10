@@ -26,10 +26,13 @@ type GetEventsOverview200ResponseSourcesInner struct {
 	// The source in plain words, such as `Shopify orders`.
 	Label *string `json:"label,omitempty"`
 	// Always `on` for now: the source is sending events.
-	State       *string      `json:"state,omitempty"`
-	EventsToday *int32       `json:"eventsToday,omitempty"`
-	LastSeenAt  NullableTime `json:"lastSeenAt,omitempty"`
+	State                *string      `json:"state,omitempty"`
+	EventsToday          *int32       `json:"eventsToday,omitempty"`
+	LastSeenAt           NullableTime `json:"lastSeenAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponseSourcesInner GetEventsOverview200ResponseSourcesInner
 
 // NewGetEventsOverview200ResponseSourcesInner instantiates a new GetEventsOverview200ResponseSourcesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -244,7 +247,37 @@ func (o GetEventsOverview200ResponseSourcesInner) ToMap() (map[string]interface{
 	if o.LastSeenAt.IsSet() {
 		toSerialize["lastSeenAt"] = o.LastSeenAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponseSourcesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponseSourcesInner := _GetEventsOverview200ResponseSourcesInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponseSourcesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponseSourcesInner(varGetEventsOverview200ResponseSourcesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "eventsToday")
+		delete(additionalProperties, "lastSeenAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponseSourcesInner struct {

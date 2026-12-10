@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CommentAutomationDmMedia{}
 type CommentAutomationDmMedia struct {
 	Type string `json:"type"`
 	// Publicly reachable http(s) URL Meta downloads the media from.
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDmMedia CommentAutomationDmMedia
@@ -108,6 +108,11 @@ func (o CommentAutomationDmMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CommentAutomationDmMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationDmMedia := _CommentAutomationDmMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDmMedia)
+	err = json.Unmarshal(data, &varCommentAutomationDmMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDmMedia(varCommentAutomationDmMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

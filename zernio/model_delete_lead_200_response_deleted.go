@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type DeleteLead200ResponseDeleted struct {
 	// Zernio lead id.
 	Id string `json:"id"`
 	// Meta lead id.
-	LeadgenId string `json:"leadgenId"`
+	LeadgenId            string `json:"leadgenId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeleteLead200ResponseDeleted DeleteLead200ResponseDeleted
@@ -109,6 +109,11 @@ func (o DeleteLead200ResponseDeleted) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["leadgenId"] = o.LeadgenId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *DeleteLead200ResponseDeleted) UnmarshalJSON(data []byte) (err error) {
 
 	varDeleteLead200ResponseDeleted := _DeleteLead200ResponseDeleted{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeleteLead200ResponseDeleted)
+	err = json.Unmarshal(data, &varDeleteLead200ResponseDeleted)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeleteLead200ResponseDeleted(varDeleteLead200ResponseDeleted)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "leadgenId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

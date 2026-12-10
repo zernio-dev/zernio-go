@@ -42,9 +42,12 @@ type ListBroadcasts200ResponseBroadcastsInner struct {
 	// Recipients whose latest status is `read`.
 	ReadCount *int32 `json:"readCount,omitempty"`
 	// Recipients whose send failed.
-	FailedCount *int32     `json:"failedCount,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
+	FailedCount          *int32     `json:"failedCount,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBroadcasts200ResponseBroadcastsInner ListBroadcasts200ResponseBroadcastsInner
 
 // NewListBroadcasts200ResponseBroadcastsInner instantiates a new ListBroadcasts200ResponseBroadcastsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -668,7 +671,49 @@ func (o ListBroadcasts200ResponseBroadcastsInner) ToMap() (map[string]interface{
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBroadcasts200ResponseBroadcastsInner) UnmarshalJSON(data []byte) (err error) {
+	varListBroadcasts200ResponseBroadcastsInner := _ListBroadcasts200ResponseBroadcastsInner{}
+
+	err = json.Unmarshal(data, &varListBroadcasts200ResponseBroadcastsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBroadcasts200ResponseBroadcastsInner(varListBroadcasts200ResponseBroadcastsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "messagePreview")
+		delete(additionalProperties, "scheduledAt")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "completedAt")
+		delete(additionalProperties, "recipientCount")
+		delete(additionalProperties, "sentCount")
+		delete(additionalProperties, "deliveredCount")
+		delete(additionalProperties, "readCount")
+		delete(additionalProperties, "failedCount")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBroadcasts200ResponseBroadcastsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &FoodMenuSection{}
 
 // FoodMenuSection struct for FoodMenuSection
 type FoodMenuSection struct {
-	Labels []FoodMenuLabel `json:"labels"`
-	Items  []FoodMenuItem  `json:"items,omitempty"`
+	Labels               []FoodMenuLabel `json:"labels"`
+	Items                []FoodMenuItem  `json:"items,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FoodMenuSection FoodMenuSection
@@ -116,6 +116,11 @@ func (o FoodMenuSection) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Items) {
 		toSerialize["items"] = o.Items
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *FoodMenuSection) UnmarshalJSON(data []byte) (err error) {
 
 	varFoodMenuSection := _FoodMenuSection{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFoodMenuSection)
+	err = json.Unmarshal(data, &varFoodMenuSection)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FoodMenuSection(varFoodMenuSection)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "items")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

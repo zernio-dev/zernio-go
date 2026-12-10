@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type SmsRegistrationReviewRequestPointsInner struct {
 	Id    string `json:"id"`
 	Title string `json:"title"`
 	// What exactly is needed.
-	Detail string `json:"detail"`
-	Answer string `json:"answer"`
+	Detail               string `json:"detail"`
+	Answer               string `json:"answer"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SmsRegistrationReviewRequestPointsInner SmsRegistrationReviewRequestPointsInner
@@ -163,6 +163,11 @@ func (o SmsRegistrationReviewRequestPointsInner) ToMap() (map[string]interface{}
 	toSerialize["title"] = o.Title
 	toSerialize["detail"] = o.Detail
 	toSerialize["answer"] = o.Answer
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *SmsRegistrationReviewRequestPointsInner) UnmarshalJSON(data []byte) (er
 
 	varSmsRegistrationReviewRequestPointsInner := _SmsRegistrationReviewRequestPointsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSmsRegistrationReviewRequestPointsInner)
+	err = json.Unmarshal(data, &varSmsRegistrationReviewRequestPointsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SmsRegistrationReviewRequestPointsInner(varSmsRegistrationReviewRequestPointsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "answer")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

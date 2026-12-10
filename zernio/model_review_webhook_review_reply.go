@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,8 +22,9 @@ var _ MappedNullable = &ReviewWebhookReviewReply{}
 
 // ReviewWebhookReviewReply Present when hasReply is true.
 type ReviewWebhookReviewReply struct {
-	Text      string    `json:"text"`
-	CreatedAt time.Time `json:"createdAt"`
+	Text                 string    `json:"text"`
+	CreatedAt            time.Time `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReviewWebhookReviewReply ReviewWebhookReviewReply
@@ -108,6 +108,11 @@ func (o ReviewWebhookReviewReply) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["text"] = o.Text
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *ReviewWebhookReviewReply) UnmarshalJSON(data []byte) (err error) {
 
 	varReviewWebhookReviewReply := _ReviewWebhookReviewReply{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReviewWebhookReviewReply)
+	err = json.Unmarshal(data, &varReviewWebhookReviewReply)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReviewWebhookReviewReply(varReviewWebhookReviewReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

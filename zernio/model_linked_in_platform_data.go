@@ -30,10 +30,13 @@ type LinkedInPlatformData struct {
 	DisableLinkPreview *bool                         `json:"disableLinkPreview,omitempty"`
 	Audience           *LinkedInPlatformDataAudience `json:"audience,omitempty"`
 	// LinkedIn post link to repost (use the post's \"Copy link to post\" action), or a urn:li:share / urn:li:ugcPost / urn:li:groupPost URN. Mutually exclusive with media. Works on personal profiles and organization pages.  The published post is always a reshare authored by your account with the original embedded underneath. With content, your text is the commentary (LinkedIn's \"repost with your thoughts\"); with no content it publishes as a text-free reshare.  A text-free reshare is NOT LinkedIn's one-click \"Repost\" (the feed treatment where the original author stays the author). LinkedIn's API exposes no way to create that, so the post still appears authored by you with the original embedded.
-	ReshareUrl     *string                   `json:"reshareUrl,omitempty"`
-	GeoRestriction *GeoRestriction           `json:"geoRestriction,omitempty"`
-	Poll           *LinkedInPlatformDataPoll `json:"poll,omitempty"`
+	ReshareUrl           *string                   `json:"reshareUrl,omitempty"`
+	GeoRestriction       *GeoRestriction           `json:"geoRestriction,omitempty"`
+	Poll                 *LinkedInPlatformDataPoll `json:"poll,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInPlatformData LinkedInPlatformData
 
 // NewLinkedInPlatformData instantiates a new LinkedInPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o LinkedInPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Poll) {
 		toSerialize["poll"] = o.Poll
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInPlatformData := _LinkedInPlatformData{}
+
+	err = json.Unmarshal(data, &varLinkedInPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInPlatformData(varLinkedInPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "documentTitle")
+		delete(additionalProperties, "organizationUrn")
+		delete(additionalProperties, "firstComment")
+		delete(additionalProperties, "disableLinkPreview")
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "reshareUrl")
+		delete(additionalProperties, "geoRestriction")
+		delete(additionalProperties, "poll")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInPlatformData struct {

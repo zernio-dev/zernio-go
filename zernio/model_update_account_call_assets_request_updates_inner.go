@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UpdateAccountCallAssetsRequestUpdatesInner{}
 // UpdateAccountCallAssetsRequestUpdatesInner Provide at least one field belonging to this asset type.
 type UpdateAccountCallAssetsRequestUpdatesInner struct {
 	// Asset resource name returned by a list operation. Must belong to the selected customer.
-	AssetResourceName string           `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
-	CallAsset         *GoogleCallAsset `json:"callAsset,omitempty"`
+	AssetResourceName    string           `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
+	CallAsset            *GoogleCallAsset `json:"callAsset,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAccountCallAssetsRequestUpdatesInner UpdateAccountCallAssetsRequestUpdatesInner
@@ -117,6 +117,11 @@ func (o UpdateAccountCallAssetsRequestUpdatesInner) ToMap() (map[string]interfac
 	if !IsNil(o.CallAsset) {
 		toSerialize["callAsset"] = o.CallAsset
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *UpdateAccountCallAssetsRequestUpdatesInner) UnmarshalJSON(data []byte) 
 
 	varUpdateAccountCallAssetsRequestUpdatesInner := _UpdateAccountCallAssetsRequestUpdatesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAccountCallAssetsRequestUpdatesInner)
+	err = json.Unmarshal(data, &varUpdateAccountCallAssetsRequestUpdatesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAccountCallAssetsRequestUpdatesInner(varUpdateAccountCallAssetsRequestUpdatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "callAsset")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

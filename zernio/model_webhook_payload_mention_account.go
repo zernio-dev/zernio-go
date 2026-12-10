@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,9 +23,10 @@ var _ MappedNullable = &WebhookPayloadMentionAccount{}
 type WebhookPayloadMentionAccount struct {
 	Id string `json:"id"`
 	// SocialAccount id, the same as `id`.
-	AccountId *string `json:"accountId,omitempty"`
-	Platform  string  `json:"platform"`
-	Username  string  `json:"username"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             string  `json:"platform"`
+	Username             string  `json:"username"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMentionAccount WebhookPayloadMentionAccount
@@ -171,6 +171,11 @@ func (o WebhookPayloadMentionAccount) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["platform"] = o.Platform
 	toSerialize["username"] = o.Username
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *WebhookPayloadMentionAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadMentionAccount := _WebhookPayloadMentionAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMentionAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadMentionAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMentionAccount(varWebhookPayloadMentionAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

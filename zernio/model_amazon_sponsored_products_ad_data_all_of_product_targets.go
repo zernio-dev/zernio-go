@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AmazonSponsoredProductsAdDataAllOfProductTargets{}
 
 // AmazonSponsoredProductsAdDataAllOfProductTargets struct for AmazonSponsoredProductsAdDataAllOfProductTargets
 type AmazonSponsoredProductsAdDataAllOfProductTargets struct {
-	Expression []AmazonSponsoredProductsAdDataAllOfExpression `json:"expression"`
-	Bid        *float32                                       `json:"bid,omitempty"`
+	Expression           []AmazonSponsoredProductsAdDataAllOfExpression `json:"expression"`
+	Bid                  *float32                                       `json:"bid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredProductsAdDataAllOfProductTargets AmazonSponsoredProductsAdDataAllOfProductTargets
@@ -116,6 +116,11 @@ func (o AmazonSponsoredProductsAdDataAllOfProductTargets) ToMap() (map[string]in
 	if !IsNil(o.Bid) {
 		toSerialize["bid"] = o.Bid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *AmazonSponsoredProductsAdDataAllOfProductTargets) UnmarshalJSON(data []
 
 	varAmazonSponsoredProductsAdDataAllOfProductTargets := _AmazonSponsoredProductsAdDataAllOfProductTargets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredProductsAdDataAllOfProductTargets)
+	err = json.Unmarshal(data, &varAmazonSponsoredProductsAdDataAllOfProductTargets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredProductsAdDataAllOfProductTargets(varAmazonSponsoredProductsAdDataAllOfProductTargets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "expression")
+		delete(additionalProperties, "bid")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

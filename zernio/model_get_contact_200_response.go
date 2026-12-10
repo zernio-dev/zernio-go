@@ -20,10 +20,13 @@ var _ MappedNullable = &GetContact200Response{}
 
 // GetContact200Response struct for GetContact200Response
 type GetContact200Response struct {
-	Success  *bool                                `json:"success,omitempty"`
-	Contact  *GetContact200ResponseContact        `json:"contact,omitempty"`
-	Channels []GetContact200ResponseChannelsInner `json:"channels,omitempty"`
+	Success              *bool                                `json:"success,omitempty"`
+	Contact              *GetContact200ResponseContact        `json:"contact,omitempty"`
+	Channels             []GetContact200ResponseChannelsInner `json:"channels,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetContact200Response GetContact200Response
 
 // NewGetContact200Response instantiates a new GetContact200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetContact200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Channels) {
 		toSerialize["channels"] = o.Channels
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetContact200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetContact200Response := _GetContact200Response{}
+
+	err = json.Unmarshal(data, &varGetContact200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetContact200Response(varGetContact200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "channels")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetContact200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,11 +29,12 @@ type CreateGoogleAssetGroupRequest struct {
 	FinalMobileUrls []string `json:"finalMobileUrls,omitempty"`
 	Path1           *string  `json:"path1,omitempty"`
 	// Requires path1.
-	Path2              *string                     `json:"path2,omitempty"`
-	Status             *string                     `json:"status,omitempty"`
-	Assets             []GoogleAssetGroupAssetLink `json:"assets,omitempty"`
-	ListingGroupFilter *GoogleListingGroupTree     `json:"listingGroupFilter,omitempty"`
-	ValidateOnly       *bool                       `json:"validateOnly,omitempty"`
+	Path2                *string                     `json:"path2,omitempty"`
+	Status               *string                     `json:"status,omitempty"`
+	Assets               []GoogleAssetGroupAssetLink `json:"assets,omitempty"`
+	ListingGroupFilter   *GoogleListingGroupTree     `json:"listingGroupFilter,omitempty"`
+	ValidateOnly         *bool                       `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleAssetGroupRequest CreateGoogleAssetGroupRequest
@@ -406,6 +406,11 @@ func (o CreateGoogleAssetGroupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -434,15 +439,29 @@ func (o *CreateGoogleAssetGroupRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateGoogleAssetGroupRequest := _CreateGoogleAssetGroupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleAssetGroupRequest)
+	err = json.Unmarshal(data, &varCreateGoogleAssetGroupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleAssetGroupRequest(varCreateGoogleAssetGroupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "finalMobileUrls")
+		delete(additionalProperties, "path1")
+		delete(additionalProperties, "path2")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "assets")
+		delete(additionalProperties, "listingGroupFilter")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

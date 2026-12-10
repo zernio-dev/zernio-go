@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateCampaignAssets200Response{}
 
 // UpdateCampaignAssets200Response struct for UpdateCampaignAssets200Response
 type UpdateCampaignAssets200Response struct {
-	Updated *int32 `json:"updated,omitempty"`
+	Updated              *int32 `json:"updated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCampaignAssets200Response UpdateCampaignAssets200Response
 
 // NewUpdateCampaignAssets200Response instantiates a new UpdateCampaignAssets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateCampaignAssets200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Updated) {
 		toSerialize["updated"] = o.Updated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCampaignAssets200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCampaignAssets200Response := _UpdateCampaignAssets200Response{}
+
+	err = json.Unmarshal(data, &varUpdateCampaignAssets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCampaignAssets200Response(varUpdateCampaignAssets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCampaignAssets200Response struct {

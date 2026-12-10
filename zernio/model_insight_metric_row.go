@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type InsightMetricRow struct {
 	// Search Console with groupBy: the value of each dimension, such as { query, country }. country is an ISO 3166-1 alpha-3 code in lowercase; device is DESKTOP, MOBILE or TABLET.
 	Dimensions map[string]string `json:"dimensions,omitempty"`
 	// Each metric asked; null when the platform did not report it for the period.
-	Metrics map[string]float32 `json:"metrics"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InsightMetricRow InsightMetricRow
@@ -238,6 +238,11 @@ func (o InsightMetricRow) ToMap() (map[string]interface{}, error) {
 		toSerialize["dimensions"] = o.Dimensions
 	}
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -269,15 +274,25 @@ func (o *InsightMetricRow) UnmarshalJSON(data []byte) (err error) {
 
 	varInsightMetricRow := _InsightMetricRow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightMetricRow)
+	err = json.Unmarshal(data, &varInsightMetricRow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightMetricRow(varInsightMetricRow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "breakdown")
+		delete(additionalProperties, "dimension")
+		delete(additionalProperties, "dimensionId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

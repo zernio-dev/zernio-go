@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,6 +28,7 @@ type LinkedInAdsPlatformDataFollower struct {
 	OrganizationName *string                                 `json:"organizationName,omitempty"`
 	// Defaults to true.
 	ShowMemberProfilePhoto *bool `json:"showMemberProfilePhoto,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataFollower LinkedInAdsPlatformDataFollower
@@ -243,6 +243,11 @@ func (o LinkedInAdsPlatformDataFollower) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.ShowMemberProfilePhoto) {
 		toSerialize["showMemberProfilePhoto"] = o.ShowMemberProfilePhoto
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -272,15 +277,25 @@ func (o *LinkedInAdsPlatformDataFollower) UnmarshalJSON(data []byte) (err error)
 
 	varLinkedInAdsPlatformDataFollower := _LinkedInAdsPlatformDataFollower{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataFollower)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataFollower)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataFollower(varLinkedInAdsPlatformDataFollower)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "organizationName")
+		delete(additionalProperties, "showMemberProfilePhoto")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

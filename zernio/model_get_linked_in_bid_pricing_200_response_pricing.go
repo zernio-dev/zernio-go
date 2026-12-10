@@ -20,10 +20,13 @@ var _ MappedNullable = &GetLinkedInBidPricing200ResponsePricing{}
 
 // GetLinkedInBidPricing200ResponsePricing LinkedIn's adBudgetPricing element. Null when LinkedIn has no data for the combination.
 type GetLinkedInBidPricing200ResponsePricing struct {
-	BidLimits         *GetLinkedInBidPricing200ResponsePricingBidLimits    `json:"bidLimits,omitempty"`
-	SuggestedBid      *GetLinkedInBidPricing200ResponsePricingSuggestedBid `json:"suggestedBid,omitempty"`
-	DailyBudgetLimits *GetLinkedInBidPricing200ResponsePricingSuggestedBid `json:"dailyBudgetLimits,omitempty"`
+	BidLimits            *GetLinkedInBidPricing200ResponsePricingBidLimits    `json:"bidLimits,omitempty"`
+	SuggestedBid         *GetLinkedInBidPricing200ResponsePricingSuggestedBid `json:"suggestedBid,omitempty"`
+	DailyBudgetLimits    *GetLinkedInBidPricing200ResponsePricingSuggestedBid `json:"dailyBudgetLimits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInBidPricing200ResponsePricing GetLinkedInBidPricing200ResponsePricing
 
 // NewGetLinkedInBidPricing200ResponsePricing instantiates a new GetLinkedInBidPricing200ResponsePricing object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetLinkedInBidPricing200ResponsePricing) ToMap() (map[string]interface{}
 	if !IsNil(o.DailyBudgetLimits) {
 		toSerialize["dailyBudgetLimits"] = o.DailyBudgetLimits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInBidPricing200ResponsePricing) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInBidPricing200ResponsePricing := _GetLinkedInBidPricing200ResponsePricing{}
+
+	err = json.Unmarshal(data, &varGetLinkedInBidPricing200ResponsePricing)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInBidPricing200ResponsePricing(varGetLinkedInBidPricing200ResponsePricing)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bidLimits")
+		delete(additionalProperties, "suggestedBid")
+		delete(additionalProperties, "dailyBudgetLimits")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInBidPricing200ResponsePricing struct {

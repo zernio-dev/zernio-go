@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type TargetingSearchResult struct {
 	// ISO-3166 alpha-2 of the country a sub-country geo result (city, region, zip, metro) belongs to, when the platform reports it (Meta does). Useful to know whether a location falls under the EU DSA disclosure rules before creating the ad.
 	CountryCode *string `json:"countryCode,omitempty"`
 	// The platform's own id for the result.  - Reddit `community` results: Reddit's own subreddit id (the `id` is the name). - `country` results: the platform's own id for the country, which `id` replaced with the ISO code. TikTok's native location_id (a GeoNames id such as 2635167 for GB), Meta's country key, Google's geo target constant id, X's targeting value, LinkedIn's geo URN. - Other results: absent.  Use it to match a country against what the platform reports back, e.g. `location_ids` in a TikTok `nativeSettings` read.
-	PlatformId *string `json:"platformId,omitempty"`
+	PlatformId           *string `json:"platformId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TargetingSearchResult TargetingSearchResult
@@ -333,6 +333,11 @@ func (o TargetingSearchResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformId) {
 		toSerialize["platformId"] = o.PlatformId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -362,15 +367,27 @@ func (o *TargetingSearchResult) UnmarshalJSON(data []byte) (err error) {
 
 	varTargetingSearchResult := _TargetingSearchResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTargetingSearchResult)
+	err = json.Unmarshal(data, &varTargetingSearchResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TargetingSearchResult(varTargetingSearchResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "audienceSize")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "platformId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

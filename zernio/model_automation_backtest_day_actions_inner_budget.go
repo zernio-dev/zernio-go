@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationBacktestDayActionsInnerBudget{}
 
 // AutomationBacktestDayActionsInnerBudget For a budget change, the daily budget before and after.
 type AutomationBacktestDayActionsInnerBudget struct {
-	From float32 `json:"from"`
-	To   float32 `json:"to"`
+	From                 float32 `json:"from"`
+	To                   float32 `json:"to"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBacktestDayActionsInnerBudget AutomationBacktestDayActionsInnerBudget
@@ -107,6 +107,11 @@ func (o AutomationBacktestDayActionsInnerBudget) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["from"] = o.From
 	toSerialize["to"] = o.To
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AutomationBacktestDayActionsInnerBudget) UnmarshalJSON(data []byte) (er
 
 	varAutomationBacktestDayActionsInnerBudget := _AutomationBacktestDayActionsInnerBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBacktestDayActionsInnerBudget)
+	err = json.Unmarshal(data, &varAutomationBacktestDayActionsInnerBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBacktestDayActionsInnerBudget(varAutomationBacktestDayActionsInnerBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

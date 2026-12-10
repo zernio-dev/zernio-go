@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type GetAdReview200ResponseReviewAssetGroupAssetsInner struct {
 	// asset_group_asset.policy_summary.approval_status, verbatim.
 	ApprovalStatus NullableString `json:"approvalStatus"`
 	// asset_group_asset.policy_summary.review_status, verbatim.
-	ReviewStatus NullableString           `json:"reviewStatus"`
-	PolicyTopics []GooglePolicyTopicEntry `json:"policyTopics"`
+	ReviewStatus         NullableString           `json:"reviewStatus"`
+	PolicyTopics         []GooglePolicyTopicEntry `json:"policyTopics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdReview200ResponseReviewAssetGroupAssetsInner GetAdReview200ResponseReviewAssetGroupAssetsInner
@@ -198,6 +198,11 @@ func (o GetAdReview200ResponseReviewAssetGroupAssetsInner) ToMap() (map[string]i
 	toSerialize["approvalStatus"] = o.ApprovalStatus.Get()
 	toSerialize["reviewStatus"] = o.ReviewStatus.Get()
 	toSerialize["policyTopics"] = o.PolicyTopics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -229,15 +234,24 @@ func (o *GetAdReview200ResponseReviewAssetGroupAssetsInner) UnmarshalJSON(data [
 
 	varGetAdReview200ResponseReviewAssetGroupAssetsInner := _GetAdReview200ResponseReviewAssetGroupAssetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdReview200ResponseReviewAssetGroupAssetsInner)
+	err = json.Unmarshal(data, &varGetAdReview200ResponseReviewAssetGroupAssetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdReview200ResponseReviewAssetGroupAssetsInner(varGetAdReview200ResponseReviewAssetGroupAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "policyTopics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

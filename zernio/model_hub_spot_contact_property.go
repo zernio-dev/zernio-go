@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type HubSpotContactProperty struct {
 	// HubSpot property type: `string`, `number`, `enumeration`, `bool`, `date` or `datetime`.
 	Type string `json:"type"`
 	// The values of a property with a fixed list. Empty for free-form properties.
-	Options []HubSpotContactPropertyOptionsInner `json:"options"`
+	Options              []HubSpotContactPropertyOptionsInner `json:"options"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HubSpotContactProperty HubSpotContactProperty
@@ -164,6 +164,11 @@ func (o HubSpotContactProperty) ToMap() (map[string]interface{}, error) {
 	toSerialize["label"] = o.Label
 	toSerialize["type"] = o.Type
 	toSerialize["options"] = o.Options
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *HubSpotContactProperty) UnmarshalJSON(data []byte) (err error) {
 
 	varHubSpotContactProperty := _HubSpotContactProperty{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHubSpotContactProperty)
+	err = json.Unmarshal(data, &varHubSpotContactProperty)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HubSpotContactProperty(varHubSpotContactProperty)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

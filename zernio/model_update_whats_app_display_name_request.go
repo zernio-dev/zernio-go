@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UpdateWhatsAppDisplayNameRequest struct {
 	// WhatsApp account ID
 	AccountId string `json:"accountId"`
 	// New display name (must follow WhatsApp naming guidelines)
-	DisplayName string `json:"displayName"`
+	DisplayName          string `json:"displayName"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateWhatsAppDisplayNameRequest UpdateWhatsAppDisplayNameRequest
@@ -109,6 +109,11 @@ func (o UpdateWhatsAppDisplayNameRequest) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["displayName"] = o.DisplayName
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *UpdateWhatsAppDisplayNameRequest) UnmarshalJSON(data []byte) (err error
 
 	varUpdateWhatsAppDisplayNameRequest := _UpdateWhatsAppDisplayNameRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateWhatsAppDisplayNameRequest)
+	err = json.Unmarshal(data, &varUpdateWhatsAppDisplayNameRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateWhatsAppDisplayNameRequest(varUpdateWhatsAppDisplayNameRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type BoostPostRequestTargetingCustomLocationsInner struct {
 	DistanceUnit string  `json:"distanceUnit"`
 	Name         *string `json:"name,omitempty"`
 	// Optional label, sent to Meta as `address_string`.
-	Address *string `json:"address,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BoostPostRequestTargetingCustomLocationsInner BoostPostRequestTargetingCustomLocationsInner
@@ -234,6 +234,11 @@ func (o BoostPostRequestTargetingCustomLocationsInner) ToMap() (map[string]inter
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -264,15 +269,25 @@ func (o *BoostPostRequestTargetingCustomLocationsInner) UnmarshalJSON(data []byt
 
 	varBoostPostRequestTargetingCustomLocationsInner := _BoostPostRequestTargetingCustomLocationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequestTargetingCustomLocationsInner)
+	err = json.Unmarshal(data, &varBoostPostRequestTargetingCustomLocationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequestTargetingCustomLocationsInner(varBoostPostRequestTargetingCustomLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "latitude")
+		delete(additionalProperties, "longitude")
+		delete(additionalProperties, "radius")
+		delete(additionalProperties, "distanceUnit")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

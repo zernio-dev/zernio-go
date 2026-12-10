@@ -25,8 +25,11 @@ type CheckPhoneNumberAvailability200ResponseAreaAvailability struct {
 	// The carrier lists nothing there and the number type is a document tier: submit KYC with `areaCode` and `preOrder: true`, the carrier sources one (usually 2 to 4 weeks, never guaranteed), nothing is billed until it is active.
 	PreOrder []CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner `json:"preOrder,omitempty"`
 	// Nothing deliverable and no pre-order: `listed` > 0 is stock the carrier shows that WhatsApp refused recently (held back until it clears), 0 is a dry area of an instant tier. A stock watch (POST /v1/phone-numbers/stock-watches with `areaCode`) is the way to hear when it is back.
-	OutOfStock []CheckPhoneNumberAvailability200ResponseAreaAvailabilityOutOfStockInner `json:"outOfStock,omitempty"`
+	OutOfStock           []CheckPhoneNumberAvailability200ResponseAreaAvailabilityOutOfStockInner `json:"outOfStock,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberAvailability200ResponseAreaAvailability CheckPhoneNumberAvailability200ResponseAreaAvailability
 
 // NewCheckPhoneNumberAvailability200ResponseAreaAvailability instantiates a new CheckPhoneNumberAvailability200ResponseAreaAvailability object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CheckPhoneNumberAvailability200ResponseAreaAvailability) ToMap() (map[st
 	if !IsNil(o.OutOfStock) {
 		toSerialize["outOfStock"] = o.OutOfStock
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberAvailability200ResponseAreaAvailability) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberAvailability200ResponseAreaAvailability := _CheckPhoneNumberAvailability200ResponseAreaAvailability{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberAvailability200ResponseAreaAvailability)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberAvailability200ResponseAreaAvailability(varCheckPhoneNumberAvailability200ResponseAreaAvailability)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "inStock")
+		delete(additionalProperties, "preOrder")
+		delete(additionalProperties, "outOfStock")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberAvailability200ResponseAreaAvailability struct {

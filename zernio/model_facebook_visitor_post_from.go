@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &FacebookVisitorPostFrom{}
 // FacebookVisitorPostFrom The person or Page that published the post. Null when Meta omits the author.
 type FacebookVisitorPostFrom struct {
 	// App-scoped ID of the author.
-	Id   string         `json:"id"`
-	Name NullableString `json:"name"`
+	Id                   string         `json:"id"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookVisitorPostFrom FacebookVisitorPostFrom
@@ -110,6 +110,11 @@ func (o FacebookVisitorPostFrom) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *FacebookVisitorPostFrom) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookVisitorPostFrom := _FacebookVisitorPostFrom{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookVisitorPostFrom)
+	err = json.Unmarshal(data, &varFacebookVisitorPostFrom)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookVisitorPostFrom(varFacebookVisitorPostFrom)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

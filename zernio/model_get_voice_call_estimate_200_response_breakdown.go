@@ -33,8 +33,11 @@ type GetVoiceCallEstimate200ResponseBreakdown struct {
 	// What Zernio bills for the call.
 	BillableCostUSD *float32 `json:"billableCostUSD,omitempty"`
 	// Equals billableCostUSD (no separate Meta bill on PSTN); kept for shape parity with the WhatsApp estimate.
-	TotalCostUSD *float32 `json:"totalCostUSD,omitempty"`
+	TotalCostUSD         *float32 `json:"totalCostUSD,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetVoiceCallEstimate200ResponseBreakdown GetVoiceCallEstimate200ResponseBreakdown
 
 // NewGetVoiceCallEstimate200ResponseBreakdown instantiates a new GetVoiceCallEstimate200ResponseBreakdown object
 // This constructor will assign default values to properties that have it defined,
@@ -343,7 +346,40 @@ func (o GetVoiceCallEstimate200ResponseBreakdown) ToMap() (map[string]interface{
 	if !IsNil(o.TotalCostUSD) {
 		toSerialize["totalCostUSD"] = o.TotalCostUSD
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetVoiceCallEstimate200ResponseBreakdown) UnmarshalJSON(data []byte) (err error) {
+	varGetVoiceCallEstimate200ResponseBreakdown := _GetVoiceCallEstimate200ResponseBreakdown{}
+
+	err = json.Unmarshal(data, &varGetVoiceCallEstimate200ResponseBreakdown)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetVoiceCallEstimate200ResponseBreakdown(varGetVoiceCallEstimate200ResponseBreakdown)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "telnyxCostUSD")
+		delete(additionalProperties, "carrierCostUSD")
+		delete(additionalProperties, "callControlCostUSD")
+		delete(additionalProperties, "recordingCostUSD")
+		delete(additionalProperties, "transcriptionCostUSD")
+		delete(additionalProperties, "brandedCallUSD")
+		delete(additionalProperties, "billableCostUSD")
+		delete(additionalProperties, "totalCostUSD")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetVoiceCallEstimate200ResponseBreakdown struct {

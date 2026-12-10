@@ -20,8 +20,11 @@ var _ MappedNullable = &GetWhatsAppBlockStatus200Response{}
 
 // GetWhatsAppBlockStatus200Response struct for GetWhatsAppBlockStatus200Response
 type GetWhatsAppBlockStatus200Response struct {
-	Blocked *bool `json:"blocked,omitempty"`
+	Blocked              *bool `json:"blocked,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppBlockStatus200Response GetWhatsAppBlockStatus200Response
 
 // NewGetWhatsAppBlockStatus200Response instantiates a new GetWhatsAppBlockStatus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetWhatsAppBlockStatus200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Blocked) {
 		toSerialize["blocked"] = o.Blocked
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppBlockStatus200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppBlockStatus200Response := _GetWhatsAppBlockStatus200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppBlockStatus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppBlockStatus200Response(varGetWhatsAppBlockStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "blocked")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppBlockStatus200Response struct {

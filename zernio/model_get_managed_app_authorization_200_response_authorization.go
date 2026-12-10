@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type GetManagedAppAuthorization200ResponseAuthorization struct {
 	// The id to paste, without the `act_` prefix.
 	AdAccountId string `json:"adAccountId"`
 	// The app's Advanced settings in Meta for Developers.
-	SettingsUrl string   `json:"settingsUrl"`
-	Steps       []string `json:"steps"`
+	SettingsUrl          string   `json:"settingsUrl"`
+	Steps                []string `json:"steps"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedAppAuthorization200ResponseAuthorization GetManagedAppAuthorization200ResponseAuthorization
@@ -190,6 +190,11 @@ func (o GetManagedAppAuthorization200ResponseAuthorization) ToMap() (map[string]
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["settingsUrl"] = o.SettingsUrl
 	toSerialize["steps"] = o.Steps
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -221,15 +226,24 @@ func (o *GetManagedAppAuthorization200ResponseAuthorization) UnmarshalJSON(data 
 
 	varGetManagedAppAuthorization200ResponseAuthorization := _GetManagedAppAuthorization200ResponseAuthorization{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedAppAuthorization200ResponseAuthorization)
+	err = json.Unmarshal(data, &varGetManagedAppAuthorization200ResponseAuthorization)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedAppAuthorization200ResponseAuthorization(varGetManagedAppAuthorization200ResponseAuthorization)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ready")
+		delete(additionalProperties, "appId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "settingsUrl")
+		delete(additionalProperties, "steps")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

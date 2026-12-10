@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &XArticleEntityRange{}
 // XArticleEntityRange The referenced entity must exist, and offset plus length must not exceed the containing block's text length.
 type XArticleEntityRange struct {
 	// Zero-based index into content_state.entities.
-	Key    int32 `json:"key"`
-	Offset int32 `json:"offset"`
-	Length int32 `json:"length"`
+	Key                  int32 `json:"key"`
+	Offset               int32 `json:"offset"`
+	Length               int32 `json:"length"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleEntityRange XArticleEntityRange
@@ -135,6 +135,11 @@ func (o XArticleEntityRange) ToMap() (map[string]interface{}, error) {
 	toSerialize["key"] = o.Key
 	toSerialize["offset"] = o.Offset
 	toSerialize["length"] = o.Length
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *XArticleEntityRange) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleEntityRange := _XArticleEntityRange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleEntityRange)
+	err = json.Unmarshal(data, &varXArticleEntityRange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleEntityRange(varXArticleEntityRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "length")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

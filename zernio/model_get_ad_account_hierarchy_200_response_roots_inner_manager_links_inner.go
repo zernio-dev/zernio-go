@@ -20,10 +20,13 @@ var _ MappedNullable = &GetAdAccountHierarchy200ResponseRootsInnerManagerLinksIn
 
 // GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner struct for GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner
 type GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner struct {
-	ManagerCustomerId *string `json:"managerCustomerId,omitempty"`
-	ManagerLinkId     *string `json:"managerLinkId,omitempty"`
-	Status            *string `json:"status,omitempty"`
+	ManagerCustomerId    *string `json:"managerCustomerId,omitempty"`
+	ManagerLinkId        *string `json:"managerLinkId,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner
 
 // NewGetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner instantiates a new GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner) ToMap() (ma
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner := _GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner(varGetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "managerLinkId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHierarchy200ResponseRootsInnerManagerLinksInner struct {

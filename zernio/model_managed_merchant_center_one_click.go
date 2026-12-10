@@ -20,8 +20,11 @@ var _ MappedNullable = &ManagedMerchantCenterOneClick{}
 
 // ManagedMerchantCenterOneClick Set when the connected store can carry the tag itself: opening `enableUrl` replaces the copy-paste step.
 type ManagedMerchantCenterOneClick struct {
-	EnableUrl *string `json:"enableUrl,omitempty"`
+	EnableUrl            *string `json:"enableUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ManagedMerchantCenterOneClick ManagedMerchantCenterOneClick
 
 // NewManagedMerchantCenterOneClick instantiates a new ManagedMerchantCenterOneClick object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ManagedMerchantCenterOneClick) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EnableUrl) {
 		toSerialize["enableUrl"] = o.EnableUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ManagedMerchantCenterOneClick) UnmarshalJSON(data []byte) (err error) {
+	varManagedMerchantCenterOneClick := _ManagedMerchantCenterOneClick{}
+
+	err = json.Unmarshal(data, &varManagedMerchantCenterOneClick)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ManagedMerchantCenterOneClick(varManagedMerchantCenterOneClick)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enableUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableManagedMerchantCenterOneClick struct {

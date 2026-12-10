@@ -20,9 +20,12 @@ var _ MappedNullable = &GetImessageSender200ResponseHealth{}
 
 // GetImessageSender200ResponseHealth Provider platform health for this sender; null when the provider cannot report it.
 type GetImessageSender200ResponseHealth struct {
-	Imessage *string `json:"imessage,omitempty"`
-	Whatsapp *string `json:"whatsapp,omitempty"`
+	Imessage             *string `json:"imessage,omitempty"`
+	Whatsapp             *string `json:"whatsapp,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetImessageSender200ResponseHealth GetImessageSender200ResponseHealth
 
 // NewGetImessageSender200ResponseHealth instantiates a new GetImessageSender200ResponseHealth object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetImessageSender200ResponseHealth) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Whatsapp) {
 		toSerialize["whatsapp"] = o.Whatsapp
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetImessageSender200ResponseHealth) UnmarshalJSON(data []byte) (err error) {
+	varGetImessageSender200ResponseHealth := _GetImessageSender200ResponseHealth{}
+
+	err = json.Unmarshal(data, &varGetImessageSender200ResponseHealth)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetImessageSender200ResponseHealth(varGetImessageSender200ResponseHealth)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imessage")
+		delete(additionalProperties, "whatsapp")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetImessageSender200ResponseHealth struct {

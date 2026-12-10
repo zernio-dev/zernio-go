@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateInboxConversation201Response{}
 
 // CreateInboxConversation201Response struct for CreateInboxConversation201Response
 type CreateInboxConversation201Response struct {
-	Success *bool                                   `json:"success,omitempty"`
-	Data    *CreateInboxConversation201ResponseData `json:"data,omitempty"`
+	Success              *bool                                   `json:"success,omitempty"`
+	Data                 *CreateInboxConversation201ResponseData `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateInboxConversation201Response CreateInboxConversation201Response
 
 // NewCreateInboxConversation201Response instantiates a new CreateInboxConversation201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateInboxConversation201Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateInboxConversation201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateInboxConversation201Response := _CreateInboxConversation201Response{}
+
+	err = json.Unmarshal(data, &varCreateInboxConversation201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateInboxConversation201Response(varCreateInboxConversation201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateInboxConversation201Response struct {

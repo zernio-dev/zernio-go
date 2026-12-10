@@ -21,11 +21,14 @@ var _ MappedNullable = &CreateStandaloneAd200Response{}
 // CreateStandaloneAd200Response struct for CreateStandaloneAd200Response
 type CreateStandaloneAd200Response struct {
 	// Always true in a validate-only response.
-	ValidateOnly    *bool                                       `json:"validateOnly,omitempty"`
-	AppliedDefaults *AdAppliedDefaults                          `json:"appliedDefaults,omitempty"`
-	Results         []CreateStandaloneAd200ResponseResultsInner `json:"results,omitempty"`
-	Message         *string                                     `json:"message,omitempty"`
+	ValidateOnly         *bool                                       `json:"validateOnly,omitempty"`
+	AppliedDefaults      *AdAppliedDefaults                          `json:"appliedDefaults,omitempty"`
+	Results              []CreateStandaloneAd200ResponseResultsInner `json:"results,omitempty"`
+	Message              *string                                     `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateStandaloneAd200Response CreateStandaloneAd200Response
 
 // NewCreateStandaloneAd200Response instantiates a new CreateStandaloneAd200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o CreateStandaloneAd200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAd200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateStandaloneAd200Response := _CreateStandaloneAd200Response{}
+
+	err = json.Unmarshal(data, &varCreateStandaloneAd200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAd200Response(varCreateStandaloneAd200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "appliedDefaults")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateStandaloneAd200Response struct {

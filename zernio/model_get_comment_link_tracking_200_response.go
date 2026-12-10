@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetCommentLinkTracking200Response{}
 
 // GetCommentLinkTracking200Response struct for GetCommentLinkTracking200Response
 type GetCommentLinkTracking200Response struct {
-	Enabled bool `json:"enabled"`
+	Enabled              bool `json:"enabled"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCommentLinkTracking200Response GetCommentLinkTracking200Response
@@ -80,6 +80,11 @@ func (o GetCommentLinkTracking200Response) MarshalJSON() ([]byte, error) {
 func (o GetCommentLinkTracking200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["enabled"] = o.Enabled
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetCommentLinkTracking200Response) UnmarshalJSON(data []byte) (err erro
 
 	varGetCommentLinkTracking200Response := _GetCommentLinkTracking200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCommentLinkTracking200Response)
+	err = json.Unmarshal(data, &varGetCommentLinkTracking200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCommentLinkTracking200Response(varGetCommentLinkTracking200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

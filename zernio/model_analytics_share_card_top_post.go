@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,10 +22,11 @@ var _ MappedNullable = &AnalyticsShareCardTopPost{}
 
 // AnalyticsShareCardTopPost The period's post with the most views. Null when there is none.
 type AnalyticsShareCardTopPost struct {
-	Platform     string         `json:"platform"`
-	ThumbnailUrl NullableString `json:"thumbnailUrl"`
-	Views        int32          `json:"views"`
-	PublishedAt  time.Time      `json:"publishedAt"`
+	Platform             string         `json:"platform"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl"`
+	Views                int32          `json:"views"`
+	PublishedAt          time.Time      `json:"publishedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardTopPost AnalyticsShareCardTopPost
@@ -164,6 +164,11 @@ func (o AnalyticsShareCardTopPost) ToMap() (map[string]interface{}, error) {
 	toSerialize["thumbnailUrl"] = o.ThumbnailUrl.Get()
 	toSerialize["views"] = o.Views
 	toSerialize["publishedAt"] = o.PublishedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *AnalyticsShareCardTopPost) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsShareCardTopPost := _AnalyticsShareCardTopPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardTopPost)
+	err = json.Unmarshal(data, &varAnalyticsShareCardTopPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardTopPost(varAnalyticsShareCardTopPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "publishedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

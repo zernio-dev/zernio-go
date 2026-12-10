@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CreateEmailLabelRequest{}
 
 // CreateEmailLabelRequest struct for CreateEmailLabelRequest
 type CreateEmailLabelRequest struct {
-	AccountId string                        `json:"accountId"`
-	Name      string                        `json:"name"`
-	Color     *CreateEmailLabelRequestColor `json:"color,omitempty"`
+	AccountId            string                        `json:"accountId"`
+	Name                 string                        `json:"name"`
+	Color                *CreateEmailLabelRequestColor `json:"color,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateEmailLabelRequest CreateEmailLabelRequest
@@ -143,6 +143,11 @@ func (o CreateEmailLabelRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Color) {
 		toSerialize["color"] = o.Color
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *CreateEmailLabelRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateEmailLabelRequest := _CreateEmailLabelRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateEmailLabelRequest)
+	err = json.Unmarshal(data, &varCreateEmailLabelRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateEmailLabelRequest(varCreateEmailLabelRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "color")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

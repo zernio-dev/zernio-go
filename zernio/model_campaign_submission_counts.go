@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,13 +21,14 @@ var _ MappedNullable = &CampaignSubmissionCounts{}
 
 // CampaignSubmissionCounts Number of submissions in each status.
 type CampaignSubmissionCounts struct {
-	Received      int32 `json:"received"`
-	Tracking      int32 `json:"tracking"`
-	PendingReview int32 `json:"pending_review"`
-	Approved      int32 `json:"approved"`
-	Rejected      int32 `json:"rejected"`
-	Expired       int32 `json:"expired"`
-	Withdrawn     int32 `json:"withdrawn"`
+	Received             int32 `json:"received"`
+	Tracking             int32 `json:"tracking"`
+	PendingReview        int32 `json:"pending_review"`
+	Approved             int32 `json:"approved"`
+	Rejected             int32 `json:"rejected"`
+	Expired              int32 `json:"expired"`
+	Withdrawn            int32 `json:"withdrawn"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionCounts CampaignSubmissionCounts
@@ -242,6 +242,11 @@ func (o CampaignSubmissionCounts) ToMap() (map[string]interface{}, error) {
 	toSerialize["rejected"] = o.Rejected
 	toSerialize["expired"] = o.Expired
 	toSerialize["withdrawn"] = o.Withdrawn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -275,15 +280,26 @@ func (o *CampaignSubmissionCounts) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSubmissionCounts := _CampaignSubmissionCounts{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionCounts)
+	err = json.Unmarshal(data, &varCampaignSubmissionCounts)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionCounts(varCampaignSubmissionCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "pending_review")
+		delete(additionalProperties, "approved")
+		delete(additionalProperties, "rejected")
+		delete(additionalProperties, "expired")
+		delete(additionalProperties, "withdrawn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

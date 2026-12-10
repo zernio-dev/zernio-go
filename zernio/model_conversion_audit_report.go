@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -66,7 +65,8 @@ type ConversionAuditReport struct {
 	// The site's icon as a small `data:` URI (a 64 px PNG or a small SVG), to show it without another request. Absent when no icon was found during the scan.
 	FaviconData *string `json:"faviconData,omitempty"`
 	// One-paragraph summary of the audit.
-	Summary string `json:"summary"`
+	Summary              string `json:"summary"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReport ConversionAuditReport
@@ -876,6 +876,11 @@ func (o ConversionAuditReport) ToMap() (map[string]interface{}, error) {
 		toSerialize["faviconData"] = o.FaviconData
 	}
 	toSerialize["summary"] = o.Summary
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -913,15 +918,44 @@ func (o *ConversionAuditReport) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionAuditReport := _ConversionAuditReport{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReport)
+	err = json.Unmarshal(data, &varConversionAuditReport)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReport(varConversionAuditReport)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "grade")
+		delete(additionalProperties, "scoreRange")
+		delete(additionalProperties, "gradeReason")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "browserOnly")
+		delete(additionalProperties, "consentManager")
+		delete(additionalProperties, "activePlatformCount")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "scannerBlocked")
+		delete(additionalProperties, "siteSignals")
+		delete(additionalProperties, "scanMode")
+		delete(additionalProperties, "limitations")
+		delete(additionalProperties, "checks")
+		delete(additionalProperties, "serverSide")
+		delete(additionalProperties, "consent")
+		delete(additionalProperties, "consentScan")
+		delete(additionalProperties, "tagManagers")
+		delete(additionalProperties, "otherNetworks")
+		delete(additionalProperties, "otherNetworksConfigured")
+		delete(additionalProperties, "faviconUrl")
+		delete(additionalProperties, "faviconData")
+		delete(additionalProperties, "summary")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

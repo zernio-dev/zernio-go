@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type AppealSmsRegistrationRequest struct {
 	// Goes verbatim to the carrier reviewer. Address the decline reason directly.
 	AppealReason string `json:"appealReason"`
 	// Corrected opt-in flow; include a link to the opt-in page/form.
-	MessageFlow *string `json:"messageFlow,omitempty"`
-	Sample1     *string `json:"sample1,omitempty"`
-	Sample2     *string `json:"sample2,omitempty"`
+	MessageFlow          *string `json:"messageFlow,omitempty"`
+	Sample1              *string `json:"sample1,omitempty"`
+	Sample2              *string `json:"sample2,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AppealSmsRegistrationRequest AppealSmsRegistrationRequest
@@ -190,6 +190,11 @@ func (o AppealSmsRegistrationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Sample2) {
 		toSerialize["sample2"] = o.Sample2
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -217,15 +222,23 @@ func (o *AppealSmsRegistrationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAppealSmsRegistrationRequest := _AppealSmsRegistrationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAppealSmsRegistrationRequest)
+	err = json.Unmarshal(data, &varAppealSmsRegistrationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AppealSmsRegistrationRequest(varAppealSmsRegistrationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "appealReason")
+		delete(additionalProperties, "messageFlow")
+		delete(additionalProperties, "sample1")
+		delete(additionalProperties, "sample2")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

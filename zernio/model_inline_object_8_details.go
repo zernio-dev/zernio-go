@@ -20,12 +20,15 @@ var _ MappedNullable = &InlineObject8Details{}
 
 // InlineObject8Details struct for InlineObject8Details
 type InlineObject8Details struct {
-	CurrentCount      *int32  `json:"currentCount,omitempty"`
-	Limit             *int32  `json:"limit,omitempty"`
-	RetryAfterSeconds *int32  `json:"retryAfterSeconds,omitempty"`
-	Scope             *string `json:"scope,omitempty"`
-	Window            *string `json:"window,omitempty"`
+	CurrentCount         *int32  `json:"currentCount,omitempty"`
+	Limit                *int32  `json:"limit,omitempty"`
+	RetryAfterSeconds    *int32  `json:"retryAfterSeconds,omitempty"`
+	Scope                *string `json:"scope,omitempty"`
+	Window               *string `json:"window,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject8Details InlineObject8Details
 
 // NewInlineObject8Details instantiates a new InlineObject8Details object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o InlineObject8Details) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Window) {
 		toSerialize["window"] = o.Window
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject8Details) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject8Details := _InlineObject8Details{}
+
+	err = json.Unmarshal(data, &varInlineObject8Details)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject8Details(varInlineObject8Details)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currentCount")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "retryAfterSeconds")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "window")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject8Details struct {

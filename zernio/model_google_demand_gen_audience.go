@@ -20,12 +20,15 @@ var _ MappedNullable = &GoogleDemandGenAudience{}
 
 // GoogleDemandGenAudience Created as a Google Audience and attached to the ad group. Send at least one dimension. Ids are numeric Google ids (user lists, interest categories, custom audiences) from the same customer.
 type GoogleDemandGenAudience struct {
-	UserLists       []string                                `json:"userLists,omitempty"`
-	UserInterests   []string                                `json:"userInterests,omitempty"`
-	CustomAudiences []string                                `json:"customAudiences,omitempty"`
-	AgeRanges       []GoogleDemandGenAudienceAgeRangesInner `json:"ageRanges,omitempty"`
-	Genders         []string                                `json:"genders,omitempty"`
+	UserLists            []string                                `json:"userLists,omitempty"`
+	UserInterests        []string                                `json:"userInterests,omitempty"`
+	CustomAudiences      []string                                `json:"customAudiences,omitempty"`
+	AgeRanges            []GoogleDemandGenAudienceAgeRangesInner `json:"ageRanges,omitempty"`
+	Genders              []string                                `json:"genders,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleDemandGenAudience GoogleDemandGenAudience
 
 // NewGoogleDemandGenAudience instantiates a new GoogleDemandGenAudience object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GoogleDemandGenAudience) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Genders) {
 		toSerialize["genders"] = o.Genders
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleDemandGenAudience) UnmarshalJSON(data []byte) (err error) {
+	varGoogleDemandGenAudience := _GoogleDemandGenAudience{}
+
+	err = json.Unmarshal(data, &varGoogleDemandGenAudience)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleDemandGenAudience(varGoogleDemandGenAudience)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "userLists")
+		delete(additionalProperties, "userInterests")
+		delete(additionalProperties, "customAudiences")
+		delete(additionalProperties, "ageRanges")
+		delete(additionalProperties, "genders")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleDemandGenAudience struct {

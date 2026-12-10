@@ -39,7 +39,10 @@ type ApiKey struct {
 	// Resource groups this key can NOT access (opt-out denylist). Absent or empty means legacy full access. Each operation's group is published as x-resource-group.  A key with any group disabled is a restricted key (zrk_ prefix) and can never manage API keys, invites, or member identity.  With 'messages' disabled, the key cannot read or send direct messages through any API surface. It also cannot create or edit a webhook subscription broader than itself: no subscribing to, test-firing, redelivering, or reading delivery logs for message events.  Subscriptions created earlier, from the dashboard, or with a full-access key keep delivering whatever their own `disabledResourceGroups` allows. To restrict an existing integration end to end, restrict the subscription too.  OAuth connector tokens (AI assistants and MCP clients) resolve against the same registry, but their groups are not settable yet: treat an authorized connector as full access.
 	DisabledResourceGroups []string         `json:"disabledResourceGroups,omitempty"`
 	CreatedBy              *ApiKeyCreatedBy `json:"createdBy,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _ApiKey ApiKey
 
 // NewApiKey instantiates a new ApiKey object
 // This constructor will assign default values to properties that have it defined,
@@ -496,7 +499,44 @@ func (o ApiKey) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedBy) {
 		toSerialize["createdBy"] = o.CreatedBy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ApiKey) UnmarshalJSON(data []byte) (err error) {
+	varApiKey := _ApiKey{}
+
+	err = json.Unmarshal(data, &varApiKey)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ApiKey(varApiKey)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "keyPreview")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "deletedProfileCount")
+		delete(additionalProperties, "permission")
+		delete(additionalProperties, "disabledResourceGroups")
+		delete(additionalProperties, "createdBy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableApiKey struct {

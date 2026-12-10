@@ -20,12 +20,15 @@ var _ MappedNullable = &AddDiscordMemberRole200Response{}
 
 // AddDiscordMemberRole200Response struct for AddDiscordMemberRole200Response
 type AddDiscordMemberRole200Response struct {
-	Success   *bool   `json:"success,omitempty"`
-	Operation *string `json:"operation,omitempty"`
-	GuildId   *string `json:"guildId,omitempty"`
-	UserId    *string `json:"userId,omitempty"`
-	RoleId    *string `json:"roleId,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Operation            *string `json:"operation,omitempty"`
+	GuildId              *string `json:"guildId,omitempty"`
+	UserId               *string `json:"userId,omitempty"`
+	RoleId               *string `json:"roleId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddDiscordMemberRole200Response AddDiscordMemberRole200Response
 
 // NewAddDiscordMemberRole200Response instantiates a new AddDiscordMemberRole200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o AddDiscordMemberRole200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.RoleId) {
 		toSerialize["roleId"] = o.RoleId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddDiscordMemberRole200Response) UnmarshalJSON(data []byte) (err error) {
+	varAddDiscordMemberRole200Response := _AddDiscordMemberRole200Response{}
+
+	err = json.Unmarshal(data, &varAddDiscordMemberRole200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddDiscordMemberRole200Response(varAddDiscordMemberRole200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "guildId")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "roleId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddDiscordMemberRole200Response struct {

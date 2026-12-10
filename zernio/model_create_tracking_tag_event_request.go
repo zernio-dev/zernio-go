@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type CreateTrackingTagEventRequest struct {
 	ClickWindowDays *int32  `json:"clickWindowDays,omitempty"`
 	ViewWindowDays  *int32  `json:"viewWindowDays,omitempty"`
 	// Fire only on pages whose URL contains this text (case-insensitive).
-	UrlContains *string `json:"urlContains,omitempty"`
+	UrlContains          *string `json:"urlContains,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTrackingTagEventRequest CreateTrackingTagEventRequest
@@ -409,6 +409,11 @@ func (o CreateTrackingTagEventRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UrlContains) {
 		toSerialize["urlContains"] = o.UrlContains
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -436,15 +441,29 @@ func (o *CreateTrackingTagEventRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateTrackingTagEventRequest := _CreateTrackingTagEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTrackingTagEventRequest)
+	err = json.Unmarshal(data, &varCreateTrackingTagEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTrackingTagEventRequest(varCreateTrackingTagEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "siteEvent")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "defaultValue")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "clickWindowDays")
+		delete(additionalProperties, "viewWindowDays")
+		delete(additionalProperties, "urlContains")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

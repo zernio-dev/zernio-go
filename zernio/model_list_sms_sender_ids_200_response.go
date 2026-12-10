@@ -20,9 +20,12 @@ var _ MappedNullable = &ListSmsSenderIds200Response{}
 
 // ListSmsSenderIds200Response struct for ListSmsSenderIds200Response
 type ListSmsSenderIds200Response struct {
-	SenderIds []ListSmsSenderIds200ResponseSenderIdsInner `json:"senderIds,omitempty"`
-	Budget    *ListSmsSenderIds200ResponseBudget          `json:"budget,omitempty"`
+	SenderIds            []ListSmsSenderIds200ResponseSenderIdsInner `json:"senderIds,omitempty"`
+	Budget               *ListSmsSenderIds200ResponseBudget          `json:"budget,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsSenderIds200Response ListSmsSenderIds200Response
 
 // NewListSmsSenderIds200Response instantiates a new ListSmsSenderIds200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListSmsSenderIds200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Budget) {
 		toSerialize["budget"] = o.Budget
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsSenderIds200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSmsSenderIds200Response := _ListSmsSenderIds200Response{}
+
+	err = json.Unmarshal(data, &varListSmsSenderIds200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsSenderIds200Response(varListSmsSenderIds200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "senderIds")
+		delete(additionalProperties, "budget")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsSenderIds200Response struct {

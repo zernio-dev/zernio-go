@@ -20,8 +20,11 @@ var _ MappedNullable = &AppealSmsRegistration200Response{}
 
 // AppealSmsRegistration200Response struct for AppealSmsRegistration200Response
 type AppealSmsRegistration200Response struct {
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AppealSmsRegistration200Response AppealSmsRegistration200Response
 
 // NewAppealSmsRegistration200Response instantiates a new AppealSmsRegistration200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AppealSmsRegistration200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AppealSmsRegistration200Response) UnmarshalJSON(data []byte) (err error) {
+	varAppealSmsRegistration200Response := _AppealSmsRegistration200Response{}
+
+	err = json.Unmarshal(data, &varAppealSmsRegistration200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AppealSmsRegistration200Response(varAppealSmsRegistration200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAppealSmsRegistration200Response struct {

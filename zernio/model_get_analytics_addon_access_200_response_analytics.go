@@ -24,8 +24,11 @@ type GetAnalyticsAddonAccess200ResponseAnalytics struct {
 	Price   *float32       `json:"price,omitempty"`
 	PriceId NullableString `json:"priceId,omitempty"`
 	// On a yearly plan, the monthly price for comparison.
-	MonthlyPrice *float32 `json:"monthlyPrice,omitempty"`
+	MonthlyPrice         *float32 `json:"monthlyPrice,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAnalyticsAddonAccess200ResponseAnalytics GetAnalyticsAddonAccess200ResponseAnalytics
 
 // NewGetAnalyticsAddonAccess200ResponseAnalytics instantiates a new GetAnalyticsAddonAccess200ResponseAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o GetAnalyticsAddonAccess200ResponseAnalytics) ToMap() (map[string]interfa
 	if !IsNil(o.MonthlyPrice) {
 		toSerialize["monthlyPrice"] = o.MonthlyPrice
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAnalyticsAddonAccess200ResponseAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varGetAnalyticsAddonAccess200ResponseAnalytics := _GetAnalyticsAddonAccess200ResponseAnalytics{}
+
+	err = json.Unmarshal(data, &varGetAnalyticsAddonAccess200ResponseAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAnalyticsAddonAccess200ResponseAnalytics(varGetAnalyticsAddonAccess200ResponseAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "priceId")
+		delete(additionalProperties, "monthlyPrice")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAnalyticsAddonAccess200ResponseAnalytics struct {

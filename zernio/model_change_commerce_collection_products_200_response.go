@@ -20,9 +20,12 @@ var _ MappedNullable = &ChangeCommerceCollectionProducts200Response{}
 
 // ChangeCommerceCollectionProducts200Response struct for ChangeCommerceCollectionProducts200Response
 type ChangeCommerceCollectionProducts200Response struct {
-	Collection *CommerceCollection `json:"collection,omitempty"`
-	Pending    *bool               `json:"pending,omitempty"`
+	Collection           *CommerceCollection `json:"collection,omitempty"`
+	Pending              *bool               `json:"pending,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ChangeCommerceCollectionProducts200Response ChangeCommerceCollectionProducts200Response
 
 // NewChangeCommerceCollectionProducts200Response instantiates a new ChangeCommerceCollectionProducts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ChangeCommerceCollectionProducts200Response) ToMap() (map[string]interfa
 	if !IsNil(o.Pending) {
 		toSerialize["pending"] = o.Pending
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ChangeCommerceCollectionProducts200Response) UnmarshalJSON(data []byte) (err error) {
+	varChangeCommerceCollectionProducts200Response := _ChangeCommerceCollectionProducts200Response{}
+
+	err = json.Unmarshal(data, &varChangeCommerceCollectionProducts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ChangeCommerceCollectionProducts200Response(varChangeCommerceCollectionProducts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "collection")
+		delete(additionalProperties, "pending")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableChangeCommerceCollectionProducts200Response struct {

@@ -23,8 +23,11 @@ type AdFieldsCreativeAssetFeedVideosInner struct {
 	// Meta video id.
 	VideoId *string `json:"videoId,omitempty"`
 	// Video poster URL.
-	ThumbnailUrl NullableString `json:"thumbnailUrl,omitempty"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsCreativeAssetFeedVideosInner AdFieldsCreativeAssetFeedVideosInner
 
 // NewAdFieldsCreativeAssetFeedVideosInner instantiates a new AdFieldsCreativeAssetFeedVideosInner object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o AdFieldsCreativeAssetFeedVideosInner) ToMap() (map[string]interface{}, e
 	if o.ThumbnailUrl.IsSet() {
 		toSerialize["thumbnailUrl"] = o.ThumbnailUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeAssetFeedVideosInner) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeAssetFeedVideosInner := _AdFieldsCreativeAssetFeedVideosInner{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeAssetFeedVideosInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeAssetFeedVideosInner(varAdFieldsCreativeAssetFeedVideosInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeAssetFeedVideosInner struct {

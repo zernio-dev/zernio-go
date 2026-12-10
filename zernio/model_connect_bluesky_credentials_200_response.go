@@ -20,9 +20,12 @@ var _ MappedNullable = &ConnectBlueskyCredentials200Response{}
 
 // ConnectBlueskyCredentials200Response struct for ConnectBlueskyCredentials200Response
 type ConnectBlueskyCredentials200Response struct {
-	Message *string        `json:"message,omitempty"`
-	Account *SocialAccount `json:"account,omitempty"`
+	Message              *string        `json:"message,omitempty"`
+	Account              *SocialAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectBlueskyCredentials200Response ConnectBlueskyCredentials200Response
 
 // NewConnectBlueskyCredentials200Response instantiates a new ConnectBlueskyCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ConnectBlueskyCredentials200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectBlueskyCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectBlueskyCredentials200Response := _ConnectBlueskyCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectBlueskyCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectBlueskyCredentials200Response(varConnectBlueskyCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectBlueskyCredentials200Response struct {

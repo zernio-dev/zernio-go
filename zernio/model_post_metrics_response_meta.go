@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,8 +36,9 @@ type PostMetricsResponseMeta struct {
 	// On a list of posts: the accounts this read queued for a fresh sync, because they were never synced or their stored numbers are over 90 minutes old. The answer holds the stored numbers; the synced ones arrive within minutes.
 	SyncRequestedAccountIds []string `json:"syncRequestedAccountIds,omitempty"`
 	// The X accounts read whose analytics sync does not run: their stored numbers are not refreshed, and their posts without any stay pending. On a list, on the first page. Absent when there are none, and on the groupBy and changedSince reads other than groupBy=post.
-	AnalyticsOff  []AnalyticsOffAccount                      `json:"analyticsOff,omitempty"`
-	MetricsSample *PostMetricsResponseMetaAllOfMetricsSample `json:"metricsSample,omitempty"`
+	AnalyticsOff         []AnalyticsOffAccount                      `json:"analyticsOff,omitempty"`
+	MetricsSample        *PostMetricsResponseMetaAllOfMetricsSample `json:"metricsSample,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricsResponseMeta PostMetricsResponseMeta
@@ -389,6 +389,11 @@ func (o PostMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MetricsSample) {
 		toSerialize["metricsSample"] = o.MetricsSample
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -423,15 +428,30 @@ func (o *PostMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricsResponseMeta := _PostMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricsResponseMeta)
+	err = json.Unmarshal(data, &varPostMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricsResponseMeta(varPostMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "missingIds")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "syncRequestedAccountIds")
+		delete(additionalProperties, "analyticsOff")
+		delete(additionalProperties, "metricsSample")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

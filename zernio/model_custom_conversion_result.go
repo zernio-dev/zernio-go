@@ -24,9 +24,12 @@ type CustomConversionResult struct {
 	// Drops straight into promotedObject.customConversionId on POST /v1/ads/create.
 	CustomConversionId *string `json:"customConversionId,omitempty"`
 	// True when an existing conversion matched name + pixelId; the response is then a 200.
-	Reused           *bool             `json:"reused,omitempty"`
-	CustomConversion *CustomConversion `json:"customConversion,omitempty"`
+	Reused               *bool             `json:"reused,omitempty"`
+	CustomConversion     *CustomConversion `json:"customConversion,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CustomConversionResult CustomConversionResult
 
 // NewCustomConversionResult instantiates a new CustomConversionResult object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o CustomConversionResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomConversion) {
 		toSerialize["customConversion"] = o.CustomConversion
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CustomConversionResult) UnmarshalJSON(data []byte) (err error) {
+	varCustomConversionResult := _CustomConversionResult{}
+
+	err = json.Unmarshal(data, &varCustomConversionResult)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CustomConversionResult(varCustomConversionResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customConversionId")
+		delete(additionalProperties, "reused")
+		delete(additionalProperties, "customConversion")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCustomConversionResult struct {

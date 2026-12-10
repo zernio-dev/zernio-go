@@ -22,8 +22,11 @@ var _ MappedNullable = &BillingSnapshotCaps{}
 type BillingSnapshotCaps struct {
 	XSpendUsedCents *int32 `json:"xSpendUsedCents,omitempty"`
 	// Monthly X-API spend cap; null = unlimited.
-	XSpendLimitCents NullableInt32 `json:"xSpendLimitCents,omitempty"`
+	XSpendLimitCents     NullableInt32 `json:"xSpendLimitCents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshotCaps BillingSnapshotCaps
 
 // NewBillingSnapshotCaps instantiates a new BillingSnapshotCaps object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o BillingSnapshotCaps) ToMap() (map[string]interface{}, error) {
 	if o.XSpendLimitCents.IsSet() {
 		toSerialize["xSpendLimitCents"] = o.XSpendLimitCents.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotCaps) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotCaps := _BillingSnapshotCaps{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotCaps)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotCaps(varBillingSnapshotCaps)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "xSpendUsedCents")
+		delete(additionalProperties, "xSpendLimitCents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotCaps struct {

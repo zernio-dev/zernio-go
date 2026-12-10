@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,8 +29,9 @@ type ReviewWebhookReviewRepliesInner struct {
 	// The comment this one answers, null for a comment on the review itself.
 	ParentId NullableString `json:"parentId"`
 	// Whether the Page wrote it.
-	FromPage bool                                                   `json:"fromPage"`
-	Author   ListInboxReviews200ResponseDataInnerRepliesInnerAuthor `json:"author"`
+	FromPage             bool                                                   `json:"fromPage"`
+	Author               ListInboxReviews200ResponseDataInnerRepliesInnerAuthor `json:"author"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReviewWebhookReviewRepliesInner ReviewWebhookReviewRepliesInner
@@ -221,6 +221,11 @@ func (o ReviewWebhookReviewRepliesInner) ToMap() (map[string]interface{}, error)
 	toSerialize["parentId"] = o.ParentId.Get()
 	toSerialize["fromPage"] = o.FromPage
 	toSerialize["author"] = o.Author
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -253,15 +258,25 @@ func (o *ReviewWebhookReviewRepliesInner) UnmarshalJSON(data []byte) (err error)
 
 	varReviewWebhookReviewRepliesInner := _ReviewWebhookReviewRepliesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReviewWebhookReviewRepliesInner)
+	err = json.Unmarshal(data, &varReviewWebhookReviewRepliesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReviewWebhookReviewRepliesInner(varReviewWebhookReviewRepliesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "parentId")
+		delete(additionalProperties, "fromPage")
+		delete(additionalProperties, "author")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

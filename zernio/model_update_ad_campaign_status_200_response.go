@@ -32,8 +32,11 @@ type UpdateAdCampaignStatus200Response struct {
 	// 1 when a live read showed the campaign already in the requested state, so nothing was written.
 	Skipped *int32 `json:"skipped,omitempty"`
 	// Why the write was skipped, for example \"Campaign already switched off\".
-	SkippedReasons []string `json:"skippedReasons,omitempty"`
+	SkippedReasons       []string `json:"skippedReasons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdCampaignStatus200Response UpdateAdCampaignStatus200Response
 
 // NewUpdateAdCampaignStatus200Response instantiates a new UpdateAdCampaignStatus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -294,7 +297,38 @@ func (o UpdateAdCampaignStatus200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.SkippedReasons) {
 		toSerialize["skippedReasons"] = o.SkippedReasons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdCampaignStatus200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdCampaignStatus200Response := _UpdateAdCampaignStatus200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdCampaignStatus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdCampaignStatus200Response(varUpdateAdCampaignStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "statusReadAt")
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "skippedReasons")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdCampaignStatus200Response struct {

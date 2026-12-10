@@ -20,10 +20,13 @@ var _ MappedNullable = &CalendarFreeBusy200ResponseDataInnerCalendarsInner{}
 
 // CalendarFreeBusy200ResponseDataInnerCalendarsInner struct for CalendarFreeBusy200ResponseDataInnerCalendarsInner
 type CalendarFreeBusy200ResponseDataInnerCalendarsInner struct {
-	Id    *string        `json:"id,omitempty"`
-	Busy  []BusyBlock    `json:"busy,omitempty"`
-	Error *FreeBusyError `json:"error,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Busy                 []BusyBlock    `json:"busy,omitempty"`
+	Error                *FreeBusyError `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarFreeBusy200ResponseDataInnerCalendarsInner CalendarFreeBusy200ResponseDataInnerCalendarsInner
 
 // NewCalendarFreeBusy200ResponseDataInnerCalendarsInner instantiates a new CalendarFreeBusy200ResponseDataInnerCalendarsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CalendarFreeBusy200ResponseDataInnerCalendarsInner) ToMap() (map[string]
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarFreeBusy200ResponseDataInnerCalendarsInner) UnmarshalJSON(data []byte) (err error) {
+	varCalendarFreeBusy200ResponseDataInnerCalendarsInner := _CalendarFreeBusy200ResponseDataInnerCalendarsInner{}
+
+	err = json.Unmarshal(data, &varCalendarFreeBusy200ResponseDataInnerCalendarsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarFreeBusy200ResponseDataInnerCalendarsInner(varCalendarFreeBusy200ResponseDataInnerCalendarsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "busy")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarFreeBusy200ResponseDataInnerCalendarsInner struct {

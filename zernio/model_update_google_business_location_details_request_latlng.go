@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestLatlng{}
 
 // UpdateGoogleBusinessLocationDetailsRequestLatlng Precise coordinates. Use updateMask='latlng'. Google restricts latlng writes to approved clients, so this update may be silently ignored or rejected.
 type UpdateGoogleBusinessLocationDetailsRequestLatlng struct {
-	Latitude  *float32 `json:"latitude,omitempty"`
-	Longitude *float32 `json:"longitude,omitempty"`
+	Latitude             *float32 `json:"latitude,omitempty"`
+	Longitude            *float32 `json:"longitude,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestLatlng UpdateGoogleBusinessLocationDetailsRequestLatlng
 
 // NewUpdateGoogleBusinessLocationDetailsRequestLatlng instantiates a new UpdateGoogleBusinessLocationDetailsRequestLatlng object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateGoogleBusinessLocationDetailsRequestLatlng) ToMap() (map[string]in
 	if !IsNil(o.Longitude) {
 		toSerialize["longitude"] = o.Longitude
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestLatlng) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestLatlng := _UpdateGoogleBusinessLocationDetailsRequestLatlng{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestLatlng)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestLatlng(varUpdateGoogleBusinessLocationDetailsRequestLatlng)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "latitude")
+		delete(additionalProperties, "longitude")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestLatlng struct {

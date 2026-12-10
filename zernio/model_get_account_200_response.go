@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetAccount200Response{}
 
 // GetAccount200Response struct for GetAccount200Response
 type GetAccount200Response struct {
-	Account ListedAccount `json:"account"`
+	Account              ListedAccount `json:"account"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAccount200Response GetAccount200Response
@@ -80,6 +80,11 @@ func (o GetAccount200Response) MarshalJSON() ([]byte, error) {
 func (o GetAccount200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["account"] = o.Account
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetAccount200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAccount200Response := _GetAccount200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAccount200Response)
+	err = json.Unmarshal(data, &varGetAccount200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAccount200Response(varGetAccount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

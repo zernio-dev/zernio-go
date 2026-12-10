@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &CommerceRefundRequestShippingOneOf{}
 // CommerceRefundRequestShippingOneOf struct for CommerceRefundRequestShippingOneOf
 type CommerceRefundRequestShippingOneOf struct {
 	// Must be true.
-	Full bool `json:"full"`
+	Full                 bool `json:"full"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommerceRefundRequestShippingOneOf CommerceRefundRequestShippingOneOf
@@ -81,6 +81,11 @@ func (o CommerceRefundRequestShippingOneOf) MarshalJSON() ([]byte, error) {
 func (o CommerceRefundRequestShippingOneOf) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["full"] = o.Full
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *CommerceRefundRequestShippingOneOf) UnmarshalJSON(data []byte) (err err
 
 	varCommerceRefundRequestShippingOneOf := _CommerceRefundRequestShippingOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommerceRefundRequestShippingOneOf)
+	err = json.Unmarshal(data, &varCommerceRefundRequestShippingOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommerceRefundRequestShippingOneOf(varCommerceRefundRequestShippingOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "full")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -22,8 +22,11 @@ var _ MappedNullable = &GetWhatsAppBlockedUsers200Response{}
 type GetWhatsAppBlockedUsers200Response struct {
 	BlockedUsers []GetWhatsAppBlockedUsers200ResponseBlockedUsersInner `json:"blockedUsers,omitempty"`
 	// Pass as `after` to fetch the next page. Null when there are no more pages.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppBlockedUsers200Response GetWhatsAppBlockedUsers200Response
 
 // NewGetWhatsAppBlockedUsers200Response instantiates a new GetWhatsAppBlockedUsers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o GetWhatsAppBlockedUsers200Response) ToMap() (map[string]interface{}, err
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppBlockedUsers200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppBlockedUsers200Response := _GetWhatsAppBlockedUsers200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppBlockedUsers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppBlockedUsers200Response(varGetWhatsAppBlockedUsers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "blockedUsers")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppBlockedUsers200Response struct {

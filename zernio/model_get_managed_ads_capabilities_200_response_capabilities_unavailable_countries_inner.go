@@ -20,9 +20,12 @@ var _ MappedNullable = &GetManagedAdsCapabilities200ResponseCapabilitiesUnavaila
 
 // GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner struct for GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner
 type GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner struct {
-	Code *string `json:"code,omitempty"`
-	Name *string `json:"name,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner
 
 // NewGetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner instantiates a new GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInne
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner := _GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner{}
+
+	err = json.Unmarshal(data, &varGetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner(varGetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetManagedAdsCapabilities200ResponseCapabilitiesUnavailableCountriesInner struct {

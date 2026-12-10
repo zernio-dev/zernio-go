@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &UpdateAdRequestTargetingDevicesInnerOneOf{}
 type UpdateAdRequestTargetingDevicesInnerOneOf struct {
 	Device string `json:"device"`
 	// Google device bid modifier. 0 switches the device off (minus 100%); otherwise 0.1 to 10 (minus 90% to plus 900%). Google rejects any value between 0 and 0.1.
-	BidModifier *float32 `json:"bidModifier,omitempty"`
+	BidModifier          *float32 `json:"bidModifier,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdRequestTargetingDevicesInnerOneOf UpdateAdRequestTargetingDevicesInnerOneOf
@@ -117,6 +117,11 @@ func (o UpdateAdRequestTargetingDevicesInnerOneOf) ToMap() (map[string]interface
 	if !IsNil(o.BidModifier) {
 		toSerialize["bidModifier"] = o.BidModifier
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *UpdateAdRequestTargetingDevicesInnerOneOf) UnmarshalJSON(data []byte) (
 
 	varUpdateAdRequestTargetingDevicesInnerOneOf := _UpdateAdRequestTargetingDevicesInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdRequestTargetingDevicesInnerOneOf)
+	err = json.Unmarshal(data, &varUpdateAdRequestTargetingDevicesInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdRequestTargetingDevicesInnerOneOf(varUpdateAdRequestTargetingDevicesInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "device")
+		delete(additionalProperties, "bidModifier")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &PostMetricMediaItem{}
 
 // PostMetricMediaItem struct for PostMetricMediaItem
 type PostMetricMediaItem struct {
-	Type              string         `json:"type"`
-	Url               NullableString `json:"url"`
-	Thumbnail         NullableString `json:"thumbnail"`
-	AltText           *string        `json:"altText,omitempty"`
-	MediaStatus       *string        `json:"mediaStatus,omitempty"`
-	UnavailableReason *string        `json:"unavailableReason,omitempty"`
+	Type                 string         `json:"type"`
+	Url                  NullableString `json:"url"`
+	Thumbnail            NullableString `json:"thumbnail"`
+	AltText              *string        `json:"altText,omitempty"`
+	MediaStatus          *string        `json:"mediaStatus,omitempty"`
+	UnavailableReason    *string        `json:"unavailableReason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricMediaItem PostMetricMediaItem
@@ -246,6 +246,11 @@ func (o PostMetricMediaItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UnavailableReason) {
 		toSerialize["unavailableReason"] = o.UnavailableReason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -275,15 +280,25 @@ func (o *PostMetricMediaItem) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricMediaItem := _PostMetricMediaItem{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricMediaItem)
+	err = json.Unmarshal(data, &varPostMetricMediaItem)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricMediaItem(varPostMetricMediaItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnail")
+		delete(additionalProperties, "altText")
+		delete(additionalProperties, "mediaStatus")
+		delete(additionalProperties, "unavailableReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,8 +24,11 @@ type GetYoutubeCaptions200ResponseAvailableTracksInner struct {
 	Language  *string `json:"language,omitempty"`
 	TrackKind *string `json:"trackKind,omitempty"`
 	// The track's display name. Empty for auto-generated tracks.
-	Name *string `json:"name,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYoutubeCaptions200ResponseAvailableTracksInner GetYoutubeCaptions200ResponseAvailableTracksInner
 
 // NewGetYoutubeCaptions200ResponseAvailableTracksInner instantiates a new GetYoutubeCaptions200ResponseAvailableTracksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetYoutubeCaptions200ResponseAvailableTracksInner) ToMap() (map[string]i
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYoutubeCaptions200ResponseAvailableTracksInner) UnmarshalJSON(data []byte) (err error) {
+	varGetYoutubeCaptions200ResponseAvailableTracksInner := _GetYoutubeCaptions200ResponseAvailableTracksInner{}
+
+	err = json.Unmarshal(data, &varGetYoutubeCaptions200ResponseAvailableTracksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYoutubeCaptions200ResponseAvailableTracksInner(varGetYoutubeCaptions200ResponseAvailableTracksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "trackId")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "trackKind")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYoutubeCaptions200ResponseAvailableTracksInner struct {

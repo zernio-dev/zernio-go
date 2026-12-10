@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type RequestCreatorSampleRequest struct {
 	// A `productId` from the campaign's `sampleProducts`.
 	ProductId string `json:"productId"`
 	// Required when the product lists `variants`.
-	VariantId       *string                       `json:"variantId,omitempty"`
-	ShippingAddress CampaignSampleShippingAddress `json:"shippingAddress"`
-	Note            *string                       `json:"note,omitempty"`
+	VariantId            *string                       `json:"variantId,omitempty"`
+	ShippingAddress      CampaignSampleShippingAddress `json:"shippingAddress"`
+	Note                 *string                       `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RequestCreatorSampleRequest RequestCreatorSampleRequest
@@ -181,6 +181,11 @@ func (o RequestCreatorSampleRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -209,15 +214,23 @@ func (o *RequestCreatorSampleRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRequestCreatorSampleRequest := _RequestCreatorSampleRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRequestCreatorSampleRequest)
+	err = json.Unmarshal(data, &varRequestCreatorSampleRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RequestCreatorSampleRequest(varRequestCreatorSampleRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

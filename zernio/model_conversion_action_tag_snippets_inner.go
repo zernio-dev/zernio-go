@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type ConversionActionTagSnippetsInner struct {
 	// The gtag.js snippet to install once per site.
 	GlobalSiteTag *string `json:"globalSiteTag,omitempty"`
 	// The per-conversion-page snippet that fires the event.
-	EventSnippet *string `json:"eventSnippet,omitempty"`
+	EventSnippet         *string `json:"eventSnippet,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionActionTagSnippetsInner ConversionActionTagSnippetsInner
@@ -192,6 +192,11 @@ func (o ConversionActionTagSnippetsInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.EventSnippet) {
 		toSerialize["eventSnippet"] = o.EventSnippet
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *ConversionActionTagSnippetsInner) UnmarshalJSON(data []byte) (err error
 
 	varConversionActionTagSnippetsInner := _ConversionActionTagSnippetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionActionTagSnippetsInner)
+	err = json.Unmarshal(data, &varConversionActionTagSnippetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionActionTagSnippetsInner(varConversionActionTagSnippetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "pageFormat")
+		delete(additionalProperties, "globalSiteTag")
+		delete(additionalProperties, "eventSnippet")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

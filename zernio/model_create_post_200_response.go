@@ -37,55 +37,35 @@ func TikTokDryRunVerdictAsCreatePost200Response(v *TikTokDryRunVerdict) CreatePo
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreatePost200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into PostCreateResponse
-	err = newStrictDecoder(data).Decode(&dst.PostCreateResponse)
-	if err == nil {
-		jsonPostCreateResponse, _ := json.Marshal(dst.PostCreateResponse)
-		if string(jsonPostCreateResponse) == "{}" { // empty struct
-			dst.PostCreateResponse = nil
-		} else {
-			if err = validator.Validate(dst.PostCreateResponse); err != nil {
-				dst.PostCreateResponse = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.PostCreateResponse, validator.Validate),
+		fitVariant(data, &dst.TikTokDryRunVerdict, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.PostCreateResponse = nil
 	}
-
-	// try to unmarshal data into TikTokDryRunVerdict
-	err = newStrictDecoder(data).Decode(&dst.TikTokDryRunVerdict)
-	if err == nil {
-		jsonTikTokDryRunVerdict, _ := json.Marshal(dst.TikTokDryRunVerdict)
-		if string(jsonTikTokDryRunVerdict) == "{}" { // empty struct
-			dst.TikTokDryRunVerdict = nil
-		} else {
-			if err = validator.Validate(dst.TikTokDryRunVerdict); err != nil {
-				dst.TikTokDryRunVerdict = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.TikTokDryRunVerdict = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.PostCreateResponse = nil
-		dst.TikTokDryRunVerdict = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreatePost200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreatePost200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

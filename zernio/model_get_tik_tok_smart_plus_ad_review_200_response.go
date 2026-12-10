@@ -30,8 +30,11 @@ type GetTikTokSmartPlusAdReview200Response struct {
 	// One entry per creative TikTok reviewed (`material_review_infos`).
 	Materials []TikTokSmartPlusMaterialReview `json:"materials,omitempty"`
 	// When the verdict was read from TikTok.
-	ReadAt *time.Time `json:"readAt,omitempty"`
+	ReadAt               *time.Time `json:"readAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokSmartPlusAdReview200Response GetTikTokSmartPlusAdReview200Response
 
 // NewGetTikTokSmartPlusAdReview200Response instantiates a new GetTikTokSmartPlusAdReview200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o GetTikTokSmartPlusAdReview200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ReadAt) {
 		toSerialize["readAt"] = o.ReadAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokSmartPlusAdReview200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokSmartPlusAdReview200Response := _GetTikTokSmartPlusAdReview200Response{}
+
+	err = json.Unmarshal(data, &varGetTikTokSmartPlusAdReview200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokSmartPlusAdReview200Response(varGetTikTokSmartPlusAdReview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "smartPlusAdId")
+		delete(additionalProperties, "review")
+		delete(additionalProperties, "materials")
+		delete(additionalProperties, "readAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokSmartPlusAdReview200Response struct {

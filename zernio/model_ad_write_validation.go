@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &AdWriteValidation{}
 // AdWriteValidation The answer to a single-object Meta write sent with validateOnly: Meta checked every write and nothing was changed on Meta or in Zernio.
 type AdWriteValidation struct {
 	// Always true.
-	ValidateOnly bool                      `json:"validateOnly"`
-	Results      []AdWriteValidationResult `json:"results"`
-	Message      string                    `json:"message"`
+	ValidateOnly         bool                      `json:"validateOnly"`
+	Results              []AdWriteValidationResult `json:"results"`
+	Message              string                    `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdWriteValidation AdWriteValidation
@@ -135,6 +135,11 @@ func (o AdWriteValidation) ToMap() (map[string]interface{}, error) {
 	toSerialize["validateOnly"] = o.ValidateOnly
 	toSerialize["results"] = o.Results
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *AdWriteValidation) UnmarshalJSON(data []byte) (err error) {
 
 	varAdWriteValidation := _AdWriteValidation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdWriteValidation)
+	err = json.Unmarshal(data, &varAdWriteValidation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdWriteValidation(varAdWriteValidation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

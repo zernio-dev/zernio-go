@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,8 +36,9 @@ type AnalyticsDeltaEntry struct {
 	// When the sync cycle that produced this snapshot STARTED, ISO-8601 UTC.  This is NOT the order entries arrive in and not a resume point: a slow cycle writes its rows after a faster cycle that started later, so `syncedAt` can go backwards between consecutive entries. Use `nextCursor` to resume.
 	SyncedAt time.Time `json:"syncedAt"`
 	// True when the post was detected as deleted on the platform at this sync
-	IsDeleted bool                       `json:"isDeleted"`
-	Metrics   AnalyticsDeltaEntryMetrics `json:"metrics"`
+	IsDeleted            bool                       `json:"isDeleted"`
+	Metrics              AnalyticsDeltaEntryMetrics `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsDeltaEntry AnalyticsDeltaEntry
@@ -304,6 +304,11 @@ func (o AnalyticsDeltaEntry) ToMap() (map[string]interface{}, error) {
 	toSerialize["syncedAt"] = o.SyncedAt
 	toSerialize["isDeleted"] = o.IsDeleted
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -339,15 +344,28 @@ func (o *AnalyticsDeltaEntry) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsDeltaEntry := _AnalyticsDeltaEntry{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsDeltaEntry)
+	err = json.Unmarshal(data, &varAnalyticsDeltaEntry)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsDeltaEntry(varAnalyticsDeltaEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "isDeleted")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

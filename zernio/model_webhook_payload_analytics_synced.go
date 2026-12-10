@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type WebhookPayloadAnalyticsSynced struct {
 	Account   WebhookPayloadAnalyticsSyncedAccount `json:"account"`
 	Sync      WebhookPayloadAnalyticsSyncedSync    `json:"sync"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued).
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAnalyticsSynced WebhookPayloadAnalyticsSynced
@@ -302,6 +302,11 @@ func (o WebhookPayloadAnalyticsSynced) ToMap() (map[string]interface{}, error) {
 	toSerialize["account"] = o.Account
 	toSerialize["sync"] = o.Sync
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -333,15 +338,27 @@ func (o *WebhookPayloadAnalyticsSynced) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadAnalyticsSynced := _WebhookPayloadAnalyticsSynced{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAnalyticsSynced)
+	err = json.Unmarshal(data, &varWebhookPayloadAnalyticsSynced)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAnalyticsSynced(varWebhookPayloadAnalyticsSynced)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "sync")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,18 +24,21 @@ type ListLedgerEntries200ResponseEntriesInner struct {
 	Id   *string `json:"id,omitempty"`
 	Kind *string `json:"kind,omitempty"`
 	// Always positive; direction is given by debit and credit
-	AmountCents       *int32             `json:"amountCents,omitempty"`
-	Debit             *LedgerAccountSide `json:"debit,omitempty"`
-	Credit            *LedgerAccountSide `json:"credit,omitempty"`
-	HoldUntil         NullableTime       `json:"holdUntil,omitempty"`
-	ReleasedByEntryId NullableString     `json:"releasedByEntryId,omitempty"`
-	ReferenceType     NullableString     `json:"referenceType,omitempty"`
-	ReferenceId       NullableString     `json:"referenceId,omitempty"`
-	ReversesEntryId   NullableString     `json:"reversesEntryId,omitempty"`
-	Cause             *string            `json:"cause,omitempty"`
-	Actor             *string            `json:"actor,omitempty"`
-	CreatedAt         *time.Time         `json:"createdAt,omitempty"`
+	AmountCents          *int32             `json:"amountCents,omitempty"`
+	Debit                *LedgerAccountSide `json:"debit,omitempty"`
+	Credit               *LedgerAccountSide `json:"credit,omitempty"`
+	HoldUntil            NullableTime       `json:"holdUntil,omitempty"`
+	ReleasedByEntryId    NullableString     `json:"releasedByEntryId,omitempty"`
+	ReferenceType        NullableString     `json:"referenceType,omitempty"`
+	ReferenceId          NullableString     `json:"referenceId,omitempty"`
+	ReversesEntryId      NullableString     `json:"reversesEntryId,omitempty"`
+	Cause                *string            `json:"cause,omitempty"`
+	Actor                *string            `json:"actor,omitempty"`
+	CreatedAt            *time.Time         `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLedgerEntries200ResponseEntriesInner ListLedgerEntries200ResponseEntriesInner
 
 // NewListLedgerEntries200ResponseEntriesInner instantiates a new ListLedgerEntries200ResponseEntriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -574,7 +577,45 @@ func (o ListLedgerEntries200ResponseEntriesInner) ToMap() (map[string]interface{
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLedgerEntries200ResponseEntriesInner) UnmarshalJSON(data []byte) (err error) {
+	varListLedgerEntries200ResponseEntriesInner := _ListLedgerEntries200ResponseEntriesInner{}
+
+	err = json.Unmarshal(data, &varListLedgerEntries200ResponseEntriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLedgerEntries200ResponseEntriesInner(varListLedgerEntries200ResponseEntriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "debit")
+		delete(additionalProperties, "credit")
+		delete(additionalProperties, "holdUntil")
+		delete(additionalProperties, "releasedByEntryId")
+		delete(additionalProperties, "referenceType")
+		delete(additionalProperties, "referenceId")
+		delete(additionalProperties, "reversesEntryId")
+		delete(additionalProperties, "cause")
+		delete(additionalProperties, "actor")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLedgerEntries200ResponseEntriesInner struct {

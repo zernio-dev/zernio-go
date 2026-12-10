@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type PresignCreatorDraftUploadRequest struct {
 	Filename    string `json:"filename"`
 	ContentType string `json:"contentType"`
 	// File size in bytes. Optional; over 500 MB answers 400.
-	Size *int32 `json:"size,omitempty"`
+	Size                 *int32 `json:"size,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PresignCreatorDraftUploadRequest PresignCreatorDraftUploadRequest
@@ -144,6 +144,11 @@ func (o PresignCreatorDraftUploadRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Size) {
 		toSerialize["size"] = o.Size
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *PresignCreatorDraftUploadRequest) UnmarshalJSON(data []byte) (err error
 
 	varPresignCreatorDraftUploadRequest := _PresignCreatorDraftUploadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPresignCreatorDraftUploadRequest)
+	err = json.Unmarshal(data, &varPresignCreatorDraftUploadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PresignCreatorDraftUploadRequest(varPresignCreatorDraftUploadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "size")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type Money struct {
 	// Whole units of the amount
 	Units string `json:"units"`
 	// Nano units (10^-9) of the amount
-	Nanos *int32 `json:"nanos,omitempty"`
+	Nanos                *int32 `json:"nanos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Money Money
@@ -146,6 +146,11 @@ func (o Money) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Nanos) {
 		toSerialize["nanos"] = o.Nanos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *Money) UnmarshalJSON(data []byte) (err error) {
 
 	varMoney := _Money{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMoney)
+	err = json.Unmarshal(data, &varMoney)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Money(varMoney)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currencyCode")
+		delete(additionalProperties, "units")
+		delete(additionalProperties, "nanos")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

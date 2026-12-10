@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type ListAdsInstagramPosts200ResponsePostsInner struct {
 	// Public Instagram permalink.
 	Permalink *string `json:"permalink,omitempty"`
 	// Publish time as Meta reports it.
-	Timestamp string `json:"timestamp"`
+	Timestamp            string `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsInstagramPosts200ResponsePostsInner ListAdsInstagramPosts200ResponsePostsInner
@@ -285,6 +285,11 @@ func (o ListAdsInstagramPosts200ResponsePostsInner) ToMap() (map[string]interfac
 		toSerialize["permalink"] = o.Permalink
 	}
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -314,15 +319,26 @@ func (o *ListAdsInstagramPosts200ResponsePostsInner) UnmarshalJSON(data []byte) 
 
 	varListAdsInstagramPosts200ResponsePostsInner := _ListAdsInstagramPosts200ResponsePostsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramPosts200ResponsePostsInner)
+	err = json.Unmarshal(data, &varListAdsInstagramPosts200ResponsePostsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramPosts200ResponsePostsInner(varListAdsInstagramPosts200ResponsePostsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

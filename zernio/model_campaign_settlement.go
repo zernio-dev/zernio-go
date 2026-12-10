@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type CampaignSettlement struct {
 	// Treasury settlement only: the transfer fee, added on top of amountCents.
 	FeeCents *int32 `json:"feeCents,omitempty"`
 	// Treasury settlement only: debited from your balance, amountCents plus feeCents.
-	TotalCents *int32 `json:"totalCents,omitempty"`
+	TotalCents           *int32 `json:"totalCents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSettlement CampaignSettlement
@@ -331,6 +331,11 @@ func (o CampaignSettlement) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TotalCents) {
 		toSerialize["totalCents"] = o.TotalCents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -363,15 +368,28 @@ func (o *CampaignSettlement) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSettlement := _CampaignSettlement{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSettlement)
+	err = json.Unmarshal(data, &varCampaignSettlement)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSettlement(varCampaignSettlement)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entryId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "externalReference")
+		delete(additionalProperties, "payableCents")
+		delete(additionalProperties, "settledAt")
+		delete(additionalProperties, "transferId")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "totalCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

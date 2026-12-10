@@ -44,8 +44,11 @@ type GetCurrentUser200Response struct {
 	// Id of the workspace the credential acts in. Null when the user has no workspace yet.
 	WorkspaceId NullableString `json:"workspaceId,omitempty"`
 	// Name of that workspace. Null when workspaceId is null.
-	WorkspaceName NullableString `json:"workspaceName,omitempty"`
+	WorkspaceName        NullableString `json:"workspaceName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCurrentUser200Response GetCurrentUser200Response
 
 // NewGetCurrentUser200Response instantiates a new GetCurrentUser200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -642,7 +645,46 @@ func (o GetCurrentUser200Response) ToMap() (map[string]interface{}, error) {
 	if o.WorkspaceName.IsSet() {
 		toSerialize["workspaceName"] = o.WorkspaceName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCurrentUser200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCurrentUser200Response := _GetCurrentUser200Response{}
+
+	err = json.Unmarshal(data, &varGetCurrentUser200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCurrentUser200Response(varGetCurrentUser200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "isRoot")
+		delete(additionalProperties, "invitedBy")
+		delete(additionalProperties, "invitedToProfile")
+		delete(additionalProperties, "invitedToProfiles")
+		delete(additionalProperties, "disabledResourceGroups")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "lastLoginAt")
+		delete(additionalProperties, "workspaceId")
+		delete(additionalProperties, "workspaceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCurrentUser200Response struct {

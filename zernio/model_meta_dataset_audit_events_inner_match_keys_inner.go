@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &MetaDatasetAuditEventsInnerMatchKeysInner{}
 
 // MetaDatasetAuditEventsInnerMatchKeysInner struct for MetaDatasetAuditEventsInnerMatchKeysInner
 type MetaDatasetAuditEventsInnerMatchKeysInner struct {
-	Key         string  `json:"key"`
-	CoveragePct float32 `json:"coveragePct"`
+	Key                  string  `json:"key"`
+	CoveragePct          float32 `json:"coveragePct"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditEventsInnerMatchKeysInner MetaDatasetAuditEventsInnerMatchKeysInner
@@ -107,6 +107,11 @@ func (o MetaDatasetAuditEventsInnerMatchKeysInner) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["key"] = o.Key
 	toSerialize["coveragePct"] = o.CoveragePct
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *MetaDatasetAuditEventsInnerMatchKeysInner) UnmarshalJSON(data []byte) (
 
 	varMetaDatasetAuditEventsInnerMatchKeysInner := _MetaDatasetAuditEventsInnerMatchKeysInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditEventsInnerMatchKeysInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditEventsInnerMatchKeysInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditEventsInnerMatchKeysInner(varMetaDatasetAuditEventsInnerMatchKeysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "coveragePct")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

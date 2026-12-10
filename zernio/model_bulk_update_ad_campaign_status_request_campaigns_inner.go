@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type BulkUpdateAdCampaignStatusRequestCampaignsInner struct {
 	// The campaign id on the ad platform (e.g. the numeric Google campaign id), not a Zernio id.
 	PlatformCampaignId string `json:"platformCampaignId"`
 	// The ad platform, e.g. `google` for Google Ads. The ads connection slug (`googleads`, `tiktokads`, ...) is accepted as an alias. `metaads` is not: send `facebook` or `instagram`.
-	Platform string `json:"platform"`
+	Platform             string `json:"platform"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BulkUpdateAdCampaignStatusRequestCampaignsInner BulkUpdateAdCampaignStatusRequestCampaignsInner
@@ -109,6 +109,11 @@ func (o BulkUpdateAdCampaignStatusRequestCampaignsInner) ToMap() (map[string]int
 	toSerialize := map[string]interface{}{}
 	toSerialize["platformCampaignId"] = o.PlatformCampaignId
 	toSerialize["platform"] = o.Platform
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *BulkUpdateAdCampaignStatusRequestCampaignsInner) UnmarshalJSON(data []b
 
 	varBulkUpdateAdCampaignStatusRequestCampaignsInner := _BulkUpdateAdCampaignStatusRequestCampaignsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBulkUpdateAdCampaignStatusRequestCampaignsInner)
+	err = json.Unmarshal(data, &varBulkUpdateAdCampaignStatusRequestCampaignsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BulkUpdateAdCampaignStatusRequestCampaignsInner(varBulkUpdateAdCampaignStatusRequestCampaignsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

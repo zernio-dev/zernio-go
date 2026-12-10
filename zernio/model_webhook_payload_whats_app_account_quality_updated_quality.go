@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,6 +32,7 @@ type WebhookPayloadWhatsAppAccountQualityUpdatedQuality struct {
 	MessagingLimitTier         NullableString `json:"messagingLimitTier"`
 	PreviousMessagingLimitTier NullableString `json:"previousMessagingLimitTier"`
 	DisplayPhoneNumber         NullableString `json:"displayPhoneNumber"`
+	AdditionalProperties       map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppAccountQualityUpdatedQuality WebhookPayloadWhatsAppAccountQualityUpdatedQuality
@@ -258,6 +258,11 @@ func (o WebhookPayloadWhatsAppAccountQualityUpdatedQuality) ToMap() (map[string]
 	toSerialize["messagingLimitTier"] = o.MessagingLimitTier.Get()
 	toSerialize["previousMessagingLimitTier"] = o.PreviousMessagingLimitTier.Get()
 	toSerialize["displayPhoneNumber"] = o.DisplayPhoneNumber.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -291,15 +296,26 @@ func (o *WebhookPayloadWhatsAppAccountQualityUpdatedQuality) UnmarshalJSON(data 
 
 	varWebhookPayloadWhatsAppAccountQualityUpdatedQuality := _WebhookPayloadWhatsAppAccountQualityUpdatedQuality{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppAccountQualityUpdatedQuality)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppAccountQualityUpdatedQuality)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppAccountQualityUpdatedQuality(varWebhookPayloadWhatsAppAccountQualityUpdatedQuality)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "metaEvent")
+		delete(additionalProperties, "qualityRating")
+		delete(additionalProperties, "previousQualityRating")
+		delete(additionalProperties, "messagingLimitTier")
+		delete(additionalProperties, "previousMessagingLimitTier")
+		delete(additionalProperties, "displayPhoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

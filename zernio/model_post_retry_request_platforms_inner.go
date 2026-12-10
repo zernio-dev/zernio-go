@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type PostRetryRequestPlatformsInner struct {
 	// Platform slug, matching `post.platforms[].platform`.
 	Platform string `json:"platform"`
 	// Account id of the platform to retry. Needed only when the post targets the same platform on more than one account.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostRetryRequestPlatformsInner PostRetryRequestPlatformsInner
@@ -118,6 +118,11 @@ func (o PostRetryRequestPlatformsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *PostRetryRequestPlatformsInner) UnmarshalJSON(data []byte) (err error) 
 
 	varPostRetryRequestPlatformsInner := _PostRetryRequestPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostRetryRequestPlatformsInner)
+	err = json.Unmarshal(data, &varPostRetryRequestPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostRetryRequestPlatformsInner(varPostRetryRequestPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

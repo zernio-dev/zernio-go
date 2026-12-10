@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &PostMetricRowSyncError{}
 
 // PostMetricRowSyncError struct for PostMetricRowSyncError
 type PostMetricRowSyncError struct {
-	Code    NullableString `json:"code"`
-	Message string         `json:"message"`
+	Code                 NullableString `json:"code"`
+	Message              string         `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricRowSyncError PostMetricRowSyncError
@@ -109,6 +109,11 @@ func (o PostMetricRowSyncError) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code.Get()
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *PostMetricRowSyncError) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricRowSyncError := _PostMetricRowSyncError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricRowSyncError)
+	err = json.Unmarshal(data, &varPostMetricRowSyncError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricRowSyncError(varPostMetricRowSyncError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

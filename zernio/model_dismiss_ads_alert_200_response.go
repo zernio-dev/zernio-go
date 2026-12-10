@@ -21,10 +21,13 @@ var _ MappedNullable = &DismissAdsAlert200Response{}
 
 // DismissAdsAlert200Response struct for DismissAdsAlert200Response
 type DismissAdsAlert200Response struct {
-	Id             *string    `json:"id,omitempty"`
-	Dismissed      *bool      `json:"dismissed,omitempty"`
-	DismissedUntil *time.Time `json:"dismissedUntil,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Dismissed            *bool      `json:"dismissed,omitempty"`
+	DismissedUntil       *time.Time `json:"dismissedUntil,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DismissAdsAlert200Response DismissAdsAlert200Response
 
 // NewDismissAdsAlert200Response instantiates a new DismissAdsAlert200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o DismissAdsAlert200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DismissedUntil) {
 		toSerialize["dismissedUntil"] = o.DismissedUntil
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DismissAdsAlert200Response) UnmarshalJSON(data []byte) (err error) {
+	varDismissAdsAlert200Response := _DismissAdsAlert200Response{}
+
+	err = json.Unmarshal(data, &varDismissAdsAlert200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DismissAdsAlert200Response(varDismissAdsAlert200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "dismissed")
+		delete(additionalProperties, "dismissedUntil")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDismissAdsAlert200Response struct {

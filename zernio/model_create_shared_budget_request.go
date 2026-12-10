@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type CreateSharedBudgetRequest struct {
 	// Daily amount in the account's currency units.
 	Amount float32 `json:"amount"`
 	// Only daily is accepted (lifetime returns 422).
-	Type *string `json:"type,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateSharedBudgetRequest CreateSharedBudgetRequest
@@ -251,6 +251,11 @@ func (o CreateSharedBudgetRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -280,15 +285,25 @@ func (o *CreateSharedBudgetRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateSharedBudgetRequest := _CreateSharedBudgetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateSharedBudgetRequest)
+	err = json.Unmarshal(data, &varCreateSharedBudgetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateSharedBudgetRequest(varCreateSharedBudgetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

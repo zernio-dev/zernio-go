@@ -35,8 +35,11 @@ type ResyncPageWebhookSubscription200Response struct {
 	// Instagram accounts only. True when the subscription record id changed.
 	Recreated *bool `json:"recreated,omitempty"`
 	// Instagram accounts only. Webhook fields Zernio expects that Meta did not subscribe.
-	MissingFields []string `json:"missingFields,omitempty"`
+	MissingFields        []string `json:"missingFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ResyncPageWebhookSubscription200Response ResyncPageWebhookSubscription200Response
 
 // NewResyncPageWebhookSubscription200Response instantiates a new ResyncPageWebhookSubscription200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -483,7 +486,43 @@ func (o ResyncPageWebhookSubscription200Response) ToMap() (map[string]interface{
 	if !IsNil(o.MissingFields) {
 		toSerialize["missingFields"] = o.MissingFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ResyncPageWebhookSubscription200Response) UnmarshalJSON(data []byte) (err error) {
+	varResyncPageWebhookSubscription200Response := _ResyncPageWebhookSubscription200Response{}
+
+	err = json.Unmarshal(data, &varResyncPageWebhookSubscription200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ResyncPageWebhookSubscription200Response(varResyncPageWebhookSubscription200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resubscribed")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "appSubscribed")
+		delete(additionalProperties, "leadgen")
+		delete(additionalProperties, "subscribedFields")
+		delete(additionalProperties, "warning")
+		delete(additionalProperties, "instagramUserId")
+		delete(additionalProperties, "subscriptionId")
+		delete(additionalProperties, "previousSubscriptionId")
+		delete(additionalProperties, "recreated")
+		delete(additionalProperties, "missingFields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableResyncPageWebhookSubscription200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type GetOAuthUserInfo200Response struct {
 	// With the email scope.
 	Email *string `json:"email,omitempty"`
 	// With the email scope.
-	EmailVerified *bool `json:"email_verified,omitempty"`
+	EmailVerified        *bool `json:"email_verified,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetOAuthUserInfo200Response GetOAuthUserInfo200Response
@@ -227,6 +227,11 @@ func (o GetOAuthUserInfo200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EmailVerified) {
 		toSerialize["email_verified"] = o.EmailVerified
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,24 @@ func (o *GetOAuthUserInfo200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetOAuthUserInfo200Response := _GetOAuthUserInfo200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetOAuthUserInfo200Response)
+	err = json.Unmarshal(data, &varGetOAuthUserInfo200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetOAuthUserInfo200Response(varGetOAuthUserInfo200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sub")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "email_verified")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

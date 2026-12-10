@@ -20,9 +20,12 @@ var _ MappedNullable = &CommerceRefundPreviewTransactionsInner{}
 
 // CommerceRefundPreviewTransactionsInner struct for CommerceRefundPreviewTransactionsInner
 type CommerceRefundPreviewTransactionsInner struct {
-	Gateway NullableString `json:"gateway,omitempty"`
-	Amount  *CommerceMoney `json:"amount,omitempty"`
+	Gateway              NullableString `json:"gateway,omitempty"`
+	Amount               *CommerceMoney `json:"amount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceRefundPreviewTransactionsInner CommerceRefundPreviewTransactionsInner
 
 // NewCommerceRefundPreviewTransactionsInner instantiates a new CommerceRefundPreviewTransactionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o CommerceRefundPreviewTransactionsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Amount) {
 		toSerialize["amount"] = o.Amount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceRefundPreviewTransactionsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceRefundPreviewTransactionsInner := _CommerceRefundPreviewTransactionsInner{}
+
+	err = json.Unmarshal(data, &varCommerceRefundPreviewTransactionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceRefundPreviewTransactionsInner(varCommerceRefundPreviewTransactionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "gateway")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceRefundPreviewTransactionsInner struct {

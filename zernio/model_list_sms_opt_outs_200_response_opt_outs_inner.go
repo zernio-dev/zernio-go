@@ -28,8 +28,11 @@ type ListSmsOptOuts200ResponseOptOutsInner struct {
 	// Which of your numbers the recipient opted out from.
 	From NullableString `json:"from,omitempty"`
 	// `inbound_stop` when the recipient texted an opt-out keyword, `api` when recorded with `POST /v1/sms/opt-outs`. Null when unknown.
-	Source NullableString `json:"source,omitempty"`
+	Source               NullableString `json:"source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsOptOuts200ResponseOptOutsInner ListSmsOptOuts200ResponseOptOutsInner
 
 // NewListSmsOptOuts200ResponseOptOutsInner instantiates a new ListSmsOptOuts200ResponseOptOutsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -277,7 +280,37 @@ func (o ListSmsOptOuts200ResponseOptOutsInner) ToMap() (map[string]interface{}, 
 	if o.Source.IsSet() {
 		toSerialize["source"] = o.Source.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsOptOuts200ResponseOptOutsInner) UnmarshalJSON(data []byte) (err error) {
+	varListSmsOptOuts200ResponseOptOutsInner := _ListSmsOptOuts200ResponseOptOutsInner{}
+
+	err = json.Unmarshal(data, &varListSmsOptOuts200ResponseOptOutsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsOptOuts200ResponseOptOutsInner(varListSmsOptOuts200ResponseOptOutsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "optedOutAt")
+		delete(additionalProperties, "keyword")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsOptOuts200ResponseOptOutsInner struct {

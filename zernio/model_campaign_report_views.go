@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CampaignReportViews struct {
 	// Latest view counts.
 	Total int32 `json:"total"`
 	// Views from ads, on YouTube and X posts.
-	Paid int32 `json:"paid"`
+	Paid                 int32 `json:"paid"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignReportViews CampaignReportViews
@@ -137,6 +137,11 @@ func (o CampaignReportViews) ToMap() (map[string]interface{}, error) {
 	toSerialize["eligible"] = o.Eligible
 	toSerialize["total"] = o.Total
 	toSerialize["paid"] = o.Paid
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *CampaignReportViews) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignReportViews := _CampaignReportViews{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignReportViews)
+	err = json.Unmarshal(data, &varCampaignReportViews)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignReportViews(varCampaignReportViews)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eligible")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "paid")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

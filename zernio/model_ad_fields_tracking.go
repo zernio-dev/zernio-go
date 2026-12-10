@@ -20,10 +20,13 @@ var _ MappedNullable = &AdFieldsTracking{}
 
 // AdFieldsTracking The `tracking` the ad was created with.
 type AdFieldsTracking struct {
-	PixelId   *string                                `json:"pixelId,omitempty"`
-	UrlTags   []BoostPostRequestTrackingUrlTagsInner `json:"urlTags,omitempty"`
-	ZernioTag *bool                                  `json:"zernioTag,omitempty"`
+	PixelId              *string                                `json:"pixelId,omitempty"`
+	UrlTags              []BoostPostRequestTrackingUrlTagsInner `json:"urlTags,omitempty"`
+	ZernioTag            *bool                                  `json:"zernioTag,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsTracking AdFieldsTracking
 
 // NewAdFieldsTracking instantiates a new AdFieldsTracking object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AdFieldsTracking) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ZernioTag) {
 		toSerialize["zernioTag"] = o.ZernioTag
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsTracking) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsTracking := _AdFieldsTracking{}
+
+	err = json.Unmarshal(data, &varAdFieldsTracking)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsTracking(varAdFieldsTracking)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "urlTags")
+		delete(additionalProperties, "zernioTag")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsTracking struct {

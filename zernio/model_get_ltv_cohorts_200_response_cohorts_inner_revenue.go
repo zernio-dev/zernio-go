@@ -20,12 +20,15 @@ var _ MappedNullable = &GetLtvCohorts200ResponseCohortsInnerRevenue{}
 
 // GetLtvCohorts200ResponseCohortsInnerRevenue Revenue from the cohort up to N months after its first purchase month, cumulative.
 type GetLtvCohorts200ResponseCohortsInnerRevenue struct {
-	M0  *float32 `json:"m0,omitempty"`
-	M1  *float32 `json:"m1,omitempty"`
-	M3  *float32 `json:"m3,omitempty"`
-	M6  *float32 `json:"m6,omitempty"`
-	M12 *float32 `json:"m12,omitempty"`
+	M0                   *float32 `json:"m0,omitempty"`
+	M1                   *float32 `json:"m1,omitempty"`
+	M3                   *float32 `json:"m3,omitempty"`
+	M6                   *float32 `json:"m6,omitempty"`
+	M12                  *float32 `json:"m12,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLtvCohorts200ResponseCohortsInnerRevenue GetLtvCohorts200ResponseCohortsInnerRevenue
 
 // NewGetLtvCohorts200ResponseCohortsInnerRevenue instantiates a new GetLtvCohorts200ResponseCohortsInnerRevenue object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetLtvCohorts200ResponseCohortsInnerRevenue) ToMap() (map[string]interfa
 	if !IsNil(o.M12) {
 		toSerialize["m12"] = o.M12
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLtvCohorts200ResponseCohortsInnerRevenue) UnmarshalJSON(data []byte) (err error) {
+	varGetLtvCohorts200ResponseCohortsInnerRevenue := _GetLtvCohorts200ResponseCohortsInnerRevenue{}
+
+	err = json.Unmarshal(data, &varGetLtvCohorts200ResponseCohortsInnerRevenue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLtvCohorts200ResponseCohortsInnerRevenue(varGetLtvCohorts200ResponseCohortsInnerRevenue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "m0")
+		delete(additionalProperties, "m1")
+		delete(additionalProperties, "m3")
+		delete(additionalProperties, "m6")
+		delete(additionalProperties, "m12")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLtvCohorts200ResponseCohortsInnerRevenue struct {

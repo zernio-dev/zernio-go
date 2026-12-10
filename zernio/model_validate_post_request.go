@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type ValidatePostRequest struct {
 	// Target platforms (same format as POST /v1/posts)
 	Platforms []ValidatePostRequestPlatformsInner `json:"platforms"`
 	// Root media items shared across platforms
-	MediaItems []MediaItem `json:"mediaItems,omitempty"`
+	MediaItems           []MediaItem `json:"mediaItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValidatePostRequest ValidatePostRequest
@@ -155,6 +155,11 @@ func (o ValidatePostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MediaItems) {
 		toSerialize["mediaItems"] = o.MediaItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *ValidatePostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varValidatePostRequest := _ValidatePostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValidatePostRequest)
+	err = json.Unmarshal(data, &varValidatePostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValidatePostRequest(varValidatePostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "mediaItems")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

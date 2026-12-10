@@ -20,9 +20,12 @@ var _ MappedNullable = &DeleteInboxComment200Response{}
 
 // DeleteInboxComment200Response struct for DeleteInboxComment200Response
 type DeleteInboxComment200Response struct {
-	Success *bool                          `json:"success,omitempty"`
-	Data    *DeleteAccountGroup200Response `json:"data,omitempty"`
+	Success              *bool                          `json:"success,omitempty"`
+	Data                 *DeleteAccountGroup200Response `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteInboxComment200Response DeleteInboxComment200Response
 
 // NewDeleteInboxComment200Response instantiates a new DeleteInboxComment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o DeleteInboxComment200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteInboxComment200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteInboxComment200Response := _DeleteInboxComment200Response{}
+
+	err = json.Unmarshal(data, &varDeleteInboxComment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteInboxComment200Response(varDeleteInboxComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteInboxComment200Response struct {

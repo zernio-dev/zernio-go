@@ -20,9 +20,12 @@ var _ MappedNullable = &CommerceDiscountValueOneOf{}
 
 // CommerceDiscountValueOneOf struct for CommerceDiscountValueOneOf
 type CommerceDiscountValueOneOf struct {
-	Type       *string  `json:"type,omitempty"`
-	Percentage *float32 `json:"percentage,omitempty"`
+	Type                 *string  `json:"type,omitempty"`
+	Percentage           *float32 `json:"percentage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceDiscountValueOneOf CommerceDiscountValueOneOf
 
 // NewCommerceDiscountValueOneOf instantiates a new CommerceDiscountValueOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CommerceDiscountValueOneOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Percentage) {
 		toSerialize["percentage"] = o.Percentage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceDiscountValueOneOf) UnmarshalJSON(data []byte) (err error) {
+	varCommerceDiscountValueOneOf := _CommerceDiscountValueOneOf{}
+
+	err = json.Unmarshal(data, &varCommerceDiscountValueOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceDiscountValueOneOf(varCommerceDiscountValueOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "percentage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceDiscountValueOneOf struct {

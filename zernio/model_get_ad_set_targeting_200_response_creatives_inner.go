@@ -23,9 +23,12 @@ type GetAdSetTargeting200ResponseCreativesInner struct {
 	// The LinkedIn creative id, accepted as {adId}.
 	PlatformAdId *string `json:"platformAdId,omitempty"`
 	// LinkedIn's intendedStatus, e.g. ACTIVE, PAUSED, DRAFT.
-	Status   NullableString                                      `json:"status,omitempty"`
-	Creative *GetAdSetTargeting200ResponseCreativesInnerCreative `json:"creative,omitempty"`
+	Status               NullableString                                      `json:"status,omitempty"`
+	Creative             *GetAdSetTargeting200ResponseCreativesInnerCreative `json:"creative,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdSetTargeting200ResponseCreativesInner GetAdSetTargeting200ResponseCreativesInner
 
 // NewGetAdSetTargeting200ResponseCreativesInner instantiates a new GetAdSetTargeting200ResponseCreativesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o GetAdSetTargeting200ResponseCreativesInner) ToMap() (map[string]interfac
 	if !IsNil(o.Creative) {
 		toSerialize["creative"] = o.Creative
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdSetTargeting200ResponseCreativesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdSetTargeting200ResponseCreativesInner := _GetAdSetTargeting200ResponseCreativesInner{}
+
+	err = json.Unmarshal(data, &varGetAdSetTargeting200ResponseCreativesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdSetTargeting200ResponseCreativesInner(varGetAdSetTargeting200ResponseCreativesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "creative")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdSetTargeting200ResponseCreativesInner struct {

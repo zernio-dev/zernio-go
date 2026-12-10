@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type ManagedConversions struct {
 	// With `connected`, only right after connecting: events the network refused while the others connected. Set them up from Conversions.
 	MissedEvents []ManagedConversionsMissedEventsInner `json:"missedEvents,omitempty"`
 	// With `not_connected`: why.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedConversions ManagedConversions
@@ -228,6 +228,11 @@ func (o ManagedConversions) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -255,15 +260,24 @@ func (o *ManagedConversions) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedConversions := _ManagedConversions{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedConversions)
+	err = json.Unmarshal(data, &varManagedConversions)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedConversions(varManagedConversions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "automatic")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "missedEvents")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

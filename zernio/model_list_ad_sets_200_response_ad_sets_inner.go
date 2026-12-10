@@ -54,8 +54,11 @@ type ListAdSets200ResponseAdSetsInner struct {
 	// TikTok only, only with `live=true` and only on rows read live. A fixed subset of TikTok's adgroup/get record, not the whole record (snake_case, with TikTok's own names, enums and values). A field TikTok does not return is absent.  **Fields**: adgroup_id, campaign_id, operation_status, optimization_goal, optimization_event, billing_event, bid_type, bid_price, budget, budget_mode, pacing, schedule_type, schedule_start_time, schedule_end_time, dayparting, placement_type, placements, location_ids, age_groups, gender, languages, interest_category_ids, interest_keyword_ids, actions, audience_ids, excluded_audience_ids, operating_systems, frequency, frequency_schedule, smart_audience_enabled, smart_interest_behavior_enabled.  Plus advertiser_currency and advertiser_timezone from TikTok's advertiser/info.  - schedule_start_time and schedule_end_time are UTC wall clocks (YYYY-MM-DD HH:MM:SS). - location_ids holds TikTok's native location ids (GeoNames ids for countries). GET /v1/ads/targeting/search?dimension=geo returns them as `platformId` on country results.
 	NativeSettings map[string]interface{} `json:"nativeSettings,omitempty"`
 	// Only with `live=true`. When `nativeSettings` was read from the platform. Null on every row whose native settings were not read now (row past the cap, failed read, or a platform without a native read).
-	ConfigReadAt NullableTime `json:"configReadAt,omitempty"`
+	ConfigReadAt         NullableTime `json:"configReadAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdSets200ResponseAdSetsInner ListAdSets200ResponseAdSetsInner
 
 // NewListAdSets200ResponseAdSetsInner instantiates a new ListAdSets200ResponseAdSetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -1043,7 +1046,55 @@ func (o ListAdSets200ResponseAdSetsInner) ToMap() (map[string]interface{}, error
 	if o.ConfigReadAt.IsSet() {
 		toSerialize["configReadAt"] = o.ConfigReadAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdSets200ResponseAdSetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdSets200ResponseAdSetsInner := _ListAdSets200ResponseAdSetsInner{}
+
+	err = json.Unmarshal(data, &varListAdSets200ResponseAdSetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdSets200ResponseAdSetsInner(varListAdSets200ResponseAdSetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformAdSetStatus")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "isExternal")
+		delete(additionalProperties, "platformCreatedAt")
+		delete(additionalProperties, "statusReadAt")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "billingEvent")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "nativeSettings")
+		delete(additionalProperties, "configReadAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdSets200ResponseAdSetsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationTestDecisionPlannedStepsInner{}
 
 // AutomationTestDecisionPlannedStepsInner struct for AutomationTestDecisionPlannedStepsInner
 type AutomationTestDecisionPlannedStepsInner struct {
-	Type    string `json:"type"`
-	Summary string `json:"summary"`
+	Type                 string `json:"type"`
+	Summary              string `json:"summary"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTestDecisionPlannedStepsInner AutomationTestDecisionPlannedStepsInner
@@ -107,6 +107,11 @@ func (o AutomationTestDecisionPlannedStepsInner) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["summary"] = o.Summary
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AutomationTestDecisionPlannedStepsInner) UnmarshalJSON(data []byte) (er
 
 	varAutomationTestDecisionPlannedStepsInner := _AutomationTestDecisionPlannedStepsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTestDecisionPlannedStepsInner)
+	err = json.Unmarshal(data, &varAutomationTestDecisionPlannedStepsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTestDecisionPlannedStepsInner(varAutomationTestDecisionPlannedStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "summary")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

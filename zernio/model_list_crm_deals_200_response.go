@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListCrmDeals200Response{}
 type ListCrmDeals200Response struct {
 	Deals []CrmDeal `json:"deals"`
 	// Pass back as `cursor` for the next page; null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCrmDeals200Response ListCrmDeals200Response
@@ -110,6 +110,11 @@ func (o ListCrmDeals200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["deals"] = o.Deals
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ListCrmDeals200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListCrmDeals200Response := _ListCrmDeals200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCrmDeals200Response)
+	err = json.Unmarshal(data, &varListCrmDeals200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCrmDeals200Response(varListCrmDeals200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "deals")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

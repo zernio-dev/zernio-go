@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SelectFacebookPageRequestOneOfNot{}
 
 // SelectFacebookPageRequestOneOfNot struct for SelectFacebookPageRequestOneOfNot
 type SelectFacebookPageRequestOneOfNot struct {
-	SelectionToken interface{} `json:"selectionToken"`
+	SelectionToken       interface{} `json:"selectionToken"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectFacebookPageRequestOneOfNot SelectFacebookPageRequestOneOfNot
@@ -84,6 +84,11 @@ func (o SelectFacebookPageRequestOneOfNot) ToMap() (map[string]interface{}, erro
 	if o.SelectionToken != nil {
 		toSerialize["selectionToken"] = o.SelectionToken
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -111,15 +116,20 @@ func (o *SelectFacebookPageRequestOneOfNot) UnmarshalJSON(data []byte) (err erro
 
 	varSelectFacebookPageRequestOneOfNot := _SelectFacebookPageRequestOneOfNot{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectFacebookPageRequestOneOfNot)
+	err = json.Unmarshal(data, &varSelectFacebookPageRequestOneOfNot)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectFacebookPageRequestOneOfNot(varSelectFacebookPageRequestOneOfNot)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "selectionToken")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

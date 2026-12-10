@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type ReplaceCampaignNegativeKeywordsRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
 	Stage *bool `json:"stage,omitempty"`
 	// Optional and NOT authoritative: the resolved campaign's own platform decides 200 vs 501, never this hint.
-	Platform *string        `json:"platform,omitempty"`
-	Keywords []KeywordEntry `json:"keywords"`
+	Platform             *string        `json:"platform,omitempty"`
+	Keywords             []KeywordEntry `json:"keywords"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplaceCampaignNegativeKeywordsRequest ReplaceCampaignNegativeKeywordsRequest
@@ -154,6 +154,11 @@ func (o ReplaceCampaignNegativeKeywordsRequest) ToMap() (map[string]interface{},
 		toSerialize["platform"] = o.Platform
 	}
 	toSerialize["keywords"] = o.Keywords
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *ReplaceCampaignNegativeKeywordsRequest) UnmarshalJSON(data []byte) (err
 
 	varReplaceCampaignNegativeKeywordsRequest := _ReplaceCampaignNegativeKeywordsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplaceCampaignNegativeKeywordsRequest)
+	err = json.Unmarshal(data, &varReplaceCampaignNegativeKeywordsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplaceCampaignNegativeKeywordsRequest(varReplaceCampaignNegativeKeywordsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "keywords")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

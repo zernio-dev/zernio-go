@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,9 +27,10 @@ type ManagedMerchantCenter struct {
 	Status       string                            `json:"status"`
 	Verification ManagedMerchantCenterVerification `json:"verification"`
 	// Where Merchant Center reads the products.
-	FeedUrl   string                         `json:"feedUrl"`
-	LastError NullableString                 `json:"lastError"`
-	OneClick  *ManagedMerchantCenterOneClick `json:"oneClick,omitempty"`
+	FeedUrl              string                         `json:"feedUrl"`
+	LastError            NullableString                 `json:"lastError"`
+	OneClick             *ManagedMerchantCenterOneClick `json:"oneClick,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedMerchantCenter ManagedMerchantCenter
@@ -255,6 +255,11 @@ func (o ManagedMerchantCenter) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OneClick) {
 		toSerialize["oneClick"] = o.OneClick
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -287,15 +292,26 @@ func (o *ManagedMerchantCenter) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedMerchantCenter := _ManagedMerchantCenter{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedMerchantCenter)
+	err = json.Unmarshal(data, &varManagedMerchantCenter)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedMerchantCenter(varManagedMerchantCenter)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "merchantId")
+		delete(additionalProperties, "websiteUrl")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "verification")
+		delete(additionalProperties, "feedUrl")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "oneClick")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

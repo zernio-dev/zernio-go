@@ -23,8 +23,11 @@ type LinkedInAdsPlatformDataFollowerHeadline struct {
 	// LinkedIn preset id, not reviewed. Example GROW_YOUR_BUSINESS_INSIGHTS.
 	PreApproved *string `json:"preApproved,omitempty"`
 	// Free text, reviewed by LinkedIn.
-	Custom *string `json:"custom,omitempty"`
+	Custom               *string `json:"custom,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInAdsPlatformDataFollowerHeadline LinkedInAdsPlatformDataFollowerHeadline
 
 // NewLinkedInAdsPlatformDataFollowerHeadline instantiates a new LinkedInAdsPlatformDataFollowerHeadline object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o LinkedInAdsPlatformDataFollowerHeadline) ToMap() (map[string]interface{}
 	if !IsNil(o.Custom) {
 		toSerialize["custom"] = o.Custom
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInAdsPlatformDataFollowerHeadline) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInAdsPlatformDataFollowerHeadline := _LinkedInAdsPlatformDataFollowerHeadline{}
+
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataFollowerHeadline)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInAdsPlatformDataFollowerHeadline(varLinkedInAdsPlatformDataFollowerHeadline)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "preApproved")
+		delete(additionalProperties, "custom")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInAdsPlatformDataFollowerHeadline struct {

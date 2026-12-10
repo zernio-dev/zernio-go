@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,9 +31,10 @@ type WebhookPayloadCampaignSampleSample struct {
 	ShippingAddress CampaignSampleShippingAddress `json:"shippingAddress"`
 	Note            NullableString                `json:"note"`
 	// The 100%-off, single-use code, set from approval on.
-	DiscountCode  NullableString `json:"discountCode"`
-	TrackingUrl   NullableString `json:"trackingUrl"`
-	DeclineReason NullableString `json:"declineReason"`
+	DiscountCode         NullableString `json:"discountCode"`
+	TrackingUrl          NullableString `json:"trackingUrl"`
+	DeclineReason        NullableString `json:"declineReason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignSampleSample WebhookPayloadCampaignSampleSample
@@ -390,6 +390,11 @@ func (o WebhookPayloadCampaignSampleSample) ToMap() (map[string]interface{}, err
 	toSerialize["discountCode"] = o.DiscountCode.Get()
 	toSerialize["trackingUrl"] = o.TrackingUrl.Get()
 	toSerialize["declineReason"] = o.DeclineReason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -428,15 +433,31 @@ func (o *WebhookPayloadCampaignSampleSample) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadCampaignSampleSample := _WebhookPayloadCampaignSampleSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignSampleSample)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignSampleSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignSampleSample(varWebhookPayloadCampaignSampleSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "productTitle")
+		delete(additionalProperties, "variantTitle")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "discountCode")
+		delete(additionalProperties, "trackingUrl")
+		delete(additionalProperties, "declineReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

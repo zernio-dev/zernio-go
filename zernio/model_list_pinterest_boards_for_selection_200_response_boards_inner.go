@@ -27,8 +27,11 @@ type ListPinterestBoardsForSelection200ResponseBoardsInner struct {
 	// Board description
 	Description *string `json:"description,omitempty"`
 	// Board privacy setting
-	Privacy *string `json:"privacy,omitempty"`
+	Privacy              *string `json:"privacy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPinterestBoardsForSelection200ResponseBoardsInner ListPinterestBoardsForSelection200ResponseBoardsInner
 
 // NewListPinterestBoardsForSelection200ResponseBoardsInner instantiates a new ListPinterestBoardsForSelection200ResponseBoardsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o ListPinterestBoardsForSelection200ResponseBoardsInner) ToMap() (map[stri
 	if !IsNil(o.Privacy) {
 		toSerialize["privacy"] = o.Privacy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPinterestBoardsForSelection200ResponseBoardsInner) UnmarshalJSON(data []byte) (err error) {
+	varListPinterestBoardsForSelection200ResponseBoardsInner := _ListPinterestBoardsForSelection200ResponseBoardsInner{}
+
+	err = json.Unmarshal(data, &varListPinterestBoardsForSelection200ResponseBoardsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPinterestBoardsForSelection200ResponseBoardsInner(varListPinterestBoardsForSelection200ResponseBoardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "privacy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPinterestBoardsForSelection200ResponseBoardsInner struct {

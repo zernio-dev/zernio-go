@@ -25,8 +25,11 @@ type ListWorkflowExecutions200ResponsePagination struct {
 	Skip    *int32 `json:"skip,omitempty"`
 	HasMore *bool  `json:"hasMore,omitempty"`
 	// Pass as cursor for the next page; null on a short last page.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowExecutions200ResponsePagination ListWorkflowExecutions200ResponsePagination
 
 // NewListWorkflowExecutions200ResponsePagination instantiates a new ListWorkflowExecutions200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o ListWorkflowExecutions200ResponsePagination) ToMap() (map[string]interfa
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowExecutions200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowExecutions200ResponsePagination := _ListWorkflowExecutions200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varListWorkflowExecutions200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowExecutions200ResponsePagination(varListWorkflowExecutions200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "skip")
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowExecutions200ResponsePagination struct {

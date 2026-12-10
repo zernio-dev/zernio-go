@@ -37,7 +37,10 @@ type UpdateProfileRequest struct {
 	MaxDailyCallSpendUsd NullableFloat32 `json:"maxDailyCallSpendUsd,omitempty"`
 	// Caps minutes forwarded to a phone from this profile's numbers per rolling 24 hours, inside the team limits. Null clears it.
 	MaxForwardedMinutesPerDay NullableInt32 `json:"maxForwardedMinutesPerDay,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _UpdateProfileRequest UpdateProfileRequest
 
 // NewUpdateProfileRequest instantiates a new UpdateProfileRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -482,7 +485,42 @@ func (o UpdateProfileRequest) ToMap() (map[string]interface{}, error) {
 	if o.MaxForwardedMinutesPerDay.IsSet() {
 		toSerialize["maxForwardedMinutesPerDay"] = o.MaxForwardedMinutesPerDay.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateProfileRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateProfileRequest := _UpdateProfileRequest{}
+
+	err = json.Unmarshal(data, &varUpdateProfileRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateProfileRequest(varUpdateProfileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "isDefault")
+		delete(additionalProperties, "contentRetention")
+		delete(additionalProperties, "maxOutboundCallsPerHour")
+		delete(additionalProperties, "maxDailyCallSpendUsd")
+		delete(additionalProperties, "maxForwardedMinutesPerDay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateProfileRequest struct {

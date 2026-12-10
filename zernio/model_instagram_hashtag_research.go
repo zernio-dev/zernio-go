@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type InstagramHashtagResearch struct {
 	// Unique hashtags this account searched in the rolling 7-day window, this one included. Null when Meta does not report it.
 	RecentlySearchedCount NullableInt32 `json:"recentlySearchedCount"`
 	// Unique hashtags one Instagram account may search in a rolling 7 days.
-	WeeklySearchLimit int32 `json:"weeklySearchLimit"`
+	WeeklySearchLimit    int32 `json:"weeklySearchLimit"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramHashtagResearch InstagramHashtagResearch
@@ -194,6 +194,11 @@ func (o InstagramHashtagResearch) ToMap() (map[string]interface{}, error) {
 	toSerialize["recentMedia"] = o.RecentMedia
 	toSerialize["recentlySearchedCount"] = o.RecentlySearchedCount.Get()
 	toSerialize["weeklySearchLimit"] = o.WeeklySearchLimit
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -225,15 +230,24 @@ func (o *InstagramHashtagResearch) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramHashtagResearch := _InstagramHashtagResearch{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramHashtagResearch)
+	err = json.Unmarshal(data, &varInstagramHashtagResearch)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramHashtagResearch(varInstagramHashtagResearch)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hashtag")
+		delete(additionalProperties, "topMedia")
+		delete(additionalProperties, "recentMedia")
+		delete(additionalProperties, "recentlySearchedCount")
+		delete(additionalProperties, "weeklySearchLimit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

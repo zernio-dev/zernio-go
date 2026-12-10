@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type AdRuleEvaluation struct {
 	// Every delivering campaign, ad set or ad in scope, or every serving keyword and listed search term (for an `activate` rule, the rule-paused objects it may reactivate).
 	Objects []AdRuleObjectEvaluation `json:"objects"`
 	// Each group's totals, for a rule with groups. Null otherwise.
-	Groups []AdRuleEvaluationGroupsInner `json:"groups,omitempty"`
+	Groups               []AdRuleEvaluationGroupsInner `json:"groups,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleEvaluation AdRuleEvaluation
@@ -336,6 +336,11 @@ func (o AdRuleEvaluation) ToMap() (map[string]interface{}, error) {
 	if o.Groups != nil {
 		toSerialize["groups"] = o.Groups
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -369,15 +374,28 @@ func (o *AdRuleEvaluation) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleEvaluation := _AdRuleEvaluation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleEvaluation)
+	err = json.Unmarshal(data, &varAdRuleEvaluation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleEvaluation(varAdRuleEvaluation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "evaluatedAt")
+		delete(additionalProperties, "today")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "timezoneAssumed")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "hourlyThrough")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "objects")
+		delete(additionalProperties, "groups")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

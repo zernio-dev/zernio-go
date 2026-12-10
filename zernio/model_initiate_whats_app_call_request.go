@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,6 +33,7 @@ type InitiateWhatsAppCallRequest struct {
 	RecordOverride *bool   `json:"recordOverride,omitempty"`
 	// Accepted for forward compatibility. Not currently echoed back in webhook payloads (SIP-first flow does not pass through Meta's Graph API where Meta would echo this).
 	BizOpaqueCallbackData *string `json:"biz_opaque_callback_data,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _InitiateWhatsAppCallRequest InitiateWhatsAppCallRequest
@@ -292,6 +292,11 @@ func (o InitiateWhatsAppCallRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BizOpaqueCallbackData) {
 		toSerialize["biz_opaque_callback_data"] = o.BizOpaqueCallbackData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -320,15 +325,26 @@ func (o *InitiateWhatsAppCallRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varInitiateWhatsAppCallRequest := _InitiateWhatsAppCallRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInitiateWhatsAppCallRequest)
+	err = json.Unmarshal(data, &varInitiateWhatsAppCallRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InitiateWhatsAppCallRequest(varInitiateWhatsAppCallRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "bodyText")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "recordOverride")
+		delete(additionalProperties, "biz_opaque_callback_data")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

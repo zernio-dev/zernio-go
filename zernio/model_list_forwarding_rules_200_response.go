@@ -20,8 +20,11 @@ var _ MappedNullable = &ListForwardingRules200Response{}
 
 // ListForwardingRules200Response struct for ListForwardingRules200Response
 type ListForwardingRules200Response struct {
-	ForwardingRules []ForwardingRule `json:"forwardingRules,omitempty"`
+	ForwardingRules      []ForwardingRule `json:"forwardingRules,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListForwardingRules200Response ListForwardingRules200Response
 
 // NewListForwardingRules200Response instantiates a new ListForwardingRules200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListForwardingRules200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.ForwardingRules) {
 		toSerialize["forwardingRules"] = o.ForwardingRules
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListForwardingRules200Response) UnmarshalJSON(data []byte) (err error) {
+	varListForwardingRules200Response := _ListForwardingRules200Response{}
+
+	err = json.Unmarshal(data, &varListForwardingRules200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListForwardingRules200Response(varListForwardingRules200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "forwardingRules")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListForwardingRules200Response struct {

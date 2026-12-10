@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type BatchGetGoogleBusinessReviewsRequest struct {
 	// Pagination token from previous response
 	PageToken *string `json:"pageToken,omitempty"`
 	// Sort order requested from Google. Defaults to 'updateTime desc' (newest first), which allows early-stopping pagination once results cross your date window.
-	OrderBy *string `json:"orderBy,omitempty"`
+	OrderBy              *string `json:"orderBy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BatchGetGoogleBusinessReviewsRequest BatchGetGoogleBusinessReviewsRequest
@@ -200,6 +200,11 @@ func (o BatchGetGoogleBusinessReviewsRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.OrderBy) {
 		toSerialize["orderBy"] = o.OrderBy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -227,15 +232,23 @@ func (o *BatchGetGoogleBusinessReviewsRequest) UnmarshalJSON(data []byte) (err e
 
 	varBatchGetGoogleBusinessReviewsRequest := _BatchGetGoogleBusinessReviewsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBatchGetGoogleBusinessReviewsRequest)
+	err = json.Unmarshal(data, &varBatchGetGoogleBusinessReviewsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BatchGetGoogleBusinessReviewsRequest(varBatchGetGoogleBusinessReviewsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locationNames")
+		delete(additionalProperties, "pageSize")
+		delete(additionalProperties, "pageToken")
+		delete(additionalProperties, "orderBy")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

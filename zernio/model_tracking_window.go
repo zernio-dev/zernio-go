@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,9 +35,10 @@ type TrackingWindow struct {
 	// When the closing read ran. Null until then.
 	FinalReadAt NullableTime `json:"finalReadAt"`
 	// How the window closed. Null while it is open.
-	CompletionReason NullableString       `json:"completionReason"`
-	RequestedBy      string               `json:"requestedBy"`
-	Latest           TrackingWindowLatest `json:"latest"`
+	CompletionReason     NullableString       `json:"completionReason"`
+	RequestedBy          string               `json:"requestedBy"`
+	Latest               TrackingWindowLatest `json:"latest"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingWindow TrackingWindow
@@ -386,6 +386,11 @@ func (o TrackingWindow) ToMap() (map[string]interface{}, error) {
 	toSerialize["completionReason"] = o.CompletionReason.Get()
 	toSerialize["requestedBy"] = o.RequestedBy
 	toSerialize["latest"] = o.Latest
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -424,15 +429,31 @@ func (o *TrackingWindow) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingWindow := _TrackingWindow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingWindow)
+	err = json.Unmarshal(data, &varTrackingWindow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingWindow(varTrackingWindow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "finalReadAt")
+		delete(additionalProperties, "completionReason")
+		delete(additionalProperties, "requestedBy")
+		delete(additionalProperties, "latest")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

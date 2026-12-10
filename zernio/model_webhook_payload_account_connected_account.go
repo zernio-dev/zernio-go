@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type WebhookPayloadAccountConnectedAccount struct {
 	// Present and true when a reconnect restored an existing account in place, keeping its accountId.
 	Reconnected *bool `json:"reconnected,omitempty"`
 	// The IMAP account this connection replaces, when a reconnected mailbox moved to Google or Microsoft. That account is retired at the same time, with account.disconnected and reasonCode replaced.
-	ReplacedAccountId *string `json:"replacedAccountId,omitempty"`
+	ReplacedAccountId    *string `json:"replacedAccountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountConnectedAccount WebhookPayloadAccountConnectedAccount
@@ -273,6 +273,11 @@ func (o WebhookPayloadAccountConnectedAccount) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ReplacedAccountId) {
 		toSerialize["replacedAccountId"] = o.ReplacedAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -303,15 +308,26 @@ func (o *WebhookPayloadAccountConnectedAccount) UnmarshalJSON(data []byte) (err 
 
 	varWebhookPayloadAccountConnectedAccount := _WebhookPayloadAccountConnectedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountConnectedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountConnectedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountConnectedAccount(varWebhookPayloadAccountConnectedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "reconnected")
+		delete(additionalProperties, "replacedAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

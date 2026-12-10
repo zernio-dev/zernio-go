@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreatorCampaignPayTerms struct {
 	// `open`: any change. `increase_only`: a creator joined, so only changes that pay creators more. `locked`: none.
 	State string `json:"state"`
 	// `joined` with `increase_only`. `started`, `earned` or `closed` with `locked`. Null while `open`.
-	Reason NullableString `json:"reason"`
+	Reason               NullableString `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignPayTerms CreatorCampaignPayTerms
@@ -111,6 +111,11 @@ func (o CreatorCampaignPayTerms) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["state"] = o.State
 	toSerialize["reason"] = o.Reason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -139,15 +144,21 @@ func (o *CreatorCampaignPayTerms) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignPayTerms := _CreatorCampaignPayTerms{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignPayTerms)
+	err = json.Unmarshal(data, &varCreatorCampaignPayTerms)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignPayTerms(varCreatorCampaignPayTerms)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

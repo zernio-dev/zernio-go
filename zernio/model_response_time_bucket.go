@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ResponseTimeBucket struct {
 	Label        string `json:"label"`
 	LowerSeconds int32  `json:"lowerSeconds"`
 	// null for the open-ended last bucket.
-	UpperSeconds NullableInt32 `json:"upperSeconds"`
+	UpperSeconds         NullableInt32 `json:"upperSeconds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ResponseTimeBucket ResponseTimeBucket
@@ -137,6 +137,11 @@ func (o ResponseTimeBucket) ToMap() (map[string]interface{}, error) {
 	toSerialize["label"] = o.Label
 	toSerialize["lowerSeconds"] = o.LowerSeconds
 	toSerialize["upperSeconds"] = o.UpperSeconds.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *ResponseTimeBucket) UnmarshalJSON(data []byte) (err error) {
 
 	varResponseTimeBucket := _ResponseTimeBucket{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varResponseTimeBucket)
+	err = json.Unmarshal(data, &varResponseTimeBucket)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ResponseTimeBucket(varResponseTimeBucket)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "lowerSeconds")
+		delete(additionalProperties, "upperSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

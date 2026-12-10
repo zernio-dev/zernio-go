@@ -30,8 +30,11 @@ type AdScheduleWindow struct {
 	EndHour   *int32 `json:"endHour,omitempty"`
 	EndMinute *int32 `json:"endMinute,omitempty"`
 	// Bid adjustment for this window, 0.1-10.0. Null when the window runs at the campaign bid.
-	BidModifier NullableFloat32 `json:"bidModifier,omitempty"`
+	BidModifier          NullableFloat32 `json:"bidModifier,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdScheduleWindow AdScheduleWindow
 
 // NewAdScheduleWindow instantiates a new AdScheduleWindow object
 // This constructor will assign default values to properties that have it defined,
@@ -351,7 +354,40 @@ func (o AdScheduleWindow) ToMap() (map[string]interface{}, error) {
 	if o.BidModifier.IsSet() {
 		toSerialize["bidModifier"] = o.BidModifier.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdScheduleWindow) UnmarshalJSON(data []byte) (err error) {
+	varAdScheduleWindow := _AdScheduleWindow{}
+
+	err = json.Unmarshal(data, &varAdScheduleWindow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdScheduleWindow(varAdScheduleWindow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "criterionId")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "startHour")
+		delete(additionalProperties, "startMinute")
+		delete(additionalProperties, "endHour")
+		delete(additionalProperties, "endMinute")
+		delete(additionalProperties, "bidModifier")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdScheduleWindow struct {

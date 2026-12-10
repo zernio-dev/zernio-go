@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CtwaAdRequestBodyRegionsInner{}
 
 // CtwaAdRequestBodyRegionsInner struct for CtwaAdRequestBodyRegionsInner
 type CtwaAdRequestBodyRegionsInner struct {
-	Key string `json:"key"`
+	Key                  string `json:"key"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaAdRequestBodyRegionsInner CtwaAdRequestBodyRegionsInner
@@ -80,6 +80,11 @@ func (o CtwaAdRequestBodyRegionsInner) MarshalJSON() ([]byte, error) {
 func (o CtwaAdRequestBodyRegionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["key"] = o.Key
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CtwaAdRequestBodyRegionsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varCtwaAdRequestBodyRegionsInner := _CtwaAdRequestBodyRegionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBodyRegionsInner)
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyRegionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBodyRegionsInner(varCtwaAdRequestBodyRegionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

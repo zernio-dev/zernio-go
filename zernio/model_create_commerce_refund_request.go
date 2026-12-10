@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type CreateCommerceRefundRequest struct {
 	// Email the buyer about the refund.
 	NotifyCustomer *bool `json:"notifyCustomer,omitempty"`
 	// Return the refund the platform would make, without refunding anything.
-	ValidateOnly *bool `json:"validateOnly,omitempty"`
+	ValidateOnly         *bool `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceRefundRequest CreateCommerceRefundRequest
@@ -346,6 +346,11 @@ func (o CreateCommerceRefundRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -373,15 +378,27 @@ func (o *CreateCommerceRefundRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCommerceRefundRequest := _CreateCommerceRefundRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceRefundRequest)
+	err = json.Unmarshal(data, &varCreateCommerceRefundRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceRefundRequest(varCreateCommerceRefundRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "shipping")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "notifyCustomer")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

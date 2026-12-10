@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type GetAdTree202Response struct {
 	// The `depth` this answer was built at (the request's, or `ad` by default). At `campaign` every `adSets[]` is empty and at `adset` every `ads[]` is empty, while the counts still count them.
 	Depth *string `json:"depth,omitempty"`
 	// Only when `depth` cut a level: what was left out and the `depth` that returns it, for example `adSets omitted at depth=campaign; pass depth=adset for ad sets or depth=ad for ad sets and ads.`
-	DepthNote *string `json:"depthNote,omitempty"`
+	DepthNote            *string `json:"depthNote,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdTree202Response GetAdTree202Response
@@ -338,6 +338,11 @@ func (o GetAdTree202Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DepthNote) {
 		toSerialize["depthNote"] = o.DepthNote
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -365,15 +370,27 @@ func (o *GetAdTree202Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdTree202Response := _GetAdTree202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdTree202Response)
+	err = json.Unmarshal(data, &varGetAdTree202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdTree202Response(varGetAdTree202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaigns")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "previousRange")
+		delete(additionalProperties, "resultMetrics")
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "depth")
+		delete(additionalProperties, "depthNote")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

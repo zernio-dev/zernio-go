@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ListAdAccountRuleAlerts200Response{}
 
 // ListAdAccountRuleAlerts200Response struct for ListAdAccountRuleAlerts200Response
 type ListAdAccountRuleAlerts200Response struct {
-	Alerts     []ListAdAccountRuleAlerts200ResponseAlertsInner `json:"alerts"`
-	NextCursor NullableString                                  `json:"nextCursor"`
+	Alerts               []ListAdAccountRuleAlerts200ResponseAlertsInner `json:"alerts"`
+	NextCursor           NullableString                                  `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdAccountRuleAlerts200Response ListAdAccountRuleAlerts200Response
@@ -109,6 +109,11 @@ func (o ListAdAccountRuleAlerts200Response) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["alerts"] = o.Alerts
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *ListAdAccountRuleAlerts200Response) UnmarshalJSON(data []byte) (err err
 
 	varListAdAccountRuleAlerts200Response := _ListAdAccountRuleAlerts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdAccountRuleAlerts200Response)
+	err = json.Unmarshal(data, &varListAdAccountRuleAlerts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdAccountRuleAlerts200Response(varListAdAccountRuleAlerts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "alerts")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

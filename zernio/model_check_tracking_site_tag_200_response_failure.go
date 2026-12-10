@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CheckTrackingSiteTag200ResponseFailure struct {
 	// The HTTP status for `status`.
 	Status NullableInt32 `json:"status"`
 	// The host the page redirects to for `off-site-redirect`.
-	RedirectHost NullableString `json:"redirectHost"`
+	RedirectHost         NullableString `json:"redirectHost"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CheckTrackingSiteTag200ResponseFailure CheckTrackingSiteTag200ResponseFailure
@@ -141,6 +141,11 @@ func (o CheckTrackingSiteTag200ResponseFailure) ToMap() (map[string]interface{},
 	toSerialize["reason"] = o.Reason
 	toSerialize["status"] = o.Status.Get()
 	toSerialize["redirectHost"] = o.RedirectHost.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -170,15 +175,22 @@ func (o *CheckTrackingSiteTag200ResponseFailure) UnmarshalJSON(data []byte) (err
 
 	varCheckTrackingSiteTag200ResponseFailure := _CheckTrackingSiteTag200ResponseFailure{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCheckTrackingSiteTag200ResponseFailure)
+	err = json.Unmarshal(data, &varCheckTrackingSiteTag200ResponseFailure)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CheckTrackingSiteTag200ResponseFailure(varCheckTrackingSiteTag200ResponseFailure)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "redirectHost")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

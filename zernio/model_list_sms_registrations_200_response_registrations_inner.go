@@ -54,9 +54,12 @@ type ListSmsRegistrations200ResponseRegistrationsInner struct {
 	// The same change request as points, when the reviewer wrote it that way; null otherwise.
 	ReviewRequest NullableSmsRegistrationReviewRequest `json:"reviewRequest,omitempty"`
 	// Carrier-assigned brand trust score; drives throughput.
-	TrustScore NullableFloat32                                              `json:"trustScore,omitempty"`
-	Throughput *ListSmsRegistrations200ResponseRegistrationsInnerThroughput `json:"throughput,omitempty"`
+	TrustScore           NullableFloat32                                              `json:"trustScore,omitempty"`
+	Throughput           *ListSmsRegistrations200ResponseRegistrationsInnerThroughput `json:"throughput,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsRegistrations200ResponseRegistrationsInner ListSmsRegistrations200ResponseRegistrationsInner
 
 // NewListSmsRegistrations200ResponseRegistrationsInner instantiates a new ListSmsRegistrations200ResponseRegistrationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -930,7 +933,53 @@ func (o ListSmsRegistrations200ResponseRegistrationsInner) ToMap() (map[string]i
 	if !IsNil(o.Throughput) {
 		toSerialize["throughput"] = o.Throughput
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsRegistrations200ResponseRegistrationsInner) UnmarshalJSON(data []byte) (err error) {
+	varListSmsRegistrations200ResponseRegistrationsInner := _ListSmsRegistrations200ResponseRegistrationsInner{}
+
+	err = json.Unmarshal(data, &varListSmsRegistrations200ResponseRegistrationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsRegistrations200ResponseRegistrationsInner(varListSmsRegistrations200ResponseRegistrationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "registrationType")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "brandStatus")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "brandId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "tfActionRequiredAt")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "awaitingOtp")
+		delete(additionalProperties, "adminReviewNote")
+		delete(additionalProperties, "lastResponseAt")
+		delete(additionalProperties, "previouslyRejected")
+		delete(additionalProperties, "lastRejectedAt")
+		delete(additionalProperties, "rejectedBeforeSubmission")
+		delete(additionalProperties, "otpExpired")
+		delete(additionalProperties, "reviewRequest")
+		delete(additionalProperties, "trustScore")
+		delete(additionalProperties, "throughput")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsRegistrations200ResponseRegistrationsInner struct {

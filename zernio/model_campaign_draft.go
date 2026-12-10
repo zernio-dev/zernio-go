@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -44,7 +43,8 @@ type CampaignDraft struct {
 	// Review comments on this version, in video order.
 	Comments []CampaignDraftCommentsInner `json:"comments"`
 	// The live post submitted for this draft, once the creator published it.
-	SubmissionId NullableString `json:"submissionId"`
+	SubmissionId         NullableString `json:"submissionId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignDraft CampaignDraft
@@ -500,6 +500,11 @@ func (o CampaignDraft) ToMap() (map[string]interface{}, error) {
 	toSerialize["submittedAt"] = o.SubmittedAt
 	toSerialize["comments"] = o.Comments
 	toSerialize["submissionId"] = o.SubmissionId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -542,15 +547,35 @@ func (o *CampaignDraft) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignDraft := _CampaignDraft{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignDraft)
+	err = json.Unmarshal(data, &varCampaignDraft)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignDraft(varCampaignDraft)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "chainId")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "revisionOf")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reviewNote")
+		delete(additionalProperties, "reviewedAt")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "submissionId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,10 +21,13 @@ var _ MappedNullable = &OnWhatsAppNumberActionRequiredRequestRequirementsInner{}
 // OnWhatsAppNumberActionRequiredRequestRequirementsInner struct for OnWhatsAppNumberActionRequiredRequestRequirementsInner
 type OnWhatsAppNumberActionRequiredRequestRequirementsInner struct {
 	// Same id as fields[].requirementId on the remediation endpoint.
-	RequirementId *string `json:"requirementId,omitempty"`
-	Label         *string `json:"label,omitempty"`
-	Status        *string `json:"status,omitempty"`
+	RequirementId        *string `json:"requirementId,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnWhatsAppNumberActionRequiredRequestRequirementsInner OnWhatsAppNumberActionRequiredRequestRequirementsInner
 
 // NewOnWhatsAppNumberActionRequiredRequestRequirementsInner instantiates a new OnWhatsAppNumberActionRequiredRequestRequirementsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o OnWhatsAppNumberActionRequiredRequestRequirementsInner) ToMap() (map[str
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnWhatsAppNumberActionRequiredRequestRequirementsInner) UnmarshalJSON(data []byte) (err error) {
+	varOnWhatsAppNumberActionRequiredRequestRequirementsInner := _OnWhatsAppNumberActionRequiredRequestRequirementsInner{}
+
+	err = json.Unmarshal(data, &varOnWhatsAppNumberActionRequiredRequestRequirementsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnWhatsAppNumberActionRequiredRequestRequirementsInner(varOnWhatsAppNumberActionRequiredRequestRequirementsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnWhatsAppNumberActionRequiredRequestRequirementsInner struct {

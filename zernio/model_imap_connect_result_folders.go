@@ -20,12 +20,15 @@ var _ MappedNullable = &ImapConnectResultFolders{}
 
 // ImapConnectResultFolders The special folders found: SPECIAL-USE first, then localized names.
 type ImapConnectResultFolders struct {
-	Sent    *string `json:"sent,omitempty"`
-	Drafts  *string `json:"drafts,omitempty"`
-	Trash   *string `json:"trash,omitempty"`
-	Spam    *string `json:"spam,omitempty"`
-	Archive *string `json:"archive,omitempty"`
+	Sent                 *string `json:"sent,omitempty"`
+	Drafts               *string `json:"drafts,omitempty"`
+	Trash                *string `json:"trash,omitempty"`
+	Spam                 *string `json:"spam,omitempty"`
+	Archive              *string `json:"archive,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapConnectResultFolders ImapConnectResultFolders
 
 // NewImapConnectResultFolders instantiates a new ImapConnectResultFolders object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ImapConnectResultFolders) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Archive) {
 		toSerialize["archive"] = o.Archive
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapConnectResultFolders) UnmarshalJSON(data []byte) (err error) {
+	varImapConnectResultFolders := _ImapConnectResultFolders{}
+
+	err = json.Unmarshal(data, &varImapConnectResultFolders)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapConnectResultFolders(varImapConnectResultFolders)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "drafts")
+		delete(additionalProperties, "trash")
+		delete(additionalProperties, "spam")
+		delete(additionalProperties, "archive")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapConnectResultFolders struct {

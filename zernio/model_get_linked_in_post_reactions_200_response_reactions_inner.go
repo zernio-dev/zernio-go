@@ -24,10 +24,13 @@ type GetLinkedInPostReactions200ResponseReactionsInner struct {
 	// LinkedIn reaction enum (LIKE, PRAISE, EMPATHY, INTEREST, APPRECIATION, ENTERTAINMENT)
 	ReactionType *string `json:"reactionType,omitempty"`
 	// User-friendly label (Like, Celebrate, Love, Insightful, Support, Funny)
-	ReactionLabel *string                                                `json:"reactionLabel,omitempty"`
-	ReactedAt     *time.Time                                             `json:"reactedAt,omitempty"`
-	From          *GetLinkedInPostReactions200ResponseReactionsInnerFrom `json:"from,omitempty"`
+	ReactionLabel        *string                                                `json:"reactionLabel,omitempty"`
+	ReactedAt            *time.Time                                             `json:"reactedAt,omitempty"`
+	From                 *GetLinkedInPostReactions200ResponseReactionsInnerFrom `json:"from,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostReactions200ResponseReactionsInner GetLinkedInPostReactions200ResponseReactionsInner
 
 // NewGetLinkedInPostReactions200ResponseReactionsInner instantiates a new GetLinkedInPostReactions200ResponseReactionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o GetLinkedInPostReactions200ResponseReactionsInner) ToMap() (map[string]i
 	if !IsNil(o.From) {
 		toSerialize["from"] = o.From
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostReactions200ResponseReactionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostReactions200ResponseReactionsInner := _GetLinkedInPostReactions200ResponseReactionsInner{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostReactions200ResponseReactionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostReactions200ResponseReactionsInner(varGetLinkedInPostReactions200ResponseReactionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reactionType")
+		delete(additionalProperties, "reactionLabel")
+		delete(additionalProperties, "reactedAt")
+		delete(additionalProperties, "from")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostReactions200ResponseReactionsInner struct {

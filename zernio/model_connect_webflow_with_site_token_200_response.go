@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ConnectWebflowWithSiteToken200Response{}
 
 // ConnectWebflowWithSiteToken200Response struct for ConnectWebflowWithSiteToken200Response
 type ConnectWebflowWithSiteToken200Response struct {
-	Account ConnectWebflowWithSiteToken200ResponseAccount `json:"account"`
+	Account              ConnectWebflowWithSiteToken200ResponseAccount `json:"account"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWebflowWithSiteToken200Response ConnectWebflowWithSiteToken200Response
@@ -80,6 +80,11 @@ func (o ConnectWebflowWithSiteToken200Response) MarshalJSON() ([]byte, error) {
 func (o ConnectWebflowWithSiteToken200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["account"] = o.Account
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ConnectWebflowWithSiteToken200Response) UnmarshalJSON(data []byte) (err
 
 	varConnectWebflowWithSiteToken200Response := _ConnectWebflowWithSiteToken200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWebflowWithSiteToken200Response)
+	err = json.Unmarshal(data, &varConnectWebflowWithSiteToken200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWebflowWithSiteToken200Response(varConnectWebflowWithSiteToken200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

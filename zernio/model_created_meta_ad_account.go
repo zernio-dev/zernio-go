@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type CreatedMetaAdAccount struct {
 	// Payment setup instructions for the user.
 	NextSteps string `json:"nextSteps"`
 	// Recovery instructions if the account could not be attached to the connection.
-	Warnings []string `json:"warnings"`
+	Warnings             []string `json:"warnings"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatedMetaAdAccount CreatedMetaAdAccount
@@ -249,6 +249,11 @@ func (o CreatedMetaAdAccount) ToMap() (map[string]interface{}, error) {
 	toSerialize["adsManagerUrl"] = o.AdsManagerUrl
 	toSerialize["nextSteps"] = o.NextSteps
 	toSerialize["warnings"] = o.Warnings
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -282,15 +287,26 @@ func (o *CreatedMetaAdAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatedMetaAdAccount := _CreatedMetaAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatedMetaAdAccount)
+	err = json.Unmarshal(data, &varCreatedMetaAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatedMetaAdAccount(varCreatedMetaAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "connectionUpdated")
+		delete(additionalProperties, "paymentMethodRequired")
+		delete(additionalProperties, "adsManagerUrl")
+		delete(additionalProperties, "nextSteps")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

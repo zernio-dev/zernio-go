@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type XArticleTextRange struct {
 	// Exclusive end index in the block text. Must be greater than or equal to from_index and no greater than the block text length.
 	ToIndex int32 `json:"to_index"`
 	// Text represented by this metadata range.
-	Text string `json:"text"`
+	Text                 string `json:"text"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleTextRange XArticleTextRange
@@ -137,6 +137,11 @@ func (o XArticleTextRange) ToMap() (map[string]interface{}, error) {
 	toSerialize["from_index"] = o.FromIndex
 	toSerialize["to_index"] = o.ToIndex
 	toSerialize["text"] = o.Text
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *XArticleTextRange) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleTextRange := _XArticleTextRange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleTextRange)
+	err = json.Unmarshal(data, &varXArticleTextRange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleTextRange(varXArticleTextRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from_index")
+		delete(additionalProperties, "to_index")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

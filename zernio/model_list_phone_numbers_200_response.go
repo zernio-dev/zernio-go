@@ -24,9 +24,12 @@ type ListPhoneNumbers200Response struct {
 	// Connected (bring-your-own) WhatsApp numbers: your own WABA numbers linked via Embedded Signup. Not provisioned or billed by Zernio, so they are not in `numbers`; `accountId` is the social-account id used by the messaging and inbox endpoints. Included only on the default and `status=active` views.
 	Connected []ListPhoneNumbers200ResponseConnectedInner `json:"connected,omitempty"`
 	// iMessage phone senders (see /v1/imessage/senders/order). Hosted by the iMessage provider, not on your Telnyx numbers: SMS and Calls can never be enabled on them, and they bill as iMessage senders. `handle` is null until the carrier assigns the number at activation. Included only on the default and `status=active` views.
-	Imessage []ImessageSenderLifecycle           `json:"imessage,omitempty"`
-	Sandbox  *ListPhoneNumbers200ResponseSandbox `json:"sandbox,omitempty"`
+	Imessage             []ImessageSenderLifecycle           `json:"imessage,omitempty"`
+	Sandbox              *ListPhoneNumbers200ResponseSandbox `json:"sandbox,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumbers200Response ListPhoneNumbers200Response
 
 // NewListPhoneNumbers200Response instantiates a new ListPhoneNumbers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o ListPhoneNumbers200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Sandbox) {
 		toSerialize["sandbox"] = o.Sandbox
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumbers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumbers200Response := _ListPhoneNumbers200Response{}
+
+	err = json.Unmarshal(data, &varListPhoneNumbers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumbers200Response(varListPhoneNumbers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "connected")
+		delete(additionalProperties, "imessage")
+		delete(additionalProperties, "sandbox")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumbers200Response struct {

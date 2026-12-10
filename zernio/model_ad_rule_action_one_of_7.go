@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type AdRuleActionOneOf7 struct {
 	// At most this many objects changed in any 24 hours, across runs. Matches over the limit are skipped with `daily_limit_reached` and tried again later.
 	MaxChangesPerDay *int32 `json:"maxChangesPerDay,omitempty"`
 	// At most this many changes to one object by this rule, counted over the last 400 days. An object at the limit is left alone like one in cooldown.
-	MaxChangesPerObject *int32 `json:"maxChangesPerObject,omitempty"`
+	MaxChangesPerObject  *int32 `json:"maxChangesPerObject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActionOneOf7 AdRuleActionOneOf7
@@ -266,6 +266,11 @@ func (o AdRuleActionOneOf7) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxChangesPerObject) {
 		toSerialize["maxChangesPerObject"] = o.MaxChangesPerObject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -293,15 +298,25 @@ func (o *AdRuleActionOneOf7) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleActionOneOf7 := _AdRuleActionOneOf7{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActionOneOf7)
+	err = json.Unmarshal(data, &varAdRuleActionOneOf7)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActionOneOf7(varAdRuleActionOneOf7)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "add")
+		delete(additionalProperties, "at")
+		delete(additionalProperties, "remove")
+		delete(additionalProperties, "maxChangesPerDay")
+		delete(additionalProperties, "maxChangesPerObject")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

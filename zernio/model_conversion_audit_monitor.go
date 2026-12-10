@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -40,7 +39,8 @@ type ConversionAuditMonitor struct {
 	// When the next daily check is due.
 	NextCheckAt time.Time `json:"nextCheckAt"`
 	// When the last alert email went out.
-	LastAlertedAt NullableTime `json:"lastAlertedAt"`
+	LastAlertedAt        NullableTime `json:"lastAlertedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditMonitor ConversionAuditMonitor
@@ -340,6 +340,11 @@ func (o ConversionAuditMonitor) ToMap() (map[string]interface{}, error) {
 	toSerialize["lastCheckedAt"] = o.LastCheckedAt.Get()
 	toSerialize["nextCheckAt"] = o.NextCheckAt
 	toSerialize["lastAlertedAt"] = o.LastAlertedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -376,15 +381,29 @@ func (o *ConversionAuditMonitor) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionAuditMonitor := _ConversionAuditMonitor{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditMonitor)
+	err = json.Unmarshal(data, &varConversionAuditMonitor)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditMonitor(varConversionAuditMonitor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "reportUrl")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "grade")
+		delete(additionalProperties, "scoreHistory")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "lastCheckedAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "lastAlertedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

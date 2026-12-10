@@ -21,8 +21,11 @@ var _ MappedNullable = &ResendManagedAdsVerificationRequest{}
 // ResendManagedAdsVerificationRequest struct for ResendManagedAdsVerificationRequest
 type ResendManagedAdsVerificationRequest struct {
 	// Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.
-	EnrollmentId *string `json:"enrollmentId,omitempty"`
+	EnrollmentId         *string `json:"enrollmentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ResendManagedAdsVerificationRequest ResendManagedAdsVerificationRequest
 
 // NewResendManagedAdsVerificationRequest instantiates a new ResendManagedAdsVerificationRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o ResendManagedAdsVerificationRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.EnrollmentId) {
 		toSerialize["enrollmentId"] = o.EnrollmentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ResendManagedAdsVerificationRequest) UnmarshalJSON(data []byte) (err error) {
+	varResendManagedAdsVerificationRequest := _ResendManagedAdsVerificationRequest{}
+
+	err = json.Unmarshal(data, &varResendManagedAdsVerificationRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ResendManagedAdsVerificationRequest(varResendManagedAdsVerificationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enrollmentId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableResendManagedAdsVerificationRequest struct {

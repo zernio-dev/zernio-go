@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -38,7 +37,8 @@ type WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate struct {
 	// Present only when changeType is `scheduled`. The category that will take effect at `effectiveAt`.
 	ScheduledCategory *string `json:"scheduledCategory,omitempty"`
 	// Present only when changeType is `scheduled`. ISO-8601 timestamp when the scheduled category takes effect.
-	EffectiveAt *time.Time `json:"effectiveAt,omitempty"`
+	EffectiveAt          *time.Time `json:"effectiveAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate
@@ -305,6 +305,11 @@ func (o WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate) ToMap() (map[stri
 	if !IsNil(o.EffectiveAt) {
 		toSerialize["effectiveAt"] = o.EffectiveAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -336,15 +341,27 @@ func (o *WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate) UnmarshalJSON(da
 
 	varWebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate := _WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate(varWebhookPayloadWhatsAppTemplateCategoryUpdatedTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "templateId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "changeType")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "previousCategory")
+		delete(additionalProperties, "scheduledCategory")
+		delete(additionalProperties, "effectiveAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

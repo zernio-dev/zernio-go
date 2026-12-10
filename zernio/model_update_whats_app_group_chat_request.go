@@ -20,10 +20,13 @@ var _ MappedNullable = &UpdateWhatsAppGroupChatRequest{}
 
 // UpdateWhatsAppGroupChatRequest struct for UpdateWhatsAppGroupChatRequest
 type UpdateWhatsAppGroupChatRequest struct {
-	Subject          *string `json:"subject,omitempty"`
-	Description      *string `json:"description,omitempty"`
-	JoinApprovalMode *string `json:"joinApprovalMode,omitempty"`
+	Subject              *string `json:"subject,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	JoinApprovalMode     *string `json:"joinApprovalMode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWhatsAppGroupChatRequest UpdateWhatsAppGroupChatRequest
 
 // NewUpdateWhatsAppGroupChatRequest instantiates a new UpdateWhatsAppGroupChatRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UpdateWhatsAppGroupChatRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.JoinApprovalMode) {
 		toSerialize["joinApprovalMode"] = o.JoinApprovalMode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWhatsAppGroupChatRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWhatsAppGroupChatRequest := _UpdateWhatsAppGroupChatRequest{}
+
+	err = json.Unmarshal(data, &varUpdateWhatsAppGroupChatRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWhatsAppGroupChatRequest(varUpdateWhatsAppGroupChatRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "joinApprovalMode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWhatsAppGroupChatRequest struct {

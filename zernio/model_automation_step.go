@@ -125,253 +125,90 @@ func AutomationStepOneOf9AsAutomationStep(v *AutomationStepOneOf9) AutomationSte
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AutomationStep) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AutomationApprovalStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationApprovalStep)
-	if err == nil {
-		jsonAutomationApprovalStep, _ := json.Marshal(dst.AutomationApprovalStep)
-		if string(jsonAutomationApprovalStep) == "{}" { // empty struct
-			dst.AutomationApprovalStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationApprovalStep); err != nil {
-				dst.AutomationApprovalStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AutomationApprovalStep, validator.Validate),
+		fitVariant(data, &dst.AutomationNotifyStep, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf1, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf10, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf2, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf3, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf4, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf5, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf6, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf7, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf8, validator.Validate),
+		fitVariant(data, &dst.AutomationStepOneOf9, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AutomationApprovalStep = nil
 	}
-
-	// try to unmarshal data into AutomationNotifyStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationNotifyStep)
-	if err == nil {
-		jsonAutomationNotifyStep, _ := json.Marshal(dst.AutomationNotifyStep)
-		if string(jsonAutomationNotifyStep) == "{}" { // empty struct
-			dst.AutomationNotifyStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationNotifyStep); err != nil {
-				dst.AutomationNotifyStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationNotifyStep = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf)
-	if err == nil {
-		jsonAutomationStepOneOf, _ := json.Marshal(dst.AutomationStepOneOf)
-		if string(jsonAutomationStepOneOf) == "{}" { // empty struct
-			dst.AutomationStepOneOf = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf); err != nil {
-				dst.AutomationStepOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf1
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf1)
-	if err == nil {
-		jsonAutomationStepOneOf1, _ := json.Marshal(dst.AutomationStepOneOf1)
-		if string(jsonAutomationStepOneOf1) == "{}" { // empty struct
-			dst.AutomationStepOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf1); err != nil {
-				dst.AutomationStepOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf1 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf10
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf10)
-	if err == nil {
-		jsonAutomationStepOneOf10, _ := json.Marshal(dst.AutomationStepOneOf10)
-		if string(jsonAutomationStepOneOf10) == "{}" { // empty struct
-			dst.AutomationStepOneOf10 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf10); err != nil {
-				dst.AutomationStepOneOf10 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf10 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf2
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf2)
-	if err == nil {
-		jsonAutomationStepOneOf2, _ := json.Marshal(dst.AutomationStepOneOf2)
-		if string(jsonAutomationStepOneOf2) == "{}" { // empty struct
-			dst.AutomationStepOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf2); err != nil {
-				dst.AutomationStepOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf2 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf3
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf3)
-	if err == nil {
-		jsonAutomationStepOneOf3, _ := json.Marshal(dst.AutomationStepOneOf3)
-		if string(jsonAutomationStepOneOf3) == "{}" { // empty struct
-			dst.AutomationStepOneOf3 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf3); err != nil {
-				dst.AutomationStepOneOf3 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf3 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf4
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf4)
-	if err == nil {
-		jsonAutomationStepOneOf4, _ := json.Marshal(dst.AutomationStepOneOf4)
-		if string(jsonAutomationStepOneOf4) == "{}" { // empty struct
-			dst.AutomationStepOneOf4 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf4); err != nil {
-				dst.AutomationStepOneOf4 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf4 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf5
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf5)
-	if err == nil {
-		jsonAutomationStepOneOf5, _ := json.Marshal(dst.AutomationStepOneOf5)
-		if string(jsonAutomationStepOneOf5) == "{}" { // empty struct
-			dst.AutomationStepOneOf5 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf5); err != nil {
-				dst.AutomationStepOneOf5 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf5 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf6
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf6)
-	if err == nil {
-		jsonAutomationStepOneOf6, _ := json.Marshal(dst.AutomationStepOneOf6)
-		if string(jsonAutomationStepOneOf6) == "{}" { // empty struct
-			dst.AutomationStepOneOf6 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf6); err != nil {
-				dst.AutomationStepOneOf6 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf6 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf7
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf7)
-	if err == nil {
-		jsonAutomationStepOneOf7, _ := json.Marshal(dst.AutomationStepOneOf7)
-		if string(jsonAutomationStepOneOf7) == "{}" { // empty struct
-			dst.AutomationStepOneOf7 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf7); err != nil {
-				dst.AutomationStepOneOf7 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf7 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf8
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf8)
-	if err == nil {
-		jsonAutomationStepOneOf8, _ := json.Marshal(dst.AutomationStepOneOf8)
-		if string(jsonAutomationStepOneOf8) == "{}" { // empty struct
-			dst.AutomationStepOneOf8 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf8); err != nil {
-				dst.AutomationStepOneOf8 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf8 = nil
 	}
-
-	// try to unmarshal data into AutomationStepOneOf9
-	err = newStrictDecoder(data).Decode(&dst.AutomationStepOneOf9)
-	if err == nil {
-		jsonAutomationStepOneOf9, _ := json.Marshal(dst.AutomationStepOneOf9)
-		if string(jsonAutomationStepOneOf9) == "{}" { // empty struct
-			dst.AutomationStepOneOf9 = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStepOneOf9); err != nil {
-				dst.AutomationStepOneOf9 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStepOneOf9 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AutomationApprovalStep = nil
-		dst.AutomationNotifyStep = nil
-		dst.AutomationStepOneOf = nil
-		dst.AutomationStepOneOf1 = nil
-		dst.AutomationStepOneOf10 = nil
-		dst.AutomationStepOneOf2 = nil
-		dst.AutomationStepOneOf3 = nil
-		dst.AutomationStepOneOf4 = nil
-		dst.AutomationStepOneOf5 = nil
-		dst.AutomationStepOneOf6 = nil
-		dst.AutomationStepOneOf7 = nil
-		dst.AutomationStepOneOf8 = nil
-		dst.AutomationStepOneOf9 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AutomationStep)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AutomationStep)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

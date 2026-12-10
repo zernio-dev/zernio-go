@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type BusinessAgentBudget struct {
 	// Tokens count across the Business Manager, AI turns per conversation.
 	UnitType string `json:"unit_type"`
 	// Rolling window in the WABA timezone.
-	TimeWindow string `json:"time_window"`
-	MaxBudget  int32  `json:"max_budget"`
+	TimeWindow           string `json:"time_window"`
+	MaxBudget            int32  `json:"max_budget"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentBudget BusinessAgentBudget
@@ -173,6 +173,11 @@ func (o BusinessAgentBudget) ToMap() (map[string]interface{}, error) {
 	toSerialize["unit_type"] = o.UnitType
 	toSerialize["time_window"] = o.TimeWindow
 	toSerialize["max_budget"] = o.MaxBudget
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -202,15 +207,23 @@ func (o *BusinessAgentBudget) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentBudget := _BusinessAgentBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentBudget)
+	err = json.Unmarshal(data, &varBusinessAgentBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentBudget(varBusinessAgentBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "budget_id")
+		delete(additionalProperties, "unit_type")
+		delete(additionalProperties, "time_window")
+		delete(additionalProperties, "max_budget")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

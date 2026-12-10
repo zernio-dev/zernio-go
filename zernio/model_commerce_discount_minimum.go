@@ -20,10 +20,13 @@ var _ MappedNullable = &CommerceDiscountMinimum{}
 
 // CommerceDiscountMinimum struct for CommerceDiscountMinimum
 type CommerceDiscountMinimum struct {
-	Type     *string        `json:"type,omitempty"`
-	Amount   *CommerceMoney `json:"amount,omitempty"`
-	Quantity *int32         `json:"quantity,omitempty"`
+	Type                 *string        `json:"type,omitempty"`
+	Amount               *CommerceMoney `json:"amount,omitempty"`
+	Quantity             *int32         `json:"quantity,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceDiscountMinimum CommerceDiscountMinimum
 
 // NewCommerceDiscountMinimum instantiates a new CommerceDiscountMinimum object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CommerceDiscountMinimum) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Quantity) {
 		toSerialize["quantity"] = o.Quantity
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceDiscountMinimum) UnmarshalJSON(data []byte) (err error) {
+	varCommerceDiscountMinimum := _CommerceDiscountMinimum{}
+
+	err = json.Unmarshal(data, &varCommerceDiscountMinimum)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceDiscountMinimum(varCommerceDiscountMinimum)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "quantity")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceDiscountMinimum struct {

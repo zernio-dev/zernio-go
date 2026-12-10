@@ -20,8 +20,11 @@ var _ MappedNullable = &GetWorkspace200Response{}
 
 // GetWorkspace200Response struct for GetWorkspace200Response
 type GetWorkspace200Response struct {
-	Workspace *WorkspaceWithBilling `json:"workspace,omitempty"`
+	Workspace            *WorkspaceWithBilling `json:"workspace,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWorkspace200Response GetWorkspace200Response
 
 // NewGetWorkspace200Response instantiates a new GetWorkspace200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetWorkspace200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Workspace) {
 		toSerialize["workspace"] = o.Workspace
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWorkspace200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWorkspace200Response := _GetWorkspace200Response{}
+
+	err = json.Unmarshal(data, &varGetWorkspace200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWorkspace200Response(varGetWorkspace200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "workspace")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWorkspace200Response struct {

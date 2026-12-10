@@ -21,9 +21,12 @@ var _ MappedNullable = &EmailCapabilitiesSendAs{}
 // EmailCapabilitiesSendAs struct for EmailCapabilitiesSendAs
 type EmailCapabilitiesSendAs struct {
 	// `provider`: `GET /v1/email/send-as` lists every address the provider accepts. `partial`: shared mailboxes are not listed; declare them with `POST /v1/email/send-as`.
-	List            *string `json:"list,omitempty"`
-	SharedMailboxes *bool   `json:"sharedMailboxes,omitempty"`
+	List                 *string `json:"list,omitempty"`
+	SharedMailboxes      *bool   `json:"sharedMailboxes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesSendAs EmailCapabilitiesSendAs
 
 // NewEmailCapabilitiesSendAs instantiates a new EmailCapabilitiesSendAs object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o EmailCapabilitiesSendAs) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SharedMailboxes) {
 		toSerialize["sharedMailboxes"] = o.SharedMailboxes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesSendAs) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesSendAs := _EmailCapabilitiesSendAs{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesSendAs)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesSendAs(varEmailCapabilitiesSendAs)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "list")
+		delete(additionalProperties, "sharedMailboxes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesSendAs struct {

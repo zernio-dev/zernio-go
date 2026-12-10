@@ -24,9 +24,12 @@ type TrackingSiteChecksInner struct {
 	Key    *string `json:"key,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// What to do when the check has not passed.
-	Detail    NullableString `json:"detail,omitempty"`
-	CheckedAt *time.Time     `json:"checkedAt,omitempty"`
+	Detail               NullableString `json:"detail,omitempty"`
+	CheckedAt            *time.Time     `json:"checkedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSiteChecksInner TrackingSiteChecksInner
 
 // NewTrackingSiteChecksInner instantiates a new TrackingSiteChecksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -206,7 +209,36 @@ func (o TrackingSiteChecksInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CheckedAt) {
 		toSerialize["checkedAt"] = o.CheckedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSiteChecksInner) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSiteChecksInner := _TrackingSiteChecksInner{}
+
+	err = json.Unmarshal(data, &varTrackingSiteChecksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSiteChecksInner(varTrackingSiteChecksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "checkedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSiteChecksInner struct {

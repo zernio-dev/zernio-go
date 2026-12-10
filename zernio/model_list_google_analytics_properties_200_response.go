@@ -20,8 +20,11 @@ var _ MappedNullable = &ListGoogleAnalyticsProperties200Response{}
 
 // ListGoogleAnalyticsProperties200Response struct for ListGoogleAnalyticsProperties200Response
 type ListGoogleAnalyticsProperties200Response struct {
-	Properties []ListGoogleAnalyticsProperties200ResponsePropertiesInner `json:"properties,omitempty"`
+	Properties           []ListGoogleAnalyticsProperties200ResponsePropertiesInner `json:"properties,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleAnalyticsProperties200Response ListGoogleAnalyticsProperties200Response
 
 // NewListGoogleAnalyticsProperties200Response instantiates a new ListGoogleAnalyticsProperties200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListGoogleAnalyticsProperties200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Properties) {
 		toSerialize["properties"] = o.Properties
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleAnalyticsProperties200Response) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleAnalyticsProperties200Response := _ListGoogleAnalyticsProperties200Response{}
+
+	err = json.Unmarshal(data, &varListGoogleAnalyticsProperties200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleAnalyticsProperties200Response(varListGoogleAnalyticsProperties200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "properties")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleAnalyticsProperties200Response struct {

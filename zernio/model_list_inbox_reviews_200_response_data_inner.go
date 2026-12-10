@@ -46,9 +46,12 @@ type ListInboxReviews200ResponseDataInner struct {
 	Photos []ListInboxReviews200ResponseDataInnerPhotosInner `json:"photos,omitempty"`
 	Reply  *ListInboxReviews200ResponseDataInnerReply        `json:"reply,omitempty"`
 	// Facebook only: every comment on the review, the Page's own replies and the reviewer's answers alike, in thread order (each top-level comment, oldest first, followed by its answers).  Up to 25 top-level comments and 25 answers to each. reply is the first top-level comment of the Page. Absent on Google Business Profile, which keeps a single reply.
-	Replies   []ListInboxReviews200ResponseDataInnerRepliesInner `json:"replies,omitempty"`
-	ReviewUrl NullableString                                     `json:"reviewUrl,omitempty"`
+	Replies              []ListInboxReviews200ResponseDataInnerRepliesInner `json:"replies,omitempty"`
+	ReviewUrl            NullableString                                     `json:"reviewUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200ResponseDataInner ListInboxReviews200ResponseDataInner
 
 // NewListInboxReviews200ResponseDataInner instantiates a new ListInboxReviews200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -751,7 +754,50 @@ func (o ListInboxReviews200ResponseDataInner) ToMap() (map[string]interface{}, e
 	if o.ReviewUrl.IsSet() {
 		toSerialize["reviewUrl"] = o.ReviewUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200ResponseDataInner := _ListInboxReviews200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200ResponseDataInner(varListInboxReviews200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "locationName")
+		delete(additionalProperties, "reviewer")
+		delete(additionalProperties, "rating")
+		delete(additionalProperties, "recommendationType")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "hasReply")
+		delete(additionalProperties, "hasPhotos")
+		delete(additionalProperties, "photoCount")
+		delete(additionalProperties, "photos")
+		delete(additionalProperties, "reply")
+		delete(additionalProperties, "replies")
+		delete(additionalProperties, "reviewUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200ResponseDataInner struct {

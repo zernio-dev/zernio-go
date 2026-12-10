@@ -22,8 +22,11 @@ var _ MappedNullable = &MarkConversationRead200Response{}
 type MarkConversationRead200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// Number of messages marked read by this call
-	MarkedCount *int32 `json:"markedCount,omitempty"`
+	MarkedCount          *int32 `json:"markedCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MarkConversationRead200Response MarkConversationRead200Response
 
 // NewMarkConversationRead200Response instantiates a new MarkConversationRead200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o MarkConversationRead200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.MarkedCount) {
 		toSerialize["markedCount"] = o.MarkedCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MarkConversationRead200Response) UnmarshalJSON(data []byte) (err error) {
+	varMarkConversationRead200Response := _MarkConversationRead200Response{}
+
+	err = json.Unmarshal(data, &varMarkConversationRead200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MarkConversationRead200Response(varMarkConversationRead200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "markedCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMarkConversationRead200Response struct {
