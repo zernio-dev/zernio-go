@@ -25,8 +25,11 @@ type UsageStatsUsageXApiCalls struct {
 	// Calls at $0.010 per call (user reads, DM reads, follow reads, trends, list create, privacy update)
 	XApi010 *int32 `json:"x_api_010,omitempty"`
 	// Calls at $0.015 per call (posts/replies, DM sends, user interactions)
-	XApi015 *int32 `json:"x_api_015,omitempty"`
+	XApi015              *int32 `json:"x_api_015,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageStatsUsageXApiCalls UsageStatsUsageXApiCalls
 
 // NewUsageStatsUsageXApiCalls instantiates a new UsageStatsUsageXApiCalls object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o UsageStatsUsageXApiCalls) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.XApi015) {
 		toSerialize["x_api_015"] = o.XApi015
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageStatsUsageXApiCalls) UnmarshalJSON(data []byte) (err error) {
+	varUsageStatsUsageXApiCalls := _UsageStatsUsageXApiCalls{}
+
+	err = json.Unmarshal(data, &varUsageStatsUsageXApiCalls)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageStatsUsageXApiCalls(varUsageStatsUsageXApiCalls)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "x_api_005")
+		delete(additionalProperties, "x_api_010")
+		delete(additionalProperties, "x_api_015")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageStatsUsageXApiCalls struct {

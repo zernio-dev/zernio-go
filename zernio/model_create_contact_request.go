@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,9 +31,10 @@ type CreateContactRequest struct {
 	// Optional. Creates a channel if provided with platform + platformIdentifier
 	AccountId *string `json:"accountId,omitempty"`
 	// Channel platform. Only the enum values support contact channels; any other platform is rejected with code platform_not_supported.
-	Platform           *string `json:"platform,omitempty"`
-	PlatformIdentifier *string `json:"platformIdentifier,omitempty"`
-	DisplayIdentifier  *string `json:"displayIdentifier,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	PlatformIdentifier   *string `json:"platformIdentifier,omitempty"`
+	DisplayIdentifier    *string `json:"displayIdentifier,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateContactRequest CreateContactRequest
@@ -437,6 +437,11 @@ func (o CreateContactRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisplayIdentifier) {
 		toSerialize["displayIdentifier"] = o.DisplayIdentifier
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -465,15 +470,30 @@ func (o *CreateContactRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateContactRequest := _CreateContactRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateContactRequest)
+	err = json.Unmarshal(data, &varCreateContactRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateContactRequest(varCreateContactRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "notes")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "displayIdentifier")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

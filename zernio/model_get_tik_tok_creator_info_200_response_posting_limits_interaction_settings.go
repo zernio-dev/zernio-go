@@ -20,10 +20,13 @@ var _ MappedNullable = &GetTikTokCreatorInfo200ResponsePostingLimitsInteractionS
 
 // GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings Per-interaction descriptors for the comment, duet and stitch toggles. Each key matches the tiktokSettings field of the same name on the create-post request. allow_duet and allow_stitch are null when mediaType is photo, because TikTok does not apply duet or stitch to photo posts.
 type GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings struct {
-	AllowComment *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowComment `json:"allow_comment,omitempty"`
-	AllowDuet    *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet    `json:"allow_duet,omitempty"`
-	AllowStitch  *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet    `json:"allow_stitch,omitempty"`
+	AllowComment         *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowComment `json:"allow_comment,omitempty"`
+	AllowDuet            *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet    `json:"allow_duet,omitempty"`
+	AllowStitch          *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettingsAllowDuet    `json:"allow_stitch,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings
 
 // NewGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings instantiates a new GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings) ToMap()
 	if !IsNil(o.AllowStitch) {
 		toSerialize["allow_stitch"] = o.AllowStitch
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings := _GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings(varGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "allow_comment")
+		delete(additionalProperties, "allow_duet")
+		delete(additionalProperties, "allow_stitch")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200ResponsePostingLimitsInteractionSettings struct {

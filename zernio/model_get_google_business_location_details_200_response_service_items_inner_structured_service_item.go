@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseServiceItemsI
 
 // GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem struct for GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem
 type GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem struct {
-	ServiceTypeId *string `json:"serviceTypeId,omitempty"`
-	Description   *string `json:"description,omitempty"`
+	ServiceTypeId        *string `json:"serviceTypeId,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem
 
 // NewGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem instantiates a new GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredSe
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem := _GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem(varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "serviceTypeId")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem struct {

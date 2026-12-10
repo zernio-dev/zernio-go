@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateEmailSignature201Response{}
 
 // CreateEmailSignature201Response struct for CreateEmailSignature201Response
 type CreateEmailSignature201Response struct {
-	Data *EmailSignature `json:"data,omitempty"`
+	Data                 *EmailSignature `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateEmailSignature201Response CreateEmailSignature201Response
 
 // NewCreateEmailSignature201Response instantiates a new CreateEmailSignature201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateEmailSignature201Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateEmailSignature201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateEmailSignature201Response := _CreateEmailSignature201Response{}
+
+	err = json.Unmarshal(data, &varCreateEmailSignature201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateEmailSignature201Response(varCreateEmailSignature201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateEmailSignature201Response struct {

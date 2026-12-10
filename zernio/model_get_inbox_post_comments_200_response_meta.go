@@ -27,10 +27,13 @@ type GetInboxPostComments200ResponseMeta struct {
 	// (Reddit only) Subreddit name
 	Subreddit NullableString `json:"subreddit,omitempty"`
 	// (LinkedIn only) The post URN that was queried, after a bare number is read as urn:li:activity:<n>
-	PostUrn     *string                                        `json:"postUrn,omitempty"`
-	LastUpdated *time.Time                                     `json:"lastUpdated,omitempty"`
-	AdComments  *GetInboxPostComments200ResponseMetaAdComments `json:"adComments,omitempty"`
+	PostUrn              *string                                        `json:"postUrn,omitempty"`
+	LastUpdated          *time.Time                                     `json:"lastUpdated,omitempty"`
+	AdComments           *GetInboxPostComments200ResponseMetaAdComments `json:"adComments,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxPostComments200ResponseMeta GetInboxPostComments200ResponseMeta
 
 // NewGetInboxPostComments200ResponseMeta instantiates a new GetInboxPostComments200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -315,7 +318,39 @@ func (o GetInboxPostComments200ResponseMeta) ToMap() (map[string]interface{}, er
 	if !IsNil(o.AdComments) {
 		toSerialize["adComments"] = o.AdComments
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxPostComments200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxPostComments200ResponseMeta := _GetInboxPostComments200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varGetInboxPostComments200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxPostComments200ResponseMeta(varGetInboxPostComments200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "subreddit")
+		delete(additionalProperties, "postUrn")
+		delete(additionalProperties, "lastUpdated")
+		delete(additionalProperties, "adComments")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxPostComments200ResponseMeta struct {

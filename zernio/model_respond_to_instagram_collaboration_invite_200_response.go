@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type RespondToInstagramCollaborationInvite200Response struct {
 	// Always true.
 	Success bool `json:"success"`
 	// The media ID of the invite.
-	MediaId string `json:"mediaId"`
-	Action  string `json:"action"`
+	MediaId              string `json:"mediaId"`
+	Action               string `json:"action"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RespondToInstagramCollaborationInvite200Response RespondToInstagramCollaborationInvite200Response
@@ -136,6 +136,11 @@ func (o RespondToInstagramCollaborationInvite200Response) ToMap() (map[string]in
 	toSerialize["success"] = o.Success
 	toSerialize["mediaId"] = o.MediaId
 	toSerialize["action"] = o.Action
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *RespondToInstagramCollaborationInvite200Response) UnmarshalJSON(data []
 
 	varRespondToInstagramCollaborationInvite200Response := _RespondToInstagramCollaborationInvite200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRespondToInstagramCollaborationInvite200Response)
+	err = json.Unmarshal(data, &varRespondToInstagramCollaborationInvite200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RespondToInstagramCollaborationInvite200Response(varRespondToInstagramCollaborationInvite200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,8 +21,11 @@ var _ MappedNullable = &SequenceAutomationDefinitionLimits{}
 // SequenceAutomationDefinitionLimits struct for SequenceAutomationDefinitionLimits
 type SequenceAutomationDefinitionLimits struct {
 	// What ends an enrollment early. Omitted, both do.
-	StopOn []string `json:"stopOn,omitempty"`
+	StopOn               []string `json:"stopOn,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SequenceAutomationDefinitionLimits SequenceAutomationDefinitionLimits
 
 // NewSequenceAutomationDefinitionLimits instantiates a new SequenceAutomationDefinitionLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o SequenceAutomationDefinitionLimits) ToMap() (map[string]interface{}, err
 	if !IsNil(o.StopOn) {
 		toSerialize["stopOn"] = o.StopOn
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SequenceAutomationDefinitionLimits) UnmarshalJSON(data []byte) (err error) {
+	varSequenceAutomationDefinitionLimits := _SequenceAutomationDefinitionLimits{}
+
+	err = json.Unmarshal(data, &varSequenceAutomationDefinitionLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SequenceAutomationDefinitionLimits(varSequenceAutomationDefinitionLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stopOn")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSequenceAutomationDefinitionLimits struct {

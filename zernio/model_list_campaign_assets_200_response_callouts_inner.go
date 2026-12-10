@@ -23,7 +23,10 @@ type ListCampaignAssets200ResponseCalloutsInner struct {
 	AssetResourceName         *string `json:"assetResourceName,omitempty"`
 	CampaignAssetResourceName *string `json:"campaignAssetResourceName,omitempty"`
 	CalloutText               *string `json:"calloutText,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseCalloutsInner ListCampaignAssets200ResponseCalloutsInner
 
 // NewListCampaignAssets200ResponseCalloutsInner instantiates a new ListCampaignAssets200ResponseCalloutsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListCampaignAssets200ResponseCalloutsInner) ToMap() (map[string]interfac
 	if !IsNil(o.CalloutText) {
 		toSerialize["calloutText"] = o.CalloutText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseCalloutsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseCalloutsInner := _ListCampaignAssets200ResponseCalloutsInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseCalloutsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseCalloutsInner(varListCampaignAssets200ResponseCalloutsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "campaignAssetResourceName")
+		delete(additionalProperties, "calloutText")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseCalloutsInner struct {

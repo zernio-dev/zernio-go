@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,8 +37,9 @@ type AutomationBacktestTotals struct {
 	// Distinct objects it would have acted on.
 	Subjects int32 `json:"subjects"`
 	// Matches left alone by the cooldown or a cap, summed over the days.
-	HeldBack        int32 `json:"heldBack"`
-	DaysWithActions int32 `json:"daysWithActions"`
+	HeldBack             int32 `json:"heldBack"`
+	DaysWithActions      int32 `json:"daysWithActions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBacktestTotals AutomationBacktestTotals
@@ -357,6 +357,11 @@ func (o AutomationBacktestTotals) ToMap() (map[string]interface{}, error) {
 	toSerialize["subjects"] = o.Subjects
 	toSerialize["heldBack"] = o.HeldBack
 	toSerialize["daysWithActions"] = o.DaysWithActions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -394,15 +399,30 @@ func (o *AutomationBacktestTotals) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationBacktestTotals := _AutomationBacktestTotals{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBacktestTotals)
+	err = json.Unmarshal(data, &varAutomationBacktestTotals)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBacktestTotals(varAutomationBacktestTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "pauses")
+		delete(additionalProperties, "activations")
+		delete(additionalProperties, "budgetRaised")
+		delete(additionalProperties, "budgetLowered")
+		delete(additionalProperties, "budgetChange")
+		delete(additionalProperties, "notifications")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "heldBack")
+		delete(additionalProperties, "daysWithActions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

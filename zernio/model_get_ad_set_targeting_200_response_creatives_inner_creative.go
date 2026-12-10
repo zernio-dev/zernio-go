@@ -28,8 +28,11 @@ type GetAdSetTargeting200ResponseCreativesInnerCreative struct {
 	// Signed LinkedIn download link; it expires.
 	ImageUrl *string `json:"imageUrl,omitempty"`
 	// Signed LinkedIn download link; it expires.
-	VideoUrl *string `json:"videoUrl,omitempty"`
+	VideoUrl             *string `json:"videoUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdSetTargeting200ResponseCreativesInnerCreative GetAdSetTargeting200ResponseCreativesInnerCreative
 
 // NewGetAdSetTargeting200ResponseCreativesInnerCreative instantiates a new GetAdSetTargeting200ResponseCreativesInnerCreative object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o GetAdSetTargeting200ResponseCreativesInnerCreative) ToMap() (map[string]
 	if !IsNil(o.VideoUrl) {
 		toSerialize["videoUrl"] = o.VideoUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdSetTargeting200ResponseCreativesInnerCreative) UnmarshalJSON(data []byte) (err error) {
+	varGetAdSetTargeting200ResponseCreativesInnerCreative := _GetAdSetTargeting200ResponseCreativesInnerCreative{}
+
+	err = json.Unmarshal(data, &varGetAdSetTargeting200ResponseCreativesInnerCreative)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdSetTargeting200ResponseCreativesInnerCreative(varGetAdSetTargeting200ResponseCreativesInnerCreative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "videoUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdSetTargeting200ResponseCreativesInnerCreative struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type CreateLeadFormRequestQuestionsInner struct {
 	// CUSTOM questions only.
 	Key *string `json:"key,omitempty"`
 	// CUSTOM questions only.
-	Label         *string                                `json:"label,omitempty"`
-	Options       []BoostPostRequestTrackingUrlTagsInner `json:"options,omitempty"`
-	InlineContext *string                                `json:"inline_context,omitempty"`
+	Label                *string                                `json:"label,omitempty"`
+	Options              []BoostPostRequestTrackingUrlTagsInner `json:"options,omitempty"`
+	InlineContext        *string                                `json:"inline_context,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateLeadFormRequestQuestionsInner CreateLeadFormRequestQuestionsInner
@@ -227,6 +227,11 @@ func (o CreateLeadFormRequestQuestionsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.InlineContext) {
 		toSerialize["inline_context"] = o.InlineContext
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,24 @@ func (o *CreateLeadFormRequestQuestionsInner) UnmarshalJSON(data []byte) (err er
 
 	varCreateLeadFormRequestQuestionsInner := _CreateLeadFormRequestQuestionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateLeadFormRequestQuestionsInner)
+	err = json.Unmarshal(data, &varCreateLeadFormRequestQuestionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateLeadFormRequestQuestionsInner(varCreateLeadFormRequestQuestionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "inline_context")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ChangeManagedAdsContactEmailRequest{}
 type ChangeManagedAdsContactEmailRequest struct {
 	ContactEmail string `json:"contactEmail"`
 	// Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.
-	EnrollmentId *string `json:"enrollmentId,omitempty"`
+	EnrollmentId         *string `json:"enrollmentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChangeManagedAdsContactEmailRequest ChangeManagedAdsContactEmailRequest
@@ -117,6 +117,11 @@ func (o ChangeManagedAdsContactEmailRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.EnrollmentId) {
 		toSerialize["enrollmentId"] = o.EnrollmentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *ChangeManagedAdsContactEmailRequest) UnmarshalJSON(data []byte) (err er
 
 	varChangeManagedAdsContactEmailRequest := _ChangeManagedAdsContactEmailRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChangeManagedAdsContactEmailRequest)
+	err = json.Unmarshal(data, &varChangeManagedAdsContactEmailRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChangeManagedAdsContactEmailRequest(varChangeManagedAdsContactEmailRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contactEmail")
+		delete(additionalProperties, "enrollmentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

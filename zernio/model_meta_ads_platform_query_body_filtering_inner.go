@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &MetaAdsPlatformQueryBodyFilteringInner{}
 
 // MetaAdsPlatformQueryBodyFilteringInner struct for MetaAdsPlatformQueryBodyFilteringInner
 type MetaAdsPlatformQueryBodyFilteringInner struct {
-	Field    string      `json:"field"`
-	Operator string      `json:"operator"`
-	Value    interface{} `json:"value"`
+	Field                string      `json:"field"`
+	Operator             string      `json:"operator"`
+	Value                interface{} `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaAdsPlatformQueryBodyFilteringInner MetaAdsPlatformQueryBodyFilteringInner
@@ -138,6 +138,11 @@ func (o MetaAdsPlatformQueryBodyFilteringInner) ToMap() (map[string]interface{},
 	if o.Value != nil {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -167,15 +172,22 @@ func (o *MetaAdsPlatformQueryBodyFilteringInner) UnmarshalJSON(data []byte) (err
 
 	varMetaAdsPlatformQueryBodyFilteringInner := _MetaAdsPlatformQueryBodyFilteringInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaAdsPlatformQueryBodyFilteringInner)
+	err = json.Unmarshal(data, &varMetaAdsPlatformQueryBodyFilteringInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaAdsPlatformQueryBodyFilteringInner(varMetaAdsPlatformQueryBodyFilteringInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "operator")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

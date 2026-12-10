@@ -31,8 +31,11 @@ type MetaAdsPlatformData struct {
 	LifetimeMinSpendTarget *float32               `json:"lifetimeMinSpendTarget,omitempty"`
 	CustomerLifecycle      *MetaCustomerLifecycle `json:"customerLifecycle,omitempty"`
 	// Dayparting on the ad set being created (Meta `adset_schedule` with `pacing_type: [\"day_parting\"]`). Change it later with `PUT /v1/ads/ad-sets/{adSetId}`.  A 400 with `param: platformSpecificData.adSchedule` when:  - the budget is daily (on the ad set, or on the campaign joined with `existingCampaignId`): Meta runs a schedule only on a LIFETIME budget. - the value is empty. - in adSetId attach mode. - with `buyingType: RESERVED`.
-	AdSchedule []MetaAdScheduleInner `json:"adSchedule,omitempty"`
+	AdSchedule           []MetaAdScheduleInner `json:"adSchedule,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaAdsPlatformData MetaAdsPlatformData
 
 // NewMetaAdsPlatformData instantiates a new MetaAdsPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -306,7 +309,39 @@ func (o MetaAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdSchedule) {
 		toSerialize["adSchedule"] = o.AdSchedule
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varMetaAdsPlatformData := _MetaAdsPlatformData{}
+
+	err = json.Unmarshal(data, &varMetaAdsPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaAdsPlatformData(varMetaAdsPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "dailyMinSpendTarget")
+		delete(additionalProperties, "lifetimeMinSpendTarget")
+		delete(additionalProperties, "customerLifecycle")
+		delete(additionalProperties, "adSchedule")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaAdsPlatformData struct {

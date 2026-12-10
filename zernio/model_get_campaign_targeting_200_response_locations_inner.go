@@ -31,8 +31,11 @@ type GetCampaignTargeting200ResponseLocationsInner struct {
 	// Google's geo_target_constant.target_type, e.g. \"Country\", \"Region\", \"City\"; null when the id could not be resolved.
 	Type NullableString `json:"type,omitempty"`
 	// Google's geo_target_constant.country_code, an ISO 3166-1 alpha-2 code; null when the id could not be resolved.
-	CountryCode NullableString `json:"countryCode,omitempty"`
+	CountryCode          NullableString `json:"countryCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignTargeting200ResponseLocationsInner GetCampaignTargeting200ResponseLocationsInner
 
 // NewGetCampaignTargeting200ResponseLocationsInner instantiates a new GetCampaignTargeting200ResponseLocationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -315,7 +318,38 @@ func (o GetCampaignTargeting200ResponseLocationsInner) ToMap() (map[string]inter
 	if o.CountryCode.IsSet() {
 		toSerialize["countryCode"] = o.CountryCode.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignTargeting200ResponseLocationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignTargeting200ResponseLocationsInner := _GetCampaignTargeting200ResponseLocationsInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignTargeting200ResponseLocationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignTargeting200ResponseLocationsInner(varGetCampaignTargeting200ResponseLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "geoTargetId")
+		delete(additionalProperties, "negative")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "canonicalName")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "countryCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignTargeting200ResponseLocationsInner struct {

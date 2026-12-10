@@ -27,10 +27,13 @@ type GetAccountHealth200ResponseSendCap struct {
 	BaseLimit *int32 `json:"baseLimit,omitempty"`
 	Doubled   *bool  `json:"doubled,omitempty"`
 	// When the cap doubles if the mailbox sends every day from now on and raises no spam signal. Null once doubled, with a manual limit, and on IMAP.
-	DoublesAt NullableTime `json:"doublesAt,omitempty"`
-	Used      *int32       `json:"used,omitempty"`
-	ResetsAt  *time.Time   `json:"resetsAt,omitempty"`
+	DoublesAt            NullableTime `json:"doublesAt,omitempty"`
+	Used                 *int32       `json:"used,omitempty"`
+	ResetsAt             *time.Time   `json:"resetsAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponseSendCap GetAccountHealth200ResponseSendCap
 
 // NewGetAccountHealth200ResponseSendCap instantiates a new GetAccountHealth200ResponseSendCap object
 // This constructor will assign default values to properties that have it defined,
@@ -280,7 +283,38 @@ func (o GetAccountHealth200ResponseSendCap) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ResetsAt) {
 		toSerialize["resetsAt"] = o.ResetsAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponseSendCap) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponseSendCap := _GetAccountHealth200ResponseSendCap{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponseSendCap)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponseSendCap(varGetAccountHealth200ResponseSendCap)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "baseLimit")
+		delete(additionalProperties, "doubled")
+		delete(additionalProperties, "doublesAt")
+		delete(additionalProperties, "used")
+		delete(additionalProperties, "resetsAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponseSendCap struct {

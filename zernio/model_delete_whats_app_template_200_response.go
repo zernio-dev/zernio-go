@@ -24,9 +24,12 @@ type DeleteWhatsAppTemplate200Response struct {
 	// Whether the whole family or one variant was deleted.
 	Scope *string `json:"scope,omitempty"`
 	// The deleted variant; only when scope is language.
-	Language *string `json:"language,omitempty"`
-	Message  *string `json:"message,omitempty"`
+	Language             *string `json:"language,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteWhatsAppTemplate200Response DeleteWhatsAppTemplate200Response
 
 // NewDeleteWhatsAppTemplate200Response instantiates a new DeleteWhatsAppTemplate200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o DeleteWhatsAppTemplate200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteWhatsAppTemplate200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteWhatsAppTemplate200Response := _DeleteWhatsAppTemplate200Response{}
+
+	err = json.Unmarshal(data, &varDeleteWhatsAppTemplate200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteWhatsAppTemplate200Response(varDeleteWhatsAppTemplate200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteWhatsAppTemplate200Response struct {

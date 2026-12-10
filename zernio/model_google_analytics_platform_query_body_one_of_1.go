@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type GoogleAnalyticsPlatformQueryBodyOneOf1 struct {
 	// Rows, up to 10,000.
 	Limit *int32 `json:"limit,omitempty"`
 	// Up to 2 GA4 minute ranges. Defaults to the last 30 minutes.
-	MinuteRanges []GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner `json:"minuteRanges,omitempty"`
+	MinuteRanges         []GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner `json:"minuteRanges,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAnalyticsPlatformQueryBodyOneOf1 GoogleAnalyticsPlatformQueryBodyOneOf1
@@ -359,6 +359,11 @@ func (o GoogleAnalyticsPlatformQueryBodyOneOf1) ToMap() (map[string]interface{},
 	if !IsNil(o.MinuteRanges) {
 		toSerialize["minuteRanges"] = o.MinuteRanges
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -388,15 +393,28 @@ func (o *GoogleAnalyticsPlatformQueryBodyOneOf1) UnmarshalJSON(data []byte) (err
 
 	varGoogleAnalyticsPlatformQueryBodyOneOf1 := _GoogleAnalyticsPlatformQueryBodyOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAnalyticsPlatformQueryBodyOneOf1)
+	err = json.Unmarshal(data, &varGoogleAnalyticsPlatformQueryBodyOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAnalyticsPlatformQueryBodyOneOf1(varGoogleAnalyticsPlatformQueryBodyOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reportType")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "dimensionFilter")
+		delete(additionalProperties, "metricFilter")
+		delete(additionalProperties, "orderBys")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "minuteRanges")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

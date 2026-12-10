@@ -20,11 +20,14 @@ var _ MappedNullable = &SendInboxMessageRequestTemplateElementsInnerButtonsInner
 
 // SendInboxMessageRequestTemplateElementsInnerButtonsInner struct for SendInboxMessageRequestTemplateElementsInnerButtonsInner
 type SendInboxMessageRequestTemplateElementsInnerButtonsInner struct {
-	Type    *string `json:"type,omitempty"`
-	Title   *string `json:"title,omitempty"`
-	Url     *string `json:"url,omitempty"`
-	Payload *string `json:"payload,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Title                *string `json:"title,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	Payload              *string `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestTemplateElementsInnerButtonsInner SendInboxMessageRequestTemplateElementsInnerButtonsInner
 
 // NewSendInboxMessageRequestTemplateElementsInnerButtonsInner instantiates a new SendInboxMessageRequestTemplateElementsInnerButtonsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o SendInboxMessageRequestTemplateElementsInnerButtonsInner) ToMap() (map[s
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestTemplateElementsInnerButtonsInner) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestTemplateElementsInnerButtonsInner := _SendInboxMessageRequestTemplateElementsInnerButtonsInner{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestTemplateElementsInnerButtonsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestTemplateElementsInnerButtonsInner(varSendInboxMessageRequestTemplateElementsInnerButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestTemplateElementsInnerButtonsInner struct {

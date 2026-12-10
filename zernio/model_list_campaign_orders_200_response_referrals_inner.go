@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,9 +27,10 @@ type ListCampaignOrders200ResponseReferralsInner struct {
 	CreatorAvatarUrl NullableString `json:"creatorAvatarUrl"`
 	Code             NullableString `json:"code"`
 	// Null until the code is first created, when the creator opens their page.
-	CodeStatus        NullableString `json:"codeStatus"`
-	CodeFailureReason NullableString `json:"codeFailureReason"`
-	TrackingUrl       NullableString `json:"trackingUrl"`
+	CodeStatus           NullableString `json:"codeStatus"`
+	CodeFailureReason    NullableString `json:"codeFailureReason"`
+	TrackingUrl          NullableString `json:"trackingUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignOrders200ResponseReferralsInner ListCampaignOrders200ResponseReferralsInner
@@ -254,6 +254,11 @@ func (o ListCampaignOrders200ResponseReferralsInner) ToMap() (map[string]interfa
 	toSerialize["codeStatus"] = o.CodeStatus.Get()
 	toSerialize["codeFailureReason"] = o.CodeFailureReason.Get()
 	toSerialize["trackingUrl"] = o.TrackingUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -287,15 +292,26 @@ func (o *ListCampaignOrders200ResponseReferralsInner) UnmarshalJSON(data []byte)
 
 	varListCampaignOrders200ResponseReferralsInner := _ListCampaignOrders200ResponseReferralsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignOrders200ResponseReferralsInner)
+	err = json.Unmarshal(data, &varListCampaignOrders200ResponseReferralsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignOrders200ResponseReferralsInner(varListCampaignOrders200ResponseReferralsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creatorName")
+		delete(additionalProperties, "creatorAvatarUrl")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "codeStatus")
+		delete(additionalProperties, "codeFailureReason")
+		delete(additionalProperties, "trackingUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

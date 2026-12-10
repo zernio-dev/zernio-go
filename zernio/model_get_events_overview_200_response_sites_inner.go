@@ -31,8 +31,11 @@ type GetEventsOverview200ResponseSitesInner struct {
 	EventNamesLastWeek []string                                      `json:"eventNamesLastWeek,omitempty"`
 	Totals             *GetEventsOverview200ResponseSitesInnerTotals `json:"totals,omitempty"`
 	// Whether no forwarding rule of the profile to an ad platform uses the site (its own events, or server events its visits complete) and its tag fires no ad pixel in the browser.
-	SendsNowhere *bool `json:"sendsNowhere,omitempty"`
+	SendsNowhere         *bool `json:"sendsNowhere,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponseSitesInner GetEventsOverview200ResponseSitesInner
 
 // NewGetEventsOverview200ResponseSitesInner instantiates a new GetEventsOverview200ResponseSitesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -317,7 +320,39 @@ func (o GetEventsOverview200ResponseSitesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.SendsNowhere) {
 		toSerialize["sendsNowhere"] = o.SendsNowhere
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponseSitesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponseSitesInner := _GetEventsOverview200ResponseSitesInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponseSitesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponseSitesInner(varGetEventsOverview200ResponseSitesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "siteId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "hitsToday")
+		delete(additionalProperties, "lastActiveOn")
+		delete(additionalProperties, "eventNamesLastWeek")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "sendsNowhere")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponseSitesInner struct {

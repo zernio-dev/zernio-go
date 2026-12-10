@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &InstagramBusinessDiscovery{}
 type InstagramBusinessDiscovery struct {
 	Profile InstagramBusinessDiscoveryProfile `json:"profile"`
 	// Most recent media first, up to `limit`.
-	Media []InstagramBusinessDiscoveryMediaInner `json:"media"`
+	Media                []InstagramBusinessDiscoveryMediaInner `json:"media"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramBusinessDiscovery InstagramBusinessDiscovery
@@ -108,6 +108,11 @@ func (o InstagramBusinessDiscovery) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["profile"] = o.Profile
 	toSerialize["media"] = o.Media
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *InstagramBusinessDiscovery) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramBusinessDiscovery := _InstagramBusinessDiscovery{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramBusinessDiscovery)
+	err = json.Unmarshal(data, &varInstagramBusinessDiscovery)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramBusinessDiscovery(varInstagramBusinessDiscovery)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "media")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type MediaSubtitle struct {
 	// Public http(s) URL of an SRT or WebVTT file: your own host, or an upload from POST /v1/media/presign (contentType application/x-subrip or text/vtt). It must serve the file directly, since redirects are refused.
 	Url string `json:"url"`
 	// BCP-47 language code with a two-letter language, e.g. en, es or pt-BR. Viewers see the track labelled with the language name, e.g. English.
-	Language string `json:"language"`
+	Language             string `json:"language"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MediaSubtitle MediaSubtitle
@@ -109,6 +109,11 @@ func (o MediaSubtitle) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["language"] = o.Language
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *MediaSubtitle) UnmarshalJSON(data []byte) (err error) {
 
 	varMediaSubtitle := _MediaSubtitle{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMediaSubtitle)
+	err = json.Unmarshal(data, &varMediaSubtitle)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MediaSubtitle(varMediaSubtitle)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "language")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type LinkedInAdsPlatformDataCarouselCardsInner struct {
 	// Card title. Falls back to the ad-level headline.
 	Headline *string `json:"headline,omitempty"`
 	// Per-card click destination. LinkedIn requires one on every card; the ad-level `linkUrl` backfills cards that omit it.
-	LandingUrl *string `json:"landingUrl,omitempty"`
+	LandingUrl           *string `json:"landingUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataCarouselCardsInner LinkedInAdsPlatformDataCarouselCardsInner
@@ -154,6 +154,11 @@ func (o LinkedInAdsPlatformDataCarouselCardsInner) ToMap() (map[string]interface
 	if !IsNil(o.LandingUrl) {
 		toSerialize["landingUrl"] = o.LandingUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *LinkedInAdsPlatformDataCarouselCardsInner) UnmarshalJSON(data []byte) (
 
 	varLinkedInAdsPlatformDataCarouselCardsInner := _LinkedInAdsPlatformDataCarouselCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataCarouselCardsInner)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataCarouselCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataCarouselCardsInner(varLinkedInAdsPlatformDataCarouselCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "landingUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type AutomationBacktest struct {
 	Totals          AutomationBacktestTotals `json:"totals"`
 	Days            []AutomationBacktestDay  `json:"days"`
 	// What this replay could not know, for example that budgets have no history.
-	Notes []AutomationBacktestNotesInner `json:"notes"`
+	Notes                []AutomationBacktestNotesInner `json:"notes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBacktest AutomationBacktest
@@ -275,6 +275,11 @@ func (o AutomationBacktest) ToMap() (map[string]interface{}, error) {
 	toSerialize["totals"] = o.Totals
 	toSerialize["days"] = o.Days
 	toSerialize["notes"] = o.Notes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -309,15 +314,27 @@ func (o *AutomationBacktest) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationBacktest := _AutomationBacktest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBacktest)
+	err = json.Unmarshal(data, &varAutomationBacktest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBacktest(varAutomationBacktest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "timezoneAssumed")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "notes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

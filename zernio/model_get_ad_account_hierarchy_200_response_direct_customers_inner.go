@@ -23,8 +23,11 @@ type GetAdAccountHierarchy200ResponseDirectCustomersInner struct {
 	CustomerId *string `json:"customerId,omitempty"`
 	Manager    *bool   `json:"manager,omitempty"`
 	// Manager invitations this account has not answered yet.
-	PendingInvitations []GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner `json:"pendingInvitations,omitempty"`
+	PendingInvitations   []GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner `json:"pendingInvitations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHierarchy200ResponseDirectCustomersInner GetAdAccountHierarchy200ResponseDirectCustomersInner
 
 // NewGetAdAccountHierarchy200ResponseDirectCustomersInner instantiates a new GetAdAccountHierarchy200ResponseDirectCustomersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GetAdAccountHierarchy200ResponseDirectCustomersInner) ToMap() (map[strin
 	if !IsNil(o.PendingInvitations) {
 		toSerialize["pendingInvitations"] = o.PendingInvitations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHierarchy200ResponseDirectCustomersInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHierarchy200ResponseDirectCustomersInner := _GetAdAccountHierarchy200ResponseDirectCustomersInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHierarchy200ResponseDirectCustomersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHierarchy200ResponseDirectCustomersInner(varGetAdAccountHierarchy200ResponseDirectCustomersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "manager")
+		delete(additionalProperties, "pendingInvitations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHierarchy200ResponseDirectCustomersInner struct {

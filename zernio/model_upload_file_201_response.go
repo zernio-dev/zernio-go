@@ -20,8 +20,11 @@ var _ MappedNullable = &UploadFile201Response{}
 
 // UploadFile201Response struct for UploadFile201Response
 type UploadFile201Response struct {
-	Data *FileItem `json:"data,omitempty"`
+	Data                 *FileItem `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadFile201Response UploadFile201Response
 
 // NewUploadFile201Response instantiates a new UploadFile201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UploadFile201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadFile201Response) UnmarshalJSON(data []byte) (err error) {
+	varUploadFile201Response := _UploadFile201Response{}
+
+	err = json.Unmarshal(data, &varUploadFile201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadFile201Response(varUploadFile201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadFile201Response struct {

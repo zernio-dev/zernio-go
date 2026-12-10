@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type AnalyticsOffAccount struct {
 	// - X_ANALYTICS_NOT_ENABLED: `xCapabilities.analytics` is off on the account. It is opt-in on usage-based billing. Turn it on with `PUT /v1/accounts/{accountId}`, or in the account's X settings in the dashboard. - X_ANALYTICS_PAUSED: it was on, and the monthly X spend cap turned it off. - PAYMENT_REQUIRED: X access is paused because billing on this account failed.  New values may be added.
 	Code string `json:"code"`
 	// The reason in words. X_ANALYTICS_NOT_ENABLED also says how to turn it on.
-	Message   string `json:"message"`
-	AccountId string `json:"accountId"`
+	Message              string `json:"message"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsOffAccount AnalyticsOffAccount
@@ -136,6 +136,11 @@ func (o AnalyticsOffAccount) ToMap() (map[string]interface{}, error) {
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *AnalyticsOffAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsOffAccount := _AnalyticsOffAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsOffAccount)
+	err = json.Unmarshal(data, &varAnalyticsOffAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsOffAccount(varAnalyticsOffAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GetLtvCohorts200Response{}
 
 // GetLtvCohorts200Response struct for GetLtvCohorts200Response
 type GetLtvCohorts200Response struct {
-	FromMonth string                                 `json:"fromMonth"`
-	ToMonth   string                                 `json:"toMonth"`
-	Cohorts   []GetLtvCohorts200ResponseCohortsInner `json:"cohorts"`
+	FromMonth            string                                 `json:"fromMonth"`
+	ToMonth              string                                 `json:"toMonth"`
+	Cohorts              []GetLtvCohorts200ResponseCohortsInner `json:"cohorts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLtvCohorts200Response GetLtvCohorts200Response
@@ -134,6 +134,11 @@ func (o GetLtvCohorts200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["fromMonth"] = o.FromMonth
 	toSerialize["toMonth"] = o.ToMonth
 	toSerialize["cohorts"] = o.Cohorts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *GetLtvCohorts200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetLtvCohorts200Response := _GetLtvCohorts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLtvCohorts200Response)
+	err = json.Unmarshal(data, &varGetLtvCohorts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLtvCohorts200Response(varGetLtvCohorts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromMonth")
+		delete(additionalProperties, "toMonth")
+		delete(additionalProperties, "cohorts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

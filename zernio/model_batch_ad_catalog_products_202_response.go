@@ -20,9 +20,12 @@ var _ MappedNullable = &BatchAdCatalogProducts202Response{}
 
 // BatchAdCatalogProducts202Response struct for BatchAdCatalogProducts202Response
 type BatchAdCatalogProducts202Response struct {
-	Handles   []string `json:"handles,omitempty"`
-	StatusUrl *string  `json:"statusUrl,omitempty"`
+	Handles              []string `json:"handles,omitempty"`
+	StatusUrl            *string  `json:"statusUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BatchAdCatalogProducts202Response BatchAdCatalogProducts202Response
 
 // NewBatchAdCatalogProducts202Response instantiates a new BatchAdCatalogProducts202Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o BatchAdCatalogProducts202Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.StatusUrl) {
 		toSerialize["statusUrl"] = o.StatusUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BatchAdCatalogProducts202Response) UnmarshalJSON(data []byte) (err error) {
+	varBatchAdCatalogProducts202Response := _BatchAdCatalogProducts202Response{}
+
+	err = json.Unmarshal(data, &varBatchAdCatalogProducts202Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BatchAdCatalogProducts202Response(varBatchAdCatalogProducts202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "handles")
+		delete(additionalProperties, "statusUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBatchAdCatalogProducts202Response struct {

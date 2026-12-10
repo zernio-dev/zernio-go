@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAutomationCatalog200ResponseSubjectsInnerStepsInner{}
 
 // GetAutomationCatalog200ResponseSubjectsInnerStepsInner struct for GetAutomationCatalog200ResponseSubjectsInnerStepsInner
 type GetAutomationCatalog200ResponseSubjectsInnerStepsInner struct {
-	Type      *string  `json:"type,omitempty"`
-	Platforms []string `json:"platforms,omitempty"`
+	Type                 *string  `json:"type,omitempty"`
+	Platforms            []string `json:"platforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAutomationCatalog200ResponseSubjectsInnerStepsInner GetAutomationCatalog200ResponseSubjectsInnerStepsInner
 
 // NewGetAutomationCatalog200ResponseSubjectsInnerStepsInner instantiates a new GetAutomationCatalog200ResponseSubjectsInnerStepsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAutomationCatalog200ResponseSubjectsInnerStepsInner) ToMap() (map[str
 	if !IsNil(o.Platforms) {
 		toSerialize["platforms"] = o.Platforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAutomationCatalog200ResponseSubjectsInnerStepsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAutomationCatalog200ResponseSubjectsInnerStepsInner := _GetAutomationCatalog200ResponseSubjectsInnerStepsInner{}
+
+	err = json.Unmarshal(data, &varGetAutomationCatalog200ResponseSubjectsInnerStepsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAutomationCatalog200ResponseSubjectsInnerStepsInner(varGetAutomationCatalog200ResponseSubjectsInnerStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "platforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAutomationCatalog200ResponseSubjectsInnerStepsInner struct {

@@ -37,15 +37,18 @@ type GetInboxConversation200ResponseData struct {
 	// WhatsApp only. Meta business-scoped user ID (BSUID), the stable identity anchor; present when Meta has sent it for this participant.
 	BusinessScopedUserId *string `json:"businessScopedUserId,omitempty"`
 	// WhatsApp only. The participant's WhatsApp username (e.g. `jane.shop`, no leading @). Not a stable identifier, because users can change it: useful for display, not recommended as an identity anchor. Captured from inbound messages, so older threads fill in on their next inbound.
-	WhatsappUsername *string                                                     `json:"whatsappUsername,omitempty"`
-	LastMessage      NullableString                                              `json:"lastMessage,omitempty"`
-	LastMessageAt    *time.Time                                                  `json:"lastMessageAt,omitempty"`
-	UpdatedTime      *time.Time                                                  `json:"updatedTime,omitempty"`
-	Participants     []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner     `json:"participants,omitempty"`
-	InstagramProfile *ListInboxConversations200ResponseDataInnerInstagramProfile `json:"instagramProfile,omitempty"`
-	Metadata         *InboxConversationAdMetadata                                `json:"metadata,omitempty"`
-	AdAttribution    *ConversationAdAttribution                                  `json:"adAttribution,omitempty"`
+	WhatsappUsername     *string                                                     `json:"whatsappUsername,omitempty"`
+	LastMessage          NullableString                                              `json:"lastMessage,omitempty"`
+	LastMessageAt        *time.Time                                                  `json:"lastMessageAt,omitempty"`
+	UpdatedTime          *time.Time                                                  `json:"updatedTime,omitempty"`
+	Participants         []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner     `json:"participants,omitempty"`
+	InstagramProfile     *ListInboxConversations200ResponseDataInnerInstagramProfile `json:"instagramProfile,omitempty"`
+	Metadata             *InboxConversationAdMetadata                                `json:"metadata,omitempty"`
+	AdAttribution        *ConversationAdAttribution                                  `json:"adAttribution,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversation200ResponseData GetInboxConversation200ResponseData
 
 // NewGetInboxConversation200ResponseData instantiates a new GetInboxConversation200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -783,7 +786,51 @@ func (o GetInboxConversation200ResponseData) ToMap() (map[string]interface{}, er
 	if !IsNil(o.AdAttribution) {
 		toSerialize["adAttribution"] = o.AdAttribution
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversation200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversation200ResponseData := _GetInboxConversation200ResponseData{}
+
+	err = json.Unmarshal(data, &varGetInboxConversation200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversation200ResponseData(varGetInboxConversation200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantVerifiedType")
+		delete(additionalProperties, "businessScopedUserId")
+		delete(additionalProperties, "whatsappUsername")
+		delete(additionalProperties, "lastMessage")
+		delete(additionalProperties, "lastMessageAt")
+		delete(additionalProperties, "updatedTime")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "instagramProfile")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "adAttribution")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversation200ResponseData struct {

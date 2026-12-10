@@ -20,8 +20,11 @@ var _ MappedNullable = &TrashEmailMessage200Response{}
 
 // TrashEmailMessage200Response struct for TrashEmailMessage200Response
 type TrashEmailMessage200Response struct {
-	Data *TrashEmailMessage200ResponseData `json:"data,omitempty"`
+	Data                 *TrashEmailMessage200ResponseData `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrashEmailMessage200Response TrashEmailMessage200Response
 
 // NewTrashEmailMessage200Response instantiates a new TrashEmailMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o TrashEmailMessage200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrashEmailMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varTrashEmailMessage200Response := _TrashEmailMessage200Response{}
+
+	err = json.Unmarshal(data, &varTrashEmailMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrashEmailMessage200Response(varTrashEmailMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrashEmailMessage200Response struct {

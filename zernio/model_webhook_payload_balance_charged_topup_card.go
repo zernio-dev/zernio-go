@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &WebhookPayloadBalanceChargedTopupCard{}
 // WebhookPayloadBalanceChargedTopupCard struct for WebhookPayloadBalanceChargedTopupCard
 type WebhookPayloadBalanceChargedTopupCard struct {
 	// Card brand as Stripe names it, e.g. visa or mastercard.
-	Brand string         `json:"brand"`
-	Last4 NullableString `json:"last4"`
+	Brand                string         `json:"brand"`
+	Last4                NullableString `json:"last4"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBalanceChargedTopupCard WebhookPayloadBalanceChargedTopupCard
@@ -110,6 +110,11 @@ func (o WebhookPayloadBalanceChargedTopupCard) ToMap() (map[string]interface{}, 
 	toSerialize := map[string]interface{}{}
 	toSerialize["brand"] = o.Brand
 	toSerialize["last4"] = o.Last4.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *WebhookPayloadBalanceChargedTopupCard) UnmarshalJSON(data []byte) (err 
 
 	varWebhookPayloadBalanceChargedTopupCard := _WebhookPayloadBalanceChargedTopupCard{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBalanceChargedTopupCard)
+	err = json.Unmarshal(data, &varWebhookPayloadBalanceChargedTopupCard)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBalanceChargedTopupCard(varWebhookPayloadBalanceChargedTopupCard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "last4")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

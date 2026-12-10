@@ -21,8 +21,11 @@ var _ MappedNullable = &RespondToSmsRegistrationReview200Response{}
 // RespondToSmsRegistrationReview200Response struct for RespondToSmsRegistrationReview200Response
 type RespondToSmsRegistrationReview200Response struct {
 	// requested = back in our review; rejected = a registration the carriers rejected, where we asked for these answers to fix it (it stays rejected while we do).
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RespondToSmsRegistrationReview200Response RespondToSmsRegistrationReview200Response
 
 // NewRespondToSmsRegistrationReview200Response instantiates a new RespondToSmsRegistrationReview200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o RespondToSmsRegistrationReview200Response) ToMap() (map[string]interface
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RespondToSmsRegistrationReview200Response) UnmarshalJSON(data []byte) (err error) {
+	varRespondToSmsRegistrationReview200Response := _RespondToSmsRegistrationReview200Response{}
+
+	err = json.Unmarshal(data, &varRespondToSmsRegistrationReview200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RespondToSmsRegistrationReview200Response(varRespondToSmsRegistrationReview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRespondToSmsRegistrationReview200Response struct {

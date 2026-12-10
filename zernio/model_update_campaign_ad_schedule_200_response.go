@@ -23,7 +23,10 @@ type UpdateCampaignAdSchedule200Response struct {
 	CampaignId           *string            `json:"campaignId,omitempty"`
 	Schedule             []AdScheduleWindow `json:"schedule,omitempty"`
 	ServesAroundTheClock *bool              `json:"servesAroundTheClock,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCampaignAdSchedule200Response UpdateCampaignAdSchedule200Response
 
 // NewUpdateCampaignAdSchedule200Response instantiates a new UpdateCampaignAdSchedule200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UpdateCampaignAdSchedule200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ServesAroundTheClock) {
 		toSerialize["servesAroundTheClock"] = o.ServesAroundTheClock
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCampaignAdSchedule200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCampaignAdSchedule200Response := _UpdateCampaignAdSchedule200Response{}
+
+	err = json.Unmarshal(data, &varUpdateCampaignAdSchedule200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCampaignAdSchedule200Response(varUpdateCampaignAdSchedule200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "servesAroundTheClock")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCampaignAdSchedule200Response struct {

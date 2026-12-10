@@ -55,7 +55,10 @@ type GetAllAccountsHealth200ResponseAccountsInner struct {
 	CoexistenceHistorySync NullableCoexistenceHistorySync                                     `json:"coexistenceHistorySync,omitempty"`
 	PublishingRestriction  *GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction `json:"publishingRestriction,omitempty"`
 	MessagingRestriction   *GetAllAccountsHealth200ResponseAccountsInnerMessagingRestriction  `json:"messagingRestriction,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GetAllAccountsHealth200ResponseAccountsInner GetAllAccountsHealth200ResponseAccountsInner
 
 // NewGetAllAccountsHealth200ResponseAccountsInner instantiates a new GetAllAccountsHealth200ResponseAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -1025,7 +1028,57 @@ func (o GetAllAccountsHealth200ResponseAccountsInner) ToMap() (map[string]interf
 	if !IsNil(o.MessagingRestriction) {
 		toSerialize["messagingRestriction"] = o.MessagingRestriction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAllAccountsHealth200ResponseAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAllAccountsHealth200ResponseAccountsInner := _GetAllAccountsHealth200ResponseAccountsInner{}
+
+	err = json.Unmarshal(data, &varGetAllAccountsHealth200ResponseAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAllAccountsHealth200ResponseAccountsInner(varGetAllAccountsHealth200ResponseAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "canPost")
+		delete(additionalProperties, "canFetchAnalytics")
+		delete(additionalProperties, "analyticsSupported")
+		delete(additionalProperties, "scopeAreas")
+		delete(additionalProperties, "tokenValid")
+		delete(additionalProperties, "tokenExpiresAt")
+		delete(additionalProperties, "needsReconnect")
+		delete(additionalProperties, "issues")
+		delete(additionalProperties, "ownerUserId")
+		delete(additionalProperties, "disconnectReason")
+		delete(additionalProperties, "disconnectionType")
+		delete(additionalProperties, "unhealthySince")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "analyticsSync")
+		delete(additionalProperties, "analyticsOff")
+		delete(additionalProperties, "inboundActivity")
+		delete(additionalProperties, "coexistenceHistorySync")
+		delete(additionalProperties, "publishingRestriction")
+		delete(additionalProperties, "messagingRestriction")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAllAccountsHealth200ResponseAccountsInner struct {

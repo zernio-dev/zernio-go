@@ -21,10 +21,13 @@ var _ MappedNullable = &ConnectHandoffAccountsInner{}
 // ConnectHandoffAccountsInner struct for ConnectHandoffAccountsInner
 type ConnectHandoffAccountsInner struct {
 	// The Zernio account id.
-	Id        *string `json:"id,omitempty"`
-	ProfileId *string `json:"profileId,omitempty"`
-	Username  *string `json:"username,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectHandoffAccountsInner ConnectHandoffAccountsInner
 
 // NewConnectHandoffAccountsInner instantiates a new ConnectHandoffAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ConnectHandoffAccountsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Username) {
 		toSerialize["username"] = o.Username
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectHandoffAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varConnectHandoffAccountsInner := _ConnectHandoffAccountsInner{}
+
+	err = json.Unmarshal(data, &varConnectHandoffAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectHandoffAccountsInner(varConnectHandoffAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectHandoffAccountsInner struct {

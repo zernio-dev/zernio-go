@@ -25,8 +25,11 @@ type UsageMeteringLineItemsInner struct {
 	TotalUsd *float32 `json:"totalUsd,omitempty"`
 	Quantity *float32 `json:"quantity,omitempty"`
 	// Present only on pay-per-use paid from the prepaid balance (balance billing). That spend is included in `days` and `totals` but is not on the monthly invoice.
-	PaidFrom *string `json:"paidFrom,omitempty"`
+	PaidFrom             *string `json:"paidFrom,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringLineItemsInner UsageMeteringLineItemsInner
 
 // NewUsageMeteringLineItemsInner instantiates a new UsageMeteringLineItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UsageMeteringLineItemsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PaidFrom) {
 		toSerialize["paidFrom"] = o.PaidFrom
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringLineItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringLineItemsInner := _UsageMeteringLineItemsInner{}
+
+	err = json.Unmarshal(data, &varUsageMeteringLineItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringLineItemsInner(varUsageMeteringLineItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "product")
+		delete(additionalProperties, "totalUsd")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "paidFrom")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringLineItemsInner struct {

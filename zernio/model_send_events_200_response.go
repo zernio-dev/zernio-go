@@ -30,8 +30,11 @@ type SendEvents200Response struct {
 	Warnings     []EventSendWarning                       `json:"warnings,omitempty"`
 	Destinations []SendEvents200ResponseDestinationsInner `json:"destinations,omitempty"`
 	// Destinations whose sends were queued (all of them with `mode: async`, retries with `sync`).
-	QueuedDestinations *int32 `json:"queuedDestinations,omitempty"`
+	QueuedDestinations   *int32 `json:"queuedDestinations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEvents200Response SendEvents200Response
 
 // NewSendEvents200Response instantiates a new SendEvents200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -281,7 +284,38 @@ func (o SendEvents200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.QueuedDestinations) {
 		toSerialize["queuedDestinations"] = o.QueuedDestinations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEvents200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendEvents200Response := _SendEvents200Response{}
+
+	err = json.Unmarshal(data, &varSendEvents200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEvents200Response(varSendEvents200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventsReceived")
+		delete(additionalProperties, "stored")
+		delete(additionalProperties, "testCode")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "queuedDestinations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEvents200Response struct {

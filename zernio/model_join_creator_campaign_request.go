@@ -21,9 +21,12 @@ var _ MappedNullable = &JoinCreatorCampaignRequest{}
 // JoinCreatorCampaignRequest struct for JoinCreatorCampaignRequest
 type JoinCreatorCampaignRequest struct {
 	// Required when joining through an open invite link.
-	DisplayName *string `json:"displayName,omitempty"`
-	Email       *string `json:"email,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _JoinCreatorCampaignRequest JoinCreatorCampaignRequest
 
 // NewJoinCreatorCampaignRequest instantiates a new JoinCreatorCampaignRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o JoinCreatorCampaignRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Email) {
 		toSerialize["email"] = o.Email
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *JoinCreatorCampaignRequest) UnmarshalJSON(data []byte) (err error) {
+	varJoinCreatorCampaignRequest := _JoinCreatorCampaignRequest{}
+
+	err = json.Unmarshal(data, &varJoinCreatorCampaignRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = JoinCreatorCampaignRequest(varJoinCreatorCampaignRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableJoinCreatorCampaignRequest struct {

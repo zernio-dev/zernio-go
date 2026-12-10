@@ -21,11 +21,14 @@ var _ MappedNullable = &AnalyticsDashboardPost{}
 
 // AnalyticsDashboardPost struct for AnalyticsDashboardPost
 type AnalyticsDashboardPost struct {
-	PostId      *string                        `json:"postId,omitempty"`
-	Platform    *string                        `json:"platform,omitempty"`
-	PublishedAt *time.Time                     `json:"publishedAt,omitempty"`
-	Metrics     *AnalyticsDashboardPostMetrics `json:"metrics,omitempty"`
+	PostId               *string                        `json:"postId,omitempty"`
+	Platform             *string                        `json:"platform,omitempty"`
+	PublishedAt          *time.Time                     `json:"publishedAt,omitempty"`
+	Metrics              *AnalyticsDashboardPostMetrics `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsDashboardPost AnalyticsDashboardPost
 
 // NewAnalyticsDashboardPost instantiates a new AnalyticsDashboardPost object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o AnalyticsDashboardPost) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsDashboardPost) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsDashboardPost := _AnalyticsDashboardPost{}
+
+	err = json.Unmarshal(data, &varAnalyticsDashboardPost)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsDashboardPost(varAnalyticsDashboardPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsDashboardPost struct {

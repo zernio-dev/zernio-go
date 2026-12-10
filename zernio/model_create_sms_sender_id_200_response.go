@@ -21,10 +21,13 @@ var _ MappedNullable = &CreateSmsSenderId200Response{}
 // CreateSmsSenderId200Response struct for CreateSmsSenderId200Response
 type CreateSmsSenderId200Response struct {
 	// Sender ID resource id.
-	Id       *string `json:"id,omitempty"`
-	SenderId *string `json:"senderId,omitempty"`
-	IsActive *bool   `json:"isActive,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	SenderId             *string `json:"senderId,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateSmsSenderId200Response CreateSmsSenderId200Response
 
 // NewCreateSmsSenderId200Response instantiates a new CreateSmsSenderId200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o CreateSmsSenderId200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsActive) {
 		toSerialize["isActive"] = o.IsActive
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateSmsSenderId200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateSmsSenderId200Response := _CreateSmsSenderId200Response{}
+
+	err = json.Unmarshal(data, &varCreateSmsSenderId200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateSmsSenderId200Response(varCreateSmsSenderId200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "senderId")
+		delete(additionalProperties, "isActive")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateSmsSenderId200Response struct {

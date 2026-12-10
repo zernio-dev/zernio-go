@@ -20,10 +20,13 @@ var _ MappedNullable = &ListSequences200Response{}
 
 // ListSequences200Response struct for ListSequences200Response
 type ListSequences200Response struct {
-	Success    *bool                                    `json:"success,omitempty"`
-	Sequences  []ListSequences200ResponseSequencesInner `json:"sequences,omitempty"`
-	Pagination *ListWorkspaces200ResponsePagination     `json:"pagination,omitempty"`
+	Success              *bool                                    `json:"success,omitempty"`
+	Sequences            []ListSequences200ResponseSequencesInner `json:"sequences,omitempty"`
+	Pagination           *ListWorkspaces200ResponsePagination     `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSequences200Response ListSequences200Response
 
 // NewListSequences200Response instantiates a new ListSequences200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListSequences200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSequences200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSequences200Response := _ListSequences200Response{}
+
+	err = json.Unmarshal(data, &varListSequences200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSequences200Response(varListSequences200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "sequences")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSequences200Response struct {

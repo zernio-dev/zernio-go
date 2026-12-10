@@ -24,9 +24,12 @@ type PostRetryResponse struct {
 	// Present on a 207 only: summary of why the retry did not fully succeed.
 	Error *string `json:"error,omitempty"`
 	// One entry per platform of the post, in `post.platforms[]` order.
-	PlatformResults []PostRetryPlatformResult `json:"platformResults,omitempty"`
-	Post            *Post                     `json:"post,omitempty"`
+	PlatformResults      []PostRetryPlatformResult `json:"platformResults,omitempty"`
+	Post                 *Post                     `json:"post,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostRetryResponse PostRetryResponse
 
 // NewPostRetryResponse instantiates a new PostRetryResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o PostRetryResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Post) {
 		toSerialize["post"] = o.Post
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostRetryResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostRetryResponse := _PostRetryResponse{}
+
+	err = json.Unmarshal(data, &varPostRetryResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostRetryResponse(varPostRetryResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "platformResults")
+		delete(additionalProperties, "post")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostRetryResponse struct {

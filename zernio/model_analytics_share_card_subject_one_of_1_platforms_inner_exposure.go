@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure{}
 // AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure struct for AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure
 type AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure struct {
 	// Views where the platform reports them, impressions otherwise.
-	Metric string `json:"metric"`
-	Value  int32  `json:"value"`
+	Metric               string `json:"metric"`
+	Value                int32  `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure
@@ -108,6 +108,11 @@ func (o AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure) ToMap() (map[stri
 	toSerialize := map[string]interface{}{}
 	toSerialize["metric"] = o.Metric
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure) UnmarshalJSON(da
 
 	varAnalyticsShareCardSubjectOneOf1PlatformsInnerExposure := _AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardSubjectOneOf1PlatformsInnerExposure)
+	err = json.Unmarshal(data, &varAnalyticsShareCardSubjectOneOf1PlatformsInnerExposure)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardSubjectOneOf1PlatformsInnerExposure(varAnalyticsShareCardSubjectOneOf1PlatformsInnerExposure)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

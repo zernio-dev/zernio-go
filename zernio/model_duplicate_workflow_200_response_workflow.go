@@ -21,17 +21,20 @@ var _ MappedNullable = &DuplicateWorkflow200ResponseWorkflow{}
 
 // DuplicateWorkflow200ResponseWorkflow struct for DuplicateWorkflow200ResponseWorkflow
 type DuplicateWorkflow200ResponseWorkflow struct {
-	Id          *string        `json:"id,omitempty"`
-	Name        *string        `json:"name,omitempty"`
-	Description *string        `json:"description,omitempty"`
-	Status      *string        `json:"status,omitempty"`
-	Platform    *string        `json:"platform,omitempty"`
-	AccountId   *string        `json:"accountId,omitempty"`
-	ProfileId   *string        `json:"profileId,omitempty"`
-	EntryNodeId NullableString `json:"entryNodeId,omitempty"`
-	NodeCount   *int32         `json:"nodeCount,omitempty"`
-	CreatedAt   *time.Time     `json:"createdAt,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Description          *string        `json:"description,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	ProfileId            *string        `json:"profileId,omitempty"`
+	EntryNodeId          NullableString `json:"entryNodeId,omitempty"`
+	NodeCount            *int32         `json:"nodeCount,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DuplicateWorkflow200ResponseWorkflow DuplicateWorkflow200ResponseWorkflow
 
 // NewDuplicateWorkflow200ResponseWorkflow instantiates a new DuplicateWorkflow200ResponseWorkflow object
 // This constructor will assign default values to properties that have it defined,
@@ -421,7 +424,42 @@ func (o DuplicateWorkflow200ResponseWorkflow) ToMap() (map[string]interface{}, e
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DuplicateWorkflow200ResponseWorkflow) UnmarshalJSON(data []byte) (err error) {
+	varDuplicateWorkflow200ResponseWorkflow := _DuplicateWorkflow200ResponseWorkflow{}
+
+	err = json.Unmarshal(data, &varDuplicateWorkflow200ResponseWorkflow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DuplicateWorkflow200ResponseWorkflow(varDuplicateWorkflow200ResponseWorkflow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "nodeCount")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDuplicateWorkflow200ResponseWorkflow struct {

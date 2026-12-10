@@ -24,8 +24,11 @@ type BillingSnapshotPeriod struct {
 	Start NullableTime `json:"start,omitempty"`
 	End   NullableTime `json:"end,omitempty"`
 	// Day-of-month the cycle resets.
-	AnchorDay *int32 `json:"anchorDay,omitempty"`
+	AnchorDay            *int32 `json:"anchorDay,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshotPeriod BillingSnapshotPeriod
 
 // NewBillingSnapshotPeriod instantiates a new BillingSnapshotPeriod object
 // This constructor will assign default values to properties that have it defined,
@@ -181,7 +184,35 @@ func (o BillingSnapshotPeriod) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AnchorDay) {
 		toSerialize["anchorDay"] = o.AnchorDay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotPeriod) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotPeriod := _BillingSnapshotPeriod{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotPeriod)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotPeriod(varBillingSnapshotPeriod)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "anchorDay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotPeriod struct {

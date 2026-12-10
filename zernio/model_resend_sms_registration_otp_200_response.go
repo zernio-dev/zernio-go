@@ -20,8 +20,11 @@ var _ MappedNullable = &ResendSmsRegistrationOtp200Response{}
 
 // ResendSmsRegistrationOtp200Response struct for ResendSmsRegistrationOtp200Response
 type ResendSmsRegistrationOtp200Response struct {
-	Sent *bool `json:"sent,omitempty"`
+	Sent                 *bool `json:"sent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ResendSmsRegistrationOtp200Response ResendSmsRegistrationOtp200Response
 
 // NewResendSmsRegistrationOtp200Response instantiates a new ResendSmsRegistrationOtp200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ResendSmsRegistrationOtp200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Sent) {
 		toSerialize["sent"] = o.Sent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ResendSmsRegistrationOtp200Response) UnmarshalJSON(data []byte) (err error) {
+	varResendSmsRegistrationOtp200Response := _ResendSmsRegistrationOtp200Response{}
+
+	err = json.Unmarshal(data, &varResendSmsRegistrationOtp200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ResendSmsRegistrationOtp200Response(varResendSmsRegistrationOtp200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableResendSmsRegistrationOtp200Response struct {

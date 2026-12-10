@@ -31,8 +31,11 @@ type GetWhatsAppNumberKycForm200ResponseFieldsInner struct {
 	// ISO country the value must be local to
 	LocalTo NullableString `json:"localTo,omitempty"`
 	// When set, the requirement applies ONLY to this end-user type: provide it for that type and OMIT it for the other.  Example (Brazil): \"Cartão CNPJ\" is business-only; \"CPF\" and \"ID/Passport Copy\" are personal-only.  Submitting both sets makes the regulator ask whether the number is for personal or business use, which stalls the review. Pass `entityType` on POST so the server drops the inapplicable set.
-	Audience NullableString `json:"audience,omitempty"`
+	Audience             NullableString `json:"audience,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppNumberKycForm200ResponseFieldsInner GetWhatsAppNumberKycForm200ResponseFieldsInner
 
 // NewGetWhatsAppNumberKycForm200ResponseFieldsInner instantiates a new GetWhatsAppNumberKycForm200ResponseFieldsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -350,7 +353,39 @@ func (o GetWhatsAppNumberKycForm200ResponseFieldsInner) ToMap() (map[string]inte
 	if o.Audience.IsSet() {
 		toSerialize["audience"] = o.Audience.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppNumberKycForm200ResponseFieldsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppNumberKycForm200ResponseFieldsInner := _GetWhatsAppNumberKycForm200ResponseFieldsInner{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppNumberKycForm200ResponseFieldsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppNumberKycForm200ResponseFieldsInner(varGetWhatsAppNumberKycForm200ResponseFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "example")
+		delete(additionalProperties, "localTo")
+		delete(additionalProperties, "audience")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppNumberKycForm200ResponseFieldsInner struct {

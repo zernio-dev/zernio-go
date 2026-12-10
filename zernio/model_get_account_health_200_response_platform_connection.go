@@ -35,8 +35,11 @@ type GetAccountHealth200ResponsePlatformConnection struct {
 	// Top-level `can_send_message` from the phone number's Meta health_status: `AVAILABLE`, `LIMITED` or `BLOCKED`. `BLOCKED` adds an issue and raises `status` to at least `warning`. `null` when Meta did not report it.
 	CanSendMessage NullableString `json:"canSendMessage,omitempty"`
 	// The reasons on health_status entities that are not `AVAILABLE`. `null` when the read failed.  - One item per Meta error, with calling-only signals (138024, 138025) removed. - A `LIMITED` entity also gets one item per line of its `additional_info`, where Meta writes most reasons for a limit (for example a quality warning). These have `code` null.
-	MessagingBlockers []GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner `json:"messagingBlockers,omitempty"`
+	MessagingBlockers    []GetAccountHealth200ResponsePlatformConnectionMessagingBlockersInner `json:"messagingBlockers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponsePlatformConnection GetAccountHealth200ResponsePlatformConnection
 
 // NewGetAccountHealth200ResponsePlatformConnection instantiates a new GetAccountHealth200ResponsePlatformConnection object
 // This constructor will assign default values to properties that have it defined,
@@ -379,7 +382,40 @@ func (o GetAccountHealth200ResponsePlatformConnection) ToMap() (map[string]inter
 	if o.MessagingBlockers != nil {
 		toSerialize["messagingBlockers"] = o.MessagingBlockers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponsePlatformConnection) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponsePlatformConnection := _GetAccountHealth200ResponsePlatformConnection{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponsePlatformConnection)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponsePlatformConnection(varGetAccountHealth200ResponsePlatformConnection)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "phoneStatus")
+		delete(additionalProperties, "metaError")
+		delete(additionalProperties, "inboundWebhookSubscribed")
+		delete(additionalProperties, "movedToAnotherProvider")
+		delete(additionalProperties, "canSendMessage")
+		delete(additionalProperties, "messagingBlockers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponsePlatformConnection struct {

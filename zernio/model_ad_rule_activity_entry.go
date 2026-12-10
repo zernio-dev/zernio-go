@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -57,8 +56,9 @@ type AdRuleActivityEntry struct {
 	// The target CPA or target ROAS before an `adjust_target`.
 	PreviousTarget NullableFloat32 `json:"previousTarget"`
 	// The target an applied `adjust_target` set.
-	NewTarget NullableFloat32 `json:"newTarget"`
-	Currency  NullableString  `json:"currency"`
+	NewTarget            NullableFloat32 `json:"newTarget"`
+	Currency             NullableString  `json:"currency"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActivityEntry AdRuleActivityEntry
@@ -712,6 +712,11 @@ func (o AdRuleActivityEntry) ToMap() (map[string]interface{}, error) {
 	toSerialize["previousTarget"] = o.PreviousTarget.Get()
 	toSerialize["newTarget"] = o.NewTarget.Get()
 	toSerialize["currency"] = o.Currency.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -761,15 +766,42 @@ func (o *AdRuleActivityEntry) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleActivityEntry := _AdRuleActivityEntry{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActivityEntry)
+	err = json.Unmarshal(data, &varAdRuleActivityEntry)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActivityEntry(varAdRuleActivityEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "ranAt")
+		delete(additionalProperties, "ruleId")
+		delete(additionalProperties, "ruleName")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "objectName")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previousDailyBudget")
+		delete(additionalProperties, "newDailyBudget")
+		delete(additionalProperties, "previousName")
+		delete(additionalProperties, "newName")
+		delete(additionalProperties, "previousBidAmount")
+		delete(additionalProperties, "newBidAmount")
+		delete(additionalProperties, "targetMetric")
+		delete(additionalProperties, "previousTarget")
+		delete(additionalProperties, "newTarget")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

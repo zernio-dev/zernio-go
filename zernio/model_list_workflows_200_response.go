@@ -20,10 +20,13 @@ var _ MappedNullable = &ListWorkflows200Response{}
 
 // ListWorkflows200Response struct for ListWorkflows200Response
 type ListWorkflows200Response struct {
-	Success    *bool                                    `json:"success,omitempty"`
-	Workflows  []ListWorkflows200ResponseWorkflowsInner `json:"workflows,omitempty"`
-	Pagination *ListWorkspaces200ResponsePagination     `json:"pagination,omitempty"`
+	Success              *bool                                    `json:"success,omitempty"`
+	Workflows            []ListWorkflows200ResponseWorkflowsInner `json:"workflows,omitempty"`
+	Pagination           *ListWorkspaces200ResponsePagination     `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflows200Response ListWorkflows200Response
 
 // NewListWorkflows200Response instantiates a new ListWorkflows200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListWorkflows200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflows200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflows200Response := _ListWorkflows200Response{}
+
+	err = json.Unmarshal(data, &varListWorkflows200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflows200Response(varListWorkflows200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "workflows")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflows200Response struct {

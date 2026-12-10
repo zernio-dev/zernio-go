@@ -38,8 +38,11 @@ type GoogleBusinessReview struct {
 	// Number of photos attached to the review (photos only, videos are not counted)
 	PhotoCount *int32 `json:"photoCount,omitempty"`
 	// Photos attached to the review by the reviewer
-	Photos []ListInboxReviews200ResponseDataInnerPhotosInner `json:"photos,omitempty"`
+	Photos               []ListInboxReviews200ResponseDataInnerPhotosInner `json:"photos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessReview GoogleBusinessReview
 
 // NewGoogleBusinessReview instantiates a new GoogleBusinessReview object
 // This constructor will assign default values to properties that have it defined,
@@ -453,7 +456,43 @@ func (o GoogleBusinessReview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Photos) {
 		toSerialize["photos"] = o.Photos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessReview) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessReview := _GoogleBusinessReview{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessReview(varGoogleBusinessReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "reviewer")
+		delete(additionalProperties, "rating")
+		delete(additionalProperties, "starRating")
+		delete(additionalProperties, "comment")
+		delete(additionalProperties, "createTime")
+		delete(additionalProperties, "updateTime")
+		delete(additionalProperties, "reviewReply")
+		delete(additionalProperties, "photoCount")
+		delete(additionalProperties, "photos")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessReview struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type PrepareMedia200Response struct {
 	// Input size in bytes, null when the host does not report it.
 	OriginalSize NullableInt32 `json:"originalSize"`
 	// Size of the returned file in bytes.
-	OutputSize NullableInt32 `json:"outputSize"`
+	OutputSize           NullableInt32 `json:"outputSize"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PrepareMedia200Response PrepareMedia200Response
@@ -223,6 +223,11 @@ func (o PrepareMedia200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["mediaType"] = o.MediaType
 	toSerialize["originalSize"] = o.OriginalSize.Get()
 	toSerialize["outputSize"] = o.OutputSize.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -255,15 +260,25 @@ func (o *PrepareMedia200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varPrepareMedia200Response := _PrepareMedia200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPrepareMedia200Response)
+	err = json.Unmarshal(data, &varPrepareMedia200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PrepareMedia200Response(varPrepareMedia200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "changed")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "originalSize")
+		delete(additionalProperties, "outputSize")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

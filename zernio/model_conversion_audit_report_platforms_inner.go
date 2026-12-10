@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -49,7 +48,8 @@ type ConversionAuditReportPlatformsInner struct {
 	// Steps to fix this platform's tracking.
 	FixSteps []string `json:"fixSteps,omitempty"`
 	// Rendered scans: `after-consent` when the pixel fired only once the scan accepted the cookie banner.
-	Fired *string `json:"fired,omitempty"`
+	Fired                *string `json:"fired,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportPlatformsInner ConversionAuditReportPlatformsInner
@@ -517,6 +517,11 @@ func (o ConversionAuditReportPlatformsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Fired) {
 		toSerialize["fired"] = o.Fired
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -549,15 +554,33 @@ func (o *ConversionAuditReportPlatformsInner) UnmarshalJSON(data []byte) (err er
 
 	varConversionAuditReportPlatformsInner := _ConversionAuditReportPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportPlatformsInner)
+	err = json.Unmarshal(data, &varConversionAuditReportPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportPlatformsInner(varConversionAuditReportPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "browserPixel")
+		delete(additionalProperties, "serverSide")
+		delete(additionalProperties, "relayedBy")
+		delete(additionalProperties, "loadedBy")
+		delete(additionalProperties, "serverSideVerified")
+		delete(additionalProperties, "serverTool")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "ids")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "fixSteps")
+		delete(additionalProperties, "fired")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

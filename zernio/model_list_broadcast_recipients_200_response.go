@@ -20,11 +20,14 @@ var _ MappedNullable = &ListBroadcastRecipients200Response{}
 
 // ListBroadcastRecipients200Response struct for ListBroadcastRecipients200Response
 type ListBroadcastRecipients200Response struct {
-	Success    *bool                                               `json:"success,omitempty"`
-	Recipients []ListBroadcastRecipients200ResponseRecipientsInner `json:"recipients,omitempty"`
-	Pagination *ListWorkspaces200ResponsePagination                `json:"pagination,omitempty"`
-	Summary    *ListBroadcastRecipients200ResponseSummary          `json:"summary,omitempty"`
+	Success              *bool                                               `json:"success,omitempty"`
+	Recipients           []ListBroadcastRecipients200ResponseRecipientsInner `json:"recipients,omitempty"`
+	Pagination           *ListWorkspaces200ResponsePagination                `json:"pagination,omitempty"`
+	Summary              *ListBroadcastRecipients200ResponseSummary          `json:"summary,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBroadcastRecipients200Response ListBroadcastRecipients200Response
 
 // NewListBroadcastRecipients200Response instantiates a new ListBroadcastRecipients200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListBroadcastRecipients200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Summary) {
 		toSerialize["summary"] = o.Summary
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBroadcastRecipients200Response) UnmarshalJSON(data []byte) (err error) {
+	varListBroadcastRecipients200Response := _ListBroadcastRecipients200Response{}
+
+	err = json.Unmarshal(data, &varListBroadcastRecipients200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBroadcastRecipients200Response(varListBroadcastRecipients200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "recipients")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "summary")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBroadcastRecipients200Response struct {

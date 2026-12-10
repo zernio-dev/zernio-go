@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ReplaceAdAudienceCompaniesRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
 	Stage *bool `json:"stage,omitempty"`
 	// The complete company list. Each row needs at least one of name, domain, website or linkedinPageUrl.
-	Companies []ReplaceAdAudienceCompaniesRequestCompaniesInner `json:"companies"`
+	Companies            []ReplaceAdAudienceCompaniesRequestCompaniesInner `json:"companies"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplaceAdAudienceCompaniesRequest ReplaceAdAudienceCompaniesRequest
@@ -118,6 +118,11 @@ func (o ReplaceAdAudienceCompaniesRequest) ToMap() (map[string]interface{}, erro
 		toSerialize["stage"] = o.Stage
 	}
 	toSerialize["companies"] = o.Companies
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *ReplaceAdAudienceCompaniesRequest) UnmarshalJSON(data []byte) (err erro
 
 	varReplaceAdAudienceCompaniesRequest := _ReplaceAdAudienceCompaniesRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplaceAdAudienceCompaniesRequest)
+	err = json.Unmarshal(data, &varReplaceAdAudienceCompaniesRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplaceAdAudienceCompaniesRequest(varReplaceAdAudienceCompaniesRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "companies")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &EditInboxMessageRequestReplyMarkup{}
 
 // EditInboxMessageRequestReplyMarkup New inline keyboard markup
 type EditInboxMessageRequestReplyMarkup struct {
-	Type     *string                                                  `json:"type,omitempty"`
-	Keyboard [][]EditInboxMessageRequestReplyMarkupKeyboardInnerInner `json:"keyboard,omitempty"`
+	Type                 *string                                                  `json:"type,omitempty"`
+	Keyboard             [][]EditInboxMessageRequestReplyMarkupKeyboardInnerInner `json:"keyboard,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditInboxMessageRequestReplyMarkup EditInboxMessageRequestReplyMarkup
 
 // NewEditInboxMessageRequestReplyMarkup instantiates a new EditInboxMessageRequestReplyMarkup object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o EditInboxMessageRequestReplyMarkup) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Keyboard) {
 		toSerialize["keyboard"] = o.Keyboard
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditInboxMessageRequestReplyMarkup) UnmarshalJSON(data []byte) (err error) {
+	varEditInboxMessageRequestReplyMarkup := _EditInboxMessageRequestReplyMarkup{}
+
+	err = json.Unmarshal(data, &varEditInboxMessageRequestReplyMarkup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditInboxMessageRequestReplyMarkup(varEditInboxMessageRequestReplyMarkup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "keyboard")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditInboxMessageRequestReplyMarkup struct {

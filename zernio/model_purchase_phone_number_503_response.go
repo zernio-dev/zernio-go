@@ -20,9 +20,12 @@ var _ MappedNullable = &PurchasePhoneNumber503Response{}
 
 // PurchasePhoneNumber503Response struct for PurchasePhoneNumber503Response
 type PurchasePhoneNumber503Response struct {
-	Error *string `json:"error,omitempty"`
-	Code  *string `json:"code,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchasePhoneNumber503Response PurchasePhoneNumber503Response
 
 // NewPurchasePhoneNumber503Response instantiates a new PurchasePhoneNumber503Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PurchasePhoneNumber503Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchasePhoneNumber503Response) UnmarshalJSON(data []byte) (err error) {
+	varPurchasePhoneNumber503Response := _PurchasePhoneNumber503Response{}
+
+	err = json.Unmarshal(data, &varPurchasePhoneNumber503Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchasePhoneNumber503Response(varPurchasePhoneNumber503Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchasePhoneNumber503Response struct {

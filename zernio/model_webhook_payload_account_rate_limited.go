@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,10 +28,11 @@ type WebhookPayloadAccountRateLimited struct {
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
 	Test *bool `json:"test,omitempty"`
 	// Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.
-	Truncated *bool                                   `json:"truncated,omitempty"`
-	Event     string                                  `json:"event"`
-	Account   WebhookPayloadAccountRateLimitedAccount `json:"account"`
-	Timestamp time.Time                               `json:"timestamp"`
+	Truncated            *bool                                   `json:"truncated,omitempty"`
+	Event                string                                  `json:"event"`
+	Account              WebhookPayloadAccountRateLimitedAccount `json:"account"`
+	Timestamp            time.Time                               `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountRateLimited WebhookPayloadAccountRateLimited
@@ -273,6 +273,11 @@ func (o WebhookPayloadAccountRateLimited) ToMap() (map[string]interface{}, error
 	toSerialize["event"] = o.Event
 	toSerialize["account"] = o.Account
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -303,15 +308,26 @@ func (o *WebhookPayloadAccountRateLimited) UnmarshalJSON(data []byte) (err error
 
 	varWebhookPayloadAccountRateLimited := _WebhookPayloadAccountRateLimited{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountRateLimited)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountRateLimited)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountRateLimited(varWebhookPayloadAccountRateLimited)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

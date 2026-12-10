@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -46,8 +45,9 @@ type GohighlevelSettings struct {
 	// Leads from the profile's ad network lead forms become LeadConnector contacts, deduplicated by email, then phone. Default true.
 	SyncAdLeads bool `json:"syncAdLeads"`
 	// Telegram, LINE, WeChat, iMessage and RCS messages go into the contact's Conversations thread under the Zernio channel (answerable from LeadConnector) instead of a note. Default true.
-	MirrorConversations bool                        `json:"mirrorConversations"`
-	AdsSetup            GohighlevelSettingsAdsSetup `json:"adsSetup"`
+	MirrorConversations  bool                        `json:"mirrorConversations"`
+	AdsSetup             GohighlevelSettingsAdsSetup `json:"adsSetup"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelSettings GohighlevelSettings
@@ -475,6 +475,11 @@ func (o GohighlevelSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize["syncAdLeads"] = o.SyncAdLeads
 	toSerialize["mirrorConversations"] = o.MirrorConversations
 	toSerialize["adsSetup"] = o.AdsSetup
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -516,15 +521,34 @@ func (o *GohighlevelSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varGohighlevelSettings := _GohighlevelSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelSettings)
+	err = json.Unmarshal(data, &varGohighlevelSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelSettings(varGohighlevelSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "companyId")
+		delete(additionalProperties, "locationName")
+		delete(additionalProperties, "installedBy")
+		delete(additionalProperties, "relayConversions")
+		delete(additionalProperties, "writeBackAttribution")
+		delete(additionalProperties, "reportToAds")
+		delete(additionalProperties, "syncContacts")
+		delete(additionalProperties, "logMessages")
+		delete(additionalProperties, "logDeliveryStatus")
+		delete(additionalProperties, "syncAdLeads")
+		delete(additionalProperties, "mirrorConversations")
+		delete(additionalProperties, "adsSetup")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

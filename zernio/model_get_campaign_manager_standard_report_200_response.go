@@ -20,10 +20,13 @@ var _ MappedNullable = &GetCampaignManagerStandardReport200Response{}
 
 // GetCampaignManagerStandardReport200Response struct for GetCampaignManagerStandardReport200Response
 type GetCampaignManagerStandardReport200Response struct {
-	Status *string                                                `json:"status,omitempty"`
-	Data   []GetCampaignManagerStandardReport200ResponseDataInner `json:"data,omitempty"`
-	Meta   *CampaignManagerReportMeta                             `json:"meta,omitempty"`
+	Status               *string                                                `json:"status,omitempty"`
+	Data                 []GetCampaignManagerStandardReport200ResponseDataInner `json:"data,omitempty"`
+	Meta                 *CampaignManagerReportMeta                             `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignManagerStandardReport200Response GetCampaignManagerStandardReport200Response
 
 // NewGetCampaignManagerStandardReport200Response instantiates a new GetCampaignManagerStandardReport200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetCampaignManagerStandardReport200Response) ToMap() (map[string]interfa
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignManagerStandardReport200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignManagerStandardReport200Response := _GetCampaignManagerStandardReport200Response{}
+
+	err = json.Unmarshal(data, &varGetCampaignManagerStandardReport200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignManagerStandardReport200Response(varGetCampaignManagerStandardReport200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignManagerStandardReport200Response struct {

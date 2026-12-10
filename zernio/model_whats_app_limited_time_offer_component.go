@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WhatsAppLimitedTimeOfferComponent{}
 
 // WhatsAppLimitedTimeOfferComponent struct for WhatsAppLimitedTimeOfferComponent
 type WhatsAppLimitedTimeOfferComponent struct {
-	Type             string                                            `json:"type"`
-	LimitedTimeOffer WhatsAppLimitedTimeOfferComponentLimitedTimeOffer `json:"limited_time_offer"`
+	Type                 string                                            `json:"type"`
+	LimitedTimeOffer     WhatsAppLimitedTimeOfferComponentLimitedTimeOffer `json:"limited_time_offer"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppLimitedTimeOfferComponent WhatsAppLimitedTimeOfferComponent
@@ -107,6 +107,11 @@ func (o WhatsAppLimitedTimeOfferComponent) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["limited_time_offer"] = o.LimitedTimeOffer
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WhatsAppLimitedTimeOfferComponent) UnmarshalJSON(data []byte) (err erro
 
 	varWhatsAppLimitedTimeOfferComponent := _WhatsAppLimitedTimeOfferComponent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppLimitedTimeOfferComponent)
+	err = json.Unmarshal(data, &varWhatsAppLimitedTimeOfferComponent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppLimitedTimeOfferComponent(varWhatsAppLimitedTimeOfferComponent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "limited_time_offer")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

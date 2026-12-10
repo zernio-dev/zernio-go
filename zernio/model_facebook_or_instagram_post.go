@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type FacebookOrInstagramPost struct {
 	// Instagram `media_product_type`: AD, FEED, REELS or STORY. Always null on Facebook.
 	ProductType NullableString `json:"productType"`
 	// Creation time as Meta returns it (e.g. 2026-05-27T17:15:51+0000)
-	CreatedAt NullableString `json:"createdAt"`
+	CreatedAt            NullableString `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookOrInstagramPost FacebookOrInstagramPost
@@ -290,6 +290,11 @@ func (o FacebookOrInstagramPost) ToMap() (map[string]interface{}, error) {
 	toSerialize["mediaType"] = o.MediaType.Get()
 	toSerialize["productType"] = o.ProductType.Get()
 	toSerialize["createdAt"] = o.CreatedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -324,15 +329,27 @@ func (o *FacebookOrInstagramPost) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookOrInstagramPost := _FacebookOrInstagramPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookOrInstagramPost)
+	err = json.Unmarshal(data, &varFacebookOrInstagramPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookOrInstagramPost(varFacebookOrInstagramPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

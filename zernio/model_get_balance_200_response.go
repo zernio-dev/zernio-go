@@ -48,7 +48,10 @@ type GetBalance200Response struct {
 	RecentTopups      []TreasuryTopup `json:"recentTopups,omitempty"`
 	// Balance billing only (absent otherwise). The 10 newest auto top-ups paid from the account credit you held when you moved to the balance, newest first. Nothing was charged to your card and there is no invoice. The amount was added to promoCents with the credit's own expiry.
 	RecentCreditRecharges []GetBalance200ResponseRecentCreditRechargesInner `json:"recentCreditRecharges,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _GetBalance200Response GetBalance200Response
 
 // NewGetBalance200Response instantiates a new GetBalance200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -608,7 +611,47 @@ func (o GetBalance200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RecentCreditRecharges) {
 		toSerialize["recentCreditRecharges"] = o.RecentCreditRecharges
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBalance200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBalance200Response := _GetBalance200Response{}
+
+	err = json.Unmarshal(data, &varGetBalance200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBalance200Response(varGetBalance200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "availableCents")
+		delete(additionalProperties, "negativeBreakdown")
+		delete(additionalProperties, "balanceBilling")
+		delete(additionalProperties, "spendableCents")
+		delete(additionalProperties, "promoCents")
+		delete(additionalProperties, "bonusCents")
+		delete(additionalProperties, "held")
+		delete(additionalProperties, "payoutLockedCents")
+		delete(additionalProperties, "payoutLocks")
+		delete(additionalProperties, "pendingCents")
+		delete(additionalProperties, "pendingReleases")
+		delete(additionalProperties, "pendingTopupCents")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "recentTopups")
+		delete(additionalProperties, "recentCreditRecharges")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBalance200Response struct {

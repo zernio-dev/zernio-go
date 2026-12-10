@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -61,6 +60,7 @@ type UpdateAdSetRequest struct {
 	// Meta only (other platforms return 501). `false` DETACHES the ad set's value rule set and must be sent WITHOUT `valueRuleSetId`; the combination returns 400. `true` is optional when attaching, since attachment is driven by `valueRuleSetId`, and requires it to be present.
 	ValueRulesApplied    *bool                                   `json:"valueRulesApplied,omitempty"`
 	PlatformSpecificData *UpdateAdSetRequestPlatformSpecificData `json:"platformSpecificData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdSetRequest UpdateAdSetRequest
@@ -875,6 +875,11 @@ func (o UpdateAdSetRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformSpecificData) {
 		toSerialize["platformSpecificData"] = o.PlatformSpecificData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -902,15 +907,41 @@ func (o *UpdateAdSetRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdSetRequest := _UpdateAdSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdSetRequest)
+	err = json.Unmarshal(data, &varUpdateAdSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdSetRequest(varUpdateAdSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		delete(additionalProperties, "smartTargeting")
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "valueRuleSetId")
+		delete(additionalProperties, "valueRulesApplied")
+		delete(additionalProperties, "platformSpecificData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

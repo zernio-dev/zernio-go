@@ -20,9 +20,12 @@ var _ MappedNullable = &GetConversionsQuality200Response{}
 
 // GetConversionsQuality200Response struct for GetConversionsQuality200Response
 type GetConversionsQuality200Response struct {
-	Platform *string                                     `json:"platform,omitempty"`
-	Rows     []GetConversionsQuality200ResponseRowsInner `json:"rows,omitempty"`
+	Platform             *string                                     `json:"platform,omitempty"`
+	Rows                 []GetConversionsQuality200ResponseRowsInner `json:"rows,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetConversionsQuality200Response GetConversionsQuality200Response
 
 // NewGetConversionsQuality200Response instantiates a new GetConversionsQuality200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetConversionsQuality200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Rows) {
 		toSerialize["rows"] = o.Rows
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetConversionsQuality200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetConversionsQuality200Response := _GetConversionsQuality200Response{}
+
+	err = json.Unmarshal(data, &varGetConversionsQuality200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetConversionsQuality200Response(varGetConversionsQuality200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetConversionsQuality200Response struct {

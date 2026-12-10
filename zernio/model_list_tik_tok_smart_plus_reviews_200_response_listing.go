@@ -24,9 +24,12 @@ type ListTikTokSmartPlusReviews200ResponseListing struct {
 	// When the listing was read from TikTok.
 	ReadAt *time.Time `json:"readAt,omitempty"`
 	// `fresh`: read within `maxAgeSeconds`. `fallback`: relisting failed and this is the older stored listing.
-	Source *string                                            `json:"source,omitempty"`
-	Error  *ListTikTokSmartPlusReviews200ResponseListingError `json:"error,omitempty"`
+	Source               *string                                            `json:"source,omitempty"`
+	Error                *ListTikTokSmartPlusReviews200ResponseListingError `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200ResponseListing ListTikTokSmartPlusReviews200ResponseListing
 
 // NewListTikTokSmartPlusReviews200ResponseListing instantiates a new ListTikTokSmartPlusReviews200ResponseListing object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ListTikTokSmartPlusReviews200ResponseListing) ToMap() (map[string]interf
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200ResponseListing) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200ResponseListing := _ListTikTokSmartPlusReviews200ResponseListing{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200ResponseListing)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200ResponseListing(varListTikTokSmartPlusReviews200ResponseListing)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "readAt")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200ResponseListing struct {

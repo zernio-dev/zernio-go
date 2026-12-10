@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &BlockedByANegative{}
 
 // BlockedByANegative Whether a negative keyword of the account now stops the keyword or search term: on its ad group, its campaign, or a shared list applied to its campaign. `false` leaves out terms you already excluded; `true` finds keywords your own negatives block.
 type BlockedByANegative struct {
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value bool   `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                bool   `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BlockedByANegative BlockedByANegative
@@ -134,6 +134,11 @@ func (o BlockedByANegative) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *BlockedByANegative) UnmarshalJSON(data []byte) (err error) {
 
 	varBlockedByANegative := _BlockedByANegative{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBlockedByANegative)
+	err = json.Unmarshal(data, &varBlockedByANegative)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BlockedByANegative(varBlockedByANegative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

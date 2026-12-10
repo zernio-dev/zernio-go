@@ -20,10 +20,13 @@ var _ MappedNullable = &GetImessageGroup200Response{}
 
 // GetImessageGroup200Response struct for GetImessageGroup200Response
 type GetImessageGroup200Response struct {
-	Success        *bool                             `json:"success,omitempty"`
-	ConversationId *string                           `json:"conversationId,omitempty"`
-	Group          *GetImessageGroup200ResponseGroup `json:"group,omitempty"`
+	Success              *bool                             `json:"success,omitempty"`
+	ConversationId       *string                           `json:"conversationId,omitempty"`
+	Group                *GetImessageGroup200ResponseGroup `json:"group,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetImessageGroup200Response GetImessageGroup200Response
 
 // NewGetImessageGroup200Response instantiates a new GetImessageGroup200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetImessageGroup200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Group) {
 		toSerialize["group"] = o.Group
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetImessageGroup200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetImessageGroup200Response := _GetImessageGroup200Response{}
+
+	err = json.Unmarshal(data, &varGetImessageGroup200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetImessageGroup200Response(varGetImessageGroup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "group")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetImessageGroup200Response struct {

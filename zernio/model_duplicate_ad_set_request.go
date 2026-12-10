@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -43,7 +42,8 @@ type DuplicateAdSetRequest struct {
 	RenameSuffix *string `json:"renameSuffix,omitempty"`
 	SyncAfter    *bool   `json:"syncAfter,omitempty"`
 	// Meta only. Rebuilds each copied ad (new creative and ad) instead of using Meta's native copy, so the creative carries applink_treatment web_only and Ads Manager shows Website as the only destination.  - Omitted or false: keeps the native copy. - 400 with `deepCopy: false`, and when an ad runs an existing post (its creative cannot be rebuilt). - Meta rejects it when the campaign uses Website and App conversion locations.
-	WebsiteOnly *bool `json:"websiteOnly,omitempty"`
+	WebsiteOnly          *bool `json:"websiteOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DuplicateAdSetRequest DuplicateAdSetRequest
@@ -498,6 +498,11 @@ func (o DuplicateAdSetRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.WebsiteOnly) {
 		toSerialize["websiteOnly"] = o.WebsiteOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -525,15 +530,31 @@ func (o *DuplicateAdSetRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varDuplicateAdSetRequest := _DuplicateAdSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDuplicateAdSetRequest)
+	err = json.Unmarshal(data, &varDuplicateAdSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DuplicateAdSetRequest(varDuplicateAdSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "deepCopy")
+		delete(additionalProperties, "statusOption")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "endTime")
+		delete(additionalProperties, "renameStrategy")
+		delete(additionalProperties, "renamePrefix")
+		delete(additionalProperties, "renameSuffix")
+		delete(additionalProperties, "syncAfter")
+		delete(additionalProperties, "websiteOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

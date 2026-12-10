@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UploadBusinessAgentFileRequest struct {
 	// Publicly downloadable file URL.
 	Url string `json:"url"`
 	// Defaults to the last path segment of the URL.
-	FileName *string `json:"fileName,omitempty"`
+	FileName             *string `json:"fileName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadBusinessAgentFileRequest UploadBusinessAgentFileRequest
@@ -118,6 +118,11 @@ func (o UploadBusinessAgentFileRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.FileName) {
 		toSerialize["fileName"] = o.FileName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *UploadBusinessAgentFileRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varUploadBusinessAgentFileRequest := _UploadBusinessAgentFileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadBusinessAgentFileRequest)
+	err = json.Unmarshal(data, &varUploadBusinessAgentFileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadBusinessAgentFileRequest(varUploadBusinessAgentFileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "fileName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

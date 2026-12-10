@@ -24,8 +24,11 @@ type WebhookPayloadCommerceProductStore struct {
 	AccountId *string `json:"accountId,omitempty"`
 	Platform  *string `json:"platform,omitempty"`
 	// The platform id of the shop.
-	ShopId NullableString `json:"shopId,omitempty"`
+	ShopId               NullableString `json:"shopId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommerceProductStore WebhookPayloadCommerceProductStore
 
 // NewWebhookPayloadCommerceProductStore instantiates a new WebhookPayloadCommerceProductStore object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o WebhookPayloadCommerceProductStore) ToMap() (map[string]interface{}, err
 	if o.ShopId.IsSet() {
 		toSerialize["shopId"] = o.ShopId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommerceProductStore) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommerceProductStore := _WebhookPayloadCommerceProductStore{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommerceProductStore)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommerceProductStore(varWebhookPayloadCommerceProductStore)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "shopId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommerceProductStore struct {

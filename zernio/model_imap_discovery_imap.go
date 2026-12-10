@@ -20,11 +20,14 @@ var _ MappedNullable = &ImapDiscoveryImap{}
 
 // ImapDiscoveryImap struct for ImapDiscoveryImap
 type ImapDiscoveryImap struct {
-	Host     *string `json:"host,omitempty"`
-	Port     *int32  `json:"port,omitempty"`
-	Security *string `json:"security,omitempty"`
-	Username *string `json:"username,omitempty"`
+	Host                 *string `json:"host,omitempty"`
+	Port                 *int32  `json:"port,omitempty"`
+	Security             *string `json:"security,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscoveryImap ImapDiscoveryImap
 
 // NewImapDiscoveryImap instantiates a new ImapDiscoveryImap object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ImapDiscoveryImap) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Username) {
 		toSerialize["username"] = o.Username
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscoveryImap) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscoveryImap := _ImapDiscoveryImap{}
+
+	err = json.Unmarshal(data, &varImapDiscoveryImap)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscoveryImap(varImapDiscoveryImap)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "port")
+		delete(additionalProperties, "security")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscoveryImap struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,12 +32,13 @@ type CreatorCampaignAdResultsCreatorsInner struct {
 	// Spend per purchase. Null without purchases.
 	CpaCents int32 `json:"cpaCents"`
 	// Clicks over impressions, in percent. Null without impressions.
-	Ctr           float32                                         `json:"ctr"`
-	Rank          int32                                           `json:"rank"`
-	ParticipantId string                                          `json:"participantId"`
-	Creator       CreatorCampaignAdResultsSubmissionsInnerCreator `json:"creator"`
-	Posts         int32                                           `json:"posts"`
-	Ads           int32                                           `json:"ads"`
+	Ctr                  float32                                         `json:"ctr"`
+	Rank                 int32                                           `json:"rank"`
+	ParticipantId        string                                          `json:"participantId"`
+	Creator              CreatorCampaignAdResultsSubmissionsInnerCreator `json:"creator"`
+	Posts                int32                                           `json:"posts"`
+	Ads                  int32                                           `json:"ads"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResultsCreatorsInner CreatorCampaignAdResultsCreatorsInner
@@ -408,6 +408,11 @@ func (o CreatorCampaignAdResultsCreatorsInner) ToMap() (map[string]interface{}, 
 	toSerialize["creator"] = o.Creator
 	toSerialize["posts"] = o.Posts
 	toSerialize["ads"] = o.Ads
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -447,15 +452,32 @@ func (o *CreatorCampaignAdResultsCreatorsInner) UnmarshalJSON(data []byte) (err 
 
 	varCreatorCampaignAdResultsCreatorsInner := _CreatorCampaignAdResultsCreatorsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResultsCreatorsInner)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResultsCreatorsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResultsCreatorsInner(varCreatorCampaignAdResultsCreatorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spendCents")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "purchases")
+		delete(additionalProperties, "purchaseValueCents")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "cpaCents")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "rank")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "ads")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

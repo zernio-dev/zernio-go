@@ -20,10 +20,13 @@ var _ MappedNullable = &BusinessAgentConnectorUserAuthInjectionConfig{}
 
 // BusinessAgentConnectorUserAuthInjectionConfig struct for BusinessAgentConnectorUserAuthInjectionConfig
 type BusinessAgentConnectorUserAuthInjectionConfig struct {
-	Location  *string `json:"location,omitempty"`
-	FieldName *string `json:"field_name,omitempty"`
-	Prefix    *string `json:"prefix,omitempty"`
+	Location             *string `json:"location,omitempty"`
+	FieldName            *string `json:"field_name,omitempty"`
+	Prefix               *string `json:"prefix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessAgentConnectorUserAuthInjectionConfig BusinessAgentConnectorUserAuthInjectionConfig
 
 // NewBusinessAgentConnectorUserAuthInjectionConfig instantiates a new BusinessAgentConnectorUserAuthInjectionConfig object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o BusinessAgentConnectorUserAuthInjectionConfig) ToMap() (map[string]inter
 	if !IsNil(o.Prefix) {
 		toSerialize["prefix"] = o.Prefix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentConnectorUserAuthInjectionConfig) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentConnectorUserAuthInjectionConfig := _BusinessAgentConnectorUserAuthInjectionConfig{}
+
+	err = json.Unmarshal(data, &varBusinessAgentConnectorUserAuthInjectionConfig)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentConnectorUserAuthInjectionConfig(varBusinessAgentConnectorUserAuthInjectionConfig)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "field_name")
+		delete(additionalProperties, "prefix")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentConnectorUserAuthInjectionConfig struct {

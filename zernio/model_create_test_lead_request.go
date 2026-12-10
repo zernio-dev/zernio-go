@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateTestLeadRequest{}
 
 // CreateTestLeadRequest struct for CreateTestLeadRequest
 type CreateTestLeadRequest struct {
-	AccountId string                                `json:"accountId"`
-	FieldData []CreateTestLeadRequestFieldDataInner `json:"fieldData"`
+	AccountId            string                                `json:"accountId"`
+	FieldData            []CreateTestLeadRequestFieldDataInner `json:"fieldData"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTestLeadRequest CreateTestLeadRequest
@@ -107,6 +107,11 @@ func (o CreateTestLeadRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["fieldData"] = o.FieldData
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *CreateTestLeadRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateTestLeadRequest := _CreateTestLeadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTestLeadRequest)
+	err = json.Unmarshal(data, &varCreateTestLeadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTestLeadRequest(varCreateTestLeadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "fieldData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

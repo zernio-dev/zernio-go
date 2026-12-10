@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type LinkedInPlatformDataPoll struct {
 	// Poll options (2-4 choices, max 30 characters each)
 	Options []string `json:"options"`
 	// How long the poll accepts votes. Defaults to SEVEN_DAYS.
-	Duration *string `json:"duration,omitempty"`
+	Duration             *string `json:"duration,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInPlatformDataPoll LinkedInPlatformDataPoll
@@ -150,6 +150,11 @@ func (o LinkedInPlatformDataPoll) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Duration) {
 		toSerialize["duration"] = o.Duration
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -178,15 +183,22 @@ func (o *LinkedInPlatformDataPoll) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInPlatformDataPoll := _LinkedInPlatformDataPoll{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInPlatformDataPoll)
+	err = json.Unmarshal(data, &varLinkedInPlatformDataPoll)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInPlatformDataPoll(varLinkedInPlatformDataPoll)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "duration")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

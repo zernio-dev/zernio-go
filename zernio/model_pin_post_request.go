@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type PinPostRequest struct {
 	// Must be `facebook`. Any other value answers 400 `platform_not_supported`.
 	Platform string `json:"platform"`
 	// Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PinPostRequest PinPostRequest
@@ -118,6 +118,11 @@ func (o PinPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *PinPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varPinPostRequest := _PinPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPinPostRequest)
+	err = json.Unmarshal(data, &varPinPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PinPostRequest(varPinPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

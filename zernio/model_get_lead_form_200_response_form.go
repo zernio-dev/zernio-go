@@ -23,32 +23,31 @@ type GetLeadForm200ResponseForm struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *GetLeadForm200ResponseForm) UnmarshalJSON(data []byte) error {
-	var err error
-	// try to unmarshal JSON data into LinkedInLeadForm
-	err = json.Unmarshal(data, &dst.LinkedInLeadForm)
-	if err == nil {
-		jsonLinkedInLeadForm, _ := json.Marshal(dst.LinkedInLeadForm)
-		if string(jsonLinkedInLeadForm) == "{}" { // empty struct
-			dst.LinkedInLeadForm = nil
-		} else {
-			return nil // data stored in dst.LinkedInLeadForm, return on the first match
-		}
-	} else {
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
+	scores := []int{
+		fitVariant(data, &dst.LinkedInLeadForm, nil),
+		fitVariant(data, &dst.MetaLeadForm, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.LinkedInLeadForm = nil
 	}
-
-	// try to unmarshal JSON data into MetaLeadForm
-	err = json.Unmarshal(data, &dst.MetaLeadForm)
-	if err == nil {
-		jsonMetaLeadForm, _ := json.Marshal(dst.MetaLeadForm)
-		if string(jsonMetaLeadForm) == "{}" { // empty struct
-			dst.MetaLeadForm = nil
-		} else {
-			return nil // data stored in dst.MetaLeadForm, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.MetaLeadForm = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(GetLeadForm200ResponseForm)")

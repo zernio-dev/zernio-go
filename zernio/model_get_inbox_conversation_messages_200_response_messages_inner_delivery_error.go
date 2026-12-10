@@ -26,8 +26,11 @@ type GetInboxConversationMessages200ResponseMessagesInnerDeliveryError struct {
 	// Platform's extended detail for `code` (WhatsApp: Meta's `error_data.details`), when the platform sent one. Absent on SMS.
 	Details *string `json:"details,omitempty"`
 	// Link to the platform's documentation for `code`, when the platform sent one.
-	Href *string `json:"href,omitempty"`
+	Href                 *string `json:"href,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationMessages200ResponseMessagesInnerDeliveryError GetInboxConversationMessages200ResponseMessagesInnerDeliveryError
 
 // NewGetInboxConversationMessages200ResponseMessagesInnerDeliveryError instantiates a new GetInboxConversationMessages200ResponseMessagesInnerDeliveryError object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o GetInboxConversationMessages200ResponseMessagesInnerDeliveryError) ToMap
 	if !IsNil(o.Href) {
 		toSerialize["href"] = o.Href
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationMessages200ResponseMessagesInnerDeliveryError) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationMessages200ResponseMessagesInnerDeliveryError := _GetInboxConversationMessages200ResponseMessagesInnerDeliveryError{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationMessages200ResponseMessagesInnerDeliveryError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationMessages200ResponseMessagesInnerDeliveryError(varGetInboxConversationMessages200ResponseMessagesInnerDeliveryError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "href")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationMessages200ResponseMessagesInnerDeliveryError struct {

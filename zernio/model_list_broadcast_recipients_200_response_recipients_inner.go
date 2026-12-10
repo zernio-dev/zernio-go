@@ -34,11 +34,14 @@ type ListBroadcastRecipients200ResponseRecipientsInner struct {
 	// Plain-language translation of errorCode (e.g. for 131026, that the recipient has likely opted out of marketing messages). Null for unmapped codes; fall back to error.
 	ErrorExplanation NullableString `json:"errorExplanation,omitempty"`
 	// Meta trace id (fbtrace_id) for the failed send. Quote this when escalating to Meta Direct Support. Only populated for status=failed on Meta platforms.
-	ErrorTraceId NullableString `json:"errorTraceId,omitempty"`
-	SentAt       *time.Time     `json:"sentAt,omitempty"`
-	DeliveredAt  *time.Time     `json:"deliveredAt,omitempty"`
-	ReadAt       *time.Time     `json:"readAt,omitempty"`
+	ErrorTraceId         NullableString `json:"errorTraceId,omitempty"`
+	SentAt               *time.Time     `json:"sentAt,omitempty"`
+	DeliveredAt          *time.Time     `json:"deliveredAt,omitempty"`
+	ReadAt               *time.Time     `json:"readAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBroadcastRecipients200ResponseRecipientsInner ListBroadcastRecipients200ResponseRecipientsInner
 
 // NewListBroadcastRecipients200ResponseRecipientsInner instantiates a new ListBroadcastRecipients200ResponseRecipientsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -601,7 +604,46 @@ func (o ListBroadcastRecipients200ResponseRecipientsInner) ToMap() (map[string]i
 	if !IsNil(o.ReadAt) {
 		toSerialize["readAt"] = o.ReadAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBroadcastRecipients200ResponseRecipientsInner) UnmarshalJSON(data []byte) (err error) {
+	varListBroadcastRecipients200ResponseRecipientsInner := _ListBroadcastRecipients200ResponseRecipientsInner{}
+
+	err = json.Unmarshal(data, &varListBroadcastRecipients200ResponseRecipientsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBroadcastRecipients200ResponseRecipientsInner(varListBroadcastRecipients200ResponseRecipientsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "contactName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCode")
+		delete(additionalProperties, "errorExplanation")
+		delete(additionalProperties, "errorTraceId")
+		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "deliveredAt")
+		delete(additionalProperties, "readAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBroadcastRecipients200ResponseRecipientsInner struct {

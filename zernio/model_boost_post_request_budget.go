@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &BoostPostRequestBudget{}
 // BoostPostRequestBudget Alias of budgetAmount + budgetType, kept for existing callers
 type BoostPostRequestBudget struct {
 	// Minimum varies: TikTok=$20, Pinterest=$5, others=$1
-	Amount float32 `json:"amount"`
-	Type   string  `json:"type"`
+	Amount               float32 `json:"amount"`
+	Type                 string  `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BoostPostRequestBudget BoostPostRequestBudget
@@ -108,6 +108,11 @@ func (o BoostPostRequestBudget) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amount"] = o.Amount
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *BoostPostRequestBudget) UnmarshalJSON(data []byte) (err error) {
 
 	varBoostPostRequestBudget := _BoostPostRequestBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequestBudget)
+	err = json.Unmarshal(data, &varBoostPostRequestBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequestBudget(varBoostPostRequestBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

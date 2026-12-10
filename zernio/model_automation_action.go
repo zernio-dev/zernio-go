@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,18 +27,19 @@ type AutomationAction struct {
 	Type   string `json:"type"`
 	Status string `json:"status"`
 	// Why it was skipped or failed, such as `already_paused`, `daily_limit_reached` or `awaiting_approval`.
-	Reason         string                         `json:"reason"`
-	Previous       AutomationChangedValue         `json:"previous"`
-	Target         AutomationChangedValue         `json:"target"`
-	Id             string                         `json:"id"`
-	AutomationId   string                         `json:"automationId"`
-	AutomationName string                         `json:"automationName"`
-	CheckId        string                         `json:"checkId"`
-	Subject        AutomationActionAllOfSubject   `json:"subject"`
-	Platform       string                         `json:"platform"`
-	AdAccount      AutomationActionAllOfAdAccount `json:"adAccount"`
-	Currency       NullableString                 `json:"currency"`
-	CreatedAt      time.Time                      `json:"createdAt"`
+	Reason               string                         `json:"reason"`
+	Previous             AutomationChangedValue         `json:"previous"`
+	Target               AutomationChangedValue         `json:"target"`
+	Id                   string                         `json:"id"`
+	AutomationId         string                         `json:"automationId"`
+	AutomationName       string                         `json:"automationName"`
+	CheckId              string                         `json:"checkId"`
+	Subject              AutomationActionAllOfSubject   `json:"subject"`
+	Platform             string                         `json:"platform"`
+	AdAccount            AutomationActionAllOfAdAccount `json:"adAccount"`
+	Currency             NullableString                 `json:"currency"`
+	CreatedAt            time.Time                      `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAction AutomationAction
@@ -463,6 +463,11 @@ func (o AutomationAction) ToMap() (map[string]interface{}, error) {
 	toSerialize["adAccount"] = o.AdAccount
 	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -504,15 +509,34 @@ func (o *AutomationAction) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAction := _AutomationAction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAction)
+	err = json.Unmarshal(data, &varAutomationAction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAction(varAutomationAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "step")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "automationName")
+		delete(additionalProperties, "checkId")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccount")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

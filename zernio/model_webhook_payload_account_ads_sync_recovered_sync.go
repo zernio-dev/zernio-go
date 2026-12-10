@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,7 +24,8 @@ var _ MappedNullable = &WebhookPayloadAccountAdsSyncRecoveredSync{}
 type WebhookPayloadAccountAdsSyncRecoveredSync struct {
 	LastSuccessfulSyncAt time.Time `json:"lastSuccessfulSyncAt"`
 	// The last successful sync before the failure started.
-	FailingSince time.Time `json:"failingSince"`
+	FailingSince         time.Time `json:"failingSince"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountAdsSyncRecoveredSync WebhookPayloadAccountAdsSyncRecoveredSync
@@ -109,6 +109,11 @@ func (o WebhookPayloadAccountAdsSyncRecoveredSync) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["lastSuccessfulSyncAt"] = o.LastSuccessfulSyncAt
 	toSerialize["failingSince"] = o.FailingSince
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadAccountAdsSyncRecoveredSync) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadAccountAdsSyncRecoveredSync := _WebhookPayloadAccountAdsSyncRecoveredSync{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountAdsSyncRecoveredSync)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountAdsSyncRecoveredSync)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountAdsSyncRecoveredSync(varWebhookPayloadAccountAdsSyncRecoveredSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lastSuccessfulSyncAt")
+		delete(additionalProperties, "failingSince")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &ListScheduledEmails200Response{}
 
 // ListScheduledEmails200Response struct for ListScheduledEmails200Response
 type ListScheduledEmails200Response struct {
-	Data       []ScheduledEmail  `json:"data,omitempty"`
-	Pagination *CursorPagination `json:"pagination,omitempty"`
+	Data                 []ScheduledEmail  `json:"data,omitempty"`
+	Pagination           *CursorPagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListScheduledEmails200Response ListScheduledEmails200Response
 
 // NewListScheduledEmails200Response instantiates a new ListScheduledEmails200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListScheduledEmails200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListScheduledEmails200Response) UnmarshalJSON(data []byte) (err error) {
+	varListScheduledEmails200Response := _ListScheduledEmails200Response{}
+
+	err = json.Unmarshal(data, &varListScheduledEmails200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListScheduledEmails200Response(varListScheduledEmails200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListScheduledEmails200Response struct {

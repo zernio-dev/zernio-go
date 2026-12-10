@@ -20,11 +20,14 @@ var _ MappedNullable = &AutomationGraphLimits{}
 
 // AutomationGraphLimits struct for AutomationGraphLimits
 type AutomationGraphLimits struct {
-	Cooldown            *string  `json:"cooldown,omitempty"`
-	MaxChangesPerDay    *int32   `json:"maxChangesPerDay,omitempty"`
-	MaxChangesPerObject *int32   `json:"maxChangesPerObject,omitempty"`
-	StopOn              []string `json:"stopOn,omitempty"`
+	Cooldown             *string  `json:"cooldown,omitempty"`
+	MaxChangesPerDay     *int32   `json:"maxChangesPerDay,omitempty"`
+	MaxChangesPerObject  *int32   `json:"maxChangesPerObject,omitempty"`
+	StopOn               []string `json:"stopOn,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationGraphLimits AutomationGraphLimits
 
 // NewAutomationGraphLimits instantiates a new AutomationGraphLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o AutomationGraphLimits) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StopOn) {
 		toSerialize["stopOn"] = o.StopOn
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationGraphLimits) UnmarshalJSON(data []byte) (err error) {
+	varAutomationGraphLimits := _AutomationGraphLimits{}
+
+	err = json.Unmarshal(data, &varAutomationGraphLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationGraphLimits(varAutomationGraphLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cooldown")
+		delete(additionalProperties, "maxChangesPerDay")
+		delete(additionalProperties, "maxChangesPerObject")
+		delete(additionalProperties, "stopOn")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationGraphLimits struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &WebhookPayloadBalanceEmptyBalance{}
 // WebhookPayloadBalanceEmptyBalance struct for WebhookPayloadBalanceEmptyBalance
 type WebhookPayloadBalanceEmptyBalance struct {
 	// What pay-per-use can spend, in USD cents: 0 or below (usage already in flight can take it under 0).
-	SpendableCents int32 `json:"spendableCents"`
+	SpendableCents       int32 `json:"spendableCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBalanceEmptyBalance WebhookPayloadBalanceEmptyBalance
@@ -81,6 +81,11 @@ func (o WebhookPayloadBalanceEmptyBalance) MarshalJSON() ([]byte, error) {
 func (o WebhookPayloadBalanceEmptyBalance) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["spendableCents"] = o.SpendableCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *WebhookPayloadBalanceEmptyBalance) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadBalanceEmptyBalance := _WebhookPayloadBalanceEmptyBalance{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBalanceEmptyBalance)
+	err = json.Unmarshal(data, &varWebhookPayloadBalanceEmptyBalance)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBalanceEmptyBalance(varWebhookPayloadBalanceEmptyBalance)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spendableCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

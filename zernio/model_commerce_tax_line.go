@@ -22,9 +22,12 @@ var _ MappedNullable = &CommerceTaxLine{}
 type CommerceTaxLine struct {
 	Title *string `json:"title,omitempty"`
 	// Percent, e.g. 20 for 20%. Null when the platform does not say.
-	RatePercent NullableFloat32 `json:"ratePercent,omitempty"`
-	Amount      *CommerceMoney  `json:"amount,omitempty"`
+	RatePercent          NullableFloat32 `json:"ratePercent,omitempty"`
+	Amount               *CommerceMoney  `json:"amount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceTaxLine CommerceTaxLine
 
 // NewCommerceTaxLine instantiates a new CommerceTaxLine object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o CommerceTaxLine) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Amount) {
 		toSerialize["amount"] = o.Amount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceTaxLine) UnmarshalJSON(data []byte) (err error) {
+	varCommerceTaxLine := _CommerceTaxLine{}
+
+	err = json.Unmarshal(data, &varCommerceTaxLine)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceTaxLine(varCommerceTaxLine)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "ratePercent")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceTaxLine struct {

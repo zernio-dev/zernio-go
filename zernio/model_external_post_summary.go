@@ -48,9 +48,12 @@ type ExternalPostSummary struct {
 	// YouTube only. Start time of an upcoming Premiere or scheduled live stream. Absent once it airs. While it is present, publishedAt is the upload time; after it airs, publishedAt is the time it actually started.
 	UpcomingStartAt *time.Time `json:"upcomingStartAt,omitempty"`
 	// Pinterest: true when the account created the Pin, false when it saved it from another user; keep true to import only its own Pins. Facebook: false for a collab post by another Page. Null when unknown and for other platforms.
-	IsOwner   NullableBool                  `json:"isOwner,omitempty"`
-	Analytics *ExternalPostSummaryAnalytics `json:"analytics,omitempty"`
+	IsOwner              NullableBool                  `json:"isOwner,omitempty"`
+	Analytics            *ExternalPostSummaryAnalytics `json:"analytics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ExternalPostSummary ExternalPostSummary
 
 // NewExternalPostSummary instantiates a new ExternalPostSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -615,7 +618,47 @@ func (o ExternalPostSummary) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Analytics) {
 		toSerialize["analytics"] = o.Analytics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ExternalPostSummary) UnmarshalJSON(data []byte) (err error) {
+	varExternalPostSummary := _ExternalPostSummary{}
+
+	err = json.Unmarshal(data, &varExternalPostSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ExternalPostSummary(varExternalPostSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "isSharedToFeed")
+		delete(additionalProperties, "mediaAudioType")
+		delete(additionalProperties, "upcomingStartAt")
+		delete(additionalProperties, "isOwner")
+		delete(additionalProperties, "analytics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableExternalPostSummary struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,7 +29,8 @@ type InboundActivity struct {
 	// First inbound comment since the latest connect, or since tracking began for an account connected before it. Null when none yet.
 	FirstCommentAt NullableTime `json:"firstCommentAt"`
 	// Latest inbound comment, precise to about one hour. Null when none yet.
-	LastCommentAt NullableTime `json:"lastCommentAt"`
+	LastCommentAt        NullableTime `json:"lastCommentAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboundActivity InboundActivity
@@ -174,6 +174,11 @@ func (o InboundActivity) ToMap() (map[string]interface{}, error) {
 	toSerialize["lastMessageAt"] = o.LastMessageAt.Get()
 	toSerialize["firstCommentAt"] = o.FirstCommentAt.Get()
 	toSerialize["lastCommentAt"] = o.LastCommentAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -204,15 +209,23 @@ func (o *InboundActivity) UnmarshalJSON(data []byte) (err error) {
 
 	varInboundActivity := _InboundActivity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboundActivity)
+	err = json.Unmarshal(data, &varInboundActivity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboundActivity(varInboundActivity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstMessageAt")
+		delete(additionalProperties, "lastMessageAt")
+		delete(additionalProperties, "firstCommentAt")
+		delete(additionalProperties, "lastCommentAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,8 +20,11 @@ var _ MappedNullable = &CommentAutomationFilterLeft{}
 
 // CommentAutomationFilterLeft struct for CommentAutomationFilterLeft
 type CommentAutomationFilterLeft struct {
-	Var *string `json:"var,omitempty"`
+	Var                  *string `json:"var,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommentAutomationFilterLeft CommentAutomationFilterLeft
 
 // NewCommentAutomationFilterLeft instantiates a new CommentAutomationFilterLeft object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CommentAutomationFilterLeft) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Var) {
 		toSerialize["var"] = o.Var
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommentAutomationFilterLeft) UnmarshalJSON(data []byte) (err error) {
+	varCommentAutomationFilterLeft := _CommentAutomationFilterLeft{}
+
+	err = json.Unmarshal(data, &varCommentAutomationFilterLeft)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommentAutomationFilterLeft(varCommentAutomationFilterLeft)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "var")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommentAutomationFilterLeft struct {

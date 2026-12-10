@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type PurchaseWhatsAppPhoneNumberRequest struct {
 	// Optional idempotency key. Send the same value when retrying a purchase: if a number was already bought under this key, the API returns { status: \"already_purchased\", numberId, phoneNumber } instead of provisioning a second number. Generate a fresh key for each genuinely new purchase.
 	PurchaseIntentId *string `json:"purchaseIntentId,omitempty"`
 	// Any second purchase within 10 minutes of a previous one is rejected with 409 code PURCHASE_VELOCITY as duplicate protection. Pass true to confirm the additional purchase is intentional (e.g. bulk provisioning).
-	AllowMultiple *bool `json:"allowMultiple,omitempty"`
+	AllowMultiple        *bool `json:"allowMultiple,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PurchaseWhatsAppPhoneNumberRequest PurchaseWhatsAppPhoneNumberRequest
@@ -237,6 +237,11 @@ func (o PurchaseWhatsAppPhoneNumberRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.AllowMultiple) {
 		toSerialize["allowMultiple"] = o.AllowMultiple
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -264,15 +269,24 @@ func (o *PurchaseWhatsAppPhoneNumberRequest) UnmarshalJSON(data []byte) (err err
 
 	varPurchaseWhatsAppPhoneNumberRequest := _PurchaseWhatsAppPhoneNumberRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPurchaseWhatsAppPhoneNumberRequest)
+	err = json.Unmarshal(data, &varPurchaseWhatsAppPhoneNumberRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PurchaseWhatsAppPhoneNumberRequest(varPurchaseWhatsAppPhoneNumberRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "allowMultiple")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

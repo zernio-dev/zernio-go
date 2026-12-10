@@ -20,9 +20,12 @@ var _ MappedNullable = &RotateSipTrunkCredentials200Response{}
 
 // RotateSipTrunkCredentials200Response struct for RotateSipTrunkCredentials200Response
 type RotateSipTrunkCredentials200Response struct {
-	Termination    *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
-	DigestPassword *string                                         `json:"digestPassword,omitempty"`
+	Termination          *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
+	DigestPassword       *string                                         `json:"digestPassword,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RotateSipTrunkCredentials200Response RotateSipTrunkCredentials200Response
 
 // NewRotateSipTrunkCredentials200Response instantiates a new RotateSipTrunkCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o RotateSipTrunkCredentials200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.DigestPassword) {
 		toSerialize["digestPassword"] = o.DigestPassword
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RotateSipTrunkCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varRotateSipTrunkCredentials200Response := _RotateSipTrunkCredentials200Response{}
+
+	err = json.Unmarshal(data, &varRotateSipTrunkCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RotateSipTrunkCredentials200Response(varRotateSipTrunkCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "termination")
+		delete(additionalProperties, "digestPassword")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRotateSipTrunkCredentials200Response struct {

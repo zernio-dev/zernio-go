@@ -22,8 +22,11 @@ var _ MappedNullable = &ListFacebookPages200Response{}
 type ListFacebookPages200Response struct {
 	Pages []ListFacebookPages200ResponsePagesInner `json:"pages,omitempty"`
 	// True when Meta still had more Pages after the listing hit its time budget or the 10,000 Page cap, so `pages` is incomplete. Do not ask the user to reconnect with fewer Pages ticked: Meta replaces the Page grant on every authorization, so unticked Pages lose access.
-	Truncated *bool `json:"truncated,omitempty"`
+	Truncated            *bool `json:"truncated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListFacebookPages200Response ListFacebookPages200Response
 
 // NewListFacebookPages200Response instantiates a new ListFacebookPages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ListFacebookPages200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Truncated) {
 		toSerialize["truncated"] = o.Truncated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListFacebookPages200Response) UnmarshalJSON(data []byte) (err error) {
+	varListFacebookPages200Response := _ListFacebookPages200Response{}
+
+	err = json.Unmarshal(data, &varListFacebookPages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListFacebookPages200Response(varListFacebookPages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pages")
+		delete(additionalProperties, "truncated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListFacebookPages200Response struct {

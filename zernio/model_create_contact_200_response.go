@@ -20,11 +20,14 @@ var _ MappedNullable = &CreateContact200Response{}
 
 // CreateContact200Response struct for CreateContact200Response
 type CreateContact200Response struct {
-	Success *bool                            `json:"success,omitempty"`
-	Contact *CreateContact200ResponseContact `json:"contact,omitempty"`
-	Channel *CreateContact200ResponseChannel `json:"channel,omitempty"`
-	Warning *string                          `json:"warning,omitempty"`
+	Success              *bool                            `json:"success,omitempty"`
+	Contact              *CreateContact200ResponseContact `json:"contact,omitempty"`
+	Channel              *CreateContact200ResponseChannel `json:"channel,omitempty"`
+	Warning              *string                          `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateContact200Response CreateContact200Response
 
 // NewCreateContact200Response instantiates a new CreateContact200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CreateContact200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateContact200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateContact200Response := _CreateContact200Response{}
+
+	err = json.Unmarshal(data, &varCreateContact200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateContact200Response(varCreateContact200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "warning")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateContact200Response struct {

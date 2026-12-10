@@ -20,13 +20,16 @@ var _ MappedNullable = &InitiateTelegramConnect200ResponseAccount{}
 
 // InitiateTelegramConnect200ResponseAccount struct for InitiateTelegramConnect200ResponseAccount
 type InitiateTelegramConnect200ResponseAccount struct {
-	Id          *string `json:"_id,omitempty"`
-	Platform    *string `json:"platform,omitempty"`
-	Username    *string `json:"username,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
-	IsActive    *bool   `json:"isActive,omitempty"`
-	ChatType    *string `json:"chatType,omitempty"`
+	Id                   *string `json:"_id,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	ChatType             *string `json:"chatType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InitiateTelegramConnect200ResponseAccount InitiateTelegramConnect200ResponseAccount
 
 // NewInitiateTelegramConnect200ResponseAccount instantiates a new InitiateTelegramConnect200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o InitiateTelegramConnect200ResponseAccount) ToMap() (map[string]interface
 	if !IsNil(o.ChatType) {
 		toSerialize["chatType"] = o.ChatType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InitiateTelegramConnect200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varInitiateTelegramConnect200ResponseAccount := _InitiateTelegramConnect200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varInitiateTelegramConnect200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InitiateTelegramConnect200ResponseAccount(varInitiateTelegramConnect200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "chatType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInitiateTelegramConnect200ResponseAccount struct {

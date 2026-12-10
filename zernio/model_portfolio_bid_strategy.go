@@ -43,7 +43,10 @@ type PortfolioBidStrategy struct {
 	TargetRoas NullableFloat32 `json:"targetRoas,omitempty"`
 	// Current target for a TARGET_IMPRESSION_SHARE strategy, null for every other type.
 	TargetImpressionShare NullableGoogleTargetImpressionShare `json:"targetImpressionShare,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _PortfolioBidStrategy PortfolioBidStrategy
 
 // NewPortfolioBidStrategy instantiates a new PortfolioBidStrategy object
 // This constructor will assign default values to properties that have it defined,
@@ -595,7 +598,46 @@ func (o PortfolioBidStrategy) ToMap() (map[string]interface{}, error) {
 	if o.TargetImpressionShare.IsSet() {
 		toSerialize["targetImpressionShare"] = o.TargetImpressionShare.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PortfolioBidStrategy) UnmarshalJSON(data []byte) (err error) {
+	varPortfolioBidStrategy := _PortfolioBidStrategy{}
+
+	err = json.Unmarshal(data, &varPortfolioBidStrategy)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PortfolioBidStrategy(varPortfolioBidStrategy)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignCount")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "cost")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "averageCpc")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "targetCpa")
+		delete(additionalProperties, "targetRoas")
+		delete(additionalProperties, "targetImpressionShare")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePortfolioBidStrategy struct {

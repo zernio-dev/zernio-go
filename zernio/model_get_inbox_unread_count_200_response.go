@@ -20,9 +20,12 @@ var _ MappedNullable = &GetInboxUnreadCount200Response{}
 
 // GetInboxUnreadCount200Response struct for GetInboxUnreadCount200Response
 type GetInboxUnreadCount200Response struct {
-	Data *GetInboxUnreadCount200ResponseData `json:"data,omitempty"`
-	Meta *GetInboxUnreadCount200ResponseMeta `json:"meta,omitempty"`
+	Data                 *GetInboxUnreadCount200ResponseData `json:"data,omitempty"`
+	Meta                 *GetInboxUnreadCount200ResponseMeta `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxUnreadCount200Response GetInboxUnreadCount200Response
 
 // NewGetInboxUnreadCount200Response instantiates a new GetInboxUnreadCount200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetInboxUnreadCount200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxUnreadCount200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxUnreadCount200Response := _GetInboxUnreadCount200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxUnreadCount200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxUnreadCount200Response(varGetInboxUnreadCount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxUnreadCount200Response struct {

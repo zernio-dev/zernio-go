@@ -23,8 +23,11 @@ var _ MappedNullable = &GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSyn
 type GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync struct {
 	Status *string `json:"status,omitempty"`
 	// Last successful sync. Null when never synced or the latest attempt failed.
-	LastSyncedAt NullableTime `json:"lastSyncedAt,omitempty"`
+	LastSyncedAt         NullableTime `json:"lastSyncedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync
 
 // NewGetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync instantiates a new GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync) ToMap() (map[
 	if o.LastSyncedAt.IsSet() {
 		toSerialize["lastSyncedAt"] = o.LastSyncedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync) UnmarshalJSON(data []byte) (err error) {
+	varGetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync := _GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync{}
+
+	err = json.Unmarshal(data, &varGetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync(varGetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "lastSyncedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAllAccountsHealth200ResponseAccountsInnerAnalyticsSync struct {

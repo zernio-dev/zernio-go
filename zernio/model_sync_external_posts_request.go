@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SyncExternalPostsRequest struct {
 	// The post URL to locate. Optional. Provide `url` or `postId` to return a specific post; omit both to refresh and return the account's recent posts.
 	Url *string `json:"url,omitempty"`
 	// The platform post/media/video id to locate, as an alternative to `url`. Optional.
-	PostId *string `json:"postId,omitempty"`
+	PostId               *string `json:"postId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SyncExternalPostsRequest SyncExternalPostsRequest
@@ -155,6 +155,11 @@ func (o SyncExternalPostsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PostId) {
 		toSerialize["postId"] = o.PostId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *SyncExternalPostsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSyncExternalPostsRequest := _SyncExternalPostsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSyncExternalPostsRequest)
+	err = json.Unmarshal(data, &varSyncExternalPostsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SyncExternalPostsRequest(varSyncExternalPostsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "postId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SetMessengerMenuRequest{}
 // SetMessengerMenuRequest struct for SetMessengerMenuRequest
 type SetMessengerMenuRequest struct {
 	// Persistent menu configuration array (Meta format)
-	PersistentMenu []map[string]interface{} `json:"persistent_menu"`
+	PersistentMenu       []map[string]interface{} `json:"persistent_menu"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetMessengerMenuRequest SetMessengerMenuRequest
@@ -81,6 +81,11 @@ func (o SetMessengerMenuRequest) MarshalJSON() ([]byte, error) {
 func (o SetMessengerMenuRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["persistent_menu"] = o.PersistentMenu
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SetMessengerMenuRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetMessengerMenuRequest := _SetMessengerMenuRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetMessengerMenuRequest)
+	err = json.Unmarshal(data, &varSetMessengerMenuRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetMessengerMenuRequest(varSetMessengerMenuRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "persistent_menu")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

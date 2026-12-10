@@ -45,73 +45,40 @@ func PercentAsForwardingRuleEventValue(v *Percent) ForwardingRuleEventValue {
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *ForwardingRuleEventValue) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into Fixed
-	err = newStrictDecoder(data).Decode(&dst.Fixed)
-	if err == nil {
-		jsonFixed, _ := json.Marshal(dst.Fixed)
-		if string(jsonFixed) == "{}" { // empty struct
-			dst.Fixed = nil
-		} else {
-			if err = validator.Validate(dst.Fixed); err != nil {
-				dst.Fixed = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.Fixed, validator.Validate),
+		fitVariant(data, &dst.Original, validator.Validate),
+		fitVariant(data, &dst.Percent, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.Fixed = nil
 	}
-
-	// try to unmarshal data into Original
-	err = newStrictDecoder(data).Decode(&dst.Original)
-	if err == nil {
-		jsonOriginal, _ := json.Marshal(dst.Original)
-		if string(jsonOriginal) == "{}" { // empty struct
-			dst.Original = nil
-		} else {
-			if err = validator.Validate(dst.Original); err != nil {
-				dst.Original = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Original = nil
 	}
-
-	// try to unmarshal data into Percent
-	err = newStrictDecoder(data).Decode(&dst.Percent)
-	if err == nil {
-		jsonPercent, _ := json.Marshal(dst.Percent)
-		if string(jsonPercent) == "{}" { // empty struct
-			dst.Percent = nil
-		} else {
-			if err = validator.Validate(dst.Percent); err != nil {
-				dst.Percent = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Percent = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.Fixed = nil
-		dst.Original = nil
-		dst.Percent = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(ForwardingRuleEventValue)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(ForwardingRuleEventValue)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

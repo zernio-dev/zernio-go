@@ -23,8 +23,11 @@ type WebhookPayloadWorkflowRunExecution struct {
 	// Workflow run (execution) id.
 	Id *string `json:"id,omitempty"`
 	// running on workflow.run.started; completed or exited (ended on purpose before the last node, e.g. a handoff) on workflow.run.completed; failed on workflow.run.failed.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadWorkflowRunExecution WebhookPayloadWorkflowRunExecution
 
 // NewWebhookPayloadWorkflowRunExecution instantiates a new WebhookPayloadWorkflowRunExecution object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o WebhookPayloadWorkflowRunExecution) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadWorkflowRunExecution) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadWorkflowRunExecution := _WebhookPayloadWorkflowRunExecution{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadWorkflowRunExecution)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadWorkflowRunExecution(varWebhookPayloadWorkflowRunExecution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadWorkflowRunExecution struct {

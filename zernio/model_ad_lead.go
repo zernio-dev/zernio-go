@@ -59,9 +59,12 @@ type AdLead struct {
 	// The Inbox conversation a lead_received workflow opened with the lead.
 	ConversationId NullableString `json:"conversationId,omitempty"`
 	// Meta leads only. When the `lead.received` webhook was delivered; null while it has not been.
-	WebhookDeliveredAt NullableTime       `json:"webhookDeliveredAt,omitempty"`
-	Attribution        *AdLeadAttribution `json:"attribution,omitempty"`
+	WebhookDeliveredAt   NullableTime       `json:"webhookDeliveredAt,omitempty"`
+	Attribution          *AdLeadAttribution `json:"attribution,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdLead AdLead
 
 // NewAdLead instantiates a new AdLead object
 // This constructor will assign default values to properties that have it defined,
@@ -1120,7 +1123,57 @@ func (o AdLead) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Attribution) {
 		toSerialize["attribution"] = o.Attribution
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdLead) UnmarshalJSON(data []byte) (err error) {
+	varAdLead := _AdLead{}
+
+	err = json.Unmarshal(data, &varAdLead)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdLead(varAdLead)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "leadgenId")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "formName")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "adsetId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "publisherPlatform")
+		delete(additionalProperties, "isOrganic")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "fields")
+		delete(additionalProperties, "fieldData")
+		delete(additionalProperties, "consents")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "statusChangedAt")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "firstContactedAt")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "webhookDeliveredAt")
+		delete(additionalProperties, "attribution")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdLead struct {

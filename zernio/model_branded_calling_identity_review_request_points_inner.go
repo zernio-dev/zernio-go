@@ -20,11 +20,14 @@ var _ MappedNullable = &BrandedCallingIdentityReviewRequestPointsInner{}
 
 // BrandedCallingIdentityReviewRequestPointsInner struct for BrandedCallingIdentityReviewRequestPointsInner
 type BrandedCallingIdentityReviewRequestPointsInner struct {
-	Id     *string `json:"id,omitempty"`
-	Title  *string `json:"title,omitempty"`
-	Detail *string `json:"detail,omitempty"`
-	Answer *string `json:"answer,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Title                *string `json:"title,omitempty"`
+	Detail               *string `json:"detail,omitempty"`
+	Answer               *string `json:"answer,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentityReviewRequestPointsInner BrandedCallingIdentityReviewRequestPointsInner
 
 // NewBrandedCallingIdentityReviewRequestPointsInner instantiates a new BrandedCallingIdentityReviewRequestPointsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o BrandedCallingIdentityReviewRequestPointsInner) ToMap() (map[string]inte
 	if !IsNil(o.Answer) {
 		toSerialize["answer"] = o.Answer
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentityReviewRequestPointsInner) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentityReviewRequestPointsInner := _BrandedCallingIdentityReviewRequestPointsInner{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentityReviewRequestPointsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentityReviewRequestPointsInner(varBrandedCallingIdentityReviewRequestPointsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "answer")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentityReviewRequestPointsInner struct {

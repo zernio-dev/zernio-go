@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CreateAdCatalogFeedUploadRequest{}
 
 // CreateAdCatalogFeedUploadRequest struct for CreateAdCatalogFeedUploadRequest
 type CreateAdCatalogFeedUploadRequest struct {
-	AccountId        string  `json:"accountId"`
-	CatalogAccountId *string `json:"catalogAccountId,omitempty"`
-	Url              string  `json:"url"`
+	AccountId            string  `json:"accountId"`
+	CatalogAccountId     *string `json:"catalogAccountId,omitempty"`
+	Url                  string  `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCatalogFeedUploadRequest CreateAdCatalogFeedUploadRequest
@@ -143,6 +143,11 @@ func (o CreateAdCatalogFeedUploadRequest) ToMap() (map[string]interface{}, error
 		toSerialize["catalogAccountId"] = o.CatalogAccountId
 	}
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *CreateAdCatalogFeedUploadRequest) UnmarshalJSON(data []byte) (err error
 
 	varCreateAdCatalogFeedUploadRequest := _CreateAdCatalogFeedUploadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCatalogFeedUploadRequest)
+	err = json.Unmarshal(data, &varCreateAdCatalogFeedUploadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCatalogFeedUploadRequest(varCreateAdCatalogFeedUploadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

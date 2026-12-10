@@ -32,7 +32,10 @@ type ListAdGroupAssets200ResponseOtherAssetsInner struct {
 	// Google-hosted copy of an image asset. Null for other asset types.
 	ImageUrl                 *string `json:"imageUrl,omitempty"`
 	AdGroupAssetResourceName *string `json:"adGroupAssetResourceName,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _ListAdGroupAssets200ResponseOtherAssetsInner ListAdGroupAssets200ResponseOtherAssetsInner
 
 // NewListAdGroupAssets200ResponseOtherAssetsInner instantiates a new ListAdGroupAssets200ResponseOtherAssetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -341,7 +344,40 @@ func (o ListAdGroupAssets200ResponseOtherAssetsInner) ToMap() (map[string]interf
 	if !IsNil(o.AdGroupAssetResourceName) {
 		toSerialize["adGroupAssetResourceName"] = o.AdGroupAssetResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdGroupAssets200ResponseOtherAssetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdGroupAssets200ResponseOtherAssetsInner := _ListAdGroupAssets200ResponseOtherAssetsInner{}
+
+	err = json.Unmarshal(data, &varListAdGroupAssets200ResponseOtherAssetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdGroupAssets200ResponseOtherAssetsInner(varListAdGroupAssets200ResponseOtherAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "assetType")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "adGroupAssetResourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdGroupAssets200ResponseOtherAssetsInner struct {

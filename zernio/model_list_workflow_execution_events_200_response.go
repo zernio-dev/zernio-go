@@ -23,8 +23,11 @@ type ListWorkflowExecutionEvents200Response struct {
 	Success   *bool                                            `json:"success,omitempty"`
 	Execution *ListWorkflowExecutionEvents200ResponseExecution `json:"execution,omitempty"`
 	// Events in chronological order (oldest first).
-	Events []WorkflowExecutionEvent `json:"events,omitempty"`
+	Events               []WorkflowExecutionEvent `json:"events,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowExecutionEvents200Response ListWorkflowExecutionEvents200Response
 
 // NewListWorkflowExecutionEvents200Response instantiates a new ListWorkflowExecutionEvents200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ListWorkflowExecutionEvents200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Events) {
 		toSerialize["events"] = o.Events
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowExecutionEvents200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowExecutionEvents200Response := _ListWorkflowExecutionEvents200Response{}
+
+	err = json.Unmarshal(data, &varListWorkflowExecutionEvents200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowExecutionEvents200Response(varListWorkflowExecutionEvents200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "execution")
+		delete(additionalProperties, "events")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowExecutionEvents200Response struct {

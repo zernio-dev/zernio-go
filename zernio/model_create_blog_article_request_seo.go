@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateBlogArticleRequestSeo{}
 
 // CreateBlogArticleRequestSeo Shopify and Wix. Search-engine overrides: Shopify global title_tag and description_tag metafields, Wix post SEO title and meta description. WordPress rejects this field.
 type CreateBlogArticleRequestSeo struct {
-	Title       *string `json:"title,omitempty"`
-	Description *string `json:"description,omitempty"`
+	Title                *string `json:"title,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBlogArticleRequestSeo CreateBlogArticleRequestSeo
 
 // NewCreateBlogArticleRequestSeo instantiates a new CreateBlogArticleRequestSeo object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateBlogArticleRequestSeo) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBlogArticleRequestSeo) UnmarshalJSON(data []byte) (err error) {
+	varCreateBlogArticleRequestSeo := _CreateBlogArticleRequestSeo{}
+
+	err = json.Unmarshal(data, &varCreateBlogArticleRequestSeo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBlogArticleRequestSeo(varCreateBlogArticleRequestSeo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBlogArticleRequestSeo struct {

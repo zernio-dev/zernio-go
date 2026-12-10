@@ -23,9 +23,12 @@ type ListImessageSandboxContacts200ResponseSandbox struct {
 	// Use as accountId to reply from the sandbox line
 	AccountId *string `json:"accountId,omitempty"`
 	// The sandbox line to message
-	Handle       *string `json:"handle,omitempty"`
-	ContactLimit *int32  `json:"contactLimit,omitempty"`
+	Handle               *string `json:"handle,omitempty"`
+	ContactLimit         *int32  `json:"contactLimit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListImessageSandboxContacts200ResponseSandbox ListImessageSandboxContacts200ResponseSandbox
 
 // NewListImessageSandboxContacts200ResponseSandbox instantiates a new ListImessageSandboxContacts200ResponseSandbox object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o ListImessageSandboxContacts200ResponseSandbox) ToMap() (map[string]inter
 	if !IsNil(o.ContactLimit) {
 		toSerialize["contactLimit"] = o.ContactLimit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListImessageSandboxContacts200ResponseSandbox) UnmarshalJSON(data []byte) (err error) {
+	varListImessageSandboxContacts200ResponseSandbox := _ListImessageSandboxContacts200ResponseSandbox{}
+
+	err = json.Unmarshal(data, &varListImessageSandboxContacts200ResponseSandbox)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListImessageSandboxContacts200ResponseSandbox(varListImessageSandboxContacts200ResponseSandbox)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "contactLimit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListImessageSandboxContacts200ResponseSandbox struct {

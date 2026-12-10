@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CreatorCampaignSampleProduct struct {
 	Title     string         `json:"title"`
 	ImageUrl  NullableString `json:"imageUrl"`
 	// The options a creator picks from. Empty for a product with a single variant.
-	Variants []CreatorCampaignSampleProductVariantsInner `json:"variants"`
+	Variants             []CreatorCampaignSampleProductVariantsInner `json:"variants"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignSampleProduct CreatorCampaignSampleProduct
@@ -164,6 +164,11 @@ func (o CreatorCampaignSampleProduct) ToMap() (map[string]interface{}, error) {
 	toSerialize["title"] = o.Title
 	toSerialize["imageUrl"] = o.ImageUrl.Get()
 	toSerialize["variants"] = o.Variants
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *CreatorCampaignSampleProduct) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignSampleProduct := _CreatorCampaignSampleProduct{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignSampleProduct)
+	err = json.Unmarshal(data, &varCreatorCampaignSampleProduct)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignSampleProduct(varCreatorCampaignSampleProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "variants")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

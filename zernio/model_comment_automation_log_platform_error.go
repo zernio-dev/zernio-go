@@ -20,9 +20,12 @@ var _ MappedNullable = &CommentAutomationLogPlatformError{}
 
 // CommentAutomationLogPlatformError Platform error codes of the failed DM (Meta `code` and `error_subcode`), when the platform sent them. Null on successful rows and on rows written before this field existed.
 type CommentAutomationLogPlatformError struct {
-	Code    *int32 `json:"code,omitempty"`
-	Subcode *int32 `json:"subcode,omitempty"`
+	Code                 *int32 `json:"code,omitempty"`
+	Subcode              *int32 `json:"subcode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommentAutomationLogPlatformError CommentAutomationLogPlatformError
 
 // NewCommentAutomationLogPlatformError instantiates a new CommentAutomationLogPlatformError object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CommentAutomationLogPlatformError) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Subcode) {
 		toSerialize["subcode"] = o.Subcode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommentAutomationLogPlatformError) UnmarshalJSON(data []byte) (err error) {
+	varCommentAutomationLogPlatformError := _CommentAutomationLogPlatformError{}
+
+	err = json.Unmarshal(data, &varCommentAutomationLogPlatformError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommentAutomationLogPlatformError(varCommentAutomationLogPlatformError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommentAutomationLogPlatformError struct {

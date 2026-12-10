@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadAdReview struct {
 	AdObject  WebhookPayloadAdReviewAdObject `json:"adObject"`
 	Review    WebhookPayloadAdReviewReview   `json:"review"`
 	// UTC time at which Zernio generated this event.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdReview WebhookPayloadAdReview
@@ -329,6 +329,11 @@ func (o WebhookPayloadAdReview) ToMap() (map[string]interface{}, error) {
 	toSerialize["adObject"] = o.AdObject
 	toSerialize["review"] = o.Review
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadAdReview) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadAdReview := _WebhookPayloadAdReview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdReview)
+	err = json.Unmarshal(data, &varWebhookPayloadAdReview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdReview(varWebhookPayloadAdReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "adObject")
+		delete(additionalProperties, "review")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

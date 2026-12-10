@@ -24,8 +24,11 @@ type SearchGoogleBusinessLocationsRequest struct {
 	Query    *string                                       `json:"query,omitempty"`
 	Location *SearchGoogleBusinessLocationsRequestLocation `json:"location,omitempty"`
 	// Maximum matches to return. Google defaults to 3.
-	PageSize *int32 `json:"pageSize,omitempty"`
+	PageSize             *int32 `json:"pageSize,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchGoogleBusinessLocationsRequest SearchGoogleBusinessLocationsRequest
 
 // NewSearchGoogleBusinessLocationsRequest instantiates a new SearchGoogleBusinessLocationsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o SearchGoogleBusinessLocationsRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.PageSize) {
 		toSerialize["pageSize"] = o.PageSize
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchGoogleBusinessLocationsRequest) UnmarshalJSON(data []byte) (err error) {
+	varSearchGoogleBusinessLocationsRequest := _SearchGoogleBusinessLocationsRequest{}
+
+	err = json.Unmarshal(data, &varSearchGoogleBusinessLocationsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchGoogleBusinessLocationsRequest(varSearchGoogleBusinessLocationsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "query")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "pageSize")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchGoogleBusinessLocationsRequest struct {

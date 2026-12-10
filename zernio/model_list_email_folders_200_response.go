@@ -25,8 +25,11 @@ type ListEmailFolders200Response struct {
 	// Always true when present. Present only when the provider did not answer and `data` is the last folder list Zernio read for the same account within the past 24 hours (`unreadCount` and `totalCount` may be out of date).
 	Stale *bool `json:"stale,omitempty"`
 	// When a stale list was read from the provider. Present only with `stale`.
-	AsOf *time.Time `json:"asOf,omitempty"`
+	AsOf                 *time.Time `json:"asOf,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEmailFolders200Response ListEmailFolders200Response
 
 // NewListEmailFolders200Response instantiates a new ListEmailFolders200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ListEmailFolders200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AsOf) {
 		toSerialize["asOf"] = o.AsOf
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEmailFolders200Response) UnmarshalJSON(data []byte) (err error) {
+	varListEmailFolders200Response := _ListEmailFolders200Response{}
+
+	err = json.Unmarshal(data, &varListEmailFolders200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEmailFolders200Response(varListEmailFolders200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "asOf")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEmailFolders200Response struct {

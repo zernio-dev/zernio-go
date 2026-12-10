@@ -21,15 +21,18 @@ var _ MappedNullable = &TreasuryPayee{}
 
 // TreasuryPayee struct for TreasuryPayee
 type TreasuryPayee struct {
-	Id               *string    `json:"id,omitempty"`
-	PayeeType        *string    `json:"payeeType,omitempty"`
-	PayeeRef         *string    `json:"payeeRef,omitempty"`
-	Country          *string    `json:"country,omitempty"`
-	OnboardingStatus *string    `json:"onboardingStatus,omitempty"`
-	DetailsSubmitted *bool      `json:"detailsSubmitted,omitempty"`
-	PayoutsEnabled   *bool      `json:"payoutsEnabled,omitempty"`
-	CreatedAt        *time.Time `json:"createdAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	PayeeType            *string    `json:"payeeType,omitempty"`
+	PayeeRef             *string    `json:"payeeRef,omitempty"`
+	Country              *string    `json:"country,omitempty"`
+	OnboardingStatus     *string    `json:"onboardingStatus,omitempty"`
+	DetailsSubmitted     *bool      `json:"detailsSubmitted,omitempty"`
+	PayoutsEnabled       *bool      `json:"payoutsEnabled,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TreasuryPayee TreasuryPayee
 
 // NewTreasuryPayee instantiates a new TreasuryPayee object
 // This constructor will assign default values to properties that have it defined,
@@ -338,7 +341,40 @@ func (o TreasuryPayee) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TreasuryPayee) UnmarshalJSON(data []byte) (err error) {
+	varTreasuryPayee := _TreasuryPayee{}
+
+	err = json.Unmarshal(data, &varTreasuryPayee)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TreasuryPayee(varTreasuryPayee)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "payeeType")
+		delete(additionalProperties, "payeeRef")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "onboardingStatus")
+		delete(additionalProperties, "detailsSubmitted")
+		delete(additionalProperties, "payoutsEnabled")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTreasuryPayee struct {

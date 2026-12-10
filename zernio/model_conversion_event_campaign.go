@@ -23,8 +23,11 @@ type ConversionEventCampaign struct {
 	// Platform campaign ID.
 	Id *string `json:"id,omitempty"`
 	// Campaign name as it appears on the ad platform (case-insensitive).
-	Name *string `json:"name,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConversionEventCampaign ConversionEventCampaign
 
 // NewConversionEventCampaign instantiates a new ConversionEventCampaign object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ConversionEventCampaign) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConversionEventCampaign) UnmarshalJSON(data []byte) (err error) {
+	varConversionEventCampaign := _ConversionEventCampaign{}
+
+	err = json.Unmarshal(data, &varConversionEventCampaign)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConversionEventCampaign(varConversionEventCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConversionEventCampaign struct {

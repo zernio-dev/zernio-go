@@ -23,32 +23,31 @@ type ListAdLabels200ResponseDataInner struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *ListAdLabels200ResponseDataInner) UnmarshalJSON(data []byte) error {
-	var err error
-	// try to unmarshal JSON data into GoogleAdLabel
-	err = json.Unmarshal(data, &dst.GoogleAdLabel)
-	if err == nil {
-		jsonGoogleAdLabel, _ := json.Marshal(dst.GoogleAdLabel)
-		if string(jsonGoogleAdLabel) == "{}" { // empty struct
-			dst.GoogleAdLabel = nil
-		} else {
-			return nil // data stored in dst.GoogleAdLabel, return on the first match
-		}
-	} else {
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
+	scores := []int{
+		fitVariant(data, &dst.GoogleAdLabel, nil),
+		fitVariant(data, &dst.ListAdLabels200ResponseDataInnerAnyOf, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.GoogleAdLabel = nil
 	}
-
-	// try to unmarshal JSON data into ListAdLabels200ResponseDataInnerAnyOf
-	err = json.Unmarshal(data, &dst.ListAdLabels200ResponseDataInnerAnyOf)
-	if err == nil {
-		jsonListAdLabels200ResponseDataInnerAnyOf, _ := json.Marshal(dst.ListAdLabels200ResponseDataInnerAnyOf)
-		if string(jsonListAdLabels200ResponseDataInnerAnyOf) == "{}" { // empty struct
-			dst.ListAdLabels200ResponseDataInnerAnyOf = nil
-		} else {
-			return nil // data stored in dst.ListAdLabels200ResponseDataInnerAnyOf, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.ListAdLabels200ResponseDataInnerAnyOf = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(ListAdLabels200ResponseDataInner)")

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateWhatsAppGroupChatRequest struct {
 	// Group description (max 2048 characters)
 	Description *string `json:"description,omitempty"`
 	// Whether users need approval to join via invite link
-	JoinApprovalMode *string `json:"joinApprovalMode,omitempty"`
+	JoinApprovalMode     *string `json:"joinApprovalMode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateWhatsAppGroupChatRequest CreateWhatsAppGroupChatRequest
@@ -183,6 +183,11 @@ func (o CreateWhatsAppGroupChatRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.JoinApprovalMode) {
 		toSerialize["joinApprovalMode"] = o.JoinApprovalMode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *CreateWhatsAppGroupChatRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateWhatsAppGroupChatRequest := _CreateWhatsAppGroupChatRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWhatsAppGroupChatRequest)
+	err = json.Unmarshal(data, &varCreateWhatsAppGroupChatRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWhatsAppGroupChatRequest(varCreateWhatsAppGroupChatRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "joinApprovalMode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

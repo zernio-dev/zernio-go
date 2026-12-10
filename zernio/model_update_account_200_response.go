@@ -25,8 +25,11 @@ type UpdateAccount200Response struct {
 	DisplayName   *string                            `json:"displayName,omitempty"`
 	XCapabilities *UpdateAccountRequestXCapabilities `json:"xCapabilities,omitempty"`
 	// The resulting setting, returned only when the request body included `metaAdsSyncEnabled`.
-	MetaAdsSyncEnabled *bool `json:"metaAdsSyncEnabled,omitempty"`
+	MetaAdsSyncEnabled   *bool `json:"metaAdsSyncEnabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAccount200Response UpdateAccount200Response
 
 // NewUpdateAccount200Response instantiates a new UpdateAccount200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateAccount200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MetaAdsSyncEnabled) {
 		toSerialize["metaAdsSyncEnabled"] = o.MetaAdsSyncEnabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAccount200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAccount200Response := _UpdateAccount200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAccount200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAccount200Response(varUpdateAccount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "xCapabilities")
+		delete(additionalProperties, "metaAdsSyncEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAccount200Response struct {

@@ -25,8 +25,11 @@ type GetGoogleBusinessVerifications200Response struct {
 	LocationId           *string                                                        `json:"locationId,omitempty"`
 	VoiceOfMerchantState *GetGoogleBusinessVerifications200ResponseVoiceOfMerchantState `json:"voiceOfMerchantState,omitempty"`
 	// Verification history, newest first. Empty when none exist.
-	Verifications []GetGoogleBusinessVerifications200ResponseVerificationsInner `json:"verifications,omitempty"`
+	Verifications        []GetGoogleBusinessVerifications200ResponseVerificationsInner `json:"verifications,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessVerifications200Response GetGoogleBusinessVerifications200Response
 
 // NewGetGoogleBusinessVerifications200Response instantiates a new GetGoogleBusinessVerifications200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetGoogleBusinessVerifications200Response) ToMap() (map[string]interface
 	if !IsNil(o.Verifications) {
 		toSerialize["verifications"] = o.Verifications
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessVerifications200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessVerifications200Response := _GetGoogleBusinessVerifications200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessVerifications200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessVerifications200Response(varGetGoogleBusinessVerifications200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "voiceOfMerchantState")
+		delete(additionalProperties, "verifications")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessVerifications200Response struct {

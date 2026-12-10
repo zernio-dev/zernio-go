@@ -26,12 +26,15 @@ type GetSlackSettings200ResponseAccount struct {
 	ChannelId   NullableString `json:"channelId,omitempty"`
 	ChannelName NullableString `json:"channelName,omitempty"`
 	// public or private
-	ChannelType     NullableString `json:"channelType,omitempty"`
-	TeamId          NullableString `json:"teamId,omitempty"`
-	TeamName        NullableString `json:"teamName,omitempty"`
-	DefaultUsername NullableString `json:"defaultUsername,omitempty"`
-	DefaultIconUrl  NullableString `json:"defaultIconUrl,omitempty"`
+	ChannelType          NullableString `json:"channelType,omitempty"`
+	TeamId               NullableString `json:"teamId,omitempty"`
+	TeamName             NullableString `json:"teamName,omitempty"`
+	DefaultUsername      NullableString `json:"defaultUsername,omitempty"`
+	DefaultIconUrl       NullableString `json:"defaultIconUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSlackSettings200ResponseAccount GetSlackSettings200ResponseAccount
 
 // NewGetSlackSettings200ResponseAccount instantiates a new GetSlackSettings200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -498,7 +501,42 @@ func (o GetSlackSettings200ResponseAccount) ToMap() (map[string]interface{}, err
 	if o.DefaultIconUrl.IsSet() {
 		toSerialize["defaultIconUrl"] = o.DefaultIconUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSlackSettings200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varGetSlackSettings200ResponseAccount := _GetSlackSettings200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varGetSlackSettings200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSlackSettings200ResponseAccount(varGetSlackSettings200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "channelName")
+		delete(additionalProperties, "channelType")
+		delete(additionalProperties, "teamId")
+		delete(additionalProperties, "teamName")
+		delete(additionalProperties, "defaultUsername")
+		delete(additionalProperties, "defaultIconUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSlackSettings200ResponseAccount struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &UsageStatsProfilesInnerAllOfUsage{}
 
 // UsageStatsProfilesInnerAllOfUsage struct for UsageStatsProfilesInnerAllOfUsage
 type UsageStatsProfilesInnerAllOfUsage struct {
-	ConnectedAccounts *int32 `json:"connectedAccounts,omitempty"`
+	ConnectedAccounts    *int32 `json:"connectedAccounts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageStatsProfilesInnerAllOfUsage UsageStatsProfilesInnerAllOfUsage
 
 // NewUsageStatsProfilesInnerAllOfUsage instantiates a new UsageStatsProfilesInnerAllOfUsage object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UsageStatsProfilesInnerAllOfUsage) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ConnectedAccounts) {
 		toSerialize["connectedAccounts"] = o.ConnectedAccounts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageStatsProfilesInnerAllOfUsage) UnmarshalJSON(data []byte) (err error) {
+	varUsageStatsProfilesInnerAllOfUsage := _UsageStatsProfilesInnerAllOfUsage{}
+
+	err = json.Unmarshal(data, &varUsageStatsProfilesInnerAllOfUsage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageStatsProfilesInnerAllOfUsage(varUsageStatsProfilesInnerAllOfUsage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "connectedAccounts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageStatsProfilesInnerAllOfUsage struct {

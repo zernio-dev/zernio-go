@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,8 +27,9 @@ type AmazonSponsoredProductsCampaignData struct {
 	// Dynamic bidding: LEGACY_FOR_SALES lowers bids when a sale is unlikely, AUTO_FOR_SALES raises and lowers them (up to +100%), MANUAL keeps them fixed.
 	BiddingStrategy *string `json:"biddingStrategy,omitempty"`
 	// Bid increase per placement, added on top of the bid (50 on a 1.00 bid gives 1.50 at the top of search).
-	PlacementBidding []AmazonSponsoredProductsCampaignDataPlacementBiddingInner `json:"placementBidding,omitempty"`
-	PortfolioId      *string                                                    `json:"portfolioId,omitempty" validate:"regexp=^\\\\d+$"`
+	PlacementBidding     []AmazonSponsoredProductsCampaignDataPlacementBiddingInner `json:"placementBidding,omitempty"`
+	PortfolioId          *string                                                    `json:"portfolioId,omitempty" validate:"regexp=^\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredProductsCampaignData AmazonSponsoredProductsCampaignData
@@ -231,6 +231,11 @@ func (o AmazonSponsoredProductsCampaignData) ToMap() (map[string]interface{}, er
 	if !IsNil(o.PortfolioId) {
 		toSerialize["portfolioId"] = o.PortfolioId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -258,15 +263,24 @@ func (o *AmazonSponsoredProductsCampaignData) UnmarshalJSON(data []byte) (err er
 
 	varAmazonSponsoredProductsCampaignData := _AmazonSponsoredProductsCampaignData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredProductsCampaignData)
+	err = json.Unmarshal(data, &varAmazonSponsoredProductsCampaignData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredProductsCampaignData(varAmazonSponsoredProductsCampaignData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adProduct")
+		delete(additionalProperties, "targetingType")
+		delete(additionalProperties, "biddingStrategy")
+		delete(additionalProperties, "placementBidding")
+		delete(additionalProperties, "portfolioId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

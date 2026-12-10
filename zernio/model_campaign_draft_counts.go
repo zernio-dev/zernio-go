@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CampaignDraftCounts{}
 
 // CampaignDraftCounts Drafts by the status of their latest version.
 type CampaignDraftCounts struct {
-	Submitted         int32 `json:"submitted"`
-	Approved          int32 `json:"approved"`
-	RevisionRequested int32 `json:"revision_requested"`
-	Rejected          int32 `json:"rejected"`
+	Submitted            int32 `json:"submitted"`
+	Approved             int32 `json:"approved"`
+	RevisionRequested    int32 `json:"revision_requested"`
+	Rejected             int32 `json:"rejected"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignDraftCounts CampaignDraftCounts
@@ -161,6 +161,11 @@ func (o CampaignDraftCounts) ToMap() (map[string]interface{}, error) {
 	toSerialize["approved"] = o.Approved
 	toSerialize["revision_requested"] = o.RevisionRequested
 	toSerialize["rejected"] = o.Rejected
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *CampaignDraftCounts) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignDraftCounts := _CampaignDraftCounts{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignDraftCounts)
+	err = json.Unmarshal(data, &varCampaignDraftCounts)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignDraftCounts(varCampaignDraftCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "submitted")
+		delete(additionalProperties, "approved")
+		delete(additionalProperties, "revision_requested")
+		delete(additionalProperties, "rejected")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

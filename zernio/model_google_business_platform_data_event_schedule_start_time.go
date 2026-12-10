@@ -20,9 +20,12 @@ var _ MappedNullable = &GoogleBusinessPlatformDataEventScheduleStartTime{}
 
 // GoogleBusinessPlatformDataEventScheduleStartTime Optional start time as { hours, minutes } in 24h format
 type GoogleBusinessPlatformDataEventScheduleStartTime struct {
-	Hours   *int32 `json:"hours,omitempty"`
-	Minutes *int32 `json:"minutes,omitempty"`
+	Hours                *int32 `json:"hours,omitempty"`
+	Minutes              *int32 `json:"minutes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessPlatformDataEventScheduleStartTime GoogleBusinessPlatformDataEventScheduleStartTime
 
 // NewGoogleBusinessPlatformDataEventScheduleStartTime instantiates a new GoogleBusinessPlatformDataEventScheduleStartTime object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GoogleBusinessPlatformDataEventScheduleStartTime) ToMap() (map[string]in
 	if !IsNil(o.Minutes) {
 		toSerialize["minutes"] = o.Minutes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessPlatformDataEventScheduleStartTime) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessPlatformDataEventScheduleStartTime := _GoogleBusinessPlatformDataEventScheduleStartTime{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformDataEventScheduleStartTime)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessPlatformDataEventScheduleStartTime(varGoogleBusinessPlatformDataEventScheduleStartTime)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hours")
+		delete(additionalProperties, "minutes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessPlatformDataEventScheduleStartTime struct {

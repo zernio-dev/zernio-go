@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type BusinessAgentStatus struct {
 	// Steps Meta keeps outside the API that Zernio can verify are still pending.
 	ManualSteps []BusinessAgentStatusManualStepsInner `json:"manualSteps"`
 	// Steps Meta keeps outside the API and exposes no state for, listed once an agent exists. Informational: Zernio cannot tell whether the merchant already did them.
-	UnverifiedSteps []BusinessAgentStatusUnverifiedStepsInner `json:"unverifiedSteps"`
+	UnverifiedSteps      []BusinessAgentStatusUnverifiedStepsInner `json:"unverifiedSteps"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentStatus BusinessAgentStatus
@@ -281,6 +281,11 @@ func (o BusinessAgentStatus) ToMap() (map[string]interface{}, error) {
 	toSerialize["settings"] = o.Settings.Get()
 	toSerialize["manualSteps"] = o.ManualSteps
 	toSerialize["unverifiedSteps"] = o.UnverifiedSteps
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -315,15 +320,27 @@ func (o *BusinessAgentStatus) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentStatus := _BusinessAgentStatus{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentStatus)
+	err = json.Unmarshal(data, &varBusinessAgentStatus)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentStatus(varBusinessAgentStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eligible")
+		delete(additionalProperties, "termsAccepted")
+		delete(additionalProperties, "onboarded")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "agentId")
+		delete(additionalProperties, "settings")
+		delete(additionalProperties, "manualSteps")
+		delete(additionalProperties, "unverifiedSteps")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

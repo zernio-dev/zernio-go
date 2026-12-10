@@ -27,8 +27,11 @@ type SendInboxMessage200ResponseDataPartialFailurePlatformError struct {
 	// Meta fbtrace_id, quote this in a Meta bug report
 	FbtraceId *string `json:"fbtraceId,omitempty"`
 	// Meta error type (e.g. OAuthException)
-	Type *string `json:"type,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage200ResponseDataPartialFailurePlatformError SendInboxMessage200ResponseDataPartialFailurePlatformError
 
 // NewSendInboxMessage200ResponseDataPartialFailurePlatformError instantiates a new SendInboxMessage200ResponseDataPartialFailurePlatformError object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o SendInboxMessage200ResponseDataPartialFailurePlatformError) ToMap() (map
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage200ResponseDataPartialFailurePlatformError) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage200ResponseDataPartialFailurePlatformError := _SendInboxMessage200ResponseDataPartialFailurePlatformError{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage200ResponseDataPartialFailurePlatformError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage200ResponseDataPartialFailurePlatformError(varSendInboxMessage200ResponseDataPartialFailurePlatformError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "fbtraceId")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage200ResponseDataPartialFailurePlatformError struct {

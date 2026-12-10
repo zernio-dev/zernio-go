@@ -20,11 +20,14 @@ var _ MappedNullable = &GetInboxTopAccounts200Response{}
 
 // GetInboxTopAccounts200Response struct for GetInboxTopAccounts200Response
 type GetInboxTopAccounts200Response struct {
-	Success  *bool                                         `json:"success,omitempty"`
-	From     *string                                       `json:"from,omitempty"`
-	To       NullableString                                `json:"to,omitempty"`
-	Accounts []GetInboxTopAccounts200ResponseAccountsInner `json:"accounts,omitempty"`
+	Success              *bool                                         `json:"success,omitempty"`
+	From                 *string                                       `json:"from,omitempty"`
+	To                   NullableString                                `json:"to,omitempty"`
+	Accounts             []GetInboxTopAccounts200ResponseAccountsInner `json:"accounts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxTopAccounts200Response GetInboxTopAccounts200Response
 
 // NewGetInboxTopAccounts200Response instantiates a new GetInboxTopAccounts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o GetInboxTopAccounts200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Accounts) {
 		toSerialize["accounts"] = o.Accounts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxTopAccounts200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxTopAccounts200Response := _GetInboxTopAccounts200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxTopAccounts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxTopAccounts200Response(varGetInboxTopAccounts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "accounts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxTopAccounts200Response struct {

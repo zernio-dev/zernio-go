@@ -26,8 +26,11 @@ type BillingDetailsAddress struct {
 	State      NullableString `json:"state,omitempty"`
 	PostalCode NullableString `json:"postal_code,omitempty"`
 	// ISO 3166-1 alpha-2 country code.
-	Country NullableString `json:"country,omitempty"`
+	Country              NullableString `json:"country,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingDetailsAddress BillingDetailsAddress
 
 // NewBillingDetailsAddress instantiates a new BillingDetailsAddress object
 // This constructor will assign default values to properties that have it defined,
@@ -332,7 +335,38 @@ func (o BillingDetailsAddress) ToMap() (map[string]interface{}, error) {
 	if o.Country.IsSet() {
 		toSerialize["country"] = o.Country.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingDetailsAddress) UnmarshalJSON(data []byte) (err error) {
+	varBillingDetailsAddress := _BillingDetailsAddress{}
+
+	err = json.Unmarshal(data, &varBillingDetailsAddress)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingDetailsAddress(varBillingDetailsAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "postal_code")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingDetailsAddress struct {

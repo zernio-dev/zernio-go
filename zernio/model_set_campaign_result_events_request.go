@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SetCampaignResultEventsRequest{}
 
 // SetCampaignResultEventsRequest struct for SetCampaignResultEventsRequest
 type SetCampaignResultEventsRequest struct {
-	EventNames []string `json:"eventNames"`
+	EventNames           []string `json:"eventNames"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCampaignResultEventsRequest SetCampaignResultEventsRequest
@@ -84,6 +84,11 @@ func (o SetCampaignResultEventsRequest) ToMap() (map[string]interface{}, error) 
 	if o.EventNames != nil {
 		toSerialize["eventNames"] = o.EventNames
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -111,15 +116,20 @@ func (o *SetCampaignResultEventsRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSetCampaignResultEventsRequest := _SetCampaignResultEventsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCampaignResultEventsRequest)
+	err = json.Unmarshal(data, &varSetCampaignResultEventsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCampaignResultEventsRequest(varSetCampaignResultEventsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventNames")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -33,8 +33,11 @@ type DuplicateAdRequest struct {
 	RenameSuffix *string `json:"renameSuffix,omitempty"`
 	SyncAfter    *bool   `json:"syncAfter,omitempty"`
 	// Point the copy at the source ad's creative object instead of copying it. The copy keeps the same Facebook post and Instagram media, their existing likes, comments and shares, and the full creative setup (text variations included).  This is what Ads Manager's \"show existing reactions, comments and shares\" does; Meta's native copy always publishes new posts.  A creative belongs to one ad account, so `adSetId` must be in the source ad's account. 400 when the source ad has no creative yet.
-	ReuseSourceCreative *bool `json:"reuseSourceCreative,omitempty"`
+	ReuseSourceCreative  *bool `json:"reuseSourceCreative,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DuplicateAdRequest DuplicateAdRequest
 
 // NewDuplicateAdRequest instantiates a new DuplicateAdRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -355,7 +358,40 @@ func (o DuplicateAdRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReuseSourceCreative) {
 		toSerialize["reuseSourceCreative"] = o.ReuseSourceCreative
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DuplicateAdRequest) UnmarshalJSON(data []byte) (err error) {
+	varDuplicateAdRequest := _DuplicateAdRequest{}
+
+	err = json.Unmarshal(data, &varDuplicateAdRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DuplicateAdRequest(varDuplicateAdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "statusOption")
+		delete(additionalProperties, "renameStrategy")
+		delete(additionalProperties, "renamePrefix")
+		delete(additionalProperties, "renameSuffix")
+		delete(additionalProperties, "syncAfter")
+		delete(additionalProperties, "reuseSourceCreative")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDuplicateAdRequest struct {

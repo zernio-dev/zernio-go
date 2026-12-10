@@ -21,9 +21,12 @@ var _ MappedNullable = &CreatePayeeOnboardingLink200Response{}
 
 // CreatePayeeOnboardingLink200Response struct for CreatePayeeOnboardingLink200Response
 type CreatePayeeOnboardingLink200Response struct {
-	Url       *string    `json:"url,omitempty"`
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	Url                  *string    `json:"url,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePayeeOnboardingLink200Response CreatePayeeOnboardingLink200Response
 
 // NewCreatePayeeOnboardingLink200Response instantiates a new CreatePayeeOnboardingLink200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o CreatePayeeOnboardingLink200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expiresAt"] = o.ExpiresAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePayeeOnboardingLink200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreatePayeeOnboardingLink200Response := _CreatePayeeOnboardingLink200Response{}
+
+	err = json.Unmarshal(data, &varCreatePayeeOnboardingLink200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePayeeOnboardingLink200Response(varCreatePayeeOnboardingLink200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePayeeOnboardingLink200Response struct {

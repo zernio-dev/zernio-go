@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessPerformance200ResponseMetricsValueValue
 
 // GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner struct for GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner
 type GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner struct {
-	Date  *string `json:"date,omitempty"`
-	Value *int32  `json:"value,omitempty"`
+	Date                 *string `json:"date,omitempty"`
+	Value                *int32  `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner
 
 // NewGetGoogleBusinessPerformance200ResponseMetricsValueValuesInner instantiates a new GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner) ToMap() 
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessPerformance200ResponseMetricsValueValuesInner := _GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessPerformance200ResponseMetricsValueValuesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner(varGetGoogleBusinessPerformance200ResponseMetricsValueValuesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessPerformance200ResponseMetricsValueValuesInner struct {

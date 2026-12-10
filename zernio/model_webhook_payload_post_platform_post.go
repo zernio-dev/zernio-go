@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,7 +30,8 @@ type WebhookPayloadPostPlatformPost struct {
 	PublishedAt  *time.Time                             `json:"publishedAt,omitempty"`
 	Platforms    []WebhookPayloadPostPostPlatformsInner `json:"platforms"`
 	// The free-form `metadata` object supplied when the post was created, echoed back so you can map events onto your own records. Omitted when the post was created without it.
-	Metadata map[string]interface{} `json:"metadata,omitempty"`
+	Metadata             map[string]interface{} `json:"metadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostPlatformPost WebhookPayloadPostPlatformPost
@@ -263,6 +263,11 @@ func (o WebhookPayloadPostPlatformPost) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -294,15 +299,26 @@ func (o *WebhookPayloadPostPlatformPost) UnmarshalJSON(data []byte) (err error) 
 
 	varWebhookPayloadPostPlatformPost := _WebhookPayloadPostPlatformPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostPlatformPost)
+	err = json.Unmarshal(data, &varWebhookPayloadPostPlatformPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostPlatformPost(varWebhookPayloadPostPlatformPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "metadata")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

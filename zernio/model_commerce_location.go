@@ -25,7 +25,10 @@ type CommerceLocation struct {
 	IsActive             *bool                    `json:"isActive,omitempty"`
 	FulfillsOnlineOrders *bool                    `json:"fulfillsOnlineOrders,omitempty"`
 	Address              *CommerceLocationAddress `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceLocation CommerceLocation
 
 // NewCommerceLocation instantiates a new CommerceLocation object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o CommerceLocation) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceLocation) UnmarshalJSON(data []byte) (err error) {
+	varCommerceLocation := _CommerceLocation{}
+
+	err = json.Unmarshal(data, &varCommerceLocation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceLocation(varCommerceLocation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "fulfillsOnlineOrders")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceLocation struct {

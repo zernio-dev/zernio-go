@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type MetaDatasetAuditFindingsInnerFix struct {
 	Label string   `json:"label"`
 	Steps []string `json:"steps"`
 	// A Zernio dashboard path or an Events Manager link.
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditFindingsInnerFix MetaDatasetAuditFindingsInnerFix
@@ -172,6 +172,11 @@ func (o MetaDatasetAuditFindingsInnerFix) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -201,15 +206,23 @@ func (o *MetaDatasetAuditFindingsInnerFix) UnmarshalJSON(data []byte) (err error
 
 	varMetaDatasetAuditFindingsInnerFix := _MetaDatasetAuditFindingsInnerFix{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditFindingsInnerFix)
+	err = json.Unmarshal(data, &varMetaDatasetAuditFindingsInnerFix)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditFindingsInnerFix(varMetaDatasetAuditFindingsInnerFix)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "by")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

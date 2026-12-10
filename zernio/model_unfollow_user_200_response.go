@@ -20,11 +20,14 @@ var _ MappedNullable = &UnfollowUser200Response{}
 
 // UnfollowUser200Response struct for UnfollowUser200Response
 type UnfollowUser200Response struct {
-	Status       *string `json:"status,omitempty"`
-	TargetUserId *string `json:"targetUserId,omitempty"`
-	Following    *bool   `json:"following,omitempty"`
-	Platform     *string `json:"platform,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	TargetUserId         *string `json:"targetUserId,omitempty"`
+	Following            *bool   `json:"following,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnfollowUser200Response UnfollowUser200Response
 
 // NewUnfollowUser200Response instantiates a new UnfollowUser200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o UnfollowUser200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnfollowUser200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnfollowUser200Response := _UnfollowUser200Response{}
+
+	err = json.Unmarshal(data, &varUnfollowUser200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnfollowUser200Response(varUnfollowUser200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "targetUserId")
+		delete(additionalProperties, "following")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnfollowUser200Response struct {

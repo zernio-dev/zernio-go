@@ -33,7 +33,10 @@ type UpdateAdTrackingTagsRequest struct {
 	DynamicValueParameters map[string]string `json:"dynamicValueParameters,omitempty"`
 	// LinkedIn only. key -> static value.
 	CustomValueParameters map[string]string `json:"customValueParameters,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _UpdateAdTrackingTagsRequest UpdateAdTrackingTagsRequest
 
 // NewUpdateAdTrackingTagsRequest instantiates a new UpdateAdTrackingTagsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -307,7 +310,39 @@ func (o UpdateAdTrackingTagsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomValueParameters) {
 		toSerialize["customValueParameters"] = o.CustomValueParameters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdTrackingTagsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdTrackingTagsRequest := _UpdateAdTrackingTagsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAdTrackingTagsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdTrackingTagsRequest(varUpdateAdTrackingTagsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "urlTags")
+		delete(additionalProperties, "creative")
+		delete(additionalProperties, "trackingUrlTemplate")
+		delete(additionalProperties, "finalUrlSuffix")
+		delete(additionalProperties, "dynamicValueParameters")
+		delete(additionalProperties, "customValueParameters")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdTrackingTagsRequest struct {

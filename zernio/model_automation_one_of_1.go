@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,11 +36,12 @@ type AutomationOneOf1 struct {
 	// Null until an ad rule first checks. Always null for every other kind; the checks of event and scheduled automations list when they ran.
 	LastCheckAt time.Time `json:"lastCheckAt"`
 	// Null while paused. Always null for every kind but ad rules.
-	NextCheckAt time.Time                 `json:"nextCheckAt"`
-	CreatedAt   time.Time                 `json:"createdAt"`
-	UpdatedAt   time.Time                 `json:"updatedAt"`
-	Template    *AutomationRecordTemplate `json:"template,omitempty"`
-	Graph       *AutomationGraph          `json:"graph,omitempty"`
+	NextCheckAt          time.Time                 `json:"nextCheckAt"`
+	CreatedAt            time.Time                 `json:"createdAt"`
+	UpdatedAt            time.Time                 `json:"updatedAt"`
+	Template             *AutomationRecordTemplate `json:"template,omitempty"`
+	Graph                *AutomationGraph          `json:"graph,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationOneOf1 AutomationOneOf1
@@ -464,6 +464,11 @@ func (o AutomationOneOf1) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Graph) {
 		toSerialize["graph"] = o.Graph
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -501,15 +506,33 @@ func (o *AutomationOneOf1) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationOneOf1 := _AutomationOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationOneOf1)
+	err = json.Unmarshal(data, &varAutomationOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationOneOf1(varAutomationOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lastCheckAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "graph")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

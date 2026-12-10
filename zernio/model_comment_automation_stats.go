@@ -36,11 +36,14 @@ type CommentAutomationStats struct {
 	// DMs confirmed read (IG messaging_seen / Messenger message_reads).
 	Read *int32 `json:"read,omitempty"`
 	// Triggers the audience rule did not answer with the DM.
-	AudienceSkipped  *int32 `json:"audienceSkipped,omitempty"`
-	FollowGateSent   *int32 `json:"followGateSent,omitempty"`
-	FollowGatePassed *int32 `json:"followGatePassed,omitempty"`
-	FollowGateFailed *int32 `json:"followGateFailed,omitempty"`
+	AudienceSkipped      *int32 `json:"audienceSkipped,omitempty"`
+	FollowGateSent       *int32 `json:"followGateSent,omitempty"`
+	FollowGatePassed     *int32 `json:"followGatePassed,omitempty"`
+	FollowGateFailed     *int32 `json:"followGateFailed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommentAutomationStats CommentAutomationStats
 
 // NewCommentAutomationStats instantiates a new CommentAutomationStats object
 // This constructor will assign default values to properties that have it defined,
@@ -524,7 +527,45 @@ func (o CommentAutomationStats) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FollowGateFailed) {
 		toSerialize["followGateFailed"] = o.FollowGateFailed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommentAutomationStats) UnmarshalJSON(data []byte) (err error) {
+	varCommentAutomationStats := _CommentAutomationStats{}
+
+	err = json.Unmarshal(data, &varCommentAutomationStats)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommentAutomationStats(varCommentAutomationStats)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "triggered")
+		delete(additionalProperties, "dmsSent")
+		delete(additionalProperties, "dmsFailed")
+		delete(additionalProperties, "uniqueContacts")
+		delete(additionalProperties, "trackedSends")
+		delete(additionalProperties, "linkClicks")
+		delete(additionalProperties, "uniqueClicks")
+		delete(additionalProperties, "delivered")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "audienceSkipped")
+		delete(additionalProperties, "followGateSent")
+		delete(additionalProperties, "followGatePassed")
+		delete(additionalProperties, "followGateFailed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommentAutomationStats struct {

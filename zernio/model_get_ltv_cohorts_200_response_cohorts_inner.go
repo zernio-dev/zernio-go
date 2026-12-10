@@ -20,12 +20,15 @@ var _ MappedNullable = &GetLtvCohorts200ResponseCohortsInner{}
 
 // GetLtvCohorts200ResponseCohortsInner struct for GetLtvCohorts200ResponseCohortsInner
 type GetLtvCohorts200ResponseCohortsInner struct {
-	Cohort    *string                                      `json:"cohort,omitempty"`
-	Channel   *string                                      `json:"channel,omitempty"`
-	Currency  *string                                      `json:"currency,omitempty"`
-	Customers *int32                                       `json:"customers,omitempty"`
-	Revenue   *GetLtvCohorts200ResponseCohortsInnerRevenue `json:"revenue,omitempty"`
+	Cohort               *string                                      `json:"cohort,omitempty"`
+	Channel              *string                                      `json:"channel,omitempty"`
+	Currency             *string                                      `json:"currency,omitempty"`
+	Customers            *int32                                       `json:"customers,omitempty"`
+	Revenue              *GetLtvCohorts200ResponseCohortsInnerRevenue `json:"revenue,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLtvCohorts200ResponseCohortsInner GetLtvCohorts200ResponseCohortsInner
 
 // NewGetLtvCohorts200ResponseCohortsInner instantiates a new GetLtvCohorts200ResponseCohortsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetLtvCohorts200ResponseCohortsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Revenue) {
 		toSerialize["revenue"] = o.Revenue
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLtvCohorts200ResponseCohortsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetLtvCohorts200ResponseCohortsInner := _GetLtvCohorts200ResponseCohortsInner{}
+
+	err = json.Unmarshal(data, &varGetLtvCohorts200ResponseCohortsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLtvCohorts200ResponseCohortsInner(varGetLtvCohorts200ResponseCohortsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cohort")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "customers")
+		delete(additionalProperties, "revenue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLtvCohorts200ResponseCohortsInner struct {

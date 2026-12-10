@@ -70,9 +70,12 @@ type UpdateCommentAutomationRequest struct {
 	PublicReplyPolicy *string                   `json:"publicReplyPolicy,omitempty"`
 	Actions           *CommentAutomationActions `json:"actions,omitempty"`
 	// Opt-in quick-reply chips on the DM (up to 13). Chips do not render in Message Requests, where a first DM to a cold commenter lands, so prefer buttons for first contact. Mutually exclusive with buttons and template (400). Send null to clear.
-	QuickReplies []CommentAutomationQuickReply    `json:"quickReplies,omitempty"`
-	DmMedia      NullableCommentAutomationDmMedia `json:"dmMedia,omitempty"`
+	QuickReplies         []CommentAutomationQuickReply    `json:"quickReplies,omitempty"`
+	DmMedia              NullableCommentAutomationDmMedia `json:"dmMedia,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCommentAutomationRequest UpdateCommentAutomationRequest
 
 // NewUpdateCommentAutomationRequest instantiates a new UpdateCommentAutomationRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -1229,7 +1232,62 @@ func (o UpdateCommentAutomationRequest) ToMap() (map[string]interface{}, error) 
 	if o.DmMedia.IsSet() {
 		toSerialize["dmMedia"] = o.DmMedia.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCommentAutomationRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCommentAutomationRequest := _UpdateCommentAutomationRequest{}
+
+	err = json.Unmarshal(data, &varUpdateCommentAutomationRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCommentAutomationRequest(varUpdateCommentAutomationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "matchMode")
+		delete(additionalProperties, "excludeKeywords")
+		delete(additionalProperties, "typoTolerance")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "targetType")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "postTitle")
+		delete(additionalProperties, "dmMessage")
+		delete(additionalProperties, "buttons")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "commentReply")
+		delete(additionalProperties, "dmMessageVariations")
+		delete(additionalProperties, "commentReplyVariations")
+		delete(additionalProperties, "linkTracking")
+		delete(additionalProperties, "clickTag")
+		delete(additionalProperties, "alsoMatchInDms")
+		delete(additionalProperties, "dmDelaySeconds")
+		delete(additionalProperties, "commentReplyDelaySeconds")
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "followGate")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "repeatPolicy")
+		delete(additionalProperties, "dedupeSameTextHours")
+		delete(additionalProperties, "publicReplyPolicy")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "quickReplies")
+		delete(additionalProperties, "dmMedia")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCommentAutomationRequest struct {

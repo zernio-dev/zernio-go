@@ -26,9 +26,12 @@ type GetWhatsAppNumberInfo200ResponseWaba struct {
 	// Meta integer timezone-enum id
 	TimezoneId *string `json:"timezone_id,omitempty"`
 	// ISO 4217 currency of the WABA's payment method (for example USD or BRL). Null when Meta does not return it.
-	Currency     NullableString         `json:"currency,omitempty"`
-	HealthStatus map[string]interface{} `json:"health_status,omitempty"`
+	Currency             NullableString         `json:"currency,omitempty"`
+	HealthStatus         map[string]interface{} `json:"health_status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppNumberInfo200ResponseWaba GetWhatsAppNumberInfo200ResponseWaba
 
 // NewGetWhatsAppNumberInfo200ResponseWaba instantiates a new GetWhatsAppNumberInfo200ResponseWaba object
 // This constructor will assign default values to properties that have it defined,
@@ -243,7 +246,37 @@ func (o GetWhatsAppNumberInfo200ResponseWaba) ToMap() (map[string]interface{}, e
 	if !IsNil(o.HealthStatus) {
 		toSerialize["health_status"] = o.HealthStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppNumberInfo200ResponseWaba) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppNumberInfo200ResponseWaba := _GetWhatsAppNumberInfo200ResponseWaba{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppNumberInfo200ResponseWaba)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppNumberInfo200ResponseWaba(varGetWhatsAppNumberInfo200ResponseWaba)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "business_verification_status")
+		delete(additionalProperties, "timezone_id")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "health_status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppNumberInfo200ResponseWaba struct {

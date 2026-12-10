@@ -32,8 +32,11 @@ type UpdateTrackingTagRequest struct {
 	// First-party cookie on or off (TikTok, LinkedIn). Platform-neutral alternative to `firstPartyCookieStatus`.
 	EnableFirstPartyCookies *bool `json:"enableFirstPartyCookies,omitempty"`
 	// Google Ads: turn gclid auto-tagging on or off for the ad account.
-	AutoTagging *bool `json:"autoTagging,omitempty"`
+	AutoTagging          *bool `json:"autoTagging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateTrackingTagRequest UpdateTrackingTagRequest
 
 // NewUpdateTrackingTagRequest instantiates a new UpdateTrackingTagRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o UpdateTrackingTagRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutoTagging) {
 		toSerialize["autoTagging"] = o.AutoTagging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateTrackingTagRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateTrackingTagRequest := _UpdateTrackingTagRequest{}
+
+	err = json.Unmarshal(data, &varUpdateTrackingTagRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateTrackingTagRequest(varUpdateTrackingTagRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "enableAutomaticMatching")
+		delete(additionalProperties, "automaticMatchingFields")
+		delete(additionalProperties, "firstPartyCookieStatus")
+		delete(additionalProperties, "dataUseSetting")
+		delete(additionalProperties, "enableFirstPartyCookies")
+		delete(additionalProperties, "autoTagging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateTrackingTagRequest struct {

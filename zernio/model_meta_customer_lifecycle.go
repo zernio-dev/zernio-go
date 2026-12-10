@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type MetaCustomerLifecycle struct {
 	// Custom audience ids that define your existing customers. Required with both new_customers strategies (Meta answers 400 subcode 1870251 without them); not allowed with all_customers.
 	ExistingCustomerAudienceIds []string `json:"existingCustomerAudienceIds,omitempty"`
 	// Custom audience ids of people who engaged but have not bought. Required with new_customers_excluding_engaged, not allowed with the other strategies.
-	EngagedAudienceIds []string `json:"engagedAudienceIds,omitempty"`
+	EngagedAudienceIds   []string `json:"engagedAudienceIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaCustomerLifecycle MetaCustomerLifecycle
@@ -155,6 +155,11 @@ func (o MetaCustomerLifecycle) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EngagedAudienceIds) {
 		toSerialize["engagedAudienceIds"] = o.EngagedAudienceIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *MetaCustomerLifecycle) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaCustomerLifecycle := _MetaCustomerLifecycle{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaCustomerLifecycle)
+	err = json.Unmarshal(data, &varMetaCustomerLifecycle)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaCustomerLifecycle(varMetaCustomerLifecycle)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "strategy")
+		delete(additionalProperties, "existingCustomerAudienceIds")
+		delete(additionalProperties, "engagedAudienceIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

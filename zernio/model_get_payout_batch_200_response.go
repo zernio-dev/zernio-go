@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetPayoutBatch200Response{}
 
 // GetPayoutBatch200Response struct for GetPayoutBatch200Response
 type GetPayoutBatch200Response struct {
-	Batch PayoutBatch `json:"batch"`
+	Batch                PayoutBatch `json:"batch"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetPayoutBatch200Response GetPayoutBatch200Response
@@ -80,6 +80,11 @@ func (o GetPayoutBatch200Response) MarshalJSON() ([]byte, error) {
 func (o GetPayoutBatch200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["batch"] = o.Batch
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetPayoutBatch200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetPayoutBatch200Response := _GetPayoutBatch200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetPayoutBatch200Response)
+	err = json.Unmarshal(data, &varGetPayoutBatch200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetPayoutBatch200Response(varGetPayoutBatch200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "batch")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

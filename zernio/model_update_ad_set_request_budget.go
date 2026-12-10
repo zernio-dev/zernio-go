@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateAdSetRequestBudget{}
 
 // UpdateAdSetRequestBudget Omit if not updating budget
 type UpdateAdSetRequestBudget struct {
-	Amount *float32 `json:"amount,omitempty"`
-	Type   *string  `json:"type,omitempty"`
+	Amount               *float32 `json:"amount,omitempty"`
+	Type                 *string  `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdSetRequestBudget UpdateAdSetRequestBudget
 
 // NewUpdateAdSetRequestBudget instantiates a new UpdateAdSetRequestBudget object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateAdSetRequestBudget) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdSetRequestBudget) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdSetRequestBudget := _UpdateAdSetRequestBudget{}
+
+	err = json.Unmarshal(data, &varUpdateAdSetRequestBudget)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdSetRequestBudget(varUpdateAdSetRequestBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdSetRequestBudget struct {

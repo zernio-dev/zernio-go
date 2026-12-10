@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &UpdateCommerceMetaobjectRequest{}
 
 // UpdateCommerceMetaobjectRequest struct for UpdateCommerceMetaobjectRequest
 type UpdateCommerceMetaobjectRequest struct {
-	AccountId string                                    `json:"accountId"`
-	Handle    *string                                   `json:"handle,omitempty"`
-	Fields    []UpdateAdTrackingTagsRequestUrlTagsInner `json:"fields"`
+	AccountId            string                                    `json:"accountId"`
+	Handle               *string                                   `json:"handle,omitempty"`
+	Fields               []UpdateAdTrackingTagsRequestUrlTagsInner `json:"fields"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceMetaobjectRequest UpdateCommerceMetaobjectRequest
@@ -143,6 +143,11 @@ func (o UpdateCommerceMetaobjectRequest) ToMap() (map[string]interface{}, error)
 		toSerialize["handle"] = o.Handle
 	}
 	toSerialize["fields"] = o.Fields
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *UpdateCommerceMetaobjectRequest) UnmarshalJSON(data []byte) (err error)
 
 	varUpdateCommerceMetaobjectRequest := _UpdateCommerceMetaobjectRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceMetaobjectRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceMetaobjectRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceMetaobjectRequest(varUpdateCommerceMetaobjectRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

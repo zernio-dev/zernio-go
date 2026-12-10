@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CampaignResultMetric struct {
 	// Null for a number you send. For a computed metric, the formula over `spend`, `impressions`, `clicks`, `conversions`, `purchase_value` and the metrics you send, e.g. `spend / revenue * 100`.
 	Formula NullableString `json:"formula"`
 	// One of the formulas every team has (`cac_percent`, `cost_per_sale`, `cost_per_lead`, `cost_per_qualified_lead`, `lead_to_sale`, `qualified_rate`, `zernio_roas`, plus `profit`, `poas` and `profit_after_ads` once a margin is set). Setting the same key replaces it for your team.
-	BuiltIn bool `json:"builtIn"`
+	BuiltIn              bool `json:"builtIn"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignResultMetric CampaignResultMetric
@@ -222,6 +222,11 @@ func (o CampaignResultMetric) ToMap() (map[string]interface{}, error) {
 	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["formula"] = o.Formula.Get()
 	toSerialize["builtIn"] = o.BuiltIn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,25 @@ func (o *CampaignResultMetric) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignResultMetric := _CampaignResultMetric{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignResultMetric)
+	err = json.Unmarshal(data, &varCampaignResultMetric)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignResultMetric(varCampaignResultMetric)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "formula")
+		delete(additionalProperties, "builtIn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

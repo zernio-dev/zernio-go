@@ -28,8 +28,11 @@ type DiscordGuildMember struct {
 	Roles    []string   `json:"roles,omitempty"`
 	JoinedAt *time.Time `json:"joined_at,omitempty"`
 	// When the user started boosting the server
-	PremiumSince NullableTime `json:"premium_since,omitempty"`
+	PremiumSince         NullableTime `json:"premium_since,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordGuildMember DiscordGuildMember
 
 // NewDiscordGuildMember instantiates a new DiscordGuildMember object
 // This constructor will assign default values to properties that have it defined,
@@ -255,7 +258,37 @@ func (o DiscordGuildMember) ToMap() (map[string]interface{}, error) {
 	if o.PremiumSince.IsSet() {
 		toSerialize["premium_since"] = o.PremiumSince.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordGuildMember) UnmarshalJSON(data []byte) (err error) {
+	varDiscordGuildMember := _DiscordGuildMember{}
+
+	err = json.Unmarshal(data, &varDiscordGuildMember)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordGuildMember(varDiscordGuildMember)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "user")
+		delete(additionalProperties, "nick")
+		delete(additionalProperties, "roles")
+		delete(additionalProperties, "joined_at")
+		delete(additionalProperties, "premium_since")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordGuildMember struct {

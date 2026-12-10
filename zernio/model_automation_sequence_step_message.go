@@ -20,9 +20,12 @@ var _ MappedNullable = &AutomationSequenceStepMessage{}
 
 // AutomationSequenceStepMessage struct for AutomationSequenceStepMessage
 type AutomationSequenceStepMessage struct {
-	Text        *string                                         `json:"text,omitempty"`
-	Attachments []AutomationSequenceStepMessageAttachmentsInner `json:"attachments,omitempty"`
+	Text                 *string                                         `json:"text,omitempty"`
+	Attachments          []AutomationSequenceStepMessageAttachmentsInner `json:"attachments,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationSequenceStepMessage AutomationSequenceStepMessage
 
 // NewAutomationSequenceStepMessage instantiates a new AutomationSequenceStepMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AutomationSequenceStepMessage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Attachments) {
 		toSerialize["attachments"] = o.Attachments
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationSequenceStepMessage) UnmarshalJSON(data []byte) (err error) {
+	varAutomationSequenceStepMessage := _AutomationSequenceStepMessage{}
+
+	err = json.Unmarshal(data, &varAutomationSequenceStepMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationSequenceStepMessage(varAutomationSequenceStepMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachments")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationSequenceStepMessage struct {

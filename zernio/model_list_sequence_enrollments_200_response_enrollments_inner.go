@@ -21,19 +21,22 @@ var _ MappedNullable = &ListSequenceEnrollments200ResponseEnrollmentsInner{}
 
 // ListSequenceEnrollments200ResponseEnrollmentsInner struct for ListSequenceEnrollments200ResponseEnrollmentsInner
 type ListSequenceEnrollments200ResponseEnrollmentsInner struct {
-	Id                 *string        `json:"id,omitempty"`
-	ContactId          *string        `json:"contactId,omitempty"`
-	ChannelId          *string        `json:"channelId,omitempty"`
-	PlatformIdentifier *string        `json:"platformIdentifier,omitempty"`
-	ContactName        NullableString `json:"contactName,omitempty"`
-	CurrentStepIndex   *int32         `json:"currentStepIndex,omitempty"`
-	Status             *string        `json:"status,omitempty"`
-	ExitReason         NullableString `json:"exitReason,omitempty"`
-	NextStepAt         NullableTime   `json:"nextStepAt,omitempty"`
-	StepsSent          *int32         `json:"stepsSent,omitempty"`
-	LastStepSentAt     NullableTime   `json:"lastStepSentAt,omitempty"`
-	CreatedAt          *time.Time     `json:"createdAt,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	ContactId            *string        `json:"contactId,omitempty"`
+	ChannelId            *string        `json:"channelId,omitempty"`
+	PlatformIdentifier   *string        `json:"platformIdentifier,omitempty"`
+	ContactName          NullableString `json:"contactName,omitempty"`
+	CurrentStepIndex     *int32         `json:"currentStepIndex,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	ExitReason           NullableString `json:"exitReason,omitempty"`
+	NextStepAt           NullableTime   `json:"nextStepAt,omitempty"`
+	StepsSent            *int32         `json:"stepsSent,omitempty"`
+	LastStepSentAt       NullableTime   `json:"lastStepSentAt,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSequenceEnrollments200ResponseEnrollmentsInner ListSequenceEnrollments200ResponseEnrollmentsInner
 
 // NewListSequenceEnrollments200ResponseEnrollmentsInner instantiates a new ListSequenceEnrollments200ResponseEnrollmentsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -526,7 +529,44 @@ func (o ListSequenceEnrollments200ResponseEnrollmentsInner) ToMap() (map[string]
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSequenceEnrollments200ResponseEnrollmentsInner) UnmarshalJSON(data []byte) (err error) {
+	varListSequenceEnrollments200ResponseEnrollmentsInner := _ListSequenceEnrollments200ResponseEnrollmentsInner{}
+
+	err = json.Unmarshal(data, &varListSequenceEnrollments200ResponseEnrollmentsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSequenceEnrollments200ResponseEnrollmentsInner(varListSequenceEnrollments200ResponseEnrollmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "contactName")
+		delete(additionalProperties, "currentStepIndex")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "exitReason")
+		delete(additionalProperties, "nextStepAt")
+		delete(additionalProperties, "stepsSent")
+		delete(additionalProperties, "lastStepSentAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSequenceEnrollments200ResponseEnrollmentsInner struct {

@@ -33,8 +33,11 @@ type GetWhatsAppTemplate200ResponseTemplate struct {
 	// Only when status is REJECTED.
 	RejectedReason *string `json:"rejected_reason,omitempty"`
 	// Post-approval quality (GREEN/YELLOW/RED), when Meta reports one.
-	QualityScore map[string]interface{} `json:"quality_score,omitempty"`
+	QualityScore         map[string]interface{} `json:"quality_score,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppTemplate200ResponseTemplate GetWhatsAppTemplate200ResponseTemplate
 
 // NewGetWhatsAppTemplate200ResponseTemplate instantiates a new GetWhatsAppTemplate200ResponseTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o GetWhatsAppTemplate200ResponseTemplate) ToMap() (map[string]interface{},
 	if !IsNil(o.QualityScore) {
 		toSerialize["quality_score"] = o.QualityScore
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppTemplate200ResponseTemplate) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppTemplate200ResponseTemplate := _GetWhatsAppTemplate200ResponseTemplate{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppTemplate200ResponseTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppTemplate200ResponseTemplate(varGetWhatsAppTemplate200ResponseTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "components")
+		delete(additionalProperties, "message_send_ttl_seconds")
+		delete(additionalProperties, "rejected_reason")
+		delete(additionalProperties, "quality_score")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppTemplate200ResponseTemplate struct {

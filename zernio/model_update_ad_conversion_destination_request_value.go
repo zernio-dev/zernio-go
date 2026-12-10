@@ -23,8 +23,11 @@ type UpdateAdConversionDestinationRequestValue struct {
 	// ISO 4217.
 	CurrencyCode *string `json:"currencyCode,omitempty"`
 	// Decimal string (e.g. \"49.99\").
-	Amount *string `json:"amount,omitempty"`
+	Amount               *string `json:"amount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdConversionDestinationRequestValue UpdateAdConversionDestinationRequestValue
 
 // NewUpdateAdConversionDestinationRequestValue instantiates a new UpdateAdConversionDestinationRequestValue object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o UpdateAdConversionDestinationRequestValue) ToMap() (map[string]interface
 	if !IsNil(o.Amount) {
 		toSerialize["amount"] = o.Amount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdConversionDestinationRequestValue) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdConversionDestinationRequestValue := _UpdateAdConversionDestinationRequestValue{}
+
+	err = json.Unmarshal(data, &varUpdateAdConversionDestinationRequestValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdConversionDestinationRequestValue(varUpdateAdConversionDestinationRequestValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currencyCode")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdConversionDestinationRequestValue struct {

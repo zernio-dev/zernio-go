@@ -25,9 +25,12 @@ type GetInstagramOnlineFollowers200Response struct {
 	Platform  *string `json:"platform,omitempty"`
 	Metric    *string `json:"metric,omitempty"`
 	// Oldest first, as Meta returns them. Days Meta still reports as empty are left out.
-	Days []GetInstagramOnlineFollowers200ResponseDaysInner `json:"days,omitempty"`
-	Note *string                                           `json:"note,omitempty"`
+	Days                 []GetInstagramOnlineFollowers200ResponseDaysInner `json:"days,omitempty"`
+	Note                 *string                                           `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInstagramOnlineFollowers200Response GetInstagramOnlineFollowers200Response
 
 // NewGetInstagramOnlineFollowers200Response instantiates a new GetInstagramOnlineFollowers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o GetInstagramOnlineFollowers200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInstagramOnlineFollowers200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInstagramOnlineFollowers200Response := _GetInstagramOnlineFollowers200Response{}
+
+	err = json.Unmarshal(data, &varGetInstagramOnlineFollowers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInstagramOnlineFollowers200Response(varGetInstagramOnlineFollowers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInstagramOnlineFollowers200Response struct {

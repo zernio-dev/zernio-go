@@ -20,9 +20,12 @@ var _ MappedNullable = &ValidateSubreddit200ResponseOneOf{}
 
 // ValidateSubreddit200ResponseOneOf Subreddit exists
 type ValidateSubreddit200ResponseOneOf struct {
-	Exists    *bool                                       `json:"exists,omitempty"`
-	Subreddit *ValidateSubreddit200ResponseOneOfSubreddit `json:"subreddit,omitempty"`
+	Exists               *bool                                       `json:"exists,omitempty"`
+	Subreddit            *ValidateSubreddit200ResponseOneOfSubreddit `json:"subreddit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidateSubreddit200ResponseOneOf ValidateSubreddit200ResponseOneOf
 
 // NewValidateSubreddit200ResponseOneOf instantiates a new ValidateSubreddit200ResponseOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ValidateSubreddit200ResponseOneOf) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Subreddit) {
 		toSerialize["subreddit"] = o.Subreddit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidateSubreddit200ResponseOneOf) UnmarshalJSON(data []byte) (err error) {
+	varValidateSubreddit200ResponseOneOf := _ValidateSubreddit200ResponseOneOf{}
+
+	err = json.Unmarshal(data, &varValidateSubreddit200ResponseOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidateSubreddit200ResponseOneOf(varValidateSubreddit200ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "exists")
+		delete(additionalProperties, "subreddit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidateSubreddit200ResponseOneOf struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &OnWhatsAppAutomaticEventRequestCustomData{}
 
 // OnWhatsAppAutomaticEventRequestCustomData Purchase events may carry the detected amount.
 type OnWhatsAppAutomaticEventRequestCustomData struct {
-	Currency *string  `json:"currency,omitempty"`
-	Value    *float32 `json:"value,omitempty"`
+	Currency             *string  `json:"currency,omitempty"`
+	Value                *float32 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnWhatsAppAutomaticEventRequestCustomData OnWhatsAppAutomaticEventRequestCustomData
 
 // NewOnWhatsAppAutomaticEventRequestCustomData instantiates a new OnWhatsAppAutomaticEventRequestCustomData object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o OnWhatsAppAutomaticEventRequestCustomData) ToMap() (map[string]interface
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnWhatsAppAutomaticEventRequestCustomData) UnmarshalJSON(data []byte) (err error) {
+	varOnWhatsAppAutomaticEventRequestCustomData := _OnWhatsAppAutomaticEventRequestCustomData{}
+
+	err = json.Unmarshal(data, &varOnWhatsAppAutomaticEventRequestCustomData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnWhatsAppAutomaticEventRequestCustomData(varOnWhatsAppAutomaticEventRequestCustomData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnWhatsAppAutomaticEventRequestCustomData struct {

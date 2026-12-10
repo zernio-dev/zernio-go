@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type AutomationSequenceStepTemplate struct {
 	Language   string        `json:"language"`
 	Components []interface{} `json:"components,omitempty"`
 	// Which contact field fills each template variable, by its number.
-	VariableMapping map[string]interface{} `json:"variableMapping,omitempty"`
+	VariableMapping      map[string]interface{} `json:"variableMapping,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationSequenceStepTemplate AutomationSequenceStepTemplate
@@ -180,6 +180,11 @@ func (o AutomationSequenceStepTemplate) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.VariableMapping) {
 		toSerialize["variableMapping"] = o.VariableMapping
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *AutomationSequenceStepTemplate) UnmarshalJSON(data []byte) (err error) 
 
 	varAutomationSequenceStepTemplate := _AutomationSequenceStepTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationSequenceStepTemplate)
+	err = json.Unmarshal(data, &varAutomationSequenceStepTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationSequenceStepTemplate(varAutomationSequenceStepTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "components")
+		delete(additionalProperties, "variableMapping")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UpdateAutoUpgrade200Response{}
 // UpdateAutoUpgrade200Response struct for UpdateAutoUpgrade200Response
 type UpdateAutoUpgrade200Response struct {
 	// The user the setting is on (the account that pays).
-	Id                 string `json:"_id"`
-	AutoUpgradeEnabled bool   `json:"autoUpgradeEnabled"`
+	Id                   string `json:"_id"`
+	AutoUpgradeEnabled   bool   `json:"autoUpgradeEnabled"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAutoUpgrade200Response UpdateAutoUpgrade200Response
@@ -108,6 +108,11 @@ func (o UpdateAutoUpgrade200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["_id"] = o.Id
 	toSerialize["autoUpgradeEnabled"] = o.AutoUpgradeEnabled
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UpdateAutoUpgrade200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAutoUpgrade200Response := _UpdateAutoUpgrade200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAutoUpgrade200Response)
+	err = json.Unmarshal(data, &varUpdateAutoUpgrade200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAutoUpgrade200Response(varUpdateAutoUpgrade200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "autoUpgradeEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

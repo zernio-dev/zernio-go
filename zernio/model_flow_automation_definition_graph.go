@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &FlowAutomationDefinitionGraph{}
 
 // FlowAutomationDefinitionGraph struct for FlowAutomationDefinitionGraph
 type FlowAutomationDefinitionGraph struct {
-	EntryNodeId *string        `json:"entryNodeId,omitempty"`
-	Nodes       []WorkflowNode `json:"nodes"`
-	Edges       []WorkflowEdge `json:"edges"`
+	EntryNodeId          *string        `json:"entryNodeId,omitempty"`
+	Nodes                []WorkflowNode `json:"nodes"`
+	Edges                []WorkflowEdge `json:"edges"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FlowAutomationDefinitionGraph FlowAutomationDefinitionGraph
@@ -143,6 +143,11 @@ func (o FlowAutomationDefinitionGraph) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["nodes"] = o.Nodes
 	toSerialize["edges"] = o.Edges
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *FlowAutomationDefinitionGraph) UnmarshalJSON(data []byte) (err error) {
 
 	varFlowAutomationDefinitionGraph := _FlowAutomationDefinitionGraph{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFlowAutomationDefinitionGraph)
+	err = json.Unmarshal(data, &varFlowAutomationDefinitionGraph)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FlowAutomationDefinitionGraph(varFlowAutomationDefinitionGraph)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "nodes")
+		delete(additionalProperties, "edges")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

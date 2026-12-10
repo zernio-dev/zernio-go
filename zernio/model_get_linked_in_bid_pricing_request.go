@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type GetLinkedInBidPricingRequest struct {
 	// LinkedIn optimizationTargetType, e.g. MAX_CLICK, MAX_IMPRESSION.
 	OptimizationTargetType *string `json:"optimizationTargetType,omitempty"`
 	// Optional daily budget in whole account-currency units. LinkedIn refines the suggested bid to this budget.
-	DailyBudget *float32 `json:"dailyBudget,omitempty"`
+	DailyBudget          *float32 `json:"dailyBudget,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLinkedInBidPricingRequest GetLinkedInBidPricingRequest
@@ -398,6 +398,11 @@ func (o GetLinkedInBidPricingRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DailyBudget) {
 		toSerialize["dailyBudget"] = o.DailyBudget
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -427,15 +432,29 @@ func (o *GetLinkedInBidPricingRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varGetLinkedInBidPricingRequest := _GetLinkedInBidPricingRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLinkedInBidPricingRequest)
+	err = json.Unmarshal(data, &varGetLinkedInBidPricingRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLinkedInBidPricingRequest(varGetLinkedInBidPricingRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "spec")
+		delete(additionalProperties, "campaignType")
+		delete(additionalProperties, "bidType")
+		delete(additionalProperties, "matchType")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "objectiveType")
+		delete(additionalProperties, "optimizationTargetType")
+		delete(additionalProperties, "dailyBudget")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

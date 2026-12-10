@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,6 +32,7 @@ type UpdatePostRequestPlatformsInner struct {
 	ScheduledFor *time.Time `json:"scheduledFor,omitempty"`
 	// A <platform>Settings namespace (e.g. facebookSettings, tiktokSettings) omitted from the request is preserved from the stored post. Sending the key replaces the whole namespace; it is not deep-merged.
 	PlatformSpecificData map[string]interface{} `json:"platformSpecificData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdatePostRequestPlatformsInner UpdatePostRequestPlatformsInner
@@ -256,6 +256,11 @@ func (o UpdatePostRequestPlatformsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.PlatformSpecificData) {
 		toSerialize["platformSpecificData"] = o.PlatformSpecificData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,25 @@ func (o *UpdatePostRequestPlatformsInner) UnmarshalJSON(data []byte) (err error)
 
 	varUpdatePostRequestPlatformsInner := _UpdatePostRequestPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdatePostRequestPlatformsInner)
+	err = json.Unmarshal(data, &varUpdatePostRequestPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdatePostRequestPlatformsInner(varUpdatePostRequestPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "customContent")
+		delete(additionalProperties, "customMedia")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "platformSpecificData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

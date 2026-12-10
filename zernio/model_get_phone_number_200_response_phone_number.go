@@ -35,8 +35,11 @@ type GetPhoneNumber200ResponsePhoneNumber struct {
 	RegulatoryDeclineReason NullableString `json:"regulatoryDeclineReason,omitempty"`
 	ProvisionedAt           *time.Time     `json:"provisionedAt,omitempty"`
 	// SIP trunk the number is attached to; null when not trunked. While attached, enabling Calls or WhatsApp calling, requesting WhatsApp verification, and releasing the number all return 409.
-	SipTrunkId NullableString `json:"sipTrunkId,omitempty"`
+	SipTrunkId           NullableString `json:"sipTrunkId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumber200ResponsePhoneNumber GetPhoneNumber200ResponsePhoneNumber
 
 // NewGetPhoneNumber200ResponsePhoneNumber instantiates a new GetPhoneNumber200ResponsePhoneNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -540,7 +543,44 @@ func (o GetPhoneNumber200ResponsePhoneNumber) ToMap() (map[string]interface{}, e
 	if o.SipTrunkId.IsSet() {
 		toSerialize["sipTrunkId"] = o.SipTrunkId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumber200ResponsePhoneNumber) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumber200ResponsePhoneNumber := _GetPhoneNumber200ResponsePhoneNumber{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumber200ResponsePhoneNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumber200ResponsePhoneNumber(varGetPhoneNumber200ResponsePhoneNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "metaPreverifiedId")
+		delete(additionalProperties, "metaVerificationStatus")
+		delete(additionalProperties, "onfidoVerificationUrl")
+		delete(additionalProperties, "endUserFirstName")
+		delete(additionalProperties, "endUserLastName")
+		delete(additionalProperties, "regulatoryDeclineReason")
+		delete(additionalProperties, "provisionedAt")
+		delete(additionalProperties, "sipTrunkId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumber200ResponsePhoneNumber struct {

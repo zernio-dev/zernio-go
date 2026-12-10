@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,7 +33,8 @@ type SendInboxMessageRequestInteractiveActionOneOf3Parameters struct {
 	FlowAction        string                                                                     `json:"flow_action"`
 	FlowActionPayload *SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload `json:"flow_action_payload,omitempty"`
 	// Set to `draft` to test an unpublished Flow.
-	Mode *string `json:"mode,omitempty"`
+	Mode                 *string `json:"mode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf3Parameters SendInboxMessageRequestInteractiveActionOneOf3Parameters
@@ -275,6 +275,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf3Parameters) ToMap() (map[s
 	if !IsNil(o.Mode) {
 		toSerialize["mode"] = o.Mode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -305,15 +310,26 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf3Parameters) UnmarshalJSON
 
 	varSendInboxMessageRequestInteractiveActionOneOf3Parameters := _SendInboxMessageRequestInteractiveActionOneOf3Parameters{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf3Parameters)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf3Parameters)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf3Parameters(varSendInboxMessageRequestInteractiveActionOneOf3Parameters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "flow_message_version")
+		delete(additionalProperties, "flow_token")
+		delete(additionalProperties, "flow_id")
+		delete(additionalProperties, "flow_cta")
+		delete(additionalProperties, "flow_action")
+		delete(additionalProperties, "flow_action_payload")
+		delete(additionalProperties, "mode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

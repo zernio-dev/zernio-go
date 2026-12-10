@@ -20,8 +20,11 @@ var _ MappedNullable = &ListCommercePriceLists200Response{}
 
 // ListCommercePriceLists200Response struct for ListCommercePriceLists200Response
 type ListCommercePriceLists200Response struct {
-	PriceLists []CommercePriceList `json:"priceLists,omitempty"`
+	PriceLists           []CommercePriceList `json:"priceLists,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCommercePriceLists200Response ListCommercePriceLists200Response
 
 // NewListCommercePriceLists200Response instantiates a new ListCommercePriceLists200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListCommercePriceLists200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.PriceLists) {
 		toSerialize["priceLists"] = o.PriceLists
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCommercePriceLists200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCommercePriceLists200Response := _ListCommercePriceLists200Response{}
+
+	err = json.Unmarshal(data, &varListCommercePriceLists200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCommercePriceLists200Response(varListCommercePriceLists200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "priceLists")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCommercePriceLists200Response struct {

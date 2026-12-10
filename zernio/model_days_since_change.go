@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &DaysSinceChange{}
 
 // DaysSinceChange Days since the campaign's budget, bidding, status or conversion goal last changed, on the campaign or, on Meta, one of its ad sets. Read from the platform's change history, Meta and Google only.  A campaign with no such change in the history passes `>=` and fails `<`. Google records an edit of conversion goals as a campaign update naming no field, so `goal` reads those.  On Google, a change to a shared (portfolio) bid strategy does not count as a `bidding` change of its campaigns.
 type DaysSinceChange struct {
-	Field  string `json:"field"`
-	Change string `json:"change"`
-	Op     string `json:"op"`
-	Value  int32  `json:"value"`
+	Field                string `json:"field"`
+	Change               string `json:"change"`
+	Op                   string `json:"op"`
+	Value                int32  `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DaysSinceChange DaysSinceChange
@@ -161,6 +161,11 @@ func (o DaysSinceChange) ToMap() (map[string]interface{}, error) {
 	toSerialize["change"] = o.Change
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *DaysSinceChange) UnmarshalJSON(data []byte) (err error) {
 
 	varDaysSinceChange := _DaysSinceChange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDaysSinceChange)
+	err = json.Unmarshal(data, &varDaysSinceChange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DaysSinceChange(varDaysSinceChange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "change")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

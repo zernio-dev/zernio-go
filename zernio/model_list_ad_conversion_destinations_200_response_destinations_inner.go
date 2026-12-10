@@ -30,8 +30,11 @@ type ListAdConversionDestinations200ResponseDestinationsInner struct {
 	// Set by adapters whose destinations are scoped to a specific ad account (LinkedIn, Reddit). On LinkedIn, pass it back on subsequent CRUD calls. On Campaign Manager 360, one advertiser of the activity's Floodlight configuration.
 	AdAccountId *string `json:"adAccountId,omitempty"`
 	// OpenAI Ads only: the conversion event settings wired to this pixel. Pass one's `id`, `eventType` or `name` as `promotedObject.customEventType` on a `goal: conversions` create (POST /v1/ads/create or POST /v1/ads/campaigns) to optimize for it. Without it, the account's most recently created `optimizable` event is used; when none is, the create returns 400.
-	ConversionEvents []ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner `json:"conversionEvents,omitempty"`
+	ConversionEvents     []ListAdConversionDestinations200ResponseDestinationsInnerConversionEventsInner `json:"conversionEvents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdConversionDestinations200ResponseDestinationsInner ListAdConversionDestinations200ResponseDestinationsInner
 
 // NewListAdConversionDestinations200ResponseDestinationsInner instantiates a new ListAdConversionDestinations200ResponseDestinationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o ListAdConversionDestinations200ResponseDestinationsInner) ToMap() (map[s
 	if !IsNil(o.ConversionEvents) {
 		toSerialize["conversionEvents"] = o.ConversionEvents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdConversionDestinations200ResponseDestinationsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdConversionDestinations200ResponseDestinationsInner := _ListAdConversionDestinations200ResponseDestinationsInner{}
+
+	err = json.Unmarshal(data, &varListAdConversionDestinations200ResponseDestinationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdConversionDestinations200ResponseDestinationsInner(varListAdConversionDestinations200ResponseDestinationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "conversionEvents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdConversionDestinations200ResponseDestinationsInner struct {

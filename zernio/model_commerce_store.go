@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -40,7 +39,8 @@ type CommerceStore struct {
 	// Capabilities the platform supports that this store has not granted yet.
 	MissingCapabilities []CommerceCapability `json:"missingCapabilities"`
 	// Shopify: a page in the Shopify admin where the store owner approves the permissions missingCapabilities need, on the existing install (no reinstall; they can revoke them later). Null when nothing is missing or the store cannot grant them this way (a store connected with its own custom-app token).
-	GrantPermissionsUrl NullableString `json:"grantPermissionsUrl"`
+	GrantPermissionsUrl  NullableString `json:"grantPermissionsUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommerceStore CommerceStore
@@ -366,6 +366,11 @@ func (o CommerceStore) ToMap() (map[string]interface{}, error) {
 	toSerialize["capabilities"] = o.Capabilities
 	toSerialize["missingCapabilities"] = o.MissingCapabilities
 	toSerialize["grantPermissionsUrl"] = o.GrantPermissionsUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -403,15 +408,30 @@ func (o *CommerceStore) UnmarshalJSON(data []byte) (err error) {
 
 	varCommerceStore := _CommerceStore{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommerceStore)
+	err = json.Unmarshal(data, &varCommerceStore)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommerceStore(varCommerceStore)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "capabilities")
+		delete(additionalProperties, "missingCapabilities")
+		delete(additionalProperties, "grantPermissionsUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

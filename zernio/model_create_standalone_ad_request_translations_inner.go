@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type CreateStandaloneAdRequestTranslationsInner struct {
 	// Video for this language. Inherits the ad's `video.url` when omitted. The feed is all-image OR all-video.
 	VideoUrl *string `json:"videoUrl,omitempty"`
 	// Poster frame for this language's video.
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
+	ThumbnailUrl         *string `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestTranslationsInner CreateStandaloneAdRequestTranslationsInner
@@ -313,6 +313,11 @@ func (o CreateStandaloneAdRequestTranslationsInner) ToMap() (map[string]interfac
 	if !IsNil(o.ThumbnailUrl) {
 		toSerialize["thumbnailUrl"] = o.ThumbnailUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -343,15 +348,27 @@ func (o *CreateStandaloneAdRequestTranslationsInner) UnmarshalJSON(data []byte) 
 
 	varCreateStandaloneAdRequestTranslationsInner := _CreateStandaloneAdRequestTranslationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestTranslationsInner)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestTranslationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestTranslationsInner(varCreateStandaloneAdRequestTranslationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "videoUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

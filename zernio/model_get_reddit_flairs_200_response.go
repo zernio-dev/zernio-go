@@ -20,8 +20,11 @@ var _ MappedNullable = &GetRedditFlairs200Response{}
 
 // GetRedditFlairs200Response struct for GetRedditFlairs200Response
 type GetRedditFlairs200Response struct {
-	Flairs []GetRedditFlairs200ResponseFlairsInner `json:"flairs,omitempty"`
+	Flairs               []GetRedditFlairs200ResponseFlairsInner `json:"flairs,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetRedditFlairs200Response GetRedditFlairs200Response
 
 // NewGetRedditFlairs200Response instantiates a new GetRedditFlairs200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetRedditFlairs200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Flairs) {
 		toSerialize["flairs"] = o.Flairs
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetRedditFlairs200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetRedditFlairs200Response := _GetRedditFlairs200Response{}
+
+	err = json.Unmarshal(data, &varGetRedditFlairs200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetRedditFlairs200Response(varGetRedditFlairs200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "flairs")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetRedditFlairs200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AutomationSubjectsAdAccountsInner struct {
 	// The ads connection, from `GET /v1/accounts`.
 	AccountId string `json:"accountId"`
 	// Platform ad account ID, from `GET /v1/ads/accounts`.
-	AdAccountId string `json:"adAccountId"`
+	AdAccountId          string `json:"adAccountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationSubjectsAdAccountsInner AutomationSubjectsAdAccountsInner
@@ -109,6 +109,11 @@ func (o AutomationSubjectsAdAccountsInner) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["adAccountId"] = o.AdAccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *AutomationSubjectsAdAccountsInner) UnmarshalJSON(data []byte) (err erro
 
 	varAutomationSubjectsAdAccountsInner := _AutomationSubjectsAdAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationSubjectsAdAccountsInner)
+	err = json.Unmarshal(data, &varAutomationSubjectsAdAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationSubjectsAdAccountsInner(varAutomationSubjectsAdAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

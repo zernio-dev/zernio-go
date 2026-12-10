@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectNextdoorAdsCredentials200Response{}
 
 // ConnectNextdoorAdsCredentials200Response struct for ConnectNextdoorAdsCredentials200Response
 type ConnectNextdoorAdsCredentials200Response struct {
-	AccountId       *string `json:"accountId,omitempty"`
-	NextdoorPixelId *string `json:"nextdoorPixelId,omitempty"`
-	AccountName     *string `json:"accountName,omitempty"`
-	RedirectUrl     *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	NextdoorPixelId      *string `json:"nextdoorPixelId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectNextdoorAdsCredentials200Response ConnectNextdoorAdsCredentials200Response
 
 // NewConnectNextdoorAdsCredentials200Response instantiates a new ConnectNextdoorAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectNextdoorAdsCredentials200Response) ToMap() (map[string]interface{
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectNextdoorAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectNextdoorAdsCredentials200Response := _ConnectNextdoorAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectNextdoorAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectNextdoorAdsCredentials200Response(varConnectNextdoorAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "nextdoorPixelId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectNextdoorAdsCredentials200Response struct {

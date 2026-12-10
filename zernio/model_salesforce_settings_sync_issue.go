@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -24,9 +23,10 @@ var _ MappedNullable = &SalesforceSettingsSyncIssue{}
 // SalesforceSettingsSyncIssue Set while the org refuses Zernio's writes for a reason only its admin can fix (field-level security, a validation rule, a duplicate rule); cleared by the next accepted write. The account's health shows it too.
 type SalesforceSettingsSyncIssue struct {
 	// The Salesforce error code, such as `FIELD_CUSTOM_VALIDATION_EXCEPTION`.
-	Code    string    `json:"code"`
-	Message string    `json:"message"`
-	At      time.Time `json:"at"`
+	Code                 string    `json:"code"`
+	Message              string    `json:"message"`
+	At                   time.Time `json:"at"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SalesforceSettingsSyncIssue SalesforceSettingsSyncIssue
@@ -136,6 +136,11 @@ func (o SalesforceSettingsSyncIssue) ToMap() (map[string]interface{}, error) {
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
 	toSerialize["at"] = o.At
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *SalesforceSettingsSyncIssue) UnmarshalJSON(data []byte) (err error) {
 
 	varSalesforceSettingsSyncIssue := _SalesforceSettingsSyncIssue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSalesforceSettingsSyncIssue)
+	err = json.Unmarshal(data, &varSalesforceSettingsSyncIssue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SalesforceSettingsSyncIssue(varSalesforceSettingsSyncIssue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

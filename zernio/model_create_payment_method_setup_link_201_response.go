@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,7 +29,8 @@ type CreatePaymentMethodSetupLink201Response struct {
 	// When the link stops working.
 	ExpiresAt time.Time `json:"expiresAt"`
 	// Whether the saved card will become the default card.
-	MakeDefault bool `json:"makeDefault"`
+	MakeDefault          bool `json:"makeDefault"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePaymentMethodSetupLink201Response CreatePaymentMethodSetupLink201Response
@@ -166,6 +166,11 @@ func (o CreatePaymentMethodSetupLink201Response) ToMap() (map[string]interface{}
 	toSerialize["sessionId"] = o.SessionId
 	toSerialize["expiresAt"] = o.ExpiresAt
 	toSerialize["makeDefault"] = o.MakeDefault
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -196,15 +201,23 @@ func (o *CreatePaymentMethodSetupLink201Response) UnmarshalJSON(data []byte) (er
 
 	varCreatePaymentMethodSetupLink201Response := _CreatePaymentMethodSetupLink201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePaymentMethodSetupLink201Response)
+	err = json.Unmarshal(data, &varCreatePaymentMethodSetupLink201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePaymentMethodSetupLink201Response(varCreatePaymentMethodSetupLink201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "sessionId")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "makeDefault")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

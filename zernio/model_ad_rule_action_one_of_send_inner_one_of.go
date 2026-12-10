@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AdRuleActionOneOfSendInnerOneOf struct {
 	// A connected Slack account (`GET /v1/accounts`, platform `slack`).
 	AccountId string `json:"accountId"`
 	// The Slack channel to post in. Defaults to the channel the account was connected with; the bot joins public channels on its own.
-	ChannelId *string `json:"channelId,omitempty"`
+	ChannelId            *string `json:"channelId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActionOneOfSendInnerOneOf AdRuleActionOneOfSendInnerOneOf
@@ -118,6 +118,11 @@ func (o AdRuleActionOneOfSendInnerOneOf) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.ChannelId) {
 		toSerialize["channelId"] = o.ChannelId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *AdRuleActionOneOfSendInnerOneOf) UnmarshalJSON(data []byte) (err error)
 
 	varAdRuleActionOneOfSendInnerOneOf := _AdRuleActionOneOfSendInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActionOneOfSendInnerOneOf)
+	err = json.Unmarshal(data, &varAdRuleActionOneOfSendInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActionOneOfSendInnerOneOf(varAdRuleActionOneOfSendInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "channelId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

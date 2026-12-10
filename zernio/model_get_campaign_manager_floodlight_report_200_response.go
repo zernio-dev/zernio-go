@@ -20,10 +20,13 @@ var _ MappedNullable = &GetCampaignManagerFloodlightReport200Response{}
 
 // GetCampaignManagerFloodlightReport200Response struct for GetCampaignManagerFloodlightReport200Response
 type GetCampaignManagerFloodlightReport200Response struct {
-	Status *string                                                  `json:"status,omitempty"`
-	Data   []GetCampaignManagerFloodlightReport200ResponseDataInner `json:"data,omitempty"`
-	Meta   *CampaignManagerReportMeta                               `json:"meta,omitempty"`
+	Status               *string                                                  `json:"status,omitempty"`
+	Data                 []GetCampaignManagerFloodlightReport200ResponseDataInner `json:"data,omitempty"`
+	Meta                 *CampaignManagerReportMeta                               `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignManagerFloodlightReport200Response GetCampaignManagerFloodlightReport200Response
 
 // NewGetCampaignManagerFloodlightReport200Response instantiates a new GetCampaignManagerFloodlightReport200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetCampaignManagerFloodlightReport200Response) ToMap() (map[string]inter
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignManagerFloodlightReport200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignManagerFloodlightReport200Response := _GetCampaignManagerFloodlightReport200Response{}
+
+	err = json.Unmarshal(data, &varGetCampaignManagerFloodlightReport200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignManagerFloodlightReport200Response(varGetCampaignManagerFloodlightReport200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignManagerFloodlightReport200Response struct {

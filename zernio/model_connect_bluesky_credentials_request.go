@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type ConnectBlueskyCredentialsRequest struct {
 	RedirectUrl *string `json:"redirect_url,omitempty"`
 	// Alias of redirect_url, kept for existing callers
 	// Deprecated
-	RedirectUri *string `json:"redirectUri,omitempty"`
+	RedirectUri          *string `json:"redirectUri,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectBlueskyCredentialsRequest ConnectBlueskyCredentialsRequest
@@ -215,6 +215,11 @@ func (o ConnectBlueskyCredentialsRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.RedirectUri) {
 		toSerialize["redirectUri"] = o.RedirectUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -244,15 +249,24 @@ func (o *ConnectBlueskyCredentialsRequest) UnmarshalJSON(data []byte) (err error
 
 	varConnectBlueskyCredentialsRequest := _ConnectBlueskyCredentialsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectBlueskyCredentialsRequest)
+	err = json.Unmarshal(data, &varConnectBlueskyCredentialsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectBlueskyCredentialsRequest(varConnectBlueskyCredentialsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "identifier")
+		delete(additionalProperties, "appPassword")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "redirectUri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

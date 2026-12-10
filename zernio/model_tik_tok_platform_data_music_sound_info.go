@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type TikTokPlatformDataMusicSoundInfo struct {
 	// Start point of the track in milliseconds (default 0). Video posts only.
 	MusicSoundStart *int32 `json:"musicSoundStart,omitempty"`
 	// End point of the track in milliseconds (default: the video length). Must be greater than musicSoundStart. Video posts only.
-	MusicSoundEnd *int32 `json:"musicSoundEnd,omitempty"`
+	MusicSoundEnd        *int32 `json:"musicSoundEnd,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TikTokPlatformDataMusicSoundInfo TikTokPlatformDataMusicSoundInfo
@@ -196,6 +196,11 @@ func (o TikTokPlatformDataMusicSoundInfo) ToMap() (map[string]interface{}, error
 	if !IsNil(o.MusicSoundEnd) {
 		toSerialize["musicSoundEnd"] = o.MusicSoundEnd
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,23 @@ func (o *TikTokPlatformDataMusicSoundInfo) UnmarshalJSON(data []byte) (err error
 
 	varTikTokPlatformDataMusicSoundInfo := _TikTokPlatformDataMusicSoundInfo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTikTokPlatformDataMusicSoundInfo)
+	err = json.Unmarshal(data, &varTikTokPlatformDataMusicSoundInfo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TikTokPlatformDataMusicSoundInfo(varTikTokPlatformDataMusicSoundInfo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "musicSoundId")
+		delete(additionalProperties, "musicSoundVolume")
+		delete(additionalProperties, "musicSoundStart")
+		delete(additionalProperties, "musicSoundEnd")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,8 +20,11 @@ var _ MappedNullable = &ListConnectedApps200Response{}
 
 // ListConnectedApps200Response struct for ListConnectedApps200Response
 type ListConnectedApps200Response struct {
-	ConnectedApps []ConnectedApp `json:"connectedApps,omitempty"`
+	ConnectedApps        []ConnectedApp `json:"connectedApps,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListConnectedApps200Response ListConnectedApps200Response
 
 // NewListConnectedApps200Response instantiates a new ListConnectedApps200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListConnectedApps200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConnectedApps) {
 		toSerialize["connectedApps"] = o.ConnectedApps
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListConnectedApps200Response) UnmarshalJSON(data []byte) (err error) {
+	varListConnectedApps200Response := _ListConnectedApps200Response{}
+
+	err = json.Unmarshal(data, &varListConnectedApps200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListConnectedApps200Response(varListConnectedApps200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "connectedApps")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListConnectedApps200Response struct {

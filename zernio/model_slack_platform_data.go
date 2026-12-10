@@ -29,8 +29,11 @@ type SlackPlatformData struct {
 	// Override the bot display name for this message only (requires no setup; shown with an APP badge). Does not change the app identity in the sidebar.
 	Username *string `json:"username,omitempty"`
 	// Override the bot avatar image URL for this message only.
-	IconUrl *string `json:"iconUrl,omitempty"`
+	IconUrl              *string `json:"iconUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SlackPlatformData SlackPlatformData
 
 // NewSlackPlatformData instantiates a new SlackPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o SlackPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IconUrl) {
 		toSerialize["iconUrl"] = o.IconUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SlackPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varSlackPlatformData := _SlackPlatformData{}
+
+	err = json.Unmarshal(data, &varSlackPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SlackPlatformData(varSlackPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "threadTs")
+		delete(additionalProperties, "unfurlLinks")
+		delete(additionalProperties, "unfurlMedia")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "iconUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSlackPlatformData struct {

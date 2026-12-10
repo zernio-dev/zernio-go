@@ -45,73 +45,40 @@ func AutomationScheduleTriggerAsAutomationTrigger(v *AutomationScheduleTrigger) 
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AutomationTrigger) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AutomationEventTrigger
-	err = newStrictDecoder(data).Decode(&dst.AutomationEventTrigger)
-	if err == nil {
-		jsonAutomationEventTrigger, _ := json.Marshal(dst.AutomationEventTrigger)
-		if string(jsonAutomationEventTrigger) == "{}" { // empty struct
-			dst.AutomationEventTrigger = nil
-		} else {
-			if err = validator.Validate(dst.AutomationEventTrigger); err != nil {
-				dst.AutomationEventTrigger = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AutomationEventTrigger, validator.Validate),
+		fitVariant(data, &dst.AutomationPostSchedule, validator.Validate),
+		fitVariant(data, &dst.AutomationScheduleTrigger, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AutomationEventTrigger = nil
 	}
-
-	// try to unmarshal data into AutomationPostSchedule
-	err = newStrictDecoder(data).Decode(&dst.AutomationPostSchedule)
-	if err == nil {
-		jsonAutomationPostSchedule, _ := json.Marshal(dst.AutomationPostSchedule)
-		if string(jsonAutomationPostSchedule) == "{}" { // empty struct
-			dst.AutomationPostSchedule = nil
-		} else {
-			if err = validator.Validate(dst.AutomationPostSchedule); err != nil {
-				dst.AutomationPostSchedule = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationPostSchedule = nil
 	}
-
-	// try to unmarshal data into AutomationScheduleTrigger
-	err = newStrictDecoder(data).Decode(&dst.AutomationScheduleTrigger)
-	if err == nil {
-		jsonAutomationScheduleTrigger, _ := json.Marshal(dst.AutomationScheduleTrigger)
-		if string(jsonAutomationScheduleTrigger) == "{}" { // empty struct
-			dst.AutomationScheduleTrigger = nil
-		} else {
-			if err = validator.Validate(dst.AutomationScheduleTrigger); err != nil {
-				dst.AutomationScheduleTrigger = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationScheduleTrigger = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AutomationEventTrigger = nil
-		dst.AutomationPostSchedule = nil
-		dst.AutomationScheduleTrigger = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AutomationTrigger)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AutomationTrigger)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,13 +21,14 @@ var _ MappedNullable = &RcsSuggestionOneOf3{}
 
 // RcsSuggestionOneOf3 Needs latitude + longitude, or a query.
 type RcsSuggestionOneOf3 struct {
-	Type         string   `json:"type"`
-	Text         string   `json:"text"`
-	Latitude     *float32 `json:"latitude,omitempty"`
-	Longitude    *float32 `json:"longitude,omitempty"`
-	Query        *string  `json:"query,omitempty"`
-	Label        *string  `json:"label,omitempty"`
-	PostbackData *string  `json:"postbackData,omitempty"`
+	Type                 string   `json:"type"`
+	Text                 string   `json:"text"`
+	Latitude             *float32 `json:"latitude,omitempty"`
+	Longitude            *float32 `json:"longitude,omitempty"`
+	Query                *string  `json:"query,omitempty"`
+	Label                *string  `json:"label,omitempty"`
+	PostbackData         *string  `json:"postbackData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsSuggestionOneOf3 RcsSuggestionOneOf3
@@ -287,6 +287,11 @@ func (o RcsSuggestionOneOf3) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PostbackData) {
 		toSerialize["postbackData"] = o.PostbackData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -315,15 +320,26 @@ func (o *RcsSuggestionOneOf3) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsSuggestionOneOf3 := _RcsSuggestionOneOf3{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsSuggestionOneOf3)
+	err = json.Unmarshal(data, &varRcsSuggestionOneOf3)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsSuggestionOneOf3(varRcsSuggestionOneOf3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "latitude")
+		delete(additionalProperties, "longitude")
+		delete(additionalProperties, "query")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "postbackData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &YouTubeDemographicsResponseDateRange{}
 
 // YouTubeDemographicsResponseDateRange struct for YouTubeDemographicsResponseDateRange
 type YouTubeDemographicsResponseDateRange struct {
-	StartDate *string `json:"startDate,omitempty"`
-	EndDate   *string `json:"endDate,omitempty"`
+	StartDate            *string `json:"startDate,omitempty"`
+	EndDate              *string `json:"endDate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeDemographicsResponseDateRange YouTubeDemographicsResponseDateRange
 
 // NewYouTubeDemographicsResponseDateRange instantiates a new YouTubeDemographicsResponseDateRange object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o YouTubeDemographicsResponseDateRange) ToMap() (map[string]interface{}, e
 	if !IsNil(o.EndDate) {
 		toSerialize["endDate"] = o.EndDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeDemographicsResponseDateRange) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeDemographicsResponseDateRange := _YouTubeDemographicsResponseDateRange{}
+
+	err = json.Unmarshal(data, &varYouTubeDemographicsResponseDateRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeDemographicsResponseDateRange(varYouTubeDemographicsResponseDateRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeDemographicsResponseDateRange struct {

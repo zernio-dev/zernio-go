@@ -26,8 +26,11 @@ type ListWhatsAppFlowVersions200ResponseVersionsInner struct {
 	Name         NullableString `json:"name,omitempty"`
 	Status       NullableString `json:"status,omitempty"`
 	// True when Meta no longer has this flow
-	Missing *bool `json:"missing,omitempty"`
+	Missing              *bool `json:"missing,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppFlowVersions200ResponseVersionsInner ListWhatsAppFlowVersions200ResponseVersionsInner
 
 // NewListWhatsAppFlowVersions200ResponseVersionsInner instantiates a new ListWhatsAppFlowVersions200ResponseVersionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -299,7 +302,38 @@ func (o ListWhatsAppFlowVersions200ResponseVersionsInner) ToMap() (map[string]in
 	if !IsNil(o.Missing) {
 		toSerialize["missing"] = o.Missing
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppFlowVersions200ResponseVersionsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppFlowVersions200ResponseVersionsInner := _ListWhatsAppFlowVersions200ResponseVersionsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppFlowVersions200ResponseVersionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppFlowVersions200ResponseVersionsInner(varListWhatsAppFlowVersions200ResponseVersionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "flowId")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "parentFlowId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "missing")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppFlowVersions200ResponseVersionsInner struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &UserGetResponse{}
 
 // UserGetResponse struct for UserGetResponse
 type UserGetResponse struct {
-	User *User `json:"user,omitempty"`
+	User                 *User `json:"user,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UserGetResponse UserGetResponse
 
 // NewUserGetResponse instantiates a new UserGetResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UserGetResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.User) {
 		toSerialize["user"] = o.User
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UserGetResponse) UnmarshalJSON(data []byte) (err error) {
+	varUserGetResponse := _UserGetResponse{}
+
+	err = json.Unmarshal(data, &varUserGetResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UserGetResponse(varUserGetResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "user")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUserGetResponse struct {

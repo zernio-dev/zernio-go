@@ -34,7 +34,10 @@ type ListLocalServicesLeads200ResponseDataInner struct {
 	Charged               *bool          `json:"charged,omitempty"`
 	CreditState           NullableString `json:"creditState,omitempty"`
 	CreditStateLastUpdate NullableString `json:"creditStateLastUpdate,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _ListLocalServicesLeads200ResponseDataInner ListLocalServicesLeads200ResponseDataInner
 
 // NewListLocalServicesLeads200ResponseDataInner instantiates a new ListLocalServicesLeads200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -547,7 +550,43 @@ func (o ListLocalServicesLeads200ResponseDataInner) ToMap() (map[string]interfac
 	if o.CreditStateLastUpdate.IsSet() {
 		toSerialize["creditStateLastUpdate"] = o.CreditStateLastUpdate.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeads200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeads200ResponseDataInner := _ListLocalServicesLeads200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeads200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeads200ResponseDataInner(varListLocalServicesLeads200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "leadType")
+		delete(additionalProperties, "categoryId")
+		delete(additionalProperties, "serviceId")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "charged")
+		delete(additionalProperties, "creditState")
+		delete(additionalProperties, "creditStateLastUpdate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeads200ResponseDataInner struct {

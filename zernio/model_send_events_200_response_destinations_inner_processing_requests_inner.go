@@ -20,9 +20,12 @@ var _ MappedNullable = &SendEvents200ResponseDestinationsInnerProcessingRequests
 
 // SendEvents200ResponseDestinationsInnerProcessingRequestsInner struct for SendEvents200ResponseDestinationsInnerProcessingRequestsInner
 type SendEvents200ResponseDestinationsInnerProcessingRequestsInner struct {
-	RequestId *string  `json:"requestId,omitempty"`
-	EventIds  []string `json:"eventIds,omitempty"`
+	RequestId            *string  `json:"requestId,omitempty"`
+	EventIds             []string `json:"eventIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEvents200ResponseDestinationsInnerProcessingRequestsInner SendEvents200ResponseDestinationsInnerProcessingRequestsInner
 
 // NewSendEvents200ResponseDestinationsInnerProcessingRequestsInner instantiates a new SendEvents200ResponseDestinationsInnerProcessingRequestsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SendEvents200ResponseDestinationsInnerProcessingRequestsInner) ToMap() (
 	if !IsNil(o.EventIds) {
 		toSerialize["eventIds"] = o.EventIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEvents200ResponseDestinationsInnerProcessingRequestsInner) UnmarshalJSON(data []byte) (err error) {
+	varSendEvents200ResponseDestinationsInnerProcessingRequestsInner := _SendEvents200ResponseDestinationsInnerProcessingRequestsInner{}
+
+	err = json.Unmarshal(data, &varSendEvents200ResponseDestinationsInnerProcessingRequestsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEvents200ResponseDestinationsInnerProcessingRequestsInner(varSendEvents200ResponseDestinationsInnerProcessingRequestsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "eventIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEvents200ResponseDestinationsInnerProcessingRequestsInner struct {

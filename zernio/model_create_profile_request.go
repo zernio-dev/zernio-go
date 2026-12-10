@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,6 +36,7 @@ type CreateProfileRequest struct {
 	MaxDailyCallSpendUsd *float32 `json:"maxDailyCallSpendUsd,omitempty"`
 	// Caps minutes forwarded to a phone from this profile's numbers per rolling 24 hours, inside the team limits. Omit for no profile cap.
 	MaxForwardedMinutesPerDay *int32 `json:"maxForwardedMinutesPerDay,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
 
 type _CreateProfileRequest CreateProfileRequest
@@ -374,6 +374,11 @@ func (o CreateProfileRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxForwardedMinutesPerDay) {
 		toSerialize["maxForwardedMinutesPerDay"] = o.MaxForwardedMinutesPerDay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -401,15 +406,28 @@ func (o *CreateProfileRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateProfileRequest := _CreateProfileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateProfileRequest)
+	err = json.Unmarshal(data, &varCreateProfileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateProfileRequest(varCreateProfileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "contentRetention")
+		delete(additionalProperties, "maxOutboundCallsPerHour")
+		delete(additionalProperties, "maxDailyCallSpendUsd")
+		delete(additionalProperties, "maxForwardedMinutesPerDay")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

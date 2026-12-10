@@ -41,10 +41,13 @@ type OnWhatsAppAutomaticEventRequest struct {
 	// Meta-detected event: `LeadSubmitted` | `Purchase`.
 	EventName *string `json:"eventName,omitempty"`
 	// Meta's CTWA click id, the Conversions API match key.
-	CtwaClid   *string                                    `json:"ctwaClid,omitempty"`
-	CustomData *OnWhatsAppAutomaticEventRequestCustomData `json:"customData,omitempty"`
-	DetectedAt *time.Time                                 `json:"detectedAt,omitempty"`
+	CtwaClid             *string                                    `json:"ctwaClid,omitempty"`
+	CustomData           *OnWhatsAppAutomaticEventRequestCustomData `json:"customData,omitempty"`
+	DetectedAt           *time.Time                                 `json:"detectedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnWhatsAppAutomaticEventRequest OnWhatsAppAutomaticEventRequest
 
 // NewOnWhatsAppAutomaticEventRequest instantiates a new OnWhatsAppAutomaticEventRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -528,7 +531,45 @@ func (o OnWhatsAppAutomaticEventRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.DetectedAt) {
 		toSerialize["detectedAt"] = o.DetectedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnWhatsAppAutomaticEventRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnWhatsAppAutomaticEventRequest := _OnWhatsAppAutomaticEventRequest{}
+
+	err = json.Unmarshal(data, &varOnWhatsAppAutomaticEventRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnWhatsAppAutomaticEventRequest(varOnWhatsAppAutomaticEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "platformMessageId")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "ctwaClid")
+		delete(additionalProperties, "customData")
+		delete(additionalProperties, "detectedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnWhatsAppAutomaticEventRequest struct {

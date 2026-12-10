@@ -20,9 +20,12 @@ var _ MappedNullable = &GetEventsOverviewDaily200ResponseBreakdownAssistantsInne
 
 // GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue struct for GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue
 type GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue struct {
-	Conversions *float32 `json:"conversions,omitempty"`
-	Value       *float32 `json:"value,omitempty"`
+	Conversions          *float32 `json:"conversions,omitempty"`
+	Value                *float32 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue
 
 // NewGetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue instantiates a new GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue) To
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue := _GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue(varGetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseBreakdownAssistantsInnerCreditValue struct {

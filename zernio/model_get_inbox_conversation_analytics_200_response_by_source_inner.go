@@ -21,9 +21,12 @@ var _ MappedNullable = &GetInboxConversationAnalytics200ResponseBySourceInner{}
 // GetInboxConversationAnalytics200ResponseBySourceInner struct for GetInboxConversationAnalytics200ResponseBySourceInner
 type GetInboxConversationAnalytics200ResponseBySourceInner struct {
 	// (unspecified) for legacy rows with no metadata.source
-	Source *string `json:"source,omitempty"`
-	Count  *int32  `json:"count,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	Count                *int32  `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationAnalytics200ResponseBySourceInner GetInboxConversationAnalytics200ResponseBySourceInner
 
 // NewGetInboxConversationAnalytics200ResponseBySourceInner instantiates a new GetInboxConversationAnalytics200ResponseBySourceInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetInboxConversationAnalytics200ResponseBySourceInner) ToMap() (map[stri
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationAnalytics200ResponseBySourceInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationAnalytics200ResponseBySourceInner := _GetInboxConversationAnalytics200ResponseBySourceInner{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationAnalytics200ResponseBySourceInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationAnalytics200ResponseBySourceInner(varGetInboxConversationAnalytics200ResponseBySourceInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationAnalytics200ResponseBySourceInner struct {

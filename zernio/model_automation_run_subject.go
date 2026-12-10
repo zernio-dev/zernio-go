@@ -26,8 +26,11 @@ type AutomationRunSubject struct {
 	// The person's display name, where the run knows it. Null for a check about a post, an ad or an order.
 	Name NullableString `json:"name,omitempty"`
 	// The person's username without `@`, or their phone number in E.164 (it always starts with `+`). Null where neither is known.
-	Handle NullableString `json:"handle,omitempty"`
+	Handle               NullableString `json:"handle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationRunSubject AutomationRunSubject
 
 // NewAutomationRunSubject instantiates a new AutomationRunSubject object
 // This constructor will assign default values to properties that have it defined,
@@ -218,7 +221,36 @@ func (o AutomationRunSubject) ToMap() (map[string]interface{}, error) {
 	if o.Handle.IsSet() {
 		toSerialize["handle"] = o.Handle.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationRunSubject) UnmarshalJSON(data []byte) (err error) {
+	varAutomationRunSubject := _AutomationRunSubject{}
+
+	err = json.Unmarshal(data, &varAutomationRunSubject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationRunSubject(varAutomationRunSubject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "handle")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationRunSubject struct {

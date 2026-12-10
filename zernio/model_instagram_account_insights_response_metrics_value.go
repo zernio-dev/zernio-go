@@ -29,8 +29,11 @@ type InstagramAccountInsightsResponseMetricsValue struct {
 	// Present on monetary metrics only. The scale of \"total\" and of every \"values[].value\", exactly as the platform returned them.  - \"micro_amount\": the platform returned an object carrying a micro amount; values are that integer, summed, unconverted. Zernio publishes no divisor because Meta documents none: divide by the scale you verified against the Page's own Meta Business Suite export. On Facebook Page insights this is always content_monetization_earnings. - \"unspecified\": the platform returned a bare number with no unit metadata, passed through as-is; the platform does not state whether it is major or minor currency units. On Facebook Page insights this is always monetization_approximate_earnings.
 	Unit *string `json:"unit,omitempty"`
 	// ISO 4217 currency of a monetary metric, or null when the platform omitted it. Always null on monetization_approximate_earnings, which Meta returns as a bare number with no currency; always present on content_monetization_earnings.
-	Currency NullableString `json:"currency,omitempty"`
+	Currency             NullableString `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramAccountInsightsResponseMetricsValue InstagramAccountInsightsResponseMetricsValue
 
 // NewInstagramAccountInsightsResponseMetricsValue instantiates a new InstagramAccountInsightsResponseMetricsValue object
 // This constructor will assign default values to properties that have it defined,
@@ -245,7 +248,37 @@ func (o InstagramAccountInsightsResponseMetricsValue) ToMap() (map[string]interf
 	if o.Currency.IsSet() {
 		toSerialize["currency"] = o.Currency.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramAccountInsightsResponseMetricsValue) UnmarshalJSON(data []byte) (err error) {
+	varInstagramAccountInsightsResponseMetricsValue := _InstagramAccountInsightsResponseMetricsValue{}
+
+	err = json.Unmarshal(data, &varInstagramAccountInsightsResponseMetricsValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramAccountInsightsResponseMetricsValue(varInstagramAccountInsightsResponseMetricsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "breakdowns")
+		delete(additionalProperties, "unit")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramAccountInsightsResponseMetricsValue struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type Pool struct {
 	PoolCents         int32  `json:"poolCents"`
 	MinViewsToQualify int32  `json:"minViewsToQualify"`
 	// Only organic views count; views from ads do not.
-	OrganicViewsOnly *bool `json:"organicViewsOnly,omitempty"`
+	OrganicViewsOnly     *bool `json:"organicViewsOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Pool Pool
@@ -171,6 +171,11 @@ func (o Pool) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OrganicViewsOnly) {
 		toSerialize["organicViewsOnly"] = o.OrganicViewsOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *Pool) UnmarshalJSON(data []byte) (err error) {
 
 	varPool := _Pool{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPool)
+	err = json.Unmarshal(data, &varPool)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Pool(varPool)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "poolCents")
+		delete(additionalProperties, "minViewsToQualify")
+		delete(additionalProperties, "organicViewsOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

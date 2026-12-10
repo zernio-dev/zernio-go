@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &AdRuleActionOneOf6From{}
 
 // AdRuleActionOneOf6From How many of the worst-ranked objects give budget.
 type AdRuleActionOneOf6From struct {
-	Count int32 `json:"count"`
+	Count                int32 `json:"count"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActionOneOf6From AdRuleActionOneOf6From
@@ -80,6 +80,11 @@ func (o AdRuleActionOneOf6From) MarshalJSON() ([]byte, error) {
 func (o AdRuleActionOneOf6From) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["count"] = o.Count
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *AdRuleActionOneOf6From) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleActionOneOf6From := _AdRuleActionOneOf6From{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActionOneOf6From)
+	err = json.Unmarshal(data, &varAdRuleActionOneOf6From)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActionOneOf6From(varAdRuleActionOneOf6From)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

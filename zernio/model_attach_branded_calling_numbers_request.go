@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &AttachBrandedCallingNumbersRequest{}
 // AttachBrandedCallingNumbersRequest struct for AttachBrandedCallingNumbersRequest
 type AttachBrandedCallingNumbersRequest struct {
 	// Phone number record ids (from GET /v1/phone-numbers). Active US numbers only.
-	PhoneNumberIds []string                                    `json:"phoneNumberIds"`
-	Signature      AttachBrandedCallingNumbersRequestSignature `json:"signature"`
+	PhoneNumberIds       []string                                    `json:"phoneNumberIds"`
+	Signature            AttachBrandedCallingNumbersRequestSignature `json:"signature"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AttachBrandedCallingNumbersRequest AttachBrandedCallingNumbersRequest
@@ -108,6 +108,11 @@ func (o AttachBrandedCallingNumbersRequest) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["phoneNumberIds"] = o.PhoneNumberIds
 	toSerialize["signature"] = o.Signature
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AttachBrandedCallingNumbersRequest) UnmarshalJSON(data []byte) (err err
 
 	varAttachBrandedCallingNumbersRequest := _AttachBrandedCallingNumbersRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAttachBrandedCallingNumbersRequest)
+	err = json.Unmarshal(data, &varAttachBrandedCallingNumbersRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AttachBrandedCallingNumbersRequest(varAttachBrandedCallingNumbersRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumberIds")
+		delete(additionalProperties, "signature")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

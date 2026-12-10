@@ -20,9 +20,12 @@ var _ MappedNullable = &DeleteValueRuleSet200Response{}
 
 // DeleteValueRuleSet200Response struct for DeleteValueRuleSet200Response
 type DeleteValueRuleSet200Response struct {
-	ValueRuleSetId *string `json:"valueRuleSetId,omitempty"`
-	Message        *string `json:"message,omitempty"`
+	ValueRuleSetId       *string `json:"valueRuleSetId,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteValueRuleSet200Response DeleteValueRuleSet200Response
 
 // NewDeleteValueRuleSet200Response instantiates a new DeleteValueRuleSet200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o DeleteValueRuleSet200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteValueRuleSet200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteValueRuleSet200Response := _DeleteValueRuleSet200Response{}
+
+	err = json.Unmarshal(data, &varDeleteValueRuleSet200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteValueRuleSet200Response(varDeleteValueRuleSet200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "valueRuleSetId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteValueRuleSet200Response struct {

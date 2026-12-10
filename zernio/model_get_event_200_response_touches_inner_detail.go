@@ -30,8 +30,11 @@ type GetEvent200ResponseTouchesInnerDetail struct {
 	// The earlier event, for a `lead_form` or `event` touch.
 	EventName *string `json:"eventName,omitempty"`
 	// The buyer's answer, for a `survey` touch.
-	Answer *string `json:"answer,omitempty"`
+	Answer               *string `json:"answer,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEvent200ResponseTouchesInnerDetail GetEvent200ResponseTouchesInnerDetail
 
 // NewGetEvent200ResponseTouchesInnerDetail instantiates a new GetEvent200ResponseTouchesInnerDetail object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o GetEvent200ResponseTouchesInnerDetail) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Answer) {
 		toSerialize["answer"] = o.Answer
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEvent200ResponseTouchesInnerDetail) UnmarshalJSON(data []byte) (err error) {
+	varGetEvent200ResponseTouchesInnerDetail := _GetEvent200ResponseTouchesInnerDetail{}
+
+	err = json.Unmarshal(data, &varGetEvent200ResponseTouchesInnerDetail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEvent200ResponseTouchesInnerDetail(varGetEvent200ResponseTouchesInnerDetail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "referrer")
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "utmSource")
+		delete(additionalProperties, "utmMedium")
+		delete(additionalProperties, "utmCampaign")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "answer")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEvent200ResponseTouchesInnerDetail struct {

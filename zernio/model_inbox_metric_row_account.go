@@ -20,9 +20,12 @@ var _ MappedNullable = &InboxMetricRowAccount{}
 
 // InboxMetricRowAccount With include=account; null when the account no longer exists.
 type InboxMetricRowAccount struct {
-	Username    NullableString `json:"username,omitempty"`
-	DisplayName NullableString `json:"displayName,omitempty"`
+	Username             NullableString `json:"username,omitempty"`
+	DisplayName          NullableString `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InboxMetricRowAccount InboxMetricRowAccount
 
 // NewInboxMetricRowAccount instantiates a new InboxMetricRowAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -143,7 +146,34 @@ func (o InboxMetricRowAccount) ToMap() (map[string]interface{}, error) {
 	if o.DisplayName.IsSet() {
 		toSerialize["displayName"] = o.DisplayName.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InboxMetricRowAccount) UnmarshalJSON(data []byte) (err error) {
+	varInboxMetricRowAccount := _InboxMetricRowAccount{}
+
+	err = json.Unmarshal(data, &varInboxMetricRowAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InboxMetricRowAccount(varInboxMetricRowAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInboxMetricRowAccount struct {

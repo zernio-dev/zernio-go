@@ -20,8 +20,11 @@ var _ MappedNullable = &CreatePlatformInvite200Response{}
 
 // CreatePlatformInvite200Response struct for CreatePlatformInvite200Response
 type CreatePlatformInvite200Response struct {
-	Invite *CreatePlatformInvite200ResponseInvite `json:"invite,omitempty"`
+	Invite               *CreatePlatformInvite200ResponseInvite `json:"invite,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePlatformInvite200Response CreatePlatformInvite200Response
 
 // NewCreatePlatformInvite200Response instantiates a new CreatePlatformInvite200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreatePlatformInvite200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Invite) {
 		toSerialize["invite"] = o.Invite
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePlatformInvite200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreatePlatformInvite200Response := _CreatePlatformInvite200Response{}
+
+	err = json.Unmarshal(data, &varCreatePlatformInvite200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePlatformInvite200Response(varCreatePlatformInvite200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "invite")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePlatformInvite200Response struct {

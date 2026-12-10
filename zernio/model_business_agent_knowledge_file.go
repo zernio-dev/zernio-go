@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &BusinessAgentKnowledgeFile{}
 
 // BusinessAgentKnowledgeFile struct for BusinessAgentKnowledgeFile
 type BusinessAgentKnowledgeFile struct {
-	Id       string `json:"id"`
-	FileName string `json:"file_name"`
+	Id                   string `json:"id"`
+	FileName             string `json:"file_name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentKnowledgeFile BusinessAgentKnowledgeFile
@@ -107,6 +107,11 @@ func (o BusinessAgentKnowledgeFile) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["file_name"] = o.FileName
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *BusinessAgentKnowledgeFile) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentKnowledgeFile := _BusinessAgentKnowledgeFile{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentKnowledgeFile)
+	err = json.Unmarshal(data, &varBusinessAgentKnowledgeFile)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentKnowledgeFile(varBusinessAgentKnowledgeFile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "file_name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

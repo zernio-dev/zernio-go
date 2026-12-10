@@ -30,8 +30,11 @@ type AnalyticsSinglePostResponseMediaItemsInner struct {
 	// unavailable means the media file could not be retrieved (url is null or, for LinkedIn videos, a cover image standing in for the file). available or absent means the file is available at url (older synced items omit the field).
 	MediaStatus *string `json:"mediaStatus,omitempty"`
 	// Why the file is missing. platform_withheld means the platform declined to return it and retrying will not help.
-	UnavailableReason *string `json:"unavailableReason,omitempty"`
+	UnavailableReason    *string `json:"unavailableReason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsSinglePostResponseMediaItemsInner AnalyticsSinglePostResponseMediaItemsInner
 
 // NewAnalyticsSinglePostResponseMediaItemsInner instantiates a new AnalyticsSinglePostResponseMediaItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -292,7 +295,38 @@ func (o AnalyticsSinglePostResponseMediaItemsInner) ToMap() (map[string]interfac
 	if !IsNil(o.UnavailableReason) {
 		toSerialize["unavailableReason"] = o.UnavailableReason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsSinglePostResponseMediaItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsSinglePostResponseMediaItemsInner := _AnalyticsSinglePostResponseMediaItemsInner{}
+
+	err = json.Unmarshal(data, &varAnalyticsSinglePostResponseMediaItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsSinglePostResponseMediaItemsInner(varAnalyticsSinglePostResponseMediaItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnail")
+		delete(additionalProperties, "altText")
+		delete(additionalProperties, "mediaStatus")
+		delete(additionalProperties, "unavailableReason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsSinglePostResponseMediaItemsInner struct {

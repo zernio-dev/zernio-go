@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WhatsAppNamedParamExample struct {
 	// Variable name as it appears in the text, without braces (e.g. customer_name for {{customer_name}}).
 	ParamName string `json:"param_name" validate:"regexp=^[a-z0-9_]+$"`
 	// Sample value for this variable.
-	Example string `json:"example"`
+	Example              string `json:"example"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppNamedParamExample WhatsAppNamedParamExample
@@ -109,6 +109,11 @@ func (o WhatsAppNamedParamExample) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["param_name"] = o.ParamName
 	toSerialize["example"] = o.Example
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WhatsAppNamedParamExample) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppNamedParamExample := _WhatsAppNamedParamExample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppNamedParamExample)
+	err = json.Unmarshal(data, &varWhatsAppNamedParamExample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppNamedParamExample(varWhatsAppNamedParamExample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "param_name")
+		delete(additionalProperties, "example")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

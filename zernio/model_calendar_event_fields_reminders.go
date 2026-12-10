@@ -23,8 +23,11 @@ type CalendarEventFieldsReminders struct {
 	// Use the calendar's default reminders. Ignored when `overrides` has entries.
 	UseDefault *bool `json:"useDefault,omitempty"`
 	// Google takes up to 5 overrides, `popup` or `email`. Outlook keeps one popup reminder (the first override), and an `email` override answers 400 `reminder_method_unsupported` on a Microsoft account.
-	Overrides []CalendarEventFieldsRemindersOverridesInner `json:"overrides,omitempty"`
+	Overrides            []CalendarEventFieldsRemindersOverridesInner `json:"overrides,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarEventFieldsReminders CalendarEventFieldsReminders
 
 // NewCalendarEventFieldsReminders instantiates a new CalendarEventFieldsReminders object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o CalendarEventFieldsReminders) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Overrides) {
 		toSerialize["overrides"] = o.Overrides
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarEventFieldsReminders) UnmarshalJSON(data []byte) (err error) {
+	varCalendarEventFieldsReminders := _CalendarEventFieldsReminders{}
+
+	err = json.Unmarshal(data, &varCalendarEventFieldsReminders)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarEventFieldsReminders(varCalendarEventFieldsReminders)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "useDefault")
+		delete(additionalProperties, "overrides")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarEventFieldsReminders struct {

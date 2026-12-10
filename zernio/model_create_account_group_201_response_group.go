@@ -20,10 +20,13 @@ var _ MappedNullable = &CreateAccountGroup201ResponseGroup{}
 
 // CreateAccountGroup201ResponseGroup struct for CreateAccountGroup201ResponseGroup
 type CreateAccountGroup201ResponseGroup struct {
-	Id         *string  `json:"_id,omitempty"`
-	Name       *string  `json:"name,omitempty"`
-	AccountIds []string `json:"accountIds,omitempty"`
+	Id                   *string  `json:"_id,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	AccountIds           []string `json:"accountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateAccountGroup201ResponseGroup CreateAccountGroup201ResponseGroup
 
 // NewCreateAccountGroup201ResponseGroup instantiates a new CreateAccountGroup201ResponseGroup object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreateAccountGroup201ResponseGroup) ToMap() (map[string]interface{}, err
 	if !IsNil(o.AccountIds) {
 		toSerialize["accountIds"] = o.AccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateAccountGroup201ResponseGroup) UnmarshalJSON(data []byte) (err error) {
+	varCreateAccountGroup201ResponseGroup := _CreateAccountGroup201ResponseGroup{}
+
+	err = json.Unmarshal(data, &varCreateAccountGroup201ResponseGroup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAccountGroup201ResponseGroup(varCreateAccountGroup201ResponseGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateAccountGroup201ResponseGroup struct {

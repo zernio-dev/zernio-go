@@ -24,9 +24,12 @@ type OnSmsRegistrationActionRequiredRequestRegistration struct {
 	Type        *string        `json:"type,omitempty"`
 	DisplayName NullableString `json:"displayName,omitempty"`
 	// Registration status when the event fired (changes_requested, pending or rejected).
-	Status    *string `json:"status,omitempty"`
-	ProfileId *string `json:"profileId,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnSmsRegistrationActionRequiredRequestRegistration OnSmsRegistrationActionRequiredRequestRegistration
 
 // NewOnSmsRegistrationActionRequiredRequestRegistration instantiates a new OnSmsRegistrationActionRequiredRequestRegistration object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o OnSmsRegistrationActionRequiredRequestRegistration) ToMap() (map[string]
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnSmsRegistrationActionRequiredRequestRegistration) UnmarshalJSON(data []byte) (err error) {
+	varOnSmsRegistrationActionRequiredRequestRegistration := _OnSmsRegistrationActionRequiredRequestRegistration{}
+
+	err = json.Unmarshal(data, &varOnSmsRegistrationActionRequiredRequestRegistration)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnSmsRegistrationActionRequiredRequestRegistration(varOnSmsRegistrationActionRequiredRequestRegistration)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnSmsRegistrationActionRequiredRequestRegistration struct {

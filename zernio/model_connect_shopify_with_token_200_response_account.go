@@ -23,10 +23,13 @@ type ConnectShopifyWithToken200ResponseAccount struct {
 	Id       *string `json:"_id,omitempty"`
 	Platform *string `json:"platform,omitempty"`
 	// The myshopify.com domain of the connected store.
-	Username    *string `json:"username,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
-	ProfileId   *string `json:"profileId,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectShopifyWithToken200ResponseAccount ConnectShopifyWithToken200ResponseAccount
 
 // NewConnectShopifyWithToken200ResponseAccount instantiates a new ConnectShopifyWithToken200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ConnectShopifyWithToken200ResponseAccount) ToMap() (map[string]interface
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectShopifyWithToken200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varConnectShopifyWithToken200ResponseAccount := _ConnectShopifyWithToken200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varConnectShopifyWithToken200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectShopifyWithToken200ResponseAccount(varConnectShopifyWithToken200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectShopifyWithToken200ResponseAccount struct {

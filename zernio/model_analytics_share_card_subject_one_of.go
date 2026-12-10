@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &AnalyticsShareCardSubjectOneOf{}
 
 // AnalyticsShareCardSubjectOneOf struct for AnalyticsShareCardSubjectOneOf
 type AnalyticsShareCardSubjectOneOf struct {
-	Kind        string         `json:"kind"`
-	Platform    string         `json:"platform"`
-	Username    string         `json:"username"`
-	DisplayName NullableString `json:"displayName"`
+	Kind                 string         `json:"kind"`
+	Platform             string         `json:"platform"`
+	Username             string         `json:"username"`
+	DisplayName          NullableString `json:"displayName"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardSubjectOneOf AnalyticsShareCardSubjectOneOf
@@ -163,6 +163,11 @@ func (o AnalyticsShareCardSubjectOneOf) ToMap() (map[string]interface{}, error) 
 	toSerialize["platform"] = o.Platform
 	toSerialize["username"] = o.Username
 	toSerialize["displayName"] = o.DisplayName.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *AnalyticsShareCardSubjectOneOf) UnmarshalJSON(data []byte) (err error) 
 
 	varAnalyticsShareCardSubjectOneOf := _AnalyticsShareCardSubjectOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardSubjectOneOf)
+	err = json.Unmarshal(data, &varAnalyticsShareCardSubjectOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardSubjectOneOf(varAnalyticsShareCardSubjectOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

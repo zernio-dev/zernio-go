@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectMailchimpCredentials200Response{}
 
 // ConnectMailchimpCredentials200Response struct for ConnectMailchimpCredentials200Response
 type ConnectMailchimpCredentials200Response struct {
-	AccountId          *string `json:"accountId,omitempty"`
-	MailchimpAccountId *string `json:"mailchimpAccountId,omitempty"`
-	AccountName        *string `json:"accountName,omitempty"`
-	RedirectUrl        *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	MailchimpAccountId   *string `json:"mailchimpAccountId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectMailchimpCredentials200Response ConnectMailchimpCredentials200Response
 
 // NewConnectMailchimpCredentials200Response instantiates a new ConnectMailchimpCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectMailchimpCredentials200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectMailchimpCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectMailchimpCredentials200Response := _ConnectMailchimpCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectMailchimpCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectMailchimpCredentials200Response(varConnectMailchimpCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "mailchimpAccountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectMailchimpCredentials200Response struct {

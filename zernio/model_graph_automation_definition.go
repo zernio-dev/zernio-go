@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,9 +23,10 @@ var _ MappedNullable = &GraphAutomationDefinition{}
 type GraphAutomationDefinition struct {
 	Name string `json:"name"`
 	// Sequences and flows.
-	Description *string         `json:"description,omitempty"`
-	Status      *string         `json:"status,omitempty"`
-	Graph       AutomationGraph `json:"graph"`
+	Description          *string         `json:"description,omitempty"`
+	Status               *string         `json:"status,omitempty"`
+	Graph                AutomationGraph `json:"graph"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GraphAutomationDefinition GraphAutomationDefinition
@@ -180,6 +180,11 @@ func (o GraphAutomationDefinition) ToMap() (map[string]interface{}, error) {
 		toSerialize["status"] = o.Status
 	}
 	toSerialize["graph"] = o.Graph
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *GraphAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varGraphAutomationDefinition := _GraphAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGraphAutomationDefinition)
+	err = json.Unmarshal(data, &varGraphAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GraphAutomationDefinition(varGraphAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "graph")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

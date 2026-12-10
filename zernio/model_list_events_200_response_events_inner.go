@@ -50,8 +50,11 @@ type ListEvents200ResponseEventsInner struct {
 	// `false` for a website (`web`) copy of an event name a server source also reported that day: the server copy counts in the overview and campaign results, and this one is kept but not counted.
 	Counted *bool `json:"counted,omitempty"`
 	// Each destination the event was forwarded to, with its latest send status. The full detail is on GET /v1/events/{eventId}.
-	Deliveries []ListEvents200ResponseEventsInnerAllOfDeliveriesInner `json:"deliveries,omitempty"`
+	Deliveries           []ListEvents200ResponseEventsInnerAllOfDeliveriesInner `json:"deliveries,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEvents200ResponseEventsInner ListEvents200ResponseEventsInner
 
 // NewListEvents200ResponseEventsInner instantiates a new ListEvents200ResponseEventsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -850,7 +853,54 @@ func (o ListEvents200ResponseEventsInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Deliveries) {
 		toSerialize["deliveries"] = o.Deliveries
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEvents200ResponseEventsInner) UnmarshalJSON(data []byte) (err error) {
+	varListEvents200ResponseEventsInner := _ListEvents200ResponseEventsInner{}
+
+	err = json.Unmarshal(data, &varListEvents200ResponseEventsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEvents200ResponseEventsInner(varListEvents200ResponseEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "eventTime")
+		delete(additionalProperties, "receivedAt")
+		delete(additionalProperties, "actionSource")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "utm")
+		delete(additionalProperties, "zrn")
+		delete(additionalProperties, "clickIds")
+		delete(additionalProperties, "destinationsSent")
+		delete(additionalProperties, "hasEmail")
+		delete(additionalProperties, "hasPhone")
+		delete(additionalProperties, "hasExternalId")
+		delete(additionalProperties, "pairedEventId")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "counted")
+		delete(additionalProperties, "deliveries")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEvents200ResponseEventsInner struct {

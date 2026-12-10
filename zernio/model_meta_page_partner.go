@@ -23,8 +23,11 @@ type MetaPagePartner struct {
 	BusinessId *string `json:"businessId,omitempty"`
 	Name       *string `json:"name,omitempty"`
 	// Tasks the partner holds, in the bare spelling the grant takes (ADVERTISE, ANALYZE, MANAGE, ...). Meta reads them back with a PROFILE_PLUS_ prefix, which is stripped here; partners granted in Business Settings may hold tasks beyond the six the grant accepts, such as MANAGE_LEADS or REVENUE.
-	PermittedTasks []string `json:"permittedTasks,omitempty"`
+	PermittedTasks       []string `json:"permittedTasks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaPagePartner MetaPagePartner
 
 // NewMetaPagePartner instantiates a new MetaPagePartner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o MetaPagePartner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PermittedTasks) {
 		toSerialize["permittedTasks"] = o.PermittedTasks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaPagePartner) UnmarshalJSON(data []byte) (err error) {
+	varMetaPagePartner := _MetaPagePartner{}
+
+	err = json.Unmarshal(data, &varMetaPagePartner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaPagePartner(varMetaPagePartner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "permittedTasks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaPagePartner struct {

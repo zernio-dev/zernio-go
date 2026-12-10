@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,8 +24,9 @@ var _ MappedNullable = &CreateDiscordScheduledEventRequestEntityOneOf{}
 type CreateDiscordScheduledEventRequestEntityOneOf struct {
 	Type string `json:"type"`
 	// Where the event takes place (e.g. \"Zoom link\", \"123 Main St\")
-	Location string    `json:"location"`
-	EndsAt   time.Time `json:"endsAt"`
+	Location             string    `json:"location"`
+	EndsAt               time.Time `json:"endsAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateDiscordScheduledEventRequestEntityOneOf CreateDiscordScheduledEventRequestEntityOneOf
@@ -136,6 +136,11 @@ func (o CreateDiscordScheduledEventRequestEntityOneOf) ToMap() (map[string]inter
 	toSerialize["type"] = o.Type
 	toSerialize["location"] = o.Location
 	toSerialize["endsAt"] = o.EndsAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *CreateDiscordScheduledEventRequestEntityOneOf) UnmarshalJSON(data []byt
 
 	varCreateDiscordScheduledEventRequestEntityOneOf := _CreateDiscordScheduledEventRequestEntityOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateDiscordScheduledEventRequestEntityOneOf)
+	err = json.Unmarshal(data, &varCreateDiscordScheduledEventRequestEntityOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateDiscordScheduledEventRequestEntityOneOf(varCreateDiscordScheduledEventRequestEntityOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "endsAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

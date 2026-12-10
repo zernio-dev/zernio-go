@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CreateAdCatalogFeedRequest{}
 
 // CreateAdCatalogFeedRequest struct for CreateAdCatalogFeedRequest
 type CreateAdCatalogFeedRequest struct {
-	AccountId        string                              `json:"accountId"`
-	CatalogAccountId *string                             `json:"catalogAccountId,omitempty"`
-	Name             string                              `json:"name"`
-	Schedule         *CreateAdCatalogFeedRequestSchedule `json:"schedule,omitempty"`
+	AccountId            string                              `json:"accountId"`
+	CatalogAccountId     *string                             `json:"catalogAccountId,omitempty"`
+	Name                 string                              `json:"name"`
+	Schedule             *CreateAdCatalogFeedRequestSchedule `json:"schedule,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCatalogFeedRequest CreateAdCatalogFeedRequest
@@ -179,6 +179,11 @@ func (o CreateAdCatalogFeedRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Schedule) {
 		toSerialize["schedule"] = o.Schedule
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *CreateAdCatalogFeedRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdCatalogFeedRequest := _CreateAdCatalogFeedRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCatalogFeedRequest)
+	err = json.Unmarshal(data, &varCreateAdCatalogFeedRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCatalogFeedRequest(varCreateAdCatalogFeedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "schedule")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

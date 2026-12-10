@@ -25,8 +25,11 @@ type SyncExternalPosts200ResponseSynced struct {
 	// Stored records this call wrote: new posts and posts whose metadata changed. On LinkedIn personal profiles and the X fallback sync, posts whose metrics were refreshed are counted too.
 	PostsSynced *int32 `json:"postsSynced,omitempty"`
 	// True when the account was synced within the debounce window and no live fetch ran.
-	Skipped *bool `json:"skipped,omitempty"`
+	Skipped              *bool `json:"skipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SyncExternalPosts200ResponseSynced SyncExternalPosts200ResponseSynced
 
 // NewSyncExternalPosts200ResponseSynced instantiates a new SyncExternalPosts200ResponseSynced object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o SyncExternalPosts200ResponseSynced) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Skipped) {
 		toSerialize["skipped"] = o.Skipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SyncExternalPosts200ResponseSynced) UnmarshalJSON(data []byte) (err error) {
+	varSyncExternalPosts200ResponseSynced := _SyncExternalPosts200ResponseSynced{}
+
+	err = json.Unmarshal(data, &varSyncExternalPosts200ResponseSynced)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SyncExternalPosts200ResponseSynced(varSyncExternalPosts200ResponseSynced)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postsFound")
+		delete(additionalProperties, "postsSynced")
+		delete(additionalProperties, "skipped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSyncExternalPosts200ResponseSynced struct {

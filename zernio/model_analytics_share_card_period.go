@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AnalyticsShareCardPeriod{}
 
 // AnalyticsShareCardPeriod The period's inclusive days.
 type AnalyticsShareCardPeriod struct {
-	FromDate string `json:"fromDate"`
-	ToDate   string `json:"toDate"`
+	FromDate             string `json:"fromDate"`
+	ToDate               string `json:"toDate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardPeriod AnalyticsShareCardPeriod
@@ -107,6 +107,11 @@ func (o AnalyticsShareCardPeriod) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["fromDate"] = o.FromDate
 	toSerialize["toDate"] = o.ToDate
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AnalyticsShareCardPeriod) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsShareCardPeriod := _AnalyticsShareCardPeriod{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardPeriod)
+	err = json.Unmarshal(data, &varAnalyticsShareCardPeriod)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardPeriod(varAnalyticsShareCardPeriod)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

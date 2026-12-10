@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -45,8 +44,9 @@ type AutomationOneOf4 struct {
 	// The account's platform. On TikTok, Threads, LinkedIn and YouTube it only posts the public reply.
 	Platform string `json:"platform"`
 	// Always true when present. Present when the graph only comes near what the automation does. It is read here and edited through `/v1/comment-automations`; an edit here is refused.
-	ReadOnly *bool                      `json:"readOnly,omitempty"`
-	Stats    AutomationOneOf4AllOfStats `json:"stats"`
+	ReadOnly             *bool                      `json:"readOnly,omitempty"`
+	Stats                AutomationOneOf4AllOfStats `json:"stats"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationOneOf4 AutomationOneOf4
@@ -547,6 +547,11 @@ func (o AutomationOneOf4) ToMap() (map[string]interface{}, error) {
 		toSerialize["readOnly"] = o.ReadOnly
 	}
 	toSerialize["stats"] = o.Stats
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -587,15 +592,36 @@ func (o *AutomationOneOf4) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationOneOf4 := _AutomationOneOf4{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationOneOf4)
+	err = json.Unmarshal(data, &varAutomationOneOf4)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationOneOf4(varAutomationOneOf4)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "orTriggers")
+		delete(additionalProperties, "graph")
+		delete(additionalProperties, "limits")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lastCheckAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "readOnly")
+		delete(additionalProperties, "stats")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

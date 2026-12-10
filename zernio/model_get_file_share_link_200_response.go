@@ -20,8 +20,11 @@ var _ MappedNullable = &GetFileShareLink200Response{}
 
 // GetFileShareLink200Response struct for GetFileShareLink200Response
 type GetFileShareLink200Response struct {
-	Data *FileShareLink `json:"data,omitempty"`
+	Data                 *FileShareLink `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFileShareLink200Response GetFileShareLink200Response
 
 // NewGetFileShareLink200Response instantiates a new GetFileShareLink200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetFileShareLink200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFileShareLink200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetFileShareLink200Response := _GetFileShareLink200Response{}
+
+	err = json.Unmarshal(data, &varGetFileShareLink200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFileShareLink200Response(varGetFileShareLink200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFileShareLink200Response struct {

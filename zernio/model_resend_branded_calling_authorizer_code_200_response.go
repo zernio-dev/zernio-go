@@ -20,8 +20,11 @@ var _ MappedNullable = &ResendBrandedCallingAuthorizerCode200Response{}
 
 // ResendBrandedCallingAuthorizerCode200Response struct for ResendBrandedCallingAuthorizerCode200Response
 type ResendBrandedCallingAuthorizerCode200Response struct {
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ResendBrandedCallingAuthorizerCode200Response ResendBrandedCallingAuthorizerCode200Response
 
 // NewResendBrandedCallingAuthorizerCode200Response instantiates a new ResendBrandedCallingAuthorizerCode200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ResendBrandedCallingAuthorizerCode200Response) ToMap() (map[string]inter
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ResendBrandedCallingAuthorizerCode200Response) UnmarshalJSON(data []byte) (err error) {
+	varResendBrandedCallingAuthorizerCode200Response := _ResendBrandedCallingAuthorizerCode200Response{}
+
+	err = json.Unmarshal(data, &varResendBrandedCallingAuthorizerCode200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ResendBrandedCallingAuthorizerCode200Response(varResendBrandedCallingAuthorizerCode200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableResendBrandedCallingAuthorizerCode200Response struct {

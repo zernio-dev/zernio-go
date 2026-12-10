@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateBidStrategy200Response{}
 
 // UpdateBidStrategy200Response struct for UpdateBidStrategy200Response
 type UpdateBidStrategy200Response struct {
-	Strategy *UpdateBidStrategy200ResponseStrategy `json:"strategy,omitempty"`
+	Strategy             *UpdateBidStrategy200ResponseStrategy `json:"strategy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBidStrategy200Response UpdateBidStrategy200Response
 
 // NewUpdateBidStrategy200Response instantiates a new UpdateBidStrategy200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateBidStrategy200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Strategy) {
 		toSerialize["strategy"] = o.Strategy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBidStrategy200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBidStrategy200Response := _UpdateBidStrategy200Response{}
+
+	err = json.Unmarshal(data, &varUpdateBidStrategy200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBidStrategy200Response(varUpdateBidStrategy200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "strategy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBidStrategy200Response struct {

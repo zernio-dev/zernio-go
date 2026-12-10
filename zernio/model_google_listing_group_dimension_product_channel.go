@@ -20,8 +20,11 @@ var _ MappedNullable = &GoogleListingGroupDimensionProductChannel{}
 
 // GoogleListingGroupDimensionProductChannel struct for GoogleListingGroupDimensionProductChannel
 type GoogleListingGroupDimensionProductChannel struct {
-	Channel *string `json:"channel,omitempty"`
+	Channel              *string `json:"channel,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleListingGroupDimensionProductChannel GoogleListingGroupDimensionProductChannel
 
 // NewGoogleListingGroupDimensionProductChannel instantiates a new GoogleListingGroupDimensionProductChannel object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GoogleListingGroupDimensionProductChannel) ToMap() (map[string]interface
 	if !IsNil(o.Channel) {
 		toSerialize["channel"] = o.Channel
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleListingGroupDimensionProductChannel) UnmarshalJSON(data []byte) (err error) {
+	varGoogleListingGroupDimensionProductChannel := _GoogleListingGroupDimensionProductChannel{}
+
+	err = json.Unmarshal(data, &varGoogleListingGroupDimensionProductChannel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleListingGroupDimensionProductChannel(varGoogleListingGroupDimensionProductChannel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channel")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleListingGroupDimensionProductChannel struct {

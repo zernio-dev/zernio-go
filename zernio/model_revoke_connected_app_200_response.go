@@ -25,8 +25,11 @@ type RevokeConnectedApp200Response struct {
 	// Access and refresh tokens revoked by this call.
 	RevokedTokens *int32 `json:"revokedTokens,omitempty"`
 	// Pending authorization codes invalidated by this call.
-	InvalidatedCodes *int32 `json:"invalidatedCodes,omitempty"`
+	InvalidatedCodes     *int32 `json:"invalidatedCodes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RevokeConnectedApp200Response RevokeConnectedApp200Response
 
 // NewRevokeConnectedApp200Response instantiates a new RevokeConnectedApp200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o RevokeConnectedApp200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InvalidatedCodes) {
 		toSerialize["invalidatedCodes"] = o.InvalidatedCodes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RevokeConnectedApp200Response) UnmarshalJSON(data []byte) (err error) {
+	varRevokeConnectedApp200Response := _RevokeConnectedApp200Response{}
+
+	err = json.Unmarshal(data, &varRevokeConnectedApp200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RevokeConnectedApp200Response(varRevokeConnectedApp200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "revoked")
+		delete(additionalProperties, "clientId")
+		delete(additionalProperties, "revokedTokens")
+		delete(additionalProperties, "invalidatedCodes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRevokeConnectedApp200Response struct {

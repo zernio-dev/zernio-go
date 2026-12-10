@@ -51,8 +51,11 @@ type BlogArticle struct {
 	// Creation time when the platform exposes one. WordPress returns null because its core date is the editable publication date.
 	CreatedAt NullableTime `json:"createdAt,omitempty"`
 	// Last modification time. WordPress returns modified_gmt as UTC.
-	UpdatedAt NullableTime `json:"updatedAt,omitempty"`
+	UpdatedAt            NullableTime `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BlogArticle BlogArticle
 
 // NewBlogArticle instantiates a new BlogArticle object
 // This constructor will assign default values to properties that have it defined,
@@ -764,7 +767,49 @@ func (o BlogArticle) ToMap() (map[string]interface{}, error) {
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BlogArticle) UnmarshalJSON(data []byte) (err error) {
+	varBlogArticle := _BlogArticle{}
+
+	err = json.Unmarshal(data, &varBlogArticle)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BlogArticle(varBlogArticle)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "blogId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "bodyHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "excerpt")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "isPublished")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "publishDate")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBlogArticle struct {

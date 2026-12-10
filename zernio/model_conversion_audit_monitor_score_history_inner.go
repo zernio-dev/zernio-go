@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,8 +22,9 @@ var _ MappedNullable = &ConversionAuditMonitorScoreHistoryInner{}
 
 // ConversionAuditMonitorScoreHistoryInner struct for ConversionAuditMonitorScoreHistoryInner
 type ConversionAuditMonitorScoreHistoryInner struct {
-	At    time.Time `json:"at"`
-	Score int32     `json:"score"`
+	At                   time.Time `json:"at"`
+	Score                int32     `json:"score"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditMonitorScoreHistoryInner ConversionAuditMonitorScoreHistoryInner
@@ -108,6 +108,11 @@ func (o ConversionAuditMonitorScoreHistoryInner) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["at"] = o.At
 	toSerialize["score"] = o.Score
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *ConversionAuditMonitorScoreHistoryInner) UnmarshalJSON(data []byte) (er
 
 	varConversionAuditMonitorScoreHistoryInner := _ConversionAuditMonitorScoreHistoryInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditMonitorScoreHistoryInner)
+	err = json.Unmarshal(data, &varConversionAuditMonitorScoreHistoryInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditMonitorScoreHistoryInner(varConversionAuditMonitorScoreHistoryInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "at")
+		delete(additionalProperties, "score")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

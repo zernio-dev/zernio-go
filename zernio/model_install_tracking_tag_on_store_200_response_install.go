@@ -54,8 +54,11 @@ type InstallTrackingTagOnStore200ResponseInstall struct {
 	// WordPress only: false when an existing Zernio widget was updated.
 	Created *bool `json:"created,omitempty"`
 	// WordPress only: whether the pixel appeared in the homepage HTML. `not_found` can be a stale page cache.
-	HomepageCheck *string `json:"homepageCheck,omitempty"`
+	HomepageCheck        *string `json:"homepageCheck,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstallTrackingTagOnStore200ResponseInstall InstallTrackingTagOnStore200ResponseInstall
 
 // NewInstallTrackingTagOnStore200ResponseInstall instantiates a new InstallTrackingTagOnStore200ResponseInstall object
 // This constructor will assign default values to properties that have it defined,
@@ -725,7 +728,50 @@ func (o InstallTrackingTagOnStore200ResponseInstall) ToMap() (map[string]interfa
 	if !IsNil(o.HomepageCheck) {
 		toSerialize["homepageCheck"] = o.HomepageCheck
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstallTrackingTagOnStore200ResponseInstall) UnmarshalJSON(data []byte) (err error) {
+	varInstallTrackingTagOnStore200ResponseInstall := _InstallTrackingTagOnStore200ResponseInstall{}
+
+	err = json.Unmarshal(data, &varInstallTrackingTagOnStore200ResponseInstall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstallTrackingTagOnStore200ResponseInstall(varInstallTrackingTagOnStore200ResponseInstall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "tagPlatform")
+		delete(additionalProperties, "siteTagId")
+		delete(additionalProperties, "installed")
+		delete(additionalProperties, "shopDomain")
+		delete(additionalProperties, "installedTagId")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "webPixelId")
+		delete(additionalProperties, "siteUrl")
+		delete(additionalProperties, "publishRequired")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "widgetId")
+		delete(additionalProperties, "sidebarId")
+		delete(additionalProperties, "replacedTagId")
+		delete(additionalProperties, "sidebarName")
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "homepageCheck")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstallTrackingTagOnStore200ResponseInstall struct {

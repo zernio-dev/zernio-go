@@ -62,8 +62,11 @@ type AdTreeAdSet struct {
 	// Individual ads within this ad set (capped at 100). With more than 100 ads these are the 100 highest-spending over the requested date range, so the array depends on `fromDate`/`toDate`. `adCount` is always the true ad set size.  A subset of Ad fields from the aggregation. Always included: `_id`, `name`, `platform`, `status`, `configuredStatus`, `reviewStatus`, `budget`, `metrics`, `creative`, `goal` and the `platform*` ids. `targeting` and `schedule` may be absent.  `configuredStatus` (the ad's own on/off toggle) and `reviewStatus` (the platform's review verdict) are part of this contract, not incidental: only `reviewStatus` distinguishes a rejected ad from a healthy one.  When `timeIncrement=1&dailyLevel=ad`, each entry also carries a `daily[]` array of `AdDailyMetrics`.
 	Ads []AdTreeAdSetAdsInner `json:"ads,omitempty"`
 	// Per-day metric series for this ad set. Present only when `GET /v1/ads/tree` is called with `timeIncrement=1` and `dailyLevel` is `adset` or `ad`.
-	Daily []AdDailyMetrics `json:"daily,omitempty"`
+	Daily                []AdDailyMetrics `json:"daily,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdTreeAdSet AdTreeAdSet
 
 // NewAdTreeAdSet instantiates a new AdTreeAdSet object
 // This constructor will assign default values to properties that have it defined,
@@ -1057,7 +1060,57 @@ func (o AdTreeAdSet) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Daily) {
 		toSerialize["daily"] = o.Daily
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdTreeAdSet) UnmarshalJSON(data []byte) (err error) {
+	varAdTreeAdSet := _AdTreeAdSet{}
+
+	err = json.Unmarshal(data, &varAdTreeAdSet)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdTreeAdSet(varAdTreeAdSet)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "adCount")
+		delete(additionalProperties, "isSmartPlus")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "adSetBudget")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "previousMetrics")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "costType")
+		delete(additionalProperties, "servingStatuses")
+		delete(additionalProperties, "learningStatus")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "destinationType")
+		delete(additionalProperties, "attributionSpec")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "daily")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdTreeAdSet struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &EmailCapabilitiesBounces{}
 
 // EmailCapabilitiesBounces struct for EmailCapabilitiesBounces
 type EmailCapabilitiesBounces struct {
-	Detection *bool `json:"detection,omitempty"`
+	Detection            *bool `json:"detection,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesBounces EmailCapabilitiesBounces
 
 // NewEmailCapabilitiesBounces instantiates a new EmailCapabilitiesBounces object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o EmailCapabilitiesBounces) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Detection) {
 		toSerialize["detection"] = o.Detection
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesBounces) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesBounces := _EmailCapabilitiesBounces{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesBounces)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesBounces(varEmailCapabilitiesBounces)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "detection")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesBounces struct {

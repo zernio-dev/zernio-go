@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type GetAdSpendStatement200ResponseAccountsInnerDaysInner struct {
 	// True once the charge will not move; false while a true-up may still adjust it.
 	Final bool `json:"final"`
 	// Google: spend Google served above what can be billed so far. Cost above 2x the daily budget is never charged; other excess may be charged later in the month.
-	HeldSpendCents *int32 `json:"heldSpendCents,omitempty"`
+	HeldSpendCents       *int32 `json:"heldSpendCents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdSpendStatement200ResponseAccountsInnerDaysInner GetAdSpendStatement200ResponseAccountsInnerDaysInner
@@ -200,6 +200,11 @@ func (o GetAdSpendStatement200ResponseAccountsInnerDaysInner) ToMap() (map[strin
 	if !IsNil(o.HeldSpendCents) {
 		toSerialize["heldSpendCents"] = o.HeldSpendCents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -230,15 +235,24 @@ func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) UnmarshalJSON(dat
 
 	varGetAdSpendStatement200ResponseAccountsInnerDaysInner := _GetAdSpendStatement200ResponseAccountsInnerDaysInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdSpendStatement200ResponseAccountsInnerDaysInner)
+	err = json.Unmarshal(data, &varGetAdSpendStatement200ResponseAccountsInnerDaysInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdSpendStatement200ResponseAccountsInnerDaysInner(varGetAdSpendStatement200ResponseAccountsInnerDaysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day")
+		delete(additionalProperties, "spendCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "final")
+		delete(additionalProperties, "heldSpendCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

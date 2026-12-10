@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CommentAutomationDefinitionLimitsRepeat struct {
 	// Once per person, or on every comment.
 	Mode string `json:"mode"`
 	// every_comment only.
-	CooldownHours *int32 `json:"cooldownHours,omitempty"`
+	CooldownHours        *int32 `json:"cooldownHours,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionLimitsRepeat CommentAutomationDefinitionLimitsRepeat
@@ -118,6 +118,11 @@ func (o CommentAutomationDefinitionLimitsRepeat) ToMap() (map[string]interface{}
 	if !IsNil(o.CooldownHours) {
 		toSerialize["cooldownHours"] = o.CooldownHours
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *CommentAutomationDefinitionLimitsRepeat) UnmarshalJSON(data []byte) (er
 
 	varCommentAutomationDefinitionLimitsRepeat := _CommentAutomationDefinitionLimitsRepeat{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionLimitsRepeat)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionLimitsRepeat)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionLimitsRepeat(varCommentAutomationDefinitionLimitsRepeat)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "cooldownHours")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

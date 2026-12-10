@@ -20,10 +20,13 @@ var _ MappedNullable = &SearchAvailableWhatsAppNumbers200Response{}
 
 // SearchAvailableWhatsAppNumbers200Response struct for SearchAvailableWhatsAppNumbers200Response
 type SearchAvailableWhatsAppNumbers200Response struct {
-	Country    *string                                                 `json:"country,omitempty"`
-	NumberType *string                                                 `json:"numberType,omitempty"`
-	Numbers    []SearchAvailableWhatsAppNumbers200ResponseNumbersInner `json:"numbers,omitempty"`
+	Country              *string                                                 `json:"country,omitempty"`
+	NumberType           *string                                                 `json:"numberType,omitempty"`
+	Numbers              []SearchAvailableWhatsAppNumbers200ResponseNumbersInner `json:"numbers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchAvailableWhatsAppNumbers200Response SearchAvailableWhatsAppNumbers200Response
 
 // NewSearchAvailableWhatsAppNumbers200Response instantiates a new SearchAvailableWhatsAppNumbers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SearchAvailableWhatsAppNumbers200Response) ToMap() (map[string]interface
 	if !IsNil(o.Numbers) {
 		toSerialize["numbers"] = o.Numbers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchAvailableWhatsAppNumbers200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchAvailableWhatsAppNumbers200Response := _SearchAvailableWhatsAppNumbers200Response{}
+
+	err = json.Unmarshal(data, &varSearchAvailableWhatsAppNumbers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAvailableWhatsAppNumbers200Response(varSearchAvailableWhatsAppNumbers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "numbers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchAvailableWhatsAppNumbers200Response struct {

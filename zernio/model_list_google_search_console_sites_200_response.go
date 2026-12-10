@@ -20,8 +20,11 @@ var _ MappedNullable = &ListGoogleSearchConsoleSites200Response{}
 
 // ListGoogleSearchConsoleSites200Response struct for ListGoogleSearchConsoleSites200Response
 type ListGoogleSearchConsoleSites200Response struct {
-	Sites []ListGoogleSearchConsoleSites200ResponseSitesInner `json:"sites,omitempty"`
+	Sites                []ListGoogleSearchConsoleSites200ResponseSitesInner `json:"sites,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleSearchConsoleSites200Response ListGoogleSearchConsoleSites200Response
 
 // NewListGoogleSearchConsoleSites200Response instantiates a new ListGoogleSearchConsoleSites200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListGoogleSearchConsoleSites200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Sites) {
 		toSerialize["sites"] = o.Sites
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleSearchConsoleSites200Response) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleSearchConsoleSites200Response := _ListGoogleSearchConsoleSites200Response{}
+
+	err = json.Unmarshal(data, &varListGoogleSearchConsoleSites200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleSearchConsoleSites200Response(varListGoogleSearchConsoleSites200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sites")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleSearchConsoleSites200Response struct {

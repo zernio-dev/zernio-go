@@ -20,15 +20,18 @@ var _ MappedNullable = &DialVoiceWebCall200Response{}
 
 // DialVoiceWebCall200Response struct for DialVoiceWebCall200Response
 type DialVoiceWebCall200Response struct {
-	Success             *bool   `json:"success,omitempty"`
-	CallId              *string `json:"callId,omitempty"`
-	TelnyxCallControlId *string `json:"telnyxCallControlId,omitempty"`
-	Status              *string `json:"status,omitempty"`
-	Direction           *string `json:"direction,omitempty"`
-	From                *string `json:"from,omitempty"`
-	To                  *string `json:"to,omitempty"`
-	RecordingEnabled    *bool   `json:"recordingEnabled,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	CallId               *string `json:"callId,omitempty"`
+	TelnyxCallControlId  *string `json:"telnyxCallControlId,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Direction            *string `json:"direction,omitempty"`
+	From                 *string `json:"from,omitempty"`
+	To                   *string `json:"to,omitempty"`
+	RecordingEnabled     *bool   `json:"recordingEnabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DialVoiceWebCall200Response DialVoiceWebCall200Response
 
 // NewDialVoiceWebCall200Response instantiates a new DialVoiceWebCall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -337,7 +340,40 @@ func (o DialVoiceWebCall200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RecordingEnabled) {
 		toSerialize["recordingEnabled"] = o.RecordingEnabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DialVoiceWebCall200Response) UnmarshalJSON(data []byte) (err error) {
+	varDialVoiceWebCall200Response := _DialVoiceWebCall200Response{}
+
+	err = json.Unmarshal(data, &varDialVoiceWebCall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DialVoiceWebCall200Response(varDialVoiceWebCall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "callId")
+		delete(additionalProperties, "telnyxCallControlId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "recordingEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDialVoiceWebCall200Response struct {

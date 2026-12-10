@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadWhatsAppAccountNameStatusUpdatedName struct {
 	// Meta's free-form decline reason. Null on approval, or when Meta sends the literal string \"NONE\".
 	RejectionReason NullableString `json:"rejectionReason"`
 	// The phone number this review is for, as Meta reported it.
-	DisplayPhoneNumber NullableString `json:"displayPhoneNumber"`
+	DisplayPhoneNumber   NullableString `json:"displayPhoneNumber"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppAccountNameStatusUpdatedName WebhookPayloadWhatsAppAccountNameStatusUpdatedName
@@ -171,6 +171,11 @@ func (o WebhookPayloadWhatsAppAccountNameStatusUpdatedName) ToMap() (map[string]
 	toSerialize["requestedName"] = o.RequestedName.Get()
 	toSerialize["rejectionReason"] = o.RejectionReason.Get()
 	toSerialize["displayPhoneNumber"] = o.DisplayPhoneNumber.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -201,15 +206,23 @@ func (o *WebhookPayloadWhatsAppAccountNameStatusUpdatedName) UnmarshalJSON(data 
 
 	varWebhookPayloadWhatsAppAccountNameStatusUpdatedName := _WebhookPayloadWhatsAppAccountNameStatusUpdatedName{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppAccountNameStatusUpdatedName)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppAccountNameStatusUpdatedName)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppAccountNameStatusUpdatedName(varWebhookPayloadWhatsAppAccountNameStatusUpdatedName)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "requestedName")
+		delete(additionalProperties, "rejectionReason")
+		delete(additionalProperties, "displayPhoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

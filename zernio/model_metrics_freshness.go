@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type MetricsFreshness struct {
 	// True when the analytics backend was over capacity and part of this answer came from a stored copy instead of a live read.
 	Stale bool `json:"stale"`
 	// With stale=true: when the oldest stored copy used stopped being fresh.
-	StaleSince NullableString `json:"staleSince"`
+	StaleSince           NullableString `json:"staleSince"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricsFreshness MetricsFreshness
@@ -111,6 +111,11 @@ func (o MetricsFreshness) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["stale"] = o.Stale
 	toSerialize["staleSince"] = o.StaleSince.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -139,15 +144,21 @@ func (o *MetricsFreshness) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricsFreshness := _MetricsFreshness{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricsFreshness)
+	err = json.Unmarshal(data, &varMetricsFreshness)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricsFreshness(varMetricsFreshness)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

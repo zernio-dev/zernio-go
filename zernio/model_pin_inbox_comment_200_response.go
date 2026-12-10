@@ -20,11 +20,14 @@ var _ MappedNullable = &PinInboxComment200Response{}
 
 // PinInboxComment200Response struct for PinInboxComment200Response
 type PinInboxComment200Response struct {
-	Status    *string `json:"status,omitempty"`
-	CommentId *string `json:"commentId,omitempty"`
-	Pinned    *bool   `json:"pinned,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	CommentId            *string `json:"commentId,omitempty"`
+	Pinned               *bool   `json:"pinned,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PinInboxComment200Response PinInboxComment200Response
 
 // NewPinInboxComment200Response instantiates a new PinInboxComment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o PinInboxComment200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PinInboxComment200Response) UnmarshalJSON(data []byte) (err error) {
+	varPinInboxComment200Response := _PinInboxComment200Response{}
+
+	err = json.Unmarshal(data, &varPinInboxComment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PinInboxComment200Response(varPinInboxComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "pinned")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePinInboxComment200Response struct {

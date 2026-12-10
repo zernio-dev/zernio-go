@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -41,7 +40,8 @@ type AutomationOneOf5 struct {
 	UpdatedAt   time.Time                 `json:"updatedAt"`
 	Template    *AutomationRecordTemplate `json:"template,omitempty"`
 	// The account's platform.
-	Platform string `json:"platform"`
+	Platform             string `json:"platform"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationOneOf5 AutomationOneOf5
@@ -455,6 +455,11 @@ func (o AutomationOneOf5) ToMap() (map[string]interface{}, error) {
 		toSerialize["template"] = o.Template
 	}
 	toSerialize["platform"] = o.Platform
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -493,15 +498,33 @@ func (o *AutomationOneOf5) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationOneOf5 := _AutomationOneOf5{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationOneOf5)
+	err = json.Unmarshal(data, &varAutomationOneOf5)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationOneOf5(varAutomationOneOf5)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "graph")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lastCheckAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

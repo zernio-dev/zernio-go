@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type RunGoogleAnalyticsReportRequestAllOfDateRangesInner struct {
 	// YYYY-MM-DD, today, yesterday or NdaysAgo.
 	StartDate string `json:"startDate"`
 	// YYYY-MM-DD, today, yesterday or NdaysAgo.
-	EndDate string  `json:"endDate"`
-	Name    *string `json:"name,omitempty"`
+	EndDate              string  `json:"endDate"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RunGoogleAnalyticsReportRequestAllOfDateRangesInner RunGoogleAnalyticsReportRequestAllOfDateRangesInner
@@ -145,6 +145,11 @@ func (o RunGoogleAnalyticsReportRequestAllOfDateRangesInner) ToMap() (map[string
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *RunGoogleAnalyticsReportRequestAllOfDateRangesInner) UnmarshalJSON(data
 
 	varRunGoogleAnalyticsReportRequestAllOfDateRangesInner := _RunGoogleAnalyticsReportRequestAllOfDateRangesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRunGoogleAnalyticsReportRequestAllOfDateRangesInner)
+	err = json.Unmarshal(data, &varRunGoogleAnalyticsReportRequestAllOfDateRangesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RunGoogleAnalyticsReportRequestAllOfDateRangesInner(varRunGoogleAnalyticsReportRequestAllOfDateRangesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

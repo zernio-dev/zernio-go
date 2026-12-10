@@ -32,7 +32,10 @@ type YouTubeDailyViewsResponseDailyViewsInner struct {
 	Likes                 *int32   `json:"likes,omitempty"`
 	Comments              *int32   `json:"comments,omitempty"`
 	Shares                *int32   `json:"shares,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _YouTubeDailyViewsResponseDailyViewsInner YouTubeDailyViewsResponseDailyViewsInner
 
 // NewYouTubeDailyViewsResponseDailyViewsInner instantiates a new YouTubeDailyViewsResponseDailyViewsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -411,7 +414,42 @@ func (o YouTubeDailyViewsResponseDailyViewsInner) ToMap() (map[string]interface{
 	if !IsNil(o.Shares) {
 		toSerialize["shares"] = o.Shares
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeDailyViewsResponseDailyViewsInner) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeDailyViewsResponseDailyViewsInner := _YouTubeDailyViewsResponseDailyViewsInner{}
+
+	err = json.Unmarshal(data, &varYouTubeDailyViewsResponseDailyViewsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeDailyViewsResponseDailyViewsInner(varYouTubeDailyViewsResponseDailyViewsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "estimatedMinutesWatched")
+		delete(additionalProperties, "averageViewDuration")
+		delete(additionalProperties, "averageViewPercentage")
+		delete(additionalProperties, "subscribersGained")
+		delete(additionalProperties, "subscribersLost")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeDailyViewsResponseDailyViewsInner struct {

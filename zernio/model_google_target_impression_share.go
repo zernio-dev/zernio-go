@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type GoogleTargetImpressionShare struct {
 	// Target share of impressions, in percent (65 = 65%). Sent to Google as location_fraction_micros (1% = 10,000).
 	Percent float32 `json:"percent"`
 	// Max CPC bid limit, in the account's currency units. Google requires it.
-	MaxCpc float32 `json:"maxCpc"`
+	MaxCpc               float32 `json:"maxCpc"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleTargetImpressionShare GoogleTargetImpressionShare
@@ -136,6 +136,11 @@ func (o GoogleTargetImpressionShare) ToMap() (map[string]interface{}, error) {
 	toSerialize["location"] = o.Location
 	toSerialize["percent"] = o.Percent
 	toSerialize["maxCpc"] = o.MaxCpc
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GoogleTargetImpressionShare) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleTargetImpressionShare := _GoogleTargetImpressionShare{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleTargetImpressionShare)
+	err = json.Unmarshal(data, &varGoogleTargetImpressionShare)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleTargetImpressionShare(varGoogleTargetImpressionShare)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "percent")
+		delete(additionalProperties, "maxCpc")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

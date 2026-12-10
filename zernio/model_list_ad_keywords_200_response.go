@@ -20,9 +20,12 @@ var _ MappedNullable = &ListAdKeywords200Response{}
 
 // ListAdKeywords200Response struct for ListAdKeywords200Response
 type ListAdKeywords200Response struct {
-	Keywords   []AdKeyword `json:"keywords,omitempty"`
-	Pagination *Pagination `json:"pagination,omitempty"`
+	Keywords             []AdKeyword `json:"keywords,omitempty"`
+	Pagination           *Pagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdKeywords200Response ListAdKeywords200Response
 
 // NewListAdKeywords200Response instantiates a new ListAdKeywords200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListAdKeywords200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdKeywords200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdKeywords200Response := _ListAdKeywords200Response{}
+
+	err = json.Unmarshal(data, &varListAdKeywords200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdKeywords200Response(varListAdKeywords200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdKeywords200Response struct {

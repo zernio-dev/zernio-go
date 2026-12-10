@@ -30,8 +30,11 @@ type GetAccountHealth200ResponsePermissions struct {
 	AnalyticsSupported *bool    `json:"analyticsSupported,omitempty"`
 	MissingRequired    []string `json:"missingRequired,omitempty"`
 	// Present when the account connected with `scopes` or through your own OAuth app: each permission area the platform splits, as granted, missing or not_requested. An area never requested does not make the account unhealthy.
-	ScopeAreas map[string]string `json:"scopeAreas,omitempty"`
+	ScopeAreas           map[string]string `json:"scopeAreas,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponsePermissions GetAccountHealth200ResponsePermissions
 
 // NewGetAccountHealth200ResponsePermissions instantiates a new GetAccountHealth200ResponsePermissions object
 // This constructor will assign default values to properties that have it defined,
@@ -340,7 +343,40 @@ func (o GetAccountHealth200ResponsePermissions) ToMap() (map[string]interface{},
 	if !IsNil(o.ScopeAreas) {
 		toSerialize["scopeAreas"] = o.ScopeAreas
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponsePermissions) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponsePermissions := _GetAccountHealth200ResponsePermissions{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponsePermissions)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponsePermissions(varGetAccountHealth200ResponsePermissions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "posting")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "optional")
+		delete(additionalProperties, "canPost")
+		delete(additionalProperties, "canFetchAnalytics")
+		delete(additionalProperties, "analyticsSupported")
+		delete(additionalProperties, "missingRequired")
+		delete(additionalProperties, "scopeAreas")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponsePermissions struct {

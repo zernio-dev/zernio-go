@@ -63,8 +63,11 @@ type CreatePostRequest struct {
 	// Specific queue ID to use when scheduling via queue. Only used when queuedFromProfile is also provided. If omitted, uses the profile's default queue.
 	QueueId *string `json:"queueId,omitempty"`
 	// Files a draft with no platforms under this profile so it lists under ?profileId= and profile-scoped API keys. Ignored when platforms are set. When promoting the draft via PUT, send platforms, isDraft false and scheduledFor again.
-	ProfileId *string `json:"profileId,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePostRequest CreatePostRequest
 
 // NewCreatePostRequest instantiates a new CreatePostRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -894,7 +897,54 @@ func (o CreatePostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePostRequest) UnmarshalJSON(data []byte) (err error) {
+	varCreatePostRequest := _CreatePostRequest{}
+
+	err = json.Unmarshal(data, &varCreatePostRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePostRequest(varCreatePostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "publishNow")
+		delete(additionalProperties, "isDraft")
+		delete(additionalProperties, "requiresApproval")
+		delete(additionalProperties, "dryRun")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "hashtags")
+		delete(additionalProperties, "mentions")
+		delete(additionalProperties, "crosspostingEnabled")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "tiktokSettings")
+		delete(additionalProperties, "facebookSettings")
+		delete(additionalProperties, "recycling")
+		delete(additionalProperties, "queuedFromProfile")
+		delete(additionalProperties, "queueId")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePostRequest struct {

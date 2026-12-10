@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateCommerceRefund200Response{}
 
 // CreateCommerceRefund200Response struct for CreateCommerceRefund200Response
 type CreateCommerceRefund200Response struct {
-	ValidateOnly *bool                  `json:"validateOnly,omitempty"`
-	Refund       *CommerceRefundPreview `json:"refund,omitempty"`
+	ValidateOnly         *bool                  `json:"validateOnly,omitempty"`
+	Refund               *CommerceRefundPreview `json:"refund,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceRefund200Response CreateCommerceRefund200Response
 
 // NewCreateCommerceRefund200Response instantiates a new CreateCommerceRefund200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateCommerceRefund200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Refund) {
 		toSerialize["refund"] = o.Refund
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceRefund200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceRefund200Response := _CreateCommerceRefund200Response{}
+
+	err = json.Unmarshal(data, &varCreateCommerceRefund200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceRefund200Response(varCreateCommerceRefund200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "refund")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceRefund200Response struct {

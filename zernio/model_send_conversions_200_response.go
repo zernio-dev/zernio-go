@@ -40,8 +40,11 @@ type SendConversions200Response struct {
 	// Meta only. Meta's `messages` (warnings about the events it accepted), each distinct one once, at most 20. Absent when Meta sent none.
 	PlatformMessages []string `json:"platformMessages,omitempty"`
 	// The test code sent to the platform, as received (from `testCode` or `test_event_code`). `null` when the request carried none, so the events were sent as production events.
-	TestCode NullableString `json:"testCode,omitempty"`
+	TestCode             NullableString `json:"testCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendConversions200Response SendConversions200Response
 
 // NewSendConversions200Response instantiates a new SendConversions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -501,7 +504,44 @@ func (o SendConversions200Response) ToMap() (map[string]interface{}, error) {
 	if o.TestCode.IsSet() {
 		toSerialize["testCode"] = o.TestCode.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendConversions200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendConversions200Response := _SendConversions200Response{}
+
+	err = json.Unmarshal(data, &varSendConversions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendConversions200Response(varSendConversions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "eventsReceived")
+		delete(additionalProperties, "eventsFailed")
+		delete(additionalProperties, "eventsDropped")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "eventsQueued")
+		delete(additionalProperties, "queued")
+		delete(additionalProperties, "drops")
+		delete(additionalProperties, "failures")
+		delete(additionalProperties, "traceId")
+		delete(additionalProperties, "platformMessages")
+		delete(additionalProperties, "testCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendConversions200Response struct {

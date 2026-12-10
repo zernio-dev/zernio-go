@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type StartCreatorPayouts200Response struct {
 	// Stripe-hosted onboarding page. Send the creator here; when done they come back to `returnUrl`, or to their Zernio creator page without one. Expires after a few minutes, so request it when the creator clicks.
 	Url string `json:"url"`
 	// Account session secret for Stripe's embedded onboarding component. Only usable on Zernio's own creator page; integrations use `url`.
-	ClientSecret string `json:"clientSecret"`
+	ClientSecret         string `json:"clientSecret"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartCreatorPayouts200Response StartCreatorPayouts200Response
@@ -109,6 +109,11 @@ func (o StartCreatorPayouts200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["clientSecret"] = o.ClientSecret
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *StartCreatorPayouts200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varStartCreatorPayouts200Response := _StartCreatorPayouts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartCreatorPayouts200Response)
+	err = json.Unmarshal(data, &varStartCreatorPayouts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartCreatorPayouts200Response(varStartCreatorPayouts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "clientSecret")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

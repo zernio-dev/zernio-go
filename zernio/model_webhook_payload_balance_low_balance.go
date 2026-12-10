@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadBalanceLowBalance struct {
 	// What pay-per-use can spend, in USD cents: available plus promo, less usage not posted yet.
 	SpendableCents int32 `json:"spendableCents"`
 	// The low-balance alert threshold it dropped below, in USD cents.
-	AlertBelowCents int32 `json:"alertBelowCents"`
+	AlertBelowCents      int32 `json:"alertBelowCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBalanceLowBalance WebhookPayloadBalanceLowBalance
@@ -109,6 +109,11 @@ func (o WebhookPayloadBalanceLowBalance) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["spendableCents"] = o.SpendableCents
 	toSerialize["alertBelowCents"] = o.AlertBelowCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadBalanceLowBalance) UnmarshalJSON(data []byte) (err error)
 
 	varWebhookPayloadBalanceLowBalance := _WebhookPayloadBalanceLowBalance{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBalanceLowBalance)
+	err = json.Unmarshal(data, &varWebhookPayloadBalanceLowBalance)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBalanceLowBalance(varWebhookPayloadBalanceLowBalance)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spendableCents")
+		delete(additionalProperties, "alertBelowCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

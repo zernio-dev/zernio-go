@@ -23,8 +23,11 @@ type AutomationEventLimits struct {
 	// How long the same post or account is left alone after the automation acts on it, rounded up to whole minutes. None by default.
 	Cooldown *string `json:"cooldown,omitempty" validate:"regexp=^[0-9]{1,5}(s|m|h|d)$"`
 	// Most runs across the last 24 hours. Required, up to 20, with a boost step.
-	MaxChangesPerDay *int32 `json:"maxChangesPerDay,omitempty"`
+	MaxChangesPerDay     *int32 `json:"maxChangesPerDay,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationEventLimits AutomationEventLimits
 
 // NewAutomationEventLimits instantiates a new AutomationEventLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o AutomationEventLimits) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxChangesPerDay) {
 		toSerialize["maxChangesPerDay"] = o.MaxChangesPerDay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationEventLimits) UnmarshalJSON(data []byte) (err error) {
+	varAutomationEventLimits := _AutomationEventLimits{}
+
+	err = json.Unmarshal(data, &varAutomationEventLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationEventLimits(varAutomationEventLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cooldown")
+		delete(additionalProperties, "maxChangesPerDay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationEventLimits struct {

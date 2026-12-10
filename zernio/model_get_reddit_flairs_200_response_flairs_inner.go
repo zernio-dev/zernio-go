@@ -27,8 +27,11 @@ type GetRedditFlairs200ResponseFlairsInner struct {
 	// Text color: 'dark' or 'light'
 	TextColor *string `json:"textColor,omitempty"`
 	// Background hex color (e.g. '#ff4500')
-	BackgroundColor *string `json:"backgroundColor,omitempty"`
+	BackgroundColor      *string `json:"backgroundColor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetRedditFlairs200ResponseFlairsInner GetRedditFlairs200ResponseFlairsInner
 
 // NewGetRedditFlairs200ResponseFlairsInner instantiates a new GetRedditFlairs200ResponseFlairsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetRedditFlairs200ResponseFlairsInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.BackgroundColor) {
 		toSerialize["backgroundColor"] = o.BackgroundColor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetRedditFlairs200ResponseFlairsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetRedditFlairs200ResponseFlairsInner := _GetRedditFlairs200ResponseFlairsInner{}
+
+	err = json.Unmarshal(data, &varGetRedditFlairs200ResponseFlairsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetRedditFlairs200ResponseFlairsInner(varGetRedditFlairs200ResponseFlairsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "textColor")
+		delete(additionalProperties, "backgroundColor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetRedditFlairs200ResponseFlairsInner struct {

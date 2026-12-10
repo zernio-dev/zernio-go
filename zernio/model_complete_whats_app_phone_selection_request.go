@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,6 +37,7 @@ type CompleteWhatsAppPhoneSelectionRequest struct {
 	RedirectUrl *string `json:"redirect_url,omitempty"`
 	// Omit to connect and get a `warning` when the number is live on another app. Send false to get a 409 WHATSAPP_NUMBER_LIVE_ON_ANOTHER_APP instead, so you can ask the user first, then true once they confirm.
 	AcknowledgeLiveOnAnotherApp *bool `json:"acknowledgeLiveOnAnotherApp,omitempty"`
+	AdditionalProperties        map[string]interface{}
 }
 
 type _CompleteWhatsAppPhoneSelectionRequest CompleteWhatsAppPhoneSelectionRequest
@@ -322,6 +322,11 @@ func (o CompleteWhatsAppPhoneSelectionRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.AcknowledgeLiveOnAnotherApp) {
 		toSerialize["acknowledgeLiveOnAnotherApp"] = o.AcknowledgeLiveOnAnotherApp
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -351,15 +356,27 @@ func (o *CompleteWhatsAppPhoneSelectionRequest) UnmarshalJSON(data []byte) (err 
 
 	varCompleteWhatsAppPhoneSelectionRequest := _CompleteWhatsAppPhoneSelectionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCompleteWhatsAppPhoneSelectionRequest)
+	err = json.Unmarshal(data, &varCompleteWhatsAppPhoneSelectionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CompleteWhatsAppPhoneSelectionRequest(varCompleteWhatsAppPhoneSelectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "wabaId")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "connectFlow")
+		delete(additionalProperties, "userProfile")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "acknowledgeLiveOnAnotherApp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

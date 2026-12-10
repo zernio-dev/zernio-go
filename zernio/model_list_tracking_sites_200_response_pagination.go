@@ -21,8 +21,11 @@ var _ MappedNullable = &ListTrackingSites200ResponsePagination{}
 // ListTrackingSites200ResponsePagination struct for ListTrackingSites200ResponsePagination
 type ListTrackingSites200ResponsePagination struct {
 	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTrackingSites200ResponsePagination ListTrackingSites200ResponsePagination
 
 // NewListTrackingSites200ResponsePagination instantiates a new ListTrackingSites200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -97,7 +100,33 @@ func (o ListTrackingSites200ResponsePagination) ToMap() (map[string]interface{},
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTrackingSites200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varListTrackingSites200ResponsePagination := _ListTrackingSites200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varListTrackingSites200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTrackingSites200ResponsePagination(varListTrackingSites200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTrackingSites200ResponsePagination struct {

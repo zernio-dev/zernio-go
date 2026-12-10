@@ -29,8 +29,11 @@ type PurchasePhoneNumber200ResponseOneOf1PhoneNumber struct {
 	MetaPreverifiedId      *string    `json:"metaPreverifiedId,omitempty"`
 	MetaVerificationStatus *string    `json:"metaVerificationStatus,omitempty"`
 	// The profile the number was actually assigned to.
-	ProfileId *string `json:"profileId,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PurchasePhoneNumber200ResponseOneOf1PhoneNumber PurchasePhoneNumber200ResponseOneOf1PhoneNumber
 
 // NewPurchasePhoneNumber200ResponseOneOf1PhoneNumber instantiates a new PurchasePhoneNumber200ResponseOneOf1PhoneNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -339,7 +342,40 @@ func (o PurchasePhoneNumber200ResponseOneOf1PhoneNumber) ToMap() (map[string]int
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PurchasePhoneNumber200ResponseOneOf1PhoneNumber) UnmarshalJSON(data []byte) (err error) {
+	varPurchasePhoneNumber200ResponseOneOf1PhoneNumber := _PurchasePhoneNumber200ResponseOneOf1PhoneNumber{}
+
+	err = json.Unmarshal(data, &varPurchasePhoneNumber200ResponseOneOf1PhoneNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PurchasePhoneNumber200ResponseOneOf1PhoneNumber(varPurchasePhoneNumber200ResponseOneOf1PhoneNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "provisionedAt")
+		delete(additionalProperties, "metaPreverifiedId")
+		delete(additionalProperties, "metaVerificationStatus")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePurchasePhoneNumber200ResponseOneOf1PhoneNumber struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &ListCalendarEventInstances200Response{}
 
 // ListCalendarEventInstances200Response struct for ListCalendarEventInstances200Response
 type ListCalendarEventInstances200Response struct {
-	Data       []CalendarEvent                                  `json:"data,omitempty"`
-	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	Data                 []CalendarEvent                                  `json:"data,omitempty"`
+	Pagination           *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCalendarEventInstances200Response ListCalendarEventInstances200Response
 
 // NewListCalendarEventInstances200Response instantiates a new ListCalendarEventInstances200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListCalendarEventInstances200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCalendarEventInstances200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCalendarEventInstances200Response := _ListCalendarEventInstances200Response{}
+
+	err = json.Unmarshal(data, &varListCalendarEventInstances200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCalendarEventInstances200Response(varListCalendarEventInstances200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCalendarEventInstances200Response struct {

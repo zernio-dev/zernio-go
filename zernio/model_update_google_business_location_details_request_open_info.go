@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestOpenInfo{}
 
 // UpdateGoogleBusinessLocationDetailsRequestOpenInfo Open/closed status of the location. Use updateMask='openInfo'.
 type UpdateGoogleBusinessLocationDetailsRequestOpenInfo struct {
-	Status      *string                                                                                  `json:"status,omitempty"`
-	OpeningDate *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInnerStartDate `json:"openingDate,omitempty"`
+	Status               *string                                                                                  `json:"status,omitempty"`
+	OpeningDate          *GetGoogleBusinessLocationDetails200ResponseSpecialHoursSpecialHourPeriodsInnerStartDate `json:"openingDate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestOpenInfo UpdateGoogleBusinessLocationDetailsRequestOpenInfo
 
 // NewUpdateGoogleBusinessLocationDetailsRequestOpenInfo instantiates a new UpdateGoogleBusinessLocationDetailsRequestOpenInfo object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateGoogleBusinessLocationDetailsRequestOpenInfo) ToMap() (map[string]
 	if !IsNil(o.OpeningDate) {
 		toSerialize["openingDate"] = o.OpeningDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestOpenInfo) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestOpenInfo := _UpdateGoogleBusinessLocationDetailsRequestOpenInfo{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestOpenInfo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestOpenInfo(varUpdateGoogleBusinessLocationDetailsRequestOpenInfo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "openingDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestOpenInfo struct {

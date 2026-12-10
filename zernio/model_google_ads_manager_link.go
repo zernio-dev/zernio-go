@@ -25,9 +25,12 @@ type GoogleAdsManagerLink struct {
 	// Null on a validateOnly invitation, where Google creates nothing.
 	ManagerLinkId NullableString `json:"managerLinkId,omitempty"`
 	// Status the link has after this call.
-	Status       *string `json:"status,omitempty"`
-	ValidateOnly *bool   `json:"validateOnly,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	ValidateOnly         *bool   `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAdsManagerLink GoogleAdsManagerLink
 
 // NewGoogleAdsManagerLink instantiates a new GoogleAdsManagerLink object
 // This constructor will assign default values to properties that have it defined,
@@ -242,7 +245,37 @@ func (o GoogleAdsManagerLink) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAdsManagerLink) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAdsManagerLink := _GoogleAdsManagerLink{}
+
+	err = json.Unmarshal(data, &varGoogleAdsManagerLink)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAdsManagerLink(varGoogleAdsManagerLink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "clientCustomerId")
+		delete(additionalProperties, "managerLinkId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAdsManagerLink struct {

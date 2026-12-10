@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,8 +31,9 @@ type WhatsAppSandboxSession struct {
 	// UTC timestamp at which the session becomes invalid. Pending sessions get a 24h window; activated sessions get 7 days.
 	ExpiresAt time.Time `json:"expiresAt"`
 	// When the session transitioned `pending → active`, or null.
-	ActivatedAt NullableTime `json:"activatedAt,omitempty"`
-	CreatedAt   NullableTime `json:"createdAt,omitempty"`
+	ActivatedAt          NullableTime `json:"activatedAt,omitempty"`
+	CreatedAt            NullableTime `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppSandboxSession WhatsAppSandboxSession
@@ -261,6 +261,11 @@ func (o WhatsAppSandboxSession) ToMap() (map[string]interface{}, error) {
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -291,15 +296,25 @@ func (o *WhatsAppSandboxSession) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppSandboxSession := _WhatsAppSandboxSession{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppSandboxSession)
+	err = json.Unmarshal(data, &varWhatsAppSandboxSession)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppSandboxSession(varWhatsAppSandboxSession)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "phoneE164")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "activatedAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

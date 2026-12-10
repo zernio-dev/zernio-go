@@ -25,9 +25,12 @@ type GoogleListedCallAsset struct {
 	// Empty when Google returned no setting.
 	ConversionReportingState *string `json:"conversionReportingState,omitempty"`
 	// Empty unless the asset uses its own conversion action.
-	ConversionAction *string                         `json:"conversionAction,omitempty"`
-	AdSchedule       []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
+	ConversionAction     *string                         `json:"conversionAction,omitempty"`
+	AdSchedule           []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleListedCallAsset GoogleListedCallAsset
 
 // NewGoogleListedCallAsset instantiates a new GoogleListedCallAsset object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o GoogleListedCallAsset) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdSchedule) {
 		toSerialize["adSchedule"] = o.AdSchedule
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleListedCallAsset) UnmarshalJSON(data []byte) (err error) {
+	varGoogleListedCallAsset := _GoogleListedCallAsset{}
+
+	err = json.Unmarshal(data, &varGoogleListedCallAsset)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleListedCallAsset(varGoogleListedCallAsset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "conversionReportingState")
+		delete(additionalProperties, "conversionAction")
+		delete(additionalProperties, "adSchedule")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleListedCallAsset struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &GetBroadcast200ResponseBroadcastSegmentFilters{}
 
 // GetBroadcast200ResponseBroadcastSegmentFilters struct for GetBroadcast200ResponseBroadcastSegmentFilters
 type GetBroadcast200ResponseBroadcastSegmentFilters struct {
-	Tags         []string               `json:"tags,omitempty"`
-	IsSubscribed *bool                  `json:"isSubscribed,omitempty"`
-	CustomFields map[string]interface{} `json:"customFields,omitempty"`
+	Tags                 []string               `json:"tags,omitempty"`
+	IsSubscribed         *bool                  `json:"isSubscribed,omitempty"`
+	CustomFields         map[string]interface{} `json:"customFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBroadcast200ResponseBroadcastSegmentFilters GetBroadcast200ResponseBroadcastSegmentFilters
 
 // NewGetBroadcast200ResponseBroadcastSegmentFilters instantiates a new GetBroadcast200ResponseBroadcastSegmentFilters object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetBroadcast200ResponseBroadcastSegmentFilters) ToMap() (map[string]inte
 	if !IsNil(o.CustomFields) {
 		toSerialize["customFields"] = o.CustomFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBroadcast200ResponseBroadcastSegmentFilters) UnmarshalJSON(data []byte) (err error) {
+	varGetBroadcast200ResponseBroadcastSegmentFilters := _GetBroadcast200ResponseBroadcastSegmentFilters{}
+
+	err = json.Unmarshal(data, &varGetBroadcast200ResponseBroadcastSegmentFilters)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBroadcast200ResponseBroadcastSegmentFilters(varGetBroadcast200ResponseBroadcastSegmentFilters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "customFields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBroadcast200ResponseBroadcastSegmentFilters struct {

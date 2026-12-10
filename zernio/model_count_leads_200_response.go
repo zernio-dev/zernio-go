@@ -20,10 +20,13 @@ var _ MappedNullable = &CountLeads200Response{}
 
 // CountLeads200Response struct for CountLeads200Response
 type CountLeads200Response struct {
-	Status *string                      `json:"status,omitempty"`
-	Counts *CountLeads200ResponseCounts `json:"counts,omitempty"`
-	Total  *int32                       `json:"total,omitempty"`
+	Status               *string                      `json:"status,omitempty"`
+	Counts               *CountLeads200ResponseCounts `json:"counts,omitempty"`
+	Total                *int32                       `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CountLeads200Response CountLeads200Response
 
 // NewCountLeads200Response instantiates a new CountLeads200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CountLeads200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CountLeads200Response) UnmarshalJSON(data []byte) (err error) {
+	varCountLeads200Response := _CountLeads200Response{}
+
+	err = json.Unmarshal(data, &varCountLeads200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CountLeads200Response(varCountLeads200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "counts")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCountLeads200Response struct {

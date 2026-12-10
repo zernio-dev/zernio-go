@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateWhatsAppGroupChat201ResponseGroup{}
 
 // CreateWhatsAppGroupChat201ResponseGroup struct for CreateWhatsAppGroupChat201ResponseGroup
 type CreateWhatsAppGroupChat201ResponseGroup struct {
-	GroupId    *string `json:"groupId,omitempty"`
-	InviteLink *string `json:"inviteLink,omitempty"`
+	GroupId              *string `json:"groupId,omitempty"`
+	InviteLink           *string `json:"inviteLink,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppGroupChat201ResponseGroup CreateWhatsAppGroupChat201ResponseGroup
 
 // NewCreateWhatsAppGroupChat201ResponseGroup instantiates a new CreateWhatsAppGroupChat201ResponseGroup object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateWhatsAppGroupChat201ResponseGroup) ToMap() (map[string]interface{}
 	if !IsNil(o.InviteLink) {
 		toSerialize["inviteLink"] = o.InviteLink
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppGroupChat201ResponseGroup) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppGroupChat201ResponseGroup := _CreateWhatsAppGroupChat201ResponseGroup{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppGroupChat201ResponseGroup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppGroupChat201ResponseGroup(varCreateWhatsAppGroupChat201ResponseGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "groupId")
+		delete(additionalProperties, "inviteLink")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppGroupChat201ResponseGroup struct {

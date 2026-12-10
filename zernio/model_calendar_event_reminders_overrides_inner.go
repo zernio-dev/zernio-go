@@ -21,9 +21,12 @@ var _ MappedNullable = &CalendarEventRemindersOverridesInner{}
 // CalendarEventRemindersOverridesInner struct for CalendarEventRemindersOverridesInner
 type CalendarEventRemindersOverridesInner struct {
 	// Outlook reminders always read as `popup`.
-	Method  *string `json:"method,omitempty"`
-	Minutes *int32  `json:"minutes,omitempty"`
+	Method               *string `json:"method,omitempty"`
+	Minutes              *int32  `json:"minutes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarEventRemindersOverridesInner CalendarEventRemindersOverridesInner
 
 // NewCalendarEventRemindersOverridesInner instantiates a new CalendarEventRemindersOverridesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o CalendarEventRemindersOverridesInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Minutes) {
 		toSerialize["minutes"] = o.Minutes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarEventRemindersOverridesInner) UnmarshalJSON(data []byte) (err error) {
+	varCalendarEventRemindersOverridesInner := _CalendarEventRemindersOverridesInner{}
+
+	err = json.Unmarshal(data, &varCalendarEventRemindersOverridesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarEventRemindersOverridesInner(varCalendarEventRemindersOverridesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "minutes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarEventRemindersOverridesInner struct {

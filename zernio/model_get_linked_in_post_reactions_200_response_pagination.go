@@ -24,8 +24,11 @@ type GetLinkedInPostReactions200ResponsePagination struct {
 	// Offset for next page
 	Cursor *string `json:"cursor,omitempty"`
 	// Total number of reactions (when available)
-	Total *int32 `json:"total,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostReactions200ResponsePagination GetLinkedInPostReactions200ResponsePagination
 
 // NewGetLinkedInPostReactions200ResponsePagination instantiates a new GetLinkedInPostReactions200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetLinkedInPostReactions200ResponsePagination) ToMap() (map[string]inter
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostReactions200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostReactions200ResponsePagination := _GetLinkedInPostReactions200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostReactions200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostReactions200ResponsePagination(varGetLinkedInPostReactions200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "cursor")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostReactions200ResponsePagination struct {

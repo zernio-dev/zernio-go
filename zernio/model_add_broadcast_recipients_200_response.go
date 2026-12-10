@@ -24,8 +24,11 @@ type AddBroadcastRecipients200Response struct {
 	// Number of recipients successfully added
 	Added *int32 `json:"added,omitempty"`
 	// Number skipped (duplicates or missing channels)
-	Skipped *int32 `json:"skipped,omitempty"`
+	Skipped              *int32 `json:"skipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddBroadcastRecipients200Response AddBroadcastRecipients200Response
 
 // NewAddBroadcastRecipients200Response instantiates a new AddBroadcastRecipients200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o AddBroadcastRecipients200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Skipped) {
 		toSerialize["skipped"] = o.Skipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddBroadcastRecipients200Response) UnmarshalJSON(data []byte) (err error) {
+	varAddBroadcastRecipients200Response := _AddBroadcastRecipients200Response{}
+
+	err = json.Unmarshal(data, &varAddBroadcastRecipients200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddBroadcastRecipients200Response(varAddBroadcastRecipients200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "added")
+		delete(additionalProperties, "skipped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddBroadcastRecipients200Response struct {

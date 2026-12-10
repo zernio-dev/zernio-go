@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type AnswerManagedAdsInfoRequestRequest struct {
 	// The application's `id`.
 	EnrollmentId string `json:"enrollmentId"`
 	// The `infoRequest.id` you answer. If the question was replaced meanwhile, the answer is refused (409) instead of filed under the new one.
-	RequestId *string `json:"requestId,omitempty"`
-	Answer    string  `json:"answer"`
+	RequestId            *string `json:"requestId,omitempty"`
+	Answer               string  `json:"answer"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnswerManagedAdsInfoRequestRequest AnswerManagedAdsInfoRequestRequest
@@ -145,6 +145,11 @@ func (o AnswerManagedAdsInfoRequestRequest) ToMap() (map[string]interface{}, err
 		toSerialize["requestId"] = o.RequestId
 	}
 	toSerialize["answer"] = o.Answer
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *AnswerManagedAdsInfoRequestRequest) UnmarshalJSON(data []byte) (err err
 
 	varAnswerManagedAdsInfoRequestRequest := _AnswerManagedAdsInfoRequestRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnswerManagedAdsInfoRequestRequest)
+	err = json.Unmarshal(data, &varAnswerManagedAdsInfoRequestRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnswerManagedAdsInfoRequestRequest(varAnswerManagedAdsInfoRequestRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "answer")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

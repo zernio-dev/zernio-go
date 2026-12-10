@@ -23,10 +23,13 @@ type MetaProductCatalog struct {
 	Id   *string `json:"id,omitempty"`
 	Name *string `json:"name,omitempty"`
 	// Catalog vertical as Meta reports it (e.g. commerce, services, vehicles, hotels)
-	Vertical     NullableString `json:"vertical,omitempty"`
-	ProductCount *int32         `json:"productCount,omitempty"`
-	BusinessId   NullableString `json:"businessId,omitempty"`
+	Vertical             NullableString `json:"vertical,omitempty"`
+	ProductCount         *int32         `json:"productCount,omitempty"`
+	BusinessId           NullableString `json:"businessId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaProductCatalog MetaProductCatalog
 
 // NewMetaProductCatalog instantiates a new MetaProductCatalog object
 // This constructor will assign default values to properties that have it defined,
@@ -252,7 +255,37 @@ func (o MetaProductCatalog) ToMap() (map[string]interface{}, error) {
 	if o.BusinessId.IsSet() {
 		toSerialize["businessId"] = o.BusinessId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaProductCatalog) UnmarshalJSON(data []byte) (err error) {
+	varMetaProductCatalog := _MetaProductCatalog{}
+
+	err = json.Unmarshal(data, &varMetaProductCatalog)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaProductCatalog(varMetaProductCatalog)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "vertical")
+		delete(additionalProperties, "productCount")
+		delete(additionalProperties, "businessId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaProductCatalog struct {

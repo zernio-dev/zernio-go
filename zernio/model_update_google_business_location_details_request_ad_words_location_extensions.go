@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestAdWordsLocatio
 
 // UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions Alternate phone shown in Google Ads location extensions. Use updateMask='adWordsLocationExtensions'.
 type UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions struct {
-	AdPhone *string `json:"adPhone,omitempty"`
+	AdPhone              *string `json:"adPhone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions
 
 // NewUpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions instantiates a new UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions) ToM
 	if !IsNil(o.AdPhone) {
 		toSerialize["adPhone"] = o.AdPhone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions := _UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions(varUpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adPhone")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions struct {

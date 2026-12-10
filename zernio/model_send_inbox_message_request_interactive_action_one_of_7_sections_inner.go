@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf7SectionsIn
 // SendInboxMessageRequestInteractiveActionOneOf7SectionsInner struct for SendInboxMessageRequestInteractiveActionOneOf7SectionsInner
 type SendInboxMessageRequestInteractiveActionOneOf7SectionsInner struct {
 	// Optional section header.
-	Title        *string                                                                        `json:"title,omitempty"`
-	ProductItems []SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner `json:"product_items"`
+	Title                *string                                                                        `json:"title,omitempty"`
+	ProductItems         []SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner `json:"product_items"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf7SectionsInner SendInboxMessageRequestInteractiveActionOneOf7SectionsInner
@@ -117,6 +117,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf7SectionsInner) ToMap() (ma
 		toSerialize["title"] = o.Title
 	}
 	toSerialize["product_items"] = o.ProductItems
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf7SectionsInner) UnmarshalJ
 
 	varSendInboxMessageRequestInteractiveActionOneOf7SectionsInner := _SendInboxMessageRequestInteractiveActionOneOf7SectionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf7SectionsInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf7SectionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf7SectionsInner(varSendInboxMessageRequestInteractiveActionOneOf7SectionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "product_items")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdAccountHealth200ResponseBlockersInnerFix{}
 
 // GetAdAccountHealth200ResponseBlockersInnerFix struct for GetAdAccountHealth200ResponseBlockersInnerFix
 type GetAdAccountHealth200ResponseBlockersInnerFix struct {
-	Label *string `json:"label,omitempty"`
-	Url   *string `json:"url,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHealth200ResponseBlockersInnerFix GetAdAccountHealth200ResponseBlockersInnerFix
 
 // NewGetAdAccountHealth200ResponseBlockersInnerFix instantiates a new GetAdAccountHealth200ResponseBlockersInnerFix object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdAccountHealth200ResponseBlockersInnerFix) ToMap() (map[string]inter
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHealth200ResponseBlockersInnerFix) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHealth200ResponseBlockersInnerFix := _GetAdAccountHealth200ResponseBlockersInnerFix{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHealth200ResponseBlockersInnerFix)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHealth200ResponseBlockersInnerFix(varGetAdAccountHealth200ResponseBlockersInnerFix)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHealth200ResponseBlockersInnerFix struct {

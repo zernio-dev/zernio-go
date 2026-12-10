@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,12 +34,13 @@ type CrmDeal struct {
 	CloseDate NullableString `json:"closeDate"`
 	OwnerId   NullableString `json:"ownerId"`
 	// Associated HubSpot contacts, the Opportunity's contact roles (primary first), or the LeadConnector opportunity's contact.
-	ContactIds []string               `json:"contactIds"`
-	CreatedAt  NullableTime           `json:"createdAt"`
-	UpdatedAt  NullableTime           `json:"updatedAt"`
-	Url        string                 `json:"url"`
-	Properties map[string]interface{} `json:"properties"`
-	Raw        map[string]interface{} `json:"raw,omitempty"`
+	ContactIds           []string               `json:"contactIds"`
+	CreatedAt            NullableTime           `json:"createdAt"`
+	UpdatedAt            NullableTime           `json:"updatedAt"`
+	Url                  string                 `json:"url"`
+	Properties           map[string]interface{} `json:"properties"`
+	Raw                  map[string]interface{} `json:"raw,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CrmDeal CrmDeal
@@ -461,6 +461,11 @@ func (o CrmDeal) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Raw) {
 		toSerialize["raw"] = o.Raw
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -500,15 +505,33 @@ func (o *CrmDeal) UnmarshalJSON(data []byte) (err error) {
 
 	varCrmDeal := _CrmDeal{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCrmDeal)
+	err = json.Unmarshal(data, &varCrmDeal)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CrmDeal(varCrmDeal)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "objectType")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "closeDate")
+		delete(additionalProperties, "ownerId")
+		delete(additionalProperties, "contactIds")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "properties")
+		delete(additionalProperties, "raw")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

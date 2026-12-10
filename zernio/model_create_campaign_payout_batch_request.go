@@ -25,8 +25,11 @@ type CreateCampaignPayoutBatchRequest struct {
 	// Leave these participants out.
 	ExcludeParticipantIds []string `json:"excludeParticipantIds,omitempty"`
 	// A saved card of the billing owner's (`pm_...`). Defaults to the default payment method.
-	PaymentMethodId *string `json:"paymentMethodId,omitempty"`
+	PaymentMethodId      *string `json:"paymentMethodId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCampaignPayoutBatchRequest CreateCampaignPayoutBatchRequest
 
 // NewCreateCampaignPayoutBatchRequest instantiates a new CreateCampaignPayoutBatchRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CreateCampaignPayoutBatchRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.PaymentMethodId) {
 		toSerialize["paymentMethodId"] = o.PaymentMethodId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCampaignPayoutBatchRequest) UnmarshalJSON(data []byte) (err error) {
+	varCreateCampaignPayoutBatchRequest := _CreateCampaignPayoutBatchRequest{}
+
+	err = json.Unmarshal(data, &varCreateCampaignPayoutBatchRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCampaignPayoutBatchRequest(varCreateCampaignPayoutBatchRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participantIds")
+		delete(additionalProperties, "excludeParticipantIds")
+		delete(additionalProperties, "paymentMethodId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCampaignPayoutBatchRequest struct {

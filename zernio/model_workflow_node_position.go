@@ -20,9 +20,12 @@ var _ MappedNullable = &WorkflowNodePosition{}
 
 // WorkflowNodePosition Canvas coordinates (ignored by the executor; used by the visual builder).
 type WorkflowNodePosition struct {
-	X *float32 `json:"x,omitempty"`
-	Y *float32 `json:"y,omitempty"`
+	X                    *float32 `json:"x,omitempty"`
+	Y                    *float32 `json:"y,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WorkflowNodePosition WorkflowNodePosition
 
 // NewWorkflowNodePosition instantiates a new WorkflowNodePosition object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o WorkflowNodePosition) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Y) {
 		toSerialize["y"] = o.Y
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WorkflowNodePosition) UnmarshalJSON(data []byte) (err error) {
+	varWorkflowNodePosition := _WorkflowNodePosition{}
+
+	err = json.Unmarshal(data, &varWorkflowNodePosition)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WorkflowNodePosition(varWorkflowNodePosition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "x")
+		delete(additionalProperties, "y")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWorkflowNodePosition struct {

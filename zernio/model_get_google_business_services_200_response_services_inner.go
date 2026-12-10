@@ -23,7 +23,10 @@ type GetGoogleBusinessServices200ResponseServicesInner struct {
 	StructuredServiceItem *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerStructuredServiceItem `json:"structuredServiceItem,omitempty"`
 	FreeFormServiceItem   *GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem              `json:"freeFormServiceItem,omitempty"`
 	Price                 *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice                 `json:"price,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _GetGoogleBusinessServices200ResponseServicesInner GetGoogleBusinessServices200ResponseServicesInner
 
 // NewGetGoogleBusinessServices200ResponseServicesInner instantiates a new GetGoogleBusinessServices200ResponseServicesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetGoogleBusinessServices200ResponseServicesInner) ToMap() (map[string]i
 	if !IsNil(o.Price) {
 		toSerialize["price"] = o.Price
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessServices200ResponseServicesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessServices200ResponseServicesInner := _GetGoogleBusinessServices200ResponseServicesInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessServices200ResponseServicesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessServices200ResponseServicesInner(varGetGoogleBusinessServices200ResponseServicesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "structuredServiceItem")
+		delete(additionalProperties, "freeFormServiceItem")
+		delete(additionalProperties, "price")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessServices200ResponseServicesInner struct {

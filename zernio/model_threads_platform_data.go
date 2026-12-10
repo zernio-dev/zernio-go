@@ -27,8 +27,11 @@ type ThreadsPlatformData struct {
 	// When true, Threads shows its AI info label on the post. Forwarded as is_made_with_ai on text, image, video and carousel posts, and on every post in threadItems. false adds no disclosure and does not stop Threads labeling AI content on its own.
 	IsAiGenerated *bool `json:"isAiGenerated,omitempty"`
 	// Complete sequence of posts in a Threads thread. The first item becomes the root post, subsequent items are chained as replies. When threadItems is provided, the top-level content field is used only for display and search purposes, it is NOT published. You must include your first post as threadItems[0].
-	ThreadItems []TwitterPlatformDataThreadItemsInner `json:"threadItems,omitempty"`
+	ThreadItems          []TwitterPlatformDataThreadItemsInner `json:"threadItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ThreadsPlatformData ThreadsPlatformData
 
 // NewThreadsPlatformData instantiates a new ThreadsPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -201,7 +204,36 @@ func (o ThreadsPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ThreadItems) {
 		toSerialize["threadItems"] = o.ThreadItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ThreadsPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varThreadsPlatformData := _ThreadsPlatformData{}
+
+	err = json.Unmarshal(data, &varThreadsPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ThreadsPlatformData(varThreadsPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "topic_tag")
+		delete(additionalProperties, "firstComment")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "threadItems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableThreadsPlatformData struct {

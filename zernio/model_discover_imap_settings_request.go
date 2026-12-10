@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &DiscoverImapSettingsRequest{}
 
 // DiscoverImapSettingsRequest struct for DiscoverImapSettingsRequest
 type DiscoverImapSettingsRequest struct {
-	Email string `json:"email"`
+	Email                string `json:"email"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DiscoverImapSettingsRequest DiscoverImapSettingsRequest
@@ -80,6 +80,11 @@ func (o DiscoverImapSettingsRequest) MarshalJSON() ([]byte, error) {
 func (o DiscoverImapSettingsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["email"] = o.Email
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *DiscoverImapSettingsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varDiscoverImapSettingsRequest := _DiscoverImapSettingsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDiscoverImapSettingsRequest)
+	err = json.Unmarshal(data, &varDiscoverImapSettingsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DiscoverImapSettingsRequest(varDiscoverImapSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

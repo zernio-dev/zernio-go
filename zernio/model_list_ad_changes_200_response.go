@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListAdChanges200Response{}
 type ListAdChanges200Response struct {
 	Changes []StagedAdChangeSummary `json:"changes"`
 	// Pass it as `cursor` to read the next page. Null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdChanges200Response ListAdChanges200Response
@@ -110,6 +110,11 @@ func (o ListAdChanges200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["changes"] = o.Changes
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ListAdChanges200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListAdChanges200Response := _ListAdChanges200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdChanges200Response)
+	err = json.Unmarshal(data, &varListAdChanges200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdChanges200Response(varListAdChanges200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "changes")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

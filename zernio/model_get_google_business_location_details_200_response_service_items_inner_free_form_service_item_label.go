@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseServiceItemsI
 
 // GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel struct for GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel
 type GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel struct {
-	DisplayName  *string `json:"displayName,omitempty"`
-	LanguageCode *string `json:"languageCode,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	LanguageCode         *string `json:"languageCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel
 
 // NewGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel instantiates a new GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServ
 	if !IsNil(o.LanguageCode) {
 		toSerialize["languageCode"] = o.LanguageCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel := _GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel(varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "languageCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerFreeFormServiceItemLabel struct {

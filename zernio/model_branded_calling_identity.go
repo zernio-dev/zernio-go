@@ -41,11 +41,14 @@ type BrandedCallingIdentity struct {
 	SubmittedAt     NullableTime                         `json:"submittedAt,omitempty"`
 	VerifiedAt      NullableTime                         `json:"verifiedAt,omitempty"`
 	// Verification lasts one year; Zernio resubmits 30 days before this date.
-	ExpiringAt NullableTime                   `json:"expiringAt,omitempty"`
-	Numbers    []BrandedCallingIdentityNumber `json:"numbers,omitempty"`
-	CreatedAt  NullableTime                   `json:"createdAt,omitempty"`
-	UpdatedAt  NullableTime                   `json:"updatedAt,omitempty"`
+	ExpiringAt           NullableTime                   `json:"expiringAt,omitempty"`
+	Numbers              []BrandedCallingIdentityNumber `json:"numbers,omitempty"`
+	CreatedAt            NullableTime                   `json:"createdAt,omitempty"`
+	UpdatedAt            NullableTime                   `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingIdentity BrandedCallingIdentity
 
 // NewBrandedCallingIdentity instantiates a new BrandedCallingIdentity object
 // This constructor will assign default values to properties that have it defined,
@@ -827,7 +830,51 @@ func (o BrandedCallingIdentity) ToMap() (map[string]interface{}, error) {
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingIdentity) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingIdentity := _BrandedCallingIdentity{}
+
+	err = json.Unmarshal(data, &varBrandedCallingIdentity)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingIdentity(varBrandedCallingIdentity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "enterpriseId")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "callReasons")
+		delete(additionalProperties, "callReasonsPreApproved")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "authorizer")
+		delete(additionalProperties, "references")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "rejectionReasons")
+		delete(additionalProperties, "reviewNote")
+		delete(additionalProperties, "reviewRequest")
+		delete(additionalProperties, "emailVerifiedAt")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "verifiedAt")
+		delete(additionalProperties, "expiringAt")
+		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingIdentity struct {

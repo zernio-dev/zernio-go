@@ -24,9 +24,12 @@ type ConnectTaboolaAdsCredentials200Response struct {
 	TaboolaAccountId *string `json:"taboolaAccountId,omitempty"`
 	AccountName      *string `json:"accountName,omitempty"`
 	// Whether the connection holds Backstage API credentials, so its campaign results sync into the ads analytics.
-	SyncsMetrics *bool   `json:"syncsMetrics,omitempty"`
-	RedirectUrl  *string `json:"redirectUrl,omitempty"`
+	SyncsMetrics         *bool   `json:"syncsMetrics,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectTaboolaAdsCredentials200Response ConnectTaboolaAdsCredentials200Response
 
 // NewConnectTaboolaAdsCredentials200Response instantiates a new ConnectTaboolaAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ConnectTaboolaAdsCredentials200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectTaboolaAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectTaboolaAdsCredentials200Response := _ConnectTaboolaAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectTaboolaAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectTaboolaAdsCredentials200Response(varConnectTaboolaAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "taboolaAccountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "syncsMetrics")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectTaboolaAdsCredentials200Response struct {

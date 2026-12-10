@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type AddAdKeywordsRequest struct {
 	AdSetId  string                              `json:"adSetId"`
 	Keywords []AddAdKeywordsRequestKeywordsInner `json:"keywords"`
 	// Add as ad-group-level negatives instead of positive keywords
-	Negative *bool `json:"negative,omitempty"`
+	Negative             *bool `json:"negative,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddAdKeywordsRequest AddAdKeywordsRequest
@@ -214,6 +214,11 @@ func (o AddAdKeywordsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Negative) {
 		toSerialize["negative"] = o.Negative
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -243,15 +248,24 @@ func (o *AddAdKeywordsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAddAdKeywordsRequest := _AddAdKeywordsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddAdKeywordsRequest)
+	err = json.Unmarshal(data, &varAddAdKeywordsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddAdKeywordsRequest(varAddAdKeywordsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "negative")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

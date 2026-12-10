@@ -93,181 +93,70 @@ func SearchTermStatusAsAdRuleFiltersInner(v *SearchTermStatus) AdRuleFiltersInne
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AdRuleFiltersInner) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into BlockedByANegative
-	err = newStrictDecoder(data).Decode(&dst.BlockedByANegative)
-	if err == nil {
-		jsonBlockedByANegative, _ := json.Marshal(dst.BlockedByANegative)
-		if string(jsonBlockedByANegative) == "{}" { // empty struct
-			dst.BlockedByANegative = nil
-		} else {
-			if err = validator.Validate(dst.BlockedByANegative); err != nil {
-				dst.BlockedByANegative = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.BlockedByANegative, validator.Validate),
+		fitVariant(data, &dst.BudgetLevel, validator.Validate),
+		fitVariant(data, &dst.ChannelType, validator.Validate),
+		fitVariant(data, &dst.DaysLive, validator.Validate),
+		fitVariant(data, &dst.DaysSinceChange, validator.Validate),
+		fitVariant(data, &dst.Ids, validator.Validate),
+		fitVariant(data, &dst.MatchType, validator.Validate),
+		fitVariant(data, &dst.NameOrGoal, validator.Validate),
+		fitVariant(data, &dst.SearchTermStatus, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.BlockedByANegative = nil
 	}
-
-	// try to unmarshal data into BudgetLevel
-	err = newStrictDecoder(data).Decode(&dst.BudgetLevel)
-	if err == nil {
-		jsonBudgetLevel, _ := json.Marshal(dst.BudgetLevel)
-		if string(jsonBudgetLevel) == "{}" { // empty struct
-			dst.BudgetLevel = nil
-		} else {
-			if err = validator.Validate(dst.BudgetLevel); err != nil {
-				dst.BudgetLevel = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.BudgetLevel = nil
 	}
-
-	// try to unmarshal data into ChannelType
-	err = newStrictDecoder(data).Decode(&dst.ChannelType)
-	if err == nil {
-		jsonChannelType, _ := json.Marshal(dst.ChannelType)
-		if string(jsonChannelType) == "{}" { // empty struct
-			dst.ChannelType = nil
-		} else {
-			if err = validator.Validate(dst.ChannelType); err != nil {
-				dst.ChannelType = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.ChannelType = nil
 	}
-
-	// try to unmarshal data into DaysLive
-	err = newStrictDecoder(data).Decode(&dst.DaysLive)
-	if err == nil {
-		jsonDaysLive, _ := json.Marshal(dst.DaysLive)
-		if string(jsonDaysLive) == "{}" { // empty struct
-			dst.DaysLive = nil
-		} else {
-			if err = validator.Validate(dst.DaysLive); err != nil {
-				dst.DaysLive = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.DaysLive = nil
 	}
-
-	// try to unmarshal data into DaysSinceChange
-	err = newStrictDecoder(data).Decode(&dst.DaysSinceChange)
-	if err == nil {
-		jsonDaysSinceChange, _ := json.Marshal(dst.DaysSinceChange)
-		if string(jsonDaysSinceChange) == "{}" { // empty struct
-			dst.DaysSinceChange = nil
-		} else {
-			if err = validator.Validate(dst.DaysSinceChange); err != nil {
-				dst.DaysSinceChange = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.DaysSinceChange = nil
 	}
-
-	// try to unmarshal data into Ids
-	err = newStrictDecoder(data).Decode(&dst.Ids)
-	if err == nil {
-		jsonIds, _ := json.Marshal(dst.Ids)
-		if string(jsonIds) == "{}" { // empty struct
-			dst.Ids = nil
-		} else {
-			if err = validator.Validate(dst.Ids); err != nil {
-				dst.Ids = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Ids = nil
 	}
-
-	// try to unmarshal data into MatchType
-	err = newStrictDecoder(data).Decode(&dst.MatchType)
-	if err == nil {
-		jsonMatchType, _ := json.Marshal(dst.MatchType)
-		if string(jsonMatchType) == "{}" { // empty struct
-			dst.MatchType = nil
-		} else {
-			if err = validator.Validate(dst.MatchType); err != nil {
-				dst.MatchType = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.MatchType = nil
 	}
-
-	// try to unmarshal data into NameOrGoal
-	err = newStrictDecoder(data).Decode(&dst.NameOrGoal)
-	if err == nil {
-		jsonNameOrGoal, _ := json.Marshal(dst.NameOrGoal)
-		if string(jsonNameOrGoal) == "{}" { // empty struct
-			dst.NameOrGoal = nil
-		} else {
-			if err = validator.Validate(dst.NameOrGoal); err != nil {
-				dst.NameOrGoal = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.NameOrGoal = nil
 	}
-
-	// try to unmarshal data into SearchTermStatus
-	err = newStrictDecoder(data).Decode(&dst.SearchTermStatus)
-	if err == nil {
-		jsonSearchTermStatus, _ := json.Marshal(dst.SearchTermStatus)
-		if string(jsonSearchTermStatus) == "{}" { // empty struct
-			dst.SearchTermStatus = nil
-		} else {
-			if err = validator.Validate(dst.SearchTermStatus); err != nil {
-				dst.SearchTermStatus = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SearchTermStatus = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.BlockedByANegative = nil
-		dst.BudgetLevel = nil
-		dst.ChannelType = nil
-		dst.DaysLive = nil
-		dst.DaysSinceChange = nil
-		dst.Ids = nil
-		dst.MatchType = nil
-		dst.NameOrGoal = nil
-		dst.SearchTermStatus = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AdRuleFiltersInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AdRuleFiltersInner)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

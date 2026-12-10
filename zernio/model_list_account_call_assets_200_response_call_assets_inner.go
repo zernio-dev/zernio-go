@@ -31,7 +31,10 @@ type ListAccountCallAssets200ResponseCallAssetsInner struct {
 	Status                    *string                         `json:"status,omitempty"`
 	AssetResourceName         *string                         `json:"assetResourceName,omitempty"`
 	CustomerAssetResourceName *string                         `json:"customerAssetResourceName,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListAccountCallAssets200ResponseCallAssetsInner ListAccountCallAssets200ResponseCallAssetsInner
 
 // NewListAccountCallAssets200ResponseCallAssetsInner instantiates a new ListAccountCallAssets200ResponseCallAssetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -375,7 +378,41 @@ func (o ListAccountCallAssets200ResponseCallAssetsInner) ToMap() (map[string]int
 	if !IsNil(o.CustomerAssetResourceName) {
 		toSerialize["customerAssetResourceName"] = o.CustomerAssetResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountCallAssets200ResponseCallAssetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAccountCallAssets200ResponseCallAssetsInner := _ListAccountCallAssets200ResponseCallAssetsInner{}
+
+	err = json.Unmarshal(data, &varListAccountCallAssets200ResponseCallAssetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountCallAssets200ResponseCallAssetsInner(varListAccountCallAssets200ResponseCallAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "conversionReportingState")
+		delete(additionalProperties, "conversionAction")
+		delete(additionalProperties, "adSchedule")
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "customerAssetResourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountCallAssets200ResponseCallAssetsInner struct {

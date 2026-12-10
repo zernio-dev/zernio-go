@@ -28,8 +28,11 @@ type CommentAutomationAudience struct {
 	// Instagram only. Send `followGate.message` with its button to EVERY commenter and deliver the real DM when they tap it, with no follow check at any point.  Cannot be combined with a `followerStatus` other than `any` or with `minFollowerCount` (400); `whenUnknown` is ignored. A PATCH that sends `audience` without this field clears it.
 	TapToUnlock *bool `json:"tapToUnlock,omitempty"`
 	// Instagram only. Send the follow gate DM (`followGate.message` with its confirm button) to commenters already known to follow too, instead of the real DM.  The tap re-checks the follow relationship live, as it does for unknown commenters, and delivers the real DM to a follower. A known non-follower still gets `followGate.notFollowingMessage` when set, and nothing otherwise.  Needs `followerStatus: follower` and `whenUnknown: verify`, and cannot be combined with `tapToUnlock` (400). A PATCH that sends `audience` without this field clears it.
-	GateEveryone *bool `json:"gateEveryone,omitempty"`
+	GateEveryone         *bool `json:"gateEveryone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommentAutomationAudience CommentAutomationAudience
 
 // NewCommentAutomationAudience instantiates a new CommentAutomationAudience object
 // This constructor will assign default values to properties that have it defined,
@@ -249,7 +252,37 @@ func (o CommentAutomationAudience) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.GateEveryone) {
 		toSerialize["gateEveryone"] = o.GateEveryone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommentAutomationAudience) UnmarshalJSON(data []byte) (err error) {
+	varCommentAutomationAudience := _CommentAutomationAudience{}
+
+	err = json.Unmarshal(data, &varCommentAutomationAudience)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommentAutomationAudience(varCommentAutomationAudience)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "followerStatus")
+		delete(additionalProperties, "minFollowerCount")
+		delete(additionalProperties, "whenUnknown")
+		delete(additionalProperties, "tapToUnlock")
+		delete(additionalProperties, "gateEveryone")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommentAutomationAudience struct {

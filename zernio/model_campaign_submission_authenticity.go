@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CampaignSubmissionAuthenticity{}
 
 // CampaignSubmissionAuthenticity 0 to 100, where 100 means the view pattern looks organic. Null until the post is scored.
 type CampaignSubmissionAuthenticity struct {
-	Score      int32           `json:"score"`
-	Confidence NullableFloat32 `json:"confidence"`
-	Reasons    []interface{}   `json:"reasons"`
+	Score                int32           `json:"score"`
+	Confidence           NullableFloat32 `json:"confidence"`
+	Reasons              []interface{}   `json:"reasons"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionAuthenticity CampaignSubmissionAuthenticity
@@ -136,6 +136,11 @@ func (o CampaignSubmissionAuthenticity) ToMap() (map[string]interface{}, error) 
 	toSerialize["score"] = o.Score
 	toSerialize["confidence"] = o.Confidence.Get()
 	toSerialize["reasons"] = o.Reasons
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *CampaignSubmissionAuthenticity) UnmarshalJSON(data []byte) (err error) 
 
 	varCampaignSubmissionAuthenticity := _CampaignSubmissionAuthenticity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionAuthenticity)
+	err = json.Unmarshal(data, &varCampaignSubmissionAuthenticity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionAuthenticity(varCampaignSubmissionAuthenticity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "reasons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

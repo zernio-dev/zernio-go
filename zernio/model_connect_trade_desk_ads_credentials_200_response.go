@@ -20,12 +20,15 @@ var _ MappedNullable = &ConnectTradeDeskAdsCredentials200Response{}
 
 // ConnectTradeDeskAdsCredentials200Response struct for ConnectTradeDeskAdsCredentials200Response
 type ConnectTradeDeskAdsCredentials200Response struct {
-	AccountId    *string `json:"accountId,omitempty"`
-	AdvertiserId *string `json:"advertiserId,omitempty"`
-	TrackerId    *string `json:"trackerId,omitempty"`
-	AccountName  *string `json:"accountName,omitempty"`
-	RedirectUrl  *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdvertiserId         *string `json:"advertiserId,omitempty"`
+	TrackerId            *string `json:"trackerId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectTradeDeskAdsCredentials200Response ConnectTradeDeskAdsCredentials200Response
 
 // NewConnectTradeDeskAdsCredentials200Response instantiates a new ConnectTradeDeskAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ConnectTradeDeskAdsCredentials200Response) ToMap() (map[string]interface
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectTradeDeskAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectTradeDeskAdsCredentials200Response := _ConnectTradeDeskAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectTradeDeskAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectTradeDeskAdsCredentials200Response(varConnectTradeDeskAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "advertiserId")
+		delete(additionalProperties, "trackerId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectTradeDeskAdsCredentials200Response struct {

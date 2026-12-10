@@ -27,8 +27,11 @@ type BoostPostRequestPromotedObject struct {
 	// Meta only. Pixel custom event name as it appears in Events Manager; requires customEventType OTHER.
 	CustomEventStr *string `json:"customEventStr,omitempty"`
 	// Meta only. Custom Conversion to optimize against, instead of pixelId + customEventType.
-	CustomConversionId *string `json:"customConversionId,omitempty"`
+	CustomConversionId   *string `json:"customConversionId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPostRequestPromotedObject BoostPostRequestPromotedObject
 
 // NewBoostPostRequestPromotedObject instantiates a new BoostPostRequestPromotedObject object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o BoostPostRequestPromotedObject) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.CustomConversionId) {
 		toSerialize["customConversionId"] = o.CustomConversionId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPostRequestPromotedObject) UnmarshalJSON(data []byte) (err error) {
+	varBoostPostRequestPromotedObject := _BoostPostRequestPromotedObject{}
+
+	err = json.Unmarshal(data, &varBoostPostRequestPromotedObject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPostRequestPromotedObject(varBoostPostRequestPromotedObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "customEventType")
+		delete(additionalProperties, "customEventStr")
+		delete(additionalProperties, "customConversionId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPostRequestPromotedObject struct {

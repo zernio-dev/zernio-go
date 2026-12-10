@@ -24,10 +24,13 @@ type CreateAdCampaign200Response struct {
 	ValidateOnly *bool   `json:"validateOnly,omitempty"`
 	AdAccountId  *string `json:"adAccountId,omitempty"`
 	// Empty because no campaign was created.
-	CampaignId *string `json:"campaignId,omitempty"`
-	Objective  *string `json:"objective,omitempty"`
-	Status     *string `json:"status,omitempty"`
+	CampaignId           *string `json:"campaignId,omitempty"`
+	Objective            *string `json:"objective,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateAdCampaign200Response CreateAdCampaign200Response
 
 // NewCreateAdCampaign200Response instantiates a new CreateAdCampaign200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o CreateAdCampaign200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateAdCampaign200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateAdCampaign200Response := _CreateAdCampaign200Response{}
+
+	err = json.Unmarshal(data, &varCreateAdCampaign200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAdCampaign200Response(varCreateAdCampaign200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "objective")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateAdCampaign200Response struct {

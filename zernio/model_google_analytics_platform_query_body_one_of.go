@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -45,7 +44,8 @@ type GoogleAnalyticsPlatformQueryBodyOneOf struct {
 	// ISO 4217 code for money metrics.
 	CurrencyCode *string `json:"currencyCode,omitempty"`
 	// The pagination.nextCursor of the previous page, unchanged.
-	Cursor *string `json:"cursor,omitempty"`
+	Cursor               *string `json:"cursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAnalyticsPlatformQueryBodyOneOf GoogleAnalyticsPlatformQueryBodyOneOf
@@ -474,6 +474,11 @@ func (o GoogleAnalyticsPlatformQueryBodyOneOf) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Cursor) {
 		toSerialize["cursor"] = o.Cursor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -503,15 +508,31 @@ func (o *GoogleAnalyticsPlatformQueryBodyOneOf) UnmarshalJSON(data []byte) (err 
 
 	varGoogleAnalyticsPlatformQueryBodyOneOf := _GoogleAnalyticsPlatformQueryBodyOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAnalyticsPlatformQueryBodyOneOf)
+	err = json.Unmarshal(data, &varGoogleAnalyticsPlatformQueryBodyOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAnalyticsPlatformQueryBodyOneOf(varGoogleAnalyticsPlatformQueryBodyOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reportType")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "dimensionFilter")
+		delete(additionalProperties, "metricFilter")
+		delete(additionalProperties, "orderBys")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "dateRanges")
+		delete(additionalProperties, "keepEmptyRows")
+		delete(additionalProperties, "currencyCode")
+		delete(additionalProperties, "cursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

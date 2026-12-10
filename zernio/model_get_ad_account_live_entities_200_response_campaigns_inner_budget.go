@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdAccountLiveEntities200ResponseCampaignsInnerBudget{
 
 // GetAdAccountLiveEntities200ResponseCampaignsInnerBudget The campaign budget, same shape as the synced rows. Null when the budget lives on the ad sets.
 type GetAdAccountLiveEntities200ResponseCampaignsInnerBudget struct {
-	Amount *float32 `json:"amount,omitempty"`
-	Type   *string  `json:"type,omitempty"`
+	Amount               *float32 `json:"amount,omitempty"`
+	Type                 *string  `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountLiveEntities200ResponseCampaignsInnerBudget GetAdAccountLiveEntities200ResponseCampaignsInnerBudget
 
 // NewGetAdAccountLiveEntities200ResponseCampaignsInnerBudget instantiates a new GetAdAccountLiveEntities200ResponseCampaignsInnerBudget object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdAccountLiveEntities200ResponseCampaignsInnerBudget) ToMap() (map[st
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountLiveEntities200ResponseCampaignsInnerBudget) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountLiveEntities200ResponseCampaignsInnerBudget := _GetAdAccountLiveEntities200ResponseCampaignsInnerBudget{}
+
+	err = json.Unmarshal(data, &varGetAdAccountLiveEntities200ResponseCampaignsInnerBudget)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountLiveEntities200ResponseCampaignsInnerBudget(varGetAdAccountLiveEntities200ResponseCampaignsInnerBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountLiveEntities200ResponseCampaignsInnerBudget struct {

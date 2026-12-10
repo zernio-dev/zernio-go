@@ -20,14 +20,17 @@ var _ MappedNullable = &CommerceLocationAddress{}
 
 // CommerceLocationAddress struct for CommerceLocationAddress
 type CommerceLocationAddress struct {
-	Line1       NullableString `json:"line1,omitempty"`
-	Line2       NullableString `json:"line2,omitempty"`
-	City        NullableString `json:"city,omitempty"`
-	Region      NullableString `json:"region,omitempty"`
-	PostalCode  NullableString `json:"postalCode,omitempty"`
-	CountryCode NullableString `json:"countryCode,omitempty"`
-	Phone       NullableString `json:"phone,omitempty"`
+	Line1                NullableString `json:"line1,omitempty"`
+	Line2                NullableString `json:"line2,omitempty"`
+	City                 NullableString `json:"city,omitempty"`
+	Region               NullableString `json:"region,omitempty"`
+	PostalCode           NullableString `json:"postalCode,omitempty"`
+	CountryCode          NullableString `json:"countryCode,omitempty"`
+	Phone                NullableString `json:"phone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceLocationAddress CommerceLocationAddress
 
 // NewCommerceLocationAddress instantiates a new CommerceLocationAddress object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,39 @@ func (o CommerceLocationAddress) ToMap() (map[string]interface{}, error) {
 	if o.Phone.IsSet() {
 		toSerialize["phone"] = o.Phone.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceLocationAddress) UnmarshalJSON(data []byte) (err error) {
+	varCommerceLocationAddress := _CommerceLocationAddress{}
+
+	err = json.Unmarshal(data, &varCommerceLocationAddress)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceLocationAddress(varCommerceLocationAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceLocationAddress struct {

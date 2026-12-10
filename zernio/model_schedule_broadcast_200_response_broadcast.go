@@ -21,10 +21,13 @@ var _ MappedNullable = &ScheduleBroadcast200ResponseBroadcast{}
 
 // ScheduleBroadcast200ResponseBroadcast struct for ScheduleBroadcast200ResponseBroadcast
 type ScheduleBroadcast200ResponseBroadcast struct {
-	Id          *string    `json:"id,omitempty"`
-	Status      *string    `json:"status,omitempty"`
-	ScheduledAt *time.Time `json:"scheduledAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	ScheduledAt          *time.Time `json:"scheduledAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ScheduleBroadcast200ResponseBroadcast ScheduleBroadcast200ResponseBroadcast
 
 // NewScheduleBroadcast200ResponseBroadcast instantiates a new ScheduleBroadcast200ResponseBroadcast object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ScheduleBroadcast200ResponseBroadcast) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ScheduledAt) {
 		toSerialize["scheduledAt"] = o.ScheduledAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ScheduleBroadcast200ResponseBroadcast) UnmarshalJSON(data []byte) (err error) {
+	varScheduleBroadcast200ResponseBroadcast := _ScheduleBroadcast200ResponseBroadcast{}
+
+	err = json.Unmarshal(data, &varScheduleBroadcast200ResponseBroadcast)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ScheduleBroadcast200ResponseBroadcast(varScheduleBroadcast200ResponseBroadcast)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "scheduledAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableScheduleBroadcast200ResponseBroadcast struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,6 +34,7 @@ type UpdateAdConversionDestinationRequest struct {
 	ViewThroughAttributionWindowSize *int32                                     `json:"viewThroughAttributionWindowSize,omitempty"`
 	ValueType                        *string                                    `json:"valueType,omitempty"`
 	Value                            *UpdateAdConversionDestinationRequestValue `json:"value,omitempty"`
+	AdditionalProperties             map[string]interface{}
 }
 
 type _UpdateAdConversionDestinationRequest UpdateAdConversionDestinationRequest
@@ -363,6 +363,11 @@ func (o UpdateAdConversionDestinationRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -391,15 +396,28 @@ func (o *UpdateAdConversionDestinationRequest) UnmarshalJSON(data []byte) (err e
 
 	varUpdateAdConversionDestinationRequest := _UpdateAdConversionDestinationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdConversionDestinationRequest)
+	err = json.Unmarshal(data, &varUpdateAdConversionDestinationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdConversionDestinationRequest(varUpdateAdConversionDestinationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "attributionType")
+		delete(additionalProperties, "postClickAttributionWindowSize")
+		delete(additionalProperties, "viewThroughAttributionWindowSize")
+		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

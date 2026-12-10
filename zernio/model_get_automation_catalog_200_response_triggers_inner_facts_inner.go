@@ -20,10 +20,13 @@ var _ MappedNullable = &GetAutomationCatalog200ResponseTriggersInnerFactsInner{}
 
 // GetAutomationCatalog200ResponseTriggersInnerFactsInner struct for GetAutomationCatalog200ResponseTriggersInnerFactsInner
 type GetAutomationCatalog200ResponseTriggersInnerFactsInner struct {
-	Name        *string `json:"name,omitempty"`
-	Type        *string `json:"type,omitempty"`
-	Description *string `json:"description,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAutomationCatalog200ResponseTriggersInnerFactsInner GetAutomationCatalog200ResponseTriggersInnerFactsInner
 
 // NewGetAutomationCatalog200ResponseTriggersInnerFactsInner instantiates a new GetAutomationCatalog200ResponseTriggersInnerFactsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetAutomationCatalog200ResponseTriggersInnerFactsInner) ToMap() (map[str
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAutomationCatalog200ResponseTriggersInnerFactsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAutomationCatalog200ResponseTriggersInnerFactsInner := _GetAutomationCatalog200ResponseTriggersInnerFactsInner{}
+
+	err = json.Unmarshal(data, &varGetAutomationCatalog200ResponseTriggersInnerFactsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAutomationCatalog200ResponseTriggersInnerFactsInner(varGetAutomationCatalog200ResponseTriggersInnerFactsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAutomationCatalog200ResponseTriggersInnerFactsInner struct {

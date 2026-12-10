@@ -20,9 +20,12 @@ var _ MappedNullable = &InlineObject8{}
 
 // InlineObject8 struct for InlineObject8
 type InlineObject8 struct {
-	Error   *string               `json:"error,omitempty"`
-	Details *InlineObject8Details `json:"details,omitempty"`
+	Error                *string               `json:"error,omitempty"`
+	Details              *InlineObject8Details `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject8 InlineObject8
 
 // NewInlineObject8 instantiates a new InlineObject8 object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o InlineObject8) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject8) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject8 := _InlineObject8{}
+
+	err = json.Unmarshal(data, &varInlineObject8)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject8(varInlineObject8)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject8 struct {

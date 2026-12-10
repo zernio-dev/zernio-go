@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,10 +30,11 @@ type CreateStandaloneAdRequestCreativesInner struct {
 	// Link description for this ad (link_data.description; video creatives: video_data.link_description). Falls back to the top-level `description`; when both are omitted Meta scrapes the destination URL's OG description.
 	Description *string `json:"description,omitempty"`
 	// Image creative. Mutually exclusive with `video`.
-	ImageUrl     *string                                       `json:"imageUrl,omitempty"`
-	Video        *CreateStandaloneAdRequestCreativesInnerVideo `json:"video,omitempty"`
-	LinkUrl      string                                        `json:"linkUrl"`
-	CallToAction string                                        `json:"callToAction"`
+	ImageUrl             *string                                       `json:"imageUrl,omitempty"`
+	Video                *CreateStandaloneAdRequestCreativesInnerVideo `json:"video,omitempty"`
+	LinkUrl              string                                        `json:"linkUrl"`
+	CallToAction         string                                        `json:"callToAction"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestCreativesInner CreateStandaloneAdRequestCreativesInner
@@ -345,6 +345,11 @@ func (o CreateStandaloneAdRequestCreativesInner) ToMap() (map[string]interface{}
 	}
 	toSerialize["linkUrl"] = o.LinkUrl
 	toSerialize["callToAction"] = o.CallToAction
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -375,15 +380,28 @@ func (o *CreateStandaloneAdRequestCreativesInner) UnmarshalJSON(data []byte) (er
 
 	varCreateStandaloneAdRequestCreativesInner := _CreateStandaloneAdRequestCreativesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestCreativesInner)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestCreativesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestCreativesInner(varCreateStandaloneAdRequestCreativesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "callToAction")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

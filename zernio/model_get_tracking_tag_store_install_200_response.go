@@ -20,9 +20,12 @@ var _ MappedNullable = &GetTrackingTagStoreInstall200Response{}
 
 // GetTrackingTagStoreInstall200Response struct for GetTrackingTagStoreInstall200Response
 type GetTrackingTagStoreInstall200Response struct {
-	Platform *string                                       `json:"platform,omitempty"`
-	Install  *GetTrackingTagStoreInstall200ResponseInstall `json:"install,omitempty"`
+	Platform             *string                                       `json:"platform,omitempty"`
+	Install              *GetTrackingTagStoreInstall200ResponseInstall `json:"install,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTrackingTagStoreInstall200Response GetTrackingTagStoreInstall200Response
 
 // NewGetTrackingTagStoreInstall200Response instantiates a new GetTrackingTagStoreInstall200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetTrackingTagStoreInstall200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Install) {
 		toSerialize["install"] = o.Install
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTrackingTagStoreInstall200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTrackingTagStoreInstall200Response := _GetTrackingTagStoreInstall200Response{}
+
+	err = json.Unmarshal(data, &varGetTrackingTagStoreInstall200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTrackingTagStoreInstall200Response(varGetTrackingTagStoreInstall200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "install")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTrackingTagStoreInstall200Response struct {

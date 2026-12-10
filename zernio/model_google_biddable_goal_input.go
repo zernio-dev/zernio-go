@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type GoogleBiddableGoalInput struct {
 	// Google ConversionActionCategory, e.g. PURCHASE, SIGNUP, SUBMIT_LEAD_FORM
 	Category string `json:"category" validate:"regexp=^[A-Z][A-Z0-9_]*$"`
 	// Google ConversionOrigin, e.g. WEBSITE, APP, CALL_FROM_ADS, STORE, GOOGLE_HOSTED
-	Origin   string `json:"origin" validate:"regexp=^[A-Z][A-Z0-9_]*$"`
-	Biddable bool   `json:"biddable"`
+	Origin               string `json:"origin" validate:"regexp=^[A-Z][A-Z0-9_]*$"`
+	Biddable             bool   `json:"biddable"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleBiddableGoalInput GoogleBiddableGoalInput
@@ -136,6 +136,11 @@ func (o GoogleBiddableGoalInput) ToMap() (map[string]interface{}, error) {
 	toSerialize["category"] = o.Category
 	toSerialize["origin"] = o.Origin
 	toSerialize["biddable"] = o.Biddable
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GoogleBiddableGoalInput) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleBiddableGoalInput := _GoogleBiddableGoalInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleBiddableGoalInput)
+	err = json.Unmarshal(data, &varGoogleBiddableGoalInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleBiddableGoalInput(varGoogleBiddableGoalInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "origin")
+		delete(additionalProperties, "biddable")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

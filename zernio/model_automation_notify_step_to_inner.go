@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type AutomationNotifyStepToInner struct {
 	// An address, sent from a connected Gmail, Outlook or IMAP mailbox.
 	To *string `json:"to,omitempty"`
 	// A channel of a connected Slack account.
-	ChannelId *string `json:"channelId,omitempty"`
+	ChannelId            *string `json:"channelId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationNotifyStepToInner AutomationNotifyStepToInner
@@ -154,6 +154,11 @@ func (o AutomationNotifyStepToInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ChannelId) {
 		toSerialize["channelId"] = o.ChannelId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *AutomationNotifyStepToInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationNotifyStepToInner := _AutomationNotifyStepToInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationNotifyStepToInner)
+	err = json.Unmarshal(data, &varAutomationNotifyStepToInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationNotifyStepToInner(varAutomationNotifyStepToInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "channelId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

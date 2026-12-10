@@ -20,11 +20,14 @@ var _ MappedNullable = &SearchTweets200ResponseMeta{}
 
 // SearchTweets200ResponseMeta struct for SearchTweets200ResponseMeta
 type SearchTweets200ResponseMeta struct {
-	ResultCount *int32         `json:"resultCount,omitempty"`
-	NewestId    NullableString `json:"newestId,omitempty"`
-	OldestId    NullableString `json:"oldestId,omitempty"`
-	Platform    *string        `json:"platform,omitempty"`
+	ResultCount          *int32         `json:"resultCount,omitempty"`
+	NewestId             NullableString `json:"newestId,omitempty"`
+	OldestId             NullableString `json:"oldestId,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchTweets200ResponseMeta SearchTweets200ResponseMeta
 
 // NewSearchTweets200ResponseMeta instantiates a new SearchTweets200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -215,7 +218,36 @@ func (o SearchTweets200ResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchTweets200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varSearchTweets200ResponseMeta := _SearchTweets200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varSearchTweets200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchTweets200ResponseMeta(varSearchTweets200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resultCount")
+		delete(additionalProperties, "newestId")
+		delete(additionalProperties, "oldestId")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchTweets200ResponseMeta struct {

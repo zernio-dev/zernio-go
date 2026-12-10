@@ -23,10 +23,13 @@ type GetGoogleBusinessAttributes200ResponseAttributesInner struct {
 	// Attribute identifier (e.g. has_delivery)
 	Name *string `json:"name,omitempty"`
 	// Value type (BOOL, ENUM, URL, REPEATED_ENUM)
-	ValueType         *string                                                                 `json:"valueType,omitempty"`
-	Values            []interface{}                                                           `json:"values,omitempty"`
-	RepeatedEnumValue *GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue `json:"repeatedEnumValue,omitempty"`
+	ValueType            *string                                                                 `json:"valueType,omitempty"`
+	Values               []interface{}                                                           `json:"values,omitempty"`
+	RepeatedEnumValue    *GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue `json:"repeatedEnumValue,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessAttributes200ResponseAttributesInner GetGoogleBusinessAttributes200ResponseAttributesInner
 
 // NewGetGoogleBusinessAttributes200ResponseAttributesInner instantiates a new GetGoogleBusinessAttributes200ResponseAttributesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetGoogleBusinessAttributes200ResponseAttributesInner) ToMap() (map[stri
 	if !IsNil(o.RepeatedEnumValue) {
 		toSerialize["repeatedEnumValue"] = o.RepeatedEnumValue
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessAttributes200ResponseAttributesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessAttributes200ResponseAttributesInner := _GetGoogleBusinessAttributes200ResponseAttributesInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessAttributes200ResponseAttributesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessAttributes200ResponseAttributesInner(varGetGoogleBusinessAttributes200ResponseAttributesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "repeatedEnumValue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessAttributes200ResponseAttributesInner struct {

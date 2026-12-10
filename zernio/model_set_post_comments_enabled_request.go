@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SetPostCommentsEnabledRequest struct {
 	// Which Instagram account's copy to change when the post was published to several Instagram accounts. Required in that case.
 	AccountId *string `json:"accountId,omitempty"`
 	// true turns comments on, false turns them off.
-	Enabled bool `json:"enabled"`
+	Enabled              bool `json:"enabled"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetPostCommentsEnabledRequest SetPostCommentsEnabledRequest
@@ -146,6 +146,11 @@ func (o SetPostCommentsEnabledRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["accountId"] = o.AccountId
 	}
 	toSerialize["enabled"] = o.Enabled
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *SetPostCommentsEnabledRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetPostCommentsEnabledRequest := _SetPostCommentsEnabledRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetPostCommentsEnabledRequest)
+	err = json.Unmarshal(data, &varSetPostCommentsEnabledRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetPostCommentsEnabledRequest(varSetPostCommentsEnabledRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "enabled")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

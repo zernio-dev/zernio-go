@@ -34,8 +34,11 @@ type ListWhatsAppFlowResponses200ResponseResponsesInner struct {
 	// Raw response_json string
 	Raw NullableString `json:"raw,omitempty"`
 	// True when this team does not retain content, so the content fields of this row are null. Identifiers and metadata stay.
-	ContentNotRetained *bool `json:"contentNotRetained,omitempty"`
+	ContentNotRetained   *bool `json:"contentNotRetained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppFlowResponses200ResponseResponsesInner ListWhatsAppFlowResponses200ResponseResponsesInner
 
 // NewListWhatsAppFlowResponses200ResponseResponsesInner instantiates a new ListWhatsAppFlowResponses200ResponseResponsesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -435,7 +438,41 @@ func (o ListWhatsAppFlowResponses200ResponseResponsesInner) ToMap() (map[string]
 	if !IsNil(o.ContentNotRetained) {
 		toSerialize["contentNotRetained"] = o.ContentNotRetained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppFlowResponses200ResponseResponsesInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppFlowResponses200ResponseResponsesInner := _ListWhatsAppFlowResponses200ResponseResponsesInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppFlowResponses200ResponseResponsesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppFlowResponses200ResponseResponsesInner(varListWhatsAppFlowResponses200ResponseResponsesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "receivedAt")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "senderName")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "flowToken")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "raw")
+		delete(additionalProperties, "contentNotRetained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppFlowResponses200ResponseResponsesInner struct {

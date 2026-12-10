@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,7 +31,8 @@ type CreatorPortalParticipantEarnings struct {
 	PayingCents int32 `json:"payingCents"`
 	PaidCents   int32 `json:"paidCents"`
 	// When the next held amount becomes payable.
-	NextReleaseAt NullableTime `json:"nextReleaseAt"`
+	NextReleaseAt        NullableTime `json:"nextReleaseAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalParticipantEarnings CreatorPortalParticipantEarnings
@@ -222,6 +222,11 @@ func (o CreatorPortalParticipantEarnings) ToMap() (map[string]interface{}, error
 	toSerialize["payingCents"] = o.PayingCents
 	toSerialize["paidCents"] = o.PaidCents
 	toSerialize["nextReleaseAt"] = o.NextReleaseAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,25 @@ func (o *CreatorPortalParticipantEarnings) UnmarshalJSON(data []byte) (err error
 
 	varCreatorPortalParticipantEarnings := _CreatorPortalParticipantEarnings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalParticipantEarnings)
+	err = json.Unmarshal(data, &varCreatorPortalParticipantEarnings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalParticipantEarnings(varCreatorPortalParticipantEarnings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accruingCents")
+		delete(additionalProperties, "owedCents")
+		delete(additionalProperties, "payableCents")
+		delete(additionalProperties, "payingCents")
+		delete(additionalProperties, "paidCents")
+		delete(additionalProperties, "nextReleaseAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

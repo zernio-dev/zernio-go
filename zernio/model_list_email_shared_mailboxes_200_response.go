@@ -20,8 +20,11 @@ var _ MappedNullable = &ListEmailSharedMailboxes200Response{}
 
 // ListEmailSharedMailboxes200Response struct for ListEmailSharedMailboxes200Response
 type ListEmailSharedMailboxes200Response struct {
-	Data []EmailSharedMailbox `json:"data,omitempty"`
+	Data                 []EmailSharedMailbox `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEmailSharedMailboxes200Response ListEmailSharedMailboxes200Response
 
 // NewListEmailSharedMailboxes200Response instantiates a new ListEmailSharedMailboxes200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListEmailSharedMailboxes200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEmailSharedMailboxes200Response) UnmarshalJSON(data []byte) (err error) {
+	varListEmailSharedMailboxes200Response := _ListEmailSharedMailboxes200Response{}
+
+	err = json.Unmarshal(data, &varListEmailSharedMailboxes200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEmailSharedMailboxes200Response(varListEmailSharedMailboxes200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEmailSharedMailboxes200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type GoogleCallAsset struct {
 	// Conversion action resource name that counts calls from this asset. Required when conversionReportingState is USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, and only allowed then.
 	ConversionAction *string `json:"conversionAction,omitempty" validate:"regexp=^customers\\/\\\\d+\\/conversionActions\\/\\\\d+$"`
 	// When the call asset can show. It shows at all times when omitted.
-	AdSchedule []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
+	AdSchedule           []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleCallAsset GoogleCallAsset
@@ -220,6 +220,11 @@ func (o GoogleCallAsset) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdSchedule) {
 		toSerialize["adSchedule"] = o.AdSchedule
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *GoogleCallAsset) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleCallAsset := _GoogleCallAsset{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleCallAsset)
+	err = json.Unmarshal(data, &varGoogleCallAsset)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleCallAsset(varGoogleCallAsset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "conversionReportingState")
+		delete(additionalProperties, "conversionAction")
+		delete(additionalProperties, "adSchedule")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

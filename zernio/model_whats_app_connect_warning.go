@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WhatsAppConnectWarning{}
 
 // WhatsAppConnectWarning Present when the number is live on another app (Meta reports it CONNECTED on the Cloud API, or another app is subscribed on its WABA). The number is connected; show the message to the user.
 type WhatsAppConnectWarning struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code                 string `json:"code"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppConnectWarning WhatsAppConnectWarning
@@ -107,6 +107,11 @@ func (o WhatsAppConnectWarning) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WhatsAppConnectWarning) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppConnectWarning := _WhatsAppConnectWarning{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppConnectWarning)
+	err = json.Unmarshal(data, &varWhatsAppConnectWarning)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppConnectWarning(varWhatsAppConnectWarning)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

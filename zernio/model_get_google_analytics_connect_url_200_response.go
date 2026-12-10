@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GetGoogleAnalyticsConnectUrl200Response struct {
 	// Google URL to open in the user agent.
 	AuthUrl string `json:"authUrl"`
 	// Authenticated, expiring OAuth state handled by the callback.
-	State string `json:"state"`
+	State                string `json:"state"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetGoogleAnalyticsConnectUrl200Response GetGoogleAnalyticsConnectUrl200Response
@@ -109,6 +109,11 @@ func (o GetGoogleAnalyticsConnectUrl200Response) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["authUrl"] = o.AuthUrl
 	toSerialize["state"] = o.State
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *GetGoogleAnalyticsConnectUrl200Response) UnmarshalJSON(data []byte) (er
 
 	varGetGoogleAnalyticsConnectUrl200Response := _GetGoogleAnalyticsConnectUrl200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetGoogleAnalyticsConnectUrl200Response)
+	err = json.Unmarshal(data, &varGetGoogleAnalyticsConnectUrl200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetGoogleAnalyticsConnectUrl200Response(varGetGoogleAnalyticsConnectUrl200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authUrl")
+		delete(additionalProperties, "state")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

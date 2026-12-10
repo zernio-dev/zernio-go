@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,10 +28,11 @@ type InstagramBusinessDiscoveryProfile struct {
 	Biography NullableString `json:"biography,omitempty"`
 	Website   NullableString `json:"website,omitempty"`
 	// Temporary CDN URL; download it rather than storing the link.
-	ProfilePictureUrl NullableString `json:"profilePictureUrl,omitempty"`
-	FollowersCount    NullableInt32  `json:"followersCount,omitempty"`
-	FollowsCount      NullableInt32  `json:"followsCount,omitempty"`
-	MediaCount        NullableInt32  `json:"mediaCount,omitempty"`
+	ProfilePictureUrl    NullableString `json:"profilePictureUrl,omitempty"`
+	FollowersCount       NullableInt32  `json:"followersCount,omitempty"`
+	FollowsCount         NullableInt32  `json:"followsCount,omitempty"`
+	MediaCount           NullableInt32  `json:"mediaCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramBusinessDiscoveryProfile InstagramBusinessDiscoveryProfile
@@ -438,6 +438,11 @@ func (o InstagramBusinessDiscoveryProfile) ToMap() (map[string]interface{}, erro
 	if o.MediaCount.IsSet() {
 		toSerialize["mediaCount"] = o.MediaCount.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -466,15 +471,28 @@ func (o *InstagramBusinessDiscoveryProfile) UnmarshalJSON(data []byte) (err erro
 
 	varInstagramBusinessDiscoveryProfile := _InstagramBusinessDiscoveryProfile{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramBusinessDiscoveryProfile)
+	err = json.Unmarshal(data, &varInstagramBusinessDiscoveryProfile)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramBusinessDiscoveryProfile(varInstagramBusinessDiscoveryProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "biography")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "profilePictureUrl")
+		delete(additionalProperties, "followersCount")
+		delete(additionalProperties, "followsCount")
+		delete(additionalProperties, "mediaCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

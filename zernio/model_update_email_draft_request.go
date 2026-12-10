@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type UpdateEmailDraftRequest struct {
 	Html        *string                `json:"html,omitempty"`
 	Attachments []EmailAttachmentInput `json:"attachments,omitempty"`
 	// Swaps the Zernio signature block in the new `html` or `text` for this signature, so switching never stacks two; `null` removes it. Needs `html` or `text` in the same request.
-	SignatureId NullableString `json:"signatureId,omitempty"`
+	SignatureId          NullableString `json:"signatureId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateEmailDraftRequest UpdateEmailDraftRequest
@@ -417,6 +417,11 @@ func (o UpdateEmailDraftRequest) ToMap() (map[string]interface{}, error) {
 	if o.SignatureId.IsSet() {
 		toSerialize["signatureId"] = o.SignatureId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -444,15 +449,29 @@ func (o *UpdateEmailDraftRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateEmailDraftRequest := _UpdateEmailDraftRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateEmailDraftRequest)
+	err = json.Unmarshal(data, &varUpdateEmailDraftRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateEmailDraftRequest(varUpdateEmailDraftRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "cc")
+		delete(additionalProperties, "bcc")
+		delete(additionalProperties, "replyTo")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "signatureId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

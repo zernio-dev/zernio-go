@@ -38,9 +38,12 @@ type BrandedCallingEnterprise struct {
 	PhysicalAddress     *BrandedCallingAddress `json:"physicalAddress,omitempty"`
 	BillingAddress      *BrandedCallingAddress `json:"billingAddress,omitempty"`
 	// True once the business exists at the carrier (happens when its first identity passes review).
-	Registered *bool        `json:"registered,omitempty"`
-	CreatedAt  NullableTime `json:"createdAt,omitempty"`
+	Registered           *bool        `json:"registered,omitempty"`
+	CreatedAt            NullableTime `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BrandedCallingEnterprise BrandedCallingEnterprise
 
 // NewBrandedCallingEnterprise instantiates a new BrandedCallingEnterprise object
 // This constructor will assign default values to properties that have it defined,
@@ -675,7 +678,49 @@ func (o BrandedCallingEnterprise) ToMap() (map[string]interface{}, error) {
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BrandedCallingEnterprise) UnmarshalJSON(data []byte) (err error) {
+	varBrandedCallingEnterprise := _BrandedCallingEnterprise{}
+
+	err = json.Unmarshal(data, &varBrandedCallingEnterprise)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BrandedCallingEnterprise(varBrandedCallingEnterprise)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "doingBusinessAs")
+		delete(additionalProperties, "organizationType")
+		delete(additionalProperties, "organizationLegalType")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "jurisdictionOfIncorporation")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "feinLast4")
+		delete(additionalProperties, "industry")
+		delete(additionalProperties, "numberOfEmployees")
+		delete(additionalProperties, "organizationContact")
+		delete(additionalProperties, "billingContact")
+		delete(additionalProperties, "physicalAddress")
+		delete(additionalProperties, "billingAddress")
+		delete(additionalProperties, "registered")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBrandedCallingEnterprise struct {

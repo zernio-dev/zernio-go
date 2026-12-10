@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CreateBlogRequest{}
 type CreateBlogRequest struct {
 	Title string `json:"title"`
 	// URL slug. Generated from the title when omitted.
-	Handle *string `json:"handle,omitempty"`
+	Handle               *string `json:"handle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateBlogRequest CreateBlogRequest
@@ -117,6 +117,11 @@ func (o CreateBlogRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Handle) {
 		toSerialize["handle"] = o.Handle
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *CreateBlogRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateBlogRequest := _CreateBlogRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateBlogRequest)
+	err = json.Unmarshal(data, &varCreateBlogRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateBlogRequest(varCreateBlogRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

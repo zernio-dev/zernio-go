@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type ConnectCustomDomainRecordsInner struct {
 	// The full record name.
 	Name string `json:"name"`
 	// The name relative to `zone`, what most DNS providers ask for.
-	Host  string `json:"host"`
-	Value string `json:"value"`
+	Host                 string `json:"host"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectCustomDomainRecordsInner ConnectCustomDomainRecordsInner
@@ -163,6 +163,11 @@ func (o ConnectCustomDomainRecordsInner) ToMap() (map[string]interface{}, error)
 	toSerialize["name"] = o.Name
 	toSerialize["host"] = o.Host
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *ConnectCustomDomainRecordsInner) UnmarshalJSON(data []byte) (err error)
 
 	varConnectCustomDomainRecordsInner := _ConnectCustomDomainRecordsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectCustomDomainRecordsInner)
+	err = json.Unmarshal(data, &varConnectCustomDomainRecordsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectCustomDomainRecordsInner(varConnectCustomDomainRecordsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "host")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

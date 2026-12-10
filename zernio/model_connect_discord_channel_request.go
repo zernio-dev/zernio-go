@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type ConnectDiscordChannelRequest struct {
 	// Profile to connect the channel to
 	ProfileId string `json:"profileId"`
 	// channelIds only: a URL to return in `redirect_url`, with `connected`, `profileId`, `accountId` and `accountIds` appended.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectDiscordChannelRequest ConnectDiscordChannelRequest
@@ -220,6 +220,11 @@ func (o ConnectDiscordChannelRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *ConnectDiscordChannelRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varConnectDiscordChannelRequest := _ConnectDiscordChannelRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectDiscordChannelRequest)
+	err = json.Unmarshal(data, &varConnectDiscordChannelRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectDiscordChannelRequest(varConnectDiscordChannelRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "guildId")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "channelIds")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

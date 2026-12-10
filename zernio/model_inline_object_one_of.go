@@ -42,9 +42,12 @@ type InlineObjectOneOf struct {
 	// Email API: the request id, also in the `X-Request-Id` header. Quote it when you contact support.
 	RequestId *string `json:"requestId,omitempty"`
 	// Email API: where this `code` is documented.
-	DocsUrl *string                        `json:"docsUrl,omitempty"`
-	Details *InlineObjectOneOfAllOfDetails `json:"details,omitempty"`
+	DocsUrl              *string                        `json:"docsUrl,omitempty"`
+	Details              *InlineObjectOneOfAllOfDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObjectOneOf InlineObjectOneOf
 
 // NewInlineObjectOneOf instantiates a new InlineObjectOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -528,7 +531,45 @@ func (o InlineObjectOneOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObjectOneOf) UnmarshalJSON(data []byte) (err error) {
+	varInlineObjectOneOf := _InlineObjectOneOf{}
+
+	err = json.Unmarshal(data, &varInlineObjectOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObjectOneOf(varInlineObjectOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "docUrl")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "docsUrl")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObjectOneOf struct {

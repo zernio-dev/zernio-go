@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &ValidateMediaRequest{}
 // ValidateMediaRequest struct for ValidateMediaRequest
 type ValidateMediaRequest struct {
 	// Public media URL to validate
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValidateMediaRequest ValidateMediaRequest
@@ -81,6 +81,11 @@ func (o ValidateMediaRequest) MarshalJSON() ([]byte, error) {
 func (o ValidateMediaRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *ValidateMediaRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varValidateMediaRequest := _ValidateMediaRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValidateMediaRequest)
+	err = json.Unmarshal(data, &varValidateMediaRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValidateMediaRequest(varValidateMediaRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

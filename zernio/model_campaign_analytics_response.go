@@ -21,10 +21,13 @@ var _ MappedNullable = &CampaignAnalyticsResponse{}
 // CampaignAnalyticsResponse struct for CampaignAnalyticsResponse
 type CampaignAnalyticsResponse struct {
 	// Meta only. Present and true while historical data is being backfilled.
-	BackfillPending *bool                               `json:"backfillPending,omitempty"`
-	Campaign        *CampaignAnalyticsResponseCampaign  `json:"campaign,omitempty"`
-	Analytics       *CampaignAnalyticsResponseAnalytics `json:"analytics,omitempty"`
+	BackfillPending      *bool                               `json:"backfillPending,omitempty"`
+	Campaign             *CampaignAnalyticsResponseCampaign  `json:"campaign,omitempty"`
+	Analytics            *CampaignAnalyticsResponseAnalytics `json:"analytics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CampaignAnalyticsResponse CampaignAnalyticsResponse
 
 // NewCampaignAnalyticsResponse instantiates a new CampaignAnalyticsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o CampaignAnalyticsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Analytics) {
 		toSerialize["analytics"] = o.Analytics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignAnalyticsResponse) UnmarshalJSON(data []byte) (err error) {
+	varCampaignAnalyticsResponse := _CampaignAnalyticsResponse{}
+
+	err = json.Unmarshal(data, &varCampaignAnalyticsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignAnalyticsResponse(varCampaignAnalyticsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "analytics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignAnalyticsResponse struct {

@@ -43,8 +43,11 @@ type WebhookPayloadMessageSentMetadata struct {
 	// Slack only. Parent thread ts of the sent message. Pass it back as `replyTo` on the inbox send API to keep replying inside the thread.
 	ThreadTs *string `json:"threadTs,omitempty"`
 	// TikTok only. The message type as TikTok reports it, forwarded verbatim (for example image, video, sticker, share_post, emoji, reaction, template).  Present on every TikTok DM that is not plain text. Those arrive with text empty and, for image, video, share_post, sticker and emoji, an attachment:  - share_post: type share, with the embed url and payload.videoId. - sticker/emoji: type sticker, url signed and expiring.  Absent on image sends made through the Zernio API, which carry the image in attachments.
-	TiktokMessageType *string `json:"tiktokMessageType,omitempty"`
+	TiktokMessageType    *string `json:"tiktokMessageType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageSentMetadata WebhookPayloadMessageSentMetadata
 
 // NewWebhookPayloadMessageSentMetadata instantiates a new WebhookPayloadMessageSentMetadata object
 // This constructor will assign default values to properties that have it defined,
@@ -563,7 +566,46 @@ func (o WebhookPayloadMessageSentMetadata) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.TiktokMessageType) {
 		toSerialize["tiktokMessageType"] = o.TiktokMessageType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageSentMetadata) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageSentMetadata := _WebhookPayloadMessageSentMetadata{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageSentMetadata)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageSentMetadata(varWebhookPayloadMessageSentMetadata)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "templateName")
+		delete(additionalProperties, "templateLanguage")
+		delete(additionalProperties, "templateHeader")
+		delete(additionalProperties, "templateFooter")
+		delete(additionalProperties, "templateButtons")
+		delete(additionalProperties, "unsupported")
+		delete(additionalProperties, "noRenderableContent")
+		delete(additionalProperties, "storyReply")
+		delete(additionalProperties, "metaInteractive")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "contacts")
+		delete(additionalProperties, "quotedMessageId")
+		delete(additionalProperties, "threadTs")
+		delete(additionalProperties, "tiktokMessageType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageSentMetadata struct {

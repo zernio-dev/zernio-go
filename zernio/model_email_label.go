@@ -25,10 +25,13 @@ type EmailLabel struct {
 	AccountId *string `json:"accountId,omitempty"`
 	Provider  *string `json:"provider,omitempty"`
 	// Gmail nests labels with a slash, as in `Hermia/Handled`.
-	Name  *string          `json:"name,omitempty"`
-	Type  *string          `json:"type,omitempty"`
-	Color *EmailLabelColor `json:"color,omitempty"`
+	Name                 *string          `json:"name,omitempty"`
+	Type                 *string          `json:"type,omitempty"`
+	Color                *EmailLabelColor `json:"color,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailLabel EmailLabel
 
 // NewEmailLabel instantiates a new EmailLabel object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o EmailLabel) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Color) {
 		toSerialize["color"] = o.Color
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailLabel) UnmarshalJSON(data []byte) (err error) {
+	varEmailLabel := _EmailLabel{}
+
+	err = json.Unmarshal(data, &varEmailLabel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailLabel(varEmailLabel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "color")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailLabel struct {

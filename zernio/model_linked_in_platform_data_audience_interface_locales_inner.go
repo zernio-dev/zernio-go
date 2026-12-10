@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type LinkedInPlatformDataAudienceInterfaceLocalesInner struct {
 	// ISO 639-1, lowercase
 	Language string `json:"language"`
 	// ISO 3166-1 alpha-2, uppercase
-	Country string `json:"country"`
+	Country              string `json:"country"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInPlatformDataAudienceInterfaceLocalesInner LinkedInPlatformDataAudienceInterfaceLocalesInner
@@ -109,6 +109,11 @@ func (o LinkedInPlatformDataAudienceInterfaceLocalesInner) ToMap() (map[string]i
 	toSerialize := map[string]interface{}{}
 	toSerialize["language"] = o.Language
 	toSerialize["country"] = o.Country
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *LinkedInPlatformDataAudienceInterfaceLocalesInner) UnmarshalJSON(data [
 
 	varLinkedInPlatformDataAudienceInterfaceLocalesInner := _LinkedInPlatformDataAudienceInterfaceLocalesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInPlatformDataAudienceInterfaceLocalesInner)
+	err = json.Unmarshal(data, &varLinkedInPlatformDataAudienceInterfaceLocalesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInPlatformDataAudienceInterfaceLocalesInner(varLinkedInPlatformDataAudienceInterfaceLocalesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

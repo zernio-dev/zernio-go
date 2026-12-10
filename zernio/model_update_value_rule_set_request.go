@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type UpdateValueRuleSetRequest struct {
 	// Required: the update replaces the whole set.
 	Name string `json:"name"`
 	// The COMPLETE rule list. Omitting a rule deletes it on Meta.
-	Rules []ValueRule `json:"rules"`
+	Rules                []ValueRule `json:"rules"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateValueRuleSetRequest UpdateValueRuleSetRequest
@@ -174,6 +174,11 @@ func (o UpdateValueRuleSetRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["name"] = o.Name
 	toSerialize["rules"] = o.Rules
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *UpdateValueRuleSetRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateValueRuleSetRequest := _UpdateValueRuleSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateValueRuleSetRequest)
+	err = json.Unmarshal(data, &varUpdateValueRuleSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateValueRuleSetRequest(varUpdateValueRuleSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "rules")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

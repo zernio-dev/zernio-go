@@ -30,8 +30,11 @@ type MessagingCarouselCard struct {
 	// Optional. Must equal the destination's messaging call to action (WHATSAPP_MESSAGE for whatsapp, MESSAGE_PAGE for messenger, INSTAGRAM_MESSAGE for instagram_direct; with `destinations` the first one listed). Any other value is a 400 naming the card, because Meta refuses a carousel whose cards do not all open the destination.
 	CallToAction *string `json:"callToAction,omitempty"`
 	// Not accepted: a 400. The card tap opens the conversation, not a website.
-	LinkUrl *string `json:"linkUrl,omitempty"`
+	LinkUrl              *string `json:"linkUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MessagingCarouselCard MessagingCarouselCard
 
 // NewMessagingCarouselCard instantiates a new MessagingCarouselCard object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o MessagingCarouselCard) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LinkUrl) {
 		toSerialize["linkUrl"] = o.LinkUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MessagingCarouselCard) UnmarshalJSON(data []byte) (err error) {
+	varMessagingCarouselCard := _MessagingCarouselCard{}
+
+	err = json.Unmarshal(data, &varMessagingCarouselCard)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MessagingCarouselCard(varMessagingCarouselCard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "linkUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMessagingCarouselCard struct {

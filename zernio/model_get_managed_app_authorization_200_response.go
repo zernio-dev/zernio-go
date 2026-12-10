@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetManagedAppAuthorization200Response{}
 
 // GetManagedAppAuthorization200Response struct for GetManagedAppAuthorization200Response
 type GetManagedAppAuthorization200Response struct {
-	Authorization GetManagedAppAuthorization200ResponseAuthorization `json:"authorization"`
+	Authorization        GetManagedAppAuthorization200ResponseAuthorization `json:"authorization"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetManagedAppAuthorization200Response GetManagedAppAuthorization200Response
@@ -80,6 +80,11 @@ func (o GetManagedAppAuthorization200Response) MarshalJSON() ([]byte, error) {
 func (o GetManagedAppAuthorization200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["authorization"] = o.Authorization
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetManagedAppAuthorization200Response) UnmarshalJSON(data []byte) (err 
 
 	varGetManagedAppAuthorization200Response := _GetManagedAppAuthorization200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetManagedAppAuthorization200Response)
+	err = json.Unmarshal(data, &varGetManagedAppAuthorization200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetManagedAppAuthorization200Response(varGetManagedAppAuthorization200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authorization")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type ValueRuleCriterion struct {
 	// The values to match.  - `AGE`: ranges such as `18-24`, `18+` or a custom `18-26`. A range whose upper bound is 65 is NOT allowed (use `18+` instead of `18-65`). - `LOCATION`: Targeting-Search keys. A two-letter country code for `LOCATION_COUNTRY`, a numeric key for region / city / comScore market. - `AUDIENCE_LABEL`: labels such as `HIGH_VALUE`, which are applied to a Custom Audience in Ads Manager. There is no API to provision them, so they are passed through unvalidated.
 	CriteriaValues []string `json:"criteriaValues"`
 	// One entry per `criteriaValues` entry, in the same order. The literal `\"NONE\"` for every criteriaType except `LOCATION`, which uses `LOCATION_COUNTRY`, `LOCATION_REGION`, `LOCATION_CITY` or `LOCATION_COMSCORE_MARKET` and MAY mix them within one criterion. `LOCATION_DMA` was replaced by `LOCATION_COMSCORE_MARKET` on 2026-06-22 and is rejected by this API.
-	CriteriaValueTypes []string `json:"criteriaValueTypes"`
+	CriteriaValueTypes   []string `json:"criteriaValueTypes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValueRuleCriterion ValueRuleCriterion
@@ -202,6 +202,11 @@ func (o ValueRuleCriterion) ToMap() (map[string]interface{}, error) {
 	toSerialize["operator"] = o.Operator
 	toSerialize["criteriaValues"] = o.CriteriaValues
 	toSerialize["criteriaValueTypes"] = o.CriteriaValueTypes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -232,15 +237,24 @@ func (o *ValueRuleCriterion) UnmarshalJSON(data []byte) (err error) {
 
 	varValueRuleCriterion := _ValueRuleCriterion{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValueRuleCriterion)
+	err = json.Unmarshal(data, &varValueRuleCriterion)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValueRuleCriterion(varValueRuleCriterion)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "criteriaType")
+		delete(additionalProperties, "operator")
+		delete(additionalProperties, "criteriaValues")
+		delete(additionalProperties, "criteriaValueTypes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationProblemsProblemsInner{}
 
 // AutomationProblemsProblemsInner struct for AutomationProblemsProblemsInner
 type AutomationProblemsProblemsInner struct {
-	Path    string `json:"path"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Path                 string `json:"path"`
+	Code                 string `json:"code"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationProblemsProblemsInner AutomationProblemsProblemsInner
@@ -134,6 +134,11 @@ func (o AutomationProblemsProblemsInner) ToMap() (map[string]interface{}, error)
 	toSerialize["path"] = o.Path
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationProblemsProblemsInner) UnmarshalJSON(data []byte) (err error)
 
 	varAutomationProblemsProblemsInner := _AutomationProblemsProblemsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationProblemsProblemsInner)
+	err = json.Unmarshal(data, &varAutomationProblemsProblemsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationProblemsProblemsInner(varAutomationProblemsProblemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &ProductOptionsInner{}
 
 // ProductOptionsInner struct for ProductOptionsInner
 type ProductOptionsInner struct {
-	Name   *string  `json:"name,omitempty"`
-	Values []string `json:"values,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Values               []string `json:"values,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ProductOptionsInner ProductOptionsInner
 
 // NewProductOptionsInner instantiates a new ProductOptionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ProductOptionsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ProductOptionsInner) UnmarshalJSON(data []byte) (err error) {
+	varProductOptionsInner := _ProductOptionsInner{}
+
+	err = json.Unmarshal(data, &varProductOptionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ProductOptionsInner(varProductOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProductOptionsInner struct {

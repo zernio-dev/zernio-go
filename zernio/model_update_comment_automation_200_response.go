@@ -22,9 +22,12 @@ var _ MappedNullable = &UpdateCommentAutomation200Response{}
 type UpdateCommentAutomation200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// Settings saved on the automation that will not take effect, such as actions.likeComment on Instagram, where Meta keeps liking comments in limited release. Present only when there is one.
-	Warnings   []string                                      `json:"warnings,omitempty"`
-	Automation *UpdateCommentAutomation200ResponseAutomation `json:"automation,omitempty"`
+	Warnings             []string                                      `json:"warnings,omitempty"`
+	Automation           *UpdateCommentAutomation200ResponseAutomation `json:"automation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCommentAutomation200Response UpdateCommentAutomation200Response
 
 // NewUpdateCommentAutomation200Response instantiates a new UpdateCommentAutomation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o UpdateCommentAutomation200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Automation) {
 		toSerialize["automation"] = o.Automation
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCommentAutomation200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCommentAutomation200Response := _UpdateCommentAutomation200Response{}
+
+	err = json.Unmarshal(data, &varUpdateCommentAutomation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCommentAutomation200Response(varUpdateCommentAutomation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "automation")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCommentAutomation200Response struct {

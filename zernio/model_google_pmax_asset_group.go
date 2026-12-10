@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -40,6 +39,7 @@ type GooglePmaxAssetGroup struct {
 	PrimaryStatus        NullableString                    `json:"primaryStatus"`
 	PrimaryStatusReasons []string                          `json:"primaryStatusReasons"`
 	Assets               []GooglePmaxAssetGroupAssetsInner `json:"assets"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GooglePmaxAssetGroup GooglePmaxAssetGroup
@@ -417,6 +417,11 @@ func (o GooglePmaxAssetGroup) ToMap() (map[string]interface{}, error) {
 	toSerialize["primaryStatus"] = o.PrimaryStatus.Get()
 	toSerialize["primaryStatusReasons"] = o.PrimaryStatusReasons
 	toSerialize["assets"] = o.Assets
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -456,15 +461,32 @@ func (o *GooglePmaxAssetGroup) UnmarshalJSON(data []byte) (err error) {
 
 	varGooglePmaxAssetGroup := _GooglePmaxAssetGroup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGooglePmaxAssetGroup)
+	err = json.Unmarshal(data, &varGooglePmaxAssetGroup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GooglePmaxAssetGroup(varGooglePmaxAssetGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "finalMobileUrls")
+		delete(additionalProperties, "path1")
+		delete(additionalProperties, "path2")
+		delete(additionalProperties, "adStrength")
+		delete(additionalProperties, "primaryStatus")
+		delete(additionalProperties, "primaryStatusReasons")
+		delete(additionalProperties, "assets")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

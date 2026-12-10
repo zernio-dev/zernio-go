@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AdRuleEvaluationGroupsInner struct {
 	// Like an object's conditions, read on the group's totals.
 	Conditions []map[string]interface{} `json:"conditions"`
 	// Every campaign counted in the group, paused ones included.
-	CampaignIds []string `json:"campaignIds"`
+	CampaignIds          []string `json:"campaignIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleEvaluationGroupsInner AdRuleEvaluationGroupsInner
@@ -163,6 +163,11 @@ func (o AdRuleEvaluationGroupsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["matched"] = o.Matched
 	toSerialize["conditions"] = o.Conditions
 	toSerialize["campaignIds"] = o.CampaignIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *AdRuleEvaluationGroupsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleEvaluationGroupsInner := _AdRuleEvaluationGroupsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleEvaluationGroupsInner)
+	err = json.Unmarshal(data, &varAdRuleEvaluationGroupsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleEvaluationGroupsInner(varAdRuleEvaluationGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "campaignIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

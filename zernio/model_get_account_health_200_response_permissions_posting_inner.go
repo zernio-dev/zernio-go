@@ -20,10 +20,13 @@ var _ MappedNullable = &GetAccountHealth200ResponsePermissionsPostingInner{}
 
 // GetAccountHealth200ResponsePermissionsPostingInner struct for GetAccountHealth200ResponsePermissionsPostingInner
 type GetAccountHealth200ResponsePermissionsPostingInner struct {
-	Scope    *string `json:"scope,omitempty"`
-	Granted  *bool   `json:"granted,omitempty"`
-	Required *bool   `json:"required,omitempty"`
+	Scope                *string `json:"scope,omitempty"`
+	Granted              *bool   `json:"granted,omitempty"`
+	Required             *bool   `json:"required,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponsePermissionsPostingInner GetAccountHealth200ResponsePermissionsPostingInner
 
 // NewGetAccountHealth200ResponsePermissionsPostingInner instantiates a new GetAccountHealth200ResponsePermissionsPostingInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetAccountHealth200ResponsePermissionsPostingInner) ToMap() (map[string]
 	if !IsNil(o.Required) {
 		toSerialize["required"] = o.Required
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponsePermissionsPostingInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponsePermissionsPostingInner := _GetAccountHealth200ResponsePermissionsPostingInner{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponsePermissionsPostingInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponsePermissionsPostingInner(varGetAccountHealth200ResponsePermissionsPostingInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "granted")
+		delete(additionalProperties, "required")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponsePermissionsPostingInner struct {

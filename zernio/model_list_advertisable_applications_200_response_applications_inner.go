@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type ListAdvertisableApplications200ResponseApplicationsInner struct {
 	// Platform identifiers reported by Meta.
 	SupportedPlatforms []string `json:"supportedPlatforms"`
 	// Platform-keyed store URLs returned unchanged by Meta.
-	StoreUrls map[string]string `json:"storeUrls"`
+	StoreUrls            map[string]string `json:"storeUrls"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdvertisableApplications200ResponseApplicationsInner ListAdvertisableApplications200ResponseApplicationsInner
@@ -165,6 +165,11 @@ func (o ListAdvertisableApplications200ResponseApplicationsInner) ToMap() (map[s
 	toSerialize["name"] = o.Name
 	toSerialize["supportedPlatforms"] = o.SupportedPlatforms
 	toSerialize["storeUrls"] = o.StoreUrls
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *ListAdvertisableApplications200ResponseApplicationsInner) UnmarshalJSON
 
 	varListAdvertisableApplications200ResponseApplicationsInner := _ListAdvertisableApplications200ResponseApplicationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdvertisableApplications200ResponseApplicationsInner)
+	err = json.Unmarshal(data, &varListAdvertisableApplications200ResponseApplicationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdvertisableApplications200ResponseApplicationsInner(varListAdvertisableApplications200ResponseApplicationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "supportedPlatforms")
+		delete(additionalProperties, "storeUrls")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

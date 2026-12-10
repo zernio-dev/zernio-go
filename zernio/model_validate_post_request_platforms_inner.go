@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,6 +27,7 @@ type ValidatePostRequestPlatformsInner struct {
 	CustomContent        *string                `json:"customContent,omitempty"`
 	PlatformSpecificData map[string]interface{} `json:"platformSpecificData,omitempty"`
 	CustomMedia          []MediaItem            `json:"customMedia,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValidatePostRequestPlatformsInner ValidatePostRequestPlatformsInner
@@ -225,6 +225,11 @@ func (o ValidatePostRequestPlatformsInner) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.CustomMedia) {
 		toSerialize["customMedia"] = o.CustomMedia
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -252,15 +257,24 @@ func (o *ValidatePostRequestPlatformsInner) UnmarshalJSON(data []byte) (err erro
 
 	varValidatePostRequestPlatformsInner := _ValidatePostRequestPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValidatePostRequestPlatformsInner)
+	err = json.Unmarshal(data, &varValidatePostRequestPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValidatePostRequestPlatformsInner(varValidatePostRequestPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "customContent")
+		delete(additionalProperties, "platformSpecificData")
+		delete(additionalProperties, "customMedia")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

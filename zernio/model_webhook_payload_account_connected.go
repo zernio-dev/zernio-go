@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -34,7 +33,8 @@ type WebhookPayloadAccountConnected struct {
 	Event     string                                `json:"event"`
 	Account   WebhookPayloadAccountConnectedAccount `json:"account"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountConnected WebhookPayloadAccountConnected
@@ -275,6 +275,11 @@ func (o WebhookPayloadAccountConnected) ToMap() (map[string]interface{}, error) 
 	toSerialize["event"] = o.Event
 	toSerialize["account"] = o.Account
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -305,15 +310,26 @@ func (o *WebhookPayloadAccountConnected) UnmarshalJSON(data []byte) (err error) 
 
 	varWebhookPayloadAccountConnected := _WebhookPayloadAccountConnected{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountConnected)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountConnected)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountConnected(varWebhookPayloadAccountConnected)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

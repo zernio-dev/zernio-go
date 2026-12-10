@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type StartCreatorConnectRequest struct {
 	// The Zernio connect window the participant page opened (`/connect/complete` with its `window` id). Any other URL answers 400 `invalid_field_value`.
 	WindowUrl *string `json:"windowUrl,omitempty"`
 	// Where to send the creator when the connect is done: a URL on one of the campaign's `creatorReturnOrigins`. Any other URL, or both `returnUrl` and `windowUrl`, answers 400 `invalid_field_value` (`param: returnUrl`).
-	ReturnUrl *string `json:"returnUrl,omitempty"`
+	ReturnUrl            *string `json:"returnUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartCreatorConnectRequest StartCreatorConnectRequest
@@ -155,6 +155,11 @@ func (o StartCreatorConnectRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReturnUrl) {
 		toSerialize["returnUrl"] = o.ReturnUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *StartCreatorConnectRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varStartCreatorConnectRequest := _StartCreatorConnectRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartCreatorConnectRequest)
+	err = json.Unmarshal(data, &varStartCreatorConnectRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartCreatorConnectRequest(varStartCreatorConnectRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "windowUrl")
+		delete(additionalProperties, "returnUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

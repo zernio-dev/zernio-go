@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type BusinessAgentSkillInput struct {
 	// When the agent should apply the skill.
 	Description *string `json:"description,omitempty"`
 	// The instructions themselves. Avoid two skills that both claim priority for the same situation.
-	Skill string `json:"skill"`
+	Skill                string `json:"skill"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentSkillInput BusinessAgentSkillInput
@@ -155,6 +155,11 @@ func (o BusinessAgentSkillInput) ToMap() (map[string]interface{}, error) {
 		toSerialize["description"] = o.Description
 	}
 	toSerialize["skill"] = o.Skill
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *BusinessAgentSkillInput) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentSkillInput := _BusinessAgentSkillInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentSkillInput)
+	err = json.Unmarshal(data, &varBusinessAgentSkillInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentSkillInput(varBusinessAgentSkillInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "skill")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

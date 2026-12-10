@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,12 +22,13 @@ var _ MappedNullable = &BusinessAgentEventStatus{}
 
 // BusinessAgentEventStatus struct for BusinessAgentEventStatus
 type BusinessAgentEventStatus struct {
-	Status        string    `json:"status"`
-	EventType     string    `json:"event_type"`
-	ErrorMessage  *string   `json:"error_message,omitempty"`
-	SkippedReason *string   `json:"skipped_reason,omitempty"`
-	CreatedAt     time.Time `json:"created_at"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	Status               string    `json:"status"`
+	EventType            string    `json:"event_type"`
+	ErrorMessage         *string   `json:"error_message,omitempty"`
+	SkippedReason        *string   `json:"skipped_reason,omitempty"`
+	CreatedAt            time.Time `json:"created_at"`
+	UpdatedAt            time.Time `json:"updated_at"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentEventStatus BusinessAgentEventStatus
@@ -234,6 +234,11 @@ func (o BusinessAgentEventStatus) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["created_at"] = o.CreatedAt
 	toSerialize["updated_at"] = o.UpdatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -264,15 +269,25 @@ func (o *BusinessAgentEventStatus) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentEventStatus := _BusinessAgentEventStatus{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentEventStatus)
+	err = json.Unmarshal(data, &varBusinessAgentEventStatus)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentEventStatus(varBusinessAgentEventStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "event_type")
+		delete(additionalProperties, "error_message")
+		delete(additionalProperties, "skipped_reason")
+		delete(additionalProperties, "created_at")
+		delete(additionalProperties, "updated_at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

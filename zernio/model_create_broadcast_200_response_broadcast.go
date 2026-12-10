@@ -21,14 +21,17 @@ var _ MappedNullable = &CreateBroadcast200ResponseBroadcast{}
 
 // CreateBroadcast200ResponseBroadcast struct for CreateBroadcast200ResponseBroadcast
 type CreateBroadcast200ResponseBroadcast struct {
-	Id          *string    `json:"id,omitempty"`
-	Name        *string    `json:"name,omitempty"`
-	Description *string    `json:"description,omitempty"`
-	Platform    *string    `json:"platform,omitempty"`
-	AccountId   *string    `json:"accountId,omitempty"`
-	Status      *string    `json:"status,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Description          *string    `json:"description,omitempty"`
+	Platform             *string    `json:"platform,omitempty"`
+	AccountId            *string    `json:"accountId,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBroadcast200ResponseBroadcast CreateBroadcast200ResponseBroadcast
 
 // NewCreateBroadcast200ResponseBroadcast instantiates a new CreateBroadcast200ResponseBroadcast object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o CreateBroadcast200ResponseBroadcast) ToMap() (map[string]interface{}, er
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBroadcast200ResponseBroadcast) UnmarshalJSON(data []byte) (err error) {
+	varCreateBroadcast200ResponseBroadcast := _CreateBroadcast200ResponseBroadcast{}
+
+	err = json.Unmarshal(data, &varCreateBroadcast200ResponseBroadcast)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBroadcast200ResponseBroadcast(varCreateBroadcast200ResponseBroadcast)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBroadcast200ResponseBroadcast struct {

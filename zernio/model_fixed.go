@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type Fixed struct {
 	Mode   string  `json:"mode"`
 	Amount float32 `json:"amount"`
 	// ISO 4217 code, saved in capitals.
-	Currency string `json:"currency" validate:"regexp=^[A-Za-z]{3}$"`
+	Currency             string `json:"currency" validate:"regexp=^[A-Za-z]{3}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Fixed Fixed
@@ -135,6 +135,11 @@ func (o Fixed) ToMap() (map[string]interface{}, error) {
 	toSerialize["mode"] = o.Mode
 	toSerialize["amount"] = o.Amount
 	toSerialize["currency"] = o.Currency
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *Fixed) UnmarshalJSON(data []byte) (err error) {
 
 	varFixed := _Fixed{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFixed)
+	err = json.Unmarshal(data, &varFixed)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Fixed(varFixed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

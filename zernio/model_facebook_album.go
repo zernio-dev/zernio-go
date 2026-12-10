@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type FacebookAlbum struct {
 	// Approximate number of photos in the album as Meta counts them.
 	Count NullableInt32 `json:"count"`
 	// Creation time as Meta returns it (ISO 8601).
-	CreatedTime NullableString `json:"createdTime"`
+	CreatedTime          NullableString `json:"createdTime"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookAlbum FacebookAlbum
@@ -200,6 +200,11 @@ func (o FacebookAlbum) ToMap() (map[string]interface{}, error) {
 	toSerialize["description"] = o.Description.Get()
 	toSerialize["count"] = o.Count.Get()
 	toSerialize["createdTime"] = o.CreatedTime.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -231,15 +236,24 @@ func (o *FacebookAlbum) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookAlbum := _FacebookAlbum{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookAlbum)
+	err = json.Unmarshal(data, &varFacebookAlbum)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookAlbum(varFacebookAlbum)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "createdTime")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

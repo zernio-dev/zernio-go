@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type WebhookPayloadMessageSentMetadataTemplateHeader struct {
 	// Text headers only. The header text with its variables filled in.
 	Text *string `json:"text,omitempty"`
 	// Image, video and document headers only. The link the send carried. Absent when the media was sent by id or the link is on Meta's CDN (an expiring URL, such as the approval sample).
-	MediaUrl *string `json:"mediaUrl,omitempty"`
+	MediaUrl             *string `json:"mediaUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageSentMetadataTemplateHeader WebhookPayloadMessageSentMetadataTemplateHeader
@@ -155,6 +155,11 @@ func (o WebhookPayloadMessageSentMetadataTemplateHeader) ToMap() (map[string]int
 	if !IsNil(o.MediaUrl) {
 		toSerialize["mediaUrl"] = o.MediaUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *WebhookPayloadMessageSentMetadataTemplateHeader) UnmarshalJSON(data []b
 
 	varWebhookPayloadMessageSentMetadataTemplateHeader := _WebhookPayloadMessageSentMetadataTemplateHeader{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageSentMetadataTemplateHeader)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageSentMetadataTemplateHeader)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageSentMetadataTemplateHeader(varWebhookPayloadMessageSentMetadataTemplateHeader)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "mediaUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -39,7 +39,10 @@ type UpdateAdCampaign200Response struct {
 	// Google only. Echoed back when the campaign moved budgets; `budget` is then the budget it now uses.
 	SharedBudgetId       NullableString         `json:"sharedBudgetId,omitempty"`
 	PlatformSpecificData map[string]interface{} `json:"platformSpecificData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdCampaign200Response UpdateAdCampaign200Response
 
 // NewUpdateAdCampaign200Response instantiates a new UpdateAdCampaign200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -604,7 +607,47 @@ func (o UpdateAdCampaign200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformSpecificData) {
 		toSerialize["platformSpecificData"] = o.PlatformSpecificData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdCampaign200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdCampaign200Response := _UpdateAdCampaign200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdCampaign200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdCampaign200Response(varUpdateAdCampaign200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "portfolioBidStrategyId")
+		delete(additionalProperties, "targetImpressionShare")
+		delete(additionalProperties, "manualCpc")
+		delete(additionalProperties, "networkSettings")
+		delete(additionalProperties, "trackingUrlTemplate")
+		delete(additionalProperties, "finalUrlSuffix")
+		delete(additionalProperties, "sharedBudgetId")
+		delete(additionalProperties, "platformSpecificData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdCampaign200Response struct {

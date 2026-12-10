@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,7 +31,8 @@ type CreatorPortalReferralOrdersInner struct {
 	CommissionCents int32     `json:"commissionCents"`
 	Status          string    `json:"status"`
 	// Order date plus the campaign hold, when the commission is approved.
-	ConfirmsAt time.Time `json:"confirmsAt"`
+	ConfirmsAt           time.Time `json:"confirmsAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalReferralOrdersInner CreatorPortalReferralOrdersInner
@@ -298,6 +298,11 @@ func (o CreatorPortalReferralOrdersInner) ToMap() (map[string]interface{}, error
 	toSerialize["commissionCents"] = o.CommissionCents
 	toSerialize["status"] = o.Status
 	toSerialize["confirmsAt"] = o.ConfirmsAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -333,15 +338,28 @@ func (o *CreatorPortalReferralOrdersInner) UnmarshalJSON(data []byte) (err error
 
 	varCreatorPortalReferralOrdersInner := _CreatorPortalReferralOrdersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalReferralOrdersInner)
+	err = json.Unmarshal(data, &varCreatorPortalReferralOrdersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalReferralOrdersInner(varCreatorPortalReferralOrdersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "number")
+		delete(additionalProperties, "placedAt")
+		delete(additionalProperties, "matchedBy")
+		delete(additionalProperties, "salesCents")
+		delete(additionalProperties, "refundedCents")
+		delete(additionalProperties, "commissionCents")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "confirmsAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

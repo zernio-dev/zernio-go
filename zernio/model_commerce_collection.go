@@ -31,11 +31,14 @@ type CommerceCollection struct {
 	Image           NullableCommerceImage `json:"image,omitempty"`
 	SortOrder       *string               `json:"sortOrder,omitempty"`
 	// Updates a few seconds after a membership change.
-	ProductCount NullableInt32          `json:"productCount,omitempty"`
-	Seo          *ProductSeo            `json:"seo,omitempty"`
-	UpdatedAt    NullableTime           `json:"updatedAt,omitempty"`
-	PlatformData map[string]interface{} `json:"platformData,omitempty"`
+	ProductCount         NullableInt32          `json:"productCount,omitempty"`
+	Seo                  *ProductSeo            `json:"seo,omitempty"`
+	UpdatedAt            NullableTime           `json:"updatedAt,omitempty"`
+	PlatformData         map[string]interface{} `json:"platformData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceCollection CommerceCollection
 
 // NewCommerceCollection instantiates a new CommerceCollection object
 // This constructor will assign default values to properties that have it defined,
@@ -540,7 +543,44 @@ func (o CommerceCollection) ToMap() (map[string]interface{}, error) {
 	if o.PlatformData != nil {
 		toSerialize["platformData"] = o.PlatformData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceCollection) UnmarshalJSON(data []byte) (err error) {
+	varCommerceCollection := _CommerceCollection{}
+
+	err = json.Unmarshal(data, &varCommerceCollection)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceCollection(varCommerceCollection)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "sortOrder")
+		delete(additionalProperties, "productCount")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "platformData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceCollection struct {

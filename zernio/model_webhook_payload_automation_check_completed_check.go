@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,8 +30,9 @@ type WebhookPayloadAutomationCheckCompletedCheck struct {
 	// How many objects the check read.
 	SubjectsEvaluated int32 `json:"subjectsEvaluated"`
 	// How many actions it recorded.
-	ActionsCount int32          `json:"actionsCount"`
-	Error        NullableString `json:"error"`
+	ActionsCount         int32          `json:"actionsCount"`
+	Error                NullableString `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAutomationCheckCompletedCheck WebhookPayloadAutomationCheckCompletedCheck
@@ -222,6 +222,11 @@ func (o WebhookPayloadAutomationCheckCompletedCheck) ToMap() (map[string]interfa
 	toSerialize["subjectsEvaluated"] = o.SubjectsEvaluated
 	toSerialize["actionsCount"] = o.ActionsCount
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -254,15 +259,25 @@ func (o *WebhookPayloadAutomationCheckCompletedCheck) UnmarshalJSON(data []byte)
 
 	varWebhookPayloadAutomationCheckCompletedCheck := _WebhookPayloadAutomationCheckCompletedCheck{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAutomationCheckCompletedCheck)
+	err = json.Unmarshal(data, &varWebhookPayloadAutomationCheckCompletedCheck)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAutomationCheckCompletedCheck(varWebhookPayloadAutomationCheckCompletedCheck)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "slot")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "subjectsEvaluated")
+		delete(additionalProperties, "actionsCount")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

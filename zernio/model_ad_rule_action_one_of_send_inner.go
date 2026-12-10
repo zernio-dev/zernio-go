@@ -37,55 +37,35 @@ func AdRuleActionOneOfSendInnerOneOf1AsAdRuleActionOneOfSendInner(v *AdRuleActio
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AdRuleActionOneOfSendInner) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AdRuleActionOneOfSendInnerOneOf
-	err = newStrictDecoder(data).Decode(&dst.AdRuleActionOneOfSendInnerOneOf)
-	if err == nil {
-		jsonAdRuleActionOneOfSendInnerOneOf, _ := json.Marshal(dst.AdRuleActionOneOfSendInnerOneOf)
-		if string(jsonAdRuleActionOneOfSendInnerOneOf) == "{}" { // empty struct
-			dst.AdRuleActionOneOfSendInnerOneOf = nil
-		} else {
-			if err = validator.Validate(dst.AdRuleActionOneOfSendInnerOneOf); err != nil {
-				dst.AdRuleActionOneOfSendInnerOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AdRuleActionOneOfSendInnerOneOf, validator.Validate),
+		fitVariant(data, &dst.AdRuleActionOneOfSendInnerOneOf1, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AdRuleActionOneOfSendInnerOneOf = nil
 	}
-
-	// try to unmarshal data into AdRuleActionOneOfSendInnerOneOf1
-	err = newStrictDecoder(data).Decode(&dst.AdRuleActionOneOfSendInnerOneOf1)
-	if err == nil {
-		jsonAdRuleActionOneOfSendInnerOneOf1, _ := json.Marshal(dst.AdRuleActionOneOfSendInnerOneOf1)
-		if string(jsonAdRuleActionOneOfSendInnerOneOf1) == "{}" { // empty struct
-			dst.AdRuleActionOneOfSendInnerOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.AdRuleActionOneOfSendInnerOneOf1); err != nil {
-				dst.AdRuleActionOneOfSendInnerOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AdRuleActionOneOfSendInnerOneOf1 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AdRuleActionOneOfSendInnerOneOf = nil
-		dst.AdRuleActionOneOfSendInnerOneOf1 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AdRuleActionOneOfSendInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AdRuleActionOneOfSendInner)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

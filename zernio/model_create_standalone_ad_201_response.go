@@ -37,55 +37,35 @@ func CreateStandaloneAd201ResponseOneOf1AsCreateStandaloneAd201Response(v *Creat
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateStandaloneAd201Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into CreateStandaloneAd201ResponseOneOf
-	err = newStrictDecoder(data).Decode(&dst.CreateStandaloneAd201ResponseOneOf)
-	if err == nil {
-		jsonCreateStandaloneAd201ResponseOneOf, _ := json.Marshal(dst.CreateStandaloneAd201ResponseOneOf)
-		if string(jsonCreateStandaloneAd201ResponseOneOf) == "{}" { // empty struct
-			dst.CreateStandaloneAd201ResponseOneOf = nil
-		} else {
-			if err = validator.Validate(dst.CreateStandaloneAd201ResponseOneOf); err != nil {
-				dst.CreateStandaloneAd201ResponseOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CreateStandaloneAd201ResponseOneOf, validator.Validate),
+		fitVariant(data, &dst.CreateStandaloneAd201ResponseOneOf1, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.CreateStandaloneAd201ResponseOneOf = nil
 	}
-
-	// try to unmarshal data into CreateStandaloneAd201ResponseOneOf1
-	err = newStrictDecoder(data).Decode(&dst.CreateStandaloneAd201ResponseOneOf1)
-	if err == nil {
-		jsonCreateStandaloneAd201ResponseOneOf1, _ := json.Marshal(dst.CreateStandaloneAd201ResponseOneOf1)
-		if string(jsonCreateStandaloneAd201ResponseOneOf1) == "{}" { // empty struct
-			dst.CreateStandaloneAd201ResponseOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.CreateStandaloneAd201ResponseOneOf1); err != nil {
-				dst.CreateStandaloneAd201ResponseOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreateStandaloneAd201ResponseOneOf1 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.CreateStandaloneAd201ResponseOneOf = nil
-		dst.CreateStandaloneAd201ResponseOneOf1 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateStandaloneAd201Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateStandaloneAd201Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

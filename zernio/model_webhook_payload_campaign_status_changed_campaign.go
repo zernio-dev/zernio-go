@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &WebhookPayloadCampaignStatusChangedCampaign{}
 // WebhookPayloadCampaignStatusChangedCampaign struct for WebhookPayloadCampaignStatusChangedCampaign
 type WebhookPayloadCampaignStatusChangedCampaign struct {
 	// Platform-native campaign ID.
-	PlatformCampaignId string         `json:"platformCampaignId"`
-	Name               NullableString `json:"name"`
+	PlatformCampaignId   string         `json:"platformCampaignId"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignStatusChangedCampaign WebhookPayloadCampaignStatusChangedCampaign
@@ -110,6 +110,11 @@ func (o WebhookPayloadCampaignStatusChangedCampaign) ToMap() (map[string]interfa
 	toSerialize := map[string]interface{}{}
 	toSerialize["platformCampaignId"] = o.PlatformCampaignId
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *WebhookPayloadCampaignStatusChangedCampaign) UnmarshalJSON(data []byte)
 
 	varWebhookPayloadCampaignStatusChangedCampaign := _WebhookPayloadCampaignStatusChangedCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignStatusChangedCampaign)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignStatusChangedCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignStatusChangedCampaign(varWebhookPayloadCampaignStatusChangedCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

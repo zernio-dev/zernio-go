@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type ListAiProviderKeys200Response struct {
 	// In a workspace only. Members with no key of their own run their AI steps on the workspace's key.
 	WorkspaceFallback *bool `json:"workspaceFallback,omitempty"`
 	// In a workspace only. The caller may set keys and `workspaceFallback`.
-	CanManage *bool `json:"canManage,omitempty"`
+	CanManage            *bool `json:"canManage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAiProviderKeys200Response ListAiProviderKeys200Response
@@ -154,6 +154,11 @@ func (o ListAiProviderKeys200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CanManage) {
 		toSerialize["canManage"] = o.CanManage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *ListAiProviderKeys200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListAiProviderKeys200Response := _ListAiProviderKeys200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAiProviderKeys200Response)
+	err = json.Unmarshal(data, &varListAiProviderKeys200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAiProviderKeys200Response(varListAiProviderKeys200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "providers")
+		delete(additionalProperties, "workspaceFallback")
+		delete(additionalProperties, "canManage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

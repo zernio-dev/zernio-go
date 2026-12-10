@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &CreateSmsSenderIdRequest{}
 // CreateSmsSenderIdRequest struct for CreateSmsSenderIdRequest
 type CreateSmsSenderIdRequest struct {
 	// The sender ID recipients will see (3-11 letters/digits/spaces, at least one letter, no leading/trailing space).
-	SenderId string `json:"senderId"`
+	SenderId             string `json:"senderId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateSmsSenderIdRequest CreateSmsSenderIdRequest
@@ -81,6 +81,11 @@ func (o CreateSmsSenderIdRequest) MarshalJSON() ([]byte, error) {
 func (o CreateSmsSenderIdRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["senderId"] = o.SenderId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *CreateSmsSenderIdRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateSmsSenderIdRequest := _CreateSmsSenderIdRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateSmsSenderIdRequest)
+	err = json.Unmarshal(data, &varCreateSmsSenderIdRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateSmsSenderIdRequest(varCreateSmsSenderIdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "senderId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

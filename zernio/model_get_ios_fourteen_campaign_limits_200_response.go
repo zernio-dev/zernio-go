@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetIosFourteenCampaignLimits200Response{}
 
 // GetIosFourteenCampaignLimits200Response struct for GetIosFourteenCampaignLimits200Response
 type GetIosFourteenCampaignLimits200Response struct {
-	Limits GetIosFourteenCampaignLimits200ResponseLimits `json:"limits"`
+	Limits               GetIosFourteenCampaignLimits200ResponseLimits `json:"limits"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetIosFourteenCampaignLimits200Response GetIosFourteenCampaignLimits200Response
@@ -80,6 +80,11 @@ func (o GetIosFourteenCampaignLimits200Response) MarshalJSON() ([]byte, error) {
 func (o GetIosFourteenCampaignLimits200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["limits"] = o.Limits
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetIosFourteenCampaignLimits200Response) UnmarshalJSON(data []byte) (er
 
 	varGetIosFourteenCampaignLimits200Response := _GetIosFourteenCampaignLimits200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetIosFourteenCampaignLimits200Response)
+	err = json.Unmarshal(data, &varGetIosFourteenCampaignLimits200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetIosFourteenCampaignLimits200Response(varGetIosFourteenCampaignLimits200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

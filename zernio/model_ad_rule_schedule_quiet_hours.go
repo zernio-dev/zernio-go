@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AdRuleScheduleQuietHours{}
 
 // AdRuleScheduleQuietHours A daily window in the ad account timezone when the rule does not run, like `{ \"from\": \"22:00\", \"to\": \"06:00\" }`. It may wrap past midnight; the first run after it comes on the next interval point or set time.
 type AdRuleScheduleQuietHours struct {
-	From string `json:"from" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
-	To   string `json:"to" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	From                 string `json:"from" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	To                   string `json:"to" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleScheduleQuietHours AdRuleScheduleQuietHours
@@ -107,6 +107,11 @@ func (o AdRuleScheduleQuietHours) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["from"] = o.From
 	toSerialize["to"] = o.To
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AdRuleScheduleQuietHours) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleScheduleQuietHours := _AdRuleScheduleQuietHours{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleScheduleQuietHours)
+	err = json.Unmarshal(data, &varAdRuleScheduleQuietHours)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleScheduleQuietHours(varAdRuleScheduleQuietHours)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

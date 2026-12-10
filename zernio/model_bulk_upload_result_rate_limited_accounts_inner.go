@@ -21,11 +21,14 @@ var _ MappedNullable = &BulkUploadResultRateLimitedAccountsInner{}
 
 // BulkUploadResultRateLimitedAccountsInner struct for BulkUploadResultRateLimitedAccountsInner
 type BulkUploadResultRateLimitedAccountsInner struct {
-	AccountId        *string    `json:"accountId,omitempty"`
-	Platform         *string    `json:"platform,omitempty"`
-	Username         *string    `json:"username,omitempty"`
-	RateLimitedUntil *time.Time `json:"rateLimitedUntil,omitempty"`
+	AccountId            *string    `json:"accountId,omitempty"`
+	Platform             *string    `json:"platform,omitempty"`
+	Username             *string    `json:"username,omitempty"`
+	RateLimitedUntil     *time.Time `json:"rateLimitedUntil,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkUploadResultRateLimitedAccountsInner BulkUploadResultRateLimitedAccountsInner
 
 // NewBulkUploadResultRateLimitedAccountsInner instantiates a new BulkUploadResultRateLimitedAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o BulkUploadResultRateLimitedAccountsInner) ToMap() (map[string]interface{
 	if !IsNil(o.RateLimitedUntil) {
 		toSerialize["rateLimitedUntil"] = o.RateLimitedUntil
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkUploadResultRateLimitedAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varBulkUploadResultRateLimitedAccountsInner := _BulkUploadResultRateLimitedAccountsInner{}
+
+	err = json.Unmarshal(data, &varBulkUploadResultRateLimitedAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkUploadResultRateLimitedAccountsInner(varBulkUploadResultRateLimitedAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "rateLimitedUntil")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkUploadResultRateLimitedAccountsInner struct {

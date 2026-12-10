@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdVideoStatus200Response{}
 
 // GetAdVideoStatus200Response struct for GetAdVideoStatus200Response
 type GetAdVideoStatus200Response struct {
-	AdAccountId *string                           `json:"adAccountId,omitempty"`
-	Video       *GetAdVideoStatus200ResponseVideo `json:"video,omitempty"`
+	AdAccountId          *string                           `json:"adAccountId,omitempty"`
+	Video                *GetAdVideoStatus200ResponseVideo `json:"video,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdVideoStatus200Response GetAdVideoStatus200Response
 
 // NewGetAdVideoStatus200Response instantiates a new GetAdVideoStatus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdVideoStatus200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Video) {
 		toSerialize["video"] = o.Video
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdVideoStatus200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdVideoStatus200Response := _GetAdVideoStatus200Response{}
+
+	err = json.Unmarshal(data, &varGetAdVideoStatus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdVideoStatus200Response(varGetAdVideoStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "video")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdVideoStatus200Response struct {

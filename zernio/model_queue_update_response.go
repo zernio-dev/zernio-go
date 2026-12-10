@@ -21,13 +21,16 @@ var _ MappedNullable = &QueueUpdateResponse{}
 
 // QueueUpdateResponse struct for QueueUpdateResponse
 type QueueUpdateResponse struct {
-	Success           *bool          `json:"success,omitempty"`
-	Schedule          *QueueSchedule `json:"schedule,omitempty"`
-	NextSlots         []time.Time    `json:"nextSlots,omitempty"`
-	ReshuffledCount   *int32         `json:"reshuffledCount,omitempty"`
-	SkippedDailyLimit *int32         `json:"skippedDailyLimit,omitempty"`
-	IsNewQueue        *bool          `json:"isNewQueue,omitempty"`
+	Success              *bool          `json:"success,omitempty"`
+	Schedule             *QueueSchedule `json:"schedule,omitempty"`
+	NextSlots            []time.Time    `json:"nextSlots,omitempty"`
+	ReshuffledCount      *int32         `json:"reshuffledCount,omitempty"`
+	SkippedDailyLimit    *int32         `json:"skippedDailyLimit,omitempty"`
+	IsNewQueue           *bool          `json:"isNewQueue,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueueUpdateResponse QueueUpdateResponse
 
 // NewQueueUpdateResponse instantiates a new QueueUpdateResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o QueueUpdateResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsNewQueue) {
 		toSerialize["isNewQueue"] = o.IsNewQueue
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueueUpdateResponse) UnmarshalJSON(data []byte) (err error) {
+	varQueueUpdateResponse := _QueueUpdateResponse{}
+
+	err = json.Unmarshal(data, &varQueueUpdateResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueueUpdateResponse(varQueueUpdateResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "nextSlots")
+		delete(additionalProperties, "reshuffledCount")
+		delete(additionalProperties, "skippedDailyLimit")
+		delete(additionalProperties, "isNewQueue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueueUpdateResponse struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf2{}
 
 // SendInboxMessageRequestInteractiveActionOneOf2 Voice-call action. `type` on the parent must be `voice_call`. Renders WhatsApp's native call button (requires Calling enabled on the sending number).
 type SendInboxMessageRequestInteractiveActionOneOf2 struct {
-	Name       string                                                    `json:"name"`
-	Parameters *SendInboxMessageRequestInteractiveActionOneOf2Parameters `json:"parameters,omitempty"`
+	Name                 string                                                    `json:"name"`
+	Parameters           *SendInboxMessageRequestInteractiveActionOneOf2Parameters `json:"parameters,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf2 SendInboxMessageRequestInteractiveActionOneOf2
@@ -116,6 +116,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf2) ToMap() (map[string]inte
 	if !IsNil(o.Parameters) {
 		toSerialize["parameters"] = o.Parameters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf2) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf2 := _SendInboxMessageRequestInteractiveActionOneOf2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf2)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf2(varSendInboxMessageRequestInteractiveActionOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "parameters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

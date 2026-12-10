@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,6 +30,7 @@ type InsightRetentionPoint struct {
 	StartedWatching              int32   `json:"startedWatching"`
 	StoppedWatching              int32   `json:"stoppedWatching"`
 	TotalSegmentImpressions      int32   `json:"totalSegmentImpressions"`
+	AdditionalProperties         map[string]interface{}
 }
 
 type _InsightRetentionPoint InsightRetentionPoint
@@ -218,6 +218,11 @@ func (o InsightRetentionPoint) ToMap() (map[string]interface{}, error) {
 	toSerialize["startedWatching"] = o.StartedWatching
 	toSerialize["stoppedWatching"] = o.StoppedWatching
 	toSerialize["totalSegmentImpressions"] = o.TotalSegmentImpressions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -250,15 +255,25 @@ func (o *InsightRetentionPoint) UnmarshalJSON(data []byte) (err error) {
 
 	varInsightRetentionPoint := _InsightRetentionPoint{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightRetentionPoint)
+	err = json.Unmarshal(data, &varInsightRetentionPoint)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightRetentionPoint(varInsightRetentionPoint)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "elapsedVideoTimeRatio")
+		delete(additionalProperties, "audienceWatchRatio")
+		delete(additionalProperties, "relativeRetentionPerformance")
+		delete(additionalProperties, "startedWatching")
+		delete(additionalProperties, "stoppedWatching")
+		delete(additionalProperties, "totalSegmentImpressions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

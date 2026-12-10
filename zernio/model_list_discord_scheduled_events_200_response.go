@@ -20,8 +20,11 @@ var _ MappedNullable = &ListDiscordScheduledEvents200Response{}
 
 // ListDiscordScheduledEvents200Response struct for ListDiscordScheduledEvents200Response
 type ListDiscordScheduledEvents200Response struct {
-	Data []DiscordScheduledEvent `json:"data,omitempty"`
+	Data                 []DiscordScheduledEvent `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDiscordScheduledEvents200Response ListDiscordScheduledEvents200Response
 
 // NewListDiscordScheduledEvents200Response instantiates a new ListDiscordScheduledEvents200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListDiscordScheduledEvents200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDiscordScheduledEvents200Response) UnmarshalJSON(data []byte) (err error) {
+	varListDiscordScheduledEvents200Response := _ListDiscordScheduledEvents200Response{}
+
+	err = json.Unmarshal(data, &varListDiscordScheduledEvents200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDiscordScheduledEvents200Response(varListDiscordScheduledEvents200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDiscordScheduledEvents200Response struct {

@@ -20,14 +20,17 @@ var _ MappedNullable = &EmailFolder{}
 
 // EmailFolder struct for EmailFolder
 type EmailFolder struct {
-	Id          *string `json:"id,omitempty"`
-	AccountId   *string `json:"accountId,omitempty"`
-	Provider    *string `json:"provider,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	WellKnown   *string `json:"wellKnown,omitempty"`
-	UnreadCount *int32  `json:"unreadCount,omitempty"`
-	TotalCount  *int32  `json:"totalCount,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Provider             *string `json:"provider,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	WellKnown            *string `json:"wellKnown,omitempty"`
+	UnreadCount          *int32  `json:"unreadCount,omitempty"`
+	TotalCount           *int32  `json:"totalCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailFolder EmailFolder
 
 // NewEmailFolder instantiates a new EmailFolder object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o EmailFolder) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TotalCount) {
 		toSerialize["totalCount"] = o.TotalCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailFolder) UnmarshalJSON(data []byte) (err error) {
+	varEmailFolder := _EmailFolder{}
+
+	err = json.Unmarshal(data, &varEmailFolder)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailFolder(varEmailFolder)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "wellKnown")
+		delete(additionalProperties, "unreadCount")
+		delete(additionalProperties, "totalCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailFolder struct {

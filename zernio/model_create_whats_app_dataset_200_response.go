@@ -23,8 +23,11 @@ type CreateWhatsAppDataset200Response struct {
 	// Meta dataset ID linked to the WABA
 	DatasetId *string `json:"datasetId,omitempty"`
 	// True if Meta created a new dataset on this call; false if one already existed
-	Created *bool `json:"created,omitempty"`
+	Created              *bool `json:"created,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateWhatsAppDataset200Response CreateWhatsAppDataset200Response
 
 // NewCreateWhatsAppDataset200Response instantiates a new CreateWhatsAppDataset200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o CreateWhatsAppDataset200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Created) {
 		toSerialize["created"] = o.Created
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateWhatsAppDataset200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateWhatsAppDataset200Response := _CreateWhatsAppDataset200Response{}
+
+	err = json.Unmarshal(data, &varCreateWhatsAppDataset200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateWhatsAppDataset200Response(varCreateWhatsAppDataset200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "datasetId")
+		delete(additionalProperties, "created")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateWhatsAppDataset200Response struct {

@@ -20,12 +20,15 @@ var _ MappedNullable = &CommerceOrderVisitUtm{}
 
 // CommerceOrderVisitUtm Null when the landing URL carried no UTM parameters.
 type CommerceOrderVisitUtm struct {
-	Source   NullableString `json:"source,omitempty"`
-	Medium   NullableString `json:"medium,omitempty"`
-	Campaign NullableString `json:"campaign,omitempty"`
-	Term     NullableString `json:"term,omitempty"`
-	Content  NullableString `json:"content,omitempty"`
+	Source               NullableString `json:"source,omitempty"`
+	Medium               NullableString `json:"medium,omitempty"`
+	Campaign             NullableString `json:"campaign,omitempty"`
+	Term                 NullableString `json:"term,omitempty"`
+	Content              NullableString `json:"content,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderVisitUtm CommerceOrderVisitUtm
 
 // NewCommerceOrderVisitUtm instantiates a new CommerceOrderVisitUtm object
 // This constructor will assign default values to properties that have it defined,
@@ -284,7 +287,37 @@ func (o CommerceOrderVisitUtm) ToMap() (map[string]interface{}, error) {
 	if o.Content.IsSet() {
 		toSerialize["content"] = o.Content.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderVisitUtm) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderVisitUtm := _CommerceOrderVisitUtm{}
+
+	err = json.Unmarshal(data, &varCommerceOrderVisitUtm)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderVisitUtm(varCommerceOrderVisitUtm)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "medium")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "term")
+		delete(additionalProperties, "content")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderVisitUtm struct {

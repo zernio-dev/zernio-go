@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,12 +22,13 @@ var _ MappedNullable = &TrackingWindowLatest{}
 
 // TrackingWindowLatest The latest verified numbers we read from the platform. Null when no sample exists yet.
 type TrackingWindowLatest struct {
-	Views    int32        `json:"views"`
-	Likes    int32        `json:"likes"`
-	Comments int32        `json:"comments"`
-	Shares   int32        `json:"shares"`
-	Saves    int32        `json:"saves"`
-	SyncedAt NullableTime `json:"syncedAt"`
+	Views                int32        `json:"views"`
+	Likes                int32        `json:"likes"`
+	Comments             int32        `json:"comments"`
+	Shares               int32        `json:"shares"`
+	Saves                int32        `json:"saves"`
+	SyncedAt             NullableTime `json:"syncedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingWindowLatest TrackingWindowLatest
@@ -218,6 +218,11 @@ func (o TrackingWindowLatest) ToMap() (map[string]interface{}, error) {
 	toSerialize["shares"] = o.Shares
 	toSerialize["saves"] = o.Saves
 	toSerialize["syncedAt"] = o.SyncedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -250,15 +255,25 @@ func (o *TrackingWindowLatest) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingWindowLatest := _TrackingWindowLatest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingWindowLatest)
+	err = json.Unmarshal(data, &varTrackingWindowLatest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingWindowLatest(varTrackingWindowLatest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "syncedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

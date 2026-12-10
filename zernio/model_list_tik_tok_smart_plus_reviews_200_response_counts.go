@@ -27,8 +27,11 @@ type ListTikTokSmartPlusReviews200ResponseCounts struct {
 	// Smart+ ads never read (`pendingSmartPlusAdIds`).
 	Pending *int32 `json:"pending,omitempty"`
 	// Entries of `failedSmartPlusAds`.
-	Failed *int32 `json:"failed,omitempty"`
+	Failed               *int32 `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokSmartPlusReviews200ResponseCounts ListTikTokSmartPlusReviews200ResponseCounts
 
 // NewListTikTokSmartPlusReviews200ResponseCounts instantiates a new ListTikTokSmartPlusReviews200ResponseCounts object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o ListTikTokSmartPlusReviews200ResponseCounts) ToMap() (map[string]interfa
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokSmartPlusReviews200ResponseCounts) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokSmartPlusReviews200ResponseCounts := _ListTikTokSmartPlusReviews200ResponseCounts{}
+
+	err = json.Unmarshal(data, &varListTikTokSmartPlusReviews200ResponseCounts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokSmartPlusReviews200ResponseCounts(varListTikTokSmartPlusReviews200ResponseCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fresh")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "pending")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokSmartPlusReviews200ResponseCounts struct {

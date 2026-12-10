@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,10 +27,11 @@ type WebhookPayloadSupportRun struct {
 	// Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.
 	Truncated *bool `json:"truncated,omitempty"`
 	// Event id, the dedupe key.
-	Id        string     `json:"id"`
-	Event     string     `json:"event"`
-	Timestamp time.Time  `json:"timestamp"`
-	Run       SupportRun `json:"run"`
+	Id                   string     `json:"id"`
+	Event                string     `json:"event"`
+	Timestamp            time.Time  `json:"timestamp"`
+	Run                  SupportRun `json:"run"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadSupportRun WebhookPayloadSupportRun
@@ -237,6 +237,11 @@ func (o WebhookPayloadSupportRun) ToMap() (map[string]interface{}, error) {
 	toSerialize["event"] = o.Event
 	toSerialize["timestamp"] = o.Timestamp
 	toSerialize["run"] = o.Run
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -267,15 +272,25 @@ func (o *WebhookPayloadSupportRun) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadSupportRun := _WebhookPayloadSupportRun{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadSupportRun)
+	err = json.Unmarshal(data, &varWebhookPayloadSupportRun)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadSupportRun(varWebhookPayloadSupportRun)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "run")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

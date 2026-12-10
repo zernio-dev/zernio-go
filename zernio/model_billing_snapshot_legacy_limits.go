@@ -20,9 +20,12 @@ var _ MappedNullable = &BillingSnapshotLegacyLimits{}
 
 // BillingSnapshotLegacyLimits struct for BillingSnapshotLegacyLimits
 type BillingSnapshotLegacyLimits struct {
-	Uploads  *int32 `json:"uploads,omitempty"`
-	Profiles *int32 `json:"profiles,omitempty"`
+	Uploads              *int32 `json:"uploads,omitempty"`
+	Profiles             *int32 `json:"profiles,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshotLegacyLimits BillingSnapshotLegacyLimits
 
 // NewBillingSnapshotLegacyLimits instantiates a new BillingSnapshotLegacyLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o BillingSnapshotLegacyLimits) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Profiles) {
 		toSerialize["profiles"] = o.Profiles
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotLegacyLimits) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotLegacyLimits := _BillingSnapshotLegacyLimits{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotLegacyLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotLegacyLimits(varBillingSnapshotLegacyLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploads")
+		delete(additionalProperties, "profiles")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotLegacyLimits struct {

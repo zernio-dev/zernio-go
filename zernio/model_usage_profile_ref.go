@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &UsageProfileRef{}
 type UsageProfileRef struct {
 	ProfileId string `json:"profileId"`
 	// The externalId set on the profile, null when it has none.
-	ExternalId NullableString `json:"externalId"`
+	ExternalId           NullableString `json:"externalId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UsageProfileRef UsageProfileRef
@@ -110,6 +110,11 @@ func (o UsageProfileRef) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["externalId"] = o.ExternalId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *UsageProfileRef) UnmarshalJSON(data []byte) (err error) {
 
 	varUsageProfileRef := _UsageProfileRef{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUsageProfileRef)
+	err = json.Unmarshal(data, &varUsageProfileRef)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UsageProfileRef(varUsageProfileRef)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "externalId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

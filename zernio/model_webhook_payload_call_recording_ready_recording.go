@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -26,7 +25,8 @@ type WebhookPayloadCallRecordingReadyRecording struct {
 	// Temporary link to the recording file.
 	Url string `json:"url"`
 	// When the link stops working, about 3 days after the call.
-	ExpiresAt time.Time `json:"expiresAt"`
+	ExpiresAt            time.Time `json:"expiresAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCallRecordingReadyRecording WebhookPayloadCallRecordingReadyRecording
@@ -110,6 +110,11 @@ func (o WebhookPayloadCallRecordingReadyRecording) ToMap() (map[string]interface
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["expiresAt"] = o.ExpiresAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *WebhookPayloadCallRecordingReadyRecording) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadCallRecordingReadyRecording := _WebhookPayloadCallRecordingReadyRecording{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCallRecordingReadyRecording)
+	err = json.Unmarshal(data, &varWebhookPayloadCallRecordingReadyRecording)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCallRecordingReadyRecording(varWebhookPayloadCallRecordingReadyRecording)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,11 +20,14 @@ var _ MappedNullable = &ListWorkspaces200ResponsePagination{}
 
 // ListWorkspaces200ResponsePagination struct for ListWorkspaces200ResponsePagination
 type ListWorkspaces200ResponsePagination struct {
-	Total   *int32 `json:"total,omitempty"`
-	Limit   *int32 `json:"limit,omitempty"`
-	Skip    *int32 `json:"skip,omitempty"`
-	HasMore *bool  `json:"hasMore,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	Limit                *int32 `json:"limit,omitempty"`
+	Skip                 *int32 `json:"skip,omitempty"`
+	HasMore              *bool  `json:"hasMore,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkspaces200ResponsePagination ListWorkspaces200ResponsePagination
 
 // NewListWorkspaces200ResponsePagination instantiates a new ListWorkspaces200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListWorkspaces200ResponsePagination) ToMap() (map[string]interface{}, er
 	if !IsNil(o.HasMore) {
 		toSerialize["hasMore"] = o.HasMore
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkspaces200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varListWorkspaces200ResponsePagination := _ListWorkspaces200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varListWorkspaces200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkspaces200ResponsePagination(varListWorkspaces200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "skip")
+		delete(additionalProperties, "hasMore")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkspaces200ResponsePagination struct {

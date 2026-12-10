@@ -20,23 +20,26 @@ var _ MappedNullable = &UsageMeteringTotals{}
 
 // UsageMeteringTotals Sum of each product over the whole window (USD), plus `total`. Unaffected by `granularity`.
 type UsageMeteringTotals struct {
-	Accounts      *float32 `json:"accounts,omitempty"`
-	Numbers       *float32 `json:"numbers,omitempty"`
-	Imessage      *float32 `json:"imessage,omitempty"`
-	Rcs           *float32 `json:"rcs,omitempty"`
-	Calls         *float32 `json:"calls,omitempty"`
-	Sms           *float32 `json:"sms,omitempty"`
-	Messages      *float32 `json:"messages,omitempty"`
-	Verify        *float32 `json:"verify,omitempty"`
-	Dlc           *float32 `json:"dlc,omitempty"`
-	XApi          *float32 `json:"xApi,omitempty"`
-	Ads           *float32 `json:"ads,omitempty"`
-	Automations   *float32 `json:"automations,omitempty"`
-	WebsiteEvents *float32 `json:"websiteEvents,omitempty"`
-	Credits       *float32 `json:"credits,omitempty"`
-	Other         *float32 `json:"other,omitempty"`
-	Total         *float32 `json:"total,omitempty"`
+	Accounts             *float32 `json:"accounts,omitempty"`
+	Numbers              *float32 `json:"numbers,omitempty"`
+	Imessage             *float32 `json:"imessage,omitempty"`
+	Rcs                  *float32 `json:"rcs,omitempty"`
+	Calls                *float32 `json:"calls,omitempty"`
+	Sms                  *float32 `json:"sms,omitempty"`
+	Messages             *float32 `json:"messages,omitempty"`
+	Verify               *float32 `json:"verify,omitempty"`
+	Dlc                  *float32 `json:"dlc,omitempty"`
+	XApi                 *float32 `json:"xApi,omitempty"`
+	Ads                  *float32 `json:"ads,omitempty"`
+	Automations          *float32 `json:"automations,omitempty"`
+	WebsiteEvents        *float32 `json:"websiteEvents,omitempty"`
+	Credits              *float32 `json:"credits,omitempty"`
+	Other                *float32 `json:"other,omitempty"`
+	Total                *float32 `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringTotals UsageMeteringTotals
 
 // NewUsageMeteringTotals instantiates a new UsageMeteringTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -625,7 +628,48 @@ func (o UsageMeteringTotals) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringTotals) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringTotals := _UsageMeteringTotals{}
+
+	err = json.Unmarshal(data, &varUsageMeteringTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringTotals(varUsageMeteringTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "imessage")
+		delete(additionalProperties, "rcs")
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "sms")
+		delete(additionalProperties, "messages")
+		delete(additionalProperties, "verify")
+		delete(additionalProperties, "dlc")
+		delete(additionalProperties, "xApi")
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "automations")
+		delete(additionalProperties, "websiteEvents")
+		delete(additionalProperties, "credits")
+		delete(additionalProperties, "other")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringTotals struct {

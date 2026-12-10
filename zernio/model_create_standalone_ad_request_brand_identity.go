@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreateStandaloneAdRequestBrandIdentity struct {
 	// Brand name shown above the ad on TikTok.
 	DisplayName string `json:"displayName"`
 	// Public URL of a square brand image (≥98×98 px, JPG/PNG). Used as the brand avatar on the ad.
-	ImageUrl string `json:"imageUrl"`
+	ImageUrl             string `json:"imageUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestBrandIdentity CreateStandaloneAdRequestBrandIdentity
@@ -109,6 +109,11 @@ func (o CreateStandaloneAdRequestBrandIdentity) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["imageUrl"] = o.ImageUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CreateStandaloneAdRequestBrandIdentity) UnmarshalJSON(data []byte) (err
 
 	varCreateStandaloneAdRequestBrandIdentity := _CreateStandaloneAdRequestBrandIdentity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestBrandIdentity)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestBrandIdentity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestBrandIdentity(varCreateStandaloneAdRequestBrandIdentity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

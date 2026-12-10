@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -40,7 +39,8 @@ type AttachCampaignAssetsRequest struct {
 	// Search campaigns: the business name Google shows next to the ads (`BUSINESS_NAME` campaign asset).
 	BusinessName *string `json:"businessName,omitempty"`
 	// Search campaigns: public URL of the business logo (`BUSINESS_LOGO` campaign asset). PNG or JPG, square, at least 128x128 (1200x1200 recommended), up to 5120 KB.
-	BusinessLogo *string `json:"businessLogo,omitempty"`
+	BusinessLogo         *string `json:"businessLogo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AttachCampaignAssetsRequest AttachCampaignAssetsRequest
@@ -451,6 +451,11 @@ func (o AttachCampaignAssetsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BusinessLogo) {
 		toSerialize["businessLogo"] = o.BusinessLogo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -478,15 +483,30 @@ func (o *AttachCampaignAssetsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varAttachCampaignAssetsRequest := _AttachCampaignAssetsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAttachCampaignAssetsRequest)
+	err = json.Unmarshal(data, &varAttachCampaignAssetsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AttachCampaignAssetsRequest(varAttachCampaignAssetsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "sitelinks")
+		delete(additionalProperties, "callouts")
+		delete(additionalProperties, "structuredSnippets")
+		delete(additionalProperties, "callAssets")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "businessName")
+		delete(additionalProperties, "businessLogo")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

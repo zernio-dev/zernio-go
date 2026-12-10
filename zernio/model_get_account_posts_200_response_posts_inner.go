@@ -52,8 +52,11 @@ type GetAccountPosts200ResponsePostsInner struct {
 	// Pinterest only: username of the board owner
 	BoardOwnerUsername *string `json:"boardOwnerUsername,omitempty"`
 	// Pinterest: true when the account created the Pin, false when it saved it from another user. Facebook: false for a collab post by another Page. Absent when the platform does not report it.
-	IsOwner *bool `json:"isOwner,omitempty"`
+	IsOwner              *bool `json:"isOwner,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountPosts200ResponsePostsInner GetAccountPosts200ResponsePostsInner
 
 // NewGetAccountPosts200ResponsePostsInner instantiates a new GetAccountPosts200ResponsePostsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -747,7 +750,51 @@ func (o GetAccountPosts200ResponsePostsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.IsOwner) {
 		toSerialize["isOwner"] = o.IsOwner
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountPosts200ResponsePostsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountPosts200ResponsePostsInner := _GetAccountPosts200ResponsePostsInner{}
+
+	err = json.Unmarshal(data, &varGetAccountPosts200ResponsePostsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountPosts200ResponsePostsInner(varGetAccountPosts200ResponsePostsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "commentCount")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "reactionCount")
+		delete(additionalProperties, "shareCount")
+		delete(additionalProperties, "cid")
+		delete(additionalProperties, "subreddit")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "link")
+		delete(additionalProperties, "boardId")
+		delete(additionalProperties, "boardOwnerUsername")
+		delete(additionalProperties, "isOwner")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountPosts200ResponsePostsInner struct {

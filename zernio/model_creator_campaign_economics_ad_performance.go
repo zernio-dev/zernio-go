@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,6 +29,7 @@ type CreatorCampaignEconomicsAdPerformance struct {
 	CentsPerUnit          *int32 `json:"centsPerUnit,omitempty"`
 	MaxPayoutPerPostCents *int32 `json:"maxPayoutPerPostCents,omitempty"`
 	BudgetCents           int32  `json:"budgetCents"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreatorCampaignEconomicsAdPerformance CreatorCampaignEconomicsAdPerformance
@@ -244,6 +244,11 @@ func (o CreatorCampaignEconomicsAdPerformance) ToMap() (map[string]interface{}, 
 		toSerialize["maxPayoutPerPostCents"] = o.MaxPayoutPerPostCents
 	}
 	toSerialize["budgetCents"] = o.BudgetCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -273,15 +278,25 @@ func (o *CreatorCampaignEconomicsAdPerformance) UnmarshalJSON(data []byte) (err 
 
 	varCreatorCampaignEconomicsAdPerformance := _CreatorCampaignEconomicsAdPerformance{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignEconomicsAdPerformance)
+	err = json.Unmarshal(data, &varCreatorCampaignEconomicsAdPerformance)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignEconomicsAdPerformance(varCreatorCampaignEconomicsAdPerformance)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "rateBps")
+		delete(additionalProperties, "centsPerUnit")
+		delete(additionalProperties, "maxPayoutPerPostCents")
+		delete(additionalProperties, "budgetCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

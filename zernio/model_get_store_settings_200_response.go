@@ -20,8 +20,11 @@ var _ MappedNullable = &GetStoreSettings200Response{}
 
 // GetStoreSettings200Response struct for GetStoreSettings200Response
 type GetStoreSettings200Response struct {
-	Account *StoreSettings `json:"account,omitempty"`
+	Account              *StoreSettings `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetStoreSettings200Response GetStoreSettings200Response
 
 // NewGetStoreSettings200Response instantiates a new GetStoreSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetStoreSettings200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetStoreSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetStoreSettings200Response := _GetStoreSettings200Response{}
+
+	err = json.Unmarshal(data, &varGetStoreSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetStoreSettings200Response(varGetStoreSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetStoreSettings200Response struct {

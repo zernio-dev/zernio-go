@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type UpdateHubSpotSettingsRequestQualifiedLeads struct {
 	// HubSpot internal name of the contact property, for example `lifecyclestage`.
 	Property string `json:"property" validate:"regexp=^[a-z0-9_]{1,100}$"`
 	// The values that count as qualified. At least one while `enabled` is true.
-	Values []string `json:"values"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateHubSpotSettingsRequestQualifiedLeads UpdateHubSpotSettingsRequestQualifiedLeads
@@ -136,6 +136,11 @@ func (o UpdateHubSpotSettingsRequestQualifiedLeads) ToMap() (map[string]interfac
 	toSerialize["enabled"] = o.Enabled
 	toSerialize["property"] = o.Property
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *UpdateHubSpotSettingsRequestQualifiedLeads) UnmarshalJSON(data []byte) 
 
 	varUpdateHubSpotSettingsRequestQualifiedLeads := _UpdateHubSpotSettingsRequestQualifiedLeads{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateHubSpotSettingsRequestQualifiedLeads)
+	err = json.Unmarshal(data, &varUpdateHubSpotSettingsRequestQualifiedLeads)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateHubSpotSettingsRequestQualifiedLeads(varUpdateHubSpotSettingsRequestQualifiedLeads)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "property")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

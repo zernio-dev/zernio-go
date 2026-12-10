@@ -20,8 +20,11 @@ var _ MappedNullable = &AddRcsTestDevice201Response{}
 
 // AddRcsTestDevice201Response struct for AddRcsTestDevice201Response
 type AddRcsTestDevice201Response struct {
-	TestDevice *RcsTestDevice `json:"testDevice,omitempty"`
+	TestDevice           *RcsTestDevice `json:"testDevice,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddRcsTestDevice201Response AddRcsTestDevice201Response
 
 // NewAddRcsTestDevice201Response instantiates a new AddRcsTestDevice201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AddRcsTestDevice201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TestDevice) {
 		toSerialize["testDevice"] = o.TestDevice
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddRcsTestDevice201Response) UnmarshalJSON(data []byte) (err error) {
+	varAddRcsTestDevice201Response := _AddRcsTestDevice201Response{}
+
+	err = json.Unmarshal(data, &varAddRcsTestDevice201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddRcsTestDevice201Response(varAddRcsTestDevice201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "testDevice")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddRcsTestDevice201Response struct {

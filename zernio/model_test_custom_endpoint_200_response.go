@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type TestCustomEndpoint200Response struct {
 	// The HTTP status; null when the endpoint never answered.
 	StatusCode NullableInt32 `json:"statusCode"`
 	// Why the test event was not delivered.
-	Error *string `json:"error,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TestCustomEndpoint200Response TestCustomEndpoint200Response
@@ -148,6 +148,11 @@ func (o TestCustomEndpoint200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -176,15 +181,22 @@ func (o *TestCustomEndpoint200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varTestCustomEndpoint200Response := _TestCustomEndpoint200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTestCustomEndpoint200Response)
+	err = json.Unmarshal(data, &varTestCustomEndpoint200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TestCustomEndpoint200Response(varTestCustomEndpoint200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "delivered")
+		delete(additionalProperties, "statusCode")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

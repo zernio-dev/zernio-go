@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AutomationRecordTemplate struct {
 	// The template version it was installed from.
 	Version int32 `json:"version"`
 	// Null once the template is deleted.
-	LatestVersion NullableInt32 `json:"latestVersion"`
+	LatestVersion        NullableInt32 `json:"latestVersion"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationRecordTemplate AutomationRecordTemplate
@@ -167,6 +167,11 @@ func (o AutomationRecordTemplate) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["version"] = o.Version
 	toSerialize["latestVersion"] = o.LatestVersion.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *AutomationRecordTemplate) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationRecordTemplate := _AutomationRecordTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationRecordTemplate)
+	err = json.Unmarshal(data, &varAutomationRecordTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationRecordTemplate(varAutomationRecordTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "latestVersion")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

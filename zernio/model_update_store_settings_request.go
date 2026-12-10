@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &UpdateStoreSettingsRequest{}
 // UpdateStoreSettingsRequest struct for UpdateStoreSettingsRequest
 type UpdateStoreSettingsRequest struct {
 	// Send each paid order as `Purchase` through the profile's forwarding rules that take the store's source. A Shopify order goes with the event id the Zernio Shopify pixel uses for it, so a platform counts the pair once.
-	ForwardOrders bool `json:"forwardOrders"`
+	ForwardOrders        bool `json:"forwardOrders"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateStoreSettingsRequest UpdateStoreSettingsRequest
@@ -81,6 +81,11 @@ func (o UpdateStoreSettingsRequest) MarshalJSON() ([]byte, error) {
 func (o UpdateStoreSettingsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["forwardOrders"] = o.ForwardOrders
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *UpdateStoreSettingsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateStoreSettingsRequest := _UpdateStoreSettingsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateStoreSettingsRequest)
+	err = json.Unmarshal(data, &varUpdateStoreSettingsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateStoreSettingsRequest(varUpdateStoreSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "forwardOrders")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

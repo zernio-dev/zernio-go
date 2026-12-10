@@ -20,8 +20,11 @@ var _ MappedNullable = &GetBlueskySettings200Response{}
 
 // GetBlueskySettings200Response struct for GetBlueskySettings200Response
 type GetBlueskySettings200Response struct {
-	DefaultLangs []string `json:"defaultLangs,omitempty"`
+	DefaultLangs         []string `json:"defaultLangs,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBlueskySettings200Response GetBlueskySettings200Response
 
 // NewGetBlueskySettings200Response instantiates a new GetBlueskySettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o GetBlueskySettings200Response) ToMap() (map[string]interface{}, error) {
 	if o.DefaultLangs != nil {
 		toSerialize["defaultLangs"] = o.DefaultLangs
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBlueskySettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBlueskySettings200Response := _GetBlueskySettings200Response{}
+
+	err = json.Unmarshal(data, &varGetBlueskySettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBlueskySettings200Response(varGetBlueskySettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultLangs")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBlueskySettings200Response struct {

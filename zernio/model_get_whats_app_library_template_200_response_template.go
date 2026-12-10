@@ -20,14 +20,17 @@ var _ MappedNullable = &GetWhatsAppLibraryTemplate200ResponseTemplate{}
 
 // GetWhatsAppLibraryTemplate200ResponseTemplate struct for GetWhatsAppLibraryTemplate200ResponseTemplate
 type GetWhatsAppLibraryTemplate200ResponseTemplate struct {
-	Name               *string                                                     `json:"name,omitempty"`
-	Language           *string                                                     `json:"language,omitempty"`
-	Category           *string                                                     `json:"category,omitempty"`
-	Body               *string                                                     `json:"body,omitempty"`
-	BodyParams         []string                                                    `json:"body_params,omitempty"`
-	AvailableLanguages []string                                                    `json:"availableLanguages,omitempty"`
-	Buttons            []GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner `json:"buttons,omitempty"`
+	Name                 *string                                                     `json:"name,omitempty"`
+	Language             *string                                                     `json:"language,omitempty"`
+	Category             *string                                                     `json:"category,omitempty"`
+	Body                 *string                                                     `json:"body,omitempty"`
+	BodyParams           []string                                                    `json:"body_params,omitempty"`
+	AvailableLanguages   []string                                                    `json:"availableLanguages,omitempty"`
+	Buttons              []GetWhatsAppLibraryTemplate200ResponseTemplateButtonsInner `json:"buttons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppLibraryTemplate200ResponseTemplate GetWhatsAppLibraryTemplate200ResponseTemplate
 
 // NewGetWhatsAppLibraryTemplate200ResponseTemplate instantiates a new GetWhatsAppLibraryTemplate200ResponseTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o GetWhatsAppLibraryTemplate200ResponseTemplate) ToMap() (map[string]inter
 	if !IsNil(o.Buttons) {
 		toSerialize["buttons"] = o.Buttons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppLibraryTemplate200ResponseTemplate) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppLibraryTemplate200ResponseTemplate := _GetWhatsAppLibraryTemplate200ResponseTemplate{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppLibraryTemplate200ResponseTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppLibraryTemplate200ResponseTemplate(varGetWhatsAppLibraryTemplate200ResponseTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "body_params")
+		delete(additionalProperties, "availableLanguages")
+		delete(additionalProperties, "buttons")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppLibraryTemplate200ResponseTemplate struct {

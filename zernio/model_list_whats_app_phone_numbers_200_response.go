@@ -20,8 +20,11 @@ var _ MappedNullable = &ListWhatsAppPhoneNumbers200Response{}
 
 // ListWhatsAppPhoneNumbers200Response struct for ListWhatsAppPhoneNumbers200Response
 type ListWhatsAppPhoneNumbers200Response struct {
-	PhoneNumbers []ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner `json:"phoneNumbers,omitempty"`
+	PhoneNumbers         []ListWhatsAppPhoneNumbers200ResponsePhoneNumbersInner `json:"phoneNumbers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppPhoneNumbers200Response ListWhatsAppPhoneNumbers200Response
 
 // NewListWhatsAppPhoneNumbers200Response instantiates a new ListWhatsAppPhoneNumbers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListWhatsAppPhoneNumbers200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.PhoneNumbers) {
 		toSerialize["phoneNumbers"] = o.PhoneNumbers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppPhoneNumbers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppPhoneNumbers200Response := _ListWhatsAppPhoneNumbers200Response{}
+
+	err = json.Unmarshal(data, &varListWhatsAppPhoneNumbers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppPhoneNumbers200Response(varListWhatsAppPhoneNumbers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumbers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppPhoneNumbers200Response struct {

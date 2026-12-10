@@ -25,11 +25,14 @@ type GoogleBusinessPlatformData struct {
 	// BCP 47 language code (e.g. \"en\", \"de\", \"es\"). Auto-detected if omitted. Set explicitly for short or mixed-language posts.
 	LanguageCode *string `json:"languageCode,omitempty"`
 	// Post type. STANDARD is a regular update. EVENT and OFFER both require the event object. OFFER also takes the optional offer object. Defaults to STANDARD if omitted.
-	TopicType    *string                                 `json:"topicType,omitempty"`
-	CallToAction *GoogleBusinessPlatformDataCallToAction `json:"callToAction,omitempty"`
-	Event        *GoogleBusinessPlatformDataEvent        `json:"event,omitempty"`
-	Offer        *GoogleBusinessPlatformDataOffer        `json:"offer,omitempty"`
+	TopicType            *string                                 `json:"topicType,omitempty"`
+	CallToAction         *GoogleBusinessPlatformDataCallToAction `json:"callToAction,omitempty"`
+	Event                *GoogleBusinessPlatformDataEvent        `json:"event,omitempty"`
+	Offer                *GoogleBusinessPlatformDataOffer        `json:"offer,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessPlatformData GoogleBusinessPlatformData
 
 // NewGoogleBusinessPlatformData instantiates a new GoogleBusinessPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -272,7 +275,38 @@ func (o GoogleBusinessPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Offer) {
 		toSerialize["offer"] = o.Offer
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessPlatformData := _GoogleBusinessPlatformData{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessPlatformData(varGoogleBusinessPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "topicType")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "offer")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessPlatformData struct {

@@ -35,8 +35,11 @@ type GetWhatsAppNumberInfo200ResponsePhone struct {
 	// e.g. CLOUD_API
 	PlatformType *string `json:"platform_type,omitempty"`
 	// Meta's can_send_message health object (messaging + calling signals)
-	HealthStatus map[string]interface{} `json:"health_status,omitempty"`
+	HealthStatus         map[string]interface{} `json:"health_status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppNumberInfo200ResponsePhone GetWhatsAppNumberInfo200ResponsePhone
 
 // NewGetWhatsAppNumberInfo200ResponsePhone instantiates a new GetWhatsAppNumberInfo200ResponsePhone object
 // This constructor will assign default values to properties that have it defined,
@@ -415,7 +418,42 @@ func (o GetWhatsAppNumberInfo200ResponsePhone) ToMap() (map[string]interface{}, 
 	if !IsNil(o.HealthStatus) {
 		toSerialize["health_status"] = o.HealthStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppNumberInfo200ResponsePhone) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppNumberInfo200ResponsePhone := _GetWhatsAppNumberInfo200ResponsePhone{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppNumberInfo200ResponsePhone)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppNumberInfo200ResponsePhone(varGetWhatsAppNumberInfo200ResponsePhone)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "display_phone_number")
+		delete(additionalProperties, "verified_name")
+		delete(additionalProperties, "name_status")
+		delete(additionalProperties, "quality_rating")
+		delete(additionalProperties, "messaging_limit_tier")
+		delete(additionalProperties, "throughput")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "is_official_business_account")
+		delete(additionalProperties, "platform_type")
+		delete(additionalProperties, "health_status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppNumberInfo200ResponsePhone struct {

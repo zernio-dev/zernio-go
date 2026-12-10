@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,8 +34,9 @@ type SubmitFeedbackRequest struct {
 	// What you expected to happen.
 	Expected *string `json:"expected,omitempty"`
 	// What actually happened, e.g. the error message.
-	Actual *string                     `json:"actual,omitempty"`
-	Agent  *SubmitFeedbackRequestAgent `json:"agent,omitempty"`
+	Actual               *string                     `json:"actual,omitempty"`
+	Agent                *SubmitFeedbackRequestAgent `json:"agent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitFeedbackRequest SubmitFeedbackRequest
@@ -330,6 +330,11 @@ func (o SubmitFeedbackRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Agent) {
 		toSerialize["agent"] = o.Agent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -358,15 +363,27 @@ func (o *SubmitFeedbackRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSubmitFeedbackRequest := _SubmitFeedbackRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitFeedbackRequest)
+	err = json.Unmarshal(data, &varSubmitFeedbackRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitFeedbackRequest(varSubmitFeedbackRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "endpoint")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "expected")
+		delete(additionalProperties, "actual")
+		delete(additionalProperties, "agent")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

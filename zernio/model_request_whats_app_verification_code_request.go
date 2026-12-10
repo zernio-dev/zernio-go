@@ -22,8 +22,11 @@ var _ MappedNullable = &RequestWhatsAppVerificationCodeRequest{}
 type RequestWhatsAppVerificationCodeRequest struct {
 	Method *string `json:"method,omitempty"`
 	// Meta locale code for the verification message, e.g. en_US.
-	Language *string `json:"language,omitempty"`
+	Language             *string `json:"language,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RequestWhatsAppVerificationCodeRequest RequestWhatsAppVerificationCodeRequest
 
 // NewRequestWhatsAppVerificationCodeRequest instantiates a new RequestWhatsAppVerificationCodeRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -130,7 +133,34 @@ func (o RequestWhatsAppVerificationCodeRequest) ToMap() (map[string]interface{},
 	if !IsNil(o.Language) {
 		toSerialize["language"] = o.Language
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RequestWhatsAppVerificationCodeRequest) UnmarshalJSON(data []byte) (err error) {
+	varRequestWhatsAppVerificationCodeRequest := _RequestWhatsAppVerificationCodeRequest{}
+
+	err = json.Unmarshal(data, &varRequestWhatsAppVerificationCodeRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RequestWhatsAppVerificationCodeRequest(varRequestWhatsAppVerificationCodeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "language")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRequestWhatsAppVerificationCodeRequest struct {

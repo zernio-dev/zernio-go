@@ -20,9 +20,12 @@ var _ MappedNullable = &GetLinkedInSupplyForecast200ResponseForecastInnerTimeSer
 
 // GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange struct for GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange
 type GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange struct {
-	LowEnd  *float32 `json:"lowEnd,omitempty"`
-	HighEnd *float32 `json:"highEnd,omitempty"`
+	LowEnd               *float32 `json:"lowEnd,omitempty"`
+	HighEnd              *float32 `json:"highEnd,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange
 
 // NewGetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange instantiates a new GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForeca
 	if !IsNil(o.HighEnd) {
 		toSerialize["highEnd"] = o.HighEnd
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange := _GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange{}
+
+	err = json.Unmarshal(data, &varGetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange(varGetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lowEnd")
+		delete(additionalProperties, "highEnd")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInnerAdForecastRange struct {

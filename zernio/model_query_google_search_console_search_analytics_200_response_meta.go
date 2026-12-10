@@ -28,8 +28,11 @@ type QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta struct {
 	// From this Pacific day on the numbers can still change. Sent with dataState all when grouped by date.
 	FirstIncompleteDate NullableString `json:"firstIncompleteDate,omitempty"`
 	// The same for hours, with dataState hourly_all when grouped by hour.
-	FirstIncompleteHour NullableString `json:"firstIncompleteHour,omitempty"`
+	FirstIncompleteHour  NullableString `json:"firstIncompleteHour,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta
 
 // NewQueryGoogleSearchConsoleSearchAnalytics200ResponseMeta instantiates a new QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -336,7 +339,39 @@ func (o QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta) ToMap() (map[str
 	if o.FirstIncompleteHour.IsSet() {
 		toSerialize["firstIncompleteHour"] = o.FirstIncompleteHour.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varQueryGoogleSearchConsoleSearchAnalytics200ResponseMeta := _QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varQueryGoogleSearchConsoleSearchAnalytics200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryGoogleSearchConsoleSearchAnalytics200ResponseMeta(varQueryGoogleSearchConsoleSearchAnalytics200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "siteUrl")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "aggregationType")
+		delete(additionalProperties, "firstIncompleteDate")
+		delete(additionalProperties, "firstIncompleteHour")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryGoogleSearchConsoleSearchAnalytics200ResponseMeta struct {

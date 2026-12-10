@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AdValidationResultResultsInner struct {
 	Node   string `json:"node"`
 	Status string `json:"status"`
 	// On unverified: why Meta could not dry-run this node although the other nodes passed.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdValidationResultResultsInner AdValidationResultResultsInner
@@ -144,6 +144,11 @@ func (o AdValidationResultResultsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *AdValidationResultResultsInner) UnmarshalJSON(data []byte) (err error) 
 
 	varAdValidationResultResultsInner := _AdValidationResultResultsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdValidationResultResultsInner)
+	err = json.Unmarshal(data, &varAdValidationResultResultsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdValidationResultResultsInner(varAdValidationResultResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "node")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

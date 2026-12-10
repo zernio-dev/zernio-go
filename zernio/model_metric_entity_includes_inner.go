@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &MetricEntityIncludesInner{}
 
 // MetricEntityIncludesInner struct for MetricEntityIncludesInner
 type MetricEntityIncludesInner struct {
-	Name         string        `json:"name"`
-	Description  string        `json:"description"`
-	Platforms    []string      `json:"platforms"`
-	MaxRangeDays NullableInt32 `json:"maxRangeDays"`
+	Name                 string        `json:"name"`
+	Description          string        `json:"description"`
+	Platforms            []string      `json:"platforms"`
+	MaxRangeDays         NullableInt32 `json:"maxRangeDays"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricEntityIncludesInner MetricEntityIncludesInner
@@ -167,6 +167,11 @@ func (o MetricEntityIncludesInner) ToMap() (map[string]interface{}, error) {
 		toSerialize["platforms"] = o.Platforms
 	}
 	toSerialize["maxRangeDays"] = o.MaxRangeDays.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *MetricEntityIncludesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricEntityIncludesInner := _MetricEntityIncludesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricEntityIncludesInner)
+	err = json.Unmarshal(data, &varMetricEntityIncludesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricEntityIncludesInner(varMetricEntityIncludesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "maxRangeDays")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

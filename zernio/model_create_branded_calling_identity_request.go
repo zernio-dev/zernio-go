@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,9 +28,10 @@ type CreateBrandedCallingIdentityRequest struct {
 	// 1 to 10 reasons you call, each up to 64 characters. Pick from GET /v1/branded-calling/call-reasons to skip manual vetting.
 	CallReasons []string `json:"callReasons"`
 	// HTTPS URL of a PNG, JPEG, WebP or SVG logo. Zernio converts it to the 256x256 BMP the carriers require and hosts it.
-	LogoUrl    *string                                       `json:"logoUrl,omitempty"`
-	Authorizer CreateBrandedCallingIdentityRequestAuthorizer `json:"authorizer"`
-	References BrandedCallingReferences                      `json:"references"`
+	LogoUrl              *string                                       `json:"logoUrl,omitempty"`
+	Authorizer           CreateBrandedCallingIdentityRequestAuthorizer `json:"authorizer"`
+	References           BrandedCallingReferences                      `json:"references"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateBrandedCallingIdentityRequest CreateBrandedCallingIdentityRequest
@@ -228,6 +228,11 @@ func (o CreateBrandedCallingIdentityRequest) ToMap() (map[string]interface{}, er
 	}
 	toSerialize["authorizer"] = o.Authorizer
 	toSerialize["references"] = o.References
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -259,15 +264,25 @@ func (o *CreateBrandedCallingIdentityRequest) UnmarshalJSON(data []byte) (err er
 
 	varCreateBrandedCallingIdentityRequest := _CreateBrandedCallingIdentityRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateBrandedCallingIdentityRequest)
+	err = json.Unmarshal(data, &varCreateBrandedCallingIdentityRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateBrandedCallingIdentityRequest(varCreateBrandedCallingIdentityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enterpriseId")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "callReasons")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "authorizer")
+		delete(additionalProperties, "references")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

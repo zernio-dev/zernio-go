@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UploadWhatsAppFlowJsonRequest{}
 // UploadWhatsAppFlowJsonRequest struct for UploadWhatsAppFlowJsonRequest
 type UploadWhatsAppFlowJsonRequest struct {
 	// WhatsApp account ID
-	AccountId string                                `json:"accountId"`
-	FlowJson  UploadWhatsAppFlowJsonRequestFlowJson `json:"flow_json"`
+	AccountId            string                                `json:"accountId"`
+	FlowJson             UploadWhatsAppFlowJsonRequestFlowJson `json:"flow_json"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UploadWhatsAppFlowJsonRequest UploadWhatsAppFlowJsonRequest
@@ -108,6 +108,11 @@ func (o UploadWhatsAppFlowJsonRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["flow_json"] = o.FlowJson
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UploadWhatsAppFlowJsonRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUploadWhatsAppFlowJsonRequest := _UploadWhatsAppFlowJsonRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUploadWhatsAppFlowJsonRequest)
+	err = json.Unmarshal(data, &varUploadWhatsAppFlowJsonRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UploadWhatsAppFlowJsonRequest(varUploadWhatsAppFlowJsonRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "flow_json")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

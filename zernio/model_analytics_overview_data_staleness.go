@@ -23,8 +23,11 @@ type AnalyticsOverviewDataStaleness struct {
 	// Number of accounts with stale analytics data
 	StaleAccountCount *int32 `json:"staleAccountCount,omitempty"`
 	// Whether a background sync was triggered for stale accounts
-	SyncTriggered *bool `json:"syncTriggered,omitempty"`
+	SyncTriggered        *bool `json:"syncTriggered,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsOverviewDataStaleness AnalyticsOverviewDataStaleness
 
 // NewAnalyticsOverviewDataStaleness instantiates a new AnalyticsOverviewDataStaleness object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o AnalyticsOverviewDataStaleness) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.SyncTriggered) {
 		toSerialize["syncTriggered"] = o.SyncTriggered
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsOverviewDataStaleness) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsOverviewDataStaleness := _AnalyticsOverviewDataStaleness{}
+
+	err = json.Unmarshal(data, &varAnalyticsOverviewDataStaleness)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsOverviewDataStaleness(varAnalyticsOverviewDataStaleness)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "staleAccountCount")
+		delete(additionalProperties, "syncTriggered")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsOverviewDataStaleness struct {

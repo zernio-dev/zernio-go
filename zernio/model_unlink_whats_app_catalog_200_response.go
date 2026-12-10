@@ -20,10 +20,13 @@ var _ MappedNullable = &UnlinkWhatsAppCatalog200Response{}
 
 // UnlinkWhatsAppCatalog200Response struct for UnlinkWhatsAppCatalog200Response
 type UnlinkWhatsAppCatalog200Response struct {
-	Success   *bool   `json:"success,omitempty"`
-	WabaId    *string `json:"wabaId,omitempty"`
-	CatalogId *string `json:"catalogId,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	WabaId               *string `json:"wabaId,omitempty"`
+	CatalogId            *string `json:"catalogId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnlinkWhatsAppCatalog200Response UnlinkWhatsAppCatalog200Response
 
 // NewUnlinkWhatsAppCatalog200Response instantiates a new UnlinkWhatsAppCatalog200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UnlinkWhatsAppCatalog200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.CatalogId) {
 		toSerialize["catalogId"] = o.CatalogId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnlinkWhatsAppCatalog200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnlinkWhatsAppCatalog200Response := _UnlinkWhatsAppCatalog200Response{}
+
+	err = json.Unmarshal(data, &varUnlinkWhatsAppCatalog200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnlinkWhatsAppCatalog200Response(varUnlinkWhatsAppCatalog200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "wabaId")
+		delete(additionalProperties, "catalogId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnlinkWhatsAppCatalog200Response struct {

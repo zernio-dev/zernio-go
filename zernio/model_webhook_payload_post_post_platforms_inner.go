@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,8 +31,9 @@ type WebhookPayloadPostPostPlatformsInner struct {
 	// Present when this target failed. Same taxonomy as `platforms[].errorCategory` on GET /v1/posts.
 	ErrorCategory *string `json:"errorCategory,omitempty"`
 	// Present when this target failed. Who must act: user, platform or system (Zernio).
-	ErrorSource   *string            `json:"errorSource,omitempty"`
-	PlatformError *PostPlatformError `json:"platformError,omitempty"`
+	ErrorSource          *string            `json:"errorSource,omitempty"`
+	PlatformError        *PostPlatformError `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostPostPlatformsInner WebhookPayloadPostPostPlatformsInner
@@ -362,6 +362,11 @@ func (o WebhookPayloadPostPostPlatformsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -390,15 +395,28 @@ func (o *WebhookPayloadPostPostPlatformsInner) UnmarshalJSON(data []byte) (err e
 
 	varWebhookPayloadPostPostPlatformsInner := _WebhookPayloadPostPostPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostPostPlatformsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadPostPostPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostPostPlatformsInner(varWebhookPayloadPostPostPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "publishedUrl")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCategory")
+		delete(additionalProperties, "errorSource")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &UpdateGoogleBusinessAttributesRequestAttributesInner{}
 
 // UpdateGoogleBusinessAttributesRequestAttributesInner struct for UpdateGoogleBusinessAttributesRequestAttributesInner
 type UpdateGoogleBusinessAttributesRequestAttributesInner struct {
-	Name              string                                                                  `json:"name"`
-	ValueType         *string                                                                 `json:"valueType,omitempty"`
-	Values            []interface{}                                                           `json:"values,omitempty"`
-	RepeatedEnumValue *GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue `json:"repeatedEnumValue,omitempty"`
-	UriValues         []UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner    `json:"uriValues,omitempty"`
+	Name                 string                                                                  `json:"name"`
+	ValueType            *string                                                                 `json:"valueType,omitempty"`
+	Values               []interface{}                                                           `json:"values,omitempty"`
+	RepeatedEnumValue    *GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue `json:"repeatedEnumValue,omitempty"`
+	UriValues            []UpdateGoogleBusinessAttributesRequestAttributesInnerUriValuesInner    `json:"uriValues,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessAttributesRequestAttributesInner UpdateGoogleBusinessAttributesRequestAttributesInner
@@ -224,6 +224,11 @@ func (o UpdateGoogleBusinessAttributesRequestAttributesInner) ToMap() (map[strin
 	if !IsNil(o.UriValues) {
 		toSerialize["uriValues"] = o.UriValues
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *UpdateGoogleBusinessAttributesRequestAttributesInner) UnmarshalJSON(dat
 
 	varUpdateGoogleBusinessAttributesRequestAttributesInner := _UpdateGoogleBusinessAttributesRequestAttributesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessAttributesRequestAttributesInner)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessAttributesRequestAttributesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessAttributesRequestAttributesInner(varUpdateGoogleBusinessAttributesRequestAttributesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "repeatedEnumValue")
+		delete(additionalProperties, "uriValues")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationOneOf3AllOfEnrollments{}
 
 // AutomationOneOf3AllOfEnrollments Contacts ever enrolled, and how many finished or left early. Each enrollment is listed by `GET /v1/sequences/{sequenceId}/enrollments`.
 type AutomationOneOf3AllOfEnrollments struct {
-	Total     int32 `json:"total"`
-	Completed int32 `json:"completed"`
-	Exited    int32 `json:"exited"`
+	Total                int32 `json:"total"`
+	Completed            int32 `json:"completed"`
+	Exited               int32 `json:"exited"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationOneOf3AllOfEnrollments AutomationOneOf3AllOfEnrollments
@@ -134,6 +134,11 @@ func (o AutomationOneOf3AllOfEnrollments) ToMap() (map[string]interface{}, error
 	toSerialize["total"] = o.Total
 	toSerialize["completed"] = o.Completed
 	toSerialize["exited"] = o.Exited
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationOneOf3AllOfEnrollments) UnmarshalJSON(data []byte) (err error
 
 	varAutomationOneOf3AllOfEnrollments := _AutomationOneOf3AllOfEnrollments{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationOneOf3AllOfEnrollments)
+	err = json.Unmarshal(data, &varAutomationOneOf3AllOfEnrollments)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationOneOf3AllOfEnrollments(varAutomationOneOf3AllOfEnrollments)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "completed")
+		delete(additionalProperties, "exited")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

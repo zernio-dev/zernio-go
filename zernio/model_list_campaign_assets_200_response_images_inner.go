@@ -23,10 +23,13 @@ type ListCampaignAssets200ResponseImagesInner struct {
 	AssetResourceName         *string `json:"assetResourceName,omitempty"`
 	CampaignAssetResourceName *string `json:"campaignAssetResourceName,omitempty"`
 	// Google-hosted copy of the image.
-	ImageUrl *string `json:"imageUrl,omitempty"`
-	Width    *int32  `json:"width,omitempty"`
-	Height   *int32  `json:"height,omitempty"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	Width                *int32  `json:"width,omitempty"`
+	Height               *int32  `json:"height,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseImagesInner ListCampaignAssets200ResponseImagesInner
 
 // NewListCampaignAssets200ResponseImagesInner instantiates a new ListCampaignAssets200ResponseImagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ListCampaignAssets200ResponseImagesInner) ToMap() (map[string]interface{
 	if !IsNil(o.Height) {
 		toSerialize["height"] = o.Height
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseImagesInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseImagesInner := _ListCampaignAssets200ResponseImagesInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseImagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseImagesInner(varListCampaignAssets200ResponseImagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "campaignAssetResourceName")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "width")
+		delete(additionalProperties, "height")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseImagesInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type MoveCampaignParticipant200ResponseSubmissions struct {
 	// Posts that moved to the target.
 	Moved int32 `json:"moved"`
 	// Undecided posts rejected in this campaign because they did not fit the target.
-	Rejected int32 `json:"rejected"`
+	Rejected             int32 `json:"rejected"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MoveCampaignParticipant200ResponseSubmissions MoveCampaignParticipant200ResponseSubmissions
@@ -109,6 +109,11 @@ func (o MoveCampaignParticipant200ResponseSubmissions) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["moved"] = o.Moved
 	toSerialize["rejected"] = o.Rejected
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *MoveCampaignParticipant200ResponseSubmissions) UnmarshalJSON(data []byt
 
 	varMoveCampaignParticipant200ResponseSubmissions := _MoveCampaignParticipant200ResponseSubmissions{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMoveCampaignParticipant200ResponseSubmissions)
+	err = json.Unmarshal(data, &varMoveCampaignParticipant200ResponseSubmissions)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MoveCampaignParticipant200ResponseSubmissions(varMoveCampaignParticipant200ResponseSubmissions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "moved")
+		delete(additionalProperties, "rejected")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

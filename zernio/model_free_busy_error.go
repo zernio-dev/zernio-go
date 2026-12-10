@@ -20,9 +20,12 @@ var _ MappedNullable = &FreeBusyError{}
 
 // FreeBusyError Why this account, calendar or address could not be read. The provider's code when it gave one.
 type FreeBusyError struct {
-	Code    *string `json:"code,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FreeBusyError FreeBusyError
 
 // NewFreeBusyError instantiates a new FreeBusyError object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o FreeBusyError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FreeBusyError) UnmarshalJSON(data []byte) (err error) {
+	varFreeBusyError := _FreeBusyError{}
+
+	err = json.Unmarshal(data, &varFreeBusyError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FreeBusyError(varFreeBusyError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFreeBusyError struct {

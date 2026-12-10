@@ -20,10 +20,13 @@ var _ MappedNullable = &OnBrandedCallingNumberStatusUpdatedRequestNumber{}
 
 // OnBrandedCallingNumberStatusUpdatedRequestNumber struct for OnBrandedCallingNumberStatusUpdatedRequestNumber
 type OnBrandedCallingNumberStatusUpdatedRequestNumber struct {
-	PhoneNumberId *string `json:"phoneNumberId,omitempty"`
-	PhoneNumber   *string `json:"phoneNumber,omitempty"`
-	Status        *string `json:"status,omitempty"`
+	PhoneNumberId        *string `json:"phoneNumberId,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnBrandedCallingNumberStatusUpdatedRequestNumber OnBrandedCallingNumberStatusUpdatedRequestNumber
 
 // NewOnBrandedCallingNumberStatusUpdatedRequestNumber instantiates a new OnBrandedCallingNumberStatusUpdatedRequestNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o OnBrandedCallingNumberStatusUpdatedRequestNumber) ToMap() (map[string]in
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnBrandedCallingNumberStatusUpdatedRequestNumber) UnmarshalJSON(data []byte) (err error) {
+	varOnBrandedCallingNumberStatusUpdatedRequestNumber := _OnBrandedCallingNumberStatusUpdatedRequestNumber{}
+
+	err = json.Unmarshal(data, &varOnBrandedCallingNumberStatusUpdatedRequestNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnBrandedCallingNumberStatusUpdatedRequestNumber(varOnBrandedCallingNumberStatusUpdatedRequestNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnBrandedCallingNumberStatusUpdatedRequestNumber struct {

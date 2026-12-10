@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -42,7 +41,8 @@ type RunGoogleAnalyticsReportRequest struct {
 	Offset        *int32 `json:"offset,omitempty"`
 	KeepEmptyRows *bool  `json:"keepEmptyRows,omitempty"`
 	// ISO 4217 code for currency metrics. Defaults to the property currency.
-	CurrencyCode *string `json:"currencyCode,omitempty"`
+	CurrencyCode         *string `json:"currencyCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RunGoogleAnalyticsReportRequest RunGoogleAnalyticsReportRequest
@@ -441,6 +441,11 @@ func (o RunGoogleAnalyticsReportRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.CurrencyCode) {
 		toSerialize["currencyCode"] = o.CurrencyCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -469,15 +474,30 @@ func (o *RunGoogleAnalyticsReportRequest) UnmarshalJSON(data []byte) (err error)
 
 	varRunGoogleAnalyticsReportRequest := _RunGoogleAnalyticsReportRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRunGoogleAnalyticsReportRequest)
+	err = json.Unmarshal(data, &varRunGoogleAnalyticsReportRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RunGoogleAnalyticsReportRequest(varRunGoogleAnalyticsReportRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "dimensionFilter")
+		delete(additionalProperties, "metricFilter")
+		delete(additionalProperties, "orderBys")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "dateRanges")
+		delete(additionalProperties, "offset")
+		delete(additionalProperties, "keepEmptyRows")
+		delete(additionalProperties, "currencyCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

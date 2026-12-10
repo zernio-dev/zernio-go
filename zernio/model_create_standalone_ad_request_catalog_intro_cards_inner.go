@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type CreateStandaloneAdRequestCatalogIntroCardsInner struct {
 	// Card destination URL. Defaults to the top-level linkUrl.
 	LinkUrl *string `json:"linkUrl,omitempty"`
 	// Card CTA override. Defaults to the top-level callToAction; same enum.
-	CallToAction *string `json:"callToAction,omitempty"`
+	CallToAction         *string `json:"callToAction,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestCatalogIntroCardsInner CreateStandaloneAdRequestCatalogIntroCardsInner
@@ -220,6 +220,11 @@ func (o CreateStandaloneAdRequestCatalogIntroCardsInner) ToMap() (map[string]int
 	if !IsNil(o.CallToAction) {
 		toSerialize["callToAction"] = o.CallToAction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *CreateStandaloneAdRequestCatalogIntroCardsInner) UnmarshalJSON(data []b
 
 	varCreateStandaloneAdRequestCatalogIntroCardsInner := _CreateStandaloneAdRequestCatalogIntroCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestCatalogIntroCardsInner)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestCatalogIntroCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestCatalogIntroCardsInner(varCreateStandaloneAdRequestCatalogIntroCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "callToAction")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

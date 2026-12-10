@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type UpdateAdTrackingTagsRequestCreative struct {
 	ImageUrl     string  `json:"imageUrl"`
 	VideoUrl     *string `json:"videoUrl,omitempty"`
 	// The Get Directions button location, required to rebuild a `GET_DIRECTIONS` image creative (400 without it). Only with `callToAction: GET_DIRECTIONS`.
-	CallToActionLink *string `json:"callToActionLink,omitempty"`
+	CallToActionLink     *string `json:"callToActionLink,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdTrackingTagsRequestCreative UpdateAdTrackingTagsRequestCreative
@@ -261,6 +261,11 @@ func (o UpdateAdTrackingTagsRequestCreative) ToMap() (map[string]interface{}, er
 	if !IsNil(o.CallToActionLink) {
 		toSerialize["callToActionLink"] = o.CallToActionLink
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -292,15 +297,26 @@ func (o *UpdateAdTrackingTagsRequestCreative) UnmarshalJSON(data []byte) (err er
 
 	varUpdateAdTrackingTagsRequestCreative := _UpdateAdTrackingTagsRequestCreative{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdTrackingTagsRequestCreative)
+	err = json.Unmarshal(data, &varUpdateAdTrackingTagsRequestCreative)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdTrackingTagsRequestCreative(varUpdateAdTrackingTagsRequestCreative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "videoUrl")
+		delete(additionalProperties, "callToActionLink")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

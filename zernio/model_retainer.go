@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,6 +27,7 @@ type Retainer struct {
 	Period                string                                 `json:"period"`
 	RequiredApprovedPosts int32                                  `json:"requiredApprovedPosts"`
 	Commission            NullableCreatorCampaignCommissionTerms `json:"commission"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _Retainer Retainer
@@ -217,6 +217,11 @@ func (o Retainer) ToMap() (map[string]interface{}, error) {
 	toSerialize["period"] = o.Period
 	toSerialize["requiredApprovedPosts"] = o.RequiredApprovedPosts
 	toSerialize["commission"] = o.Commission.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -249,15 +254,25 @@ func (o *Retainer) UnmarshalJSON(data []byte) (err error) {
 
 	varRetainer := _Retainer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRetainer)
+	err = json.Unmarshal(data, &varRetainer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Retainer(varRetainer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "requiredApprovedPosts")
+		delete(additionalProperties, "commission")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -36,9 +36,12 @@ type UpdateAdRequestTargeting struct {
 	// Interests from GET /v1/ads/targeting/search, as `{ id, name? }` or a bare id. Empty or null clears them. A malformed entry returns 400.
 	Interests []UpdateAdRequestTargetingInterestsInner `json:"interests,omitempty"`
 	// Behaviors from GET /v1/ads/targeting/search, as `{ id, name? }` or a bare id. Empty or null clears them. A malformed entry returns 400.
-	Behaviors         []UpdateAdRequestTargetingInterestsInner   `json:"behaviors,omitempty"`
-	AdvantageAudience *UpdateAdRequestTargetingAdvantageAudience `json:"advantage_audience,omitempty"`
+	Behaviors            []UpdateAdRequestTargetingInterestsInner   `json:"behaviors,omitempty"`
+	AdvantageAudience    *UpdateAdRequestTargetingAdvantageAudience `json:"advantage_audience,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdRequestTargeting UpdateAdRequestTargeting
 
 // NewUpdateAdRequestTargeting instantiates a new UpdateAdRequestTargeting object
 // This constructor will assign default values to properties that have it defined,
@@ -454,7 +457,43 @@ func (o UpdateAdRequestTargeting) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdvantageAudience) {
 		toSerialize["advantage_audience"] = o.AdvantageAudience
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdRequestTargeting) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdRequestTargeting := _UpdateAdRequestTargeting{}
+
+	err = json.Unmarshal(data, &varUpdateAdRequestTargeting)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdRequestTargeting(varUpdateAdRequestTargeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "negativeKeywords")
+		delete(additionalProperties, "devices")
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "behaviors")
+		delete(additionalProperties, "advantage_audience")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdRequestTargeting struct {

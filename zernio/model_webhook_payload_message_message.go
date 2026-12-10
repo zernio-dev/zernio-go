@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -49,7 +48,8 @@ type WebhookPayloadMessageMessage struct {
 	// Always null on this event; see message.sent.
 	BroadcastId NullableString `json:"broadcastId,omitempty"`
 	// Always null on this event; see message.sent.
-	SequenceId NullableString `json:"sequenceId,omitempty"`
+	SequenceId           NullableString `json:"sequenceId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageMessage WebhookPayloadMessageMessage
@@ -619,6 +619,11 @@ func (o WebhookPayloadMessageMessage) ToMap() (map[string]interface{}, error) {
 	if o.SequenceId.IsSet() {
 		toSerialize["sequenceId"] = o.SequenceId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -655,15 +660,35 @@ func (o *WebhookPayloadMessageMessage) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadMessageMessage := _WebhookPayloadMessageMessage{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageMessage)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMessage)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageMessage(varWebhookPayloadMessageMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformMessageId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "isRead")
+		delete(additionalProperties, "sentVia")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "workflowId")
+		delete(additionalProperties, "executionId")
+		delete(additionalProperties, "broadcastId")
+		delete(additionalProperties, "sequenceId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

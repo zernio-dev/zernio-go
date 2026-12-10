@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf7SectionsIn
 // SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner struct for SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner
 type SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner struct {
 	// Retailer ID (SKU) of the product inside the catalog.
-	ProductRetailerId string `json:"product_retailer_id"`
+	ProductRetailerId    string `json:"product_retailer_id"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner
@@ -81,6 +81,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsI
 func (o SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["product_retailer_id"] = o.ProductRetailerId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItems
 
 	varSendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner := _SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner(varSendInboxMessageRequestInteractiveActionOneOf7SectionsInnerProductItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "product_retailer_id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

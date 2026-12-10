@@ -25,9 +25,12 @@ type ReplyToInboxReview200ResponseReply struct {
 	// `null` under [zero content retention](/security/zero-content-retention).
 	Text NullableString `json:"text,omitempty"`
 	// Present and `true` when the reply text is not returned under zero content retention.
-	ContentNotRetained *bool      `json:"contentNotRetained,omitempty"`
-	Created            *time.Time `json:"created,omitempty"`
+	ContentNotRetained   *bool      `json:"contentNotRetained,omitempty"`
+	Created              *time.Time `json:"created,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplyToInboxReview200ResponseReply ReplyToInboxReview200ResponseReply
 
 // NewReplyToInboxReview200ResponseReply instantiates a new ReplyToInboxReview200ResponseReply object
 // This constructor will assign default values to properties that have it defined,
@@ -207,7 +210,36 @@ func (o ReplyToInboxReview200ResponseReply) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Created) {
 		toSerialize["created"] = o.Created
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplyToInboxReview200ResponseReply) UnmarshalJSON(data []byte) (err error) {
+	varReplyToInboxReview200ResponseReply := _ReplyToInboxReview200ResponseReply{}
+
+	err = json.Unmarshal(data, &varReplyToInboxReview200ResponseReply)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplyToInboxReview200ResponseReply(varReplyToInboxReview200ResponseReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "created")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplyToInboxReview200ResponseReply struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -41,7 +40,8 @@ type InstagramBusinessDiscoveryMediaInner struct {
 	// Reels only. Null on images and carousels.
 	ViewCount NullableInt32 `json:"viewCount"`
 	// Carousel slides in order. Null unless mediaType is CAROUSEL_ALBUM.
-	Children []InstagramBusinessDiscoveryMediaInnerChildrenInner `json:"children"`
+	Children             []InstagramBusinessDiscoveryMediaInnerChildrenInner `json:"children"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramBusinessDiscoveryMediaInner InstagramBusinessDiscoveryMediaInner
@@ -409,6 +409,11 @@ func (o InstagramBusinessDiscoveryMediaInner) ToMap() (map[string]interface{}, e
 	if o.Children != nil {
 		toSerialize["children"] = o.Children
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -447,15 +452,31 @@ func (o *InstagramBusinessDiscoveryMediaInner) UnmarshalJSON(data []byte) (err e
 
 	varInstagramBusinessDiscoveryMediaInner := _InstagramBusinessDiscoveryMediaInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramBusinessDiscoveryMediaInner)
+	err = json.Unmarshal(data, &varInstagramBusinessDiscoveryMediaInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramBusinessDiscoveryMediaInner(varInstagramBusinessDiscoveryMediaInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "commentsCount")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "viewCount")
+		delete(additionalProperties, "children")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

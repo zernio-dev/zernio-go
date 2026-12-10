@@ -27,8 +27,11 @@ type EditCampaignNegativeKeywordsRequest struct {
 	// Negative keywords to add. Send at least one entry in add or remove.
 	Add []KeywordEntry `json:"add,omitempty"`
 	// Negative keywords to remove. Bare strings mean broad match.
-	Remove []KeywordEntry `json:"remove,omitempty"`
+	Remove               []KeywordEntry `json:"remove,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditCampaignNegativeKeywordsRequest EditCampaignNegativeKeywordsRequest
 
 // NewEditCampaignNegativeKeywordsRequest instantiates a new EditCampaignNegativeKeywordsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o EditCampaignNegativeKeywordsRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Remove) {
 		toSerialize["remove"] = o.Remove
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditCampaignNegativeKeywordsRequest) UnmarshalJSON(data []byte) (err error) {
+	varEditCampaignNegativeKeywordsRequest := _EditCampaignNegativeKeywordsRequest{}
+
+	err = json.Unmarshal(data, &varEditCampaignNegativeKeywordsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditCampaignNegativeKeywordsRequest(varEditCampaignNegativeKeywordsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "add")
+		delete(additionalProperties, "remove")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditCampaignNegativeKeywordsRequest struct {

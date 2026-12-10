@@ -20,8 +20,11 @@ var _ MappedNullable = &ListHubSpotContactProperties200Response{}
 
 // ListHubSpotContactProperties200Response struct for ListHubSpotContactProperties200Response
 type ListHubSpotContactProperties200Response struct {
-	Properties []HubSpotContactProperty `json:"properties,omitempty"`
+	Properties           []HubSpotContactProperty `json:"properties,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListHubSpotContactProperties200Response ListHubSpotContactProperties200Response
 
 // NewListHubSpotContactProperties200Response instantiates a new ListHubSpotContactProperties200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListHubSpotContactProperties200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Properties) {
 		toSerialize["properties"] = o.Properties
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListHubSpotContactProperties200Response) UnmarshalJSON(data []byte) (err error) {
+	varListHubSpotContactProperties200Response := _ListHubSpotContactProperties200Response{}
+
+	err = json.Unmarshal(data, &varListHubSpotContactProperties200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListHubSpotContactProperties200Response(varListHubSpotContactProperties200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "properties")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListHubSpotContactProperties200Response struct {

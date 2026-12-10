@@ -20,9 +20,12 @@ var _ MappedNullable = &SelectLinkedInOrganization200ResponseBulkRefresh{}
 
 // SelectLinkedInOrganization200ResponseBulkRefresh struct for SelectLinkedInOrganization200ResponseBulkRefresh
 type SelectLinkedInOrganization200ResponseBulkRefresh struct {
-	UpdatedCount *int32 `json:"updatedCount,omitempty"`
-	Errors       *int32 `json:"errors,omitempty"`
+	UpdatedCount         *int32 `json:"updatedCount,omitempty"`
+	Errors               *int32 `json:"errors,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectLinkedInOrganization200ResponseBulkRefresh SelectLinkedInOrganization200ResponseBulkRefresh
 
 // NewSelectLinkedInOrganization200ResponseBulkRefresh instantiates a new SelectLinkedInOrganization200ResponseBulkRefresh object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SelectLinkedInOrganization200ResponseBulkRefresh) ToMap() (map[string]in
 	if !IsNil(o.Errors) {
 		toSerialize["errors"] = o.Errors
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectLinkedInOrganization200ResponseBulkRefresh) UnmarshalJSON(data []byte) (err error) {
+	varSelectLinkedInOrganization200ResponseBulkRefresh := _SelectLinkedInOrganization200ResponseBulkRefresh{}
+
+	err = json.Unmarshal(data, &varSelectLinkedInOrganization200ResponseBulkRefresh)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectLinkedInOrganization200ResponseBulkRefresh(varSelectLinkedInOrganization200ResponseBulkRefresh)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updatedCount")
+		delete(additionalProperties, "errors")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectLinkedInOrganization200ResponseBulkRefresh struct {

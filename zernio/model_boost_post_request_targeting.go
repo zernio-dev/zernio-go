@@ -39,9 +39,12 @@ type BoostPostRequestTargeting struct {
 	// Point-radius (lat/lng) targeting (Meta custom_locations). No geo `key` lookup needed.
 	CustomLocations []BoostPostRequestTargetingCustomLocationsInner `json:"customLocations,omitempty"`
 	// Interest objects from /v1/ads/interests. Each must include id and name.
-	Interests         []ListCampaignResultConversionActions200ResponseConversionActionsInner `json:"interests,omitempty"`
-	AdvantageAudience *UpdateAdRequestTargetingAdvantageAudience                             `json:"advantage_audience,omitempty"`
+	Interests            []ListCampaignResultConversionActions200ResponseConversionActionsInner `json:"interests,omitempty"`
+	AdvantageAudience    *UpdateAdRequestTargetingAdvantageAudience                             `json:"advantage_audience,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPostRequestTargeting BoostPostRequestTargeting
 
 // NewBoostPostRequestTargeting instantiates a new BoostPostRequestTargeting object
 // This constructor will assign default values to properties that have it defined,
@@ -490,7 +493,44 @@ func (o BoostPostRequestTargeting) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdvantageAudience) {
 		toSerialize["advantage_audience"] = o.AdvantageAudience
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPostRequestTargeting) UnmarshalJSON(data []byte) (err error) {
+	varBoostPostRequestTargeting := _BoostPostRequestTargeting{}
+
+	err = json.Unmarshal(data, &varBoostPostRequestTargeting)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPostRequestTargeting(varBoostPostRequestTargeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "customLocations")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "advantage_audience")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPostRequestTargeting struct {

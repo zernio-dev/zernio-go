@@ -22,8 +22,11 @@ var _ MappedNullable = &WebhookPayloadWorkflowRunWorkflow{}
 type WebhookPayloadWorkflowRunWorkflow struct {
 	Id *string `json:"id,omitempty"`
 	// Null when the workflow was deleted while the run was live.
-	Name NullableString `json:"name,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadWorkflowRunWorkflow WebhookPayloadWorkflowRunWorkflow
 
 // NewWebhookPayloadWorkflowRunWorkflow instantiates a new WebhookPayloadWorkflowRunWorkflow object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o WebhookPayloadWorkflowRunWorkflow) ToMap() (map[string]interface{}, erro
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadWorkflowRunWorkflow) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadWorkflowRunWorkflow := _WebhookPayloadWorkflowRunWorkflow{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadWorkflowRunWorkflow)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadWorkflowRunWorkflow(varWebhookPayloadWorkflowRunWorkflow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadWorkflowRunWorkflow struct {

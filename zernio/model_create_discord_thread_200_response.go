@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateDiscordThread200Response{}
 
 // CreateDiscordThread200Response struct for CreateDiscordThread200Response
 type CreateDiscordThread200Response struct {
-	Data *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"data,omitempty"`
+	Data                 *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateDiscordThread200Response CreateDiscordThread200Response
 
 // NewCreateDiscordThread200Response instantiates a new CreateDiscordThread200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateDiscordThread200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateDiscordThread200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateDiscordThread200Response := _CreateDiscordThread200Response{}
+
+	err = json.Unmarshal(data, &varCreateDiscordThread200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateDiscordThread200Response(varCreateDiscordThread200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateDiscordThread200Response struct {

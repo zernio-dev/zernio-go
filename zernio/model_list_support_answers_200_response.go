@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListSupportAnswers200Response{}
 type ListSupportAnswers200Response struct {
 	Runs []SupportRun `json:"runs"`
 	// Pass as `cursor` to get the next page. Null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListSupportAnswers200Response ListSupportAnswers200Response
@@ -110,6 +110,11 @@ func (o ListSupportAnswers200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["runs"] = o.Runs
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ListSupportAnswers200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListSupportAnswers200Response := _ListSupportAnswers200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListSupportAnswers200Response)
+	err = json.Unmarshal(data, &varListSupportAnswers200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListSupportAnswers200Response(varListSupportAnswers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "runs")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

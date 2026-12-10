@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -43,7 +42,8 @@ type ReviewWebhookReview struct {
 	// Same link as reviewUrl in GET /v1/inbox/reviews. Facebook: the review itself. Google Business Profile: a Google Maps search for the location's name, the same for every review of the location, because Google gives no link to one review. Absent when Google Business Profile has no location name.
 	ReviewUrl *string `json:"reviewUrl,omitempty"`
 	// Google Business Profile only, absent on Facebook. Photos the reviewer attached (videos are left out), the same list as photos in GET /v1/inbox/reviews. Empty when there are none.
-	Photos []ValidateMediaRequest `json:"photos,omitempty"`
+	Photos               []ValidateMediaRequest `json:"photos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReviewWebhookReview ReviewWebhookReview
@@ -434,6 +434,11 @@ func (o ReviewWebhookReview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Photos) {
 		toSerialize["photos"] = o.Photos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -467,15 +472,31 @@ func (o *ReviewWebhookReview) UnmarshalJSON(data []byte) (err error) {
 
 	varReviewWebhookReview := _ReviewWebhookReview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReviewWebhookReview)
+	err = json.Unmarshal(data, &varReviewWebhookReview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReviewWebhookReview(varReviewWebhookReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "rating")
+		delete(additionalProperties, "recommendationType")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "reviewer")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "hasReply")
+		delete(additionalProperties, "reply")
+		delete(additionalProperties, "replies")
+		delete(additionalProperties, "reviewUrl")
+		delete(additionalProperties, "photos")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

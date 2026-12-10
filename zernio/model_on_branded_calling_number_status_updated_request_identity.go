@@ -20,9 +20,12 @@ var _ MappedNullable = &OnBrandedCallingNumberStatusUpdatedRequestIdentity{}
 
 // OnBrandedCallingNumberStatusUpdatedRequestIdentity struct for OnBrandedCallingNumberStatusUpdatedRequestIdentity
 type OnBrandedCallingNumberStatusUpdatedRequestIdentity struct {
-	Id          *string `json:"id,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnBrandedCallingNumberStatusUpdatedRequestIdentity OnBrandedCallingNumberStatusUpdatedRequestIdentity
 
 // NewOnBrandedCallingNumberStatusUpdatedRequestIdentity instantiates a new OnBrandedCallingNumberStatusUpdatedRequestIdentity object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o OnBrandedCallingNumberStatusUpdatedRequestIdentity) ToMap() (map[string]
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnBrandedCallingNumberStatusUpdatedRequestIdentity) UnmarshalJSON(data []byte) (err error) {
+	varOnBrandedCallingNumberStatusUpdatedRequestIdentity := _OnBrandedCallingNumberStatusUpdatedRequestIdentity{}
+
+	err = json.Unmarshal(data, &varOnBrandedCallingNumberStatusUpdatedRequestIdentity)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnBrandedCallingNumberStatusUpdatedRequestIdentity(varOnBrandedCallingNumberStatusUpdatedRequestIdentity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnBrandedCallingNumberStatusUpdatedRequestIdentity struct {

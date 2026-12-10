@@ -42,9 +42,12 @@ type ErrorResponse struct {
 	// Email API: the request id, also in the `X-Request-Id` header. Quote it when you contact support.
 	RequestId *string `json:"requestId,omitempty"`
 	// Email API: where this `code` is documented.
-	DocsUrl *string               `json:"docsUrl,omitempty"`
-	Details *ErrorResponseDetails `json:"details,omitempty"`
+	DocsUrl              *string               `json:"docsUrl,omitempty"`
+	Details              *ErrorResponseDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ErrorResponse ErrorResponse
 
 // NewErrorResponse instantiates a new ErrorResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -528,7 +531,45 @@ func (o ErrorResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ErrorResponse) UnmarshalJSON(data []byte) (err error) {
+	varErrorResponse := _ErrorResponse{}
+
+	err = json.Unmarshal(data, &varErrorResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ErrorResponse(varErrorResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "docUrl")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "docsUrl")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableErrorResponse struct {

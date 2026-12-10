@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &CommentAutomationTemplate{}
 type CommentAutomationTemplate struct {
 	Type string `json:"type"`
 	// Facebook only. How Messenger renders each element imageUrl: horizontal (1.91:1, the default) or square (1:1). Instagram has no such setting, so an Instagram automation carrying it is a 400.
-	ImageAspectRatio *string                            `json:"imageAspectRatio,omitempty"`
-	Elements         []CommentAutomationTemplateElement `json:"elements"`
+	ImageAspectRatio     *string                            `json:"imageAspectRatio,omitempty"`
+	Elements             []CommentAutomationTemplateElement `json:"elements"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationTemplate CommentAutomationTemplate
@@ -144,6 +144,11 @@ func (o CommentAutomationTemplate) ToMap() (map[string]interface{}, error) {
 		toSerialize["imageAspectRatio"] = o.ImageAspectRatio
 	}
 	toSerialize["elements"] = o.Elements
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *CommentAutomationTemplate) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationTemplate := _CommentAutomationTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationTemplate)
+	err = json.Unmarshal(data, &varCommentAutomationTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationTemplate(varCommentAutomationTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "imageAspectRatio")
+		delete(additionalProperties, "elements")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

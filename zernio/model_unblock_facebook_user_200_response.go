@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UnblockFacebookUser200Response struct {
 	// The id that was sent.
 	Id string `json:"id"`
 	// True when Meta unblocked the person.
-	Unblocked bool `json:"unblocked"`
+	Unblocked            bool `json:"unblocked"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UnblockFacebookUser200Response UnblockFacebookUser200Response
@@ -109,6 +109,11 @@ func (o UnblockFacebookUser200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["unblocked"] = o.Unblocked
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *UnblockFacebookUser200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varUnblockFacebookUser200Response := _UnblockFacebookUser200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUnblockFacebookUser200Response)
+	err = json.Unmarshal(data, &varUnblockFacebookUser200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UnblockFacebookUser200Response(varUnblockFacebookUser200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "unblocked")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

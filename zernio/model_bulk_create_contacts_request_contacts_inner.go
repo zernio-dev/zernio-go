@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,11 +23,12 @@ var _ MappedNullable = &BulkCreateContactsRequestContactsInner{}
 type BulkCreateContactsRequestContactsInner struct {
 	Name string `json:"name"`
 	// Required when the top-level accountId is set (channel mode). A row missing it in that mode is rejected individually and reported in errors[], not a 400 for the whole import.
-	PlatformIdentifier *string  `json:"platformIdentifier,omitempty"`
-	DisplayIdentifier  *string  `json:"displayIdentifier,omitempty"`
-	Email              *string  `json:"email,omitempty"`
-	Company            *string  `json:"company,omitempty"`
-	Tags               []string `json:"tags,omitempty"`
+	PlatformIdentifier   *string  `json:"platformIdentifier,omitempty"`
+	DisplayIdentifier    *string  `json:"displayIdentifier,omitempty"`
+	Email                *string  `json:"email,omitempty"`
+	Company              *string  `json:"company,omitempty"`
+	Tags                 []string `json:"tags,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BulkCreateContactsRequestContactsInner BulkCreateContactsRequestContactsInner
@@ -261,6 +261,11 @@ func (o BulkCreateContactsRequestContactsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Tags) {
 		toSerialize["tags"] = o.Tags
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -288,15 +293,25 @@ func (o *BulkCreateContactsRequestContactsInner) UnmarshalJSON(data []byte) (err
 
 	varBulkCreateContactsRequestContactsInner := _BulkCreateContactsRequestContactsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBulkCreateContactsRequestContactsInner)
+	err = json.Unmarshal(data, &varBulkCreateContactsRequestContactsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BulkCreateContactsRequestContactsInner(varBulkCreateContactsRequestContactsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platformIdentifier")
+		delete(additionalProperties, "displayIdentifier")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "tags")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

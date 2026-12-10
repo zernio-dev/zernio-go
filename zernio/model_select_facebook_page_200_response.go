@@ -29,8 +29,11 @@ type SelectFacebookPage200Response struct {
 	// pageIds only. The connected accounts, same shape as `account`. The redirect_url then carries `accountIds` (comma-separated) and `accountId` of the first.
 	Accounts []map[string]interface{} `json:"accounts,omitempty"`
 	// pageIds only. The Pages that could not be connected while the others were.
-	Failed []SelectFacebookPage200ResponseFailedInner `json:"failed,omitempty"`
+	Failed               []SelectFacebookPage200ResponseFailedInner `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectFacebookPage200Response SelectFacebookPage200Response
 
 // NewSelectFacebookPage200Response instantiates a new SelectFacebookPage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -269,7 +272,38 @@ func (o SelectFacebookPage200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectFacebookPage200Response) UnmarshalJSON(data []byte) (err error) {
+	varSelectFacebookPage200Response := _SelectFacebookPage200Response{}
+
+	err = json.Unmarshal(data, &varSelectFacebookPage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectFacebookPage200Response(varSelectFacebookPage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "adsAccountId")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectFacebookPage200Response struct {

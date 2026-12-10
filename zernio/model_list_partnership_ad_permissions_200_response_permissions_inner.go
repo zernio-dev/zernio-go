@@ -20,10 +20,13 @@ var _ MappedNullable = &ListPartnershipAdPermissions200ResponsePermissionsInner{
 
 // ListPartnershipAdPermissions200ResponsePermissionsInner struct for ListPartnershipAdPermissions200ResponsePermissionsInner
 type ListPartnershipAdPermissions200ResponsePermissionsInner struct {
-	Id             *string `json:"id,omitempty"`
-	PermissionType *string `json:"permissionType,omitempty"`
-	Status         *string `json:"status,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	PermissionType       *string `json:"permissionType,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPartnershipAdPermissions200ResponsePermissionsInner ListPartnershipAdPermissions200ResponsePermissionsInner
 
 // NewListPartnershipAdPermissions200ResponsePermissionsInner instantiates a new ListPartnershipAdPermissions200ResponsePermissionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListPartnershipAdPermissions200ResponsePermissionsInner) ToMap() (map[st
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPartnershipAdPermissions200ResponsePermissionsInner) UnmarshalJSON(data []byte) (err error) {
+	varListPartnershipAdPermissions200ResponsePermissionsInner := _ListPartnershipAdPermissions200ResponsePermissionsInner{}
+
+	err = json.Unmarshal(data, &varListPartnershipAdPermissions200ResponsePermissionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPartnershipAdPermissions200ResponsePermissionsInner(varListPartnershipAdPermissions200ResponsePermissionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "permissionType")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPartnershipAdPermissions200ResponsePermissionsInner struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &AddAdKeywords201Response{}
 
 // AddAdKeywords201Response struct for AddAdKeywords201Response
 type AddAdKeywords201Response struct {
-	Keywords []AdKeyword `json:"keywords,omitempty"`
+	Keywords             []AdKeyword `json:"keywords,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAdKeywords201Response AddAdKeywords201Response
 
 // NewAddAdKeywords201Response instantiates a new AddAdKeywords201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o AddAdKeywords201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Keywords) {
 		toSerialize["keywords"] = o.Keywords
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAdKeywords201Response) UnmarshalJSON(data []byte) (err error) {
+	varAddAdKeywords201Response := _AddAdKeywords201Response{}
+
+	err = json.Unmarshal(data, &varAddAdKeywords201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAdKeywords201Response(varAddAdKeywords201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keywords")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAdKeywords201Response struct {

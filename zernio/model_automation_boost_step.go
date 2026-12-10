@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type AutomationBoostStep struct {
 	Days int32   `json:"days"`
 	Goal *string `json:"goal,omitempty"`
 	// ISO 3166 alpha-2 codes.
-	Countries []string `json:"countries"`
+	Countries            []string `json:"countries"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBoostStep AutomationBoostStep
@@ -268,6 +268,11 @@ func (o AutomationBoostStep) ToMap() (map[string]interface{}, error) {
 		toSerialize["goal"] = o.Goal
 	}
 	toSerialize["countries"] = o.Countries
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -299,15 +304,26 @@ func (o *AutomationBoostStep) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationBoostStep := _AutomationBoostStep{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBoostStep)
+	err = json.Unmarshal(data, &varAutomationBoostStep)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBoostStep(varAutomationBoostStep)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "countries")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

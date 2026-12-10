@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type SendPrivateReplyToCommentRequestButtonsInnerOneOf1 struct {
 	// Label shown on the button.
 	Title string `json:"title"`
 	// Opaque value returned in the inbound webhook when the user taps the button.
-	Payload string `json:"payload"`
+	Payload              string `json:"payload"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendPrivateReplyToCommentRequestButtonsInnerOneOf1 SendPrivateReplyToCommentRequestButtonsInnerOneOf1
@@ -136,6 +136,11 @@ func (o SendPrivateReplyToCommentRequestButtonsInnerOneOf1) ToMap() (map[string]
 	toSerialize["type"] = o.Type
 	toSerialize["title"] = o.Title
 	toSerialize["payload"] = o.Payload
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *SendPrivateReplyToCommentRequestButtonsInnerOneOf1) UnmarshalJSON(data 
 
 	varSendPrivateReplyToCommentRequestButtonsInnerOneOf1 := _SendPrivateReplyToCommentRequestButtonsInnerOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendPrivateReplyToCommentRequestButtonsInnerOneOf1)
+	err = json.Unmarshal(data, &varSendPrivateReplyToCommentRequestButtonsInnerOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendPrivateReplyToCommentRequestButtonsInnerOneOf1(varSendPrivateReplyToCommentRequestButtonsInnerOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type UpdateBillingDetailsRequestAddress struct {
 	// Required by Stripe Tax in the US and Canada.
 	PostalCode NullableString `json:"postal_code,omitempty"`
 	// ISO 3166-1 alpha-2 country code, for example ES.
-	Country string `json:"country"`
+	Country              string `json:"country"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateBillingDetailsRequestAddress UpdateBillingDetailsRequestAddress
@@ -307,6 +307,11 @@ func (o UpdateBillingDetailsRequestAddress) ToMap() (map[string]interface{}, err
 		toSerialize["postal_code"] = o.PostalCode.Get()
 	}
 	toSerialize["country"] = o.Country
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -334,15 +339,25 @@ func (o *UpdateBillingDetailsRequestAddress) UnmarshalJSON(data []byte) (err err
 
 	varUpdateBillingDetailsRequestAddress := _UpdateBillingDetailsRequestAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateBillingDetailsRequestAddress)
+	err = json.Unmarshal(data, &varUpdateBillingDetailsRequestAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateBillingDetailsRequestAddress(varUpdateBillingDetailsRequestAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "postal_code")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

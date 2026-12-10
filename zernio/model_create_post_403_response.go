@@ -22,8 +22,11 @@ var _ MappedNullable = &CreatePost403Response{}
 type CreatePost403Response struct {
 	Error *string `json:"error,omitempty"`
 	// Stable machine-readable cause. Absent for ownership failures.
-	Code *string `json:"code,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePost403Response CreatePost403Response
 
 // NewCreatePost403Response instantiates a new CreatePost403Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o CreatePost403Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePost403Response) UnmarshalJSON(data []byte) (err error) {
+	varCreatePost403Response := _CreatePost403Response{}
+
+	err = json.Unmarshal(data, &varCreatePost403Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePost403Response(varCreatePost403Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePost403Response struct {

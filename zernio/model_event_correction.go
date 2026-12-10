@@ -24,9 +24,12 @@ type EventCorrection struct {
 	DestinationId *string        `json:"destinationId,omitempty"`
 	Platform      NullableString `json:"platform,omitempty"`
 	// `corrected`: the platform changed its count. `not_supported`: the platform has no API to change a conversion it already counted. `failed`: see `error`.
-	Status *string        `json:"status,omitempty"`
-	Error  NullableString `json:"error,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Error                NullableString `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EventCorrection EventCorrection
 
 // NewEventCorrection instantiates a new EventCorrection object
 // This constructor will assign default values to properties that have it defined,
@@ -252,7 +255,37 @@ func (o EventCorrection) ToMap() (map[string]interface{}, error) {
 	if o.Error.IsSet() {
 		toSerialize["error"] = o.Error.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EventCorrection) UnmarshalJSON(data []byte) (err error) {
+	varEventCorrection := _EventCorrection{}
+
+	err = json.Unmarshal(data, &varEventCorrection)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EventCorrection(varEventCorrection)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEventCorrection struct {

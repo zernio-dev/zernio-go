@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreateManagedAdsDocumentUpload201Response struct {
 	// The largest file accepted, in bytes (10 MB).
 	MaxBytes int32 `json:"maxBytes"`
 	// Seconds the link stays valid.
-	ExpiresIn int32 `json:"expiresIn"`
+	ExpiresIn            int32 `json:"expiresIn"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateManagedAdsDocumentUpload201Response CreateManagedAdsDocumentUpload201Response
@@ -192,6 +192,11 @@ func (o CreateManagedAdsDocumentUpload201Response) ToMap() (map[string]interface
 	toSerialize["contentType"] = o.ContentType
 	toSerialize["maxBytes"] = o.MaxBytes
 	toSerialize["expiresIn"] = o.ExpiresIn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,24 @@ func (o *CreateManagedAdsDocumentUpload201Response) UnmarshalJSON(data []byte) (
 
 	varCreateManagedAdsDocumentUpload201Response := _CreateManagedAdsDocumentUpload201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateManagedAdsDocumentUpload201Response)
+	err = json.Unmarshal(data, &varCreateManagedAdsDocumentUpload201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateManagedAdsDocumentUpload201Response(varCreateManagedAdsDocumentUpload201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploadUrl")
+		delete(additionalProperties, "documentKey")
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "maxBytes")
+		delete(additionalProperties, "expiresIn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

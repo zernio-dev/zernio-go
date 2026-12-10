@@ -20,8 +20,11 @@ var _ MappedNullable = &ListCampaignManagerProfiles200Response{}
 
 // ListCampaignManagerProfiles200Response struct for ListCampaignManagerProfiles200Response
 type ListCampaignManagerProfiles200Response struct {
-	Profiles []ListCampaignManagerProfiles200ResponseProfilesInner `json:"profiles,omitempty"`
+	Profiles             []ListCampaignManagerProfiles200ResponseProfilesInner `json:"profiles,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCampaignManagerProfiles200Response ListCampaignManagerProfiles200Response
 
 // NewListCampaignManagerProfiles200Response instantiates a new ListCampaignManagerProfiles200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListCampaignManagerProfiles200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Profiles) {
 		toSerialize["profiles"] = o.Profiles
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignManagerProfiles200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignManagerProfiles200Response := _ListCampaignManagerProfiles200Response{}
+
+	err = json.Unmarshal(data, &varListCampaignManagerProfiles200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignManagerProfiles200Response(varListCampaignManagerProfiles200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profiles")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignManagerProfiles200Response struct {

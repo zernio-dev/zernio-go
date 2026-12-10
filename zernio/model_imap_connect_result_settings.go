@@ -20,10 +20,13 @@ var _ MappedNullable = &ImapConnectResultSettings{}
 
 // ImapConnectResultSettings struct for ImapConnectResultSettings
 type ImapConnectResultSettings struct {
-	Imap   *ImapDiscoverySmtp `json:"imap,omitempty"`
-	Smtp   *ImapDiscoverySmtp `json:"smtp,omitempty"`
-	Source *string            `json:"source,omitempty"`
+	Imap                 *ImapDiscoverySmtp `json:"imap,omitempty"`
+	Smtp                 *ImapDiscoverySmtp `json:"smtp,omitempty"`
+	Source               *string            `json:"source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapConnectResultSettings ImapConnectResultSettings
 
 // NewImapConnectResultSettings instantiates a new ImapConnectResultSettings object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ImapConnectResultSettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Source) {
 		toSerialize["source"] = o.Source
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapConnectResultSettings) UnmarshalJSON(data []byte) (err error) {
+	varImapConnectResultSettings := _ImapConnectResultSettings{}
+
+	err = json.Unmarshal(data, &varImapConnectResultSettings)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapConnectResultSettings(varImapConnectResultSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imap")
+		delete(additionalProperties, "smtp")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapConnectResultSettings struct {

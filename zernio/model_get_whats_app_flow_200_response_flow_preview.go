@@ -20,9 +20,12 @@ var _ MappedNullable = &GetWhatsAppFlow200ResponseFlowPreview{}
 
 // GetWhatsAppFlow200ResponseFlowPreview struct for GetWhatsAppFlow200ResponseFlowPreview
 type GetWhatsAppFlow200ResponseFlowPreview struct {
-	PreviewUrl *string `json:"preview_url,omitempty"`
-	ExpiresAt  *string `json:"expires_at,omitempty"`
+	PreviewUrl           *string `json:"preview_url,omitempty"`
+	ExpiresAt            *string `json:"expires_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppFlow200ResponseFlowPreview GetWhatsAppFlow200ResponseFlowPreview
 
 // NewGetWhatsAppFlow200ResponseFlowPreview instantiates a new GetWhatsAppFlow200ResponseFlowPreview object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetWhatsAppFlow200ResponseFlowPreview) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expires_at"] = o.ExpiresAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppFlow200ResponseFlowPreview) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppFlow200ResponseFlowPreview := _GetWhatsAppFlow200ResponseFlowPreview{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppFlow200ResponseFlowPreview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppFlow200ResponseFlowPreview(varGetWhatsAppFlow200ResponseFlowPreview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "preview_url")
+		delete(additionalProperties, "expires_at")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppFlow200ResponseFlowPreview struct {

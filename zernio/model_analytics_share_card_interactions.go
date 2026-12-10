@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &AnalyticsShareCardInteractions{}
 
 // AnalyticsShareCardInteractions What the period's posts received, summed over every platform. A platform that does not report a metric adds 0 to it.
 type AnalyticsShareCardInteractions struct {
-	Reach    int32 `json:"reach"`
-	Likes    int32 `json:"likes"`
-	Comments int32 `json:"comments"`
-	Shares   int32 `json:"shares"`
-	Saves    int32 `json:"saves"`
-	Clicks   int32 `json:"clicks"`
+	Reach                int32 `json:"reach"`
+	Likes                int32 `json:"likes"`
+	Comments             int32 `json:"comments"`
+	Shares               int32 `json:"shares"`
+	Saves                int32 `json:"saves"`
+	Clicks               int32 `json:"clicks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardInteractions AnalyticsShareCardInteractions
@@ -215,6 +215,11 @@ func (o AnalyticsShareCardInteractions) ToMap() (map[string]interface{}, error) 
 	toSerialize["shares"] = o.Shares
 	toSerialize["saves"] = o.Saves
 	toSerialize["clicks"] = o.Clicks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -247,15 +252,25 @@ func (o *AnalyticsShareCardInteractions) UnmarshalJSON(data []byte) (err error) 
 
 	varAnalyticsShareCardInteractions := _AnalyticsShareCardInteractions{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardInteractions)
+	err = json.Unmarshal(data, &varAnalyticsShareCardInteractions)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardInteractions(varAnalyticsShareCardInteractions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

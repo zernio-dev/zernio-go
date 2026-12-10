@@ -26,8 +26,11 @@ type RespondToPhoneNumberReviewer200Response struct {
 	Posted      *bool                                       `json:"posted,omitempty"`
 	PhoneNumber *RemediatePhoneNumber200ResponsePhoneNumber `json:"phoneNumber,omitempty"`
 	// Other numbers on the same registration the correction fanned out to.
-	SiblingsResubmitted *int32 `json:"siblingsResubmitted,omitempty"`
+	SiblingsResubmitted  *int32 `json:"siblingsResubmitted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RespondToPhoneNumberReviewer200Response RespondToPhoneNumberReviewer200Response
 
 // NewRespondToPhoneNumberReviewer200Response instantiates a new RespondToPhoneNumberReviewer200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o RespondToPhoneNumberReviewer200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.SiblingsResubmitted) {
 		toSerialize["siblingsResubmitted"] = o.SiblingsResubmitted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RespondToPhoneNumberReviewer200Response) UnmarshalJSON(data []byte) (err error) {
+	varRespondToPhoneNumberReviewer200Response := _RespondToPhoneNumberReviewer200Response{}
+
+	err = json.Unmarshal(data, &varRespondToPhoneNumberReviewer200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RespondToPhoneNumberReviewer200Response(varRespondToPhoneNumberReviewer200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "posted")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "siblingsResubmitted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRespondToPhoneNumberReviewer200Response struct {

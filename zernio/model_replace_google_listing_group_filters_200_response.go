@@ -24,9 +24,12 @@ type ReplaceGoogleListingGroupFilters200Response struct {
 	// Nodes removed from the previous tree.
 	Removed *int32 `json:"removed,omitempty"`
 	// Nodes in the new tree.
-	Created      *int32 `json:"created,omitempty"`
-	ValidateOnly *bool  `json:"validateOnly,omitempty"`
+	Created              *int32 `json:"created,omitempty"`
+	ValidateOnly         *bool  `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplaceGoogleListingGroupFilters200Response ReplaceGoogleListingGroupFilters200Response
 
 // NewReplaceGoogleListingGroupFilters200Response instantiates a new ReplaceGoogleListingGroupFilters200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o ReplaceGoogleListingGroupFilters200Response) ToMap() (map[string]interfa
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplaceGoogleListingGroupFilters200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplaceGoogleListingGroupFilters200Response := _ReplaceGoogleListingGroupFilters200Response{}
+
+	err = json.Unmarshal(data, &varReplaceGoogleListingGroupFilters200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplaceGoogleListingGroupFilters200Response(varReplaceGoogleListingGroupFilters200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetGroupId")
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplaceGoogleListingGroupFilters200Response struct {

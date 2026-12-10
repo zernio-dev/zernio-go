@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,8 +33,9 @@ type BusinessAgentConnector struct {
 	RequiresCertificate     *bool                                          `json:"requires_certificate,omitempty"`
 	McpToolSync             map[string]interface{}                         `json:"mcp_tool_sync,omitempty"`
 	// Certificate details, without client_key or private_key.
-	MtlsConfig       map[string]interface{}                  `json:"mtls_config,omitempty"`
-	ConnectionStatus *BusinessAgentConnectorConnectionStatus `json:"connection_status,omitempty"`
+	MtlsConfig           map[string]interface{}                  `json:"mtls_config,omitempty"`
+	ConnectionStatus     *BusinessAgentConnectorConnectionStatus `json:"connection_status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentConnector BusinessAgentConnector
@@ -451,6 +451,11 @@ func (o BusinessAgentConnector) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ConnectionStatus) {
 		toSerialize["connection_status"] = o.ConnectionStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -481,15 +486,31 @@ func (o *BusinessAgentConnector) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentConnector := _BusinessAgentConnector{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentConnector)
+	err = json.Unmarshal(data, &varBusinessAgentConnector)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentConnector(varBusinessAgentConnector)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "base_url")
+		delete(additionalProperties, "connector_protocol")
+		delete(additionalProperties, "auth_type")
+		delete(additionalProperties, "auth_config")
+		delete(additionalProperties, "user_auth_injection_config")
+		delete(additionalProperties, "requires_certificate")
+		delete(additionalProperties, "mcp_tool_sync")
+		delete(additionalProperties, "mtls_config")
+		delete(additionalProperties, "connection_status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

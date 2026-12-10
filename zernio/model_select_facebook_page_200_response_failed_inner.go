@@ -21,10 +21,13 @@ var _ MappedNullable = &SelectFacebookPage200ResponseFailedInner{}
 // SelectFacebookPage200ResponseFailedInner struct for SelectFacebookPage200ResponseFailedInner
 type SelectFacebookPage200ResponseFailedInner struct {
 	// The Page ID.
-	Id      *string `json:"id,omitempty"`
-	Code    *string `json:"code,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectFacebookPage200ResponseFailedInner SelectFacebookPage200ResponseFailedInner
 
 // NewSelectFacebookPage200ResponseFailedInner instantiates a new SelectFacebookPage200ResponseFailedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o SelectFacebookPage200ResponseFailedInner) ToMap() (map[string]interface{
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectFacebookPage200ResponseFailedInner) UnmarshalJSON(data []byte) (err error) {
+	varSelectFacebookPage200ResponseFailedInner := _SelectFacebookPage200ResponseFailedInner{}
+
+	err = json.Unmarshal(data, &varSelectFacebookPage200ResponseFailedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectFacebookPage200ResponseFailedInner(varSelectFacebookPage200ResponseFailedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectFacebookPage200ResponseFailedInner struct {

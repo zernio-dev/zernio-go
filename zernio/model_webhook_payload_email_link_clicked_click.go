@@ -27,8 +27,11 @@ type WebhookPayloadEmailLinkClickedClick struct {
 	LinkIndex *int32     `json:"linkIndex,omitempty"`
 	ClickedAt *time.Time `json:"clickedAt,omitempty"`
 	// Clicks on any link of the message so far.
-	Count *int32 `json:"count,omitempty"`
+	Count                *int32 `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailLinkClickedClick WebhookPayloadEmailLinkClickedClick
 
 // NewWebhookPayloadEmailLinkClickedClick instantiates a new WebhookPayloadEmailLinkClickedClick object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o WebhookPayloadEmailLinkClickedClick) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailLinkClickedClick) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailLinkClickedClick := _WebhookPayloadEmailLinkClickedClick{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailLinkClickedClick)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailLinkClickedClick(varWebhookPayloadEmailLinkClickedClick)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "linkIndex")
+		delete(additionalProperties, "clickedAt")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailLinkClickedClick struct {

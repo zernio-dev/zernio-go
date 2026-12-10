@@ -23,9 +23,12 @@ type GetConnectUrl200Response struct {
 	// URL to redirect your user to for OAuth authorization
 	AuthUrl *string `json:"authUrl,omitempty"`
 	// State parameter for security (handled automatically)
-	State   *string             `json:"state,omitempty"`
-	Handoff *ConnectHandoffLink `json:"handoff,omitempty"`
+	State                *string             `json:"state,omitempty"`
+	Handoff              *ConnectHandoffLink `json:"handoff,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetConnectUrl200Response GetConnectUrl200Response
 
 // NewGetConnectUrl200Response instantiates a new GetConnectUrl200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetConnectUrl200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Handoff) {
 		toSerialize["handoff"] = o.Handoff
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetConnectUrl200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetConnectUrl200Response := _GetConnectUrl200Response{}
+
+	err = json.Unmarshal(data, &varGetConnectUrl200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetConnectUrl200Response(varGetConnectUrl200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authUrl")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "handoff")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetConnectUrl200Response struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &ListLocalServicesLeads200Response{}
 
 // ListLocalServicesLeads200Response struct for ListLocalServicesLeads200Response
 type ListLocalServicesLeads200Response struct {
-	CustomerId *string                                      `json:"customerId,omitempty"`
-	Data       []ListLocalServicesLeads200ResponseDataInner `json:"data,omitempty"`
-	Paging     *GetAdsSearchTerms200ResponsePaging          `json:"paging,omitempty"`
+	CustomerId           *string                                      `json:"customerId,omitempty"`
+	Data                 []ListLocalServicesLeads200ResponseDataInner `json:"data,omitempty"`
+	Paging               *GetAdsSearchTerms200ResponsePaging          `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLocalServicesLeads200Response ListLocalServicesLeads200Response
 
 // NewListLocalServicesLeads200Response instantiates a new ListLocalServicesLeads200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListLocalServicesLeads200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeads200Response) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeads200Response := _ListLocalServicesLeads200Response{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeads200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeads200Response(varListLocalServicesLeads200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeads200Response struct {

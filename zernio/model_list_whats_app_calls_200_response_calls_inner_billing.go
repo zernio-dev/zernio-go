@@ -27,9 +27,12 @@ type ListWhatsAppCalls200ResponseCallsInnerBilling struct {
 	// Amount Zernio bills you = Telnyx leg + recording (excludes Meta).
 	BillableCostUSD *float32 `json:"billableCostUSD,omitempty"`
 	// Full cost incl. the Meta portion you pay directly. Display only.
-	TotalCostUSD *float32 `json:"totalCostUSD,omitempty"`
-	Currency     *string  `json:"currency,omitempty"`
+	TotalCostUSD         *float32 `json:"totalCostUSD,omitempty"`
+	Currency             *string  `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppCalls200ResponseCallsInnerBilling ListWhatsAppCalls200ResponseCallsInnerBilling
 
 // NewListWhatsAppCalls200ResponseCallsInnerBilling instantiates a new ListWhatsAppCalls200ResponseCallsInnerBilling object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o ListWhatsAppCalls200ResponseCallsInnerBilling) ToMap() (map[string]inter
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppCalls200ResponseCallsInnerBilling) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppCalls200ResponseCallsInnerBilling := _ListWhatsAppCalls200ResponseCallsInnerBilling{}
+
+	err = json.Unmarshal(data, &varListWhatsAppCalls200ResponseCallsInnerBilling)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppCalls200ResponseCallsInnerBilling(varListWhatsAppCalls200ResponseCallsInnerBilling)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metaCostUSD")
+		delete(additionalProperties, "telnyxCostUSD")
+		delete(additionalProperties, "recordingCostUSD")
+		delete(additionalProperties, "billableCostUSD")
+		delete(additionalProperties, "totalCostUSD")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppCalls200ResponseCallsInnerBilling struct {

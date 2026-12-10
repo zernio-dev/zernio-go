@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,8 +27,9 @@ type ConversionAuditAnswer struct {
 	// The few fixes that matter most, in the order the public report page lists them.
 	TopFixes []ConversionAuditAnswerTopFixesInner `json:"topFixes"`
 	// A prompt to paste into a coding agent. It lists the report's findings, then connecting Zernio, sending conversions server-side and verifying them.
-	FixPrompt    string                                    `json:"fixPrompt"`
-	PublicReport NullableConversionAuditAnswerPublicReport `json:"publicReport"`
+	FixPrompt            string                                    `json:"fixPrompt"`
+	PublicReport         NullableConversionAuditAnswerPublicReport `json:"publicReport"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditAnswer ConversionAuditAnswer
@@ -193,6 +193,11 @@ func (o ConversionAuditAnswer) ToMap() (map[string]interface{}, error) {
 	toSerialize["topFixes"] = o.TopFixes
 	toSerialize["fixPrompt"] = o.FixPrompt
 	toSerialize["publicReport"] = o.PublicReport.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -224,15 +229,24 @@ func (o *ConversionAuditAnswer) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionAuditAnswer := _ConversionAuditAnswer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditAnswer)
+	err = json.Unmarshal(data, &varConversionAuditAnswer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditAnswer(varConversionAuditAnswer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "report")
+		delete(additionalProperties, "networks")
+		delete(additionalProperties, "topFixes")
+		delete(additionalProperties, "fixPrompt")
+		delete(additionalProperties, "publicReport")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

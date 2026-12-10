@@ -43,8 +43,11 @@ type UpdateAdRequest struct {
 	Targeting *UpdateAdRequestTargeting `json:"targeting,omitempty"`
 	Creative  *UpdateAdRequestCreative  `json:"creative,omitempty"`
 	// Rename the ad. Now propagated to Meta (POST /{ad-id}); non-Meta platforms return 501.
-	Name *string `json:"name,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdRequest UpdateAdRequest
 
 // NewUpdateAdRequest instantiates a new UpdateAdRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -563,7 +566,46 @@ func (o UpdateAdRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdRequest := _UpdateAdRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAdRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdRequest(varUpdateAdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "headlines")
+		delete(additionalProperties, "descriptions")
+		delete(additionalProperties, "finalUrls")
+		delete(additionalProperties, "path1")
+		delete(additionalProperties, "path2")
+		delete(additionalProperties, "assetGroup")
+		delete(additionalProperties, "demandGen")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "creative")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdRequest struct {

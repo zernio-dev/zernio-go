@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ManagedConversionsMissedEventsInner{}
 
 // ManagedConversionsMissedEventsInner struct for ManagedConversionsMissedEventsInner
 type ManagedConversionsMissedEventsInner struct {
-	EventName string `json:"eventName"`
-	Reason    string `json:"reason"`
+	EventName            string `json:"eventName"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedConversionsMissedEventsInner ManagedConversionsMissedEventsInner
@@ -107,6 +107,11 @@ func (o ManagedConversionsMissedEventsInner) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["eventName"] = o.EventName
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ManagedConversionsMissedEventsInner) UnmarshalJSON(data []byte) (err er
 
 	varManagedConversionsMissedEventsInner := _ManagedConversionsMissedEventsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedConversionsMissedEventsInner)
+	err = json.Unmarshal(data, &varManagedConversionsMissedEventsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedConversionsMissedEventsInner(varManagedConversionsMissedEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

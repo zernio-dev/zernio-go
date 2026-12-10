@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type WebhookPayloadPostTrackingCompletedPost struct {
 	// The connected account the post belongs to
 	AccountId string `json:"accountId"`
 	// The profile that account belongs to
-	ProfileId string `json:"profileId"`
+	ProfileId            string `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostTrackingCompletedPost WebhookPayloadPostTrackingCompletedPost
@@ -192,6 +192,11 @@ func (o WebhookPayloadPostTrackingCompletedPost) ToMap() (map[string]interface{}
 	toSerialize["platformPostId"] = o.PlatformPostId
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["profileId"] = o.ProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,24 @@ func (o *WebhookPayloadPostTrackingCompletedPost) UnmarshalJSON(data []byte) (er
 
 	varWebhookPayloadPostTrackingCompletedPost := _WebhookPayloadPostTrackingCompletedPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostTrackingCompletedPost)
+	err = json.Unmarshal(data, &varWebhookPayloadPostTrackingCompletedPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostTrackingCompletedPost(varWebhookPayloadPostTrackingCompletedPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

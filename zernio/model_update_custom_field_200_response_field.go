@@ -20,12 +20,15 @@ var _ MappedNullable = &UpdateCustomField200ResponseField{}
 
 // UpdateCustomField200ResponseField struct for UpdateCustomField200ResponseField
 type UpdateCustomField200ResponseField struct {
-	Id      *string  `json:"id,omitempty"`
-	Name    *string  `json:"name,omitempty"`
-	Slug    *string  `json:"slug,omitempty"`
-	Type    *string  `json:"type,omitempty"`
-	Options []string `json:"options,omitempty"`
+	Id                   *string  `json:"id,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Slug                 *string  `json:"slug,omitempty"`
+	Type                 *string  `json:"type,omitempty"`
+	Options              []string `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCustomField200ResponseField UpdateCustomField200ResponseField
 
 // NewUpdateCustomField200ResponseField instantiates a new UpdateCustomField200ResponseField object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o UpdateCustomField200ResponseField) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCustomField200ResponseField) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCustomField200ResponseField := _UpdateCustomField200ResponseField{}
+
+	err = json.Unmarshal(data, &varUpdateCustomField200ResponseField)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCustomField200ResponseField(varUpdateCustomField200ResponseField)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "slug")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCustomField200ResponseField struct {

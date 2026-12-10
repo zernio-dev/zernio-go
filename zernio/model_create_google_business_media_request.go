@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type CreateGoogleBusinessMediaRequest struct {
 	// Photo description
 	Description *string `json:"description,omitempty"`
 	// Where the photo appears on the listing
-	Category *string `json:"category,omitempty"`
+	Category             *string `json:"category,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleBusinessMediaRequest CreateGoogleBusinessMediaRequest
@@ -195,6 +195,11 @@ func (o CreateGoogleBusinessMediaRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Category) {
 		toSerialize["category"] = o.Category
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -222,15 +227,23 @@ func (o *CreateGoogleBusinessMediaRequest) UnmarshalJSON(data []byte) (err error
 
 	varCreateGoogleBusinessMediaRequest := _CreateGoogleBusinessMediaRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleBusinessMediaRequest)
+	err = json.Unmarshal(data, &varCreateGoogleBusinessMediaRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleBusinessMediaRequest(varCreateGoogleBusinessMediaRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "mediaFormat")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "category")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

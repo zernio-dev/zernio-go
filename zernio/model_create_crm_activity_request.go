@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,7 +29,8 @@ type CreateCrmActivityRequest struct {
 	Channel   *string `json:"channel,omitempty"`
 	Direction *string `json:"direction,omitempty"`
 	// When it happened. Defaults to now.
-	OccurredAt *time.Time `json:"occurredAt,omitempty"`
+	OccurredAt           *time.Time `json:"occurredAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCrmActivityRequest CreateCrmActivityRequest
@@ -232,6 +232,11 @@ func (o CreateCrmActivityRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OccurredAt) {
 		toSerialize["occurredAt"] = o.OccurredAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -259,15 +264,24 @@ func (o *CreateCrmActivityRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCrmActivityRequest := _CreateCrmActivityRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCrmActivityRequest)
+	err = json.Unmarshal(data, &varCreateCrmActivityRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCrmActivityRequest(varCreateCrmActivityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "occurredAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

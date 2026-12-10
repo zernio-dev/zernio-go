@@ -34,8 +34,11 @@ type ListFormLeads200ResponseLeadsInner struct {
 	// Meta lead forms only: the answer to every custom disclaimer checkbox, required or optional. Empty when the form has none, and may be empty on leads stored before 2026-10-22. LinkedIn leads do not carry the field.
 	Consents []AdLeadConsent `json:"consents,omitempty"`
 	// Where the lead was submitted, from the platform field of Meta's lead. Null when Meta does not return it, and on leads stored before 2026-12-03.
-	PublisherPlatform NullableString `json:"publisherPlatform,omitempty"`
+	PublisherPlatform    NullableString `json:"publisherPlatform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListFormLeads200ResponseLeadsInner ListFormLeads200ResponseLeadsInner
 
 // NewListFormLeads200ResponseLeadsInner instantiates a new ListFormLeads200ResponseLeadsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -447,7 +450,42 @@ func (o ListFormLeads200ResponseLeadsInner) ToMap() (map[string]interface{}, err
 	if o.PublisherPlatform.IsSet() {
 		toSerialize["publisherPlatform"] = o.PublisherPlatform.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListFormLeads200ResponseLeadsInner) UnmarshalJSON(data []byte) (err error) {
+	varListFormLeads200ResponseLeadsInner := _ListFormLeads200ResponseLeadsInner{}
+
+	err = json.Unmarshal(data, &varListFormLeads200ResponseLeadsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListFormLeads200ResponseLeadsInner(varListFormLeads200ResponseLeadsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "leadId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "fields")
+		delete(additionalProperties, "fieldData")
+		delete(additionalProperties, "consents")
+		delete(additionalProperties, "publisherPlatform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListFormLeads200ResponseLeadsInner struct {

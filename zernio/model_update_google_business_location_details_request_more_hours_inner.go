@@ -21,9 +21,12 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner
 // UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner struct for UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner
 type UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner struct {
 	// Hours type from Google's catalog (e.g. 'DELIVERY', 'DRIVE_THROUGH')
-	HoursTypeId *string                                                              `json:"hoursTypeId,omitempty"`
-	Periods     []UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner `json:"periods,omitempty"`
+	HoursTypeId          *string                                                              `json:"hoursTypeId,omitempty"`
+	Periods              []UpdateGoogleBusinessLocationDetailsRequestRegularHoursPeriodsInner `json:"periods,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner
 
 // NewUpdateGoogleBusinessLocationDetailsRequestMoreHoursInner instantiates a new UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner) ToMap() (map[s
 	if !IsNil(o.Periods) {
 		toSerialize["periods"] = o.Periods
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestMoreHoursInner := _UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestMoreHoursInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner(varUpdateGoogleBusinessLocationDetailsRequestMoreHoursInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hoursTypeId")
+		delete(additionalProperties, "periods")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestMoreHoursInner struct {

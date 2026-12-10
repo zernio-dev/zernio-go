@@ -20,9 +20,12 @@ var _ MappedNullable = &ListFiles200Response{}
 
 // ListFiles200Response struct for ListFiles200Response
 type ListFiles200Response struct {
-	Data       []FileItem                                       `json:"data,omitempty"`
-	Pagination *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	Data                 []FileItem                                       `json:"data,omitempty"`
+	Pagination           *ListCalendarEventInstances200ResponsePagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListFiles200Response ListFiles200Response
 
 // NewListFiles200Response instantiates a new ListFiles200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListFiles200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListFiles200Response) UnmarshalJSON(data []byte) (err error) {
+	varListFiles200Response := _ListFiles200Response{}
+
+	err = json.Unmarshal(data, &varListFiles200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListFiles200Response(varListFiles200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListFiles200Response struct {

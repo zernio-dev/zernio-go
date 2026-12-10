@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -40,6 +39,7 @@ type AmazonSponsoredProductsAdData struct {
 	ProductTargets         []AmazonSponsoredProductsAdDataAllOfProductTargets         `json:"productTargets,omitempty"`
 	NegativeProductTargets []AmazonSponsoredProductsAdDataAllOfNegativeProductTargets `json:"negativeProductTargets,omitempty"`
 	AutoTargeting          *AmazonSponsoredProductsAdDataAllOfAutoTargeting           `json:"autoTargeting,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _AmazonSponsoredProductsAdData AmazonSponsoredProductsAdData
@@ -451,6 +451,11 @@ func (o AmazonSponsoredProductsAdData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutoTargeting) {
 		toSerialize["autoTargeting"] = o.AutoTargeting
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -478,15 +483,30 @@ func (o *AmazonSponsoredProductsAdData) UnmarshalJSON(data []byte) (err error) {
 
 	varAmazonSponsoredProductsAdData := _AmazonSponsoredProductsAdData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredProductsAdData)
+	err = json.Unmarshal(data, &varAmazonSponsoredProductsAdData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredProductsAdData(varAmazonSponsoredProductsAdData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adProduct")
+		delete(additionalProperties, "targetingType")
+		delete(additionalProperties, "biddingStrategy")
+		delete(additionalProperties, "placementBidding")
+		delete(additionalProperties, "portfolioId")
+		delete(additionalProperties, "asins")
+		delete(additionalProperties, "skus")
+		delete(additionalProperties, "defaultBid")
+		delete(additionalProperties, "productTargets")
+		delete(additionalProperties, "negativeProductTargets")
+		delete(additionalProperties, "autoTargeting")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

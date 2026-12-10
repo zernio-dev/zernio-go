@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectCriteoAdsCredentials200Response{}
 
 // ConnectCriteoAdsCredentials200Response struct for ConnectCriteoAdsCredentials200Response
 type ConnectCriteoAdsCredentials200Response struct {
-	AccountId       *string `json:"accountId,omitempty"`
-	CriteoPartnerId *string `json:"criteoPartnerId,omitempty"`
-	AccountName     *string `json:"accountName,omitempty"`
-	RedirectUrl     *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	CriteoPartnerId      *string `json:"criteoPartnerId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectCriteoAdsCredentials200Response ConnectCriteoAdsCredentials200Response
 
 // NewConnectCriteoAdsCredentials200Response instantiates a new ConnectCriteoAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectCriteoAdsCredentials200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectCriteoAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectCriteoAdsCredentials200Response := _ConnectCriteoAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectCriteoAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectCriteoAdsCredentials200Response(varConnectCriteoAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "criteoPartnerId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectCriteoAdsCredentials200Response struct {

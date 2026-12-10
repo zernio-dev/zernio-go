@@ -28,8 +28,11 @@ type ConnectAds200ResponseOneOf struct {
 	// Present for an existing business-login connection.
 	TokenType *string `json:"tokenType,omitempty"`
 	// Echo of the persisted ad-account scope when the caller passed `adAccountId` / `adAccountIds`. Omitted when no scope is set.
-	ScopedAdAccountIds []string `json:"scopedAdAccountIds,omitempty"`
+	ScopedAdAccountIds   []string `json:"scopedAdAccountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectAds200ResponseOneOf ConnectAds200ResponseOneOf
 
 // NewConnectAds200ResponseOneOf instantiates a new ConnectAds200ResponseOneOf object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o ConnectAds200ResponseOneOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ScopedAdAccountIds) {
 		toSerialize["scopedAdAccountIds"] = o.ScopedAdAccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectAds200ResponseOneOf) UnmarshalJSON(data []byte) (err error) {
+	varConnectAds200ResponseOneOf := _ConnectAds200ResponseOneOf{}
+
+	err = json.Unmarshal(data, &varConnectAds200ResponseOneOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectAds200ResponseOneOf(varConnectAds200ResponseOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "alreadyConnected")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "tokenType")
+		delete(additionalProperties, "scopedAdAccountIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectAds200ResponseOneOf struct {

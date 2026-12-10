@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,7 +32,8 @@ type CrmActivity struct {
 	Body       string         `json:"body"`
 	OccurredAt time.Time      `json:"occurredAt"`
 	// The Salesforce Task, or the HubSpot or LeadConnector contact whose record shows it.
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CrmActivity CrmActivity
@@ -303,6 +303,11 @@ func (o CrmActivity) ToMap() (map[string]interface{}, error) {
 	toSerialize["body"] = o.Body
 	toSerialize["occurredAt"] = o.OccurredAt
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -338,15 +343,28 @@ func (o *CrmActivity) UnmarshalJSON(data []byte) (err error) {
 
 	varCrmActivity := _CrmActivity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCrmActivity)
+	err = json.Unmarshal(data, &varCrmActivity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CrmActivity(varCrmActivity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "objectType")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "occurredAt")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

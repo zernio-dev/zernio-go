@@ -20,11 +20,14 @@ var _ MappedNullable = &AutomationPreviewGroupsInner{}
 
 // AutomationPreviewGroupsInner struct for AutomationPreviewGroupsInner
 type AutomationPreviewGroupsInner struct {
-	Name        *string                     `json:"name,omitempty"`
-	Matched     *bool                       `json:"matched,omitempty"`
-	Conditions  []AutomationConditionResult `json:"conditions,omitempty"`
-	CampaignIds []string                    `json:"campaignIds,omitempty"`
+	Name                 *string                     `json:"name,omitempty"`
+	Matched              *bool                       `json:"matched,omitempty"`
+	Conditions           []AutomationConditionResult `json:"conditions,omitempty"`
+	CampaignIds          []string                    `json:"campaignIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationPreviewGroupsInner AutomationPreviewGroupsInner
 
 // NewAutomationPreviewGroupsInner instantiates a new AutomationPreviewGroupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o AutomationPreviewGroupsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CampaignIds) {
 		toSerialize["campaignIds"] = o.CampaignIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationPreviewGroupsInner) UnmarshalJSON(data []byte) (err error) {
+	varAutomationPreviewGroupsInner := _AutomationPreviewGroupsInner{}
+
+	err = json.Unmarshal(data, &varAutomationPreviewGroupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationPreviewGroupsInner(varAutomationPreviewGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "campaignIds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationPreviewGroupsInner struct {

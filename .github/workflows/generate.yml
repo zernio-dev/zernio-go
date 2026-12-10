@@ -26,7 +26,9 @@ jobs:
           # Explicit ref: for repository_dispatch, the default github.sha is
           # resolved at dispatch time, so a run queued behind another run
           # checks out a tip that misses the earlier push and then conflicts.
-          ref: main
+          # A workflow_dispatch on a branch is a smoke test of that branch, so
+          # it checks out the branch (it never commits, see below).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
@@ -69,6 +71,16 @@ jobs:
           jq -f scripts/inline-map-alias-refs.jq openapi.yaml > openapi.inlined.json
           mv openapi.inlined.json openapi.yaml
 
+      # A model closed with additionalProperties: false decodes with
+      # DisallowUnknownFields, so a field the API adds to a response failed the
+      # whole call. Removing them (and disallowAdditionalPropertiesIfNotPresent
+      # =false below) keeps unknown keys in AdditionalProperties; the oneOf and
+      # anyOf templates in templates/go pick variants by fit (zz_unknown_fields.go).
+      - name: Tolerate unknown fields
+        run: |
+          jq -f scripts/tolerate-unknown-fields.jq openapi.yaml > openapi.tolerant.json
+          mv openapi.tolerant.json openapi.yaml
+
       - name: Generate SDK
         run: |
           # Version is pinned in openapitools.json.
@@ -87,9 +99,10 @@ jobs:
             -i openapi.yaml \
             -g go \
             -o zernio \
+            -t templates/go \
             --skip-validate-spec \
             --name-mappings hasReply=Replied,hasPhotos=PhotosPresent \
-            --additional-properties=packageName=zernio,structPrefix=true,enumClassPrefix=true \
+            --additional-properties=packageName=zernio,structPrefix=true,enumClassPrefix=true,disallowAdditionalPropertiesIfNotPresent=false \
             --git-user-id=zernio-dev \
             --git-repo-id=zernio-go
           # Generated test stubs are skip-only and the OAS 3.1 webhooks section

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type SendWhatsAppFlowMessageRequest struct {
 	// Optional footer text
 	Footer *string `json:"footer,omitempty"`
 	// Set true to test an unpublished (DRAFT) flow
-	Draft *bool `json:"draft,omitempty"`
+	Draft                *bool `json:"draft,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendWhatsAppFlowMessageRequest SendWhatsAppFlowMessageRequest
@@ -417,6 +417,11 @@ func (o SendWhatsAppFlowMessageRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Draft) {
 		toSerialize["draft"] = o.Draft
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -448,15 +453,30 @@ func (o *SendWhatsAppFlowMessageRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSendWhatsAppFlowMessageRequest := _SendWhatsAppFlowMessageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendWhatsAppFlowMessageRequest)
+	err = json.Unmarshal(data, &varSendWhatsAppFlowMessageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendWhatsAppFlowMessageRequest(varSendWhatsAppFlowMessageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "flow_id")
+		delete(additionalProperties, "flow_cta")
+		delete(additionalProperties, "flow_action")
+		delete(additionalProperties, "flow_token")
+		delete(additionalProperties, "flow_action_payload")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "footer")
+		delete(additionalProperties, "draft")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

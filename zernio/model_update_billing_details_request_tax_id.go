@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UpdateBillingDetailsRequestTaxId struct {
 	// A Stripe tax id type, for example eu_vat, gb_vat, us_ein, au_abn.
 	Type string `json:"type"`
 	// The number, for example ESB12345678.
-	Value string `json:"value"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateBillingDetailsRequestTaxId UpdateBillingDetailsRequestTaxId
@@ -109,6 +109,11 @@ func (o UpdateBillingDetailsRequestTaxId) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *UpdateBillingDetailsRequestTaxId) UnmarshalJSON(data []byte) (err error
 
 	varUpdateBillingDetailsRequestTaxId := _UpdateBillingDetailsRequestTaxId{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateBillingDetailsRequestTaxId)
+	err = json.Unmarshal(data, &varUpdateBillingDetailsRequestTaxId)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateBillingDetailsRequestTaxId(varUpdateBillingDetailsRequestTaxId)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

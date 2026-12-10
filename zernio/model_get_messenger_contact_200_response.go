@@ -20,8 +20,11 @@ var _ MappedNullable = &GetMessengerContact200Response{}
 
 // GetMessengerContact200Response struct for GetMessengerContact200Response
 type GetMessengerContact200Response struct {
-	Data *GetMessengerContact200ResponseData `json:"data,omitempty"`
+	Data                 *GetMessengerContact200ResponseData `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetMessengerContact200Response GetMessengerContact200Response
 
 // NewGetMessengerContact200Response instantiates a new GetMessengerContact200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetMessengerContact200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetMessengerContact200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetMessengerContact200Response := _GetMessengerContact200Response{}
+
+	err = json.Unmarshal(data, &varGetMessengerContact200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetMessengerContact200Response(varGetMessengerContact200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetMessengerContact200Response struct {

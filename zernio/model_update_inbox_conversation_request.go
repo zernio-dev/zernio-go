@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &UpdateInboxConversationRequest{}
 // UpdateInboxConversationRequest struct for UpdateInboxConversationRequest
 type UpdateInboxConversationRequest struct {
 	// Account ID
-	AccountId string `json:"accountId"`
-	Status    string `json:"status"`
+	AccountId            string `json:"accountId"`
+	Status               string `json:"status"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateInboxConversationRequest UpdateInboxConversationRequest
@@ -108,6 +108,11 @@ func (o UpdateInboxConversationRequest) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["status"] = o.Status
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UpdateInboxConversationRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varUpdateInboxConversationRequest := _UpdateInboxConversationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateInboxConversationRequest)
+	err = json.Unmarshal(data, &varUpdateInboxConversationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateInboxConversationRequest(varUpdateInboxConversationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

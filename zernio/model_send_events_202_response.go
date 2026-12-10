@@ -28,8 +28,11 @@ type SendEvents202Response struct {
 	// Always `null`: requests with a test code send now and answer 200.
 	TestCode NullableString `json:"testCode,omitempty"`
 	// Left out when there is nothing to warn about; see the 200 answer.
-	Warnings []EventSendWarning `json:"warnings,omitempty"`
+	Warnings             []EventSendWarning `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEvents202Response SendEvents202Response
 
 // NewSendEvents202Response instantiates a new SendEvents202Response object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o SendEvents202Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEvents202Response) UnmarshalJSON(data []byte) (err error) {
+	varSendEvents202Response := _SendEvents202Response{}
+
+	err = json.Unmarshal(data, &varSendEvents202Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEvents202Response(varSendEvents202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventsReceived")
+		delete(additionalProperties, "stored")
+		delete(additionalProperties, "queuedDestinations")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "testCode")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEvents202Response struct {

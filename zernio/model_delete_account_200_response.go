@@ -25,9 +25,12 @@ type DeleteAccount200Response struct {
 	// Present with purge=true: whether the account and its data were deleted. False only when the account was reconnected before the delete.
 	Purged *bool `json:"purged,omitempty"`
 	// When the account is deleted for good unless reconnected. Absent with purge=true.
-	GracePeriodEndsAt *time.Time                       `json:"gracePeriodEndsAt,omitempty"`
-	Warning           *DeleteAccount200ResponseWarning `json:"warning,omitempty"`
+	GracePeriodEndsAt    *time.Time                       `json:"gracePeriodEndsAt,omitempty"`
+	Warning              *DeleteAccount200ResponseWarning `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteAccount200Response DeleteAccount200Response
 
 // NewDeleteAccount200Response instantiates a new DeleteAccount200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o DeleteAccount200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteAccount200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteAccount200Response := _DeleteAccount200Response{}
+
+	err = json.Unmarshal(data, &varDeleteAccount200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteAccount200Response(varDeleteAccount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "purged")
+		delete(additionalProperties, "gracePeriodEndsAt")
+		delete(additionalProperties, "warning")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteAccount200Response struct {

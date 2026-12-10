@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -46,7 +45,8 @@ type AutomationTemplate struct {
 	// Absent on Zernio's templates.
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 	// Absent on Zernio's templates.
-	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplate AutomationTemplate
@@ -504,6 +504,11 @@ func (o AutomationTemplate) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -541,15 +546,34 @@ func (o *AutomationTemplate) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationTemplate := _AutomationTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplate)
+	err = json.Unmarshal(data, &varAutomationTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplate(varAutomationTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "publisher")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "areas")
+		delete(additionalProperties, "inputs")
+		delete(additionalProperties, "automations")
+		delete(additionalProperties, "installs")
+		delete(additionalProperties, "installedInTeam")
+		delete(additionalProperties, "share")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

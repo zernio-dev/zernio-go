@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SetCampaignResultMetricRequest struct {
 	// ISO 4217, money metrics only.
 	Currency NullableString `json:"currency,omitempty"`
 	// Makes it a computed metric. Null or absent for a number you send.
-	Formula NullableString `json:"formula,omitempty"`
+	Formula              NullableString `json:"formula,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCampaignResultMetricRequest SetCampaignResultMetricRequest
@@ -203,6 +203,11 @@ func (o SetCampaignResultMetricRequest) ToMap() (map[string]interface{}, error) 
 	if o.Formula.IsSet() {
 		toSerialize["formula"] = o.Formula.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -231,15 +236,23 @@ func (o *SetCampaignResultMetricRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSetCampaignResultMetricRequest := _SetCampaignResultMetricRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCampaignResultMetricRequest)
+	err = json.Unmarshal(data, &varSetCampaignResultMetricRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCampaignResultMetricRequest(varSetCampaignResultMetricRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "formula")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

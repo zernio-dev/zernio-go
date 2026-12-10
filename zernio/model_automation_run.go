@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,9 +31,10 @@ type AutomationRun struct {
 	StartedAt time.Time            `json:"startedAt"`
 	EndedAt   NullableTime         `json:"endedAt"`
 	// Why an exited or failed run stopped, for example `handoff` (a flow handed the conversation to a person), `wait_expired`, `superseded`, `replied`, `unsubscribed` or `skipped`.
-	ExitReason NullableString     `json:"exitReason"`
-	Error      NullableString     `json:"error"`
-	Steps      AutomationRunSteps `json:"steps"`
+	ExitReason           NullableString     `json:"exitReason"`
+	Error                NullableString     `json:"error"`
+	Steps                AutomationRunSteps `json:"steps"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationRun AutomationRun
@@ -332,6 +332,11 @@ func (o AutomationRun) ToMap() (map[string]interface{}, error) {
 	toSerialize["exitReason"] = o.ExitReason.Get()
 	toSerialize["error"] = o.Error.Get()
 	toSerialize["steps"] = o.Steps
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -368,15 +373,29 @@ func (o *AutomationRun) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationRun := _AutomationRun{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationRun)
+	err = json.Unmarshal(data, &varAutomationRun)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationRun(varAutomationRun)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "endedAt")
+		delete(additionalProperties, "exitReason")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "steps")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -60,7 +60,10 @@ type GetAccountHealth200Response struct {
 	CoexistenceHistorySync NullableCoexistenceHistorySync                 `json:"coexistenceHistorySync,omitempty"`
 	PlatformConnection     *GetAccountHealth200ResponsePlatformConnection `json:"platformConnection,omitempty"`
 	LineWebhook            *GetAccountHealth200ResponseLineWebhook        `json:"lineWebhook,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GetAccountHealth200Response GetAccountHealth200Response
 
 // NewGetAccountHealth200Response instantiates a new GetAccountHealth200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -1100,7 +1103,59 @@ func (o GetAccountHealth200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LineWebhook) {
 		toSerialize["lineWebhook"] = o.LineWebhook
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200Response := _GetAccountHealth200Response{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200Response(varGetAccountHealth200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "integrationLane")
+		delete(additionalProperties, "sendCap")
+		delete(additionalProperties, "push")
+		delete(additionalProperties, "mailbox")
+		delete(additionalProperties, "sentItemsSync")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tokenStatus")
+		delete(additionalProperties, "permissions")
+		delete(additionalProperties, "issues")
+		delete(additionalProperties, "recommendations")
+		delete(additionalProperties, "ownerUserId")
+		delete(additionalProperties, "disconnectReason")
+		delete(additionalProperties, "disconnectionType")
+		delete(additionalProperties, "unhealthySince")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "analyticsSync")
+		delete(additionalProperties, "analyticsOff")
+		delete(additionalProperties, "inboundActivity")
+		delete(additionalProperties, "publishingRestriction")
+		delete(additionalProperties, "messagingRestriction")
+		delete(additionalProperties, "coexistenceHistorySync")
+		delete(additionalProperties, "platformConnection")
+		delete(additionalProperties, "lineWebhook")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200Response struct {

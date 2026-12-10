@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &LinkedInAdsPlatformDataDocument{}
 type LinkedInAdsPlatformDataDocument struct {
 	Url string `json:"url"`
 	// Document title.
-	Title string `json:"title"`
+	Title                string `json:"title"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataDocument LinkedInAdsPlatformDataDocument
@@ -108,6 +108,11 @@ func (o LinkedInAdsPlatformDataDocument) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["title"] = o.Title
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *LinkedInAdsPlatformDataDocument) UnmarshalJSON(data []byte) (err error)
 
 	varLinkedInAdsPlatformDataDocument := _LinkedInAdsPlatformDataDocument{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataDocument)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataDocument)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataDocument(varLinkedInAdsPlatformDataDocument)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "title")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

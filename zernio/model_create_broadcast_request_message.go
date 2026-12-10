@@ -25,8 +25,11 @@ type CreateBroadcastRequestMessage struct {
 	// SMS only: sent as MMS media, one media_url per attachment. Each url must be public http(s); JPEG, PNG, GIF, WEBP, MP4 or 3GPP under 1 MB (checked at create when the host answers a HEAD request; Telnyx enforces the 1 MB total per message at send).
 	Attachments []CreateBroadcastRequestMessageAttachmentsInner `json:"attachments,omitempty"`
 	// Not usable: a broadcast only reaches people within the 24h window. HUMAN_AGENT is rejected with a 400 because it is only for replies typed by a person, and Meta retired the other tags.
-	MessageTag *string `json:"messageTag,omitempty"`
+	MessageTag           *string `json:"messageTag,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBroadcastRequestMessage CreateBroadcastRequestMessage
 
 // NewCreateBroadcastRequestMessage instantiates a new CreateBroadcastRequestMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CreateBroadcastRequestMessage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MessageTag) {
 		toSerialize["messageTag"] = o.MessageTag
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBroadcastRequestMessage) UnmarshalJSON(data []byte) (err error) {
+	varCreateBroadcastRequestMessage := _CreateBroadcastRequestMessage{}
+
+	err = json.Unmarshal(data, &varCreateBroadcastRequestMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBroadcastRequestMessage(varCreateBroadcastRequestMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "messageTag")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBroadcastRequestMessage struct {

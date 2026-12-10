@@ -21,8 +21,11 @@ var _ MappedNullable = &CrosspostDiscordMessage200Response{}
 // CrosspostDiscordMessage200Response struct for CrosspostDiscordMessage200Response
 type CrosspostDiscordMessage200Response struct {
 	// The crossposted Discord message object.
-	Data map[string]interface{} `json:"data,omitempty"`
+	Data                 map[string]interface{} `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CrosspostDiscordMessage200Response CrosspostDiscordMessage200Response
 
 // NewCrosspostDiscordMessage200Response instantiates a new CrosspostDiscordMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o CrosspostDiscordMessage200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CrosspostDiscordMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varCrosspostDiscordMessage200Response := _CrosspostDiscordMessage200Response{}
+
+	err = json.Unmarshal(data, &varCrosspostDiscordMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CrosspostDiscordMessage200Response(varCrosspostDiscordMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCrosspostDiscordMessage200Response struct {

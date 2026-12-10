@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AutomationScheduleTriggerTimesInner{}
 
 // AutomationScheduleTriggerTimesInner struct for AutomationScheduleTriggerTimesInner
 type AutomationScheduleTriggerTimesInner struct {
-	Days []string `json:"days"`
-	At   string   `json:"at" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	Days                 []string `json:"days"`
+	At                   string   `json:"at" validate:"regexp=^([01][0-9]|2[0-3]):[0-5][0-9]$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationScheduleTriggerTimesInner AutomationScheduleTriggerTimesInner
@@ -107,6 +107,11 @@ func (o AutomationScheduleTriggerTimesInner) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["days"] = o.Days
 	toSerialize["at"] = o.At
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AutomationScheduleTriggerTimesInner) UnmarshalJSON(data []byte) (err er
 
 	varAutomationScheduleTriggerTimesInner := _AutomationScheduleTriggerTimesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationScheduleTriggerTimesInner)
+	err = json.Unmarshal(data, &varAutomationScheduleTriggerTimesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationScheduleTriggerTimesInner(varAutomationScheduleTriggerTimesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

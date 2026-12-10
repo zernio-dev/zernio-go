@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CreateCommerceProductVariantsRequestVariantsInner{}
 
 // CreateCommerceProductVariantsRequestVariantsInner struct for CreateCommerceProductVariantsRequestVariantsInner
 type CreateCommerceProductVariantsRequestVariantsInner struct {
-	Sku            *string                                                         `json:"sku,omitempty"`
-	Price          UpdateProductRequestVariantsInnerPrice                          `json:"price"`
-	CompareAtPrice NullableUpdateProductRequestVariantsInnerCompareAtPrice         `json:"compareAtPrice,omitempty"`
-	Options        []CreateCommerceProductVariantsRequestVariantsInnerOptionsInner `json:"options,omitempty"`
+	Sku                  *string                                                         `json:"sku,omitempty"`
+	Price                UpdateProductRequestVariantsInnerPrice                          `json:"price"`
+	CompareAtPrice       NullableUpdateProductRequestVariantsInnerCompareAtPrice         `json:"compareAtPrice,omitempty"`
+	Options              []CreateCommerceProductVariantsRequestVariantsInnerOptionsInner `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceProductVariantsRequestVariantsInner CreateCommerceProductVariantsRequestVariantsInner
@@ -199,6 +199,11 @@ func (o CreateCommerceProductVariantsRequestVariantsInner) ToMap() (map[string]i
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -226,15 +231,23 @@ func (o *CreateCommerceProductVariantsRequestVariantsInner) UnmarshalJSON(data [
 
 	varCreateCommerceProductVariantsRequestVariantsInner := _CreateCommerceProductVariantsRequestVariantsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceProductVariantsRequestVariantsInner)
+	err = json.Unmarshal(data, &varCreateCommerceProductVariantsRequestVariantsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceProductVariantsRequestVariantsInner(varCreateCommerceProductVariantsRequestVariantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sku")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "compareAtPrice")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

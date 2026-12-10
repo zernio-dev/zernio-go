@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type XArticleEntityOneOf2ValueData struct {
 	Url     string  `json:"url" validate:"regexp=^https?:\\/\\/.+\\\\.(?:[jJ][pP][eE]?[gG]|[pP][nN][gG]|[wW][eE][bB][pP]|[gG][iI][fF]|[mM][pP]4)(?:[?#].*)?$"`
 	Caption *string `json:"caption,omitempty"`
 	// Supported for image and GIF URLs; rejected for MP4 media.
-	AltText *string `json:"altText,omitempty"`
+	AltText              *string `json:"altText,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _XArticleEntityOneOf2ValueData XArticleEntityOneOf2ValueData
@@ -154,6 +154,11 @@ func (o XArticleEntityOneOf2ValueData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AltText) {
 		toSerialize["altText"] = o.AltText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *XArticleEntityOneOf2ValueData) UnmarshalJSON(data []byte) (err error) {
 
 	varXArticleEntityOneOf2ValueData := _XArticleEntityOneOf2ValueData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varXArticleEntityOneOf2ValueData)
+	err = json.Unmarshal(data, &varXArticleEntityOneOf2ValueData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = XArticleEntityOneOf2ValueData(varXArticleEntityOneOf2ValueData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "altText")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

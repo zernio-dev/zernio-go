@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type WebhookPayloadMessageSentMessageSender struct {
 	// Username of your connected account.
 	Username *string `json:"username,omitempty"`
 	// Profile picture of your connected account.
-	Picture *string `json:"picture,omitempty"`
+	Picture              *string `json:"picture,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageSentMessageSender WebhookPayloadMessageSentMessageSender
@@ -229,6 +229,11 @@ func (o WebhookPayloadMessageSentMessageSender) ToMap() (map[string]interface{},
 	if !IsNil(o.Picture) {
 		toSerialize["picture"] = o.Picture
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,24 @@ func (o *WebhookPayloadMessageSentMessageSender) UnmarshalJSON(data []byte) (err
 
 	varWebhookPayloadMessageSentMessageSender := _WebhookPayloadMessageSentMessageSender{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageSentMessageSender)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageSentMessageSender)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageSentMessageSender(varWebhookPayloadMessageSentMessageSender)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "picture")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

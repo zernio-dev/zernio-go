@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateYoutubeDefaultPlaylist200Response{}
 
 // UpdateYoutubeDefaultPlaylist200Response struct for UpdateYoutubeDefaultPlaylist200Response
 type UpdateYoutubeDefaultPlaylist200Response struct {
-	Success *bool `json:"success,omitempty"`
+	Success              *bool `json:"success,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateYoutubeDefaultPlaylist200Response UpdateYoutubeDefaultPlaylist200Response
 
 // NewUpdateYoutubeDefaultPlaylist200Response instantiates a new UpdateYoutubeDefaultPlaylist200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateYoutubeDefaultPlaylist200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Success) {
 		toSerialize["success"] = o.Success
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateYoutubeDefaultPlaylist200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateYoutubeDefaultPlaylist200Response := _UpdateYoutubeDefaultPlaylist200Response{}
+
+	err = json.Unmarshal(data, &varUpdateYoutubeDefaultPlaylist200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateYoutubeDefaultPlaylist200Response(varUpdateYoutubeDefaultPlaylist200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateYoutubeDefaultPlaylist200Response struct {

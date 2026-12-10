@@ -32,9 +32,12 @@ type CheckPhoneNumberAvailability200Response struct {
 	// Live inventory grouped by area code. Empty when out of stock (or the area lookup failed). Equal to `areaAvailability.inStock`.  - US and CA: the full country inventory (every area code with stock), recognizable metros first, then alphabetical. - Other countries: largest stock first, listing the areas in the latest inventory page (up to 500 numbers, which for most countries is the entire pool).  Pass a chosen `ndc` as `areaCode` on POST /v1/phone-numbers/purchase (or on the KYC submit for regulated countries) to require that area.
 	AreaOptions []CheckPhoneNumberAvailability200ResponseAreaOptionsInner `json:"areaOptions,omitempty"`
 	// Every area of the country's numbering plan with nothing deliverable now: `areaAvailability.preOrder` plus `areaAvailability.outOfStock`, kept for older clients. Pass one as `areaCode` with `preOrder: true` on the KYC submit when `preOrderable` is true, or watch it with POST /v1/phone-numbers/stock-watches.
-	SoldOutAreas     []CheckPhoneNumberAvailability200ResponseSoldOutAreasInner `json:"soldOutAreas,omitempty"`
-	AreaAvailability *CheckPhoneNumberAvailability200ResponseAreaAvailability   `json:"areaAvailability,omitempty"`
+	SoldOutAreas         []CheckPhoneNumberAvailability200ResponseSoldOutAreasInner `json:"soldOutAreas,omitempty"`
+	AreaAvailability     *CheckPhoneNumberAvailability200ResponseAreaAvailability   `json:"areaAvailability,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberAvailability200Response CheckPhoneNumberAvailability200Response
 
 // NewCheckPhoneNumberAvailability200Response instantiates a new CheckPhoneNumberAvailability200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o CheckPhoneNumberAvailability200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.AreaAvailability) {
 		toSerialize["areaAvailability"] = o.AreaAvailability
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberAvailability200Response) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberAvailability200Response := _CheckPhoneNumberAvailability200Response{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberAvailability200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberAvailability200Response(varCheckPhoneNumberAvailability200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "preOrderable")
+		delete(additionalProperties, "addressConstraint")
+		delete(additionalProperties, "areas")
+		delete(additionalProperties, "areaOptions")
+		delete(additionalProperties, "soldOutAreas")
+		delete(additionalProperties, "areaAvailability")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberAvailability200Response struct {

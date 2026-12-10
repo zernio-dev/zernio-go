@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type CreateFilePickerSessionRequest struct {
 	// Only show files of these exact media types.
 	MimeTypes []string `json:"mimeTypes,omitempty"`
 	// false limits the pick to one file.
-	Multiselect *bool `json:"multiselect,omitempty"`
+	Multiselect          *bool `json:"multiselect,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateFilePickerSessionRequest CreateFilePickerSessionRequest
@@ -233,6 +233,11 @@ func (o CreateFilePickerSessionRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Multiselect) {
 		toSerialize["multiselect"] = o.Multiselect
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -260,15 +265,24 @@ func (o *CreateFilePickerSessionRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateFilePickerSessionRequest := _CreateFilePickerSessionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateFilePickerSessionRequest)
+	err = json.Unmarshal(data, &varCreateFilePickerSessionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateFilePickerSessionRequest(varCreateFilePickerSessionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "redirectUrl")
+		delete(additionalProperties, "fileIds")
+		delete(additionalProperties, "mimeTypes")
+		delete(additionalProperties, "multiselect")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

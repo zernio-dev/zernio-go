@@ -36,9 +36,12 @@ type OnWhatsAppNumberActionRequiredRequest struct {
 	// Every requirement on the order with the reviewer's current verdict. Omitted when the order's requirements could not be read.
 	Requirements []OnWhatsAppNumberActionRequiredRequestRequirementsInner `json:"requirements,omitempty"`
 	// When the reviewer last commented on the order. Omitted when there is no reviewer comment.
-	ReviewedAt *time.Time                              `json:"reviewedAt,omitempty"`
-	Number     *OnWhatsAppNumberActivatedRequestNumber `json:"number,omitempty"`
+	ReviewedAt           *time.Time                              `json:"reviewedAt,omitempty"`
+	Number               *OnWhatsAppNumberActivatedRequestNumber `json:"number,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnWhatsAppNumberActionRequiredRequest OnWhatsAppNumberActionRequiredRequest
 
 // NewOnWhatsAppNumberActionRequiredRequest instantiates a new OnWhatsAppNumberActionRequiredRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -417,7 +420,42 @@ func (o OnWhatsAppNumberActionRequiredRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Number) {
 		toSerialize["number"] = o.Number
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnWhatsAppNumberActionRequiredRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnWhatsAppNumberActionRequiredRequest := _OnWhatsAppNumberActionRequiredRequest{}
+
+	err = json.Unmarshal(data, &varOnWhatsAppNumberActionRequiredRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnWhatsAppNumberActionRequiredRequest(varOnWhatsAppNumberActionRequiredRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "requirements")
+		delete(additionalProperties, "reviewedAt")
+		delete(additionalProperties, "number")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnWhatsAppNumberActionRequiredRequest struct {

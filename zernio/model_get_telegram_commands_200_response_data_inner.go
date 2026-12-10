@@ -20,9 +20,12 @@ var _ MappedNullable = &GetTelegramCommands200ResponseDataInner{}
 
 // GetTelegramCommands200ResponseDataInner struct for GetTelegramCommands200ResponseDataInner
 type GetTelegramCommands200ResponseDataInner struct {
-	Command     *string `json:"command,omitempty" validate:"regexp=^[a-z0-9_]+$"`
-	Description *string `json:"description,omitempty"`
+	Command              *string `json:"command,omitempty" validate:"regexp=^[a-z0-9_]+$"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTelegramCommands200ResponseDataInner GetTelegramCommands200ResponseDataInner
 
 // NewGetTelegramCommands200ResponseDataInner instantiates a new GetTelegramCommands200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetTelegramCommands200ResponseDataInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTelegramCommands200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetTelegramCommands200ResponseDataInner := _GetTelegramCommands200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varGetTelegramCommands200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTelegramCommands200ResponseDataInner(varGetTelegramCommands200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "command")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTelegramCommands200ResponseDataInner struct {

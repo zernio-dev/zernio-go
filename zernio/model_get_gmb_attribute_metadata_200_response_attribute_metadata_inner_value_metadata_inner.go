@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGmbAttributeMetadata200ResponseAttributeMetadataInner
 
 // GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner struct for GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner
 type GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner struct {
-	Value       *string `json:"value,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
+	Value                *string `json:"value,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner
 
 // NewGetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner instantiates a new GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInn
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner := _GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner{}
+
+	err = json.Unmarshal(data, &varGetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner(varGetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGmbAttributeMetadata200ResponseAttributeMetadataInnerValueMetadataInner struct {

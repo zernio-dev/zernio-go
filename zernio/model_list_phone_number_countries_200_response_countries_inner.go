@@ -39,8 +39,11 @@ type ListPhoneNumberCountries200ResponseCountriesInner struct {
 	// At least one out-of-stock type here can be pre-ordered (see `types[].preOrderable`).
 	PreOrderable *bool `json:"preOrderable,omitempty"`
 	// Every number type offered in this country (default first). Capabilities, KYC tier, monthly price, and stock are per type. The country-level fields above mirror the first (default) entry. Pass the chosen `numberType` to POST /v1/phone-numbers/purchase.
-	Types []ListPhoneNumberCountries200ResponseCountriesInnerTypesInner `json:"types,omitempty"`
+	Types                []ListPhoneNumberCountries200ResponseCountriesInnerTypesInner `json:"types,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumberCountries200ResponseCountriesInner ListPhoneNumberCountries200ResponseCountriesInner
 
 // NewListPhoneNumberCountries200ResponseCountriesInner instantiates a new ListPhoneNumberCountries200ResponseCountriesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -454,7 +457,43 @@ func (o ListPhoneNumberCountries200ResponseCountriesInner) ToMap() (map[string]i
 	if !IsNil(o.Types) {
 		toSerialize["types"] = o.Types
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumberCountries200ResponseCountriesInner) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumberCountries200ResponseCountriesInner := _ListPhoneNumberCountries200ResponseCountriesInner{}
+
+	err = json.Unmarshal(data, &varListPhoneNumberCountries200ResponseCountriesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumberCountries200ResponseCountriesInner(varListPhoneNumberCountries200ResponseCountriesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "monthlyCents")
+		delete(additionalProperties, "needsKyc")
+		delete(additionalProperties, "callsAvailable")
+		delete(additionalProperties, "whatsappAvailable")
+		delete(additionalProperties, "smsAvailable")
+		delete(additionalProperties, "outboundCallingAvailable")
+		delete(additionalProperties, "inStock")
+		delete(additionalProperties, "preOrderable")
+		delete(additionalProperties, "types")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumberCountries200ResponseCountriesInner struct {

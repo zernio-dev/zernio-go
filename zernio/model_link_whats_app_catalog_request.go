@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type LinkWhatsAppCatalogRequest struct {
 	// Account whose Meta login token performs the call
 	CatalogAccountId *string `json:"catalogAccountId,omitempty"`
 	// Meta catalog ID
-	CatalogId string `json:"catalogId"`
+	CatalogId            string `json:"catalogId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkWhatsAppCatalogRequest LinkWhatsAppCatalogRequest
@@ -146,6 +146,11 @@ func (o LinkWhatsAppCatalogRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["catalogAccountId"] = o.CatalogAccountId
 	}
 	toSerialize["catalogId"] = o.CatalogId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *LinkWhatsAppCatalogRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkWhatsAppCatalogRequest := _LinkWhatsAppCatalogRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkWhatsAppCatalogRequest)
+	err = json.Unmarshal(data, &varLinkWhatsAppCatalogRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkWhatsAppCatalogRequest(varLinkWhatsAppCatalogRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "catalogId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,8 +24,11 @@ type GoogleCustomerConversionGoalConversionActionsInner struct {
 	Name   *string `json:"name,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// true = primary, false = secondary
-	PrimaryForGoal *bool `json:"primaryForGoal,omitempty"`
+	PrimaryForGoal       *bool `json:"primaryForGoal,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleCustomerConversionGoalConversionActionsInner GoogleCustomerConversionGoalConversionActionsInner
 
 // NewGoogleCustomerConversionGoalConversionActionsInner instantiates a new GoogleCustomerConversionGoalConversionActionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GoogleCustomerConversionGoalConversionActionsInner) ToMap() (map[string]
 	if !IsNil(o.PrimaryForGoal) {
 		toSerialize["primaryForGoal"] = o.PrimaryForGoal
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleCustomerConversionGoalConversionActionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGoogleCustomerConversionGoalConversionActionsInner := _GoogleCustomerConversionGoalConversionActionsInner{}
+
+	err = json.Unmarshal(data, &varGoogleCustomerConversionGoalConversionActionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleCustomerConversionGoalConversionActionsInner(varGoogleCustomerConversionGoalConversionActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "primaryForGoal")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleCustomerConversionGoalConversionActionsInner struct {

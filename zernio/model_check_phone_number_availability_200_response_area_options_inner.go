@@ -25,8 +25,11 @@ type CheckPhoneNumberAvailability200ResponseAreaOptionsInner struct {
 	// Area name: \"City, ST\" for US/CA (e.g. \"Miami, FL\"), city otherwise (e.g. \"Sao Paulo\").
 	Name *string `json:"name,omitempty"`
 	// Numbers available in this area: country-wide count for US/CA, numbers seen on the latest inventory page otherwise.
-	Count *int32 `json:"count,omitempty"`
+	Count                *int32 `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberAvailability200ResponseAreaOptionsInner CheckPhoneNumberAvailability200ResponseAreaOptionsInner
 
 // NewCheckPhoneNumberAvailability200ResponseAreaOptionsInner instantiates a new CheckPhoneNumberAvailability200ResponseAreaOptionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CheckPhoneNumberAvailability200ResponseAreaOptionsInner) ToMap() (map[st
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberAvailability200ResponseAreaOptionsInner) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberAvailability200ResponseAreaOptionsInner := _CheckPhoneNumberAvailability200ResponseAreaOptionsInner{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberAvailability200ResponseAreaOptionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberAvailability200ResponseAreaOptionsInner(varCheckPhoneNumberAvailability200ResponseAreaOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ndc")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberAvailability200ResponseAreaOptionsInner struct {

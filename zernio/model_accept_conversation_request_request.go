@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AcceptConversationRequestRequest struct {
 	// Facebook or Instagram social account ID
 	AccountId string `json:"accountId"`
 	// The reply that accepts the request
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AcceptConversationRequestRequest AcceptConversationRequestRequest
@@ -109,6 +109,11 @@ func (o AcceptConversationRequestRequest) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *AcceptConversationRequestRequest) UnmarshalJSON(data []byte) (err error
 
 	varAcceptConversationRequestRequest := _AcceptConversationRequestRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAcceptConversationRequestRequest)
+	err = json.Unmarshal(data, &varAcceptConversationRequestRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AcceptConversationRequestRequest(varAcceptConversationRequestRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdateGoogleBusinessServicesRequestServiceItemsInnerStru
 
 // UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem Exactly one of structuredServiceItem or freeFormServiceItem is required per item (enforced server-side; not modeled as oneOf because required-only oneOf branches break SDK generators).
 type UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem struct {
-	ServiceTypeId string  `json:"serviceTypeId"`
-	Description   *string `json:"description,omitempty"`
+	ServiceTypeId        string  `json:"serviceTypeId"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem
@@ -116,6 +116,11 @@ func (o UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceIte
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceIt
 
 	varUpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem := _UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem(varUpdateGoogleBusinessServicesRequestServiceItemsInnerStructuredServiceItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "serviceTypeId")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

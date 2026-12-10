@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type UsageAttributionGroup struct {
 	// With `groupBy=profile` only: the profile id (same as `key`).
 	ProfileId *string `json:"profileId,omitempty"`
 	// With `groupBy=profile` only: the externalId set on the profile, null when it has none.
-	ExternalId NullableString `json:"externalId,omitempty"`
+	ExternalId           NullableString `json:"externalId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UsageAttributionGroup UsageAttributionGroup
@@ -238,6 +238,11 @@ func (o UsageAttributionGroup) ToMap() (map[string]interface{}, error) {
 	if o.ExternalId.IsSet() {
 		toSerialize["externalId"] = o.ExternalId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -265,15 +270,24 @@ func (o *UsageAttributionGroup) UnmarshalJSON(data []byte) (err error) {
 
 	varUsageAttributionGroup := _UsageAttributionGroup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUsageAttributionGroup)
+	err = json.Unmarshal(data, &varUsageAttributionGroup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UsageAttributionGroup(varUsageAttributionGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "byProduct")
+		delete(additionalProperties, "totalUsd")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "externalId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &SendConversions200ResponseWarningsInner{}
 
 // SendConversions200ResponseWarningsInner struct for SendConversions200ResponseWarningsInner
 type SendConversions200ResponseWarningsInner struct {
-	Code    *string `json:"code,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendConversions200ResponseWarningsInner SendConversions200ResponseWarningsInner
 
 // NewSendConversions200ResponseWarningsInner instantiates a new SendConversions200ResponseWarningsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SendConversions200ResponseWarningsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendConversions200ResponseWarningsInner) UnmarshalJSON(data []byte) (err error) {
+	varSendConversions200ResponseWarningsInner := _SendConversions200ResponseWarningsInner{}
+
+	err = json.Unmarshal(data, &varSendConversions200ResponseWarningsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendConversions200ResponseWarningsInner(varSendConversions200ResponseWarningsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendConversions200ResponseWarningsInner struct {

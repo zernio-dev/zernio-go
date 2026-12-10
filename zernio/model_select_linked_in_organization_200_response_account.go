@@ -21,14 +21,17 @@ var _ MappedNullable = &SelectLinkedInOrganization200ResponseAccount{}
 // SelectLinkedInOrganization200ResponseAccount struct for SelectLinkedInOrganization200ResponseAccount
 type SelectLinkedInOrganization200ResponseAccount struct {
 	// ID of the created SocialAccount
-	AccountId      *string `json:"accountId,omitempty"`
-	Platform       *string `json:"platform,omitempty"`
-	Username       *string `json:"username,omitempty"`
-	DisplayName    *string `json:"displayName,omitempty"`
-	ProfilePicture *string `json:"profilePicture,omitempty"`
-	IsActive       *bool   `json:"isActive,omitempty"`
-	AccountType    *string `json:"accountType,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfilePicture       *string `json:"profilePicture,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	AccountType          *string `json:"accountType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectLinkedInOrganization200ResponseAccount SelectLinkedInOrganization200ResponseAccount
 
 // NewSelectLinkedInOrganization200ResponseAccount instantiates a new SelectLinkedInOrganization200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o SelectLinkedInOrganization200ResponseAccount) ToMap() (map[string]interf
 	if !IsNil(o.AccountType) {
 		toSerialize["accountType"] = o.AccountType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectLinkedInOrganization200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varSelectLinkedInOrganization200ResponseAccount := _SelectLinkedInOrganization200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varSelectLinkedInOrganization200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectLinkedInOrganization200ResponseAccount(varSelectLinkedInOrganization200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "accountType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectLinkedInOrganization200ResponseAccount struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &SendWhatsAppFlowMessageRequestHeader{}
 
 // SendWhatsAppFlowMessageRequestHeader struct for SendWhatsAppFlowMessageRequestHeader
 type SendWhatsAppFlowMessageRequestHeader struct {
-	Type *string `json:"type,omitempty"`
-	Text *string `json:"text,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendWhatsAppFlowMessageRequestHeader SendWhatsAppFlowMessageRequestHeader
 
 // NewSendWhatsAppFlowMessageRequestHeader instantiates a new SendWhatsAppFlowMessageRequestHeader object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SendWhatsAppFlowMessageRequestHeader) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendWhatsAppFlowMessageRequestHeader) UnmarshalJSON(data []byte) (err error) {
+	varSendWhatsAppFlowMessageRequestHeader := _SendWhatsAppFlowMessageRequestHeader{}
+
+	err = json.Unmarshal(data, &varSendWhatsAppFlowMessageRequestHeader)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendWhatsAppFlowMessageRequestHeader(varSendWhatsAppFlowMessageRequestHeader)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendWhatsAppFlowMessageRequestHeader struct {

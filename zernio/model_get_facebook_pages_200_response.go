@@ -23,8 +23,11 @@ type GetFacebookPages200Response struct {
 	Pages          []GetFacebookPages200ResponsePagesInner `json:"pages,omitempty"`
 	SelectedPageId NullableString                          `json:"selectedPageId,omitempty"`
 	// false when this response was just read from Meta (cold cache or a refresh that ran), true when served from the stored list (including a debounced refresh or an empty Meta answer)
-	Cached *bool `json:"cached,omitempty"`
+	Cached               *bool `json:"cached,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookPages200Response GetFacebookPages200Response
 
 // NewGetFacebookPages200Response instantiates a new GetFacebookPages200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o GetFacebookPages200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Cached) {
 		toSerialize["cached"] = o.Cached
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookPages200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookPages200Response := _GetFacebookPages200Response{}
+
+	err = json.Unmarshal(data, &varGetFacebookPages200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookPages200Response(varGetFacebookPages200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pages")
+		delete(additionalProperties, "selectedPageId")
+		delete(additionalProperties, "cached")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookPages200Response struct {

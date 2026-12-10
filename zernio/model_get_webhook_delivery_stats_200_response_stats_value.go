@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type GetWebhookDeliveryStats200ResponseStatsValue struct {
 	// Failed deliveries in the window
 	Failed int32 `json:"failed"`
 	// When the most recent delivery in the window was made (UTC)
-	LastAt NullableString `json:"lastAt"`
+	LastAt               NullableString `json:"lastAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWebhookDeliveryStats200ResponseStatsValue GetWebhookDeliveryStats200ResponseStatsValue
@@ -139,6 +139,11 @@ func (o GetWebhookDeliveryStats200ResponseStatsValue) ToMap() (map[string]interf
 	toSerialize["total"] = o.Total
 	toSerialize["failed"] = o.Failed
 	toSerialize["lastAt"] = o.LastAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -168,15 +173,22 @@ func (o *GetWebhookDeliveryStats200ResponseStatsValue) UnmarshalJSON(data []byte
 
 	varGetWebhookDeliveryStats200ResponseStatsValue := _GetWebhookDeliveryStats200ResponseStatsValue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWebhookDeliveryStats200ResponseStatsValue)
+	err = json.Unmarshal(data, &varGetWebhookDeliveryStats200ResponseStatsValue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWebhookDeliveryStats200ResponseStatsValue(varGetWebhookDeliveryStats200ResponseStatsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "lastAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

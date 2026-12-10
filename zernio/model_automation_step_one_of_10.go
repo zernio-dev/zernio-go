@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &AutomationStepOneOf10{}
 
 // AutomationStepOneOf10 Tags the object's name: `add` puts text at the start (or the end), `remove` takes every copy of it out. Send one of them.
 type AutomationStepOneOf10 struct {
-	Id     *string `json:"id,omitempty"`
-	Type   string  `json:"type"`
-	Add    *string `json:"add,omitempty"`
-	Remove *string `json:"remove,omitempty"`
-	At     *string `json:"at,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Type                 string  `json:"type"`
+	Add                  *string `json:"add,omitempty"`
+	Remove               *string `json:"remove,omitempty"`
+	At                   *string `json:"at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf10 AutomationStepOneOf10
@@ -224,6 +224,11 @@ func (o AutomationStepOneOf10) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.At) {
 		toSerialize["at"] = o.At
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *AutomationStepOneOf10) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf10 := _AutomationStepOneOf10{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf10)
+	err = json.Unmarshal(data, &varAutomationStepOneOf10)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf10(varAutomationStepOneOf10)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "add")
+		delete(additionalProperties, "remove")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ApiKeyRateLimitError{}
 
 // ApiKeyRateLimitError The body of a 429 from the per-key request limit.
 type ApiKeyRateLimitError struct {
-	Error   string                      `json:"error"`
-	Details ApiKeyRateLimitErrorDetails `json:"details"`
+	Error                string                      `json:"error"`
+	Details              ApiKeyRateLimitErrorDetails `json:"details"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiKeyRateLimitError ApiKeyRateLimitError
@@ -107,6 +107,11 @@ func (o ApiKeyRateLimitError) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["error"] = o.Error
 	toSerialize["details"] = o.Details
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ApiKeyRateLimitError) UnmarshalJSON(data []byte) (err error) {
 
 	varApiKeyRateLimitError := _ApiKeyRateLimitError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiKeyRateLimitError)
+	err = json.Unmarshal(data, &varApiKeyRateLimitError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiKeyRateLimitError(varApiKeyRateLimitError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

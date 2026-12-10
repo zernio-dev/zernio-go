@@ -27,9 +27,12 @@ type SelectLinkedInOrganization200Response struct {
 	// selections only. The connected accounts, same shape as `account`. The redirect_url then carries `accountIds` (comma-separated) and `accountId` of the first.
 	Accounts []map[string]interface{} `json:"accounts,omitempty"`
 	// selections only. The accounts that could not be connected while the others were. `id` is the organization URN or the member id, or `selections[i]` for an entry naming neither.
-	Failed      []SelectFacebookPage200ResponseFailedInner        `json:"failed,omitempty"`
-	BulkRefresh *SelectLinkedInOrganization200ResponseBulkRefresh `json:"bulkRefresh,omitempty"`
+	Failed               []SelectFacebookPage200ResponseFailedInner        `json:"failed,omitempty"`
+	BulkRefresh          *SelectLinkedInOrganization200ResponseBulkRefresh `json:"bulkRefresh,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectLinkedInOrganization200Response SelectLinkedInOrganization200Response
 
 // NewSelectLinkedInOrganization200Response instantiates a new SelectLinkedInOrganization200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o SelectLinkedInOrganization200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.BulkRefresh) {
 		toSerialize["bulkRefresh"] = o.BulkRefresh
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectLinkedInOrganization200Response) UnmarshalJSON(data []byte) (err error) {
+	varSelectLinkedInOrganization200Response := _SelectLinkedInOrganization200Response{}
+
+	err = json.Unmarshal(data, &varSelectLinkedInOrganization200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectLinkedInOrganization200Response(varSelectLinkedInOrganization200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "bulkRefresh")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectLinkedInOrganization200Response struct {

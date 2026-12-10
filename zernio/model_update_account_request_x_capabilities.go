@@ -23,8 +23,11 @@ type UpdateAccountRequestXCapabilities struct {
 	// Enable periodic analytics reads (impressions, likes, etc.) for this X account. Each X API call is metered as `posts_read` and billed pass-through (~$0.005/call at the time of writing; the actual rate depends on X's pricing tier).  Also required for on-demand `GET /v1/twitter/search` and `GET /v1/twitter/tweet`, which return 403 `X_ANALYTICS_NOT_ENABLED` while it is off.
 	Analytics *bool `json:"analytics,omitempty"`
 	// Enable DM polling and inbox sync for this X account. DM reads are metered as `dm_event_read` (~$0.010/call) and DM sends as `dm_interaction_create` (~$0.015/call), both billed pass-through. DM sends fire only on user-initiated actions; reads/polling fire only when this flag is true.
-	Inbox *bool `json:"inbox,omitempty"`
+	Inbox                *bool `json:"inbox,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAccountRequestXCapabilities UpdateAccountRequestXCapabilities
 
 // NewUpdateAccountRequestXCapabilities instantiates a new UpdateAccountRequestXCapabilities object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o UpdateAccountRequestXCapabilities) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Inbox) {
 		toSerialize["inbox"] = o.Inbox
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAccountRequestXCapabilities) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAccountRequestXCapabilities := _UpdateAccountRequestXCapabilities{}
+
+	err = json.Unmarshal(data, &varUpdateAccountRequestXCapabilities)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAccountRequestXCapabilities(varUpdateAccountRequestXCapabilities)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "inbox")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAccountRequestXCapabilities struct {

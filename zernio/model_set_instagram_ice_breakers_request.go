@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SetInstagramIceBreakersRequest{}
 
 // SetInstagramIceBreakersRequest struct for SetInstagramIceBreakersRequest
 type SetInstagramIceBreakersRequest struct {
-	IceBreakers []SetInstagramIceBreakersRequestIceBreakersInner `json:"ice_breakers"`
+	IceBreakers          []SetInstagramIceBreakersRequestIceBreakersInner `json:"ice_breakers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetInstagramIceBreakersRequest SetInstagramIceBreakersRequest
@@ -80,6 +80,11 @@ func (o SetInstagramIceBreakersRequest) MarshalJSON() ([]byte, error) {
 func (o SetInstagramIceBreakersRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["ice_breakers"] = o.IceBreakers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SetInstagramIceBreakersRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSetInstagramIceBreakersRequest := _SetInstagramIceBreakersRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetInstagramIceBreakersRequest)
+	err = json.Unmarshal(data, &varSetInstagramIceBreakersRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetInstagramIceBreakersRequest(varSetInstagramIceBreakersRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ice_breakers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

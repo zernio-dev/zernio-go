@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type SendGohighlevelPastWonDeals200Response struct {
 	// Deals that could not be sent in this call.
 	Failed *int32 `json:"failed,omitempty"`
 	// Unsent deals left for the next call.
-	Remaining *int32 `json:"remaining,omitempty"`
+	Remaining            *int32 `json:"remaining,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendGohighlevelPastWonDeals200Response SendGohighlevelPastWonDeals200Response
@@ -191,6 +191,11 @@ func (o SendGohighlevelPastWonDeals200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Remaining) {
 		toSerialize["remaining"] = o.Remaining
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -218,15 +223,23 @@ func (o *SendGohighlevelPastWonDeals200Response) UnmarshalJSON(data []byte) (err
 
 	varSendGohighlevelPastWonDeals200Response := _SendGohighlevelPastWonDeals200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendGohighlevelPastWonDeals200Response)
+	err = json.Unmarshal(data, &varSendGohighlevelPastWonDeals200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendGohighlevelPastWonDeals200Response(varSendGohighlevelPastWonDeals200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "remaining")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -26,8 +26,11 @@ type SyncExternalPosts200Response struct {
 	// The matched external post, or null when not found. Present only when a locator was provided.
 	Post NullableExternalPostSummary `json:"post,omitempty"`
 	// The account's recent external posts. Present only when no locator was provided.
-	Posts []*ExternalPostSummary `json:"posts,omitempty"`
+	Posts                []*ExternalPostSummary `json:"posts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SyncExternalPosts200Response SyncExternalPosts200Response
 
 // NewSyncExternalPosts200Response instantiates a new SyncExternalPosts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -207,7 +210,36 @@ func (o SyncExternalPosts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Posts) {
 		toSerialize["posts"] = o.Posts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SyncExternalPosts200Response) UnmarshalJSON(data []byte) (err error) {
+	varSyncExternalPosts200Response := _SyncExternalPosts200Response{}
+
+	err = json.Unmarshal(data, &varSyncExternalPosts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SyncExternalPosts200Response(varSyncExternalPosts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "found")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "posts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSyncExternalPosts200Response struct {

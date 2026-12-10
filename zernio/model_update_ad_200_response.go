@@ -23,10 +23,13 @@ type UpdateAd200Response struct {
 	// Present and true when the request was sent with validateOnly: nothing was changed. The other fields of a real update are then absent.
 	ValidateOnly *bool `json:"validateOnly,omitempty"`
 	// validateOnly only: one entry, the object Meta validated.
-	Results []AdWriteValidationResult `json:"results,omitempty"`
-	Ad      *SingleAdWithIssues       `json:"ad,omitempty"`
-	Message *string                   `json:"message,omitempty"`
+	Results              []AdWriteValidationResult `json:"results,omitempty"`
+	Ad                   *SingleAdWithIssues       `json:"ad,omitempty"`
+	Message              *string                   `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAd200Response UpdateAd200Response
 
 // NewUpdateAd200Response instantiates a new UpdateAd200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o UpdateAd200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAd200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAd200Response := _UpdateAd200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAd200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAd200Response(varUpdateAd200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAd200Response struct {

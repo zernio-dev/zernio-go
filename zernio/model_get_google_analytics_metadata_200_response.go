@@ -20,11 +20,14 @@ var _ MappedNullable = &GetGoogleAnalyticsMetadata200Response{}
 
 // GetGoogleAnalyticsMetadata200Response struct for GetGoogleAnalyticsMetadata200Response
 type GetGoogleAnalyticsMetadata200Response struct {
-	AccountId  *string                                                `json:"accountId,omitempty"`
-	PropertyId *string                                                `json:"propertyId,omitempty"`
-	Dimensions []GetGoogleAnalyticsMetadata200ResponseDimensionsInner `json:"dimensions,omitempty"`
-	Metrics    []GetGoogleAnalyticsMetadata200ResponseMetricsInner    `json:"metrics,omitempty"`
+	AccountId            *string                                                `json:"accountId,omitempty"`
+	PropertyId           *string                                                `json:"propertyId,omitempty"`
+	Dimensions           []GetGoogleAnalyticsMetadata200ResponseDimensionsInner `json:"dimensions,omitempty"`
+	Metrics              []GetGoogleAnalyticsMetadata200ResponseMetricsInner    `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleAnalyticsMetadata200Response GetGoogleAnalyticsMetadata200Response
 
 // NewGetGoogleAnalyticsMetadata200Response instantiates a new GetGoogleAnalyticsMetadata200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetGoogleAnalyticsMetadata200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleAnalyticsMetadata200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleAnalyticsMetadata200Response := _GetGoogleAnalyticsMetadata200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleAnalyticsMetadata200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleAnalyticsMetadata200Response(varGetGoogleAnalyticsMetadata200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "propertyId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleAnalyticsMetadata200Response struct {

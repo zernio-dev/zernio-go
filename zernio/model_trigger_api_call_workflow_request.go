@@ -27,8 +27,11 @@ type TriggerApiCallWorkflowRequest struct {
 	// Recipient phone in E.164 (WhatsApp workflows only)
 	To *string `json:"to,omitempty"`
 	// Seed variables, merged over the standard run variables
-	Variables map[string]interface{} `json:"variables,omitempty"`
+	Variables            map[string]interface{} `json:"variables,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TriggerApiCallWorkflowRequest TriggerApiCallWorkflowRequest
 
 // NewTriggerApiCallWorkflowRequest instantiates a new TriggerApiCallWorkflowRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o TriggerApiCallWorkflowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Variables) {
 		toSerialize["variables"] = o.Variables
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TriggerApiCallWorkflowRequest) UnmarshalJSON(data []byte) (err error) {
+	varTriggerApiCallWorkflowRequest := _TriggerApiCallWorkflowRequest{}
+
+	err = json.Unmarshal(data, &varTriggerApiCallWorkflowRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TriggerApiCallWorkflowRequest(varTriggerApiCallWorkflowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "variables")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTriggerApiCallWorkflowRequest struct {

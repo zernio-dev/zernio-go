@@ -45,8 +45,11 @@ type GetEventsOverview200ResponsePlatformsInner struct {
 	// Where to fix today's refusals (a Zernio dashboard page or the platform's settings), the most frequent refusal with a known fix first; `null` when none has one.
 	FixUrl NullableString `json:"fixUrl,omitempty"`
 	// Why today's events did not reach this destination, with where to fix it: the warnings the dashboard shows. One entry for missing consent, and one per refusal reason today with its own count.  - `consent_missing`: a visitor in the EEA, UK or Switzerland (or a country that could not be told) gave no consent. - `ad_account_not_selected`: the target ad account is no longer selected on the connection. - `invalid`: Zernio refused the event before sending, such as an event time the platform would not take. - `refused`: the platform refused it, and `message` says why. Meta's setup refusals come in English with the fix.  Other drops (consent denied, an expired Google click) are counted in `droppedToday` only.
-	Warnings []GetEventsOverview200ResponsePlatformsInnerWarningsInner `json:"warnings,omitempty"`
+	Warnings             []GetEventsOverview200ResponsePlatformsInnerWarningsInner `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponsePlatformsInner GetEventsOverview200ResponsePlatformsInner
 
 // NewGetEventsOverview200ResponsePlatformsInner instantiates a new GetEventsOverview200ResponsePlatformsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -609,7 +612,46 @@ func (o GetEventsOverview200ResponsePlatformsInner) ToMap() (map[string]interfac
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponsePlatformsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponsePlatformsInner := _GetEventsOverview200ResponsePlatformsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponsePlatformsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponsePlatformsInner(varGetEventsOverview200ResponsePlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "destinationName")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "sentToday")
+		delete(additionalProperties, "failedToday")
+		delete(additionalProperties, "droppedToday")
+		delete(additionalProperties, "lastSentAt")
+		delete(additionalProperties, "lastEventName")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "fixUrl")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponsePlatformsInner struct {

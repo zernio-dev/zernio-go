@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,6 +37,7 @@ type GetAdsAddonAccess200Response struct {
 	Ads            GetAnalyticsAddonAccess200ResponseAnalytics `json:"ads"`
 	// Access comes from the team or workspace owner.
 	InheritedFromRootUser bool `json:"inheritedFromRootUser"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _GetAdsAddonAccess200Response GetAdsAddonAccess200Response
@@ -375,6 +375,11 @@ func (o GetAdsAddonAccess200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["plan"] = o.Plan
 	toSerialize["ads"] = o.Ads
 	toSerialize["inheritedFromRootUser"] = o.InheritedFromRootUser
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -410,15 +415,30 @@ func (o *GetAdsAddonAccess200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdsAddonAccess200Response := _GetAdsAddonAccess200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdsAddonAccess200Response)
+	err = json.Unmarshal(data, &varGetAdsAddonAccess200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdsAddonAccess200Response(varGetAdsAddonAccess200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasAccess")
+		delete(additionalProperties, "required")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "canAddToSubscription")
+		delete(additionalProperties, "isAppSumoUser")
+		delete(additionalProperties, "appSumoTier")
+		delete(additionalProperties, "trialAvailable")
+		delete(additionalProperties, "subscription")
+		delete(additionalProperties, "plan")
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "inheritedFromRootUser")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

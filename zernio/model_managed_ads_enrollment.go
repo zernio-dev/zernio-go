@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -71,7 +70,8 @@ type ManagedAdsEnrollment struct {
 	DecidedAt      NullableTime   `json:"decidedAt"`
 	CreatedAt      time.Time      `json:"createdAt"`
 	// The profile the business is linked to, if any. Set when the business applies (`profileId`).
-	ProfileId NullableString `json:"profileId,omitempty"`
+	ProfileId            NullableString `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedAdsEnrollment ManagedAdsEnrollment
@@ -1013,6 +1013,11 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	if o.ProfileId.IsSet() {
 		toSerialize["profileId"] = o.ProfileId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1062,15 +1067,49 @@ func (o *ManagedAdsEnrollment) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedAdsEnrollment := _ManagedAdsEnrollment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedAdsEnrollment)
+	err = json.Unmarshal(data, &varManagedAdsEnrollment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedAdsEnrollment(varManagedAdsEnrollment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "review")
+		delete(additionalProperties, "entityType")
+		delete(additionalProperties, "verifiesWithGoogle")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "industry")
+		delete(additionalProperties, "vatId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "contactName")
+		delete(additionalProperties, "contactEmail")
+		delete(additionalProperties, "contactEmailVerified")
+		delete(additionalProperties, "contactEmailVerificationSentAt")
+		delete(additionalProperties, "contactEmailVerificationExpiresAt")
+		delete(additionalProperties, "contactPhone")
+		delete(additionalProperties, "registeredAddress")
+		delete(additionalProperties, "registrationDocumentUploaded")
+		delete(additionalProperties, "representativeIdUploaded")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "applyingFor")
+		delete(additionalProperties, "clientNote")
+		delete(additionalProperties, "infoRequest")
+		delete(additionalProperties, "feeBps")
+		delete(additionalProperties, "feeAcceptedAt")
+		delete(additionalProperties, "decisionReason")
+		delete(additionalProperties, "decidedAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

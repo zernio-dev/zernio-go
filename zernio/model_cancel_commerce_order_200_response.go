@@ -22,8 +22,11 @@ var _ MappedNullable = &CancelCommerceOrder200Response{}
 type CancelCommerceOrder200Response struct {
 	Order *CommerceOrder `json:"order,omitempty"`
 	// True: the cancel finished.
-	Cancelled *bool `json:"cancelled,omitempty"`
+	Cancelled            *bool `json:"cancelled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CancelCommerceOrder200Response CancelCommerceOrder200Response
 
 // NewCancelCommerceOrder200Response instantiates a new CancelCommerceOrder200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o CancelCommerceOrder200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Cancelled) {
 		toSerialize["cancelled"] = o.Cancelled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CancelCommerceOrder200Response) UnmarshalJSON(data []byte) (err error) {
+	varCancelCommerceOrder200Response := _CancelCommerceOrder200Response{}
+
+	err = json.Unmarshal(data, &varCancelCommerceOrder200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CancelCommerceOrder200Response(varCancelCommerceOrder200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "order")
+		delete(additionalProperties, "cancelled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCancelCommerceOrder200Response struct {

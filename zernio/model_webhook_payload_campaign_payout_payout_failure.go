@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type WebhookPayloadCampaignPayoutPayoutFailure struct {
 	// The payout amount that did not reach the creator. It is returned to payable, minus any amount a rejection made while the payout was in flight claws back to the campaign budget; payableCents is the balance after both.
 	AmountCents int32 `json:"amountCents"`
 	// returned: Stripe refused the transfer. stale: it could not be confirmed with Stripe within 24 hours. reversed: Stripe reversed it after it was sent; the settlement is undone.
-	Reason string `json:"reason"`
+	Reason               string `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignPayoutPayoutFailure WebhookPayloadCampaignPayoutPayoutFailure
@@ -137,6 +137,11 @@ func (o WebhookPayloadCampaignPayoutPayoutFailure) ToMap() (map[string]interface
 	toSerialize["transferId"] = o.TransferId
 	toSerialize["amountCents"] = o.AmountCents
 	toSerialize["reason"] = o.Reason
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *WebhookPayloadCampaignPayoutPayoutFailure) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadCampaignPayoutPayoutFailure := _WebhookPayloadCampaignPayoutPayoutFailure{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignPayoutPayoutFailure)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignPayoutPayoutFailure)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignPayoutPayoutFailure(varWebhookPayloadCampaignPayoutPayoutFailure)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "transferId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

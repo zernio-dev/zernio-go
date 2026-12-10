@@ -20,10 +20,13 @@ var _ MappedNullable = &WebhookPayloadAccountPrivacyRequestPrivacyRequestCustome
 
 // WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer Who the request is about. Null for shop_redact.
 type WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer struct {
-	Id    NullableString `json:"id,omitempty"`
-	Email NullableString `json:"email,omitempty"`
-	Phone NullableString `json:"phone,omitempty"`
+	Id                   NullableString `json:"id,omitempty"`
+	Email                NullableString `json:"email,omitempty"`
+	Phone                NullableString `json:"phone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer
 
 // NewWebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer instantiates a new WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer object
 // This constructor will assign default values to properties that have it defined,
@@ -190,7 +193,35 @@ func (o WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer) ToMap() (map[
 	if o.Phone.IsSet() {
 		toSerialize["phone"] = o.Phone.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer := _WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer(varWebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadAccountPrivacyRequestPrivacyRequestCustomer struct {

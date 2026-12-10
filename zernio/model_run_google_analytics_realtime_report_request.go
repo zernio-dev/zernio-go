@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,8 +34,9 @@ type RunGoogleAnalyticsRealtimeReportRequest struct {
 	// Google OrderBy objects, e.g. `{ \"metric\": { \"metricName\": \"sessions\" }, \"desc\": true }`.
 	OrderBys []map[string]interface{} `json:"orderBys,omitempty"`
 	// Rows to return. Defaults to Google's default (10000).
-	Limit        *int32                                                          `json:"limit,omitempty"`
-	MinuteRanges []RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner `json:"minuteRanges,omitempty"`
+	Limit                *int32                                                          `json:"limit,omitempty"`
+	MinuteRanges         []RunGoogleAnalyticsRealtimeReportRequestAllOfMinuteRangesInner `json:"minuteRanges,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RunGoogleAnalyticsRealtimeReportRequest RunGoogleAnalyticsRealtimeReportRequest
@@ -330,6 +330,11 @@ func (o RunGoogleAnalyticsRealtimeReportRequest) ToMap() (map[string]interface{}
 	if !IsNil(o.MinuteRanges) {
 		toSerialize["minuteRanges"] = o.MinuteRanges
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -358,15 +363,27 @@ func (o *RunGoogleAnalyticsRealtimeReportRequest) UnmarshalJSON(data []byte) (er
 
 	varRunGoogleAnalyticsRealtimeReportRequest := _RunGoogleAnalyticsRealtimeReportRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRunGoogleAnalyticsRealtimeReportRequest)
+	err = json.Unmarshal(data, &varRunGoogleAnalyticsRealtimeReportRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RunGoogleAnalyticsRealtimeReportRequest(varRunGoogleAnalyticsRealtimeReportRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "dimensionFilter")
+		delete(additionalProperties, "metricFilter")
+		delete(additionalProperties, "orderBys")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "minuteRanges")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

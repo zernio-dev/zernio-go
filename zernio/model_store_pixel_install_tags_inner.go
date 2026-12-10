@@ -27,8 +27,11 @@ type StorePixelInstallTagsInner struct {
 	// WordPress only.
 	SidebarId *string `json:"sidebarId,omitempty"`
 	// WordPress only: false when the widget sits outside an active widget area.
-	Active *bool `json:"active,omitempty"`
+	Active               *bool `json:"active,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StorePixelInstallTagsInner StorePixelInstallTagsInner
 
 // NewStorePixelInstallTagsInner instantiates a new StorePixelInstallTagsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o StorePixelInstallTagsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Active) {
 		toSerialize["active"] = o.Active
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StorePixelInstallTagsInner) UnmarshalJSON(data []byte) (err error) {
+	varStorePixelInstallTagsInner := _StorePixelInstallTagsInner{}
+
+	err = json.Unmarshal(data, &varStorePixelInstallTagsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StorePixelInstallTagsInner(varStorePixelInstallTagsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "siteTagId")
+		delete(additionalProperties, "widgetId")
+		delete(additionalProperties, "sidebarId")
+		delete(additionalProperties, "active")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStorePixelInstallTagsInner struct {

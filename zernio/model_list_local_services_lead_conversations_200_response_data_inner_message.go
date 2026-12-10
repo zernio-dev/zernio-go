@@ -20,9 +20,12 @@ var _ MappedNullable = &ListLocalServicesLeadConversations200ResponseDataInnerMe
 
 // ListLocalServicesLeadConversations200ResponseDataInnerMessage Only on message-channel entries.
 type ListLocalServicesLeadConversations200ResponseDataInnerMessage struct {
-	Text           NullableString `json:"text,omitempty"`
-	AttachmentUrls []string       `json:"attachmentUrls,omitempty"`
+	Text                 NullableString `json:"text,omitempty"`
+	AttachmentUrls       []string       `json:"attachmentUrls,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLocalServicesLeadConversations200ResponseDataInnerMessage ListLocalServicesLeadConversations200ResponseDataInnerMessage
 
 // NewListLocalServicesLeadConversations200ResponseDataInnerMessage instantiates a new ListLocalServicesLeadConversations200ResponseDataInnerMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o ListLocalServicesLeadConversations200ResponseDataInnerMessage) ToMap() (
 	if !IsNil(o.AttachmentUrls) {
 		toSerialize["attachmentUrls"] = o.AttachmentUrls
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeadConversations200ResponseDataInnerMessage) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeadConversations200ResponseDataInnerMessage := _ListLocalServicesLeadConversations200ResponseDataInnerMessage{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeadConversations200ResponseDataInnerMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeadConversations200ResponseDataInnerMessage(varListLocalServicesLeadConversations200ResponseDataInnerMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachmentUrls")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeadConversations200ResponseDataInnerMessage struct {

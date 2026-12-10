@@ -79,8 +79,11 @@ type ConversionEventUserClickIds struct {
 	// A raw UID2 for the person, from your UID2 integration. Sent to The Trade Desk as `adid` of type `UID2`.
 	Uid2 *string `json:"uid2,omitempty"`
 	// A UID2 token (encrypted, from the UID2 SDK on your site). Sent to The Trade Desk as `uid2_token`.
-	Uid2Token *string `json:"uid2Token,omitempty"`
+	Uid2Token            *string `json:"uid2Token,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConversionEventUserClickIds ConversionEventUserClickIds
 
 // NewConversionEventUserClickIds instantiates a new ConversionEventUserClickIds object
 // This constructor will assign default values to properties that have it defined,
@@ -1159,7 +1162,62 @@ func (o ConversionEventUserClickIds) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Uid2Token) {
 		toSerialize["uid2Token"] = o.Uid2Token
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConversionEventUserClickIds) UnmarshalJSON(data []byte) (err error) {
+	varConversionEventUserClickIds := _ConversionEventUserClickIds{}
+
+	err = json.Unmarshal(data, &varConversionEventUserClickIds)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConversionEventUserClickIds(varConversionEventUserClickIds)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fbc")
+		delete(additionalProperties, "fbp")
+		delete(additionalProperties, "gclid")
+		delete(additionalProperties, "gbraid")
+		delete(additionalProperties, "wbraid")
+		delete(additionalProperties, "li_fat_id")
+		delete(additionalProperties, "ttclid")
+		delete(additionalProperties, "ttp")
+		delete(additionalProperties, "epik")
+		delete(additionalProperties, "rdt_cid")
+		delete(additionalProperties, "rdt_uuid")
+		delete(additionalProperties, "aleid")
+		delete(additionalProperties, "alart")
+		delete(additionalProperties, "axwrt")
+		delete(additionalProperties, "twclid")
+		delete(additionalProperties, "msclkid")
+		delete(additionalProperties, "sccid")
+		delete(additionalProperties, "scid")
+		delete(additionalProperties, "tblci")
+		delete(additionalProperties, "ob_click_id")
+		delete(additionalProperties, "qclid")
+		delete(additionalProperties, "ndclid")
+		delete(additionalProperties, "irclickid")
+		delete(additionalProperties, "awc")
+		delete(additionalProperties, "dclid")
+		delete(additionalProperties, "tdid")
+		delete(additionalProperties, "adct")
+		delete(additionalProperties, "adroll_fpc")
+		delete(additionalProperties, "uid2")
+		delete(additionalProperties, "uid2Token")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConversionEventUserClickIds struct {

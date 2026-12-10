@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationAdFilterOneOf2{}
 
 // AutomationAdFilterOneOf2 Days since the object's first ad was created, so new ads get time to learn.
 type AutomationAdFilterOneOf2 struct {
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value int32  `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                int32  `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAdFilterOneOf2 AutomationAdFilterOneOf2
@@ -134,6 +134,11 @@ func (o AutomationAdFilterOneOf2) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationAdFilterOneOf2) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAdFilterOneOf2 := _AutomationAdFilterOneOf2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAdFilterOneOf2)
+	err = json.Unmarshal(data, &varAutomationAdFilterOneOf2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAdFilterOneOf2(varAutomationAdFilterOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

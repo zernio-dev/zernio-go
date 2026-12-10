@@ -23,9 +23,12 @@ type AdFieldsPostIdAnyOf struct {
 	Id         *string                  `json:"_id,omitempty"`
 	MediaItems []map[string]interface{} `json:"mediaItems,omitempty"`
 	// null when the post content is no longer retained (`contentNotRetained`).
-	Content            NullableString `json:"content,omitempty"`
-	ContentNotRetained *bool          `json:"contentNotRetained,omitempty"`
+	Content              NullableString `json:"content,omitempty"`
+	ContentNotRetained   *bool          `json:"contentNotRetained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsPostIdAnyOf AdFieldsPostIdAnyOf
 
 // NewAdFieldsPostIdAnyOf instantiates a new AdFieldsPostIdAnyOf object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o AdFieldsPostIdAnyOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContentNotRetained) {
 		toSerialize["contentNotRetained"] = o.ContentNotRetained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsPostIdAnyOf) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsPostIdAnyOf := _AdFieldsPostIdAnyOf{}
+
+	err = json.Unmarshal(data, &varAdFieldsPostIdAnyOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsPostIdAnyOf(varAdFieldsPostIdAnyOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "contentNotRetained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsPostIdAnyOf struct {

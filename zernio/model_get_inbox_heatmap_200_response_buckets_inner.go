@@ -21,12 +21,15 @@ var _ MappedNullable = &GetInboxHeatmap200ResponseBucketsInner{}
 // GetInboxHeatmap200ResponseBucketsInner struct for GetInboxHeatmap200ResponseBucketsInner
 type GetInboxHeatmap200ResponseBucketsInner struct {
 	// 1 = Monday, 7 = Sunday
-	Dow      *int32 `json:"dow,omitempty"`
-	Hour     *int32 `json:"hour,omitempty"`
-	Received *int32 `json:"received,omitempty"`
-	Sent     *int32 `json:"sent,omitempty"`
-	Read     *int32 `json:"read,omitempty"`
+	Dow                  *int32 `json:"dow,omitempty"`
+	Hour                 *int32 `json:"hour,omitempty"`
+	Received             *int32 `json:"received,omitempty"`
+	Sent                 *int32 `json:"sent,omitempty"`
+	Read                 *int32 `json:"read,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxHeatmap200ResponseBucketsInner GetInboxHeatmap200ResponseBucketsInner
 
 // NewGetInboxHeatmap200ResponseBucketsInner instantiates a new GetInboxHeatmap200ResponseBucketsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetInboxHeatmap200ResponseBucketsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Read) {
 		toSerialize["read"] = o.Read
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxHeatmap200ResponseBucketsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxHeatmap200ResponseBucketsInner := _GetInboxHeatmap200ResponseBucketsInner{}
+
+	err = json.Unmarshal(data, &varGetInboxHeatmap200ResponseBucketsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxHeatmap200ResponseBucketsInner(varGetInboxHeatmap200ResponseBucketsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dow")
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "read")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxHeatmap200ResponseBucketsInner struct {

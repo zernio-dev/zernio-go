@@ -22,8 +22,11 @@ var _ MappedNullable = &SetConversationThreadControl200ResponseControl{}
 type SetConversationThreadControl200ResponseControl struct {
 	Owner *string `json:"owner,omitempty"`
 	// The app that received the thread, on a Facebook or Instagram pass.
-	OwnerAppId *string `json:"ownerAppId,omitempty"`
+	OwnerAppId           *string `json:"ownerAppId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetConversationThreadControl200ResponseControl SetConversationThreadControl200ResponseControl
 
 // NewSetConversationThreadControl200ResponseControl instantiates a new SetConversationThreadControl200ResponseControl object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o SetConversationThreadControl200ResponseControl) ToMap() (map[string]inte
 	if !IsNil(o.OwnerAppId) {
 		toSerialize["ownerAppId"] = o.OwnerAppId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetConversationThreadControl200ResponseControl) UnmarshalJSON(data []byte) (err error) {
+	varSetConversationThreadControl200ResponseControl := _SetConversationThreadControl200ResponseControl{}
+
+	err = json.Unmarshal(data, &varSetConversationThreadControl200ResponseControl)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetConversationThreadControl200ResponseControl(varSetConversationThreadControl200ResponseControl)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "owner")
+		delete(additionalProperties, "ownerAppId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetConversationThreadControl200ResponseControl struct {

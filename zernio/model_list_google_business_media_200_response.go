@@ -26,7 +26,10 @@ type ListGoogleBusinessMedia200Response struct {
 	MediaItems           []ListGoogleBusinessMedia200ResponseMediaItemsInner `json:"mediaItems,omitempty"`
 	NextPageToken        *string                                             `json:"nextPageToken,omitempty"`
 	TotalMediaItemsCount *int32                                              `json:"totalMediaItemsCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessMedia200Response ListGoogleBusinessMedia200Response
 
 // NewListGoogleBusinessMedia200Response instantiates a new ListGoogleBusinessMedia200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o ListGoogleBusinessMedia200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.TotalMediaItemsCount) {
 		toSerialize["totalMediaItemsCount"] = o.TotalMediaItemsCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessMedia200Response) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessMedia200Response := _ListGoogleBusinessMedia200Response{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessMedia200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessMedia200Response(varListGoogleBusinessMedia200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "nextPageToken")
+		delete(additionalProperties, "totalMediaItemsCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessMedia200Response struct {

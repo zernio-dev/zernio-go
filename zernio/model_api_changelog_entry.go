@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -41,8 +40,9 @@ type ApiChangelogEntry struct {
 	// The `info.version` of the OpenAPI spec the entry describes, when known.
 	SpecVersion NullableString `json:"specVersion"`
 	// The entry on the docs changelog.
-	Url     string                   `json:"url"`
-	Changes ApiChangelogEntryChanges `json:"changes"`
+	Url                  string                   `json:"url"`
+	Changes              ApiChangelogEntryChanges `json:"changes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiChangelogEntry ApiChangelogEntry
@@ -368,6 +368,11 @@ func (o ApiChangelogEntry) ToMap() (map[string]interface{}, error) {
 	toSerialize["specVersion"] = o.SpecVersion.Get()
 	toSerialize["url"] = o.Url
 	toSerialize["changes"] = o.Changes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -405,15 +410,30 @@ func (o *ApiChangelogEntry) UnmarshalJSON(data []byte) (err error) {
 
 	varApiChangelogEntry := _ApiChangelogEntry{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiChangelogEntry)
+	err = json.Unmarshal(data, &varApiChangelogEntry)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiChangelogEntry(varApiChangelogEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "impact")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "specVersion")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "changes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type WebhookPayloadAdVideoProcessedVideo struct {
 	// Meta's processing error when status is `error`, otherwise null.
 	Error NullableString `json:"error"`
 	// Meta's auto-generated poster when status is `ready` and Meta produced one, otherwise null.
-	ThumbnailUrl NullableString `json:"thumbnailUrl"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdVideoProcessedVideo WebhookPayloadAdVideoProcessedVideo
@@ -197,6 +197,11 @@ func (o WebhookPayloadAdVideoProcessedVideo) ToMap() (map[string]interface{}, er
 	toSerialize["status"] = o.Status
 	toSerialize["error"] = o.Error.Get()
 	toSerialize["thumbnailUrl"] = o.ThumbnailUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -228,15 +233,24 @@ func (o *WebhookPayloadAdVideoProcessedVideo) UnmarshalJSON(data []byte) (err er
 
 	varWebhookPayloadAdVideoProcessedVideo := _WebhookPayloadAdVideoProcessedVideo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdVideoProcessedVideo)
+	err = json.Unmarshal(data, &varWebhookPayloadAdVideoProcessedVideo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdVideoProcessedVideo(varWebhookPayloadAdVideoProcessedVideo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

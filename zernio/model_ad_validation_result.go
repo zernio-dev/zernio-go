@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &AdValidationResult{}
 // AdValidationResult struct for AdValidationResult
 type AdValidationResult struct {
 	// Always true.
-	ValidateOnly bool                             `json:"validateOnly"`
-	Results      []AdValidationResultResultsInner `json:"results"`
-	Message      string                           `json:"message"`
+	ValidateOnly         bool                             `json:"validateOnly"`
+	Results              []AdValidationResultResultsInner `json:"results"`
+	Message              string                           `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdValidationResult AdValidationResult
@@ -135,6 +135,11 @@ func (o AdValidationResult) ToMap() (map[string]interface{}, error) {
 	toSerialize["validateOnly"] = o.ValidateOnly
 	toSerialize["results"] = o.Results
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *AdValidationResult) UnmarshalJSON(data []byte) (err error) {
 
 	varAdValidationResult := _AdValidationResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdValidationResult)
+	err = json.Unmarshal(data, &varAdValidationResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdValidationResult(varAdValidationResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

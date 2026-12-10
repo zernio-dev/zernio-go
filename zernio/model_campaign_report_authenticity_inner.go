@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CampaignReportAuthenticityInner{}
 
 // CampaignReportAuthenticityInner struct for CampaignReportAuthenticityInner
 type CampaignReportAuthenticityInner struct {
-	From  int32 `json:"from"`
-	To    int32 `json:"to"`
-	Count int32 `json:"count"`
+	From                 int32 `json:"from"`
+	To                   int32 `json:"to"`
+	Count                int32 `json:"count"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignReportAuthenticityInner CampaignReportAuthenticityInner
@@ -134,6 +134,11 @@ func (o CampaignReportAuthenticityInner) ToMap() (map[string]interface{}, error)
 	toSerialize["from"] = o.From
 	toSerialize["to"] = o.To
 	toSerialize["count"] = o.Count
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *CampaignReportAuthenticityInner) UnmarshalJSON(data []byte) (err error)
 
 	varCampaignReportAuthenticityInner := _CampaignReportAuthenticityInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignReportAuthenticityInner)
+	err = json.Unmarshal(data, &varCampaignReportAuthenticityInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignReportAuthenticityInner(varCampaignReportAuthenticityInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

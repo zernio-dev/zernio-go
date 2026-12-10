@@ -35,9 +35,12 @@ type YouTubeDailyViewsResponse struct {
 	Stale      *bool                                      `json:"stale,omitempty"`
 	DailyViews []YouTubeDailyViewsResponseDailyViewsInner `json:"dailyViews,omitempty"`
 	// When the data was last synced from YouTube
-	LastSyncedAt NullableTime                          `json:"lastSyncedAt,omitempty"`
-	ScopeStatus  *YouTubeDailyViewsResponseScopeStatus `json:"scopeStatus,omitempty"`
+	LastSyncedAt         NullableTime                          `json:"lastSyncedAt,omitempty"`
+	ScopeStatus          *YouTubeDailyViewsResponseScopeStatus `json:"scopeStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeDailyViewsResponse YouTubeDailyViewsResponse
 
 // NewYouTubeDailyViewsResponse instantiates a new YouTubeDailyViewsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -438,7 +441,42 @@ func (o YouTubeDailyViewsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ScopeStatus) {
 		toSerialize["scopeStatus"] = o.ScopeStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeDailyViewsResponse) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeDailyViewsResponse := _YouTubeDailyViewsResponse{}
+
+	err = json.Unmarshal(data, &varYouTubeDailyViewsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeDailyViewsResponse(varYouTubeDailyViewsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "provisionalSince")
+		delete(additionalProperties, "totalViews")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "dailyViews")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "scopeStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeDailyViewsResponse struct {

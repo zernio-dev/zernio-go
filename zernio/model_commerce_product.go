@@ -50,8 +50,11 @@ type CommerceProduct struct {
 	UpdatedAt   NullableTime   `json:"updatedAt,omitempty"`
 	PublishedAt NullableTime   `json:"publishedAt,omitempty"`
 	// Platform-only fields. Null when the platform has none.
-	PlatformData map[string]interface{} `json:"platformData,omitempty"`
+	PlatformData         map[string]interface{} `json:"platformData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceProduct CommerceProduct
 
 // NewCommerceProduct instantiates a new CommerceProduct object
 // This constructor will assign default values to properties that have it defined,
@@ -961,7 +964,54 @@ func (o CommerceProduct) ToMap() (map[string]interface{}, error) {
 	if o.PlatformData != nil {
 		toSerialize["platformData"] = o.PlatformData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceProduct) UnmarshalJSON(data []byte) (err error) {
+	varCommerceProduct := _CommerceProduct{}
+
+	err = json.Unmarshal(data, &varCommerceProduct)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceProduct(varCommerceProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "vendor")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "featuredImage")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "variants")
+		delete(additionalProperties, "totalInventory")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "platformData")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceProduct struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetWebhookDeliveryStats200Response{}
 
 // GetWebhookDeliveryStats200Response struct for GetWebhookDeliveryStats200Response
 type GetWebhookDeliveryStats200Response struct {
-	Stats map[string]GetWebhookDeliveryStats200ResponseStatsValue `json:"stats"`
+	Stats                map[string]GetWebhookDeliveryStats200ResponseStatsValue `json:"stats"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWebhookDeliveryStats200Response GetWebhookDeliveryStats200Response
@@ -80,6 +80,11 @@ func (o GetWebhookDeliveryStats200Response) MarshalJSON() ([]byte, error) {
 func (o GetWebhookDeliveryStats200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["stats"] = o.Stats
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetWebhookDeliveryStats200Response) UnmarshalJSON(data []byte) (err err
 
 	varGetWebhookDeliveryStats200Response := _GetWebhookDeliveryStats200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWebhookDeliveryStats200Response)
+	err = json.Unmarshal(data, &varGetWebhookDeliveryStats200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWebhookDeliveryStats200Response(varGetWebhookDeliveryStats200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stats")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

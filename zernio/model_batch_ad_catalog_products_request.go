@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &BatchAdCatalogProductsRequest{}
 
 // BatchAdCatalogProductsRequest struct for BatchAdCatalogProductsRequest
 type BatchAdCatalogProductsRequest struct {
-	AccountId        string                                       `json:"accountId"`
-	CatalogAccountId *string                                      `json:"catalogAccountId,omitempty"`
-	Requests         []BatchAdCatalogProductsRequestRequestsInner `json:"requests"`
+	AccountId            string                                       `json:"accountId"`
+	CatalogAccountId     *string                                      `json:"catalogAccountId,omitempty"`
+	Requests             []BatchAdCatalogProductsRequestRequestsInner `json:"requests"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BatchAdCatalogProductsRequest BatchAdCatalogProductsRequest
@@ -143,6 +143,11 @@ func (o BatchAdCatalogProductsRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["catalogAccountId"] = o.CatalogAccountId
 	}
 	toSerialize["requests"] = o.Requests
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *BatchAdCatalogProductsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varBatchAdCatalogProductsRequest := _BatchAdCatalogProductsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBatchAdCatalogProductsRequest)
+	err = json.Unmarshal(data, &varBatchAdCatalogProductsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BatchAdCatalogProductsRequest(varBatchAdCatalogProductsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "requests")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

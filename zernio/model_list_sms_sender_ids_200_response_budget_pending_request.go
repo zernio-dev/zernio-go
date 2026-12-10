@@ -21,10 +21,13 @@ var _ MappedNullable = &ListSmsSenderIds200ResponseBudgetPendingRequest{}
 
 // ListSmsSenderIds200ResponseBudgetPendingRequest The in-flight cap-raise request awaiting review, or null. While set, further requests return 409.
 type ListSmsSenderIds200ResponseBudgetPendingRequest struct {
-	RequestedCap *int32       `json:"requestedCap,omitempty"`
-	Level        *int32       `json:"level,omitempty"`
-	RequestedAt  NullableTime `json:"requestedAt,omitempty"`
+	RequestedCap         *int32       `json:"requestedCap,omitempty"`
+	Level                *int32       `json:"level,omitempty"`
+	RequestedAt          NullableTime `json:"requestedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsSenderIds200ResponseBudgetPendingRequest ListSmsSenderIds200ResponseBudgetPendingRequest
 
 // NewListSmsSenderIds200ResponseBudgetPendingRequest instantiates a new ListSmsSenderIds200ResponseBudgetPendingRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o ListSmsSenderIds200ResponseBudgetPendingRequest) ToMap() (map[string]int
 	if o.RequestedAt.IsSet() {
 		toSerialize["requestedAt"] = o.RequestedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsSenderIds200ResponseBudgetPendingRequest) UnmarshalJSON(data []byte) (err error) {
+	varListSmsSenderIds200ResponseBudgetPendingRequest := _ListSmsSenderIds200ResponseBudgetPendingRequest{}
+
+	err = json.Unmarshal(data, &varListSmsSenderIds200ResponseBudgetPendingRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsSenderIds200ResponseBudgetPendingRequest(varListSmsSenderIds200ResponseBudgetPendingRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requestedCap")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "requestedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsSenderIds200ResponseBudgetPendingRequest struct {

@@ -46,13 +46,16 @@ type CalendarEvent struct {
 	// `series` is a recurring master, `occurrence` one of its instances, and `exception` an instance changed on its own. Google flags an instance as an exception only when it was moved off its slot.
 	Type *string `json:"type,omitempty"`
 	// For an occurrence or exception, the start it has in the series pattern.
-	OriginalStart NullableString    `json:"originalStart,omitempty"`
-	HtmlLink      NullableString    `json:"htmlLink,omitempty"`
-	ReadOnly      *bool             `json:"readOnly,omitempty"`
-	Metadata      map[string]string `json:"metadata,omitempty"`
-	CreatedAt     NullableTime      `json:"createdAt,omitempty"`
-	UpdatedAt     NullableTime      `json:"updatedAt,omitempty"`
+	OriginalStart        NullableString    `json:"originalStart,omitempty"`
+	HtmlLink             NullableString    `json:"htmlLink,omitempty"`
+	ReadOnly             *bool             `json:"readOnly,omitempty"`
+	Metadata             map[string]string `json:"metadata,omitempty"`
+	CreatedAt            NullableTime      `json:"createdAt,omitempty"`
+	UpdatedAt            NullableTime      `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarEvent CalendarEvent
 
 // NewCalendarEvent instantiates a new CalendarEvent object
 // This constructor will assign default values to properties that have it defined,
@@ -1172,7 +1175,60 @@ func (o CalendarEvent) ToMap() (map[string]interface{}, error) {
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarEvent) UnmarshalJSON(data []byte) (err error) {
+	varCalendarEvent := _CalendarEvent{}
+
+	err = json.Unmarshal(data, &varCalendarEvent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarEvent(varCalendarEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "calendarId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "allDay")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "organizer")
+		delete(additionalProperties, "recurrence")
+		delete(additionalProperties, "reminders")
+		delete(additionalProperties, "conferencing")
+		delete(additionalProperties, "busy")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "icalUid")
+		delete(additionalProperties, "masterEventId")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "originalStart")
+		delete(additionalProperties, "htmlLink")
+		delete(additionalProperties, "readOnly")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarEvent struct {

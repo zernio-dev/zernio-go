@@ -20,10 +20,13 @@ var _ MappedNullable = &ListAdCatalogProductSets200ResponseProductSetsInner{}
 
 // ListAdCatalogProductSets200ResponseProductSetsInner struct for ListAdCatalogProductSets200ResponseProductSetsInner
 type ListAdCatalogProductSets200ResponseProductSetsInner struct {
-	Id           *string `json:"id,omitempty"`
-	Name         *string `json:"name,omitempty"`
-	ProductCount *int32  `json:"productCount,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	ProductCount         *int32  `json:"productCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdCatalogProductSets200ResponseProductSetsInner ListAdCatalogProductSets200ResponseProductSetsInner
 
 // NewListAdCatalogProductSets200ResponseProductSetsInner instantiates a new ListAdCatalogProductSets200ResponseProductSetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListAdCatalogProductSets200ResponseProductSetsInner) ToMap() (map[string
 	if !IsNil(o.ProductCount) {
 		toSerialize["productCount"] = o.ProductCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdCatalogProductSets200ResponseProductSetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdCatalogProductSets200ResponseProductSetsInner := _ListAdCatalogProductSets200ResponseProductSetsInner{}
+
+	err = json.Unmarshal(data, &varListAdCatalogProductSets200ResponseProductSetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdCatalogProductSets200ResponseProductSetsInner(varListAdCatalogProductSets200ResponseProductSetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "productCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdCatalogProductSets200ResponseProductSetsInner struct {

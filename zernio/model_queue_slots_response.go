@@ -21,10 +21,13 @@ var _ MappedNullable = &QueueSlotsResponse{}
 
 // QueueSlotsResponse Single queue response (default behavior)
 type QueueSlotsResponse struct {
-	Exists    *bool          `json:"exists,omitempty"`
-	Schedule  *QueueSchedule `json:"schedule,omitempty"`
-	NextSlots []time.Time    `json:"nextSlots,omitempty"`
+	Exists               *bool          `json:"exists,omitempty"`
+	Schedule             *QueueSchedule `json:"schedule,omitempty"`
+	NextSlots            []time.Time    `json:"nextSlots,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueueSlotsResponse QueueSlotsResponse
 
 // NewQueueSlotsResponse instantiates a new QueueSlotsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o QueueSlotsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NextSlots) {
 		toSerialize["nextSlots"] = o.NextSlots
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueueSlotsResponse) UnmarshalJSON(data []byte) (err error) {
+	varQueueSlotsResponse := _QueueSlotsResponse{}
+
+	err = json.Unmarshal(data, &varQueueSlotsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueueSlotsResponse(varQueueSlotsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "exists")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "nextSlots")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueueSlotsResponse struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AutomationApprovalStep struct {
 	// Team members, by email. Each once.
 	To []string `json:"to"`
 	// From `15m` to `7d`, in whole minutes.
-	ExpiresIn string `json:"expiresIn" validate:"regexp=^[0-9]{1,5}(m|h|d)$"`
+	ExpiresIn            string `json:"expiresIn" validate:"regexp=^[0-9]{1,5}(m|h|d)$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationApprovalStep AutomationApprovalStep
@@ -172,6 +172,11 @@ func (o AutomationApprovalStep) ToMap() (map[string]interface{}, error) {
 	toSerialize["type"] = o.Type
 	toSerialize["to"] = o.To
 	toSerialize["expiresIn"] = o.ExpiresIn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -201,15 +206,23 @@ func (o *AutomationApprovalStep) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationApprovalStep := _AutomationApprovalStep{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationApprovalStep)
+	err = json.Unmarshal(data, &varAutomationApprovalStep)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationApprovalStep(varAutomationApprovalStep)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "expiresIn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

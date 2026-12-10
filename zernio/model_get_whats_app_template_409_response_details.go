@@ -20,8 +20,11 @@ var _ MappedNullable = &GetWhatsAppTemplate409ResponseDetails{}
 
 // GetWhatsAppTemplate409ResponseDetails struct for GetWhatsAppTemplate409ResponseDetails
 type GetWhatsAppTemplate409ResponseDetails struct {
-	Languages []string `json:"languages,omitempty"`
+	Languages            []string `json:"languages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppTemplate409ResponseDetails GetWhatsAppTemplate409ResponseDetails
 
 // NewGetWhatsAppTemplate409ResponseDetails instantiates a new GetWhatsAppTemplate409ResponseDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetWhatsAppTemplate409ResponseDetails) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Languages) {
 		toSerialize["languages"] = o.Languages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppTemplate409ResponseDetails) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppTemplate409ResponseDetails := _GetWhatsAppTemplate409ResponseDetails{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppTemplate409ResponseDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppTemplate409ResponseDetails(varGetWhatsAppTemplate409ResponseDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "languages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppTemplate409ResponseDetails struct {

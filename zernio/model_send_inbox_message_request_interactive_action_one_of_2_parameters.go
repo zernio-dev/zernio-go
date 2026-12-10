@@ -25,8 +25,11 @@ type SendInboxMessageRequestInteractiveActionOneOf2Parameters struct {
 	// How long the button stays tappable. Defaults to 10080 (7 days).
 	TtlMinutes *int32 `json:"ttl_minutes,omitempty"`
 	// Arbitrary string echoed back as `cta_payload` on the `calls` webhook (connect/terminate) for attribution.
-	Payload *string `json:"payload,omitempty"`
+	Payload              *string `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestInteractiveActionOneOf2Parameters SendInboxMessageRequestInteractiveActionOneOf2Parameters
 
 // NewSendInboxMessageRequestInteractiveActionOneOf2Parameters instantiates a new SendInboxMessageRequestInteractiveActionOneOf2Parameters object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o SendInboxMessageRequestInteractiveActionOneOf2Parameters) ToMap() (map[s
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestInteractiveActionOneOf2Parameters) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestInteractiveActionOneOf2Parameters := _SendInboxMessageRequestInteractiveActionOneOf2Parameters{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf2Parameters)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestInteractiveActionOneOf2Parameters(varSendInboxMessageRequestInteractiveActionOneOf2Parameters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "display_text")
+		delete(additionalProperties, "ttl_minutes")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestInteractiveActionOneOf2Parameters struct {

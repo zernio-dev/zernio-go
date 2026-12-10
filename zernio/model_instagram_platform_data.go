@@ -53,8 +53,11 @@ type InstagramPlatformData struct {
 	// When false, comments are turned off on the post right after it is published (Meta's comment_enabled on the media object).  - Applies to feed posts, Reels and carousels; ignored for Stories, which have no comments. - Works with both Instagram connection methods. - Best-effort: if the toggle fails after a successful publish, the post still succeeds and stays live with comments on.
 	CommentsEnabled *bool `json:"commentsEnabled,omitempty"`
 	// Tags the post with a location: the ID of a Facebook Page that has location data (digits only), sent to Instagram as location_id.  - Applies to feed posts, Reels, and the carousel as a whole. - Stories and individual carousel slides are unsupported (a Story with locationId is rejected with a 400). - A Page without location data, or that does not exist, fails the post with a user error at publish time.
-	LocationId *string `json:"locationId,omitempty" validate:"regexp=^[0-9]+$"`
+	LocationId           *string `json:"locationId,omitempty" validate:"regexp=^[0-9]+$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramPlatformData InstagramPlatformData
 
 // NewInstagramPlatformData instantiates a new InstagramPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -733,7 +736,50 @@ func (o InstagramPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LocationId) {
 		toSerialize["locationId"] = o.LocationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varInstagramPlatformData := _InstagramPlatformData{}
+
+	err = json.Unmarshal(data, &varInstagramPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramPlatformData(varInstagramPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "shareToFeed")
+		delete(additionalProperties, "collaborators")
+		delete(additionalProperties, "droppedCollaborators")
+		delete(additionalProperties, "firstComment")
+		delete(additionalProperties, "trialParams")
+		delete(additionalProperties, "userTags")
+		delete(additionalProperties, "audioName")
+		delete(additionalProperties, "audioConfiguration")
+		delete(additionalProperties, "muteAudio")
+		delete(additionalProperties, "thumbOffset")
+		delete(additionalProperties, "instagramThumbnail")
+		delete(additionalProperties, "reelCover")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "isPaidPartnership")
+		delete(additionalProperties, "brandedContentSponsors")
+		delete(additionalProperties, "commentsEnabled")
+		delete(additionalProperties, "locationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramPlatformData struct {

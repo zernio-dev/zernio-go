@@ -24,8 +24,11 @@ type SearchInboxConversations200ResponseDataInner struct {
 	// Number of matching messages in this conversation. 0 when the conversation matched only on contact identity (name, username, or phone number), not on message text.
 	MatchCount *int32 `json:"matchCount,omitempty"`
 	// Up to 3 most-recent matching messages (empty for an identity-only match)
-	Matches []SearchInboxConversations200ResponseDataInnerMatchesInner `json:"matches,omitempty"`
+	Matches              []SearchInboxConversations200ResponseDataInnerMatchesInner `json:"matches,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchInboxConversations200ResponseDataInner SearchInboxConversations200ResponseDataInner
 
 // NewSearchInboxConversations200ResponseDataInner instantiates a new SearchInboxConversations200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o SearchInboxConversations200ResponseDataInner) ToMap() (map[string]interf
 	if !IsNil(o.Matches) {
 		toSerialize["matches"] = o.Matches
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchInboxConversations200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchInboxConversations200ResponseDataInner := _SearchInboxConversations200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varSearchInboxConversations200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchInboxConversations200ResponseDataInner(varSearchInboxConversations200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversation")
+		delete(additionalProperties, "matchCount")
+		delete(additionalProperties, "matches")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchInboxConversations200ResponseDataInner struct {

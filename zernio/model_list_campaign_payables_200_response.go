@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListCampaignPayables200Response{}
 
 // ListCampaignPayables200Response struct for ListCampaignPayables200Response
 type ListCampaignPayables200Response struct {
-	Payables []CampaignPayable `json:"payables"`
+	Payables             []CampaignPayable `json:"payables"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignPayables200Response ListCampaignPayables200Response
@@ -80,6 +80,11 @@ func (o ListCampaignPayables200Response) MarshalJSON() ([]byte, error) {
 func (o ListCampaignPayables200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["payables"] = o.Payables
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListCampaignPayables200Response) UnmarshalJSON(data []byte) (err error)
 
 	varListCampaignPayables200Response := _ListCampaignPayables200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignPayables200Response)
+	err = json.Unmarshal(data, &varListCampaignPayables200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignPayables200Response(varListCampaignPayables200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payables")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

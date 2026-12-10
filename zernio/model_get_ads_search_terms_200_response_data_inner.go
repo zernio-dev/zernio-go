@@ -34,10 +34,13 @@ type GetAdsSearchTerms200ResponseDataInner struct {
 	Impressions  *int32         `json:"impressions,omitempty"`
 	Clicks       *int32         `json:"clicks,omitempty"`
 	// Cost in micros of the account currency (divide by 1,000,000).
-	CostMicros       *int32   `json:"costMicros,omitempty"`
-	Conversions      *float32 `json:"conversions,omitempty"`
-	ConversionsValue *float32 `json:"conversionsValue,omitempty"`
+	CostMicros           *int32   `json:"costMicros,omitempty"`
+	Conversions          *float32 `json:"conversions,omitempty"`
+	ConversionsValue     *float32 `json:"conversionsValue,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdsSearchTerms200ResponseDataInner GetAdsSearchTerms200ResponseDataInner
 
 // NewGetAdsSearchTerms200ResponseDataInner instantiates a new GetAdsSearchTerms200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -609,7 +612,45 @@ func (o GetAdsSearchTerms200ResponseDataInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ConversionsValue) {
 		toSerialize["conversionsValue"] = o.ConversionsValue
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdsSearchTerms200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdsSearchTerms200ResponseDataInner := _GetAdsSearchTerms200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varGetAdsSearchTerms200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdsSearchTerms200ResponseDataInner(varGetAdsSearchTerms200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "searchTerm")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "matchType")
+		delete(additionalProperties, "matchSource")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "adGroupName")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "costMicros")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "conversionsValue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdsSearchTerms200ResponseDataInner struct {

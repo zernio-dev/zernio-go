@@ -20,11 +20,14 @@ var _ MappedNullable = &GetGoogleBusinessAttributes200Response{}
 
 // GetGoogleBusinessAttributes200Response struct for GetGoogleBusinessAttributes200Response
 type GetGoogleBusinessAttributes200Response struct {
-	Success    *bool                                                   `json:"success,omitempty"`
-	AccountId  *string                                                 `json:"accountId,omitempty"`
-	LocationId *string                                                 `json:"locationId,omitempty"`
-	Attributes []GetGoogleBusinessAttributes200ResponseAttributesInner `json:"attributes,omitempty"`
+	Success              *bool                                                   `json:"success,omitempty"`
+	AccountId            *string                                                 `json:"accountId,omitempty"`
+	LocationId           *string                                                 `json:"locationId,omitempty"`
+	Attributes           []GetGoogleBusinessAttributes200ResponseAttributesInner `json:"attributes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessAttributes200Response GetGoogleBusinessAttributes200Response
 
 // NewGetGoogleBusinessAttributes200Response instantiates a new GetGoogleBusinessAttributes200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetGoogleBusinessAttributes200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Attributes) {
 		toSerialize["attributes"] = o.Attributes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessAttributes200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessAttributes200Response := _GetGoogleBusinessAttributes200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessAttributes200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessAttributes200Response(varGetGoogleBusinessAttributes200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "attributes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessAttributes200Response struct {

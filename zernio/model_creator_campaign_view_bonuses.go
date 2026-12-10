@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreatorCampaignViewBonuses struct {
 	// From fewest to most views, each tier above the last.
 	Tiers []CreatorCampaignViewBonusesTiersInner `json:"tiers"`
 	// The most all tiers together pay one post. The tier that would pass it pays only up to it. Unset means the sum of the tiers.
-	MaxCentsPerPost *int32 `json:"maxCentsPerPost,omitempty"`
+	MaxCentsPerPost      *int32 `json:"maxCentsPerPost,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignViewBonuses CreatorCampaignViewBonuses
@@ -118,6 +118,11 @@ func (o CreatorCampaignViewBonuses) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MaxCentsPerPost) {
 		toSerialize["maxCentsPerPost"] = o.MaxCentsPerPost
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *CreatorCampaignViewBonuses) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignViewBonuses := _CreatorCampaignViewBonuses{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignViewBonuses)
+	err = json.Unmarshal(data, &varCreatorCampaignViewBonuses)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignViewBonuses(varCreatorCampaignViewBonuses)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tiers")
+		delete(additionalProperties, "maxCentsPerPost")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

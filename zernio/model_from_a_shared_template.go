@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &FromASharedTemplate{}
 
 // FromASharedTemplate struct for FromASharedTemplate
 type FromASharedTemplate struct {
-	ShareToken string `json:"shareToken"`
+	ShareToken           string `json:"shareToken"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FromASharedTemplate FromASharedTemplate
@@ -80,6 +80,11 @@ func (o FromASharedTemplate) MarshalJSON() ([]byte, error) {
 func (o FromASharedTemplate) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["shareToken"] = o.ShareToken
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *FromASharedTemplate) UnmarshalJSON(data []byte) (err error) {
 
 	varFromASharedTemplate := _FromASharedTemplate{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFromASharedTemplate)
+	err = json.Unmarshal(data, &varFromASharedTemplate)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FromASharedTemplate(varFromASharedTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "shareToken")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

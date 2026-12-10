@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type WebhookPayloadCommentPost struct {
 	// Post thumbnail or first media item URL. Platform CDN URLs expire, fetch promptly.
 	ImageUrl NullableString `json:"imageUrl"`
 	// Public URL of the post. Null when no URL was ever stored for it, for example a platform draft or a post recovered without one.
-	Permalink NullableString `json:"permalink"`
+	Permalink            NullableString `json:"permalink"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCommentPost WebhookPayloadCommentPost
@@ -201,6 +201,11 @@ func (o WebhookPayloadCommentPost) ToMap() (map[string]interface{}, error) {
 	toSerialize["content"] = o.Content.Get()
 	toSerialize["imageUrl"] = o.ImageUrl.Get()
 	toSerialize["permalink"] = o.Permalink.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -232,15 +237,24 @@ func (o *WebhookPayloadCommentPost) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadCommentPost := _WebhookPayloadCommentPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCommentPost)
+	err = json.Unmarshal(data, &varWebhookPayloadCommentPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCommentPost(varWebhookPayloadCommentPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "permalink")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

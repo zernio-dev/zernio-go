@@ -20,9 +20,12 @@ var _ MappedNullable = &LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressi
 
 // LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner struct for LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner
 type LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner struct {
-	Date  *string `json:"date,omitempty"`
-	Count *int32  `json:"count,omitempty"`
+	Date                 *string `json:"date,omitempty"`
+	Count                *int32  `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner
 
 // NewLinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner instantiates a new LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner) ToMap(
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner := _LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner{}
+
+	err = json.Unmarshal(data, &varLinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner(varLinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner struct {

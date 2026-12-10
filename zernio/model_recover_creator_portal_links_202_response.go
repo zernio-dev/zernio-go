@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &RecoverCreatorPortalLinks202Response{}
 
 // RecoverCreatorPortalLinks202Response struct for RecoverCreatorPortalLinks202Response
 type RecoverCreatorPortalLinks202Response struct {
-	Status  string `json:"status"`
-	Message string `json:"message"`
+	Status               string `json:"status"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RecoverCreatorPortalLinks202Response RecoverCreatorPortalLinks202Response
@@ -107,6 +107,11 @@ func (o RecoverCreatorPortalLinks202Response) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["status"] = o.Status
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *RecoverCreatorPortalLinks202Response) UnmarshalJSON(data []byte) (err e
 
 	varRecoverCreatorPortalLinks202Response := _RecoverCreatorPortalLinks202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRecoverCreatorPortalLinks202Response)
+	err = json.Unmarshal(data, &varRecoverCreatorPortalLinks202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RecoverCreatorPortalLinks202Response(varRecoverCreatorPortalLinks202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

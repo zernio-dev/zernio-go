@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type ValueRuleSet struct {
 	Id   string `json:"id"`
 	Name string `json:"name"`
 	// Evaluated in order; the first matching rule wins.
-	Rules []ValueRule `json:"rules"`
+	Rules                []ValueRule `json:"rules"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValueRuleSet ValueRuleSet
@@ -136,6 +136,11 @@ func (o ValueRuleSet) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
 	toSerialize["rules"] = o.Rules
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *ValueRuleSet) UnmarshalJSON(data []byte) (err error) {
 
 	varValueRuleSet := _ValueRuleSet{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValueRuleSet)
+	err = json.Unmarshal(data, &varValueRuleSet)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValueRuleSet(varValueRuleSet)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "rules")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

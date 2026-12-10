@@ -20,8 +20,11 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseRegularHours{
 
 // GetGoogleBusinessLocationDetails200ResponseRegularHours struct for GetGoogleBusinessLocationDetails200ResponseRegularHours
 type GetGoogleBusinessLocationDetails200ResponseRegularHours struct {
-	Periods []GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner `json:"periods,omitempty"`
+	Periods              []GetGoogleBusinessLocationDetails200ResponseRegularHoursPeriodsInner `json:"periods,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseRegularHours GetGoogleBusinessLocationDetails200ResponseRegularHours
 
 // NewGetGoogleBusinessLocationDetails200ResponseRegularHours instantiates a new GetGoogleBusinessLocationDetails200ResponseRegularHours object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetGoogleBusinessLocationDetails200ResponseRegularHours) ToMap() (map[st
 	if !IsNil(o.Periods) {
 		toSerialize["periods"] = o.Periods
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseRegularHours) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseRegularHours := _GetGoogleBusinessLocationDetails200ResponseRegularHours{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseRegularHours)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseRegularHours(varGetGoogleBusinessLocationDetails200ResponseRegularHours)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "periods")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseRegularHours struct {

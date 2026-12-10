@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,7 +24,8 @@ var _ MappedNullable = &ListChangelog200Response{}
 type ListChangelog200Response struct {
 	Entries []ApiChangelogEntry `json:"entries"`
 	// `before` value for the next page, or null when this page was not full.
-	NextCursor NullableTime `json:"nextCursor"`
+	NextCursor           NullableTime `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListChangelog200Response ListChangelog200Response
@@ -111,6 +111,11 @@ func (o ListChangelog200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["entries"] = o.Entries
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -139,15 +144,21 @@ func (o *ListChangelog200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListChangelog200Response := _ListChangelog200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListChangelog200Response)
+	err = json.Unmarshal(data, &varListChangelog200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListChangelog200Response(varListChangelog200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entries")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

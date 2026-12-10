@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ReplyToAdComment200Response{}
 type ReplyToAdComment200Response struct {
 	Status string `json:"status"`
 	// ID of the created reply or moderated comment.
-	CommentId string `json:"commentId"`
+	CommentId            string `json:"commentId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplyToAdComment200Response ReplyToAdComment200Response
@@ -108,6 +108,11 @@ func (o ReplyToAdComment200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["status"] = o.Status
 	toSerialize["commentId"] = o.CommentId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *ReplyToAdComment200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varReplyToAdComment200Response := _ReplyToAdComment200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplyToAdComment200Response)
+	err = json.Unmarshal(data, &varReplyToAdComment200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplyToAdComment200Response(varReplyToAdComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "commentId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner struct {
 	// One refusal message of this code, as the platform worded it.
 	Example *string `json:"example,omitempty"`
 	// Events refused with this code.
-	Events *int32 `json:"events,omitempty"`
+	Events               *int32 `json:"events,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner
 
 // NewGetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner instantiates a new GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner) ToMap(
 	if !IsNil(o.Events) {
 		toSerialize["events"] = o.Events
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner := _GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner(varGetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "example")
+		delete(additionalProperties, "events")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsAccuracy200ResponseDestinationsInnerFailureReasonsInner struct {

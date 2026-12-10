@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type SendConversionsRequest struct {
 	// Test event code. Send it at the request root, never inside an event. A root-level `test_event_code` (Meta's own name) is accepted as an alias and must be a non-empty string; sending both with different values is a 400.  - Meta: sent as `test_event_code`. Events show in Events Manager's Test Events tab for the pixel whose current test code matches (Meta rotates the code, so copy it again from that tab). Meta still processes them like any other event, so remove it in production. - Pinterest: any value sends the batch with `test=true` (validated, not recorded). - Reddit: sent as `test_id`, so the events show in the pixel's test view. - Google, LinkedIn and OpenAI Ads: ignored.
 	TestCode *string `json:"testCode,omitempty"`
 	// Every event's consent, unless the event sets its own. For visitors in the EEA, UK and CH it decides whether the destination gets the event at all, as described under Consent on `POST /v1/events`; events left out are listed in `drops`.  How the platforms read the signals of the events they get:  - **Google:** sent as the request's consent. Google does not use EEA, UK or CH conversions without `adUserData: GRANTED`. - **Meta:** any `DENIED` flag enables Limited Data Use on the events (data_processing_options [\"LDU\"] with geolocation, country 0 / state 0). LDU applies to US state privacy laws, not to the EEA, UK or CH. - **Reddit:** `adUserData: DENIED` drops every user field from the events. - **LinkedIn:** the signals are not sent; LinkedIn matches only members who allow it in their own LinkedIn settings.
-	Consent *EventConsent `json:"consent,omitempty"`
+	Consent              *EventConsent `json:"consent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendConversionsRequest SendConversionsRequest
@@ -210,6 +210,11 @@ func (o SendConversionsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Consent) {
 		toSerialize["consent"] = o.Consent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -239,15 +244,24 @@ func (o *SendConversionsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendConversionsRequest := _SendConversionsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendConversionsRequest)
+	err = json.Unmarshal(data, &varSendConversionsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendConversionsRequest(varSendConversionsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "testCode")
+		delete(additionalProperties, "consent")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

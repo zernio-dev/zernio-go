@@ -20,11 +20,14 @@ var _ MappedNullable = &GetYouTubeDemographics412Response{}
 
 // GetYouTubeDemographics412Response struct for GetYouTubeDemographics412Response
 type GetYouTubeDemographics412Response struct {
-	Success     *bool                                         `json:"success,omitempty"`
-	Error       *string                                       `json:"error,omitempty"`
-	Code        *string                                       `json:"code,omitempty"`
-	ScopeStatus *GetYouTubeDemographics412ResponseScopeStatus `json:"scopeStatus,omitempty"`
+	Success              *bool                                         `json:"success,omitempty"`
+	Error                *string                                       `json:"error,omitempty"`
+	Code                 *string                                       `json:"code,omitempty"`
+	ScopeStatus          *GetYouTubeDemographics412ResponseScopeStatus `json:"scopeStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYouTubeDemographics412Response GetYouTubeDemographics412Response
 
 // NewGetYouTubeDemographics412Response instantiates a new GetYouTubeDemographics412Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetYouTubeDemographics412Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ScopeStatus) {
 		toSerialize["scopeStatus"] = o.ScopeStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYouTubeDemographics412Response) UnmarshalJSON(data []byte) (err error) {
+	varGetYouTubeDemographics412Response := _GetYouTubeDemographics412Response{}
+
+	err = json.Unmarshal(data, &varGetYouTubeDemographics412Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYouTubeDemographics412Response(varGetYouTubeDemographics412Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "scopeStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYouTubeDemographics412Response struct {

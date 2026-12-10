@@ -31,8 +31,11 @@ type ListLinkedInOrganizations200ResponseOrganizationsInner struct {
 	// Organization's primary industry
 	Industry *string `json:"industry,omitempty"`
 	// Organization's description
-	Description *string `json:"description,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLinkedInOrganizations200ResponseOrganizationsInner ListLinkedInOrganizations200ResponseOrganizationsInner
 
 // NewListLinkedInOrganizations200ResponseOrganizationsInner instantiates a new ListLinkedInOrganizations200ResponseOrganizationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o ListLinkedInOrganizations200ResponseOrganizationsInner) ToMap() (map[str
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLinkedInOrganizations200ResponseOrganizationsInner) UnmarshalJSON(data []byte) (err error) {
+	varListLinkedInOrganizations200ResponseOrganizationsInner := _ListLinkedInOrganizations200ResponseOrganizationsInner{}
+
+	err = json.Unmarshal(data, &varListLinkedInOrganizations200ResponseOrganizationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLinkedInOrganizations200ResponseOrganizationsInner(varListLinkedInOrganizations200ResponseOrganizationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "vanityName")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "industry")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLinkedInOrganizations200ResponseOrganizationsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &InlineObject2{}
 
 // InlineObject2 struct for InlineObject2
 type InlineObject2 struct {
-	Success bool `json:"success"`
+	Success              bool `json:"success"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InlineObject2 InlineObject2
@@ -80,6 +80,11 @@ func (o InlineObject2) MarshalJSON() ([]byte, error) {
 func (o InlineObject2) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["success"] = o.Success
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *InlineObject2) UnmarshalJSON(data []byte) (err error) {
 
 	varInlineObject2 := _InlineObject2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInlineObject2)
+	err = json.Unmarshal(data, &varInlineObject2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InlineObject2(varInlineObject2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

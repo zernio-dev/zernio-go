@@ -20,11 +20,14 @@ var _ MappedNullable = &GetYouTubeVideoRetention404Response{}
 
 // GetYouTubeVideoRetention404Response struct for GetYouTubeVideoRetention404Response
 type GetYouTubeVideoRetention404Response struct {
-	Error *string `json:"error,omitempty"`
-	Type  *string `json:"type,omitempty"`
-	Code  *string `json:"code,omitempty"`
-	Param *string `json:"param,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	Param                *string `json:"param,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetYouTubeVideoRetention404Response GetYouTubeVideoRetention404Response
 
 // NewGetYouTubeVideoRetention404Response instantiates a new GetYouTubeVideoRetention404Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetYouTubeVideoRetention404Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Param) {
 		toSerialize["param"] = o.Param
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetYouTubeVideoRetention404Response) UnmarshalJSON(data []byte) (err error) {
+	varGetYouTubeVideoRetention404Response := _GetYouTubeVideoRetention404Response{}
+
+	err = json.Unmarshal(data, &varGetYouTubeVideoRetention404Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetYouTubeVideoRetention404Response(varGetYouTubeVideoRetention404Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetYouTubeVideoRetention404Response struct {

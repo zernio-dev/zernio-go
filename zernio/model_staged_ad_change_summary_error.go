@@ -20,9 +20,12 @@ var _ MappedNullable = &StagedAdChangeSummaryError{}
 
 // StagedAdChangeSummaryError Present on a failed change: why it failed.
 type StagedAdChangeSummaryError struct {
-	Code    *string        `json:"code,omitempty"`
-	Message NullableString `json:"message,omitempty"`
+	Code                 *string        `json:"code,omitempty"`
+	Message              NullableString `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StagedAdChangeSummaryError StagedAdChangeSummaryError
 
 // NewStagedAdChangeSummaryError instantiates a new StagedAdChangeSummaryError object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o StagedAdChangeSummaryError) ToMap() (map[string]interface{}, error) {
 	if o.Message.IsSet() {
 		toSerialize["message"] = o.Message.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StagedAdChangeSummaryError) UnmarshalJSON(data []byte) (err error) {
+	varStagedAdChangeSummaryError := _StagedAdChangeSummaryError{}
+
+	err = json.Unmarshal(data, &varStagedAdChangeSummaryError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StagedAdChangeSummaryError(varStagedAdChangeSummaryError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStagedAdChangeSummaryError struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf
 type UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf struct {
 	Device string `json:"device"`
 	// Bid modifier for this device; devices without one use the campaign's base bid.
-	BidModifier float32 `json:"bidModifier"`
+	BidModifier          float32 `json:"bidModifier"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf
@@ -108,6 +108,11 @@ func (o UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf) ToMap() (map[s
 	toSerialize := map[string]interface{}{}
 	toSerialize["device"] = o.Device
 	toSerialize["bidModifier"] = o.BidModifier
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf) UnmarshalJSON
 
 	varUpdateCampaignTargetingRequestTargetingDevicesInnerOneOf := _UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCampaignTargetingRequestTargetingDevicesInnerOneOf)
+	err = json.Unmarshal(data, &varUpdateCampaignTargetingRequestTargetingDevicesInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCampaignTargetingRequestTargetingDevicesInnerOneOf(varUpdateCampaignTargetingRequestTargetingDevicesInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "device")
+		delete(additionalProperties, "bidModifier")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

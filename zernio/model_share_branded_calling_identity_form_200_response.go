@@ -21,9 +21,12 @@ var _ MappedNullable = &ShareBrandedCallingIdentityForm200Response{}
 
 // ShareBrandedCallingIdentityForm200Response struct for ShareBrandedCallingIdentityForm200Response
 type ShareBrandedCallingIdentityForm200Response struct {
-	Url       *string    `json:"url,omitempty"`
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	Url                  *string    `json:"url,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ShareBrandedCallingIdentityForm200Response ShareBrandedCallingIdentityForm200Response
 
 // NewShareBrandedCallingIdentityForm200Response instantiates a new ShareBrandedCallingIdentityForm200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ShareBrandedCallingIdentityForm200Response) ToMap() (map[string]interfac
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expiresAt"] = o.ExpiresAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ShareBrandedCallingIdentityForm200Response) UnmarshalJSON(data []byte) (err error) {
+	varShareBrandedCallingIdentityForm200Response := _ShareBrandedCallingIdentityForm200Response{}
+
+	err = json.Unmarshal(data, &varShareBrandedCallingIdentityForm200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ShareBrandedCallingIdentityForm200Response(varShareBrandedCallingIdentityForm200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableShareBrandedCallingIdentityForm200Response struct {

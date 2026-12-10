@@ -31,9 +31,12 @@ type CallRecordBilling struct {
 	// Amount Zernio bills you = telephony leg + recording + transcription (excludes any Meta portion).
 	BillableCostUSD *float32 `json:"billableCostUSD,omitempty"`
 	// Full cost incl. any Meta portion you pay directly. Display only.
-	TotalCostUSD *float32 `json:"totalCostUSD,omitempty"`
-	Currency     *string  `json:"currency,omitempty"`
+	TotalCostUSD         *float32 `json:"totalCostUSD,omitempty"`
+	Currency             *string  `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CallRecordBilling CallRecordBilling
 
 // NewCallRecordBilling instantiates a new CallRecordBilling object
 // This constructor will assign default values to properties that have it defined,
@@ -412,7 +415,42 @@ func (o CallRecordBilling) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CallRecordBilling) UnmarshalJSON(data []byte) (err error) {
+	varCallRecordBilling := _CallRecordBilling{}
+
+	err = json.Unmarshal(data, &varCallRecordBilling)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CallRecordBilling(varCallRecordBilling)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metaMinutes")
+		delete(additionalProperties, "telnyxSeconds")
+		delete(additionalProperties, "transcriptionSeconds")
+		delete(additionalProperties, "transcriptionCostUSD")
+		delete(additionalProperties, "metaCostUSD")
+		delete(additionalProperties, "telnyxCostUSD")
+		delete(additionalProperties, "recordingCostUSD")
+		delete(additionalProperties, "billableCostUSD")
+		delete(additionalProperties, "totalCostUSD")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCallRecordBilling struct {

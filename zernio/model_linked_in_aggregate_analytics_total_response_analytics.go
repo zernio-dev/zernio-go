@@ -35,8 +35,11 @@ type LinkedInAggregateAnalyticsTotalResponseAnalytics struct {
 	// Total times posts were sent via LinkedIn messaging (personal accounts only)
 	Sends *int32 `json:"sends,omitempty"`
 	// Overall engagement rate, as a percentage rounded to 2 decimals: (reactions + comments + shares + saves + sends) / impressions * 100.  Clicks are not counted and there is no fallback denominator, so this is 0 whenever impressions is 0. NOT the same formula as PostAnalytics.engagementRate on GET /v1/analytics.
-	EngagementRate *float32 `json:"engagementRate,omitempty"`
+	EngagementRate       *float32 `json:"engagementRate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInAggregateAnalyticsTotalResponseAnalytics LinkedInAggregateAnalyticsTotalResponseAnalytics
 
 // NewLinkedInAggregateAnalyticsTotalResponseAnalytics instantiates a new LinkedInAggregateAnalyticsTotalResponseAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o LinkedInAggregateAnalyticsTotalResponseAnalytics) ToMap() (map[string]in
 	if !IsNil(o.EngagementRate) {
 		toSerialize["engagementRate"] = o.EngagementRate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInAggregateAnalyticsTotalResponseAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInAggregateAnalyticsTotalResponseAnalytics := _LinkedInAggregateAnalyticsTotalResponseAnalytics{}
+
+	err = json.Unmarshal(data, &varLinkedInAggregateAnalyticsTotalResponseAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInAggregateAnalyticsTotalResponseAnalytics(varLinkedInAggregateAnalyticsTotalResponseAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "reactions")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "sends")
+		delete(additionalProperties, "engagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInAggregateAnalyticsTotalResponseAnalytics struct {

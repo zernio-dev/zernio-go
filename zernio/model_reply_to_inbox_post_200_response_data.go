@@ -23,8 +23,11 @@ type ReplyToInboxPost200ResponseData struct {
 	CommentId *string `json:"commentId,omitempty"`
 	IsReply   *bool   `json:"isReply,omitempty"`
 	// Bluesky CID
-	Cid NullableString `json:"cid,omitempty"`
+	Cid                  NullableString `json:"cid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplyToInboxPost200ResponseData ReplyToInboxPost200ResponseData
 
 // NewReplyToInboxPost200ResponseData instantiates a new ReplyToInboxPost200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o ReplyToInboxPost200ResponseData) ToMap() (map[string]interface{}, error)
 	if o.Cid.IsSet() {
 		toSerialize["cid"] = o.Cid.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplyToInboxPost200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varReplyToInboxPost200ResponseData := _ReplyToInboxPost200ResponseData{}
+
+	err = json.Unmarshal(data, &varReplyToInboxPost200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplyToInboxPost200ResponseData(varReplyToInboxPost200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "isReply")
+		delete(additionalProperties, "cid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplyToInboxPost200ResponseData struct {

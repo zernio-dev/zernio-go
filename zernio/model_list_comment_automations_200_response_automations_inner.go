@@ -60,17 +60,20 @@ type ListCommentAutomations200ResponseAutomationsInner struct {
 	AlsoMatchInDms *bool                          `json:"alsoMatchInDms,omitempty"`
 	RepeatPolicy   *CommentAutomationRepeatPolicy `json:"repeatPolicy,omitempty"`
 	// Same-text dedupe window in hours. Omitted when off.
-	DedupeSameTextHours *int32                        `json:"dedupeSameTextHours,omitempty"`
-	PublicReplyPolicy   *string                       `json:"publicReplyPolicy,omitempty"`
-	Actions             *CommentAutomationActions     `json:"actions,omitempty"`
-	QuickReplies        []CommentAutomationQuickReply `json:"quickReplies,omitempty"`
-	DmMedia             *CommentAutomationDmMedia     `json:"dmMedia,omitempty"`
-	Audience            *CommentAutomationAudience    `json:"audience,omitempty"`
-	FollowGate          *CommentAutomationFollowGate  `json:"followGate,omitempty"`
-	IsActive            *bool                         `json:"isActive,omitempty"`
-	Stats               *CommentAutomationStats       `json:"stats,omitempty"`
-	CreatedAt           *time.Time                    `json:"createdAt,omitempty"`
+	DedupeSameTextHours  *int32                        `json:"dedupeSameTextHours,omitempty"`
+	PublicReplyPolicy    *string                       `json:"publicReplyPolicy,omitempty"`
+	Actions              *CommentAutomationActions     `json:"actions,omitempty"`
+	QuickReplies         []CommentAutomationQuickReply `json:"quickReplies,omitempty"`
+	DmMedia              *CommentAutomationDmMedia     `json:"dmMedia,omitempty"`
+	Audience             *CommentAutomationAudience    `json:"audience,omitempty"`
+	FollowGate           *CommentAutomationFollowGate  `json:"followGate,omitempty"`
+	IsActive             *bool                         `json:"isActive,omitempty"`
+	Stats                *CommentAutomationStats       `json:"stats,omitempty"`
+	CreatedAt            *time.Time                    `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCommentAutomations200ResponseAutomationsInner ListCommentAutomations200ResponseAutomationsInner
 
 // NewListCommentAutomations200ResponseAutomationsInner instantiates a new ListCommentAutomations200ResponseAutomationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -1324,7 +1327,67 @@ func (o ListCommentAutomations200ResponseAutomationsInner) ToMap() (map[string]i
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCommentAutomations200ResponseAutomationsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCommentAutomations200ResponseAutomationsInner := _ListCommentAutomations200ResponseAutomationsInner{}
+
+	err = json.Unmarshal(data, &varListCommentAutomations200ResponseAutomationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCommentAutomations200ResponseAutomationsInner(varListCommentAutomations200ResponseAutomationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "targetType")
+		delete(additionalProperties, "postTitle")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "matchMode")
+		delete(additionalProperties, "excludeKeywords")
+		delete(additionalProperties, "typoTolerance")
+		delete(additionalProperties, "dmMessage")
+		delete(additionalProperties, "buttons")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "commentReply")
+		delete(additionalProperties, "dmMessageVariations")
+		delete(additionalProperties, "commentReplyVariations")
+		delete(additionalProperties, "linkTracking")
+		delete(additionalProperties, "clickTag")
+		delete(additionalProperties, "dmDelaySeconds")
+		delete(additionalProperties, "commentReplyDelaySeconds")
+		delete(additionalProperties, "alsoMatchInDms")
+		delete(additionalProperties, "repeatPolicy")
+		delete(additionalProperties, "dedupeSameTextHours")
+		delete(additionalProperties, "publicReplyPolicy")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "quickReplies")
+		delete(additionalProperties, "dmMedia")
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "followGate")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "stats")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCommentAutomations200ResponseAutomationsInner struct {

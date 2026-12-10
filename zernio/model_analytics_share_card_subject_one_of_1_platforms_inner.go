@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AnalyticsShareCardSubjectOneOf1PlatformsInner struct {
 	FollowersGained int32                                                 `json:"followersGained"`
 	PostsPublished  int32                                                 `json:"postsPublished"`
 	// Percent: 7.52 means 7.52%.
-	EngagementRate float32 `json:"engagementRate"`
+	EngagementRate       float32 `json:"engagementRate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardSubjectOneOf1PlatformsInner AnalyticsShareCardSubjectOneOf1PlatformsInner
@@ -189,6 +189,11 @@ func (o AnalyticsShareCardSubjectOneOf1PlatformsInner) ToMap() (map[string]inter
 	toSerialize["followersGained"] = o.FollowersGained
 	toSerialize["postsPublished"] = o.PostsPublished
 	toSerialize["engagementRate"] = o.EngagementRate
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,24 @@ func (o *AnalyticsShareCardSubjectOneOf1PlatformsInner) UnmarshalJSON(data []byt
 
 	varAnalyticsShareCardSubjectOneOf1PlatformsInner := _AnalyticsShareCardSubjectOneOf1PlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardSubjectOneOf1PlatformsInner)
+	err = json.Unmarshal(data, &varAnalyticsShareCardSubjectOneOf1PlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardSubjectOneOf1PlatformsInner(varAnalyticsShareCardSubjectOneOf1PlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "exposure")
+		delete(additionalProperties, "followersGained")
+		delete(additionalProperties, "postsPublished")
+		delete(additionalProperties, "engagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

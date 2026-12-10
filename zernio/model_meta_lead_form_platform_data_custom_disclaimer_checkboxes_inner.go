@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner{
 
 // MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner struct for MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner
 type MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner struct {
-	Key                string `json:"key"`
-	Text               string `json:"text"`
-	IsRequired         *bool  `json:"isRequired,omitempty"`
-	IsCheckedByDefault *bool  `json:"isCheckedByDefault,omitempty"`
+	Key                  string `json:"key"`
+	Text                 string `json:"text"`
+	IsRequired           *bool  `json:"isRequired,omitempty"`
+	IsCheckedByDefault   *bool  `json:"isCheckedByDefault,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner
@@ -187,6 +187,11 @@ func (o MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner) ToMap() (map[st
 	if !IsNil(o.IsCheckedByDefault) {
 		toSerialize["isCheckedByDefault"] = o.IsCheckedByDefault
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -215,15 +220,23 @@ func (o *MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner) UnmarshalJSON(
 
 	varMetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner := _MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner)
+	err = json.Unmarshal(data, &varMetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner(varMetaLeadFormPlatformDataCustomDisclaimerCheckboxesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "isRequired")
+		delete(additionalProperties, "isCheckedByDefault")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

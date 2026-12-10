@@ -25,8 +25,11 @@ type GetWhatsAppFlowsEncryptionKey200Response struct {
 	// VALID (key matches Meta's records) or MISMATCH (no key registered, or the key does not match); null when unknown.
 	SignatureStatus NullableString `json:"signatureStatus,omitempty"`
 	// Whether a key is currently registered. Derived from publicKey, not signatureStatus.
-	Registered *bool `json:"registered,omitempty"`
+	Registered           *bool `json:"registered,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppFlowsEncryptionKey200Response GetWhatsAppFlowsEncryptionKey200Response
 
 // NewGetWhatsAppFlowsEncryptionKey200Response instantiates a new GetWhatsAppFlowsEncryptionKey200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -182,7 +185,35 @@ func (o GetWhatsAppFlowsEncryptionKey200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Registered) {
 		toSerialize["registered"] = o.Registered
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppFlowsEncryptionKey200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppFlowsEncryptionKey200Response := _GetWhatsAppFlowsEncryptionKey200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppFlowsEncryptionKey200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppFlowsEncryptionKey200Response(varGetWhatsAppFlowsEncryptionKey200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "publicKey")
+		delete(additionalProperties, "signatureStatus")
+		delete(additionalProperties, "registered")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppFlowsEncryptionKey200Response struct {

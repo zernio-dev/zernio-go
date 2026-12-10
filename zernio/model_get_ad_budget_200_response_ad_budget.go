@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -62,6 +61,7 @@ type GetAdBudget200ResponseAdBudget struct {
 	LiveDailyBudgetCents *int32                                        `json:"liveDailyBudgetCents,omitempty"`
 	Enrollment           GetAdBudget200ResponseAdBudgetEnrollment      `json:"enrollment"`
 	Accounts             []GetAdBudget200ResponseAdBudgetAccountsInner `json:"accounts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdBudget200ResponseAdBudget GetAdBudget200ResponseAdBudget
@@ -821,6 +821,11 @@ func (o GetAdBudget200ResponseAdBudget) ToMap() (map[string]interface{}, error) 
 	}
 	toSerialize["enrollment"] = o.Enrollment
 	toSerialize["accounts"] = o.Accounts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -863,15 +868,43 @@ func (o *GetAdBudget200ResponseAdBudget) UnmarshalJSON(data []byte) (err error) 
 
 	varGetAdBudget200ResponseAdBudget := _GetAdBudget200ResponseAdBudget{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdBudget200ResponseAdBudget)
+	err = json.Unmarshal(data, &varGetAdBudget200ResponseAdBudget)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdBudget200ResponseAdBudget(varGetAdBudget200ResponseAdBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "balanceCents")
+		delete(additionalProperties, "owedCents")
+		delete(additionalProperties, "owedExplanation")
+		delete(additionalProperties, "totalBalanceCents")
+		delete(additionalProperties, "creditCents")
+		delete(additionalProperties, "internalBilling")
+		delete(additionalProperties, "adsEverSpent")
+		delete(additionalProperties, "negativeBreakdown")
+		delete(additionalProperties, "feeBps")
+		delete(additionalProperties, "spendTodayCents")
+		delete(additionalProperties, "feeTodayCents")
+		delete(additionalProperties, "spendMonthCents")
+		delete(additionalProperties, "feeMonthCents")
+		delete(additionalProperties, "runwayDays")
+		delete(additionalProperties, "lowBalance")
+		delete(additionalProperties, "runsAboveCents")
+		delete(additionalProperties, "resumesAboveCents")
+		delete(additionalProperties, "fullSpeedAboveCents")
+		delete(additionalProperties, "firstAdRunsAboveCents")
+		delete(additionalProperties, "liveDailyBudgetCents")
+		delete(additionalProperties, "enrollment")
+		delete(additionalProperties, "accounts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

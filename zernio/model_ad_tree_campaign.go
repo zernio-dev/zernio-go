@@ -77,8 +77,11 @@ type AdTreeCampaign struct {
 	SpecialAdCategories []string      `json:"specialAdCategories,omitempty"`
 	AdSets              []AdTreeAdSet `json:"adSets,omitempty"`
 	// Per-day metric series for this campaign. Present only when `GET /v1/ads/tree` is called with `timeIncrement=1` (any `dailyLevel`). This is the per-campaign daily trend. Summing its additive fields reproduces the campaign `metrics` total, except `reach`: on Meta the range total is de-duplicated, so daily reach does not sum to it.
-	Daily []AdDailyMetrics `json:"daily,omitempty"`
+	Daily                []AdDailyMetrics `json:"daily,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdTreeCampaign AdTreeCampaign
 
 // NewAdTreeCampaign instantiates a new AdTreeCampaign object
 // This constructor will assign default values to properties that have it defined,
@@ -1458,7 +1461,67 @@ func (o AdTreeCampaign) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Daily) {
 		toSerialize["daily"] = o.Daily
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdTreeCampaign) UnmarshalJSON(data []byte) (err error) {
+	varAdTreeCampaign := _AdTreeCampaign{}
+
+	err = json.Unmarshal(data, &varAdTreeCampaign)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdTreeCampaign(varAdTreeCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "resultStates")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "campaignIssuesInfo")
+		delete(additionalProperties, "adCount")
+		delete(additionalProperties, "adSetCount")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "campaignBudget")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "isBudgetScheduleEnabled")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "previousMetrics")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "platformAdAccountName")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "isSmartPlus")
+		delete(additionalProperties, "advertisingChannelType")
+		delete(additionalProperties, "platformObjective")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "adSets")
+		delete(additionalProperties, "daily")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdTreeCampaign struct {

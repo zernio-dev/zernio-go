@@ -20,9 +20,12 @@ var _ MappedNullable = &MoveAccountToProfile200Response{}
 
 // MoveAccountToProfile200Response struct for MoveAccountToProfile200Response
 type MoveAccountToProfile200Response struct {
-	Message   *string `json:"message,omitempty"`
-	ProfileId *string `json:"profileId,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MoveAccountToProfile200Response MoveAccountToProfile200Response
 
 // NewMoveAccountToProfile200Response instantiates a new MoveAccountToProfile200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o MoveAccountToProfile200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.ProfileId) {
 		toSerialize["profileId"] = o.ProfileId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MoveAccountToProfile200Response) UnmarshalJSON(data []byte) (err error) {
+	varMoveAccountToProfile200Response := _MoveAccountToProfile200Response{}
+
+	err = json.Unmarshal(data, &varMoveAccountToProfile200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MoveAccountToProfile200Response(varMoveAccountToProfile200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMoveAccountToProfile200Response struct {

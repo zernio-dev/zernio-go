@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type WebhookPayloadCallTranscriptSegmentSegment struct {
 	// Speech recognition confidence from 0 to 1, when the provider reports it.
 	Confidence NullableFloat32 `json:"confidence"`
 	// When the segment was transcribed.
-	At time.Time `json:"at"`
+	At                   time.Time `json:"at"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCallTranscriptSegmentSegment WebhookPayloadCallTranscriptSegmentSegment
@@ -140,6 +140,11 @@ func (o WebhookPayloadCallTranscriptSegmentSegment) ToMap() (map[string]interfac
 	toSerialize["text"] = o.Text
 	toSerialize["confidence"] = o.Confidence.Get()
 	toSerialize["at"] = o.At
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -169,15 +174,22 @@ func (o *WebhookPayloadCallTranscriptSegmentSegment) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadCallTranscriptSegmentSegment := _WebhookPayloadCallTranscriptSegmentSegment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCallTranscriptSegmentSegment)
+	err = json.Unmarshal(data, &varWebhookPayloadCallTranscriptSegmentSegment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCallTranscriptSegmentSegment(varWebhookPayloadCallTranscriptSegmentSegment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

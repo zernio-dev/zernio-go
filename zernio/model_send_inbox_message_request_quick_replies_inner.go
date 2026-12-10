@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SendInboxMessageRequestQuickRepliesInner struct {
 	// Payload sent back on tap
 	Payload string `json:"payload"`
 	// Optional icon URL (Meta only)
-	ImageUrl *string `json:"imageUrl,omitempty"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestQuickRepliesInner SendInboxMessageRequestQuickRepliesInner
@@ -146,6 +146,11 @@ func (o SendInboxMessageRequestQuickRepliesInner) ToMap() (map[string]interface{
 	if !IsNil(o.ImageUrl) {
 		toSerialize["imageUrl"] = o.ImageUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *SendInboxMessageRequestQuickRepliesInner) UnmarshalJSON(data []byte) (e
 
 	varSendInboxMessageRequestQuickRepliesInner := _SendInboxMessageRequestQuickRepliesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestQuickRepliesInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestQuickRepliesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestQuickRepliesInner(varSendInboxMessageRequestQuickRepliesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "payload")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

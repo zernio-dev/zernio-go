@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type CreatorPortalEconomicsOneOf struct {
 	// A flat amount per credited order.
 	PerOrderCents *int32 `json:"perOrderCents,omitempty"`
 	// How an order is credited: the creator's discount code, the last click on their tracking link, or both with the code winning.
-	Attribution *string `json:"attribution,omitempty"`
-	Type        string  `json:"type"`
+	Attribution          *string `json:"attribution,omitempty"`
+	Type                 string  `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalEconomicsOneOf CreatorPortalEconomicsOneOf
@@ -195,6 +195,11 @@ func (o CreatorPortalEconomicsOneOf) ToMap() (map[string]interface{}, error) {
 		toSerialize["attribution"] = o.Attribution
 	}
 	toSerialize["type"] = o.Type
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -222,15 +227,23 @@ func (o *CreatorPortalEconomicsOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalEconomicsOneOf := _CreatorPortalEconomicsOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalEconomicsOneOf)
+	err = json.Unmarshal(data, &varCreatorPortalEconomicsOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalEconomicsOneOf(varCreatorPortalEconomicsOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "percentOfSalesBps")
+		delete(additionalProperties, "perOrderCents")
+		delete(additionalProperties, "attribution")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

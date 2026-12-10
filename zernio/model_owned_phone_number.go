@@ -123,7 +123,10 @@ type OwnedPhoneNumber struct {
 	IvrEnabled            *bool                                              `json:"ivrEnabled,omitempty"`
 	IvrPrompt             *string                                            `json:"ivrPrompt,omitempty"`
 	IvrOptions            []EnableVoiceOnNumber200ResponseIvrOptionsInner    `json:"ivrOptions,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _OwnedPhoneNumber OwnedPhoneNumber
 
 // NewOwnedPhoneNumber instantiates a new OwnedPhoneNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -2758,7 +2761,103 @@ func (o OwnedPhoneNumber) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IvrOptions) {
 		toSerialize["ivrOptions"] = o.IvrOptions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OwnedPhoneNumber) UnmarshalJSON(data []byte) (err error) {
+	varOwnedPhoneNumber := _OwnedPhoneNumber{}
+
+	err = json.Unmarshal(data, &varOwnedPhoneNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OwnedPhoneNumber(varOwnedPhoneNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "requestedPhoneNumber")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "telnyxOrderId")
+		delete(additionalProperties, "telnyxAdvancedOrderId")
+		delete(additionalProperties, "registrantName")
+		delete(additionalProperties, "endUserFirstName")
+		delete(additionalProperties, "endUserLastName")
+		delete(additionalProperties, "regulatoryDeclineReason")
+		delete(additionalProperties, "regulatoryReviewComment")
+		delete(additionalProperties, "regulatoryInfoStatus")
+		delete(additionalProperties, "onfidoVerificationUrl")
+		delete(additionalProperties, "verifyUrl")
+		delete(additionalProperties, "onfidoOpened")
+		delete(additionalProperties, "metaPreverifiedId")
+		delete(additionalProperties, "metaVerificationStatus")
+		delete(additionalProperties, "metaVerifiedAt")
+		delete(additionalProperties, "metaVerificationExpiresAt")
+		delete(additionalProperties, "metaPoolAddRejectedAt")
+		delete(additionalProperties, "socialAccountId")
+		delete(additionalProperties, "ownerAccountId")
+		delete(additionalProperties, "sipTrunkId")
+		delete(additionalProperties, "whatsAppRequested")
+		delete(additionalProperties, "smsRequested")
+		delete(additionalProperties, "provisionedAt")
+		delete(additionalProperties, "activatedAt")
+		delete(additionalProperties, "connectedAt")
+		delete(additionalProperties, "suspendedAt")
+		delete(additionalProperties, "releasedAt")
+		delete(additionalProperties, "signupError")
+		delete(additionalProperties, "signupErrorAt")
+		delete(additionalProperties, "signupErrorStep")
+		delete(additionalProperties, "monthlyCents")
+		delete(additionalProperties, "hostedByZernio")
+		delete(additionalProperties, "smsCapable")
+		delete(additionalProperties, "mmsCapable")
+		delete(additionalProperties, "domesticOnly")
+		delete(additionalProperties, "smsRegistrationPending")
+		delete(additionalProperties, "smsSendApproved")
+		delete(additionalProperties, "smsBrandName")
+		delete(additionalProperties, "smsInboundWhileOff")
+		delete(additionalProperties, "features")
+		delete(additionalProperties, "callingEnabled")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "sipAuthUsername")
+		delete(additionalProperties, "callerIdVerifiedAt")
+		delete(additionalProperties, "maxCallDurationSeconds")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "transcriptionEnabled")
+		delete(additionalProperties, "transcriptionLanguage")
+		delete(additionalProperties, "callIconCountries")
+		delete(additionalProperties, "forwardCallerId")
+		delete(additionalProperties, "pstnVoiceEnabled")
+		delete(additionalProperties, "pstnForwardTo")
+		delete(additionalProperties, "ringInBrowser")
+		delete(additionalProperties, "voicemailEnabled")
+		delete(additionalProperties, "voicemailGreeting")
+		delete(additionalProperties, "businessHoursEnabled")
+		delete(additionalProperties, "businessHoursTimezone")
+		delete(additionalProperties, "businessHours")
+		delete(additionalProperties, "blockedCallers")
+		delete(additionalProperties, "ivrEnabled")
+		delete(additionalProperties, "ivrPrompt")
+		delete(additionalProperties, "ivrOptions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOwnedPhoneNumber struct {

@@ -24,50 +24,41 @@ type CrmNativePropertiesValue struct {
 }
 
 // Unmarshal JSON data into any of the pointers in the struct
+//
+// zernio-go: without a discriminator match, the variant with the fewest
+// top-level keys it does not know wins (the first one on a tie), so a field
+// the API adds later does not break the decode. See zz_unknown_fields.go.
 func (dst *CrmNativePropertiesValue) UnmarshalJSON(data []byte) error {
-	var err error
 	// this object is nullable so check if the payload is null or empty string
 	if string(data) == "" || string(data) == "{}" {
 		return nil
 	}
 
-	// try to unmarshal JSON data into Bool
-	err = json.Unmarshal(data, &dst.Bool)
-	if err == nil {
-		jsonBool, _ := json.Marshal(dst.Bool)
-		if string(jsonBool) == "{}" { // empty struct
-			dst.Bool = nil
-		} else {
-			return nil // data stored in dst.Bool, return on the first match
-		}
-	} else {
+	// null leaves every variant nil, as json.Unmarshal into the pointers did.
+	if string(data) == "null" {
+		return nil
+	}
+	scores := []int{
+		fitVariant(data, &dst.Bool, nil),
+		fitVariant(data, &dst.Float32, nil),
+		fitVariant(data, &dst.String, nil),
+	}
+	winner, _ := bestFit(scores, true)
+	index := 0
+	if index != winner {
 		dst.Bool = nil
 	}
-
-	// try to unmarshal JSON data into Float32
-	err = json.Unmarshal(data, &dst.Float32)
-	if err == nil {
-		jsonFloat32, _ := json.Marshal(dst.Float32)
-		if string(jsonFloat32) == "{}" { // empty struct
-			dst.Float32 = nil
-		} else {
-			return nil // data stored in dst.Float32, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.Float32 = nil
 	}
-
-	// try to unmarshal JSON data into String
-	err = json.Unmarshal(data, &dst.String)
-	if err == nil {
-		jsonString, _ := json.Marshal(dst.String)
-		if string(jsonString) == "{}" { // empty struct
-			dst.String = nil
-		} else {
-			return nil // data stored in dst.String, return on the first match
-		}
-	} else {
+	index++
+	if index != winner {
 		dst.String = nil
+	}
+	index++
+	if winner >= 0 {
+		return nil
 	}
 
 	return fmt.Errorf("data failed to match schemas in anyOf(CrmNativePropertiesValue)")

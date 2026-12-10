@@ -28,7 +28,10 @@ type ConnectWhopAdsCredentials200Response struct {
 	// Whether Zernio registered its sales webhook on the account. False when the key lacks the developer:manage_webhook permission: the pixel works and sales are not counted.
 	SalesWebhookRegistered *bool   `json:"salesWebhookRegistered,omitempty"`
 	RedirectUrl            *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _ConnectWhopAdsCredentials200Response ConnectWhopAdsCredentials200Response
 
 // NewConnectWhopAdsCredentials200Response instantiates a new ConnectWhopAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o ConnectWhopAdsCredentials200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectWhopAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectWhopAdsCredentials200Response := _ConnectWhopAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectWhopAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectWhopAdsCredentials200Response(varConnectWhopAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "whopAccountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "salesWebhookRegistered")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectWhopAdsCredentials200Response struct {

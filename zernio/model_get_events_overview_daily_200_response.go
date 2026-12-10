@@ -29,11 +29,14 @@ type GetEventsOverviewDaily200Response struct {
 	// Each platform events were sent to in the period, most sends first.
 	Platforms []GetEventsOverviewDaily200ResponsePlatformsInner `json:"platforms,omitempty"`
 	// For each platform sent to in the period, the website conversions of people who allowed ad cookies (bots left out) and how many its browser pixel missed, which Zernio sent from its server. Most missed first; `null` without a tracked website in scope.
-	PixelMissed       []GetEventsOverviewDaily200ResponsePixelMissedInner `json:"pixelMissed,omitempty"`
-	Breakdown         *GetEventsOverviewDaily200ResponseBreakdown         `json:"breakdown,omitempty"`
-	Previous          *GetEventsOverviewDaily200ResponsePrevious          `json:"previous,omitempty"`
-	DuplicatesRemoved *GetEventsOverviewDaily200ResponseDuplicatesRemoved `json:"duplicatesRemoved,omitempty"`
+	PixelMissed          []GetEventsOverviewDaily200ResponsePixelMissedInner `json:"pixelMissed,omitempty"`
+	Breakdown            *GetEventsOverviewDaily200ResponseBreakdown         `json:"breakdown,omitempty"`
+	Previous             *GetEventsOverviewDaily200ResponsePrevious          `json:"previous,omitempty"`
+	DuplicatesRemoved    *GetEventsOverviewDaily200ResponseDuplicatesRemoved `json:"duplicatesRemoved,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200Response GetEventsOverviewDaily200Response
 
 // NewGetEventsOverviewDaily200Response instantiates a new GetEventsOverviewDaily200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o GetEventsOverviewDaily200Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.DuplicatesRemoved) {
 		toSerialize["duplicatesRemoved"] = o.DuplicatesRemoved
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200Response := _GetEventsOverviewDaily200Response{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200Response(varGetEventsOverviewDaily200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "period")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "eventNames")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "pixelMissed")
+		delete(additionalProperties, "breakdown")
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "duplicatesRemoved")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200Response struct {

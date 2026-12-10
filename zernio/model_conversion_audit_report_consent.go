@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type ConversionAuditReportConsent struct {
 	Cmp               NullableString `json:"cmp"`
 	GoogleConsentMode string         `json:"googleConsentMode"`
 	// True when the page denies ad storage until the visitor agrees.
-	DefaultsToDenied NullableBool `json:"defaultsToDenied"`
-	Evidence         []string     `json:"evidence"`
+	DefaultsToDenied     NullableBool `json:"defaultsToDenied"`
+	Evidence             []string     `json:"evidence"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportConsent ConversionAuditReportConsent
@@ -167,6 +167,11 @@ func (o ConversionAuditReportConsent) ToMap() (map[string]interface{}, error) {
 	toSerialize["googleConsentMode"] = o.GoogleConsentMode
 	toSerialize["defaultsToDenied"] = o.DefaultsToDenied.Get()
 	toSerialize["evidence"] = o.Evidence
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *ConversionAuditReportConsent) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionAuditReportConsent := _ConversionAuditReportConsent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportConsent)
+	err = json.Unmarshal(data, &varConversionAuditReportConsent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportConsent(varConversionAuditReportConsent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cmp")
+		delete(additionalProperties, "googleConsentMode")
+		delete(additionalProperties, "defaultsToDenied")
+		delete(additionalProperties, "evidence")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

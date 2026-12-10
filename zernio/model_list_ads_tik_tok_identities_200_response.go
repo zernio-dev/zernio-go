@@ -20,9 +20,12 @@ var _ MappedNullable = &ListAdsTikTokIdentities200Response{}
 
 // ListAdsTikTokIdentities200Response struct for ListAdsTikTokIdentities200Response
 type ListAdsTikTokIdentities200Response struct {
-	AdAccountId *string                                             `json:"adAccountId,omitempty"`
-	Identities  []ListAdsTikTokIdentities200ResponseIdentitiesInner `json:"identities,omitempty"`
+	AdAccountId          *string                                             `json:"adAccountId,omitempty"`
+	Identities           []ListAdsTikTokIdentities200ResponseIdentitiesInner `json:"identities,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdsTikTokIdentities200Response ListAdsTikTokIdentities200Response
 
 // NewListAdsTikTokIdentities200Response instantiates a new ListAdsTikTokIdentities200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListAdsTikTokIdentities200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Identities) {
 		toSerialize["identities"] = o.Identities
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdsTikTokIdentities200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdsTikTokIdentities200Response := _ListAdsTikTokIdentities200Response{}
+
+	err = json.Unmarshal(data, &varListAdsTikTokIdentities200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdsTikTokIdentities200Response(varListAdsTikTokIdentities200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "identities")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdsTikTokIdentities200Response struct {

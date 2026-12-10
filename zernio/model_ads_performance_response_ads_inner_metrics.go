@@ -36,8 +36,11 @@ type AdsPerformanceResponseAdsInnerMetrics struct {
 	PurchaseValue     *float32 `json:"purchaseValue,omitempty"`
 	Roas              *float32 `json:"roas,omitempty"`
 	// `conversions` split by what was counted (Meta action_type, Google conversion action name or Microsoft Ads conversion goal name). Reddit lists every standard event (`purchase`, `lead`, `sign_up`, `add_to_cart`, `add_to_wishlist`, `page_visit`, `view_content`, `search`, `custom`), each click-through plus view-through, so only the key event's entry is part of `conversions`.
-	ConversionsByType map[string]float32 `json:"conversionsByType,omitempty"`
+	ConversionsByType    map[string]float32 `json:"conversionsByType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsPerformanceResponseAdsInnerMetrics AdsPerformanceResponseAdsInnerMetrics
 
 // NewAdsPerformanceResponseAdsInnerMetrics instantiates a new AdsPerformanceResponseAdsInnerMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -451,7 +454,43 @@ func (o AdsPerformanceResponseAdsInnerMetrics) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ConversionsByType) {
 		toSerialize["conversionsByType"] = o.ConversionsByType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsPerformanceResponseAdsInnerMetrics) UnmarshalJSON(data []byte) (err error) {
+	varAdsPerformanceResponseAdsInnerMetrics := _AdsPerformanceResponseAdsInnerMetrics{}
+
+	err = json.Unmarshal(data, &varAdsPerformanceResponseAdsInnerMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsPerformanceResponseAdsInnerMetrics(varAdsPerformanceResponseAdsInnerMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "frequency")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "conversionsByType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsPerformanceResponseAdsInnerMetrics struct {

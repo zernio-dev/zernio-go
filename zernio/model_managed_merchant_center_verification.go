@@ -23,8 +23,11 @@ type ManagedMerchantCenterVerification struct {
 	// The meta tag to add to the website's home page.
 	MetaTag NullableString `json:"metaTag,omitempty"`
 	// The DNS TXT record to add to the website's domain.
-	DnsTxt NullableString `json:"dnsTxt,omitempty"`
+	DnsTxt               NullableString `json:"dnsTxt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ManagedMerchantCenterVerification ManagedMerchantCenterVerification
 
 // NewManagedMerchantCenterVerification instantiates a new ManagedMerchantCenterVerification object
 // This constructor will assign default values to properties that have it defined,
@@ -145,7 +148,34 @@ func (o ManagedMerchantCenterVerification) ToMap() (map[string]interface{}, erro
 	if o.DnsTxt.IsSet() {
 		toSerialize["dnsTxt"] = o.DnsTxt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ManagedMerchantCenterVerification) UnmarshalJSON(data []byte) (err error) {
+	varManagedMerchantCenterVerification := _ManagedMerchantCenterVerification{}
+
+	err = json.Unmarshal(data, &varManagedMerchantCenterVerification)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ManagedMerchantCenterVerification(varManagedMerchantCenterVerification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metaTag")
+		delete(additionalProperties, "dnsTxt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableManagedMerchantCenterVerification struct {

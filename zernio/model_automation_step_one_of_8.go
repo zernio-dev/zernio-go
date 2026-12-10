@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &AutomationStepOneOf8{}
 
 // AutomationStepOneOf8 Sets a Google campaign's target CPA (ad account currency) or target ROAS (a ratio, 3 is 300%).
 type AutomationStepOneOf8 struct {
-	Id     *string `json:"id,omitempty"`
-	Type   string  `json:"type"`
-	Target string  `json:"target"`
-	Amount float32 `json:"amount"`
+	Id                   *string `json:"id,omitempty"`
+	Type                 string  `json:"type"`
+	Target               string  `json:"target"`
+	Amount               float32 `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf8 AutomationStepOneOf8
@@ -170,6 +170,11 @@ func (o AutomationStepOneOf8) ToMap() (map[string]interface{}, error) {
 	toSerialize["type"] = o.Type
 	toSerialize["target"] = o.Target
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *AutomationStepOneOf8) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf8 := _AutomationStepOneOf8{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf8)
+	err = json.Unmarshal(data, &varAutomationStepOneOf8)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf8(varAutomationStepOneOf8)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

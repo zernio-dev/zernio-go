@@ -21,16 +21,19 @@ var _ MappedNullable = &GetSipTrunk200Response{}
 
 // GetSipTrunk200Response struct for GetSipTrunk200Response
 type GetSipTrunk200Response struct {
-	Id              *string                                         `json:"id,omitempty"`
-	Label           *string                                         `json:"label,omitempty"`
-	SipHost         *string                                         `json:"sipHost,omitempty"`
-	SipPort         *int32                                          `json:"sipPort,omitempty"`
-	Transport       *string                                         `json:"transport,omitempty"`
-	Termination     *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
-	NumbersAttached *int32                                          `json:"numbersAttached,omitempty"`
-	CreatedAt       NullableTime                                    `json:"createdAt,omitempty"`
-	Numbers         []GetSipTrunk200ResponseNumbersInner            `json:"numbers,omitempty"`
+	Id                   *string                                         `json:"id,omitempty"`
+	Label                *string                                         `json:"label,omitempty"`
+	SipHost              *string                                         `json:"sipHost,omitempty"`
+	SipPort              *int32                                          `json:"sipPort,omitempty"`
+	Transport            *string                                         `json:"transport,omitempty"`
+	Termination          *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
+	NumbersAttached      *int32                                          `json:"numbersAttached,omitempty"`
+	CreatedAt            NullableTime                                    `json:"createdAt,omitempty"`
+	Numbers              []GetSipTrunk200ResponseNumbersInner            `json:"numbers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSipTrunk200Response GetSipTrunk200Response
 
 // NewGetSipTrunk200Response instantiates a new GetSipTrunk200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -385,7 +388,41 @@ func (o GetSipTrunk200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Numbers) {
 		toSerialize["numbers"] = o.Numbers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSipTrunk200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetSipTrunk200Response := _GetSipTrunk200Response{}
+
+	err = json.Unmarshal(data, &varGetSipTrunk200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSipTrunk200Response(varGetSipTrunk200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "sipHost")
+		delete(additionalProperties, "sipPort")
+		delete(additionalProperties, "transport")
+		delete(additionalProperties, "termination")
+		delete(additionalProperties, "numbersAttached")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "numbers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSipTrunk200Response struct {

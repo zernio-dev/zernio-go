@@ -32,7 +32,10 @@ type YouTubeVideoRetentionResponseRetentionCurveInner struct {
 	StoppedWatching *int32 `json:"stoppedWatching,omitempty"`
 	// Total views of this segment, including rewatches
 	TotalSegmentImpressions *int32 `json:"totalSegmentImpressions,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _YouTubeVideoRetentionResponseRetentionCurveInner YouTubeVideoRetentionResponseRetentionCurveInner
 
 // NewYouTubeVideoRetentionResponseRetentionCurveInner instantiates a new YouTubeVideoRetentionResponseRetentionCurveInner object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o YouTubeVideoRetentionResponseRetentionCurveInner) ToMap() (map[string]in
 	if !IsNil(o.TotalSegmentImpressions) {
 		toSerialize["totalSegmentImpressions"] = o.TotalSegmentImpressions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeVideoRetentionResponseRetentionCurveInner) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeVideoRetentionResponseRetentionCurveInner := _YouTubeVideoRetentionResponseRetentionCurveInner{}
+
+	err = json.Unmarshal(data, &varYouTubeVideoRetentionResponseRetentionCurveInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeVideoRetentionResponseRetentionCurveInner(varYouTubeVideoRetentionResponseRetentionCurveInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "elapsedVideoTimeRatio")
+		delete(additionalProperties, "audienceWatchRatio")
+		delete(additionalProperties, "relativeRetentionPerformance")
+		delete(additionalProperties, "startedWatching")
+		delete(additionalProperties, "stoppedWatching")
+		delete(additionalProperties, "totalSegmentImpressions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeVideoRetentionResponseRetentionCurveInner struct {

@@ -22,8 +22,11 @@ var _ MappedNullable = &ListSipTrunks200Response{}
 type ListSipTrunks200Response struct {
 	Trunks []ListSipTrunks200ResponseTrunksInner `json:"trunks,omitempty"`
 	// Whether this team can create SIP trunks. Managing existing trunks always works.
-	Enabled *bool `json:"enabled,omitempty"`
+	Enabled              *bool `json:"enabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSipTrunks200Response ListSipTrunks200Response
 
 // NewListSipTrunks200Response instantiates a new ListSipTrunks200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ListSipTrunks200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSipTrunks200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSipTrunks200Response := _ListSipTrunks200Response{}
+
+	err = json.Unmarshal(data, &varListSipTrunks200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSipTrunks200Response(varListSipTrunks200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "trunks")
+		delete(additionalProperties, "enabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSipTrunks200Response struct {

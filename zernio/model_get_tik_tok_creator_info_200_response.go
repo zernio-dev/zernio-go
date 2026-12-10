@@ -26,7 +26,10 @@ type GetTikTokCreatorInfo200Response struct {
 	PostingLimits *GetTikTokCreatorInfo200ResponsePostingLimits       `json:"postingLimits,omitempty"`
 	// Available commercial content disclosure options
 	CommercialContentTypes []GetTikTokCreatorInfo200ResponseCommercialContentTypesInner `json:"commercialContentTypes,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200Response GetTikTokCreatorInfo200Response
 
 // NewGetTikTokCreatorInfo200Response instantiates a new GetTikTokCreatorInfo200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetTikTokCreatorInfo200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.CommercialContentTypes) {
 		toSerialize["commercialContentTypes"] = o.CommercialContentTypes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200Response := _GetTikTokCreatorInfo200Response{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200Response(varGetTikTokCreatorInfo200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "privacyLevels")
+		delete(additionalProperties, "postingLimits")
+		delete(additionalProperties, "commercialContentTypes")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200Response struct {

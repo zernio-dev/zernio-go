@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type CommerceMenuItemInput struct {
 	// For http items.
 	Url *string `json:"url,omitempty"`
 	// For product, collection, page, blog, article and metaobject items.
-	ResourceId *string                 `json:"resourceId,omitempty"`
-	Items      []CommerceMenuItemInput `json:"items,omitempty"`
+	ResourceId           *string                 `json:"resourceId,omitempty"`
+	Items                []CommerceMenuItemInput `json:"items,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommerceMenuItemInput CommerceMenuItemInput
@@ -217,6 +217,11 @@ func (o CommerceMenuItemInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Items) {
 		toSerialize["items"] = o.Items
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -245,15 +250,24 @@ func (o *CommerceMenuItemInput) UnmarshalJSON(data []byte) (err error) {
 
 	varCommerceMenuItemInput := _CommerceMenuItemInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommerceMenuItemInput)
+	err = json.Unmarshal(data, &varCommerceMenuItemInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommerceMenuItemInput(varCommerceMenuItemInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "resourceId")
+		delete(additionalProperties, "items")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

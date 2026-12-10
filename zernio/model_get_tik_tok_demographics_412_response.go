@@ -20,11 +20,14 @@ var _ MappedNullable = &GetTikTokDemographics412Response{}
 
 // GetTikTokDemographics412Response struct for GetTikTokDemographics412Response
 type GetTikTokDemographics412Response struct {
-	Success     *bool                                        `json:"success,omitempty"`
-	Error       *string                                      `json:"error,omitempty"`
-	Code        *string                                      `json:"code,omitempty"`
-	ScopeStatus *GetTikTokDemographics412ResponseScopeStatus `json:"scopeStatus,omitempty"`
+	Success              *bool                                        `json:"success,omitempty"`
+	Error                *string                                      `json:"error,omitempty"`
+	Code                 *string                                      `json:"code,omitempty"`
+	ScopeStatus          *GetTikTokDemographics412ResponseScopeStatus `json:"scopeStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokDemographics412Response GetTikTokDemographics412Response
 
 // NewGetTikTokDemographics412Response instantiates a new GetTikTokDemographics412Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetTikTokDemographics412Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.ScopeStatus) {
 		toSerialize["scopeStatus"] = o.ScopeStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokDemographics412Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokDemographics412Response := _GetTikTokDemographics412Response{}
+
+	err = json.Unmarshal(data, &varGetTikTokDemographics412Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokDemographics412Response(varGetTikTokDemographics412Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "scopeStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokDemographics412Response struct {

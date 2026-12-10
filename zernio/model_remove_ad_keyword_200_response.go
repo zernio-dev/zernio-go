@@ -31,8 +31,11 @@ type RemoveAdKeyword200Response struct {
 	// Google campaign ID
 	CampaignId *string `json:"campaignId,omitempty"`
 	// Google ad group ID
-	AdSetId *string `json:"adSetId,omitempty"`
+	AdSetId              *string `json:"adSetId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveAdKeyword200Response RemoveAdKeyword200Response
 
 // NewRemoveAdKeyword200Response instantiates a new RemoveAdKeyword200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o RemoveAdKeyword200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdSetId) {
 		toSerialize["adSetId"] = o.AdSetId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveAdKeyword200Response) UnmarshalJSON(data []byte) (err error) {
+	varRemoveAdKeyword200Response := _RemoveAdKeyword200Response{}
+
+	err = json.Unmarshal(data, &varRemoveAdKeyword200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveAdKeyword200Response(varRemoveAdKeyword200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "keywordId")
+		delete(additionalProperties, "platformCriterionId")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "adSetId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveAdKeyword200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,8 +36,9 @@ type RcsBrand struct {
 	Contact     RcsBrandInputContact `json:"contact"`
 	Id          *string              `json:"id,omitempty"`
 	// draft = not filed yet (still editable).
-	Status    *string    `json:"status,omitempty"`
-	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsBrand RcsBrand
@@ -418,6 +418,11 @@ func (o RcsBrand) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -452,15 +457,31 @@ func (o *RcsBrand) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsBrand := _RcsBrand{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsBrand)
+	err = json.Unmarshal(data, &varRcsBrand)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsBrand(varRcsBrand)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "legalEntityType")
+		delete(additionalProperties, "organizationType")
+		delete(additionalProperties, "websiteUrl")
+		delete(additionalProperties, "taxId")
+		delete(additionalProperties, "stockSymbol")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,10 +20,13 @@ var _ MappedNullable = &CreateTestLead200Response{}
 
 // CreateTestLead200Response struct for CreateTestLead200Response
 type CreateTestLead200Response struct {
-	Status   *string                            `json:"status,omitempty"`
-	TestLead *CreateTestLead200ResponseTestLead `json:"testLead,omitempty"`
-	Meta     *LeadFormMeta                      `json:"meta,omitempty"`
+	Status               *string                            `json:"status,omitempty"`
+	TestLead             *CreateTestLead200ResponseTestLead `json:"testLead,omitempty"`
+	Meta                 *LeadFormMeta                      `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateTestLead200Response CreateTestLead200Response
 
 // NewCreateTestLead200Response instantiates a new CreateTestLead200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreateTestLead200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateTestLead200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateTestLead200Response := _CreateTestLead200Response{}
+
+	err = json.Unmarshal(data, &varCreateTestLead200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateTestLead200Response(varCreateTestLead200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "testLead")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateTestLead200Response struct {

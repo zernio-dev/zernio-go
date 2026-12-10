@@ -32,8 +32,11 @@ type SendEvents200ResponseDestinationsInnerFailuresInner struct {
 	// True when the platform refused the event only for now (busy, down, rate-limited); such an event is queued again when `retryingEventIds` names it.
 	Transient *bool `json:"transient,omitempty"`
 	// The platform's own error object, as it sent it (Meta).
-	PlatformError map[string]interface{} `json:"platformError,omitempty"`
+	PlatformError        map[string]interface{} `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEvents200ResponseDestinationsInnerFailuresInner SendEvents200ResponseDestinationsInnerFailuresInner
 
 // NewSendEvents200ResponseDestinationsInnerFailuresInner instantiates a new SendEvents200ResponseDestinationsInnerFailuresInner object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o SendEvents200ResponseDestinationsInnerFailuresInner) ToMap() (map[string
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEvents200ResponseDestinationsInnerFailuresInner) UnmarshalJSON(data []byte) (err error) {
+	varSendEvents200ResponseDestinationsInnerFailuresInner := _SendEvents200ResponseDestinationsInnerFailuresInner{}
+
+	err = json.Unmarshal(data, &varSendEvents200ResponseDestinationsInnerFailuresInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEvents200ResponseDestinationsInnerFailuresInner(varSendEvents200ResponseDestinationsInnerFailuresInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventIndex")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "transient")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEvents200ResponseDestinationsInnerFailuresInner struct {

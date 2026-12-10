@@ -27,8 +27,11 @@ type LinkedInAggregateAnalyticsDailyResponseAnalytics struct {
 	// Daily saves (personal accounts only)
 	Saves []LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner `json:"saves,omitempty"`
 	// Daily sends via LinkedIn messaging (personal accounts only)
-	Sends []LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner `json:"sends,omitempty"`
+	Sends                []LinkedInAggregateAnalyticsDailyResponseAnalyticsImpressionsInner `json:"sends,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInAggregateAnalyticsDailyResponseAnalytics LinkedInAggregateAnalyticsDailyResponseAnalytics
 
 // NewLinkedInAggregateAnalyticsDailyResponseAnalytics instantiates a new LinkedInAggregateAnalyticsDailyResponseAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o LinkedInAggregateAnalyticsDailyResponseAnalytics) ToMap() (map[string]in
 	if !IsNil(o.Sends) {
 		toSerialize["sends"] = o.Sends
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInAggregateAnalyticsDailyResponseAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInAggregateAnalyticsDailyResponseAnalytics := _LinkedInAggregateAnalyticsDailyResponseAnalytics{}
+
+	err = json.Unmarshal(data, &varLinkedInAggregateAnalyticsDailyResponseAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInAggregateAnalyticsDailyResponseAnalytics(varLinkedInAggregateAnalyticsDailyResponseAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reactions")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "sends")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInAggregateAnalyticsDailyResponseAnalytics struct {

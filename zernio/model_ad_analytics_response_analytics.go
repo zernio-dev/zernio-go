@@ -33,7 +33,10 @@ type AdAnalyticsResponseAnalytics struct {
 	// TikTok only: metric names TikTok refused for a breakdown, keyed by the requested breakdown (e.g. total_purchase and total_purchase_value have no relation to platform, ac or language). Absent when no metric was refused.  Every row value derived from a refused metric is null in that breakdown (purchaseValue and roas, or the matching actions and actionValues entries), never a number computed without it.
 	BreakdownDroppedMetrics map[string][]string                        `json:"breakdownDroppedMetrics,omitempty"`
 	BreakdownsRange         *GetAnalyticsDashboard200ResponseDateRange `json:"breakdownsRange,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _AdAnalyticsResponseAnalytics AdAnalyticsResponseAnalytics
 
 // NewAdAnalyticsResponseAnalytics instantiates a new AdAnalyticsResponseAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o AdAnalyticsResponseAnalytics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BreakdownsRange) {
 		toSerialize["breakdownsRange"] = o.BreakdownsRange
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdAnalyticsResponseAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varAdAnalyticsResponseAnalytics := _AdAnalyticsResponseAnalytics{}
+
+	err = json.Unmarshal(data, &varAdAnalyticsResponseAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdAnalyticsResponseAnalytics(varAdAnalyticsResponseAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "breakdowns")
+		delete(additionalProperties, "unsupportedBreakdowns")
+		delete(additionalProperties, "breakdownHints")
+		delete(additionalProperties, "breakdownErrors")
+		delete(additionalProperties, "breakdownDroppedMetrics")
+		delete(additionalProperties, "breakdownsRange")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdAnalyticsResponseAnalytics struct {

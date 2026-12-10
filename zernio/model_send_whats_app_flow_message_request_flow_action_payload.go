@@ -23,8 +23,11 @@ type SendWhatsAppFlowMessageRequestFlowActionPayload struct {
 	// First screen ID to navigate to
 	Screen *string `json:"screen,omitempty"`
 	// Optional data to pass to the screen
-	Data map[string]interface{} `json:"data,omitempty"`
+	Data                 map[string]interface{} `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendWhatsAppFlowMessageRequestFlowActionPayload SendWhatsAppFlowMessageRequestFlowActionPayload
 
 // NewSendWhatsAppFlowMessageRequestFlowActionPayload instantiates a new SendWhatsAppFlowMessageRequestFlowActionPayload object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o SendWhatsAppFlowMessageRequestFlowActionPayload) ToMap() (map[string]int
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendWhatsAppFlowMessageRequestFlowActionPayload) UnmarshalJSON(data []byte) (err error) {
+	varSendWhatsAppFlowMessageRequestFlowActionPayload := _SendWhatsAppFlowMessageRequestFlowActionPayload{}
+
+	err = json.Unmarshal(data, &varSendWhatsAppFlowMessageRequestFlowActionPayload)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendWhatsAppFlowMessageRequestFlowActionPayload(varSendWhatsAppFlowMessageRequestFlowActionPayload)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "screen")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendWhatsAppFlowMessageRequestFlowActionPayload struct {

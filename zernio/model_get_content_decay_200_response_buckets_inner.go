@@ -27,8 +27,11 @@ type GetContentDecay200ResponseBucketsInner struct {
 	// Average % of final engagement reached (0-100)
 	AvgPctOfFinal *float32 `json:"avg_pct_of_final,omitempty"`
 	// Number of posts with data in this bucket
-	PostCount *int32 `json:"post_count,omitempty"`
+	PostCount            *int32 `json:"post_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetContentDecay200ResponseBucketsInner GetContentDecay200ResponseBucketsInner
 
 // NewGetContentDecay200ResponseBucketsInner instantiates a new GetContentDecay200ResponseBucketsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetContentDecay200ResponseBucketsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.PostCount) {
 		toSerialize["post_count"] = o.PostCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetContentDecay200ResponseBucketsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetContentDecay200ResponseBucketsInner := _GetContentDecay200ResponseBucketsInner{}
+
+	err = json.Unmarshal(data, &varGetContentDecay200ResponseBucketsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetContentDecay200ResponseBucketsInner(varGetContentDecay200ResponseBucketsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bucket_order")
+		delete(additionalProperties, "bucket_label")
+		delete(additionalProperties, "avg_pct_of_final")
+		delete(additionalProperties, "post_count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetContentDecay200ResponseBucketsInner struct {

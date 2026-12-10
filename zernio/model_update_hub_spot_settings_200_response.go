@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateHubSpotSettings200Response{}
 
 // UpdateHubSpotSettings200Response struct for UpdateHubSpotSettings200Response
 type UpdateHubSpotSettings200Response struct {
-	Message *string          `json:"message,omitempty"`
-	Account *HubSpotSettings `json:"account,omitempty"`
+	Message              *string          `json:"message,omitempty"`
+	Account              *HubSpotSettings `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateHubSpotSettings200Response UpdateHubSpotSettings200Response
 
 // NewUpdateHubSpotSettings200Response instantiates a new UpdateHubSpotSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateHubSpotSettings200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateHubSpotSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateHubSpotSettings200Response := _UpdateHubSpotSettings200Response{}
+
+	err = json.Unmarshal(data, &varUpdateHubSpotSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateHubSpotSettings200Response(varUpdateHubSpotSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateHubSpotSettings200Response struct {

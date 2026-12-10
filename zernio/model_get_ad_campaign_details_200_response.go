@@ -21,8 +21,11 @@ var _ MappedNullable = &GetAdCampaignDetails200Response{}
 // GetAdCampaignDetails200Response struct for GetAdCampaignDetails200Response
 type GetAdCampaignDetails200Response struct {
 	// Raw Meta campaign; keys are the requested Graph fields.
-	Campaign map[string]interface{} `json:"campaign,omitempty"`
+	Campaign             map[string]interface{} `json:"campaign,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdCampaignDetails200Response GetAdCampaignDetails200Response
 
 // NewGetAdCampaignDetails200Response instantiates a new GetAdCampaignDetails200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o GetAdCampaignDetails200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Campaign) {
 		toSerialize["campaign"] = o.Campaign
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdCampaignDetails200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdCampaignDetails200Response := _GetAdCampaignDetails200Response{}
+
+	err = json.Unmarshal(data, &varGetAdCampaignDetails200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdCampaignDetails200Response(varGetAdCampaignDetails200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaign")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdCampaignDetails200Response struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateInboxConversation429ResponseOneOfAnyOf{}
 
 // CreateInboxConversation429ResponseOneOfAnyOf struct for CreateInboxConversation429ResponseOneOfAnyOf
 type CreateInboxConversation429ResponseOneOfAnyOf struct {
-	Error *string `json:"error,omitempty"`
-	Code  *string `json:"code,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateInboxConversation429ResponseOneOfAnyOf CreateInboxConversation429ResponseOneOfAnyOf
 
 // NewCreateInboxConversation429ResponseOneOfAnyOf instantiates a new CreateInboxConversation429ResponseOneOfAnyOf object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateInboxConversation429ResponseOneOfAnyOf) ToMap() (map[string]interf
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateInboxConversation429ResponseOneOfAnyOf) UnmarshalJSON(data []byte) (err error) {
+	varCreateInboxConversation429ResponseOneOfAnyOf := _CreateInboxConversation429ResponseOneOfAnyOf{}
+
+	err = json.Unmarshal(data, &varCreateInboxConversation429ResponseOneOfAnyOf)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateInboxConversation429ResponseOneOfAnyOf(varCreateInboxConversation429ResponseOneOfAnyOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateInboxConversation429ResponseOneOfAnyOf struct {

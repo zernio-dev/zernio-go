@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type BrandedCallingReference struct {
 	PhoneNumber string `json:"phoneNumber"`
 	Email       string `json:"email"`
 	// IANA timezone id, e.g. America/New_York.
-	Timezone string `json:"timezone"`
+	Timezone             string `json:"timezone"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BrandedCallingReference BrandedCallingReference
@@ -271,6 +271,11 @@ func (o BrandedCallingReference) ToMap() (map[string]interface{}, error) {
 	toSerialize["phoneNumber"] = o.PhoneNumber
 	toSerialize["email"] = o.Email
 	toSerialize["timezone"] = o.Timezone
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -301,15 +306,26 @@ func (o *BrandedCallingReference) UnmarshalJSON(data []byte) (err error) {
 
 	varBrandedCallingReference := _BrandedCallingReference{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBrandedCallingReference)
+	err = json.Unmarshal(data, &varBrandedCallingReference)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BrandedCallingReference(varBrandedCallingReference)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fullName")
+		delete(additionalProperties, "jobTitle")
+		delete(additionalProperties, "organization")
+		delete(additionalProperties, "relationshipToRegistrant")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "timezone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

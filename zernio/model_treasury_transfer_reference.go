@@ -23,8 +23,11 @@ type TreasuryTransferReference struct {
 	Type *string `json:"type,omitempty"`
 	Id   *string `json:"id,omitempty"`
 	// What the transfer paid for, when Zernio knows it: the campaign name for a creator campaign payout; null otherwise
-	Name NullableString `json:"name,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TreasuryTransferReference TreasuryTransferReference
 
 // NewTreasuryTransferReference instantiates a new TreasuryTransferReference object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o TreasuryTransferReference) ToMap() (map[string]interface{}, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TreasuryTransferReference) UnmarshalJSON(data []byte) (err error) {
+	varTreasuryTransferReference := _TreasuryTransferReference{}
+
+	err = json.Unmarshal(data, &varTreasuryTransferReference)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TreasuryTransferReference(varTreasuryTransferReference)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTreasuryTransferReference struct {

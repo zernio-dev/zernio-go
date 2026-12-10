@@ -20,13 +20,16 @@ var _ MappedNullable = &MetaLeadFormContextCard{}
 
 // MetaLeadFormContextCard struct for MetaLeadFormContextCard
 type MetaLeadFormContextCard struct {
-	Id         *string                            `json:"id,omitempty"`
-	Title      *string                            `json:"title,omitempty"`
-	Style      *string                            `json:"style,omitempty"`
-	Content    []string                           `json:"content,omitempty"`
-	ButtonText *string                            `json:"button_text,omitempty"`
-	CoverPhoto *CreateTestLead200ResponseTestLead `json:"cover_photo,omitempty"`
+	Id                   *string                            `json:"id,omitempty"`
+	Title                *string                            `json:"title,omitempty"`
+	Style                *string                            `json:"style,omitempty"`
+	Content              []string                           `json:"content,omitempty"`
+	ButtonText           *string                            `json:"button_text,omitempty"`
+	CoverPhoto           *CreateTestLead200ResponseTestLead `json:"cover_photo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaLeadFormContextCard MetaLeadFormContextCard
 
 // NewMetaLeadFormContextCard instantiates a new MetaLeadFormContextCard object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o MetaLeadFormContextCard) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CoverPhoto) {
 		toSerialize["cover_photo"] = o.CoverPhoto
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaLeadFormContextCard) UnmarshalJSON(data []byte) (err error) {
+	varMetaLeadFormContextCard := _MetaLeadFormContextCard{}
+
+	err = json.Unmarshal(data, &varMetaLeadFormContextCard)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaLeadFormContextCard(varMetaLeadFormContextCard)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "style")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "button_text")
+		delete(additionalProperties, "cover_photo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaLeadFormContextCard struct {

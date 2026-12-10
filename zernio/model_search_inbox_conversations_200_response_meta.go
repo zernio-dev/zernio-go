@@ -28,8 +28,11 @@ type SearchInboxConversations200ResponseMeta struct {
 	// True when a searched account belongs to a team that does not retain content. Message text is not searchable there, only identifiers match.
 	ContentNotRetained *bool `json:"contentNotRetained,omitempty"`
 	// Connected messaging accounts that cannot be searched (live-fetched platforms)
-	AccountsSkipped []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
+	AccountsSkipped      []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchInboxConversations200ResponseMeta SearchInboxConversations200ResponseMeta
 
 // NewSearchInboxConversations200ResponseMeta instantiates a new SearchInboxConversations200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o SearchInboxConversations200ResponseMeta) ToMap() (map[string]interface{}
 	if !IsNil(o.AccountsSkipped) {
 		toSerialize["accountsSkipped"] = o.AccountsSkipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchInboxConversations200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varSearchInboxConversations200ResponseMeta := _SearchInboxConversations200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varSearchInboxConversations200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchInboxConversations200ResponseMeta(varSearchInboxConversations200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountsQueried")
+		delete(additionalProperties, "accountsFailed")
+		delete(additionalProperties, "failedAccounts")
+		delete(additionalProperties, "lastUpdated")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "accountsSkipped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchInboxConversations200ResponseMeta struct {

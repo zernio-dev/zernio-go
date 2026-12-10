@@ -21,12 +21,15 @@ var _ MappedNullable = &ValidatePhoneNumberKycAddress400Response{}
 // ValidatePhoneNumberKycAddress400Response struct for ValidatePhoneNumberKycAddress400Response
 type ValidatePhoneNumberKycAddress400Response struct {
 	// Human-readable message.
-	Error   *string                                          `json:"error,omitempty"`
-	Type    *string                                          `json:"type,omitempty"`
-	Code    *string                                          `json:"code,omitempty"`
-	Param   *string                                          `json:"param,omitempty"`
-	Details *ValidatePhoneNumberKycAddress400ResponseDetails `json:"details,omitempty"`
+	Error                *string                                          `json:"error,omitempty"`
+	Type                 *string                                          `json:"type,omitempty"`
+	Code                 *string                                          `json:"code,omitempty"`
+	Param                *string                                          `json:"param,omitempty"`
+	Details              *ValidatePhoneNumberKycAddress400ResponseDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePhoneNumberKycAddress400Response ValidatePhoneNumberKycAddress400Response
 
 // NewValidatePhoneNumberKycAddress400Response instantiates a new ValidatePhoneNumberKycAddress400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o ValidatePhoneNumberKycAddress400Response) ToMap() (map[string]interface{
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePhoneNumberKycAddress400Response) UnmarshalJSON(data []byte) (err error) {
+	varValidatePhoneNumberKycAddress400Response := _ValidatePhoneNumberKycAddress400Response{}
+
+	err = json.Unmarshal(data, &varValidatePhoneNumberKycAddress400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePhoneNumberKycAddress400Response(varValidatePhoneNumberKycAddress400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePhoneNumberKycAddress400Response struct {

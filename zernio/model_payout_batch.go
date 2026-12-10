@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,9 +36,10 @@ type PayoutBatch struct {
 	Items      []PayoutBatchItem `json:"items"`
 	PaidAt     NullableTime      `json:"paidAt"`
 	// When the 7-day card hold ends and the creators are paid. Null until the charge succeeds.
-	ReleasesAt NullableTime `json:"releasesAt"`
-	FinishedAt NullableTime `json:"finishedAt"`
-	CreatedAt  time.Time    `json:"createdAt"`
+	ReleasesAt           NullableTime `json:"releasesAt"`
+	FinishedAt           NullableTime `json:"finishedAt"`
+	CreatedAt            time.Time    `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PayoutBatch PayoutBatch
@@ -391,6 +391,11 @@ func (o PayoutBatch) ToMap() (map[string]interface{}, error) {
 	toSerialize["releasesAt"] = o.ReleasesAt.Get()
 	toSerialize["finishedAt"] = o.FinishedAt.Get()
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -429,15 +434,31 @@ func (o *PayoutBatch) UnmarshalJSON(data []byte) (err error) {
 
 	varPayoutBatch := _PayoutBatch{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPayoutBatch)
+	err = json.Unmarshal(data, &varPayoutBatch)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PayoutBatch(varPayoutBatch)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "totalCents")
+		delete(additionalProperties, "items")
+		delete(additionalProperties, "paidAt")
+		delete(additionalProperties, "releasesAt")
+		delete(additionalProperties, "finishedAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

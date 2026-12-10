@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AdRuleObjectEvaluationReadingsInner{}
 
 // AdRuleObjectEvaluationReadingsInner struct for AdRuleObjectEvaluationReadingsInner
 type AdRuleObjectEvaluationReadingsInner struct {
-	Metric string          `json:"metric"`
-	Window string          `json:"window"`
-	Actual NullableFloat32 `json:"actual"`
+	Metric               string          `json:"metric"`
+	Window               string          `json:"window"`
+	Actual               NullableFloat32 `json:"actual"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleObjectEvaluationReadingsInner AdRuleObjectEvaluationReadingsInner
@@ -136,6 +136,11 @@ func (o AdRuleObjectEvaluationReadingsInner) ToMap() (map[string]interface{}, er
 	toSerialize["metric"] = o.Metric
 	toSerialize["window"] = o.Window
 	toSerialize["actual"] = o.Actual.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *AdRuleObjectEvaluationReadingsInner) UnmarshalJSON(data []byte) (err er
 
 	varAdRuleObjectEvaluationReadingsInner := _AdRuleObjectEvaluationReadingsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleObjectEvaluationReadingsInner)
+	err = json.Unmarshal(data, &varAdRuleObjectEvaluationReadingsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleObjectEvaluationReadingsInner(varAdRuleObjectEvaluationReadingsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "actual")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

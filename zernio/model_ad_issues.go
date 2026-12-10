@@ -21,8 +21,11 @@ var _ MappedNullable = &AdIssues{}
 // AdIssues struct for AdIssues
 type AdIssues struct {
 	// Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.  It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.  Returned by `GET /v1/ads`, `GET /v1/ads/{adId}`, the ad of the boost and update responses and the ads of `POST /v1/ads/create`. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.  `null` when that read found no issues, when no read has stored them yet, and on every other network.  The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.  A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
-	IssuesInfo []AdIssuesIssuesInfoInner `json:"issuesInfo,omitempty"`
+	IssuesInfo           []AdIssuesIssuesInfoInner `json:"issuesInfo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdIssues AdIssues
 
 // NewAdIssues instantiates a new AdIssues object
 // This constructor will assign default values to properties that have it defined,
@@ -87,7 +90,33 @@ func (o AdIssues) ToMap() (map[string]interface{}, error) {
 	if o.IssuesInfo != nil {
 		toSerialize["issuesInfo"] = o.IssuesInfo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdIssues) UnmarshalJSON(data []byte) (err error) {
+	varAdIssues := _AdIssues{}
+
+	err = json.Unmarshal(data, &varAdIssues)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdIssues(varAdIssues)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "issuesInfo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdIssues struct {

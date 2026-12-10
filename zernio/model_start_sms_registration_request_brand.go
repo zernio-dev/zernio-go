@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,9 +40,10 @@ type StartSmsRegistrationRequestBrand struct {
 	// Brand contact email; defaults to your account email when omitted.
 	Email *string `json:"email,omitempty"`
 	// The brand's website (sole proprietors may use a social profile such as LinkedIn or a business Facebook page). Carriers verify the brand against it; a bare domain is normalized to https://.
-	Website     string  `json:"website"`
-	Vertical    string  `json:"vertical"`
-	StockSymbol *string `json:"stockSymbol,omitempty"`
+	Website              string  `json:"website"`
+	Vertical             string  `json:"vertical"`
+	StockSymbol          *string `json:"stockSymbol,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartSmsRegistrationRequestBrand StartSmsRegistrationRequestBrand
@@ -519,6 +519,11 @@ func (o StartSmsRegistrationRequestBrand) ToMap() (map[string]interface{}, error
 	if !IsNil(o.StockSymbol) {
 		toSerialize["stockSymbol"] = o.StockSymbol
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -554,15 +559,34 @@ func (o *StartSmsRegistrationRequestBrand) UnmarshalJSON(data []byte) (err error
 
 	varStartSmsRegistrationRequestBrand := _StartSmsRegistrationRequestBrand{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartSmsRegistrationRequestBrand)
+	err = json.Unmarshal(data, &varStartSmsRegistrationRequestBrand)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartSmsRegistrationRequestBrand(varStartSmsRegistrationRequestBrand)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entityType")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "companyName")
+		delete(additionalProperties, "ein")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "mobilePhone")
+		delete(additionalProperties, "street")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "vertical")
+		delete(additionalProperties, "stockSymbol")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

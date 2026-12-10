@@ -39,8 +39,11 @@ type RecyclingState struct {
 	// When the next recycled copy will be created (read-only)
 	NextRecycleAt *time.Time `json:"nextRecycleAt,omitempty"`
 	// When the last recycled copy was created (read-only)
-	LastRecycledAt *time.Time `json:"lastRecycledAt,omitempty"`
+	LastRecycledAt       *time.Time `json:"lastRecycledAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RecyclingState RecyclingState
 
 // NewRecyclingState instantiates a new RecyclingState object
 // This constructor will assign default values to properties that have it defined,
@@ -454,7 +457,43 @@ func (o RecyclingState) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastRecycledAt) {
 		toSerialize["lastRecycledAt"] = o.LastRecycledAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RecyclingState) UnmarshalJSON(data []byte) (err error) {
+	varRecyclingState := _RecyclingState{}
+
+	err = json.Unmarshal(data, &varRecyclingState)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RecyclingState(varRecyclingState)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "gap")
+		delete(additionalProperties, "gapFreq")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "expireCount")
+		delete(additionalProperties, "expireDate")
+		delete(additionalProperties, "contentVariations")
+		delete(additionalProperties, "contentVariationIndex")
+		delete(additionalProperties, "recycleCount")
+		delete(additionalProperties, "nextRecycleAt")
+		delete(additionalProperties, "lastRecycledAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRecyclingState struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -27,7 +26,8 @@ type GetBalance200ResponsePayoutLocksInner struct {
 	AmountCents int32     `json:"amountCents"`
 	ChargedAt   time.Time `json:"chargedAt"`
 	// From this time transfers can use it: 7 days after the charge.
-	UnlocksAt time.Time `json:"unlocksAt"`
+	UnlocksAt            time.Time `json:"unlocksAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetBalance200ResponsePayoutLocksInner GetBalance200ResponsePayoutLocksInner
@@ -163,6 +163,11 @@ func (o GetBalance200ResponsePayoutLocksInner) ToMap() (map[string]interface{}, 
 	toSerialize["amountCents"] = o.AmountCents
 	toSerialize["chargedAt"] = o.ChargedAt
 	toSerialize["unlocksAt"] = o.UnlocksAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *GetBalance200ResponsePayoutLocksInner) UnmarshalJSON(data []byte) (err 
 
 	varGetBalance200ResponsePayoutLocksInner := _GetBalance200ResponsePayoutLocksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetBalance200ResponsePayoutLocksInner)
+	err = json.Unmarshal(data, &varGetBalance200ResponsePayoutLocksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetBalance200ResponsePayoutLocksInner(varGetBalance200ResponsePayoutLocksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "topupId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "chargedAt")
+		delete(additionalProperties, "unlocksAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

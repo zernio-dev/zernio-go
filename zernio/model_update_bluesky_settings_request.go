@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateBlueskySettingsRequest{}
 
 // UpdateBlueskySettingsRequest struct for UpdateBlueskySettingsRequest
 type UpdateBlueskySettingsRequest struct {
-	DefaultLangs []string `json:"defaultLangs"`
+	DefaultLangs         []string `json:"defaultLangs"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateBlueskySettingsRequest UpdateBlueskySettingsRequest
@@ -84,6 +84,11 @@ func (o UpdateBlueskySettingsRequest) ToMap() (map[string]interface{}, error) {
 	if o.DefaultLangs != nil {
 		toSerialize["defaultLangs"] = o.DefaultLangs
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -111,15 +116,20 @@ func (o *UpdateBlueskySettingsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateBlueskySettingsRequest := _UpdateBlueskySettingsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateBlueskySettingsRequest)
+	err = json.Unmarshal(data, &varUpdateBlueskySettingsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateBlueskySettingsRequest(varUpdateBlueskySettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultLangs")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

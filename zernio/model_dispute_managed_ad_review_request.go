@@ -21,8 +21,11 @@ var _ MappedNullable = &DisputeManagedAdReviewRequest{}
 // DisputeManagedAdReviewRequest struct for DisputeManagedAdReviewRequest
 type DisputeManagedAdReviewRequest struct {
 	// What the reviewer should know.
-	Note *string `json:"note,omitempty"`
+	Note                 *string `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DisputeManagedAdReviewRequest DisputeManagedAdReviewRequest
 
 // NewDisputeManagedAdReviewRequest instantiates a new DisputeManagedAdReviewRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o DisputeManagedAdReviewRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DisputeManagedAdReviewRequest) UnmarshalJSON(data []byte) (err error) {
+	varDisputeManagedAdReviewRequest := _DisputeManagedAdReviewRequest{}
+
+	err = json.Unmarshal(data, &varDisputeManagedAdReviewRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DisputeManagedAdReviewRequest(varDisputeManagedAdReviewRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDisputeManagedAdReviewRequest struct {

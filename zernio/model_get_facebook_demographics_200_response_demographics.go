@@ -20,9 +20,12 @@ var _ MappedNullable = &GetFacebookDemographics200ResponseDemographics{}
 
 // GetFacebookDemographics200ResponseDemographics Only the requested breakdowns are present. Entries are sorted by value, largest first.
 type GetFacebookDemographics200ResponseDemographics struct {
-	Country []GetFacebookDemographics200ResponseDemographicsCountryInner `json:"country,omitempty"`
-	City    []GetFacebookDemographics200ResponseDemographicsCountryInner `json:"city,omitempty"`
+	Country              []GetFacebookDemographics200ResponseDemographicsCountryInner `json:"country,omitempty"`
+	City                 []GetFacebookDemographics200ResponseDemographicsCountryInner `json:"city,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookDemographics200ResponseDemographics GetFacebookDemographics200ResponseDemographics
 
 // NewGetFacebookDemographics200ResponseDemographics instantiates a new GetFacebookDemographics200ResponseDemographics object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetFacebookDemographics200ResponseDemographics) ToMap() (map[string]inte
 	if !IsNil(o.City) {
 		toSerialize["city"] = o.City
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookDemographics200ResponseDemographics) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookDemographics200ResponseDemographics := _GetFacebookDemographics200ResponseDemographics{}
+
+	err = json.Unmarshal(data, &varGetFacebookDemographics200ResponseDemographics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookDemographics200ResponseDemographics(varGetFacebookDemographics200ResponseDemographics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "city")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookDemographics200ResponseDemographics struct {

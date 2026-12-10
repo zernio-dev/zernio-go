@@ -27,9 +27,12 @@ type GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner struct {
 	Example          *string  `json:"example,omitempty"`
 	AcceptableValues []string `json:"acceptableValues,omitempty"`
 	// requirement-info-pending | requirement-info-under-review | requirement-info-exception | approved
-	Status *string `json:"status,omitempty"`
-	Filled *bool   `json:"filled,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Filled               *bool   `json:"filled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner
 
 // NewGetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner instantiates a new GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -338,7 +341,40 @@ func (o GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner) ToMap
 	if !IsNil(o.Filled) {
 		toSerialize["filled"] = o.Filled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner := _GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner(varGetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "example")
+		delete(additionalProperties, "acceptableValues")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "filled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type AdMetricsResponseMeta struct {
 	// True while older metrics for the window are still being fetched from the platform.
 	BackfillPending bool `json:"backfillPending"`
 	// Asked ids that are not ads the caller can see.
-	MissingIds []string `json:"missingIds"`
+	MissingIds           []string `json:"missingIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdMetricsResponseMeta AdMetricsResponseMeta
@@ -223,6 +223,11 @@ func (o AdMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	toSerialize["toDate"] = o.ToDate.Get()
 	toSerialize["backfillPending"] = o.BackfillPending
 	toSerialize["missingIds"] = o.MissingIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -255,15 +260,25 @@ func (o *AdMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varAdMetricsResponseMeta := _AdMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdMetricsResponseMeta)
+	err = json.Unmarshal(data, &varAdMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdMetricsResponseMeta(varAdMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "missingIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

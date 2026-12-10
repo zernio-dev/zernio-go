@@ -33,8 +33,11 @@ type OnBrandedCallingIdentityStatusUpdatedRequest struct {
 	Identity  *OnBrandedCallingIdentityStatusUpdatedRequestIdentity `json:"identity,omitempty"`
 	Status    *string                                               `json:"status,omitempty"`
 	// Our review note, or the carrier's rejection reasons, when there is one.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnBrandedCallingIdentityStatusUpdatedRequest OnBrandedCallingIdentityStatusUpdatedRequest
 
 // NewOnBrandedCallingIdentityStatusUpdatedRequest instantiates a new OnBrandedCallingIdentityStatusUpdatedRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -343,7 +346,40 @@ func (o OnBrandedCallingIdentityStatusUpdatedRequest) ToMap() (map[string]interf
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnBrandedCallingIdentityStatusUpdatedRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnBrandedCallingIdentityStatusUpdatedRequest := _OnBrandedCallingIdentityStatusUpdatedRequest{}
+
+	err = json.Unmarshal(data, &varOnBrandedCallingIdentityStatusUpdatedRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnBrandedCallingIdentityStatusUpdatedRequest(varOnBrandedCallingIdentityStatusUpdatedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "identity")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnBrandedCallingIdentityStatusUpdatedRequest struct {

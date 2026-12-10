@@ -20,9 +20,12 @@ var _ MappedNullable = &AdFieldsCreativeCatalogFormatTransformationSpecInner{}
 
 // AdFieldsCreativeCatalogFormatTransformationSpecInner struct for AdFieldsCreativeCatalogFormatTransformationSpecInner
 type AdFieldsCreativeCatalogFormatTransformationSpecInner struct {
-	Format     *string  `json:"format,omitempty"`
-	DataSource []string `json:"data_source,omitempty"`
+	Format               *string  `json:"format,omitempty"`
+	DataSource           []string `json:"data_source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsCreativeCatalogFormatTransformationSpecInner AdFieldsCreativeCatalogFormatTransformationSpecInner
 
 // NewAdFieldsCreativeCatalogFormatTransformationSpecInner instantiates a new AdFieldsCreativeCatalogFormatTransformationSpecInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AdFieldsCreativeCatalogFormatTransformationSpecInner) ToMap() (map[strin
 	if !IsNil(o.DataSource) {
 		toSerialize["data_source"] = o.DataSource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeCatalogFormatTransformationSpecInner) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeCatalogFormatTransformationSpecInner := _AdFieldsCreativeCatalogFormatTransformationSpecInner{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeCatalogFormatTransformationSpecInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeCatalogFormatTransformationSpecInner(varAdFieldsCreativeCatalogFormatTransformationSpecInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "data_source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeCatalogFormatTransformationSpecInner struct {

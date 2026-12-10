@@ -22,8 +22,11 @@ var _ MappedNullable = &BoostPostRequestTracking{}
 type BoostPostRequestTracking struct {
 	PixelId *string `json:"pixelId,omitempty"`
 	// URL parameters appended to the ad link, rendered as `key=value` pairs joined with `&`. Meta dynamic macros ({{ad.id}}, {{campaign.id}}, {{placement}}, ...) are sent through unescaped so Meta expands them; every other character is percent-encoded.
-	UrlTags []BoostPostRequestTrackingUrlTagsInner `json:"urlTags,omitempty"`
+	UrlTags              []BoostPostRequestTrackingUrlTagsInner `json:"urlTags,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPostRequestTracking BoostPostRequestTracking
 
 // NewBoostPostRequestTracking instantiates a new BoostPostRequestTracking object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o BoostPostRequestTracking) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UrlTags) {
 		toSerialize["urlTags"] = o.UrlTags
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPostRequestTracking) UnmarshalJSON(data []byte) (err error) {
+	varBoostPostRequestTracking := _BoostPostRequestTracking{}
+
+	err = json.Unmarshal(data, &varBoostPostRequestTracking)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPostRequestTracking(varBoostPostRequestTracking)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "urlTags")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPostRequestTracking struct {

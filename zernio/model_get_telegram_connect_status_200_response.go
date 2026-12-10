@@ -30,8 +30,11 @@ type GetTelegramConnectStatus200Response struct {
 	// The Telegram bot username to message
 	BotUsername *string `json:"botUsername,omitempty"`
 	// Step-by-step connection instructions
-	Instructions []string `json:"instructions,omitempty"`
+	Instructions         []string `json:"instructions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTelegramConnectStatus200Response GetTelegramConnectStatus200Response
 
 // NewGetTelegramConnectStatus200Response instantiates a new GetTelegramConnectStatus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -235,7 +238,37 @@ func (o GetTelegramConnectStatus200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Instructions) {
 		toSerialize["instructions"] = o.Instructions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTelegramConnectStatus200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTelegramConnectStatus200Response := _GetTelegramConnectStatus200Response{}
+
+	err = json.Unmarshal(data, &varGetTelegramConnectStatus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTelegramConnectStatus200Response(varGetTelegramConnectStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "botUsername")
+		delete(additionalProperties, "instructions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTelegramConnectStatus200Response struct {

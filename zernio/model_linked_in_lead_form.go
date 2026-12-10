@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type LinkedInLeadForm struct {
 	VersionTag     *string                             `json:"versionTag,omitempty"`
 	CreationLocale *LinkedInLeadFormPlatformDataLocale `json:"creationLocale,omitempty"`
 	// The form's questions, legal disclaimer and post-submission page, in LinkedIn's shape.
-	Content      map[string]interface{}   `json:"content,omitempty"`
-	HiddenFields []map[string]interface{} `json:"hiddenFields,omitempty"`
+	Content              map[string]interface{}   `json:"content,omitempty"`
+	HiddenFields         []map[string]interface{} `json:"hiddenFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInLeadForm LinkedInLeadForm
@@ -307,6 +307,11 @@ func (o LinkedInLeadForm) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.HiddenFields) {
 		toSerialize["hiddenFields"] = o.HiddenFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -337,15 +342,27 @@ func (o *LinkedInLeadForm) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInLeadForm := _LinkedInLeadForm{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInLeadForm)
+	err = json.Unmarshal(data, &varLinkedInLeadForm)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInLeadForm(varLinkedInLeadForm)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "owner")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "versionTag")
+		delete(additionalProperties, "creationLocale")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "hiddenFields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

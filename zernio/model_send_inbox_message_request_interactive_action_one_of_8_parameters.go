@@ -22,7 +22,10 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf8Parameters
 type SendInboxMessageRequestInteractiveActionOneOf8Parameters struct {
 	// Optional product whose image is used as the message thumbnail. Falls back to the first catalog item when omitted.
 	ThumbnailProductRetailerId *string `json:"thumbnail_product_retailer_id,omitempty"`
+	AdditionalProperties       map[string]interface{}
 }
+
+type _SendInboxMessageRequestInteractiveActionOneOf8Parameters SendInboxMessageRequestInteractiveActionOneOf8Parameters
 
 // NewSendInboxMessageRequestInteractiveActionOneOf8Parameters instantiates a new SendInboxMessageRequestInteractiveActionOneOf8Parameters object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o SendInboxMessageRequestInteractiveActionOneOf8Parameters) ToMap() (map[s
 	if !IsNil(o.ThumbnailProductRetailerId) {
 		toSerialize["thumbnail_product_retailer_id"] = o.ThumbnailProductRetailerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestInteractiveActionOneOf8Parameters) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestInteractiveActionOneOf8Parameters := _SendInboxMessageRequestInteractiveActionOneOf8Parameters{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf8Parameters)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestInteractiveActionOneOf8Parameters(varSendInboxMessageRequestInteractiveActionOneOf8Parameters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "thumbnail_product_retailer_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestInteractiveActionOneOf8Parameters struct {

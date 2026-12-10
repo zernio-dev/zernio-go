@@ -34,12 +34,15 @@ type AdsAlert struct {
 	// The Zernio ad id when the entity is an ad, for GET /v1/ads/{adId}.
 	AdId *string `json:"adId,omitempty"`
 	// The Zernio ads connection, on connection_lost and sync_failing alerts.
-	AccountId  *string        `json:"accountId,omitempty"`
-	Currency   NullableString `json:"currency,omitempty"`
-	DetectedAt *time.Time     `json:"detectedAt,omitempty"`
-	Fix        *AdsAlertFix   `json:"fix,omitempty"`
-	Dismissed  *bool          `json:"dismissed,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	Currency             NullableString `json:"currency,omitempty"`
+	DetectedAt           *time.Time     `json:"detectedAt,omitempty"`
+	Fix                  *AdsAlertFix   `json:"fix,omitempty"`
+	Dismissed            *bool          `json:"dismissed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsAlert AdsAlert
 
 // NewAdsAlert instantiates a new AdsAlert object
 // This constructor will assign default values to properties that have it defined,
@@ -569,7 +572,46 @@ func (o AdsAlert) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Dismissed) {
 		toSerialize["dismissed"] = o.Dismissed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsAlert) UnmarshalJSON(data []byte) (err error) {
+	varAdsAlert := _AdsAlert{}
+
+	err = json.Unmarshal(data, &varAdsAlert)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsAlert(varAdsAlert)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "detectedAt")
+		delete(additionalProperties, "fix")
+		delete(additionalProperties, "dismissed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsAlert struct {

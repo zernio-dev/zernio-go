@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateManagedAdsDocumentUploadRequest{}
 
 // CreateManagedAdsDocumentUploadRequest struct for CreateManagedAdsDocumentUploadRequest
 type CreateManagedAdsDocumentUploadRequest struct {
-	ContentType string `json:"contentType"`
+	ContentType          string `json:"contentType"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateManagedAdsDocumentUploadRequest CreateManagedAdsDocumentUploadRequest
@@ -80,6 +80,11 @@ func (o CreateManagedAdsDocumentUploadRequest) MarshalJSON() ([]byte, error) {
 func (o CreateManagedAdsDocumentUploadRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["contentType"] = o.ContentType
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateManagedAdsDocumentUploadRequest) UnmarshalJSON(data []byte) (err 
 
 	varCreateManagedAdsDocumentUploadRequest := _CreateManagedAdsDocumentUploadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateManagedAdsDocumentUploadRequest)
+	err = json.Unmarshal(data, &varCreateManagedAdsDocumentUploadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateManagedAdsDocumentUploadRequest(varCreateManagedAdsDocumentUploadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contentType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

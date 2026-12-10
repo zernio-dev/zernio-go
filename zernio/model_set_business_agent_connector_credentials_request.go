@@ -45,73 +45,40 @@ func SetBusinessAgentConnectorCredentialsRequestOneOf2AsSetBusinessAgentConnecto
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *SetBusinessAgentConnectorCredentialsRequest) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into SetBusinessAgentConnectorCredentialsRequestOneOf
-	err = newStrictDecoder(data).Decode(&dst.SetBusinessAgentConnectorCredentialsRequestOneOf)
-	if err == nil {
-		jsonSetBusinessAgentConnectorCredentialsRequestOneOf, _ := json.Marshal(dst.SetBusinessAgentConnectorCredentialsRequestOneOf)
-		if string(jsonSetBusinessAgentConnectorCredentialsRequestOneOf) == "{}" { // empty struct
-			dst.SetBusinessAgentConnectorCredentialsRequestOneOf = nil
-		} else {
-			if err = validator.Validate(dst.SetBusinessAgentConnectorCredentialsRequestOneOf); err != nil {
-				dst.SetBusinessAgentConnectorCredentialsRequestOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.SetBusinessAgentConnectorCredentialsRequestOneOf, validator.Validate),
+		fitVariant(data, &dst.SetBusinessAgentConnectorCredentialsRequestOneOf1, validator.Validate),
+		fitVariant(data, &dst.SetBusinessAgentConnectorCredentialsRequestOneOf2, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.SetBusinessAgentConnectorCredentialsRequestOneOf = nil
 	}
-
-	// try to unmarshal data into SetBusinessAgentConnectorCredentialsRequestOneOf1
-	err = newStrictDecoder(data).Decode(&dst.SetBusinessAgentConnectorCredentialsRequestOneOf1)
-	if err == nil {
-		jsonSetBusinessAgentConnectorCredentialsRequestOneOf1, _ := json.Marshal(dst.SetBusinessAgentConnectorCredentialsRequestOneOf1)
-		if string(jsonSetBusinessAgentConnectorCredentialsRequestOneOf1) == "{}" { // empty struct
-			dst.SetBusinessAgentConnectorCredentialsRequestOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.SetBusinessAgentConnectorCredentialsRequestOneOf1); err != nil {
-				dst.SetBusinessAgentConnectorCredentialsRequestOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SetBusinessAgentConnectorCredentialsRequestOneOf1 = nil
 	}
-
-	// try to unmarshal data into SetBusinessAgentConnectorCredentialsRequestOneOf2
-	err = newStrictDecoder(data).Decode(&dst.SetBusinessAgentConnectorCredentialsRequestOneOf2)
-	if err == nil {
-		jsonSetBusinessAgentConnectorCredentialsRequestOneOf2, _ := json.Marshal(dst.SetBusinessAgentConnectorCredentialsRequestOneOf2)
-		if string(jsonSetBusinessAgentConnectorCredentialsRequestOneOf2) == "{}" { // empty struct
-			dst.SetBusinessAgentConnectorCredentialsRequestOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.SetBusinessAgentConnectorCredentialsRequestOneOf2); err != nil {
-				dst.SetBusinessAgentConnectorCredentialsRequestOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SetBusinessAgentConnectorCredentialsRequestOneOf2 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.SetBusinessAgentConnectorCredentialsRequestOneOf = nil
-		dst.SetBusinessAgentConnectorCredentialsRequestOneOf1 = nil
-		dst.SetBusinessAgentConnectorCredentialsRequestOneOf2 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(SetBusinessAgentConnectorCredentialsRequest)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(SetBusinessAgentConnectorCredentialsRequest)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

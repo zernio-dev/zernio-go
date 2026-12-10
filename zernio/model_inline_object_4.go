@@ -42,10 +42,13 @@ type InlineObject4 struct {
 	// Email API: the request id, also in the `X-Request-Id` header. Quote it when you contact support.
 	RequestId *string `json:"requestId,omitempty"`
 	// Email API: where this `code` is documented.
-	DocsUrl        *string               `json:"docsUrl,omitempty"`
-	Details        *ErrorResponseDetails `json:"details,omitempty"`
-	TrialAvailable *bool                 `json:"trialAvailable,omitempty"`
+	DocsUrl              *string               `json:"docsUrl,omitempty"`
+	Details              *ErrorResponseDetails `json:"details,omitempty"`
+	TrialAvailable       *bool                 `json:"trialAvailable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject4 InlineObject4
 
 // NewInlineObject4 instantiates a new InlineObject4 object
 // This constructor will assign default values to properties that have it defined,
@@ -564,7 +567,46 @@ func (o InlineObject4) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TrialAvailable) {
 		toSerialize["trialAvailable"] = o.TrialAvailable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject4) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject4 := _InlineObject4{}
+
+	err = json.Unmarshal(data, &varInlineObject4)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject4(varInlineObject4)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "docUrl")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "docsUrl")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "trialAvailable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject4 struct {

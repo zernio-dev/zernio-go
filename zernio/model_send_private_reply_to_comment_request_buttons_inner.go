@@ -45,73 +45,40 @@ func SendPrivateReplyToCommentRequestButtonsInnerOneOf2AsSendPrivateReplyToComme
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *SendPrivateReplyToCommentRequestButtonsInner) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into SendPrivateReplyToCommentRequestButtonsInnerOneOf
-	err = newStrictDecoder(data).Decode(&dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf)
-	if err == nil {
-		jsonSendPrivateReplyToCommentRequestButtonsInnerOneOf, _ := json.Marshal(dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf)
-		if string(jsonSendPrivateReplyToCommentRequestButtonsInnerOneOf) == "{}" { // empty struct
-			dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf = nil
-		} else {
-			if err = validator.Validate(dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf); err != nil {
-				dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf, validator.Validate),
+		fitVariant(data, &dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1, validator.Validate),
+		fitVariant(data, &dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf = nil
 	}
-
-	// try to unmarshal data into SendPrivateReplyToCommentRequestButtonsInnerOneOf1
-	err = newStrictDecoder(data).Decode(&dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1)
-	if err == nil {
-		jsonSendPrivateReplyToCommentRequestButtonsInnerOneOf1, _ := json.Marshal(dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1)
-		if string(jsonSendPrivateReplyToCommentRequestButtonsInnerOneOf1) == "{}" { // empty struct
-			dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1); err != nil {
-				dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1 = nil
 	}
-
-	// try to unmarshal data into SendPrivateReplyToCommentRequestButtonsInnerOneOf2
-	err = newStrictDecoder(data).Decode(&dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2)
-	if err == nil {
-		jsonSendPrivateReplyToCommentRequestButtonsInnerOneOf2, _ := json.Marshal(dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2)
-		if string(jsonSendPrivateReplyToCommentRequestButtonsInnerOneOf2) == "{}" { // empty struct
-			dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2); err != nil {
-				dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf = nil
-		dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf1 = nil
-		dst.SendPrivateReplyToCommentRequestButtonsInnerOneOf2 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(SendPrivateReplyToCommentRequestButtonsInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(SendPrivateReplyToCommentRequestButtonsInner)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

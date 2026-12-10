@@ -25,8 +25,11 @@ type GetLinkedInDemographics200ResponseDemographicsValueInner struct {
 	// LinkedIn URN (urn:li:function:8 or urn:li:geo:103644278) or staff count range (SIZE_2_TO_10)
 	Id *string `json:"id,omitempty"`
 	// Followers (organic plus paid)
-	Value *int32 `json:"value,omitempty"`
+	Value                *int32 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInDemographics200ResponseDemographicsValueInner GetLinkedInDemographics200ResponseDemographicsValueInner
 
 // NewGetLinkedInDemographics200ResponseDemographicsValueInner instantiates a new GetLinkedInDemographics200ResponseDemographicsValueInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GetLinkedInDemographics200ResponseDemographicsValueInner) ToMap() (map[s
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInDemographics200ResponseDemographicsValueInner) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInDemographics200ResponseDemographicsValueInner := _GetLinkedInDemographics200ResponseDemographicsValueInner{}
+
+	err = json.Unmarshal(data, &varGetLinkedInDemographics200ResponseDemographicsValueInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInDemographics200ResponseDemographicsValueInner(varGetLinkedInDemographics200ResponseDemographicsValueInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dimension")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInDemographics200ResponseDemographicsValueInner struct {

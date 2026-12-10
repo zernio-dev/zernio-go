@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,7 +31,8 @@ type SendSmsRequest struct {
 	// Public media URLs to attach (sends as MMS). Max 10.
 	MediaUrls []string `json:"mediaUrls,omitempty"`
 	// Optional. Schedule the send for a future time (ISO 8601 with offset, e.g. `2026-08-01T12:00:00Z`). Must be in the future. The message is queued and the `message.delivered` webhook fires when it actually sends.
-	SendAt *time.Time `json:"sendAt,omitempty"`
+	SendAt               *time.Time `json:"sendAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendSmsRequest SendSmsRequest
@@ -221,6 +221,11 @@ func (o SendSmsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SendAt) {
 		toSerialize["sendAt"] = o.SendAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -249,15 +254,24 @@ func (o *SendSmsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendSmsRequest := _SendSmsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendSmsRequest)
+	err = json.Unmarshal(data, &varSendSmsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendSmsRequest(varSendSmsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "mediaUrls")
+		delete(additionalProperties, "sendAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

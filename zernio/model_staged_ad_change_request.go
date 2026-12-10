@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type StagedAdChangeRequest struct {
 	// The path values of the staged request, by the names in `path`.
 	Params map[string]string `json:"params,omitempty"`
 	// The query values of the staged request, without `stage`. A key that was sent more than once holds every value, in the order sent.
-	Query map[string]StagedAdChangeRequestQueryValue `json:"query,omitempty"`
+	Query                map[string]StagedAdChangeRequestQueryValue `json:"query,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StagedAdChangeRequest StagedAdChangeRequest
@@ -210,6 +210,11 @@ func (o StagedAdChangeRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Query) {
 		toSerialize["query"] = o.Query
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -239,15 +244,24 @@ func (o *StagedAdChangeRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varStagedAdChangeRequest := _StagedAdChangeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStagedAdChangeRequest)
+	err = json.Unmarshal(data, &varStagedAdChangeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StagedAdChangeRequest(varStagedAdChangeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "params")
+		delete(additionalProperties, "query")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

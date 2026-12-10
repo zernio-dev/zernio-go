@@ -20,9 +20,12 @@ var _ MappedNullable = &StoredEventClickIds{}
 
 // StoredEventClickIds struct for StoredEventClickIds
 type StoredEventClickIds struct {
-	Gclid NullableString `json:"gclid,omitempty"`
-	Fbc   NullableString `json:"fbc,omitempty"`
+	Gclid                NullableString `json:"gclid,omitempty"`
+	Fbc                  NullableString `json:"fbc,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StoredEventClickIds StoredEventClickIds
 
 // NewStoredEventClickIds instantiates a new StoredEventClickIds object
 // This constructor will assign default values to properties that have it defined,
@@ -143,7 +146,34 @@ func (o StoredEventClickIds) ToMap() (map[string]interface{}, error) {
 	if o.Fbc.IsSet() {
 		toSerialize["fbc"] = o.Fbc.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StoredEventClickIds) UnmarshalJSON(data []byte) (err error) {
+	varStoredEventClickIds := _StoredEventClickIds{}
+
+	err = json.Unmarshal(data, &varStoredEventClickIds)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StoredEventClickIds(varStoredEventClickIds)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "gclid")
+		delete(additionalProperties, "fbc")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStoredEventClickIds struct {

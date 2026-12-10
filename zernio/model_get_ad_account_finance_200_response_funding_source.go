@@ -23,8 +23,11 @@ type GetAdAccountFinance200ResponseFundingSource struct {
 	// Human-readable payment method, e.g. 'Mastercard *4985'.
 	DisplayString *string `json:"displayString,omitempty"`
 	// Meta funding source type code.
-	Type *int32 `json:"type,omitempty"`
+	Type                 *int32 `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountFinance200ResponseFundingSource GetAdAccountFinance200ResponseFundingSource
 
 // NewGetAdAccountFinance200ResponseFundingSource instantiates a new GetAdAccountFinance200ResponseFundingSource object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetAdAccountFinance200ResponseFundingSource) ToMap() (map[string]interfa
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountFinance200ResponseFundingSource) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountFinance200ResponseFundingSource := _GetAdAccountFinance200ResponseFundingSource{}
+
+	err = json.Unmarshal(data, &varGetAdAccountFinance200ResponseFundingSource)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountFinance200ResponseFundingSource(varGetAdAccountFinance200ResponseFundingSource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayString")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountFinance200ResponseFundingSource struct {

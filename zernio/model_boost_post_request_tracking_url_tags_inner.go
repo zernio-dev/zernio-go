@@ -20,9 +20,12 @@ var _ MappedNullable = &BoostPostRequestTrackingUrlTagsInner{}
 
 // BoostPostRequestTrackingUrlTagsInner struct for BoostPostRequestTrackingUrlTagsInner
 type BoostPostRequestTrackingUrlTagsInner struct {
-	Key   *string `json:"key,omitempty"`
-	Value *string `json:"value,omitempty"`
+	Key                  *string `json:"key,omitempty"`
+	Value                *string `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPostRequestTrackingUrlTagsInner BoostPostRequestTrackingUrlTagsInner
 
 // NewBoostPostRequestTrackingUrlTagsInner instantiates a new BoostPostRequestTrackingUrlTagsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o BoostPostRequestTrackingUrlTagsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPostRequestTrackingUrlTagsInner) UnmarshalJSON(data []byte) (err error) {
+	varBoostPostRequestTrackingUrlTagsInner := _BoostPostRequestTrackingUrlTagsInner{}
+
+	err = json.Unmarshal(data, &varBoostPostRequestTrackingUrlTagsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPostRequestTrackingUrlTagsInner(varBoostPostRequestTrackingUrlTagsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPostRequestTrackingUrlTagsInner struct {

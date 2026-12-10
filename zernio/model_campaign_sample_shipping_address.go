@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type CampaignSampleShippingAddress struct {
 	Region     *string `json:"region,omitempty"`
 	PostalCode string  `json:"postalCode"`
 	// ISO 3166-1 alpha-2 country code.
-	Country string  `json:"country"`
-	Phone   *string `json:"phone,omitempty"`
+	Country              string  `json:"country"`
+	Phone                *string `json:"phone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSampleShippingAddress CampaignSampleShippingAddress
@@ -297,6 +297,11 @@ func (o CampaignSampleShippingAddress) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Phone) {
 		toSerialize["phone"] = o.Phone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -328,15 +333,27 @@ func (o *CampaignSampleShippingAddress) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSampleShippingAddress := _CampaignSampleShippingAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSampleShippingAddress)
+	err = json.Unmarshal(data, &varCampaignSampleShippingAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSampleShippingAddress(varCampaignSampleShippingAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

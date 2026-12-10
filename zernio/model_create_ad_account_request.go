@@ -37,55 +37,35 @@ func CreateMetaAdAccountRequestAsCreateAdAccountRequest(v *CreateMetaAdAccountRe
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateAdAccountRequest) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into CreateGoogleAdAccountRequest
-	err = newStrictDecoder(data).Decode(&dst.CreateGoogleAdAccountRequest)
-	if err == nil {
-		jsonCreateGoogleAdAccountRequest, _ := json.Marshal(dst.CreateGoogleAdAccountRequest)
-		if string(jsonCreateGoogleAdAccountRequest) == "{}" { // empty struct
-			dst.CreateGoogleAdAccountRequest = nil
-		} else {
-			if err = validator.Validate(dst.CreateGoogleAdAccountRequest); err != nil {
-				dst.CreateGoogleAdAccountRequest = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CreateGoogleAdAccountRequest, validator.Validate),
+		fitVariant(data, &dst.CreateMetaAdAccountRequest, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.CreateGoogleAdAccountRequest = nil
 	}
-
-	// try to unmarshal data into CreateMetaAdAccountRequest
-	err = newStrictDecoder(data).Decode(&dst.CreateMetaAdAccountRequest)
-	if err == nil {
-		jsonCreateMetaAdAccountRequest, _ := json.Marshal(dst.CreateMetaAdAccountRequest)
-		if string(jsonCreateMetaAdAccountRequest) == "{}" { // empty struct
-			dst.CreateMetaAdAccountRequest = nil
-		} else {
-			if err = validator.Validate(dst.CreateMetaAdAccountRequest); err != nil {
-				dst.CreateMetaAdAccountRequest = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreateMetaAdAccountRequest = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.CreateGoogleAdAccountRequest = nil
-		dst.CreateMetaAdAccountRequest = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateAdAccountRequest)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateAdAccountRequest)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

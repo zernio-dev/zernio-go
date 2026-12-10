@@ -21,12 +21,15 @@ var _ MappedNullable = &QueuePreviewResponse{}
 
 // QueuePreviewResponse struct for QueuePreviewResponse
 type QueuePreviewResponse struct {
-	ProfileId *string     `json:"profileId,omitempty"`
-	QueueId   *string     `json:"queueId,omitempty"`
-	QueueName *string     `json:"queueName,omitempty"`
-	Count     *int32      `json:"count,omitempty"`
-	Slots     []time.Time `json:"slots,omitempty"`
+	ProfileId            *string     `json:"profileId,omitempty"`
+	QueueId              *string     `json:"queueId,omitempty"`
+	QueueName            *string     `json:"queueName,omitempty"`
+	Count                *int32      `json:"count,omitempty"`
+	Slots                []time.Time `json:"slots,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueuePreviewResponse QueuePreviewResponse
 
 // NewQueuePreviewResponse instantiates a new QueuePreviewResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o QueuePreviewResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Slots) {
 		toSerialize["slots"] = o.Slots
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueuePreviewResponse) UnmarshalJSON(data []byte) (err error) {
+	varQueuePreviewResponse := _QueuePreviewResponse{}
+
+	err = json.Unmarshal(data, &varQueuePreviewResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueuePreviewResponse(varQueuePreviewResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "queueId")
+		delete(additionalProperties, "queueName")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "slots")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueuePreviewResponse struct {

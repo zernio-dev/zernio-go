@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &ListCampaignResults200ResponseCampaignsInner{}
 
 // ListCampaignResults200ResponseCampaignsInner struct for ListCampaignResults200ResponseCampaignsInner
 type ListCampaignResults200ResponseCampaignsInner struct {
-	Platform    string             `json:"platform"`
-	AdAccountId string             `json:"adAccountId"`
-	CampaignId  string             `json:"campaignId"`
-	Values      map[string]float32 `json:"values"`
+	Platform             string             `json:"platform"`
+	AdAccountId          string             `json:"adAccountId"`
+	CampaignId           string             `json:"campaignId"`
+	Values               map[string]float32 `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignResults200ResponseCampaignsInner ListCampaignResults200ResponseCampaignsInner
@@ -161,6 +161,11 @@ func (o ListCampaignResults200ResponseCampaignsInner) ToMap() (map[string]interf
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *ListCampaignResults200ResponseCampaignsInner) UnmarshalJSON(data []byte
 
 	varListCampaignResults200ResponseCampaignsInner := _ListCampaignResults200ResponseCampaignsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignResults200ResponseCampaignsInner)
+	err = json.Unmarshal(data, &varListCampaignResults200ResponseCampaignsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignResults200ResponseCampaignsInner(varListCampaignResults200ResponseCampaignsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

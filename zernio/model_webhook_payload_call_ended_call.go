@@ -40,11 +40,14 @@ type WebhookPayloadCallEndedCall struct {
 	// True when the inbound call was handled by voicemail, whether scheduled or because the forward did not connect.
 	IsVoicemail *bool `json:"isVoicemail,omitempty"`
 	// Failures recorded on the call up to hangup (bridge failed, dial failed, recording error). Empty on a clean call.  - `message` is free-form diagnostic text and is not stable; do not parse it. - `code` is 0 unless a provider code is known.  Errors the carrier reports after hangup appear only on GET /v1/calls/{id}.
-	CallErrors         []CallRecordCallErrorsInner         `json:"callErrors,omitempty"`
-	RecordingUrl       *string                             `json:"recordingUrl,omitempty"`
-	RecordingExpiresAt *time.Time                          `json:"recordingExpiresAt,omitempty"`
-	Billing            *WebhookPayloadCallEndedCallBilling `json:"billing,omitempty"`
+	CallErrors           []CallRecordCallErrorsInner         `json:"callErrors,omitempty"`
+	RecordingUrl         *string                             `json:"recordingUrl,omitempty"`
+	RecordingExpiresAt   *time.Time                          `json:"recordingExpiresAt,omitempty"`
+	Billing              *WebhookPayloadCallEndedCallBilling `json:"billing,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallEndedCall WebhookPayloadCallEndedCall
 
 // NewWebhookPayloadCallEndedCall instantiates a new WebhookPayloadCallEndedCall object
 // This constructor will assign default values to properties that have it defined,
@@ -736,7 +739,50 @@ func (o WebhookPayloadCallEndedCall) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Billing) {
 		toSerialize["billing"] = o.Billing
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallEndedCall) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallEndedCall := _WebhookPayloadCallEndedCall{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallEndedCall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallEndedCall(varWebhookPayloadCallEndedCall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "metaCallId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "endedAt")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "endReason")
+		delete(additionalProperties, "hangupCause")
+		delete(additionalProperties, "sipHangupCause")
+		delete(additionalProperties, "isVoicemail")
+		delete(additionalProperties, "callErrors")
+		delete(additionalProperties, "recordingUrl")
+		delete(additionalProperties, "recordingExpiresAt")
+		delete(additionalProperties, "billing")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallEndedCall struct {

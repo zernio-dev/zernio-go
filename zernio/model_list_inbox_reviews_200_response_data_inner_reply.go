@@ -26,8 +26,11 @@ type ListInboxReviews200ResponseDataInnerReply struct {
 	// Reply text.
 	Text *string `json:"text,omitempty"`
 	// When the reply was written (on Google Business Profile, last updated).
-	Created *time.Time `json:"created,omitempty"`
+	Created              *time.Time `json:"created,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200ResponseDataInnerReply ListInboxReviews200ResponseDataInnerReply
 
 // NewListInboxReviews200ResponseDataInnerReply instantiates a new ListInboxReviews200ResponseDataInnerReply object
 // This constructor will assign default values to properties that have it defined,
@@ -161,7 +164,35 @@ func (o ListInboxReviews200ResponseDataInnerReply) ToMap() (map[string]interface
 	if !IsNil(o.Created) {
 		toSerialize["created"] = o.Created
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200ResponseDataInnerReply) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200ResponseDataInnerReply := _ListInboxReviews200ResponseDataInnerReply{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseDataInnerReply)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200ResponseDataInnerReply(varListInboxReviews200ResponseDataInnerReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "created")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200ResponseDataInnerReply struct {

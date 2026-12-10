@@ -67,7 +67,10 @@ type UpdateAdSet200Response struct {
 	RegionalRegulatedCategories []string `json:"regionalRegulatedCategories,omitempty"`
 	// Meta only. The regional regulation identities written. Present when sent.
 	RegionalRegulationIdentities map[string]string `json:"regionalRegulationIdentities,omitempty"`
+	AdditionalProperties         map[string]interface{}
 }
+
+type _UpdateAdSet200Response UpdateAdSet200Response
 
 // NewUpdateAdSet200Response instantiates a new UpdateAdSet200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -1143,7 +1146,60 @@ func (o UpdateAdSet200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RegionalRegulationIdentities) {
 		toSerialize["regionalRegulationIdentities"] = o.RegionalRegulationIdentities
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdSet200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdSet200Response := _UpdateAdSet200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdSet200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdSet200Response(varUpdateAdSet200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformAdSetStatus")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "statusReadAt")
+		delete(additionalProperties, "statusUpdated")
+		delete(additionalProperties, "statusSkipped")
+		delete(additionalProperties, "statusSkippedReasons")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "platformSpecificData")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "valueRuleSetId")
+		delete(additionalProperties, "valueRulesApplied")
+		delete(additionalProperties, "smartTargeting")
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdSet200Response struct {

@@ -20,11 +20,14 @@ var _ MappedNullable = &EditGoogleAssetGroupAssets200Response{}
 
 // EditGoogleAssetGroupAssets200Response struct for EditGoogleAssetGroupAssets200Response
 type EditGoogleAssetGroupAssets200Response struct {
-	AssetGroupId *string `json:"assetGroupId,omitempty"`
-	Linked       *int32  `json:"linked,omitempty"`
-	Unlinked     *int32  `json:"unlinked,omitempty"`
-	ValidateOnly *bool   `json:"validateOnly,omitempty"`
+	AssetGroupId         *string `json:"assetGroupId,omitempty"`
+	Linked               *int32  `json:"linked,omitempty"`
+	Unlinked             *int32  `json:"unlinked,omitempty"`
+	ValidateOnly         *bool   `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditGoogleAssetGroupAssets200Response EditGoogleAssetGroupAssets200Response
 
 // NewEditGoogleAssetGroupAssets200Response instantiates a new EditGoogleAssetGroupAssets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o EditGoogleAssetGroupAssets200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditGoogleAssetGroupAssets200Response) UnmarshalJSON(data []byte) (err error) {
+	varEditGoogleAssetGroupAssets200Response := _EditGoogleAssetGroupAssets200Response{}
+
+	err = json.Unmarshal(data, &varEditGoogleAssetGroupAssets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditGoogleAssetGroupAssets200Response(varEditGoogleAssetGroupAssets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetGroupId")
+		delete(additionalProperties, "linked")
+		delete(additionalProperties, "unlinked")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditGoogleAssetGroupAssets200Response struct {

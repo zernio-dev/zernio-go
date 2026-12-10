@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type WorkflowNode struct {
 	Config   map[string]interface{} `json:"config,omitempty"`
 	Position *WorkflowNodePosition  `json:"position,omitempty"`
 	// Optional display name shown on the builder canvas and inspector, falling back to the node type when absent. The nodes array is replaced wholesale on update, so it must be resent to be kept.
-	Label *string `json:"label,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WorkflowNode WorkflowNode
@@ -219,6 +219,11 @@ func (o WorkflowNode) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -247,15 +252,24 @@ func (o *WorkflowNode) UnmarshalJSON(data []byte) (err error) {
 
 	varWorkflowNode := _WorkflowNode{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWorkflowNode)
+	err = json.Unmarshal(data, &varWorkflowNode)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WorkflowNode(varWorkflowNode)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "config")
+		delete(additionalProperties, "position")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

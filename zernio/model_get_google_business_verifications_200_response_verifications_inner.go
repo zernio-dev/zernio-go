@@ -24,10 +24,13 @@ type GetGoogleBusinessVerifications200ResponseVerificationsInner struct {
 	// Resource name, e.g. \"locations/123/verifications/0T1776879124712\". The last segment is the verificationId.
 	Name *string `json:"name,omitempty"`
 	// Method used (omitted on some entries).
-	Method     *string    `json:"method,omitempty"`
-	State      *string    `json:"state,omitempty"`
-	CreateTime *time.Time `json:"createTime,omitempty"`
+	Method               *string    `json:"method,omitempty"`
+	State                *string    `json:"state,omitempty"`
+	CreateTime           *time.Time `json:"createTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessVerifications200ResponseVerificationsInner GetGoogleBusinessVerifications200ResponseVerificationsInner
 
 // NewGetGoogleBusinessVerifications200ResponseVerificationsInner instantiates a new GetGoogleBusinessVerifications200ResponseVerificationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o GetGoogleBusinessVerifications200ResponseVerificationsInner) ToMap() (ma
 	if !IsNil(o.CreateTime) {
 		toSerialize["createTime"] = o.CreateTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessVerifications200ResponseVerificationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessVerifications200ResponseVerificationsInner := _GetGoogleBusinessVerifications200ResponseVerificationsInner{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessVerifications200ResponseVerificationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessVerifications200ResponseVerificationsInner(varGetGoogleBusinessVerifications200ResponseVerificationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "createTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessVerifications200ResponseVerificationsInner struct {

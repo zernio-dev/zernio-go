@@ -31,8 +31,11 @@ type GetInboxTopAccounts200ResponseAccountsInner struct {
 	Conversations         *int32  `json:"conversations,omitempty"`
 	MedianResponseSeconds *int32  `json:"medianResponseSeconds,omitempty"`
 	// Distinguishes 'instant replies' from 'no replies at all' so a zero medianResponseSeconds with repliedCount=0 renders as an em dash instead of '0s'
-	RepliedCount *int32 `json:"repliedCount,omitempty"`
+	RepliedCount         *int32 `json:"repliedCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxTopAccounts200ResponseAccountsInner GetInboxTopAccounts200ResponseAccountsInner
 
 // NewGetInboxTopAccounts200ResponseAccountsInner instantiates a new GetInboxTopAccounts200ResponseAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -411,7 +414,42 @@ func (o GetInboxTopAccounts200ResponseAccountsInner) ToMap() (map[string]interfa
 	if !IsNil(o.RepliedCount) {
 		toSerialize["repliedCount"] = o.RepliedCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxTopAccounts200ResponseAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxTopAccounts200ResponseAccountsInner := _GetInboxTopAccounts200ResponseAccountsInner{}
+
+	err = json.Unmarshal(data, &varGetInboxTopAccounts200ResponseAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxTopAccounts200ResponseAccountsInner(varGetInboxTopAccounts200ResponseAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "conversations")
+		delete(additionalProperties, "medianResponseSeconds")
+		delete(additionalProperties, "repliedCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxTopAccounts200ResponseAccountsInner struct {

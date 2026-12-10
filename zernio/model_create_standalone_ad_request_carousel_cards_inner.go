@@ -30,8 +30,11 @@ type CreateStandaloneAdRequestCarouselCardsInner struct {
 	// Card description, shown under the headline.
 	Description *string `json:"description,omitempty"`
 	// Card CTA override. Defaults to the top-level callToAction; same enum.
-	CallToAction *string `json:"callToAction,omitempty"`
+	CallToAction         *string `json:"callToAction,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateStandaloneAdRequestCarouselCardsInner CreateStandaloneAdRequestCarouselCardsInner
 
 // NewCreateStandaloneAdRequestCarouselCardsInner instantiates a new CreateStandaloneAdRequestCarouselCardsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o CreateStandaloneAdRequestCarouselCardsInner) ToMap() (map[string]interfa
 	if !IsNil(o.CallToAction) {
 		toSerialize["callToAction"] = o.CallToAction
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAdRequestCarouselCardsInner) UnmarshalJSON(data []byte) (err error) {
+	varCreateStandaloneAdRequestCarouselCardsInner := _CreateStandaloneAdRequestCarouselCardsInner{}
+
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestCarouselCardsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAdRequestCarouselCardsInner(varCreateStandaloneAdRequestCarouselCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "callToAction")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateStandaloneAdRequestCarouselCardsInner struct {

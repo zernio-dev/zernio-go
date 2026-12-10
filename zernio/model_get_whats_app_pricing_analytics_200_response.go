@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,8 +29,9 @@ type GetWhatsAppPricingAnalytics200Response struct {
 	Start       time.Time `json:"start"`
 	End         time.Time `json:"end"`
 	// ISO 4217 currency every `cost` is in, from the WABA's payment method (for example USD or BRL). Null when Meta does not return it.
-	Currency   NullableString                                          `json:"currency"`
-	DataPoints []GetWhatsAppPricingAnalytics200ResponseDataPointsInner `json:"dataPoints"`
+	Currency             NullableString                                          `json:"currency"`
+	DataPoints           []GetWhatsAppPricingAnalytics200ResponseDataPointsInner `json:"dataPoints"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetWhatsAppPricingAnalytics200Response GetWhatsAppPricingAnalytics200Response
@@ -247,6 +247,11 @@ func (o GetWhatsAppPricingAnalytics200Response) ToMap() (map[string]interface{},
 	toSerialize["end"] = o.End
 	toSerialize["currency"] = o.Currency.Get()
 	toSerialize["dataPoints"] = o.DataPoints
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -280,15 +285,26 @@ func (o *GetWhatsAppPricingAnalytics200Response) UnmarshalJSON(data []byte) (err
 
 	varGetWhatsAppPricingAnalytics200Response := _GetWhatsAppPricingAnalytics200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetWhatsAppPricingAnalytics200Response)
+	err = json.Unmarshal(data, &varGetWhatsAppPricingAnalytics200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetWhatsAppPricingAnalytics200Response(varGetWhatsAppPricingAnalytics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "dataPoints")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

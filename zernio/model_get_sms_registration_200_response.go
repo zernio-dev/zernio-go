@@ -32,9 +32,12 @@ type GetSmsRegistration200Response struct {
 	// The open change request as text (status changes_requested).
 	AdminReviewNote NullableString `json:"adminReviewNote,omitempty"`
 	// The same change request as points, when the reviewer wrote it that way; null otherwise.
-	ReviewRequest   NullableSmsRegistrationReviewRequest          `json:"reviewRequest,omitempty"`
-	CampaignContent *GetSmsRegistration200ResponseCampaignContent `json:"campaignContent,omitempty"`
+	ReviewRequest        NullableSmsRegistrationReviewRequest          `json:"reviewRequest,omitempty"`
+	CampaignContent      *GetSmsRegistration200ResponseCampaignContent `json:"campaignContent,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSmsRegistration200Response GetSmsRegistration200Response
 
 // NewGetSmsRegistration200Response instantiates a new GetSmsRegistration200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -481,7 +484,43 @@ func (o GetSmsRegistration200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CampaignContent) {
 		toSerialize["campaignContent"] = o.CampaignContent
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSmsRegistration200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetSmsRegistration200Response := _GetSmsRegistration200Response{}
+
+	err = json.Unmarshal(data, &varGetSmsRegistration200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSmsRegistration200Response(varGetSmsRegistration200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "registrationType")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "brandStatus")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "awaitingOtp")
+		delete(additionalProperties, "adminReviewNote")
+		delete(additionalProperties, "reviewRequest")
+		delete(additionalProperties, "campaignContent")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSmsRegistration200Response struct {

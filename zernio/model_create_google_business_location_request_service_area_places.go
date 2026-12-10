@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateGoogleBusinessLocationRequestServiceAreaPlaces{}
 
 // CreateGoogleBusinessLocationRequestServiceAreaPlaces struct for CreateGoogleBusinessLocationRequestServiceAreaPlaces
 type CreateGoogleBusinessLocationRequestServiceAreaPlaces struct {
-	PlaceInfos []CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner `json:"placeInfos,omitempty"`
+	PlaceInfos           []CreateGoogleBusinessLocationRequestServiceAreaPlacesPlaceInfosInner `json:"placeInfos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateGoogleBusinessLocationRequestServiceAreaPlaces CreateGoogleBusinessLocationRequestServiceAreaPlaces
 
 // NewCreateGoogleBusinessLocationRequestServiceAreaPlaces instantiates a new CreateGoogleBusinessLocationRequestServiceAreaPlaces object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateGoogleBusinessLocationRequestServiceAreaPlaces) ToMap() (map[strin
 	if !IsNil(o.PlaceInfos) {
 		toSerialize["placeInfos"] = o.PlaceInfos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateGoogleBusinessLocationRequestServiceAreaPlaces) UnmarshalJSON(data []byte) (err error) {
+	varCreateGoogleBusinessLocationRequestServiceAreaPlaces := _CreateGoogleBusinessLocationRequestServiceAreaPlaces{}
+
+	err = json.Unmarshal(data, &varCreateGoogleBusinessLocationRequestServiceAreaPlaces)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateGoogleBusinessLocationRequestServiceAreaPlaces(varCreateGoogleBusinessLocationRequestServiceAreaPlaces)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placeInfos")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateGoogleBusinessLocationRequestServiceAreaPlaces struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &CreateWorkspaceRequest{}
 // CreateWorkspaceRequest struct for CreateWorkspaceRequest
 type CreateWorkspaceRequest struct {
 	// The workspace name. \"Personal\" is reserved (400 reserved_workspace_name).
-	Name   string                        `json:"name"`
-	ApiKey *CreateWorkspaceRequestApiKey `json:"apiKey,omitempty"`
+	Name                 string                        `json:"name"`
+	ApiKey               *CreateWorkspaceRequestApiKey `json:"apiKey,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateWorkspaceRequest CreateWorkspaceRequest
@@ -117,6 +117,11 @@ func (o CreateWorkspaceRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ApiKey) {
 		toSerialize["apiKey"] = o.ApiKey
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *CreateWorkspaceRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateWorkspaceRequest := _CreateWorkspaceRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWorkspaceRequest)
+	err = json.Unmarshal(data, &varCreateWorkspaceRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWorkspaceRequest(varCreateWorkspaceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "apiKey")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

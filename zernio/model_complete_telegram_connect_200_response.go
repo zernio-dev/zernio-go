@@ -45,73 +45,40 @@ func PendingAsCompleteTelegramConnect200Response(v *Pending) CompleteTelegramCon
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CompleteTelegramConnect200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into Connected
-	err = newStrictDecoder(data).Decode(&dst.Connected)
-	if err == nil {
-		jsonConnected, _ := json.Marshal(dst.Connected)
-		if string(jsonConnected) == "{}" { // empty struct
-			dst.Connected = nil
-		} else {
-			if err = validator.Validate(dst.Connected); err != nil {
-				dst.Connected = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.Connected, validator.Validate),
+		fitVariant(data, &dst.Expired, validator.Validate),
+		fitVariant(data, &dst.Pending, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.Connected = nil
 	}
-
-	// try to unmarshal data into Expired
-	err = newStrictDecoder(data).Decode(&dst.Expired)
-	if err == nil {
-		jsonExpired, _ := json.Marshal(dst.Expired)
-		if string(jsonExpired) == "{}" { // empty struct
-			dst.Expired = nil
-		} else {
-			if err = validator.Validate(dst.Expired); err != nil {
-				dst.Expired = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Expired = nil
 	}
-
-	// try to unmarshal data into Pending
-	err = newStrictDecoder(data).Decode(&dst.Pending)
-	if err == nil {
-		jsonPending, _ := json.Marshal(dst.Pending)
-		if string(jsonPending) == "{}" { // empty struct
-			dst.Pending = nil
-		} else {
-			if err = validator.Validate(dst.Pending); err != nil {
-				dst.Pending = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.Pending = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.Connected = nil
-		dst.Expired = nil
-		dst.Pending = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CompleteTelegramConnect200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CompleteTelegramConnect200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

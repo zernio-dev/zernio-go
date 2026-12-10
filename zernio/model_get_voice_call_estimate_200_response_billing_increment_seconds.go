@@ -20,9 +20,12 @@ var _ MappedNullable = &GetVoiceCallEstimate200ResponseBillingIncrementSeconds{}
 
 // GetVoiceCallEstimate200ResponseBillingIncrementSeconds Billing increments of the route: 60/60 means billed per started minute.
 type GetVoiceCallEstimate200ResponseBillingIncrementSeconds struct {
-	First *int32 `json:"first,omitempty"`
-	Next  *int32 `json:"next,omitempty"`
+	First                *int32 `json:"first,omitempty"`
+	Next                 *int32 `json:"next,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetVoiceCallEstimate200ResponseBillingIncrementSeconds GetVoiceCallEstimate200ResponseBillingIncrementSeconds
 
 // NewGetVoiceCallEstimate200ResponseBillingIncrementSeconds instantiates a new GetVoiceCallEstimate200ResponseBillingIncrementSeconds object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetVoiceCallEstimate200ResponseBillingIncrementSeconds) ToMap() (map[str
 	if !IsNil(o.Next) {
 		toSerialize["next"] = o.Next
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetVoiceCallEstimate200ResponseBillingIncrementSeconds) UnmarshalJSON(data []byte) (err error) {
+	varGetVoiceCallEstimate200ResponseBillingIncrementSeconds := _GetVoiceCallEstimate200ResponseBillingIncrementSeconds{}
+
+	err = json.Unmarshal(data, &varGetVoiceCallEstimate200ResponseBillingIncrementSeconds)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetVoiceCallEstimate200ResponseBillingIncrementSeconds(varGetVoiceCallEstimate200ResponseBillingIncrementSeconds)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "first")
+		delete(additionalProperties, "next")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetVoiceCallEstimate200ResponseBillingIncrementSeconds struct {

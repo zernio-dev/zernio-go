@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateInboxConversationRequestHeaderLocation struct {
 	// Location name shown to the recipient (e.g. a business name).
 	Name *string `json:"name,omitempty"`
 	// Location address shown to the recipient.
-	Address *string `json:"address,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequestHeaderLocation CreateInboxConversationRequestHeaderLocation
@@ -183,6 +183,11 @@ func (o CreateInboxConversationRequestHeaderLocation) ToMap() (map[string]interf
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *CreateInboxConversationRequestHeaderLocation) UnmarshalJSON(data []byte
 
 	varCreateInboxConversationRequestHeaderLocation := _CreateInboxConversationRequestHeaderLocation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequestHeaderLocation)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequestHeaderLocation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequestHeaderLocation(varCreateInboxConversationRequestHeaderLocation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "latitude")
+		delete(additionalProperties, "longitude")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

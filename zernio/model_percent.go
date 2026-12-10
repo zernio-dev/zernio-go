@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &Percent{}
 
 // Percent struct for Percent
 type Percent struct {
-	Mode   string  `json:"mode"`
-	Amount float32 `json:"amount"`
+	Mode                 string  `json:"mode"`
+	Amount               float32 `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _Percent Percent
@@ -107,6 +107,11 @@ func (o Percent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["mode"] = o.Mode
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *Percent) UnmarshalJSON(data []byte) (err error) {
 
 	varPercent := _Percent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPercent)
+	err = json.Unmarshal(data, &varPercent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = Percent(varPercent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

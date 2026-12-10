@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SendInboxMessageRequestInteractiveActionOneOf6 struct {
 	// Meta catalog ID connected to the WhatsApp Business Account.
 	CatalogId string `json:"catalog_id"`
 	// Retailer ID (SKU) of the product inside the catalog.
-	ProductRetailerId string `json:"product_retailer_id"`
+	ProductRetailerId    string `json:"product_retailer_id"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf6 SendInboxMessageRequestInteractiveActionOneOf6
@@ -109,6 +109,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf6) ToMap() (map[string]inte
 	toSerialize := map[string]interface{}{}
 	toSerialize["catalog_id"] = o.CatalogId
 	toSerialize["product_retailer_id"] = o.ProductRetailerId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf6) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf6 := _SendInboxMessageRequestInteractiveActionOneOf6{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf6)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf6)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf6(varSendInboxMessageRequestInteractiveActionOneOf6)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "catalog_id")
+		delete(additionalProperties, "product_retailer_id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

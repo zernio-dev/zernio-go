@@ -25,8 +25,11 @@ type GetEventsOverviewDaily200ResponsePrevious struct {
 	// Shaped like `days`.
 	Days []map[string]interface{} `json:"days,omitempty"`
 	// Shaped like `pixelMissed`.
-	PixelMissed []map[string]interface{} `json:"pixelMissed,omitempty"`
+	PixelMissed          []map[string]interface{} `json:"pixelMissed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponsePrevious GetEventsOverviewDaily200ResponsePrevious
 
 // NewGetEventsOverviewDaily200ResponsePrevious instantiates a new GetEventsOverviewDaily200ResponsePrevious object
 // This constructor will assign default values to properties that have it defined,
@@ -161,7 +164,35 @@ func (o GetEventsOverviewDaily200ResponsePrevious) ToMap() (map[string]interface
 	if o.PixelMissed != nil {
 		toSerialize["pixelMissed"] = o.PixelMissed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponsePrevious) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponsePrevious := _GetEventsOverviewDaily200ResponsePrevious{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponsePrevious)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponsePrevious(varGetEventsOverviewDaily200ResponsePrevious)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "pixelMissed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponsePrevious struct {

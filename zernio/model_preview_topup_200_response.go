@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type PreviewTopup200Response struct {
 	// True for an EU business with a valid VAT id: no VAT, reverse charge.
 	ReverseCharge bool `json:"reverseCharge"`
 	// Two-letter country the tax was placed in, from the billing address. Null when Stripe Tax returned no address.
-	Country NullableString `json:"country,omitempty"`
+	Country              NullableString `json:"country,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PreviewTopup200Response PreviewTopup200Response
@@ -243,6 +243,11 @@ func (o PreviewTopup200Response) ToMap() (map[string]interface{}, error) {
 	if o.Country.IsSet() {
 		toSerialize["country"] = o.Country.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -274,15 +279,25 @@ func (o *PreviewTopup200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varPreviewTopup200Response := _PreviewTopup200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPreviewTopup200Response)
+	err = json.Unmarshal(data, &varPreviewTopup200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PreviewTopup200Response(varPreviewTopup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "taxCents")
+		delete(additionalProperties, "totalCents")
+		delete(additionalProperties, "taxLabel")
+		delete(additionalProperties, "reverseCharge")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

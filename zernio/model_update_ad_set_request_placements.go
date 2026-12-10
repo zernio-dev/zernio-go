@@ -28,7 +28,10 @@ type UpdateAdSetRequestPlacements struct {
 	ThreadsPositions         []string `json:"threadsPositions,omitempty"`
 	WhatsappPositions        []string `json:"whatsappPositions,omitempty"`
 	DevicePlatforms          []string `json:"devicePlatforms,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _UpdateAdSetRequestPlacements UpdateAdSetRequestPlacements
 
 // NewUpdateAdSetRequestPlacements instantiates a new UpdateAdSetRequestPlacements object
 // This constructor will assign default values to properties that have it defined,
@@ -337,7 +340,40 @@ func (o UpdateAdSetRequestPlacements) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DevicePlatforms) {
 		toSerialize["devicePlatforms"] = o.DevicePlatforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdSetRequestPlacements) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdSetRequestPlacements := _UpdateAdSetRequestPlacements{}
+
+	err = json.Unmarshal(data, &varUpdateAdSetRequestPlacements)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdSetRequestPlacements(varUpdateAdSetRequestPlacements)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "publisherPlatforms")
+		delete(additionalProperties, "facebookPositions")
+		delete(additionalProperties, "instagramPositions")
+		delete(additionalProperties, "messengerPositions")
+		delete(additionalProperties, "audienceNetworkPositions")
+		delete(additionalProperties, "threadsPositions")
+		delete(additionalProperties, "whatsappPositions")
+		delete(additionalProperties, "devicePlatforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdSetRequestPlacements struct {

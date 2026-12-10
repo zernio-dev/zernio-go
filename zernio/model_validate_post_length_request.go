@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &ValidatePostLengthRequest{}
 // ValidatePostLengthRequest struct for ValidatePostLengthRequest
 type ValidatePostLengthRequest struct {
 	// The post text to check
-	Text string `json:"text"`
+	Text                 string `json:"text"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValidatePostLengthRequest ValidatePostLengthRequest
@@ -81,6 +81,11 @@ func (o ValidatePostLengthRequest) MarshalJSON() ([]byte, error) {
 func (o ValidatePostLengthRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["text"] = o.Text
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *ValidatePostLengthRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varValidatePostLengthRequest := _ValidatePostLengthRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValidatePostLengthRequest)
+	err = json.Unmarshal(data, &varValidatePostLengthRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValidatePostLengthRequest(varValidatePostLengthRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

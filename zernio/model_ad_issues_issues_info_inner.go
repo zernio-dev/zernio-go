@@ -21,12 +21,15 @@ var _ MappedNullable = &AdIssuesIssuesInfoInner{}
 // AdIssuesIssuesInfoInner struct for AdIssuesIssuesInfoInner
 type AdIssuesIssuesInfoInner struct {
 	// Meta's `level`, verbatim.
-	Level        *string `json:"level,omitempty"`
-	ErrorCode    *int64  `json:"error_code,omitempty"`
-	ErrorType    *string `json:"error_type,omitempty"`
-	ErrorMessage *string `json:"error_message,omitempty"`
-	ErrorSummary *string `json:"error_summary,omitempty"`
+	Level                *string `json:"level,omitempty"`
+	ErrorCode            *int64  `json:"error_code,omitempty"`
+	ErrorType            *string `json:"error_type,omitempty"`
+	ErrorMessage         *string `json:"error_message,omitempty"`
+	ErrorSummary         *string `json:"error_summary,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdIssuesIssuesInfoInner AdIssuesIssuesInfoInner
 
 // NewAdIssuesIssuesInfoInner instantiates a new AdIssuesIssuesInfoInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o AdIssuesIssuesInfoInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ErrorSummary) {
 		toSerialize["error_summary"] = o.ErrorSummary
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdIssuesIssuesInfoInner) UnmarshalJSON(data []byte) (err error) {
+	varAdIssuesIssuesInfoInner := _AdIssuesIssuesInfoInner{}
+
+	err = json.Unmarshal(data, &varAdIssuesIssuesInfoInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdIssuesIssuesInfoInner(varAdIssuesIssuesInfoInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "error_code")
+		delete(additionalProperties, "error_type")
+		delete(additionalProperties, "error_message")
+		delete(additionalProperties, "error_summary")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdIssuesIssuesInfoInner struct {

@@ -25,8 +25,11 @@ type UpdateBusinessAgentSettingsRequest struct {
 	Followup   *UpdateBusinessAgentSettingsRequestFollowup `json:"followup,omitempty"`
 	AiAudience *string                                     `json:"ai_audience,omitempty"`
 	// Exact phrases the agent must never say; the full replacement list.
-	NeverSayPhrases []string `json:"never_say_phrases,omitempty"`
+	NeverSayPhrases      []string `json:"never_say_phrases,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBusinessAgentSettingsRequest UpdateBusinessAgentSettingsRequest
 
 // NewUpdateBusinessAgentSettingsRequest instantiates a new UpdateBusinessAgentSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateBusinessAgentSettingsRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.NeverSayPhrases) {
 		toSerialize["never_say_phrases"] = o.NeverSayPhrases
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBusinessAgentSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBusinessAgentSettingsRequest := _UpdateBusinessAgentSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateBusinessAgentSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBusinessAgentSettingsRequest(varUpdateBusinessAgentSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "rollout")
+		delete(additionalProperties, "handoff")
+		delete(additionalProperties, "followup")
+		delete(additionalProperties, "ai_audience")
+		delete(additionalProperties, "never_say_phrases")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBusinessAgentSettingsRequest struct {

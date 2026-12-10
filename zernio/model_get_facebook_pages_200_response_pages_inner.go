@@ -20,13 +20,16 @@ var _ MappedNullable = &GetFacebookPages200ResponsePagesInner{}
 
 // GetFacebookPages200ResponsePagesInner struct for GetFacebookPages200ResponsePagesInner
 type GetFacebookPages200ResponsePagesInner struct {
-	Id               *string                                                `json:"id,omitempty"`
-	Name             *string                                                `json:"name,omitempty"`
-	Username         *string                                                `json:"username,omitempty"`
-	Category         *string                                                `json:"category,omitempty"`
-	FanCount         *int32                                                 `json:"fan_count,omitempty"`
-	InstagramAccount *GetFacebookPages200ResponsePagesInnerInstagramAccount `json:"instagramAccount,omitempty"`
+	Id                   *string                                                `json:"id,omitempty"`
+	Name                 *string                                                `json:"name,omitempty"`
+	Username             *string                                                `json:"username,omitempty"`
+	Category             *string                                                `json:"category,omitempty"`
+	FanCount             *int32                                                 `json:"fan_count,omitempty"`
+	InstagramAccount     *GetFacebookPages200ResponsePagesInnerInstagramAccount `json:"instagramAccount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookPages200ResponsePagesInner GetFacebookPages200ResponsePagesInner
 
 // NewGetFacebookPages200ResponsePagesInner instantiates a new GetFacebookPages200ResponsePagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o GetFacebookPages200ResponsePagesInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.InstagramAccount) {
 		toSerialize["instagramAccount"] = o.InstagramAccount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookPages200ResponsePagesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookPages200ResponsePagesInner := _GetFacebookPages200ResponsePagesInner{}
+
+	err = json.Unmarshal(data, &varGetFacebookPages200ResponsePagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookPages200ResponsePagesInner(varGetFacebookPages200ResponsePagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "fan_count")
+		delete(additionalProperties, "instagramAccount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookPages200ResponsePagesInner struct {

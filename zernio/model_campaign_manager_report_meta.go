@@ -30,7 +30,10 @@ type CampaignManagerReportMeta struct {
 	FloodlightConfigurationId *string `json:"floodlightConfigurationId,omitempty"`
 	FromDate                  *string `json:"fromDate,omitempty"`
 	ToDate                    *string `json:"toDate,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _CampaignManagerReportMeta CampaignManagerReportMeta
 
 // NewCampaignManagerReportMeta instantiates a new CampaignManagerReportMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -304,7 +307,39 @@ func (o CampaignManagerReportMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ToDate) {
 		toSerialize["toDate"] = o.ToDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignManagerReportMeta) UnmarshalJSON(data []byte) (err error) {
+	varCampaignManagerReportMeta := _CampaignManagerReportMeta{}
+
+	err = json.Unmarshal(data, &varCampaignManagerReportMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignManagerReportMeta(varCampaignManagerReportMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "cmProfileId")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "advertiserId")
+		delete(additionalProperties, "floodlightConfigurationId")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignManagerReportMeta struct {

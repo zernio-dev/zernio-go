@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,9 +28,10 @@ type GohighlevelFunnelTracking struct {
 	// The tag has sent its first visit.
 	Live bool `json:"live"`
 	// The domains whose visits are tied to contacts. A page checked with `verifyGohighlevelFunnelTracking` adds its domain.
-	Domains  []string                                `json:"domains"`
-	Funnels  []GohighlevelFunnelTrackingFunnelsInner `json:"funnels"`
-	Verified GohighlevelFunnelTrackingVerified       `json:"verified"`
+	Domains              []string                                `json:"domains"`
+	Funnels              []GohighlevelFunnelTrackingFunnelsInner `json:"funnels"`
+	Verified             GohighlevelFunnelTrackingVerified       `json:"verified"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelFunnelTracking GohighlevelFunnelTracking
@@ -219,6 +219,11 @@ func (o GohighlevelFunnelTracking) ToMap() (map[string]interface{}, error) {
 	toSerialize["domains"] = o.Domains
 	toSerialize["funnels"] = o.Funnels
 	toSerialize["verified"] = o.Verified
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,25 @@ func (o *GohighlevelFunnelTracking) UnmarshalJSON(data []byte) (err error) {
 
 	varGohighlevelFunnelTracking := _GohighlevelFunnelTracking{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelFunnelTracking)
+	err = json.Unmarshal(data, &varGohighlevelFunnelTracking)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelFunnelTracking(varGohighlevelFunnelTracking)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "siteId")
+		delete(additionalProperties, "snippet")
+		delete(additionalProperties, "live")
+		delete(additionalProperties, "domains")
+		delete(additionalProperties, "funnels")
+		delete(additionalProperties, "verified")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

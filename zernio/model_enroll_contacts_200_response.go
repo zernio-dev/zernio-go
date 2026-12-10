@@ -26,8 +26,11 @@ type EnrollContacts200Response struct {
 	// Number that failed (already enrolled, or no subscribed channel on the sequence platform)
 	Failed *int32 `json:"failed,omitempty"`
 	// Per-contact outcome
-	Results []EnrollContacts200ResponseResultsInner `json:"results,omitempty"`
+	Results              []EnrollContacts200ResponseResultsInner `json:"results,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnrollContacts200Response EnrollContacts200Response
 
 // NewEnrollContacts200Response instantiates a new EnrollContacts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o EnrollContacts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Results) {
 		toSerialize["results"] = o.Results
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnrollContacts200Response) UnmarshalJSON(data []byte) (err error) {
+	varEnrollContacts200Response := _EnrollContacts200Response{}
+
+	err = json.Unmarshal(data, &varEnrollContacts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnrollContacts200Response(varEnrollContacts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "enrolled")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnrollContacts200Response struct {

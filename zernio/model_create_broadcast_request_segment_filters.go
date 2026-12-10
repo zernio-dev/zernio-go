@@ -23,8 +23,11 @@ type CreateBroadcastRequestSegmentFilters struct {
 	Tags         []string `json:"tags,omitempty"`
 	IsSubscribed *bool    `json:"isSubscribed,omitempty"`
 	// Custom field values a contact must hold, keyed by field slug. Exact match per key (type included: 5 does not match \"5\"); every key must match.
-	CustomFields map[string]interface{} `json:"customFields,omitempty"`
+	CustomFields         map[string]interface{} `json:"customFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBroadcastRequestSegmentFilters CreateBroadcastRequestSegmentFilters
 
 // NewCreateBroadcastRequestSegmentFilters instantiates a new CreateBroadcastRequestSegmentFilters object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o CreateBroadcastRequestSegmentFilters) ToMap() (map[string]interface{}, e
 	if !IsNil(o.CustomFields) {
 		toSerialize["customFields"] = o.CustomFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBroadcastRequestSegmentFilters) UnmarshalJSON(data []byte) (err error) {
+	varCreateBroadcastRequestSegmentFilters := _CreateBroadcastRequestSegmentFilters{}
+
+	err = json.Unmarshal(data, &varCreateBroadcastRequestSegmentFilters)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBroadcastRequestSegmentFilters(varCreateBroadcastRequestSegmentFilters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "isSubscribed")
+		delete(additionalProperties, "customFields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBroadcastRequestSegmentFilters struct {

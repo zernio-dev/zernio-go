@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &HandleOAuthCallbackRequest{}
 type HandleOAuthCallbackRequest struct {
 	Code string `json:"code"`
 	// For twitter, the state X returned on the redirect (the same as the state query parameter of authUrl, ending in its -cv_ PKCE verifier suffix), signed and under 1 hour old. The state field of the GET JSON response does not carry the verifier.
-	State     string `json:"state"`
-	ProfileId string `json:"profileId"`
+	State                string `json:"state"`
+	ProfileId            string `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HandleOAuthCallbackRequest HandleOAuthCallbackRequest
@@ -135,6 +135,11 @@ func (o HandleOAuthCallbackRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["code"] = o.Code
 	toSerialize["state"] = o.State
 	toSerialize["profileId"] = o.ProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *HandleOAuthCallbackRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varHandleOAuthCallbackRequest := _HandleOAuthCallbackRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHandleOAuthCallbackRequest)
+	err = json.Unmarshal(data, &varHandleOAuthCallbackRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HandleOAuthCallbackRequest(varHandleOAuthCallbackRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -22,8 +22,11 @@ var _ MappedNullable = &CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner{}
 type CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner struct {
 	Breakdown *string `json:"breakdown,omitempty"`
 	// The platform's error message.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner
 
 // NewCampaignAnalyticsResponseAnalyticsBreakdownErrorsInner instantiates a new CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner) ToMap() (map[str
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner) UnmarshalJSON(data []byte) (err error) {
+	varCampaignAnalyticsResponseAnalyticsBreakdownErrorsInner := _CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner{}
+
+	err = json.Unmarshal(data, &varCampaignAnalyticsResponseAnalyticsBreakdownErrorsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignAnalyticsResponseAnalyticsBreakdownErrorsInner(varCampaignAnalyticsResponseAnalyticsBreakdownErrorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "breakdown")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignAnalyticsResponseAnalyticsBreakdownErrorsInner struct {

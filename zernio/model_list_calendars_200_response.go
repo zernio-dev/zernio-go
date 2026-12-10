@@ -20,8 +20,11 @@ var _ MappedNullable = &ListCalendars200Response{}
 
 // ListCalendars200Response struct for ListCalendars200Response
 type ListCalendars200Response struct {
-	Data []Calendar `json:"data,omitempty"`
+	Data                 []Calendar `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCalendars200Response ListCalendars200Response
 
 // NewListCalendars200Response instantiates a new ListCalendars200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListCalendars200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCalendars200Response) UnmarshalJSON(data []byte) (err error) {
+	varListCalendars200Response := _ListCalendars200Response{}
+
+	err = json.Unmarshal(data, &varListCalendars200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCalendars200Response(varListCalendars200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCalendars200Response struct {

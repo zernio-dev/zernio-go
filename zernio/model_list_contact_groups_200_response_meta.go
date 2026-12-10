@@ -20,8 +20,11 @@ var _ MappedNullable = &ListContactGroups200ResponseMeta{}
 
 // ListContactGroups200ResponseMeta struct for ListContactGroups200ResponseMeta
 type ListContactGroups200ResponseMeta struct {
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListContactGroups200ResponseMeta ListContactGroups200ResponseMeta
 
 // NewListContactGroups200ResponseMeta instantiates a new ListContactGroups200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListContactGroups200ResponseMeta) ToMap() (map[string]interface{}, error
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListContactGroups200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListContactGroups200ResponseMeta := _ListContactGroups200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListContactGroups200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListContactGroups200ResponseMeta(varListContactGroups200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListContactGroups200ResponseMeta struct {

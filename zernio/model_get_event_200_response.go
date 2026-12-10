@@ -25,8 +25,11 @@ type GetEvent200Response struct {
 	// The touches the event is split across, oldest first: website visits (an ad click, search, a tagged link), the first and latest visits HubSpot recorded for a deal, earlier lead forms or sales, and a Shopify buyer's post-purchase survey answer. Empty when the event counts whole for its own campaign.
 	Touches []GetEvent200ResponseTouchesInner `json:"touches,omitempty"`
 	// The same person's events in the 180 days after this one, oldest first, up to 50, like a Stripe payment after a sign-up. People match on email, phone, external id or visitor id. Copies of this event, and website copies of a sale a server reported, are left out.
-	After []GetEvent200ResponseAfterInner `json:"after,omitempty"`
+	After                []GetEvent200ResponseAfterInner `json:"after,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEvent200Response GetEvent200Response
 
 // NewGetEvent200Response instantiates a new GetEvent200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetEvent200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.After) {
 		toSerialize["after"] = o.After
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEvent200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetEvent200Response := _GetEvent200Response{}
+
+	err = json.Unmarshal(data, &varGetEvent200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEvent200Response(varGetEvent200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "deliveries")
+		delete(additionalProperties, "touches")
+		delete(additionalProperties, "after")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEvent200Response struct {

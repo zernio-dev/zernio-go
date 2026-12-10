@@ -20,13 +20,16 @@ var _ MappedNullable = &GetUser200ResponseUser{}
 
 // GetUser200ResponseUser struct for GetUser200ResponseUser
 type GetUser200ResponseUser struct {
-	Id            *string  `json:"_id,omitempty"`
-	Name          *string  `json:"name,omitempty"`
-	Email         *string  `json:"email,omitempty"`
-	Role          *string  `json:"role,omitempty"`
-	IsRoot        *bool    `json:"isRoot,omitempty"`
-	ProfileAccess []string `json:"profileAccess,omitempty"`
+	Id                   *string  `json:"_id,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Email                *string  `json:"email,omitempty"`
+	Role                 *string  `json:"role,omitempty"`
+	IsRoot               *bool    `json:"isRoot,omitempty"`
+	ProfileAccess        []string `json:"profileAccess,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetUser200ResponseUser GetUser200ResponseUser
 
 // NewGetUser200ResponseUser instantiates a new GetUser200ResponseUser object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o GetUser200ResponseUser) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileAccess) {
 		toSerialize["profileAccess"] = o.ProfileAccess
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetUser200ResponseUser) UnmarshalJSON(data []byte) (err error) {
+	varGetUser200ResponseUser := _GetUser200ResponseUser{}
+
+	err = json.Unmarshal(data, &varGetUser200ResponseUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetUser200ResponseUser(varGetUser200ResponseUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "role")
+		delete(additionalProperties, "isRoot")
+		delete(additionalProperties, "profileAccess")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetUser200ResponseUser struct {

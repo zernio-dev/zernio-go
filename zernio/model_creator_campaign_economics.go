@@ -69,127 +69,55 @@ func CreatorCampaignEconomicsRetainerAsCreatorCampaignEconomics(v *CreatorCampai
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreatorCampaignEconomics) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into CreatorCampaignEconomicsAdPerformance
-	err = newStrictDecoder(data).Decode(&dst.CreatorCampaignEconomicsAdPerformance)
-	if err == nil {
-		jsonCreatorCampaignEconomicsAdPerformance, _ := json.Marshal(dst.CreatorCampaignEconomicsAdPerformance)
-		if string(jsonCreatorCampaignEconomicsAdPerformance) == "{}" { // empty struct
-			dst.CreatorCampaignEconomicsAdPerformance = nil
-		} else {
-			if err = validator.Validate(dst.CreatorCampaignEconomicsAdPerformance); err != nil {
-				dst.CreatorCampaignEconomicsAdPerformance = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CreatorCampaignEconomicsAdPerformance, validator.Validate),
+		fitVariant(data, &dst.CreatorCampaignEconomicsCommission, validator.Validate),
+		fitVariant(data, &dst.CreatorCampaignEconomicsCpm, validator.Validate),
+		fitVariant(data, &dst.CreatorCampaignEconomicsPerPost, validator.Validate),
+		fitVariant(data, &dst.CreatorCampaignEconomicsPool, validator.Validate),
+		fitVariant(data, &dst.CreatorCampaignEconomicsRetainer, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.CreatorCampaignEconomicsAdPerformance = nil
 	}
-
-	// try to unmarshal data into CreatorCampaignEconomicsCommission
-	err = newStrictDecoder(data).Decode(&dst.CreatorCampaignEconomicsCommission)
-	if err == nil {
-		jsonCreatorCampaignEconomicsCommission, _ := json.Marshal(dst.CreatorCampaignEconomicsCommission)
-		if string(jsonCreatorCampaignEconomicsCommission) == "{}" { // empty struct
-			dst.CreatorCampaignEconomicsCommission = nil
-		} else {
-			if err = validator.Validate(dst.CreatorCampaignEconomicsCommission); err != nil {
-				dst.CreatorCampaignEconomicsCommission = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorCampaignEconomicsCommission = nil
 	}
-
-	// try to unmarshal data into CreatorCampaignEconomicsCpm
-	err = newStrictDecoder(data).Decode(&dst.CreatorCampaignEconomicsCpm)
-	if err == nil {
-		jsonCreatorCampaignEconomicsCpm, _ := json.Marshal(dst.CreatorCampaignEconomicsCpm)
-		if string(jsonCreatorCampaignEconomicsCpm) == "{}" { // empty struct
-			dst.CreatorCampaignEconomicsCpm = nil
-		} else {
-			if err = validator.Validate(dst.CreatorCampaignEconomicsCpm); err != nil {
-				dst.CreatorCampaignEconomicsCpm = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorCampaignEconomicsCpm = nil
 	}
-
-	// try to unmarshal data into CreatorCampaignEconomicsPerPost
-	err = newStrictDecoder(data).Decode(&dst.CreatorCampaignEconomicsPerPost)
-	if err == nil {
-		jsonCreatorCampaignEconomicsPerPost, _ := json.Marshal(dst.CreatorCampaignEconomicsPerPost)
-		if string(jsonCreatorCampaignEconomicsPerPost) == "{}" { // empty struct
-			dst.CreatorCampaignEconomicsPerPost = nil
-		} else {
-			if err = validator.Validate(dst.CreatorCampaignEconomicsPerPost); err != nil {
-				dst.CreatorCampaignEconomicsPerPost = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorCampaignEconomicsPerPost = nil
 	}
-
-	// try to unmarshal data into CreatorCampaignEconomicsPool
-	err = newStrictDecoder(data).Decode(&dst.CreatorCampaignEconomicsPool)
-	if err == nil {
-		jsonCreatorCampaignEconomicsPool, _ := json.Marshal(dst.CreatorCampaignEconomicsPool)
-		if string(jsonCreatorCampaignEconomicsPool) == "{}" { // empty struct
-			dst.CreatorCampaignEconomicsPool = nil
-		} else {
-			if err = validator.Validate(dst.CreatorCampaignEconomicsPool); err != nil {
-				dst.CreatorCampaignEconomicsPool = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorCampaignEconomicsPool = nil
 	}
-
-	// try to unmarshal data into CreatorCampaignEconomicsRetainer
-	err = newStrictDecoder(data).Decode(&dst.CreatorCampaignEconomicsRetainer)
-	if err == nil {
-		jsonCreatorCampaignEconomicsRetainer, _ := json.Marshal(dst.CreatorCampaignEconomicsRetainer)
-		if string(jsonCreatorCampaignEconomicsRetainer) == "{}" { // empty struct
-			dst.CreatorCampaignEconomicsRetainer = nil
-		} else {
-			if err = validator.Validate(dst.CreatorCampaignEconomicsRetainer); err != nil {
-				dst.CreatorCampaignEconomicsRetainer = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorCampaignEconomicsRetainer = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.CreatorCampaignEconomicsAdPerformance = nil
-		dst.CreatorCampaignEconomicsCommission = nil
-		dst.CreatorCampaignEconomicsCpm = nil
-		dst.CreatorCampaignEconomicsPerPost = nil
-		dst.CreatorCampaignEconomicsPool = nil
-		dst.CreatorCampaignEconomicsRetainer = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreatorCampaignEconomics)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreatorCampaignEconomics)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

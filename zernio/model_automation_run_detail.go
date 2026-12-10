@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type AutomationRunDetail struct {
 	Error      string             `json:"error"`
 	Steps      AutomationRunSteps `json:"steps"`
 	// Each step in order. Null where the run's store keeps no step by step record (runs on the automation engine keep where they are and how many steps they took).
-	Trace []AutomationRunDetailAllOfTrace `json:"trace"`
+	Trace                []AutomationRunDetailAllOfTrace `json:"trace"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationRunDetail AutomationRunDetail
@@ -358,6 +358,11 @@ func (o AutomationRunDetail) ToMap() (map[string]interface{}, error) {
 	if o.Trace != nil {
 		toSerialize["trace"] = o.Trace
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -395,15 +400,30 @@ func (o *AutomationRunDetail) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationRunDetail := _AutomationRunDetail{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationRunDetail)
+	err = json.Unmarshal(data, &varAutomationRunDetail)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationRunDetail(varAutomationRunDetail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "automationId")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "endedAt")
+		delete(additionalProperties, "exitReason")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "trace")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

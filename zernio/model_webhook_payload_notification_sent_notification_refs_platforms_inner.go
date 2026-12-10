@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WebhookPayloadNotificationSentNotificationRefsPlatformsI
 
 // WebhookPayloadNotificationSentNotificationRefsPlatformsInner struct for WebhookPayloadNotificationSentNotificationRefsPlatformsInner
 type WebhookPayloadNotificationSentNotificationRefsPlatformsInner struct {
-	Platform  string `json:"platform"`
-	AccountId string `json:"accountId"`
+	Platform             string `json:"platform"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadNotificationSentNotificationRefsPlatformsInner WebhookPayloadNotificationSentNotificationRefsPlatformsInner
@@ -107,6 +107,11 @@ func (o WebhookPayloadNotificationSentNotificationRefsPlatformsInner) ToMap() (m
 	toSerialize := map[string]interface{}{}
 	toSerialize["platform"] = o.Platform
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WebhookPayloadNotificationSentNotificationRefsPlatformsInner) Unmarshal
 
 	varWebhookPayloadNotificationSentNotificationRefsPlatformsInner := _WebhookPayloadNotificationSentNotificationRefsPlatformsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadNotificationSentNotificationRefsPlatformsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadNotificationSentNotificationRefsPlatformsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadNotificationSentNotificationRefsPlatformsInner(varWebhookPayloadNotificationSentNotificationRefsPlatformsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

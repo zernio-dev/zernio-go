@@ -23,10 +23,13 @@ type WebhookPayloadCommentCommentAuthorInstagramProfile struct {
 	// The commenter follows this account.
 	IsFollower NullableBool `json:"isFollower,omitempty"`
 	// This account follows the commenter.
-	IsFollowing   NullableBool  `json:"isFollowing,omitempty"`
-	FollowerCount NullableInt32 `json:"followerCount,omitempty"`
-	IsVerified    NullableBool  `json:"isVerified,omitempty"`
+	IsFollowing          NullableBool  `json:"isFollowing,omitempty"`
+	FollowerCount        NullableInt32 `json:"followerCount,omitempty"`
+	IsVerified           NullableBool  `json:"isVerified,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommentCommentAuthorInstagramProfile WebhookPayloadCommentCommentAuthorInstagramProfile
 
 // NewWebhookPayloadCommentCommentAuthorInstagramProfile instantiates a new WebhookPayloadCommentCommentAuthorInstagramProfile object
 // This constructor will assign default values to properties that have it defined,
@@ -239,7 +242,36 @@ func (o WebhookPayloadCommentCommentAuthorInstagramProfile) ToMap() (map[string]
 	if o.IsVerified.IsSet() {
 		toSerialize["isVerified"] = o.IsVerified.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommentCommentAuthorInstagramProfile) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommentCommentAuthorInstagramProfile := _WebhookPayloadCommentCommentAuthorInstagramProfile{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommentCommentAuthorInstagramProfile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommentCommentAuthorInstagramProfile(varWebhookPayloadCommentCommentAuthorInstagramProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "isFollower")
+		delete(additionalProperties, "isFollowing")
+		delete(additionalProperties, "followerCount")
+		delete(additionalProperties, "isVerified")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommentCommentAuthorInstagramProfile struct {

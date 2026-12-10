@@ -36,8 +36,11 @@ type ConnectedApp struct {
 	// Live tokens held by the client (an active session is typically one access plus one refresh token).
 	TokenCount *int32 `json:"tokenCount,omitempty"`
 	// The workspaces chosen when the app was authorized. Present only for accounts with workspaces enabled; empty for an app authorized before the choice existed.
-	Workspaces []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"workspaces,omitempty"`
+	Workspaces           []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"workspaces,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectedApp ConnectedApp
 
 // NewConnectedApp instantiates a new ConnectedApp object
 // This constructor will assign default values to properties that have it defined,
@@ -425,7 +428,41 @@ func (o ConnectedApp) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Workspaces) {
 		toSerialize["workspaces"] = o.Workspaces
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectedApp) UnmarshalJSON(data []byte) (err error) {
+	varConnectedApp := _ConnectedApp{}
+
+	err = json.Unmarshal(data, &varConnectedApp)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectedApp(varConnectedApp)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "clientId")
+		delete(additionalProperties, "clientName")
+		delete(additionalProperties, "logoUri")
+		delete(additionalProperties, "redirectHost")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "authorizedAt")
+		delete(additionalProperties, "lastUsedAt")
+		delete(additionalProperties, "tokenCount")
+		delete(additionalProperties, "workspaces")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectedApp struct {

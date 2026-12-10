@@ -20,11 +20,14 @@ var _ MappedNullable = &CreatorCampaignBranding{}
 
 // CreatorCampaignBranding Branding of the hosted join page, in the connect-link branding shape.
 type CreatorCampaignBranding struct {
-	BrandName    *string                `json:"brandName,omitempty"`
-	PrimaryColor *string                `json:"primaryColor,omitempty"`
-	LogoUrl      *string                `json:"logoUrl,omitempty"`
-	Theme        map[string]interface{} `json:"theme,omitempty"`
+	BrandName            *string                `json:"brandName,omitempty"`
+	PrimaryColor         *string                `json:"primaryColor,omitempty"`
+	LogoUrl              *string                `json:"logoUrl,omitempty"`
+	Theme                map[string]interface{} `json:"theme,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatorCampaignBranding CreatorCampaignBranding
 
 // NewCreatorCampaignBranding instantiates a new CreatorCampaignBranding object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CreatorCampaignBranding) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Theme) {
 		toSerialize["theme"] = o.Theme
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatorCampaignBranding) UnmarshalJSON(data []byte) (err error) {
+	varCreatorCampaignBranding := _CreatorCampaignBranding{}
+
+	err = json.Unmarshal(data, &varCreatorCampaignBranding)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatorCampaignBranding(varCreatorCampaignBranding)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "primaryColor")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "theme")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatorCampaignBranding struct {

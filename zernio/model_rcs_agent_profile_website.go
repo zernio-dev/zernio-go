@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &RcsAgentProfileWebsite{}
 
 // RcsAgentProfileWebsite struct for RcsAgentProfileWebsite
 type RcsAgentProfileWebsite struct {
-	Url   string `json:"url"`
-	Label string `json:"label"`
+	Url                  string `json:"url"`
+	Label                string `json:"label"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsAgentProfileWebsite RcsAgentProfileWebsite
@@ -107,6 +107,11 @@ func (o RcsAgentProfileWebsite) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["label"] = o.Label
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *RcsAgentProfileWebsite) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsAgentProfileWebsite := _RcsAgentProfileWebsite{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsAgentProfileWebsite)
+	err = json.Unmarshal(data, &varRcsAgentProfileWebsite)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsAgentProfileWebsite(varRcsAgentProfileWebsite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

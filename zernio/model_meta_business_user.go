@@ -25,8 +25,11 @@ type MetaBusinessUser struct {
 	Name  *string `json:"name,omitempty"`
 	Email *string `json:"email,omitempty"`
 	// Meta role in the portfolio, e.g. ADMIN or EMPLOYEE.
-	Role *string `json:"role,omitempty"`
+	Role                 *string `json:"role,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaBusinessUser MetaBusinessUser
 
 // NewMetaBusinessUser instantiates a new MetaBusinessUser object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o MetaBusinessUser) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Role) {
 		toSerialize["role"] = o.Role
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaBusinessUser) UnmarshalJSON(data []byte) (err error) {
+	varMetaBusinessUser := _MetaBusinessUser{}
+
+	err = json.Unmarshal(data, &varMetaBusinessUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaBusinessUser(varMetaBusinessUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "role")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaBusinessUser struct {

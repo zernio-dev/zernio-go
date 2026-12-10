@@ -20,10 +20,13 @@ var _ MappedNullable = &ListLocalServicesLeadConversations200Response{}
 
 // ListLocalServicesLeadConversations200Response struct for ListLocalServicesLeadConversations200Response
 type ListLocalServicesLeadConversations200Response struct {
-	CustomerId *string                                                  `json:"customerId,omitempty"`
-	Data       []ListLocalServicesLeadConversations200ResponseDataInner `json:"data,omitempty"`
-	Paging     *GetAdsSearchTerms200ResponsePaging                      `json:"paging,omitempty"`
+	CustomerId           *string                                                  `json:"customerId,omitempty"`
+	Data                 []ListLocalServicesLeadConversations200ResponseDataInner `json:"data,omitempty"`
+	Paging               *GetAdsSearchTerms200ResponsePaging                      `json:"paging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLocalServicesLeadConversations200Response ListLocalServicesLeadConversations200Response
 
 // NewListLocalServicesLeadConversations200Response instantiates a new ListLocalServicesLeadConversations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListLocalServicesLeadConversations200Response) ToMap() (map[string]inter
 	if !IsNil(o.Paging) {
 		toSerialize["paging"] = o.Paging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeadConversations200Response) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeadConversations200Response := _ListLocalServicesLeadConversations200Response{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeadConversations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeadConversations200Response(varListLocalServicesLeadConversations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeadConversations200Response struct {

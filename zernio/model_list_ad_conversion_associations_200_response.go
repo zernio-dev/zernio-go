@@ -20,9 +20,12 @@ var _ MappedNullable = &ListAdConversionAssociations200Response{}
 
 // ListAdConversionAssociations200Response struct for ListAdConversionAssociations200Response
 type ListAdConversionAssociations200Response struct {
-	Platform     *string                                                    `json:"platform,omitempty"`
-	Associations []ListAdConversionAssociations200ResponseAssociationsInner `json:"associations,omitempty"`
+	Platform             *string                                                    `json:"platform,omitempty"`
+	Associations         []ListAdConversionAssociations200ResponseAssociationsInner `json:"associations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdConversionAssociations200Response ListAdConversionAssociations200Response
 
 // NewListAdConversionAssociations200Response instantiates a new ListAdConversionAssociations200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListAdConversionAssociations200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.Associations) {
 		toSerialize["associations"] = o.Associations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdConversionAssociations200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdConversionAssociations200Response := _ListAdConversionAssociations200Response{}
+
+	err = json.Unmarshal(data, &varListAdConversionAssociations200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdConversionAssociations200Response(varListAdConversionAssociations200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "associations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdConversionAssociations200Response struct {

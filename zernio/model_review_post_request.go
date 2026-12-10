@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ReviewPostRequest struct {
 	// approve schedules the post; reject returns it to draft.
 	Decision string `json:"decision"`
 	// Optional note for the post author, for example what to change. Stored as metadata.review.comment.
-	Comment *string `json:"comment,omitempty"`
+	Comment              *string `json:"comment,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReviewPostRequest ReviewPostRequest
@@ -118,6 +118,11 @@ func (o ReviewPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Comment) {
 		toSerialize["comment"] = o.Comment
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *ReviewPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varReviewPostRequest := _ReviewPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReviewPostRequest)
+	err = json.Unmarshal(data, &varReviewPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReviewPostRequest(varReviewPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "decision")
+		delete(additionalProperties, "comment")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

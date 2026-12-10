@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type MetaDatasetAuditEventsInner struct {
 	MatchKeys    []MetaDatasetAuditEventsInnerMatchKeysInner   `json:"matchKeys"`
 	Diagnostics  []MetaDatasetAuditEventsInnerDiagnosticsInner `json:"diagnostics"`
 	// Per deduplication key, the share of browser and server copies carrying it and of browser copies Meta paired through it.
-	Dedup []MetaDatasetAuditEventsInnerDedupInner `json:"dedup"`
+	Dedup                []MetaDatasetAuditEventsInnerDedupInner `json:"dedup"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditEventsInner MetaDatasetAuditEventsInner
@@ -334,6 +334,11 @@ func (o MetaDatasetAuditEventsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["matchKeys"] = o.MatchKeys
 	toSerialize["diagnostics"] = o.Diagnostics
 	toSerialize["dedup"] = o.Dedup
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -370,15 +375,29 @@ func (o *MetaDatasetAuditEventsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaDatasetAuditEventsInner := _MetaDatasetAuditEventsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditEventsInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditEventsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditEventsInner(varMetaDatasetAuditEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "last7Days")
+		delete(additionalProperties, "last24Hours")
+		delete(additionalProperties, "lastSeenHour")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "serverSharePct")
+		delete(additionalProperties, "matchQuality")
+		delete(additionalProperties, "matchKeys")
+		delete(additionalProperties, "diagnostics")
+		delete(additionalProperties, "dedup")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type MetaInstagramIdentityRef struct {
 	// Instagram username; empty when Meta does not expose it.
 	Username string `json:"username"`
 	// Profile picture URL when available.
-	ProfilePictureUrl *string `json:"profilePictureUrl,omitempty"`
+	ProfilePictureUrl    *string `json:"profilePictureUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaInstagramIdentityRef MetaInstagramIdentityRef
@@ -146,6 +146,11 @@ func (o MetaInstagramIdentityRef) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfilePictureUrl) {
 		toSerialize["profilePictureUrl"] = o.ProfilePictureUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *MetaInstagramIdentityRef) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaInstagramIdentityRef := _MetaInstagramIdentityRef{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaInstagramIdentityRef)
+	err = json.Unmarshal(data, &varMetaInstagramIdentityRef)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaInstagramIdentityRef(varMetaInstagramIdentityRef)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "igUserId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profilePictureUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

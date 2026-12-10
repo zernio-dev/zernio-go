@@ -28,8 +28,11 @@ type ListInboxReviews200ResponseMeta struct {
 	// Connected accounts that were not queried: their platform does not support this feature, or the account is not enabled for it
 	AccountsSkipped []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
 	// Accounts whose listing hit the read budget with pages left: their reviews in data, and the Google Business Profile summary, are partial. Empty when every account was read in full.
-	TruncatedAccounts []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"truncatedAccounts,omitempty"`
+	TruncatedAccounts    []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"truncatedAccounts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200ResponseMeta ListInboxReviews200ResponseMeta
 
 // NewListInboxReviews200ResponseMeta instantiates a new ListInboxReviews200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o ListInboxReviews200ResponseMeta) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.TruncatedAccounts) {
 		toSerialize["truncatedAccounts"] = o.TruncatedAccounts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200ResponseMeta := _ListInboxReviews200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200ResponseMeta(varListInboxReviews200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountsQueried")
+		delete(additionalProperties, "accountsFailed")
+		delete(additionalProperties, "failedAccounts")
+		delete(additionalProperties, "lastUpdated")
+		delete(additionalProperties, "accountsSkipped")
+		delete(additionalProperties, "truncatedAccounts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200ResponseMeta struct {

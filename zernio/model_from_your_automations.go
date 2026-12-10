@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &FromYourAutomations{}
 
 // FromYourAutomations struct for FromYourAutomations
 type FromYourAutomations struct {
-	AutomationIds []string `json:"automationIds"`
+	AutomationIds        []string `json:"automationIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FromYourAutomations FromYourAutomations
@@ -80,6 +80,11 @@ func (o FromYourAutomations) MarshalJSON() ([]byte, error) {
 func (o FromYourAutomations) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["automationIds"] = o.AutomationIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *FromYourAutomations) UnmarshalJSON(data []byte) (err error) {
 
 	varFromYourAutomations := _FromYourAutomations{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFromYourAutomations)
+	err = json.Unmarshal(data, &varFromYourAutomations)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FromYourAutomations(varFromYourAutomations)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "automationIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

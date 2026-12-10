@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AddAdKeywordsRequestKeywordsInnerAnyOf{}
 
 // AddAdKeywordsRequestKeywordsInnerAnyOf struct for AddAdKeywordsRequestKeywordsInnerAnyOf
 type AddAdKeywordsRequestKeywordsInnerAnyOf struct {
-	Text      string  `json:"text"`
-	MatchType *string `json:"matchType,omitempty"`
+	Text                 string  `json:"text"`
+	MatchType            *string `json:"matchType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddAdKeywordsRequestKeywordsInnerAnyOf AddAdKeywordsRequestKeywordsInnerAnyOf
@@ -116,6 +116,11 @@ func (o AddAdKeywordsRequestKeywordsInnerAnyOf) ToMap() (map[string]interface{},
 	if !IsNil(o.MatchType) {
 		toSerialize["matchType"] = o.MatchType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *AddAdKeywordsRequestKeywordsInnerAnyOf) UnmarshalJSON(data []byte) (err
 
 	varAddAdKeywordsRequestKeywordsInnerAnyOf := _AddAdKeywordsRequestKeywordsInnerAnyOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddAdKeywordsRequestKeywordsInnerAnyOf)
+	err = json.Unmarshal(data, &varAddAdKeywordsRequestKeywordsInnerAnyOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddAdKeywordsRequestKeywordsInnerAnyOf(varAddAdKeywordsRequestKeywordsInnerAnyOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "matchType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type StartSmsRegistration200Response struct {
 	RegistrationId *string `json:"registrationId,omitempty"`
 	Status         *string `json:"status,omitempty"`
 	// True for sole-prop 10DLC: an OTP was texted to the brand's mobile; submit it via /verify-otp.
-	AwaitingOtp *bool `json:"awaitingOtp,omitempty"`
+	AwaitingOtp          *bool `json:"awaitingOtp,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StartSmsRegistration200Response StartSmsRegistration200Response
 
 // NewStartSmsRegistration200Response instantiates a new StartSmsRegistration200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o StartSmsRegistration200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.AwaitingOtp) {
 		toSerialize["awaitingOtp"] = o.AwaitingOtp
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StartSmsRegistration200Response) UnmarshalJSON(data []byte) (err error) {
+	varStartSmsRegistration200Response := _StartSmsRegistration200Response{}
+
+	err = json.Unmarshal(data, &varStartSmsRegistration200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StartSmsRegistration200Response(varStartSmsRegistration200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registrationId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "awaitingOtp")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStartSmsRegistration200Response struct {

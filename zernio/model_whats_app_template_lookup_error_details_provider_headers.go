@@ -23,7 +23,10 @@ type WhatsAppTemplateLookupErrorDetailsProviderHeaders struct {
 	RetryAfter            *string `json:"retry-after,omitempty"`
 	XAppUsage             *string `json:"x-app-usage,omitempty"`
 	XBusinessUseCaseUsage *string `json:"x-business-use-case-usage,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _WhatsAppTemplateLookupErrorDetailsProviderHeaders WhatsAppTemplateLookupErrorDetailsProviderHeaders
 
 // NewWhatsAppTemplateLookupErrorDetailsProviderHeaders instantiates a new WhatsAppTemplateLookupErrorDetailsProviderHeaders object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o WhatsAppTemplateLookupErrorDetailsProviderHeaders) ToMap() (map[string]i
 	if !IsNil(o.XBusinessUseCaseUsage) {
 		toSerialize["x-business-use-case-usage"] = o.XBusinessUseCaseUsage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppTemplateLookupErrorDetailsProviderHeaders) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppTemplateLookupErrorDetailsProviderHeaders := _WhatsAppTemplateLookupErrorDetailsProviderHeaders{}
+
+	err = json.Unmarshal(data, &varWhatsAppTemplateLookupErrorDetailsProviderHeaders)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppTemplateLookupErrorDetailsProviderHeaders(varWhatsAppTemplateLookupErrorDetailsProviderHeaders)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "retry-after")
+		delete(additionalProperties, "x-app-usage")
+		delete(additionalProperties, "x-business-use-case-usage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppTemplateLookupErrorDetailsProviderHeaders struct {

@@ -25,8 +25,11 @@ type ValidatePostLength200ResponsePlatformsValue struct {
 	// Maximum allowed characters
 	Limit *int32 `json:"limit,omitempty"`
 	// Whether the text is within the limit
-	Valid *bool `json:"valid,omitempty"`
+	Valid                *bool `json:"valid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePostLength200ResponsePlatformsValue ValidatePostLength200ResponsePlatformsValue
 
 // NewValidatePostLength200ResponsePlatformsValue instantiates a new ValidatePostLength200ResponsePlatformsValue object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ValidatePostLength200ResponsePlatformsValue) ToMap() (map[string]interfa
 	if !IsNil(o.Valid) {
 		toSerialize["valid"] = o.Valid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePostLength200ResponsePlatformsValue) UnmarshalJSON(data []byte) (err error) {
+	varValidatePostLength200ResponsePlatformsValue := _ValidatePostLength200ResponsePlatformsValue{}
+
+	err = json.Unmarshal(data, &varValidatePostLength200ResponsePlatformsValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePostLength200ResponsePlatformsValue(varValidatePostLength200ResponsePlatformsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "valid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePostLength200ResponsePlatformsValue struct {

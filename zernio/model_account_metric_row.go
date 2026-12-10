@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type AccountMetricRow struct {
 	// With groupBy=account.
 	Username NullableString `json:"username"`
 	// Each metric asked; null when no account in the row reports it or no follower snapshot exists in the period.
-	Metrics map[string]float32 `json:"metrics"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountMetricRow AccountMetricRow
@@ -229,6 +229,11 @@ func (o AccountMetricRow) ToMap() (map[string]interface{}, error) {
 	toSerialize["profileId"] = o.ProfileId.Get()
 	toSerialize["username"] = o.Username.Get()
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -261,15 +266,25 @@ func (o *AccountMetricRow) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountMetricRow := _AccountMetricRow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountMetricRow)
+	err = json.Unmarshal(data, &varAccountMetricRow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountMetricRow(varAccountMetricRow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

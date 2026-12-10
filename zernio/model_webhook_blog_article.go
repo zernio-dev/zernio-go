@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type WebhookBlogArticle struct {
 	// The time the article was scheduled for.
 	PublishDate time.Time `json:"publishDate"`
 	// When the platform published it. Null on `blog.article.failed`.
-	PublishedAt NullableTime `json:"publishedAt"`
+	PublishedAt          NullableTime `json:"publishedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookBlogArticle WebhookBlogArticle
@@ -279,6 +279,11 @@ func (o WebhookBlogArticle) ToMap() (map[string]interface{}, error) {
 	toSerialize["url"] = o.Url.Get()
 	toSerialize["publishDate"] = o.PublishDate
 	toSerialize["publishedAt"] = o.PublishedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -313,15 +318,27 @@ func (o *WebhookBlogArticle) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookBlogArticle := _WebhookBlogArticle{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookBlogArticle)
+	err = json.Unmarshal(data, &varWebhookBlogArticle)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookBlogArticle(varWebhookBlogArticle)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "blogId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "publishDate")
+		delete(additionalProperties, "publishedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &WebhookPayloadCampaignPayoutPayout{}
 // WebhookPayloadCampaignPayoutPayout struct for WebhookPayloadCampaignPayoutPayout
 type WebhookPayloadCampaignPayoutPayout struct {
 	// The participant's payable balance after this event.
-	PayableCents int32                                         `json:"payableCents"`
-	Settlement   *WebhookPayloadCampaignPayoutPayoutSettlement `json:"settlement,omitempty"`
-	Failure      *WebhookPayloadCampaignPayoutPayoutFailure    `json:"failure,omitempty"`
+	PayableCents         int32                                         `json:"payableCents"`
+	Settlement           *WebhookPayloadCampaignPayoutPayoutSettlement `json:"settlement,omitempty"`
+	Failure              *WebhookPayloadCampaignPayoutPayoutFailure    `json:"failure,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignPayoutPayout WebhookPayloadCampaignPayoutPayout
@@ -153,6 +153,11 @@ func (o WebhookPayloadCampaignPayoutPayout) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Failure) {
 		toSerialize["failure"] = o.Failure
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *WebhookPayloadCampaignPayoutPayout) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadCampaignPayoutPayout := _WebhookPayloadCampaignPayoutPayout{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignPayoutPayout)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignPayoutPayout)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignPayoutPayout(varWebhookPayloadCampaignPayoutPayout)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payableCents")
+		delete(additionalProperties, "settlement")
+		delete(additionalProperties, "failure")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

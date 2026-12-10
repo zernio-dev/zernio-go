@@ -21,9 +21,12 @@ var _ MappedNullable = &GetGoogleBusinessPerformance200ResponseMetricsValue{}
 // GetGoogleBusinessPerformance200ResponseMetricsValue struct for GetGoogleBusinessPerformance200ResponseMetricsValue
 type GetGoogleBusinessPerformance200ResponseMetricsValue struct {
 	// Sum of all daily values in the range
-	Total  *int32                                                           `json:"total,omitempty"`
-	Values []GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner `json:"values,omitempty"`
+	Total                *int32                                                           `json:"total,omitempty"`
+	Values               []GetGoogleBusinessPerformance200ResponseMetricsValueValuesInner `json:"values,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessPerformance200ResponseMetricsValue GetGoogleBusinessPerformance200ResponseMetricsValue
 
 // NewGetGoogleBusinessPerformance200ResponseMetricsValue instantiates a new GetGoogleBusinessPerformance200ResponseMetricsValue object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetGoogleBusinessPerformance200ResponseMetricsValue) ToMap() (map[string
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessPerformance200ResponseMetricsValue) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessPerformance200ResponseMetricsValue := _GetGoogleBusinessPerformance200ResponseMetricsValue{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessPerformance200ResponseMetricsValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessPerformance200ResponseMetricsValue(varGetGoogleBusinessPerformance200ResponseMetricsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessPerformance200ResponseMetricsValue struct {

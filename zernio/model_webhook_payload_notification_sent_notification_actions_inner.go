@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type WebhookPayloadNotificationSentNotificationActionsInner struct {
 	OperationId string `json:"operationId"`
 	Method      string `json:"method"`
 	// The request path.
-	Path string `json:"path"`
+	Path                 string `json:"path"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadNotificationSentNotificationActionsInner WebhookPayloadNotificationSentNotificationActionsInner
@@ -163,6 +163,11 @@ func (o WebhookPayloadNotificationSentNotificationActionsInner) ToMap() (map[str
 	toSerialize["operationId"] = o.OperationId
 	toSerialize["method"] = o.Method
 	toSerialize["path"] = o.Path
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *WebhookPayloadNotificationSentNotificationActionsInner) UnmarshalJSON(d
 
 	varWebhookPayloadNotificationSentNotificationActionsInner := _WebhookPayloadNotificationSentNotificationActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadNotificationSentNotificationActionsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadNotificationSentNotificationActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadNotificationSentNotificationActionsInner(varWebhookPayloadNotificationSentNotificationActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "operationId")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "path")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

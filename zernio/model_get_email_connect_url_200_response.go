@@ -21,9 +21,12 @@ var _ MappedNullable = &GetEmailConnectUrl200Response{}
 
 // GetEmailConnectUrl200Response struct for GetEmailConnectUrl200Response
 type GetEmailConnectUrl200Response struct {
-	AuthUrl   *string    `json:"authUrl,omitempty"`
-	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	AuthUrl              *string    `json:"authUrl,omitempty"`
+	ExpiresAt            *time.Time `json:"expiresAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEmailConnectUrl200Response GetEmailConnectUrl200Response
 
 // NewGetEmailConnectUrl200Response instantiates a new GetEmailConnectUrl200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetEmailConnectUrl200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expiresAt"] = o.ExpiresAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEmailConnectUrl200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetEmailConnectUrl200Response := _GetEmailConnectUrl200Response{}
+
+	err = json.Unmarshal(data, &varGetEmailConnectUrl200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEmailConnectUrl200Response(varGetEmailConnectUrl200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authUrl")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEmailConnectUrl200Response struct {

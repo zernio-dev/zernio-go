@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,6 +36,7 @@ type UpdateBidStrategyRequest struct {
 	TargetRoas *float32 `json:"targetRoas,omitempty"`
 	// Retargets a TARGET_IMPRESSION_SHARE strategy; location, percent and maxCpc are all written.
 	TargetImpressionShare *GoogleTargetImpressionShare `json:"targetImpressionShare,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _UpdateBidStrategyRequest UpdateBidStrategyRequest
@@ -377,6 +377,11 @@ func (o UpdateBidStrategyRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TargetImpressionShare) {
 		toSerialize["targetImpressionShare"] = o.TargetImpressionShare
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -404,15 +409,28 @@ func (o *UpdateBidStrategyRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateBidStrategyRequest := _UpdateBidStrategyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateBidStrategyRequest)
+	err = json.Unmarshal(data, &varUpdateBidStrategyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateBidStrategyRequest(varUpdateBidStrategyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "targetCpa")
+		delete(additionalProperties, "targetRoas")
+		delete(additionalProperties, "targetImpressionShare")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

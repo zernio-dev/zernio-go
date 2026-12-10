@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type ListCampaignResults200Response struct {
 	FromDate string `json:"fromDate"`
 	ToDate   string `json:"toDate"`
 	// The attribution model the results are counted under.
-	Model      string                                         `json:"model"`
-	Campaigns  []ListCampaignResults200ResponseCampaignsInner `json:"campaigns"`
-	NextCursor NullableString                                 `json:"nextCursor"`
+	Model                string                                         `json:"model"`
+	Campaigns            []ListCampaignResults200ResponseCampaignsInner `json:"campaigns"`
+	NextCursor           NullableString                                 `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignResults200Response ListCampaignResults200Response
@@ -191,6 +191,11 @@ func (o ListCampaignResults200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize["model"] = o.Model
 	toSerialize["campaigns"] = o.Campaigns
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -222,15 +227,24 @@ func (o *ListCampaignResults200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varListCampaignResults200Response := _ListCampaignResults200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignResults200Response)
+	err = json.Unmarshal(data, &varListCampaignResults200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignResults200Response(varListCampaignResults200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "model")
+		delete(additionalProperties, "campaigns")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

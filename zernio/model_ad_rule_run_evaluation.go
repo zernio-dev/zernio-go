@@ -33,10 +33,13 @@ type AdRuleRunEvaluation struct {
 	// The matched objects, at most 200. `matchedTotal` has the full count.
 	Matched []AdRuleObjectEvaluation `json:"matched,omitempty"`
 	// How many objects matched, including those past the 200 recorded. Absent on runs recorded before November 2026.
-	MatchedTotal *int32                            `json:"matchedTotal,omitempty"`
-	Actions      []AdRuleRunEvaluationActionsInner `json:"actions,omitempty"`
-	Notification *AdRuleRunEvaluationNotification  `json:"notification,omitempty"`
+	MatchedTotal         *int32                            `json:"matchedTotal,omitempty"`
+	Actions              []AdRuleRunEvaluationActionsInner `json:"actions,omitempty"`
+	Notification         *AdRuleRunEvaluationNotification  `json:"notification,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleRunEvaluation AdRuleRunEvaluation
 
 // NewAdRuleRunEvaluation instantiates a new AdRuleRunEvaluation object
 // This constructor will assign default values to properties that have it defined,
@@ -472,7 +475,43 @@ func (o AdRuleRunEvaluation) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Notification) {
 		toSerialize["notification"] = o.Notification
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleRunEvaluation) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleRunEvaluation := _AdRuleRunEvaluation{}
+
+	err = json.Unmarshal(data, &varAdRuleRunEvaluation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleRunEvaluation(varAdRuleRunEvaluation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "unreadObjects")
+		delete(additionalProperties, "rule")
+		delete(additionalProperties, "today")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "timezoneAssumed")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "hourlyThrough")
+		delete(additionalProperties, "matched")
+		delete(additionalProperties, "matchedTotal")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "notification")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleRunEvaluation struct {

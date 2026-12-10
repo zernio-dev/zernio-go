@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdateAdTrackingTagsRequestUrlTagsInner{}
 
 // UpdateAdTrackingTagsRequestUrlTagsInner struct for UpdateAdTrackingTagsRequestUrlTagsInner
 type UpdateAdTrackingTagsRequestUrlTagsInner struct {
-	Key   string `json:"key"`
-	Value string `json:"value"`
+	Key                  string `json:"key"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdTrackingTagsRequestUrlTagsInner UpdateAdTrackingTagsRequestUrlTagsInner
@@ -107,6 +107,11 @@ func (o UpdateAdTrackingTagsRequestUrlTagsInner) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["key"] = o.Key
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *UpdateAdTrackingTagsRequestUrlTagsInner) UnmarshalJSON(data []byte) (er
 
 	varUpdateAdTrackingTagsRequestUrlTagsInner := _UpdateAdTrackingTagsRequestUrlTagsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdTrackingTagsRequestUrlTagsInner)
+	err = json.Unmarshal(data, &varUpdateAdTrackingTagsRequestUrlTagsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdTrackingTagsRequestUrlTagsInner(varUpdateAdTrackingTagsRequestUrlTagsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type GetCommentAutomation200Response struct {
 	Success    *bool                                      `json:"success,omitempty"`
 	Automation *GetCommentAutomation200ResponseAutomation `json:"automation,omitempty"`
 	// The 20 most recent trigger logs.
-	Logs []CommentAutomationLog `json:"logs,omitempty"`
+	Logs                 []CommentAutomationLog `json:"logs,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCommentAutomation200Response GetCommentAutomation200Response
 
 // NewGetCommentAutomation200Response instantiates a new GetCommentAutomation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GetCommentAutomation200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Logs) {
 		toSerialize["logs"] = o.Logs
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCommentAutomation200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCommentAutomation200Response := _GetCommentAutomation200Response{}
+
+	err = json.Unmarshal(data, &varGetCommentAutomation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCommentAutomation200Response(varGetCommentAutomation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "automation")
+		delete(additionalProperties, "logs")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCommentAutomation200Response struct {

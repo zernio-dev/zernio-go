@@ -20,10 +20,13 @@ var _ MappedNullable = &WebhookPayloadManagedAdsReview{}
 
 // WebhookPayloadManagedAdsReview managed_ads.ad.review only.
 type WebhookPayloadManagedAdsReview struct {
-	Status   *string        `json:"status,omitempty"`
-	Reason   NullableString `json:"reason,omitempty"`
-	Revision *int32         `json:"revision,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Reason               NullableString `json:"reason,omitempty"`
+	Revision             *int32         `json:"revision,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadManagedAdsReview WebhookPayloadManagedAdsReview
 
 // NewWebhookPayloadManagedAdsReview instantiates a new WebhookPayloadManagedAdsReview object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o WebhookPayloadManagedAdsReview) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Revision) {
 		toSerialize["revision"] = o.Revision
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadManagedAdsReview) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadManagedAdsReview := _WebhookPayloadManagedAdsReview{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAdsReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadManagedAdsReview(varWebhookPayloadManagedAdsReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "revision")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadManagedAdsReview struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type ConnectTradeDeskAdsPartnerRequest struct {
 	// Optional state passthrough for the connect flow.
 	State *string `json:"state,omitempty"`
 	// Optional URL to redirect to after a successful connection, echoed back as redirectUrl.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectTradeDeskAdsPartnerRequest ConnectTradeDeskAdsPartnerRequest
@@ -285,6 +285,11 @@ func (o ConnectTradeDeskAdsPartnerRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -314,15 +319,26 @@ func (o *ConnectTradeDeskAdsPartnerRequest) UnmarshalJSON(data []byte) (err erro
 
 	varConnectTradeDeskAdsPartnerRequest := _ConnectTradeDeskAdsPartnerRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectTradeDeskAdsPartnerRequest)
+	err = json.Unmarshal(data, &varConnectTradeDeskAdsPartnerRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectTradeDeskAdsPartnerRequest(varConnectTradeDeskAdsPartnerRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "partnerId")
+		delete(additionalProperties, "apiToken")
+		delete(additionalProperties, "adAccountIds")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

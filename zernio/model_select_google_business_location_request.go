@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type SelectGoogleBusinessLocationRequest struct {
 	// Token from the OAuth callback redirect (pendingDataToken query param). Tokens and profile data are retrieved server-side from this token.
 	PendingDataToken string `json:"pendingDataToken"`
 	// Optional custom redirect URL to return to after selection
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectGoogleBusinessLocationRequest SelectGoogleBusinessLocationRequest
@@ -294,6 +294,11 @@ func (o SelectGoogleBusinessLocationRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -322,15 +327,26 @@ func (o *SelectGoogleBusinessLocationRequest) UnmarshalJSON(data []byte) (err er
 
 	varSelectGoogleBusinessLocationRequest := _SelectGoogleBusinessLocationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectGoogleBusinessLocationRequest)
+	err = json.Unmarshal(data, &varSelectGoogleBusinessLocationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectGoogleBusinessLocationRequest(varSelectGoogleBusinessLocationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "googleAccountId")
+		delete(additionalProperties, "pendingDataToken")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

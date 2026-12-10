@@ -23,8 +23,11 @@ type RemoveCustomConversionGoal200Response struct {
 	CustomerId *string `json:"customerId,omitempty"`
 	GoalId     *string `json:"goalId,omitempty"`
 	// Always true on success
-	Removed *bool `json:"removed,omitempty"`
+	Removed              *bool `json:"removed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveCustomConversionGoal200Response RemoveCustomConversionGoal200Response
 
 // NewRemoveCustomConversionGoal200Response instantiates a new RemoveCustomConversionGoal200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o RemoveCustomConversionGoal200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Removed) {
 		toSerialize["removed"] = o.Removed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveCustomConversionGoal200Response) UnmarshalJSON(data []byte) (err error) {
+	varRemoveCustomConversionGoal200Response := _RemoveCustomConversionGoal200Response{}
+
+	err = json.Unmarshal(data, &varRemoveCustomConversionGoal200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveCustomConversionGoal200Response(varRemoveCustomConversionGoal200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "goalId")
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveCustomConversionGoal200Response struct {

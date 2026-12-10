@@ -27,8 +27,11 @@ type GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction struct {
 	Since        *time.Time `json:"since,omitempty"`
 	LastFailedAt *time.Time `json:"lastFailedAt,omitempty"`
 	// True while POST /v1/posts refuses publish-now posts to this account with 422 `account_restricted` (24 hours after the last failure). Scheduled posts are always accepted.
-	BlocksPublishNow *bool `json:"blocksPublishNow,omitempty"`
+	BlocksPublishNow     *bool `json:"blocksPublishNow,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction
 
 // NewGetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction instantiates a new GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction) ToMap
 	if !IsNil(o.BlocksPublishNow) {
 		toSerialize["blocksPublishNow"] = o.BlocksPublishNow
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction) UnmarshalJSON(data []byte) (err error) {
+	varGetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction := _GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction{}
+
+	err = json.Unmarshal(data, &varGetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction(varGetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "since")
+		delete(additionalProperties, "lastFailedAt")
+		delete(additionalProperties, "blocksPublishNow")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAllAccountsHealth200ResponseAccountsInnerPublishingRestriction struct {

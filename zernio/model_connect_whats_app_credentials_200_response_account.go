@@ -32,8 +32,11 @@ type ConnectWhatsAppCredentials200ResponseAccount struct {
 	// Meta-verified business name for the phone number
 	VerifiedName *string `json:"verifiedName,omitempty"`
 	// Meta quality rating for the phone number (e.g. GREEN, YELLOW, RED, UNKNOWN)
-	QualityRating *string `json:"qualityRating,omitempty"`
+	QualityRating        *string `json:"qualityRating,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectWhatsAppCredentials200ResponseAccount ConnectWhatsAppCredentials200ResponseAccount
 
 // NewConnectWhatsAppCredentials200ResponseAccount instantiates a new ConnectWhatsAppCredentials200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o ConnectWhatsAppCredentials200ResponseAccount) ToMap() (map[string]interf
 	if !IsNil(o.QualityRating) {
 		toSerialize["qualityRating"] = o.QualityRating
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectWhatsAppCredentials200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varConnectWhatsAppCredentials200ResponseAccount := _ConnectWhatsAppCredentials200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varConnectWhatsAppCredentials200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectWhatsAppCredentials200ResponseAccount(varConnectWhatsAppCredentials200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "verifiedName")
+		delete(additionalProperties, "qualityRating")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectWhatsAppCredentials200ResponseAccount struct {

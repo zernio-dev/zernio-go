@@ -27,8 +27,11 @@ type QueueNextSlotResponse struct {
 	// Queue ID this slot belongs to
 	QueueId *string `json:"queueId,omitempty"`
 	// Queue name
-	QueueName *string `json:"queueName,omitempty"`
+	QueueName            *string `json:"queueName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueueNextSlotResponse QueueNextSlotResponse
 
 // NewQueueNextSlotResponse instantiates a new QueueNextSlotResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o QueueNextSlotResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.QueueName) {
 		toSerialize["queueName"] = o.QueueName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueueNextSlotResponse) UnmarshalJSON(data []byte) (err error) {
+	varQueueNextSlotResponse := _QueueNextSlotResponse{}
+
+	err = json.Unmarshal(data, &varQueueNextSlotResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueueNextSlotResponse(varQueueNextSlotResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "nextSlot")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "queueId")
+		delete(additionalProperties, "queueName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueueNextSlotResponse struct {

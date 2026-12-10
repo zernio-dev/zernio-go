@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -48,7 +47,8 @@ type CampaignSample struct {
 	// When a post is due: the approval plus the campaign's `sampleContentDueDays`. Null unless approved or shipped.
 	ContentDueAt NullableTime `json:"contentDueAt"`
 	// True past `contentDueAt` when the creator submitted no post since the approval.
-	ContentOwed bool `json:"contentOwed"`
+	ContentOwed          bool `json:"contentOwed"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSample CampaignSample
@@ -618,6 +618,11 @@ func (o CampaignSample) ToMap() (map[string]interface{}, error) {
 	toSerialize["requestedAt"] = o.RequestedAt
 	toSerialize["contentDueAt"] = o.ContentDueAt.Get()
 	toSerialize["contentOwed"] = o.ContentOwed
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -664,15 +669,39 @@ func (o *CampaignSample) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSample := _CampaignSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSample)
+	err = json.Unmarshal(data, &varCampaignSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSample(varCampaignSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "productTitle")
+		delete(additionalProperties, "variantTitle")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "discountCode")
+		delete(additionalProperties, "trackingUrl")
+		delete(additionalProperties, "approvedAt")
+		delete(additionalProperties, "shippedAt")
+		delete(additionalProperties, "requestedAt")
+		delete(additionalProperties, "contentDueAt")
+		delete(additionalProperties, "contentOwed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

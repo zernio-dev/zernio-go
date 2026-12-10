@@ -21,9 +21,12 @@ var _ MappedNullable = &RequestCampaignDraftRevisionRequest{}
 // RequestCampaignDraftRevisionRequest struct for RequestCampaignDraftRevisionRequest
 type RequestCampaignDraftRevisionRequest struct {
 	// What to change overall. Stored as `reviewNote`.
-	Note     *string                                            `json:"note,omitempty"`
-	Comments []RequestCampaignDraftRevisionRequestCommentsInner `json:"comments,omitempty"`
+	Note                 *string                                            `json:"note,omitempty"`
+	Comments             []RequestCampaignDraftRevisionRequestCommentsInner `json:"comments,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RequestCampaignDraftRevisionRequest RequestCampaignDraftRevisionRequest
 
 // NewRequestCampaignDraftRevisionRequest instantiates a new RequestCampaignDraftRevisionRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o RequestCampaignDraftRevisionRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Comments) {
 		toSerialize["comments"] = o.Comments
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RequestCampaignDraftRevisionRequest) UnmarshalJSON(data []byte) (err error) {
+	varRequestCampaignDraftRevisionRequest := _RequestCampaignDraftRevisionRequest{}
+
+	err = json.Unmarshal(data, &varRequestCampaignDraftRevisionRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RequestCampaignDraftRevisionRequest(varRequestCampaignDraftRevisionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "comments")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRequestCampaignDraftRevisionRequest struct {

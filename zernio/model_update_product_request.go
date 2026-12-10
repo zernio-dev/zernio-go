@@ -33,8 +33,11 @@ type UpdateProductRequest struct {
 	Status *string                      `json:"status,omitempty"`
 	Seo    *CreateBlogArticleRequestSeo `json:"seo,omitempty"`
 	// Price changes per variant. Only the listed variants change.
-	Variants []UpdateProductRequestVariantsInner `json:"variants,omitempty"`
+	Variants             []UpdateProductRequestVariantsInner `json:"variants,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateProductRequest UpdateProductRequest
 
 // NewUpdateProductRequest instantiates a new UpdateProductRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -378,7 +381,41 @@ func (o UpdateProductRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Variants) {
 		toSerialize["variants"] = o.Variants
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateProductRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateProductRequest := _UpdateProductRequest{}
+
+	err = json.Unmarshal(data, &varUpdateProductRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateProductRequest(varUpdateProductRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "vendor")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "variants")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateProductRequest struct {

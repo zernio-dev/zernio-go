@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ForwardingRuleValueCondition{}
 
 // ForwardingRuleValueCondition Forward only events whose value is greater than (`gt`), less than (`lt`) or equal to (`eq`) `amount`. An event without a value counts as 0. Checked on the value as received, before `valueOverride`.
 type ForwardingRuleValueCondition struct {
-	Operator string  `json:"operator"`
-	Amount   float32 `json:"amount"`
+	Operator             string  `json:"operator"`
+	Amount               float32 `json:"amount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ForwardingRuleValueCondition ForwardingRuleValueCondition
@@ -107,6 +107,11 @@ func (o ForwardingRuleValueCondition) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["operator"] = o.Operator
 	toSerialize["amount"] = o.Amount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ForwardingRuleValueCondition) UnmarshalJSON(data []byte) (err error) {
 
 	varForwardingRuleValueCondition := _ForwardingRuleValueCondition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varForwardingRuleValueCondition)
+	err = json.Unmarshal(data, &varForwardingRuleValueCondition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ForwardingRuleValueCondition(varForwardingRuleValueCondition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "operator")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -28,8 +28,11 @@ type WebhookPayloadMessageDeliveryStatusError struct {
 	// Link to the platform's documentation for `code`, when the platform sent one.
 	Href *string `json:"href,omitempty"`
 	// Plain-language translation of `code` (e.g. for 131026, that the recipient has likely opted out of marketing messages while utility templates are unaffected, or for 131031, that Meta restricted the WhatsApp Business Account). Null for unmapped codes; fall back to title/message.
-	Explanation NullableString `json:"explanation,omitempty"`
+	Explanation          NullableString `json:"explanation,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageDeliveryStatusError WebhookPayloadMessageDeliveryStatusError
 
 // NewWebhookPayloadMessageDeliveryStatusError instantiates a new WebhookPayloadMessageDeliveryStatusError object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o WebhookPayloadMessageDeliveryStatusError) ToMap() (map[string]interface{
 	if o.Explanation.IsSet() {
 		toSerialize["explanation"] = o.Explanation.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageDeliveryStatusError) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageDeliveryStatusError := _WebhookPayloadMessageDeliveryStatusError{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageDeliveryStatusError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageDeliveryStatusError(varWebhookPayloadMessageDeliveryStatusError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "href")
+		delete(additionalProperties, "explanation")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageDeliveryStatusError struct {

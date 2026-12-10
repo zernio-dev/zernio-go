@@ -20,10 +20,13 @@ var _ MappedNullable = &CreateLeadForm200Response{}
 
 // CreateLeadForm200Response struct for CreateLeadForm200Response
 type CreateLeadForm200Response struct {
-	Status *string                                                `json:"status,omitempty"`
-	Form   *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"form,omitempty"`
-	Meta   *LeadFormMeta                                          `json:"meta,omitempty"`
+	Status               *string                                                `json:"status,omitempty"`
+	Form                 *ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"form,omitempty"`
+	Meta                 *LeadFormMeta                                          `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateLeadForm200Response CreateLeadForm200Response
 
 // NewCreateLeadForm200Response instantiates a new CreateLeadForm200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreateLeadForm200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateLeadForm200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateLeadForm200Response := _CreateLeadForm200Response{}
+
+	err = json.Unmarshal(data, &varCreateLeadForm200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateLeadForm200Response(varCreateLeadForm200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "form")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateLeadForm200Response struct {

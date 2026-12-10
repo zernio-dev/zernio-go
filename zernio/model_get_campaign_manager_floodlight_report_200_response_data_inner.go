@@ -27,8 +27,11 @@ type GetCampaignManagerFloodlightReport200ResponseDataInner struct {
 	ClickThroughConversions *float32 `json:"clickThroughConversions,omitempty"`
 	ViewThroughConversions  *float32 `json:"viewThroughConversions,omitempty"`
 	// Total Floodlight revenue, in the advertiser's currency.
-	Revenue *float32 `json:"revenue,omitempty"`
+	Revenue              *float32 `json:"revenue,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignManagerFloodlightReport200ResponseDataInner GetCampaignManagerFloodlightReport200ResponseDataInner
 
 // NewGetCampaignManagerFloodlightReport200ResponseDataInner instantiates a new GetCampaignManagerFloodlightReport200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o GetCampaignManagerFloodlightReport200ResponseDataInner) ToMap() (map[str
 	if !IsNil(o.Revenue) {
 		toSerialize["revenue"] = o.Revenue
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignManagerFloodlightReport200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignManagerFloodlightReport200ResponseDataInner := _GetCampaignManagerFloodlightReport200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignManagerFloodlightReport200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignManagerFloodlightReport200ResponseDataInner(varGetCampaignManagerFloodlightReport200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "activityId")
+		delete(additionalProperties, "activityName")
+		delete(additionalProperties, "totalConversions")
+		delete(additionalProperties, "clickThroughConversions")
+		delete(additionalProperties, "viewThroughConversions")
+		delete(additionalProperties, "revenue")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignManagerFloodlightReport200ResponseDataInner struct {

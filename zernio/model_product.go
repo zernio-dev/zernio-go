@@ -44,11 +44,14 @@ type Product struct {
 	Seo            *ProductSeo      `json:"seo,omitempty"`
 	TotalInventory NullableInt32    `json:"totalInventory,omitempty"`
 	// Public storefront URL; null while the product is not published to the online store.
-	OnlineStoreUrl NullableString `json:"onlineStoreUrl,omitempty"`
-	CreatedAt      NullableTime   `json:"createdAt,omitempty"`
-	UpdatedAt      NullableTime   `json:"updatedAt,omitempty"`
-	PublishedAt    NullableTime   `json:"publishedAt,omitempty"`
+	OnlineStoreUrl       NullableString `json:"onlineStoreUrl,omitempty"`
+	CreatedAt            NullableTime   `json:"createdAt,omitempty"`
+	UpdatedAt            NullableTime   `json:"updatedAt,omitempty"`
+	PublishedAt          NullableTime   `json:"publishedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Product Product
 
 // NewProduct instantiates a new Product object
 // This constructor will assign default values to properties that have it defined,
@@ -841,7 +844,51 @@ func (o Product) ToMap() (map[string]interface{}, error) {
 	if o.PublishedAt.IsSet() {
 		toSerialize["publishedAt"] = o.PublishedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Product) UnmarshalJSON(data []byte) (err error) {
+	varProduct := _Product{}
+
+	err = json.Unmarshal(data, &varProduct)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Product(varProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "vendor")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "featuredImage")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "variants")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "totalInventory")
+		delete(additionalProperties, "onlineStoreUrl")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "publishedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProduct struct {

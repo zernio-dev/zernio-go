@@ -23,8 +23,11 @@ type GetTikTokCreatorInfo200ResponsePrivacyLevelsInner struct {
 	// Privacy level value to use when creating posts (e.g. PUBLIC_TO_EVERYONE, MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY)
 	Value *string `json:"value,omitempty"`
 	// Human-readable label
-	Label *string `json:"label,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200ResponsePrivacyLevelsInner GetTikTokCreatorInfo200ResponsePrivacyLevelsInner
 
 // NewGetTikTokCreatorInfo200ResponsePrivacyLevelsInner instantiates a new GetTikTokCreatorInfo200ResponsePrivacyLevelsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetTikTokCreatorInfo200ResponsePrivacyLevelsInner) ToMap() (map[string]i
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200ResponsePrivacyLevelsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200ResponsePrivacyLevelsInner := _GetTikTokCreatorInfo200ResponsePrivacyLevelsInner{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200ResponsePrivacyLevelsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200ResponsePrivacyLevelsInner(varGetTikTokCreatorInfo200ResponsePrivacyLevelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200ResponsePrivacyLevelsInner struct {

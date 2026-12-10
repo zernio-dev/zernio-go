@@ -87,7 +87,10 @@ type TargetingSpec struct {
 	ConversationKeywords []string `json:"conversationKeywords,omitempty"`
 	// Reddit only (400 elsewhere). Conversation keywords to keep the ad away from.
 	ExcludedConversationKeywords []string `json:"excludedConversationKeywords,omitempty"`
+	AdditionalProperties         map[string]interface{}
 }
+
+type _TargetingSpec TargetingSpec
 
 // NewTargetingSpec instantiates a new TargetingSpec object
 // This constructor will assign default values to properties that have it defined,
@@ -1306,7 +1309,66 @@ func (o TargetingSpec) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExcludedConversationKeywords) {
 		toSerialize["excludedConversationKeywords"] = o.ExcludedConversationKeywords
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TargetingSpec) UnmarshalJSON(data []byte) (err error) {
+	varTargetingSpec := _TargetingSpec{}
+
+	err = json.Unmarshal(data, &varTargetingSpec)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TargetingSpec(varTargetingSpec)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "userOs")
+		delete(additionalProperties, "userDevice")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "countryGroups")
+		delete(additionalProperties, "places")
+		delete(additionalProperties, "neighborhoods")
+		delete(additionalProperties, "customLocations")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "incomeTier")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "behaviors")
+		delete(additionalProperties, "workPositions")
+		delete(additionalProperties, "workEmployers")
+		delete(additionalProperties, "workIndustries")
+		delete(additionalProperties, "industries")
+		delete(additionalProperties, "companySizes")
+		delete(additionalProperties, "seniorities")
+		delete(additionalProperties, "jobFunctions")
+		delete(additionalProperties, "jobTitles")
+		delete(additionalProperties, "skills")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "communities")
+		delete(additionalProperties, "excludedCommunities")
+		delete(additionalProperties, "conversationKeywords")
+		delete(additionalProperties, "excludedConversationKeywords")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTargetingSpec struct {

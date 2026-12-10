@@ -29,8 +29,11 @@ type TelegramPlatformData struct {
 	// Protect message content from forwarding and saving
 	ProtectContent *bool `json:"protectContent,omitempty"`
 	// Forum topic (message thread) id to post into, in a supergroup with topics.
-	MessageThreadId *int32 `json:"messageThreadId,omitempty"`
+	MessageThreadId      *int32 `json:"messageThreadId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TelegramPlatformData TelegramPlatformData
 
 // NewTelegramPlatformData instantiates a new TelegramPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o TelegramPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MessageThreadId) {
 		toSerialize["messageThreadId"] = o.MessageThreadId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TelegramPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varTelegramPlatformData := _TelegramPlatformData{}
+
+	err = json.Unmarshal(data, &varTelegramPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TelegramPlatformData(varTelegramPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "parseMode")
+		delete(additionalProperties, "disableWebPagePreview")
+		delete(additionalProperties, "disableNotification")
+		delete(additionalProperties, "protectContent")
+		delete(additionalProperties, "messageThreadId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTelegramPlatformData struct {

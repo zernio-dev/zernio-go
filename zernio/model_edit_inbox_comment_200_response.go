@@ -20,10 +20,13 @@ var _ MappedNullable = &EditInboxComment200Response{}
 
 // EditInboxComment200Response struct for EditInboxComment200Response
 type EditInboxComment200Response struct {
-	Status    *string `json:"status,omitempty"`
-	CommentId *string `json:"commentId,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	CommentId            *string `json:"commentId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditInboxComment200Response EditInboxComment200Response
 
 // NewEditInboxComment200Response instantiates a new EditInboxComment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o EditInboxComment200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditInboxComment200Response) UnmarshalJSON(data []byte) (err error) {
+	varEditInboxComment200Response := _EditInboxComment200Response{}
+
+	err = json.Unmarshal(data, &varEditInboxComment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditInboxComment200Response(varEditInboxComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditInboxComment200Response struct {

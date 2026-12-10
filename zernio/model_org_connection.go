@@ -21,20 +21,23 @@ var _ MappedNullable = &OrgConnection{}
 
 // OrgConnection A Google Workspace domain or Microsoft 365 tenant whose administrator granted Zernio access to its mailboxes once.
 type OrgConnection struct {
-	Id            *string             `json:"id,omitempty"`
-	Provider      *string             `json:"provider,omitempty"`
-	Status        *string             `json:"status,omitempty"`
-	ProfileId     *string             `json:"profileId,omitempty"`
-	Areas         []string            `json:"areas,omitempty"`
-	Domain        NullableString      `json:"domain,omitempty"`
-	TenantId      NullableString      `json:"tenantId,omitempty"`
-	AdminEmail    NullableString      `json:"adminEmail,omitempty"`
-	AllowedEmails []string            `json:"allowedEmails,omitempty"`
-	LastError     NullableString      `json:"lastError,omitempty"`
-	VerifiedAt    NullableTime        `json:"verifiedAt,omitempty"`
-	CreatedAt     *time.Time          `json:"createdAt,omitempty"`
-	Setup         *OrgConnectionSetup `json:"setup,omitempty"`
+	Id                   *string             `json:"id,omitempty"`
+	Provider             *string             `json:"provider,omitempty"`
+	Status               *string             `json:"status,omitempty"`
+	ProfileId            *string             `json:"profileId,omitempty"`
+	Areas                []string            `json:"areas,omitempty"`
+	Domain               NullableString      `json:"domain,omitempty"`
+	TenantId             NullableString      `json:"tenantId,omitempty"`
+	AdminEmail           NullableString      `json:"adminEmail,omitempty"`
+	AllowedEmails        []string            `json:"allowedEmails,omitempty"`
+	LastError            NullableString      `json:"lastError,omitempty"`
+	VerifiedAt           NullableTime        `json:"verifiedAt,omitempty"`
+	CreatedAt            *time.Time          `json:"createdAt,omitempty"`
+	Setup                *OrgConnectionSetup `json:"setup,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OrgConnection OrgConnection
 
 // NewOrgConnection instantiates a new OrgConnection object
 // This constructor will assign default values to properties that have it defined,
@@ -574,7 +577,45 @@ func (o OrgConnection) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Setup) {
 		toSerialize["setup"] = o.Setup
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OrgConnection) UnmarshalJSON(data []byte) (err error) {
+	varOrgConnection := _OrgConnection{}
+
+	err = json.Unmarshal(data, &varOrgConnection)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OrgConnection(varOrgConnection)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "areas")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "tenantId")
+		delete(additionalProperties, "adminEmail")
+		delete(additionalProperties, "allowedEmails")
+		delete(additionalProperties, "lastError")
+		delete(additionalProperties, "verifiedAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "setup")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOrgConnection struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets{}
 
 // AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets struct for AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets
 type AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets struct {
-	Type  string `json:"type"`
-	Value string `json:"value"`
+	Type                 string `json:"type"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets
@@ -107,6 +107,11 @@ func (o AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets) ToMap() (map[str
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets) UnmarshalJSON(d
 
 	varAmazonSponsoredBrandsAdDataAllOfNegativeProductTargets := _AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsAdDataAllOfNegativeProductTargets)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsAdDataAllOfNegativeProductTargets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets(varAmazonSponsoredBrandsAdDataAllOfNegativeProductTargets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

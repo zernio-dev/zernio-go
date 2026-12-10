@@ -22,7 +22,10 @@ var _ MappedNullable = &GetTikTokDemographics412ResponseScopeStatus{}
 type GetTikTokDemographics412ResponseScopeStatus struct {
 	RequiresReauthorization *bool `json:"requiresReauthorization,omitempty"`
 	HasInsightsScope        *bool `json:"hasInsightsScope,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _GetTikTokDemographics412ResponseScopeStatus GetTikTokDemographics412ResponseScopeStatus
 
 // NewGetTikTokDemographics412ResponseScopeStatus instantiates a new GetTikTokDemographics412ResponseScopeStatus object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetTikTokDemographics412ResponseScopeStatus) ToMap() (map[string]interfa
 	if !IsNil(o.HasInsightsScope) {
 		toSerialize["hasInsightsScope"] = o.HasInsightsScope
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokDemographics412ResponseScopeStatus) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokDemographics412ResponseScopeStatus := _GetTikTokDemographics412ResponseScopeStatus{}
+
+	err = json.Unmarshal(data, &varGetTikTokDemographics412ResponseScopeStatus)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokDemographics412ResponseScopeStatus(varGetTikTokDemographics412ResponseScopeStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requiresReauthorization")
+		delete(additionalProperties, "hasInsightsScope")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokDemographics412ResponseScopeStatus struct {

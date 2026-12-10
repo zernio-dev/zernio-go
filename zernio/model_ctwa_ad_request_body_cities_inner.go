@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CtwaAdRequestBodyCitiesInner{}
 
 // CtwaAdRequestBodyCitiesInner struct for CtwaAdRequestBodyCitiesInner
 type CtwaAdRequestBodyCitiesInner struct {
-	Key          string   `json:"key"`
-	Radius       *float32 `json:"radius,omitempty"`
-	DistanceUnit *string  `json:"distance_unit,omitempty"`
+	Key                  string   `json:"key"`
+	Radius               *float32 `json:"radius,omitempty"`
+	DistanceUnit         *string  `json:"distance_unit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaAdRequestBodyCitiesInner CtwaAdRequestBodyCitiesInner
@@ -152,6 +152,11 @@ func (o CtwaAdRequestBodyCitiesInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DistanceUnit) {
 		toSerialize["distance_unit"] = o.DistanceUnit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *CtwaAdRequestBodyCitiesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varCtwaAdRequestBodyCitiesInner := _CtwaAdRequestBodyCitiesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBodyCitiesInner)
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyCitiesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBodyCitiesInner(varCtwaAdRequestBodyCitiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "radius")
+		delete(additionalProperties, "distance_unit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

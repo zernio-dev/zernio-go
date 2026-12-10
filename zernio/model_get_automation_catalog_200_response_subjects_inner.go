@@ -23,10 +23,13 @@ type GetAutomationCatalog200ResponseSubjectsInner struct {
 	Each      *string  `json:"each,omitempty"`
 	Platforms []string `json:"platforms,omitempty"`
 	// The only baselines a condition on this subject may compare with, when it is restricted (keyword and search-term rules compare with their campaign).
-	CompareTo []string                                                   `json:"compareTo,omitempty"`
-	Metrics   []GetAutomationCatalog200ResponseSubjectsInnerMetricsInner `json:"metrics,omitempty"`
-	Steps     []GetAutomationCatalog200ResponseSubjectsInnerStepsInner   `json:"steps,omitempty"`
+	CompareTo            []string                                                   `json:"compareTo,omitempty"`
+	Metrics              []GetAutomationCatalog200ResponseSubjectsInnerMetricsInner `json:"metrics,omitempty"`
+	Steps                []GetAutomationCatalog200ResponseSubjectsInnerStepsInner   `json:"steps,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAutomationCatalog200ResponseSubjectsInner GetAutomationCatalog200ResponseSubjectsInner
 
 // NewGetAutomationCatalog200ResponseSubjectsInner instantiates a new GetAutomationCatalog200ResponseSubjectsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetAutomationCatalog200ResponseSubjectsInner) ToMap() (map[string]interf
 	if !IsNil(o.Steps) {
 		toSerialize["steps"] = o.Steps
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAutomationCatalog200ResponseSubjectsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAutomationCatalog200ResponseSubjectsInner := _GetAutomationCatalog200ResponseSubjectsInner{}
+
+	err = json.Unmarshal(data, &varGetAutomationCatalog200ResponseSubjectsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAutomationCatalog200ResponseSubjectsInner(varGetAutomationCatalog200ResponseSubjectsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "each")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "compareTo")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "steps")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAutomationCatalog200ResponseSubjectsInner struct {

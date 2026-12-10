@@ -24,8 +24,11 @@ type StagedAdChangeError struct {
 	Code    *string        `json:"code,omitempty"`
 	Message NullableString `json:"message,omitempty"`
 	// Only on a failed change. What the write reported: the objects a failed create had already made, the fields an update had written (`appliedFields`), or the result of each item of a list write that failed in part.
-	Details map[string]interface{} `json:"details,omitempty"`
+	Details              map[string]interface{} `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StagedAdChangeError StagedAdChangeError
 
 // NewStagedAdChangeError instantiates a new StagedAdChangeError object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o StagedAdChangeError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StagedAdChangeError) UnmarshalJSON(data []byte) (err error) {
+	varStagedAdChangeError := _StagedAdChangeError{}
+
+	err = json.Unmarshal(data, &varStagedAdChangeError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StagedAdChangeError(varStagedAdChangeError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStagedAdChangeError struct {

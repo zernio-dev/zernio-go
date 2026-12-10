@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type PostAuthenticity struct {
 	Version    string    `json:"version"`
 	ComputedAt time.Time `json:"computedAt"`
 	// Number of samples the score was computed from
-	SampleCount int32 `json:"sampleCount"`
+	SampleCount          int32 `json:"sampleCount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostAuthenticity PostAuthenticity
@@ -249,6 +249,11 @@ func (o PostAuthenticity) ToMap() (map[string]interface{}, error) {
 	toSerialize["version"] = o.Version
 	toSerialize["computedAt"] = o.ComputedAt
 	toSerialize["sampleCount"] = o.SampleCount
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -282,15 +287,26 @@ func (o *PostAuthenticity) UnmarshalJSON(data []byte) (err error) {
 
 	varPostAuthenticity := _PostAuthenticity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostAuthenticity)
+	err = json.Unmarshal(data, &varPostAuthenticity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostAuthenticity(varPostAuthenticity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "reasons")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "computedAt")
+		delete(additionalProperties, "sampleCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

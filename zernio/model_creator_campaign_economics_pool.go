@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CreatorCampaignEconomicsPool struct {
 	BudgetCents       int32  `json:"budgetCents"`
 	MinViewsToQualify int32  `json:"minViewsToQualify"`
 	// Count only organic views: views from ads the creator ran do not earn. Every campaign platform must be YouTube or X, which report ad views per post, or the request answers 400. A post earns nothing until its ad views were first read.
-	OrganicViewsOnly *bool `json:"organicViewsOnly,omitempty"`
+	OrganicViewsOnly     *bool `json:"organicViewsOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignEconomicsPool CreatorCampaignEconomicsPool
@@ -175,6 +175,11 @@ func (o CreatorCampaignEconomicsPool) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OrganicViewsOnly) {
 		toSerialize["organicViewsOnly"] = o.OrganicViewsOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -204,15 +209,23 @@ func (o *CreatorCampaignEconomicsPool) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignEconomicsPool := _CreatorCampaignEconomicsPool{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignEconomicsPool)
+	err = json.Unmarshal(data, &varCreatorCampaignEconomicsPool)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignEconomicsPool(varCreatorCampaignEconomicsPool)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "budgetCents")
+		delete(additionalProperties, "minViewsToQualify")
+		delete(additionalProperties, "organicViewsOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

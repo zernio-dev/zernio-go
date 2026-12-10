@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -70,6 +69,7 @@ type CreateAdCampaignRequest struct {
 	TargetImpressionShare *GoogleTargetImpressionShare `json:"targetImpressionShare,omitempty"`
 	ManualCpc             *GoogleManualCpc             `json:"manualCpc,omitempty"`
 	NetworkSettings       *GoogleNetworkSettings       `json:"networkSettings,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreateAdCampaignRequest CreateAdCampaignRequest
@@ -1014,6 +1014,11 @@ func (o CreateAdCampaignRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NetworkSettings) {
 		toSerialize["networkSettings"] = o.NetworkSettings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1044,15 +1049,46 @@ func (o *CreateAdCampaignRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdCampaignRequest := _CreateAdCampaignRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCampaignRequest)
+	err = json.Unmarshal(data, &varCreateAdCampaignRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCampaignRequest(varCreateAdCampaignRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "isSkadnetworkAttribution")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "buyingType")
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "platformSpecificData")
+		delete(additionalProperties, "locationTargetingType")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "portfolioBidStrategyId")
+		delete(additionalProperties, "targetImpressionShare")
+		delete(additionalProperties, "manualCpc")
+		delete(additionalProperties, "networkSettings")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

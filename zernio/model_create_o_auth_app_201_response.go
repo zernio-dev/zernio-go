@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateOAuthApp201Response{}
 
 // CreateOAuthApp201Response struct for CreateOAuthApp201Response
 type CreateOAuthApp201Response struct {
-	App OAuthApp `json:"app"`
+	App                  OAuthApp `json:"app"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateOAuthApp201Response CreateOAuthApp201Response
@@ -80,6 +80,11 @@ func (o CreateOAuthApp201Response) MarshalJSON() ([]byte, error) {
 func (o CreateOAuthApp201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["app"] = o.App
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateOAuthApp201Response) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateOAuthApp201Response := _CreateOAuthApp201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateOAuthApp201Response)
+	err = json.Unmarshal(data, &varCreateOAuthApp201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateOAuthApp201Response(varCreateOAuthApp201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "app")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

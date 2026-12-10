@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,6 +34,7 @@ type AmazonSponsoredBrandsAdData struct {
 	DefaultBid             *float32                                                 `json:"defaultBid,omitempty"`
 	ProductTargets         []AmazonSponsoredBrandsAdDataAllOfProductTargets         `json:"productTargets,omitempty"`
 	NegativeProductTargets []AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets `json:"negativeProductTargets,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsAdData AmazonSponsoredBrandsAdData
@@ -376,6 +376,11 @@ func (o AmazonSponsoredBrandsAdData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NegativeProductTargets) {
 		toSerialize["negativeProductTargets"] = o.NegativeProductTargets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -403,15 +408,28 @@ func (o *AmazonSponsoredBrandsAdData) UnmarshalJSON(data []byte) (err error) {
 
 	varAmazonSponsoredBrandsAdData := _AmazonSponsoredBrandsAdData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsAdData)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsAdData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsAdData(varAmazonSponsoredBrandsAdData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adProduct")
+		delete(additionalProperties, "brandEntityId")
+		delete(additionalProperties, "bidOptimization")
+		delete(additionalProperties, "placementAdjustments")
+		delete(additionalProperties, "portfolioId")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "defaultBid")
+		delete(additionalProperties, "productTargets")
+		delete(additionalProperties, "negativeProductTargets")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

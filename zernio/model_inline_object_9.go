@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,8 +30,9 @@ type InlineObject9 struct {
 	// Link to the relevant documentation page.
 	DocumentationUrl *string `json:"documentation_url,omitempty"`
 	// Deep-link to send the end-user to. For `free_tier_exceeded` and `twitter_passthrough` this opens the add-payment-method drawer on the Zernio billing page. For `enterprise_required` this is the Zernio enterprise contact page.
-	DashboardUrl *string               `json:"dashboard_url,omitempty"`
-	Details      *InlineObject9Details `json:"details,omitempty"`
+	DashboardUrl         *string               `json:"dashboard_url,omitempty"`
+	Details              *InlineObject9Details `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InlineObject9 InlineObject9
@@ -247,6 +247,11 @@ func (o InlineObject9) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -276,15 +281,25 @@ func (o *InlineObject9) UnmarshalJSON(data []byte) (err error) {
 
 	varInlineObject9 := _InlineObject9{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInlineObject9)
+	err = json.Unmarshal(data, &varInlineObject9)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InlineObject9(varInlineObject9)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "documentation_url")
+		delete(additionalProperties, "dashboard_url")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

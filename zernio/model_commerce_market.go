@@ -20,12 +20,15 @@ var _ MappedNullable = &CommerceMarket{}
 
 // CommerceMarket struct for CommerceMarket
 type CommerceMarket struct {
-	Id     *string `json:"id,omitempty"`
-	Name   *string `json:"name,omitempty"`
-	Handle *string `json:"handle,omitempty"`
-	Status *string `json:"status,omitempty"`
-	Type   *string `json:"type,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Handle               *string `json:"handle,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceMarket CommerceMarket
 
 // NewCommerceMarket instantiates a new CommerceMarket object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o CommerceMarket) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceMarket) UnmarshalJSON(data []byte) (err error) {
+	varCommerceMarket := _CommerceMarket{}
+
+	err = json.Unmarshal(data, &varCommerceMarket)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceMarket(varCommerceMarket)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceMarket struct {

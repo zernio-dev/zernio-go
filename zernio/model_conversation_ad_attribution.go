@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type ConversationAdAttribution struct {
 	// The post the ad promotes, from the synced ad or else Meta's `post_id` on the click.
 	PlatformPostId NullableString `json:"platformPostId"`
 	// True when the ad was created outside Zernio (synced from Ads Manager), false when created through Zernio, null when not synced.
-	IsExternal NullableBool `json:"isExternal"`
+	IsExternal           NullableBool `json:"isExternal"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversationAdAttribution ConversationAdAttribution
@@ -381,6 +381,11 @@ func (o ConversationAdAttribution) ToMap() (map[string]interface{}, error) {
 	toSerialize["adAccountName"] = o.AdAccountName.Get()
 	toSerialize["platformPostId"] = o.PlatformPostId.Get()
 	toSerialize["isExternal"] = o.IsExternal.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -418,15 +423,30 @@ func (o *ConversationAdAttribution) UnmarshalJSON(data []byte) (err error) {
 
 	varConversationAdAttribution := _ConversationAdAttribution{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversationAdAttribution)
+	err = json.Unmarshal(data, &varConversationAdAttribution)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversationAdAttribution(varConversationAdAttribution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "adAccountName")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "isExternal")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

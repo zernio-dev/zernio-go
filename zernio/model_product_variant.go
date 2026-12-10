@@ -31,10 +31,13 @@ type ProductVariant struct {
 	// Strike-through price; null when the variant is not on sale.
 	CompareAtPrice NullableString `json:"compareAtPrice,omitempty"`
 	// Units on hand across locations; null when inventory is not tracked.
-	InventoryQuantity NullableInt32                                                   `json:"inventoryQuantity,omitempty"`
-	AvailableForSale  *bool                                                           `json:"availableForSale,omitempty"`
-	SelectedOptions   []CreateCommerceProductVariantsRequestVariantsInnerOptionsInner `json:"selectedOptions,omitempty"`
+	InventoryQuantity    NullableInt32                                                   `json:"inventoryQuantity,omitempty"`
+	AvailableForSale     *bool                                                           `json:"availableForSale,omitempty"`
+	SelectedOptions      []CreateCommerceProductVariantsRequestVariantsInnerOptionsInner `json:"selectedOptions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ProductVariant ProductVariant
 
 // NewProductVariant instantiates a new ProductVariant object
 // This constructor will assign default values to properties that have it defined,
@@ -422,7 +425,41 @@ func (o ProductVariant) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SelectedOptions) {
 		toSerialize["selectedOptions"] = o.SelectedOptions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ProductVariant) UnmarshalJSON(data []byte) (err error) {
+	varProductVariant := _ProductVariant{}
+
+	err = json.Unmarshal(data, &varProductVariant)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ProductVariant(varProductVariant)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "sku")
+		delete(additionalProperties, "barcode")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "compareAtPrice")
+		delete(additionalProperties, "inventoryQuantity")
+		delete(additionalProperties, "availableForSale")
+		delete(additionalProperties, "selectedOptions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProductVariant struct {

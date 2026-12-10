@@ -40,7 +40,10 @@ type YouTubePlatformData struct {
 	DefaultLanguage *string `json:"defaultLanguage,omitempty"`
 	// Spoken language of the video (BCP-47, e.g. ko). When a video has no audio language, YouTube may set en-US once its metadata is updated.
 	DefaultAudioLanguage *string `json:"defaultAudioLanguage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubePlatformData YouTubePlatformData
 
 // NewYouTubePlatformData instantiates a new YouTubePlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -439,7 +442,42 @@ func (o YouTubePlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DefaultAudioLanguage) {
 		toSerialize["defaultAudioLanguage"] = o.DefaultAudioLanguage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubePlatformData) UnmarshalJSON(data []byte) (err error) {
+	varYouTubePlatformData := _YouTubePlatformData{}
+
+	err = json.Unmarshal(data, &varYouTubePlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubePlatformData(varYouTubePlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "madeForKids")
+		delete(additionalProperties, "firstComment")
+		delete(additionalProperties, "containsSyntheticMedia")
+		delete(additionalProperties, "notifySubscribers")
+		delete(additionalProperties, "categoryId")
+		delete(additionalProperties, "playlistId")
+		delete(additionalProperties, "defaultLanguage")
+		delete(additionalProperties, "defaultAudioLanguage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubePlatformData struct {

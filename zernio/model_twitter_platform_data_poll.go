@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type TwitterPlatformDataPoll struct {
 	// Poll options (2-4 choices, max 25 characters each)
 	Options []string `json:"options"`
 	// Poll duration in minutes (5 min to 7 days)
-	DurationMinutes int32 `json:"duration_minutes"`
+	DurationMinutes      int32 `json:"duration_minutes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TwitterPlatformDataPoll TwitterPlatformDataPoll
@@ -109,6 +109,11 @@ func (o TwitterPlatformDataPoll) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["options"] = o.Options
 	toSerialize["duration_minutes"] = o.DurationMinutes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *TwitterPlatformDataPoll) UnmarshalJSON(data []byte) (err error) {
 
 	varTwitterPlatformDataPoll := _TwitterPlatformDataPoll{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTwitterPlatformDataPoll)
+	err = json.Unmarshal(data, &varTwitterPlatformDataPoll)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TwitterPlatformDataPoll(varTwitterPlatformDataPoll)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "duration_minutes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

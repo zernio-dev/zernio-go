@@ -26,7 +26,10 @@ type ListAccountStructuredSnippets200ResponseStructuredSnippetsInner struct {
 	CustomerAssetResourceName *string  `json:"customerAssetResourceName,omitempty"`
 	Header                    *string  `json:"header,omitempty"`
 	Values                    []string `json:"values,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListAccountStructuredSnippets200ResponseStructuredSnippetsInner ListAccountStructuredSnippets200ResponseStructuredSnippetsInner
 
 // NewListAccountStructuredSnippets200ResponseStructuredSnippetsInner instantiates a new ListAccountStructuredSnippets200ResponseStructuredSnippetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o ListAccountStructuredSnippets200ResponseStructuredSnippetsInner) ToMap()
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountStructuredSnippets200ResponseStructuredSnippetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAccountStructuredSnippets200ResponseStructuredSnippetsInner := _ListAccountStructuredSnippets200ResponseStructuredSnippetsInner{}
+
+	err = json.Unmarshal(data, &varListAccountStructuredSnippets200ResponseStructuredSnippetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountStructuredSnippets200ResponseStructuredSnippetsInner(varListAccountStructuredSnippets200ResponseStructuredSnippetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "customerAssetResourceName")
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountStructuredSnippets200ResponseStructuredSnippetsInner struct {

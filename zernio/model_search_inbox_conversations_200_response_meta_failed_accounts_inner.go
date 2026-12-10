@@ -20,11 +20,14 @@ var _ MappedNullable = &SearchInboxConversations200ResponseMetaFailedAccountsInn
 
 // SearchInboxConversations200ResponseMetaFailedAccountsInner struct for SearchInboxConversations200ResponseMetaFailedAccountsInner
 type SearchInboxConversations200ResponseMetaFailedAccountsInner struct {
-	AccountId       *string        `json:"accountId,omitempty"`
-	AccountUsername NullableString `json:"accountUsername,omitempty"`
-	Platform        *string        `json:"platform,omitempty"`
-	Error           *string        `json:"error,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	AccountUsername      NullableString `json:"accountUsername,omitempty"`
+	Platform             *string        `json:"platform,omitempty"`
+	Error                *string        `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchInboxConversations200ResponseMetaFailedAccountsInner SearchInboxConversations200ResponseMetaFailedAccountsInner
 
 // NewSearchInboxConversations200ResponseMetaFailedAccountsInner instantiates a new SearchInboxConversations200ResponseMetaFailedAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o SearchInboxConversations200ResponseMetaFailedAccountsInner) ToMap() (map
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchInboxConversations200ResponseMetaFailedAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchInboxConversations200ResponseMetaFailedAccountsInner := _SearchInboxConversations200ResponseMetaFailedAccountsInner{}
+
+	err = json.Unmarshal(data, &varSearchInboxConversations200ResponseMetaFailedAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchInboxConversations200ResponseMetaFailedAccountsInner(varSearchInboxConversations200ResponseMetaFailedAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchInboxConversations200ResponseMetaFailedAccountsInner struct {

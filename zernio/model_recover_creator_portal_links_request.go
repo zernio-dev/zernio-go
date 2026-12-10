@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &RecoverCreatorPortalLinksRequest{}
 type RecoverCreatorPortalLinksRequest struct {
 	Email string `json:"email"`
 	// Only send the link for this campaign.
-	CampaignId *string `json:"campaignId,omitempty"`
+	CampaignId           *string `json:"campaignId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RecoverCreatorPortalLinksRequest RecoverCreatorPortalLinksRequest
@@ -117,6 +117,11 @@ func (o RecoverCreatorPortalLinksRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.CampaignId) {
 		toSerialize["campaignId"] = o.CampaignId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *RecoverCreatorPortalLinksRequest) UnmarshalJSON(data []byte) (err error
 
 	varRecoverCreatorPortalLinksRequest := _RecoverCreatorPortalLinksRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRecoverCreatorPortalLinksRequest)
+	err = json.Unmarshal(data, &varRecoverCreatorPortalLinksRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RecoverCreatorPortalLinksRequest(varRecoverCreatorPortalLinksRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

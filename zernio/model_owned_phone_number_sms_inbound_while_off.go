@@ -24,8 +24,11 @@ type OwnedPhoneNumberSmsInboundWhileOff struct {
 	// When the last such text arrived.
 	LastAt *time.Time `json:"lastAt,omitempty"`
 	// How many arrived since SMS was last turned off.
-	Count *int32 `json:"count,omitempty"`
+	Count                *int32 `json:"count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OwnedPhoneNumberSmsInboundWhileOff OwnedPhoneNumberSmsInboundWhileOff
 
 // NewOwnedPhoneNumberSmsInboundWhileOff instantiates a new OwnedPhoneNumberSmsInboundWhileOff object
 // This constructor will assign default values to properties that have it defined,
@@ -124,7 +127,34 @@ func (o OwnedPhoneNumberSmsInboundWhileOff) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Count) {
 		toSerialize["count"] = o.Count
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OwnedPhoneNumberSmsInboundWhileOff) UnmarshalJSON(data []byte) (err error) {
+	varOwnedPhoneNumberSmsInboundWhileOff := _OwnedPhoneNumberSmsInboundWhileOff{}
+
+	err = json.Unmarshal(data, &varOwnedPhoneNumberSmsInboundWhileOff)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OwnedPhoneNumberSmsInboundWhileOff(varOwnedPhoneNumberSmsInboundWhileOff)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lastAt")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOwnedPhoneNumberSmsInboundWhileOff struct {

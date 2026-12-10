@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ConfirmBrandedCallingAuthorizerEmailRequest{}
 
 // ConfirmBrandedCallingAuthorizerEmailRequest struct for ConfirmBrandedCallingAuthorizerEmailRequest
 type ConfirmBrandedCallingAuthorizerEmailRequest struct {
-	Code string `json:"code" validate:"regexp=^[0-9]{6}$"`
+	Code                 string `json:"code" validate:"regexp=^[0-9]{6}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConfirmBrandedCallingAuthorizerEmailRequest ConfirmBrandedCallingAuthorizerEmailRequest
@@ -80,6 +80,11 @@ func (o ConfirmBrandedCallingAuthorizerEmailRequest) MarshalJSON() ([]byte, erro
 func (o ConfirmBrandedCallingAuthorizerEmailRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ConfirmBrandedCallingAuthorizerEmailRequest) UnmarshalJSON(data []byte)
 
 	varConfirmBrandedCallingAuthorizerEmailRequest := _ConfirmBrandedCallingAuthorizerEmailRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConfirmBrandedCallingAuthorizerEmailRequest)
+	err = json.Unmarshal(data, &varConfirmBrandedCallingAuthorizerEmailRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConfirmBrandedCallingAuthorizerEmailRequest(varConfirmBrandedCallingAuthorizerEmailRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

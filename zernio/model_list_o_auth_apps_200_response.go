@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ListOAuthApps200Response{}
 
 // ListOAuthApps200Response struct for ListOAuthApps200Response
 type ListOAuthApps200Response struct {
-	Apps       []OAuthApp                         `json:"apps"`
-	Pagination ListOAuthApps200ResponsePagination `json:"pagination"`
-	Platforms  []OAuthAppSetup                    `json:"platforms"`
+	Apps                 []OAuthApp                         `json:"apps"`
+	Pagination           ListOAuthApps200ResponsePagination `json:"pagination"`
+	Platforms            []OAuthAppSetup                    `json:"platforms"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListOAuthApps200Response ListOAuthApps200Response
@@ -134,6 +134,11 @@ func (o ListOAuthApps200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["apps"] = o.Apps
 	toSerialize["pagination"] = o.Pagination
 	toSerialize["platforms"] = o.Platforms
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ListOAuthApps200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListOAuthApps200Response := _ListOAuthApps200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListOAuthApps200Response)
+	err = json.Unmarshal(data, &varListOAuthApps200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListOAuthApps200Response(varListOAuthApps200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "apps")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "platforms")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

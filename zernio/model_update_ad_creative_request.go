@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type UpdateAdCreativeRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
 	Stage *bool `json:"stage,omitempty"`
 	// Zernio SocialAccount id (posting or ads variant); its platform decides where the campaign is created.
-	AccountId string `json:"accountId"`
-	Name      string `json:"name"`
+	AccountId            string `json:"accountId"`
+	Name                 string `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdCreativeRequest UpdateAdCreativeRequest
@@ -145,6 +145,11 @@ func (o UpdateAdCreativeRequest) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["name"] = o.Name
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *UpdateAdCreativeRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdCreativeRequest := _UpdateAdCreativeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdCreativeRequest)
+	err = json.Unmarshal(data, &varUpdateAdCreativeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdCreativeRequest(varUpdateAdCreativeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

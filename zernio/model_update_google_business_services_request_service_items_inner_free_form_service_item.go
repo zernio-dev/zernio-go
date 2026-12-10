@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdateGoogleBusinessServicesRequestServiceItemsInnerFree
 
 // UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem struct for UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem
 type UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem struct {
-	Category string                                                                       `json:"category"`
-	Label    UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel `json:"label"`
+	Category             string                                                                       `json:"category"`
+	Label                UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItemLabel `json:"label"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem
@@ -107,6 +107,11 @@ func (o UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem)
 	toSerialize := map[string]interface{}{}
 	toSerialize["category"] = o.Category
 	toSerialize["label"] = o.Label
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem
 
 	varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem := _UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem(varUpdateGoogleBusinessServicesRequestServiceItemsInnerFreeFormServiceItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

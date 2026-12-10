@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &PostMetricAuthenticityReasonsInner{}
 type PostMetricAuthenticityReasonsInner struct {
 	Code string `json:"code"`
 	// Points taken off 100.
-	Weight float32 `json:"weight"`
+	Weight               float32 `json:"weight"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricAuthenticityReasonsInner PostMetricAuthenticityReasonsInner
@@ -108,6 +108,11 @@ func (o PostMetricAuthenticityReasonsInner) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
 	toSerialize["weight"] = o.Weight
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *PostMetricAuthenticityReasonsInner) UnmarshalJSON(data []byte) (err err
 
 	varPostMetricAuthenticityReasonsInner := _PostMetricAuthenticityReasonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricAuthenticityReasonsInner)
+	err = json.Unmarshal(data, &varPostMetricAuthenticityReasonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricAuthenticityReasonsInner(varPostMetricAuthenticityReasonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "weight")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

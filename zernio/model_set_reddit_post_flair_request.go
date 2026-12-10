@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type SetRedditPostFlairRequest struct {
 	// Flair template id from the GET on this path
 	FlairTemplateId string `json:"flairTemplateId"`
 	// Optional override text, only for editable flair templates
-	Text *string `json:"text,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetRedditPostFlairRequest SetRedditPostFlairRequest
@@ -174,6 +174,11 @@ func (o SetRedditPostFlairRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *SetRedditPostFlairRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetRedditPostFlairRequest := _SetRedditPostFlairRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetRedditPostFlairRequest)
+	err = json.Unmarshal(data, &varSetRedditPostFlairRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetRedditPostFlairRequest(varSetRedditPostFlairRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subreddit")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "flairTemplateId")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

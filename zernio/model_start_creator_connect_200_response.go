@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &StartCreatorConnect200Response{}
 
 // StartCreatorConnect200Response struct for StartCreatorConnect200Response
 type StartCreatorConnect200Response struct {
-	AuthUrl string `json:"authUrl"`
+	AuthUrl              string `json:"authUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartCreatorConnect200Response StartCreatorConnect200Response
@@ -80,6 +80,11 @@ func (o StartCreatorConnect200Response) MarshalJSON() ([]byte, error) {
 func (o StartCreatorConnect200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["authUrl"] = o.AuthUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *StartCreatorConnect200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varStartCreatorConnect200Response := _StartCreatorConnect200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartCreatorConnect200Response)
+	err = json.Unmarshal(data, &varStartCreatorConnect200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartCreatorConnect200Response(varStartCreatorConnect200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "authUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

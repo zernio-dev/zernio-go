@@ -20,10 +20,13 @@ var _ MappedNullable = &SearchReddit200Response{}
 
 // SearchReddit200Response struct for SearchReddit200Response
 type SearchReddit200Response struct {
-	Items  []RedditPost   `json:"items,omitempty"`
-	After  NullableString `json:"after,omitempty"`
-	Before NullableString `json:"before,omitempty"`
+	Items                []RedditPost   `json:"items,omitempty"`
+	After                NullableString `json:"after,omitempty"`
+	Before               NullableString `json:"before,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchReddit200Response SearchReddit200Response
 
 // NewSearchReddit200Response instantiates a new SearchReddit200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -179,7 +182,35 @@ func (o SearchReddit200Response) ToMap() (map[string]interface{}, error) {
 	if o.Before.IsSet() {
 		toSerialize["before"] = o.Before.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchReddit200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchReddit200Response := _SearchReddit200Response{}
+
+	err = json.Unmarshal(data, &varSearchReddit200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchReddit200Response(varSearchReddit200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "items")
+		delete(additionalProperties, "after")
+		delete(additionalProperties, "before")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchReddit200Response struct {

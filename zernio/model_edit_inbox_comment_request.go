@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type EditInboxCommentRequest struct {
 	// Only Reddit supports editing a comment
 	Platform string `json:"platform"`
 	// The new comment body
-	Content string `json:"content"`
+	Content              string `json:"content"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EditInboxCommentRequest EditInboxCommentRequest
@@ -137,6 +137,11 @@ func (o EditInboxCommentRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["platform"] = o.Platform
 	toSerialize["content"] = o.Content
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *EditInboxCommentRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varEditInboxCommentRequest := _EditInboxCommentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEditInboxCommentRequest)
+	err = json.Unmarshal(data, &varEditInboxCommentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EditInboxCommentRequest(varEditInboxCommentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "content")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

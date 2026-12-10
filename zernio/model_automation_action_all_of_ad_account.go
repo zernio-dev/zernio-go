@@ -20,9 +20,12 @@ var _ MappedNullable = &AutomationActionAllOfAdAccount{}
 
 // AutomationActionAllOfAdAccount struct for AutomationActionAllOfAdAccount
 type AutomationActionAllOfAdAccount struct {
-	AccountId   *string `json:"accountId,omitempty"`
-	AdAccountId *string `json:"adAccountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdAccountId          *string `json:"adAccountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationActionAllOfAdAccount AutomationActionAllOfAdAccount
 
 // NewAutomationActionAllOfAdAccount instantiates a new AutomationActionAllOfAdAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AutomationActionAllOfAdAccount) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.AdAccountId) {
 		toSerialize["adAccountId"] = o.AdAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationActionAllOfAdAccount) UnmarshalJSON(data []byte) (err error) {
+	varAutomationActionAllOfAdAccount := _AutomationActionAllOfAdAccount{}
+
+	err = json.Unmarshal(data, &varAutomationActionAllOfAdAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationActionAllOfAdAccount(varAutomationActionAllOfAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationActionAllOfAdAccount struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,6 +40,7 @@ type BrowseAdTargeting200ResponseNodesInner struct {
 	AudienceSizeLowerBound *int32 `json:"audienceSizeLowerBound,omitempty"`
 	// Meta's estimated audience size, upper bound, when reported.
 	AudienceSizeUpperBound *int32 `json:"audienceSizeUpperBound,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _BrowseAdTargeting200ResponseNodesInner BrowseAdTargeting200ResponseNodesInner
@@ -365,6 +365,11 @@ func (o BrowseAdTargeting200ResponseNodesInner) ToMap() (map[string]interface{},
 	if !IsNil(o.AudienceSizeUpperBound) {
 		toSerialize["audienceSizeUpperBound"] = o.AudienceSizeUpperBound
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -398,15 +403,29 @@ func (o *BrowseAdTargeting200ResponseNodesInner) UnmarshalJSON(data []byte) (err
 
 	varBrowseAdTargeting200ResponseNodesInner := _BrowseAdTargeting200ResponseNodesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBrowseAdTargeting200ResponseNodesInner)
+	err = json.Unmarshal(data, &varBrowseAdTargeting200ResponseNodesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BrowseAdTargeting200ResponseNodesInner(varBrowseAdTargeting200ResponseNodesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nodeId")
+		delete(additionalProperties, "parentNodeId")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "selectable")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "audienceSizeLowerBound")
+		delete(additionalProperties, "audienceSizeUpperBound")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

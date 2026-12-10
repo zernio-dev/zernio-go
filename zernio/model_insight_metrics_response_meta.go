@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type InsightMetricsResponseMeta struct {
 	// First day the platform may still revise or have missing. Post insights only; null on account insights and when every day is final.
 	ProvisionalSince NullableString `json:"provisionalSince"`
 	// True when the platform refused the refresh and the answer is the last stored copy.
-	Stale bool `json:"stale"`
+	Stale                bool `json:"stale"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InsightMetricsResponseMeta InsightMetricsResponseMeta
@@ -451,6 +451,11 @@ func (o InsightMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	toSerialize["dataDelay"] = o.DataDelay.Get()
 	toSerialize["provisionalSince"] = o.ProvisionalSince.Get()
 	toSerialize["stale"] = o.Stale
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -491,15 +496,33 @@ func (o *InsightMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varInsightMetricsResponseMeta := _InsightMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightMetricsResponseMeta)
+	err = json.Unmarshal(data, &varInsightMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightMetricsResponseMeta(varInsightMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "timeframe")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "unavailableMetrics")
+		delete(additionalProperties, "units")
+		delete(additionalProperties, "dataDelay")
+		delete(additionalProperties, "provisionalSince")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

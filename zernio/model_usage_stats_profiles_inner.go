@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &UsageStatsProfilesInner{}
 type UsageStatsProfilesInner struct {
 	ProfileId string `json:"profileId"`
 	// The externalId set on the profile, null when it has none.
-	ExternalId string                             `json:"externalId"`
-	Usage      *UsageStatsProfilesInnerAllOfUsage `json:"usage,omitempty"`
+	ExternalId           string                             `json:"externalId"`
+	Usage                *UsageStatsProfilesInnerAllOfUsage `json:"usage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UsageStatsProfilesInner UsageStatsProfilesInner
@@ -144,6 +144,11 @@ func (o UsageStatsProfilesInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Usage) {
 		toSerialize["usage"] = o.Usage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *UsageStatsProfilesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varUsageStatsProfilesInner := _UsageStatsProfilesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUsageStatsProfilesInner)
+	err = json.Unmarshal(data, &varUsageStatsProfilesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UsageStatsProfilesInner(varUsageStatsProfilesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "usage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

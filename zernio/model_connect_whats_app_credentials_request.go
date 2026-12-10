@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type ConnectWhatsAppCredentialsRequest struct {
 	// The 6-digit two-step verification PIN set on the number. Required if you enabled two-step verification for it, otherwise Meta rejects the Cloud API registration with error 133005 and the number cannot send messages.
 	Pin *string `json:"pin,omitempty" validate:"regexp=^\\\\d{6}$"`
 	// Your own WhatsApp OAuth app (see /v1/connect/oauth-apps) holding the Meta app the access token belongs to. The WABA's webhooks then go to that app's own callback URL and every delivery is checked against its app secret. Without it, deliveries come to Zernio's shared Meta webhook.
-	OauthAppId *string `json:"oauthAppId,omitempty"`
+	OauthAppId           *string `json:"oauthAppId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWhatsAppCredentialsRequest ConnectWhatsAppCredentialsRequest
@@ -239,6 +239,11 @@ func (o ConnectWhatsAppCredentialsRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.OauthAppId) {
 		toSerialize["oauthAppId"] = o.OauthAppId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -269,15 +274,25 @@ func (o *ConnectWhatsAppCredentialsRequest) UnmarshalJSON(data []byte) (err erro
 
 	varConnectWhatsAppCredentialsRequest := _ConnectWhatsAppCredentialsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWhatsAppCredentialsRequest)
+	err = json.Unmarshal(data, &varConnectWhatsAppCredentialsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWhatsAppCredentialsRequest(varConnectWhatsAppCredentialsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accessToken")
+		delete(additionalProperties, "wabaId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "pin")
+		delete(additionalProperties, "oauthAppId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

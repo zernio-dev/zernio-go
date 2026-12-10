@@ -24,9 +24,12 @@ type GetAdMedia200Response struct {
 	// 'facebook' or 'instagram'. Only Meta is supported for now.
 	Platform *string `json:"platform,omitempty"`
 	// False when the ad was read live from Meta because it is not in Zernio's store (request made with `accountId`).
-	Synced *bool                             `json:"synced,omitempty"`
-	Media  []GetAdMedia200ResponseMediaInner `json:"media,omitempty"`
+	Synced               *bool                             `json:"synced,omitempty"`
+	Media                []GetAdMedia200ResponseMediaInner `json:"media,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdMedia200Response GetAdMedia200Response
 
 // NewGetAdMedia200Response instantiates a new GetAdMedia200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetAdMedia200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Media) {
 		toSerialize["media"] = o.Media
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdMedia200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdMedia200Response := _GetAdMedia200Response{}
+
+	err = json.Unmarshal(data, &varGetAdMedia200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdMedia200Response(varGetAdMedia200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "media")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdMedia200Response struct {

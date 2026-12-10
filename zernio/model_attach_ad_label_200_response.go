@@ -25,8 +25,11 @@ type AttachAdLabel200Response struct {
 	// Links created by this call
 	Attached *int32 `json:"attached,omitempty"`
 	// Targets that already carried the label
-	Unchanged *int32 `json:"unchanged,omitempty"`
+	Unchanged            *int32 `json:"unchanged,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AttachAdLabel200Response AttachAdLabel200Response
 
 // NewAttachAdLabel200Response instantiates a new AttachAdLabel200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o AttachAdLabel200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Unchanged) {
 		toSerialize["unchanged"] = o.Unchanged
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AttachAdLabel200Response) UnmarshalJSON(data []byte) (err error) {
+	varAttachAdLabel200Response := _AttachAdLabel200Response{}
+
+	err = json.Unmarshal(data, &varAttachAdLabel200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AttachAdLabel200Response(varAttachAdLabel200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "labelId")
+		delete(additionalProperties, "attached")
+		delete(additionalProperties, "unchanged")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAttachAdLabel200Response struct {

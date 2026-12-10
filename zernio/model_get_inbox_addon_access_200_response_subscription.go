@@ -21,11 +21,14 @@ var _ MappedNullable = &GetInboxAddonAccess200ResponseSubscription{}
 
 // GetInboxAddonAccess200ResponseSubscription The add-on's own subscription, when it is billed as one. Null otherwise.
 type GetInboxAddonAccess200ResponseSubscription struct {
-	SubscriptionId    *string      `json:"subscriptionId,omitempty"`
-	PriceId           *string      `json:"priceId,omitempty"`
-	CancelAtPeriodEnd *bool        `json:"cancelAtPeriodEnd,omitempty"`
-	CancelAt          NullableTime `json:"cancelAt,omitempty"`
+	SubscriptionId       *string      `json:"subscriptionId,omitempty"`
+	PriceId              *string      `json:"priceId,omitempty"`
+	CancelAtPeriodEnd    *bool        `json:"cancelAtPeriodEnd,omitempty"`
+	CancelAt             NullableTime `json:"cancelAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxAddonAccess200ResponseSubscription GetInboxAddonAccess200ResponseSubscription
 
 // NewGetInboxAddonAccess200ResponseSubscription instantiates a new GetInboxAddonAccess200ResponseSubscription object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o GetInboxAddonAccess200ResponseSubscription) ToMap() (map[string]interfac
 	if o.CancelAt.IsSet() {
 		toSerialize["cancelAt"] = o.CancelAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxAddonAccess200ResponseSubscription) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxAddonAccess200ResponseSubscription := _GetInboxAddonAccess200ResponseSubscription{}
+
+	err = json.Unmarshal(data, &varGetInboxAddonAccess200ResponseSubscription)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxAddonAccess200ResponseSubscription(varGetInboxAddonAccess200ResponseSubscription)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subscriptionId")
+		delete(additionalProperties, "priceId")
+		delete(additionalProperties, "cancelAtPeriodEnd")
+		delete(additionalProperties, "cancelAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxAddonAccess200ResponseSubscription struct {

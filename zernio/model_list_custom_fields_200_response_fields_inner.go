@@ -21,13 +21,16 @@ var _ MappedNullable = &ListCustomFields200ResponseFieldsInner{}
 
 // ListCustomFields200ResponseFieldsInner struct for ListCustomFields200ResponseFieldsInner
 type ListCustomFields200ResponseFieldsInner struct {
-	Id        *string    `json:"id,omitempty"`
-	Name      *string    `json:"name,omitempty"`
-	Slug      *string    `json:"slug,omitempty"`
-	Type      *string    `json:"type,omitempty"`
-	Options   []string   `json:"options,omitempty"`
-	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	Name                 *string    `json:"name,omitempty"`
+	Slug                 *string    `json:"slug,omitempty"`
+	Type                 *string    `json:"type,omitempty"`
+	Options              []string   `json:"options,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCustomFields200ResponseFieldsInner ListCustomFields200ResponseFieldsInner
 
 // NewListCustomFields200ResponseFieldsInner instantiates a new ListCustomFields200ResponseFieldsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o ListCustomFields200ResponseFieldsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCustomFields200ResponseFieldsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCustomFields200ResponseFieldsInner := _ListCustomFields200ResponseFieldsInner{}
+
+	err = json.Unmarshal(data, &varListCustomFields200ResponseFieldsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCustomFields200ResponseFieldsInner(varListCustomFields200ResponseFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "slug")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCustomFields200ResponseFieldsInner struct {

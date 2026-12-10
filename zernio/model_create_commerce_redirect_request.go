@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CreateCommerceRedirectRequest struct {
 	// The old path, starting with /.
 	Path string `json:"path"`
 	// Where to send visitors: a path or a full URL.
-	Target string `json:"target"`
+	Target               string `json:"target"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceRedirectRequest CreateCommerceRedirectRequest
@@ -136,6 +136,11 @@ func (o CreateCommerceRedirectRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["path"] = o.Path
 	toSerialize["target"] = o.Target
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *CreateCommerceRedirectRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCommerceRedirectRequest := _CreateCommerceRedirectRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceRedirectRequest)
+	err = json.Unmarshal(data, &varCreateCommerceRedirectRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceRedirectRequest(varCreateCommerceRedirectRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "target")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -51,7 +50,8 @@ type TrackingTag struct {
 	// Ad account id (`act_...`) that owns the tag, when reported.
 	OwnerAdAccountId *string `json:"ownerAdAccountId,omitempty"`
 	// Google Ads: whether gclid auto-tagging is on for the ad account (needed to attribute conversions to clicks).
-	AutoTagging *bool `json:"autoTagging,omitempty"`
+	AutoTagging          *bool `json:"autoTagging,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingTag TrackingTag
@@ -620,6 +620,11 @@ func (o TrackingTag) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutoTagging) {
 		toSerialize["autoTagging"] = o.AutoTagging
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -651,15 +656,35 @@ func (o *TrackingTag) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingTag := _TrackingTag{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingTag)
+	err = json.Unmarshal(data, &varTrackingTag)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingTag(varTrackingTag)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "siteTagId")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "lastFiredTime")
+		delete(additionalProperties, "isUnavailable")
+		delete(additionalProperties, "installed")
+		delete(additionalProperties, "creationTime")
+		delete(additionalProperties, "automaticMatchingFields")
+		delete(additionalProperties, "ownerBusinessId")
+		delete(additionalProperties, "ownerAdAccountId")
+		delete(additionalProperties, "autoTagging")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

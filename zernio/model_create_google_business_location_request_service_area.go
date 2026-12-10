@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &CreateGoogleBusinessLocationRequestServiceArea{}
 type CreateGoogleBusinessLocationRequestServiceArea struct {
 	BusinessType string `json:"businessType"`
 	// Required when businessType is CUSTOMER_LOCATION_ONLY.
-	RegionCode *string                                               `json:"regionCode,omitempty"`
-	Places     *CreateGoogleBusinessLocationRequestServiceAreaPlaces `json:"places,omitempty"`
+	RegionCode           *string                                               `json:"regionCode,omitempty"`
+	Places               *CreateGoogleBusinessLocationRequestServiceAreaPlaces `json:"places,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleBusinessLocationRequestServiceArea CreateGoogleBusinessLocationRequestServiceArea
@@ -153,6 +153,11 @@ func (o CreateGoogleBusinessLocationRequestServiceArea) ToMap() (map[string]inte
 	if !IsNil(o.Places) {
 		toSerialize["places"] = o.Places
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *CreateGoogleBusinessLocationRequestServiceArea) UnmarshalJSON(data []by
 
 	varCreateGoogleBusinessLocationRequestServiceArea := _CreateGoogleBusinessLocationRequestServiceArea{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleBusinessLocationRequestServiceArea)
+	err = json.Unmarshal(data, &varCreateGoogleBusinessLocationRequestServiceArea)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleBusinessLocationRequestServiceArea(varCreateGoogleBusinessLocationRequestServiceArea)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessType")
+		delete(additionalProperties, "regionCode")
+		delete(additionalProperties, "places")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

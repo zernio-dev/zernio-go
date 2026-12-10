@@ -47,8 +47,11 @@ type AdFunnelCounts struct {
 	// Messaging threads where the person sent a first reply.
 	MessagingFirstReplies *int32 `json:"messagingFirstReplies,omitempty"`
 	// Booked appointments (Meta `Schedule` pixel event). Pair with `spend` for cost per booked meeting.  **Meta** reports Schedule in its `conversions` insight field, never in `actions`. This takes the FIRST present of `offsite_conversion.fb_pixel_schedule`, `omni_schedule`, `app_custom_event.fb_mobile_schedule`, `onsite_conversion.schedule`, `schedule`, `schedule_total`, `schedule_mobile_app`, `schedule_website`, `schedule_offline`. With none of those, a single `offsite_schedule_add_<dataset>` key counts. Two such keys (two datasets) leave it at 0, since one booking can reach both.  Added 2026-11-03. Days synced before then read 0 until re-fetched: each sync restates the last 30 days.
-	Schedules *int32 `json:"schedules,omitempty"`
+	Schedules            *int32 `json:"schedules,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFunnelCounts AdFunnelCounts
 
 // NewAdFunnelCounts instantiates a new AdFunnelCounts object
 // This constructor will assign default values to properties that have it defined,
@@ -567,7 +570,46 @@ func (o AdFunnelCounts) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Schedules) {
 		toSerialize["schedules"] = o.Schedules
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFunnelCounts) UnmarshalJSON(data []byte) (err error) {
+	varAdFunnelCounts := _AdFunnelCounts{}
+
+	err = json.Unmarshal(data, &varAdFunnelCounts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFunnelCounts(varAdFunnelCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landingPageViews")
+		delete(additionalProperties, "contentViews")
+		delete(additionalProperties, "searches")
+		delete(additionalProperties, "wishlistAdds")
+		delete(additionalProperties, "cartAdds")
+		delete(additionalProperties, "checkoutsInitiated")
+		delete(additionalProperties, "paymentInfoAdds")
+		delete(additionalProperties, "purchases")
+		delete(additionalProperties, "leads")
+		delete(additionalProperties, "registrationsCompleted")
+		delete(additionalProperties, "appInstalls")
+		delete(additionalProperties, "messagingConversationsStarted")
+		delete(additionalProperties, "messagingFirstReplies")
+		delete(additionalProperties, "schedules")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFunnelCounts struct {

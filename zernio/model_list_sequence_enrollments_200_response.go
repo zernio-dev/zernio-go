@@ -20,10 +20,13 @@ var _ MappedNullable = &ListSequenceEnrollments200Response{}
 
 // ListSequenceEnrollments200Response struct for ListSequenceEnrollments200Response
 type ListSequenceEnrollments200Response struct {
-	Success     *bool                                                `json:"success,omitempty"`
-	Enrollments []ListSequenceEnrollments200ResponseEnrollmentsInner `json:"enrollments,omitempty"`
-	Pagination  *ListWorkspaces200ResponsePagination                 `json:"pagination,omitempty"`
+	Success              *bool                                                `json:"success,omitempty"`
+	Enrollments          []ListSequenceEnrollments200ResponseEnrollmentsInner `json:"enrollments,omitempty"`
+	Pagination           *ListWorkspaces200ResponsePagination                 `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSequenceEnrollments200Response ListSequenceEnrollments200Response
 
 // NewListSequenceEnrollments200Response instantiates a new ListSequenceEnrollments200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListSequenceEnrollments200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSequenceEnrollments200Response) UnmarshalJSON(data []byte) (err error) {
+	varListSequenceEnrollments200Response := _ListSequenceEnrollments200Response{}
+
+	err = json.Unmarshal(data, &varListSequenceEnrollments200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSequenceEnrollments200Response(varListSequenceEnrollments200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "enrollments")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSequenceEnrollments200Response struct {

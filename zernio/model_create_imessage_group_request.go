@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type CreateImessageGroupRequest struct {
 	// The first message
 	Text string `json:"text"`
 	// Group name (required for WhatsApp groups)
-	Name    *string `json:"name,omitempty"`
-	Channel *string `json:"channel,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Channel              *string `json:"channel,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateImessageGroupRequest CreateImessageGroupRequest
@@ -214,6 +214,11 @@ func (o CreateImessageGroupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Channel) {
 		toSerialize["channel"] = o.Channel
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -243,15 +248,24 @@ func (o *CreateImessageGroupRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateImessageGroupRequest := _CreateImessageGroupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateImessageGroupRequest)
+	err = json.Unmarshal(data, &varCreateImessageGroupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateImessageGroupRequest(varCreateImessageGroupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "contacts")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "channel")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,11 +20,14 @@ var _ MappedNullable = &Pagination{}
 
 // Pagination struct for Pagination
 type Pagination struct {
-	Page  *int32 `json:"page,omitempty"`
-	Limit *int32 `json:"limit,omitempty"`
-	Total *int32 `json:"total,omitempty"`
-	Pages *int32 `json:"pages,omitempty"`
+	Page                 *int32 `json:"page,omitempty"`
+	Limit                *int32 `json:"limit,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	Pages                *int32 `json:"pages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Pagination Pagination
 
 // NewPagination instantiates a new Pagination object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o Pagination) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pages) {
 		toSerialize["pages"] = o.Pages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Pagination) UnmarshalJSON(data []byte) (err error) {
+	varPagination := _Pagination{}
+
+	err = json.Unmarshal(data, &varPagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Pagination(varPagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "pages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePagination struct {

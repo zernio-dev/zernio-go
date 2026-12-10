@@ -20,9 +20,12 @@ var _ MappedNullable = &ChangeCommerceProductTags200ResponseFailedInner{}
 
 // ChangeCommerceProductTags200ResponseFailedInner struct for ChangeCommerceProductTags200ResponseFailedInner
 type ChangeCommerceProductTags200ResponseFailedInner struct {
-	Id      *string `json:"id,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ChangeCommerceProductTags200ResponseFailedInner ChangeCommerceProductTags200ResponseFailedInner
 
 // NewChangeCommerceProductTags200ResponseFailedInner instantiates a new ChangeCommerceProductTags200ResponseFailedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ChangeCommerceProductTags200ResponseFailedInner) ToMap() (map[string]int
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ChangeCommerceProductTags200ResponseFailedInner) UnmarshalJSON(data []byte) (err error) {
+	varChangeCommerceProductTags200ResponseFailedInner := _ChangeCommerceProductTags200ResponseFailedInner{}
+
+	err = json.Unmarshal(data, &varChangeCommerceProductTags200ResponseFailedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ChangeCommerceProductTags200ResponseFailedInner(varChangeCommerceProductTags200ResponseFailedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableChangeCommerceProductTags200ResponseFailedInner struct {

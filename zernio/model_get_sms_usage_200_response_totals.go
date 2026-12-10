@@ -20,10 +20,13 @@ var _ MappedNullable = &GetSmsUsage200ResponseTotals{}
 
 // GetSmsUsage200ResponseTotals struct for GetSmsUsage200ResponseTotals
 type GetSmsUsage200ResponseTotals struct {
-	Sent     *int32 `json:"sent,omitempty"`
-	Received *int32 `json:"received,omitempty"`
-	Total    *int32 `json:"total,omitempty"`
+	Sent                 *int32 `json:"sent,omitempty"`
+	Received             *int32 `json:"received,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSmsUsage200ResponseTotals GetSmsUsage200ResponseTotals
 
 // NewGetSmsUsage200ResponseTotals instantiates a new GetSmsUsage200ResponseTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetSmsUsage200ResponseTotals) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSmsUsage200ResponseTotals) UnmarshalJSON(data []byte) (err error) {
+	varGetSmsUsage200ResponseTotals := _GetSmsUsage200ResponseTotals{}
+
+	err = json.Unmarshal(data, &varGetSmsUsage200ResponseTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSmsUsage200ResponseTotals(varGetSmsUsage200ResponseTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSmsUsage200ResponseTotals struct {

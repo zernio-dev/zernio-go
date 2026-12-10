@@ -25,8 +25,11 @@ type GetAccountHealth200ResponseMailbox struct {
 	Reason  *string `json:"reason,omitempty"`
 	Message *string `json:"message,omitempty"`
 	// When the provider last answered that the mailbox is unavailable.
-	DetectedAt *time.Time `json:"detectedAt,omitempty"`
+	DetectedAt           *time.Time `json:"detectedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponseMailbox GetAccountHealth200ResponseMailbox
 
 // NewGetAccountHealth200ResponseMailbox instantiates a new GetAccountHealth200ResponseMailbox object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetAccountHealth200ResponseMailbox) ToMap() (map[string]interface{}, err
 	if !IsNil(o.DetectedAt) {
 		toSerialize["detectedAt"] = o.DetectedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponseMailbox) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponseMailbox := _GetAccountHealth200ResponseMailbox{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponseMailbox)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponseMailbox(varGetAccountHealth200ResponseMailbox)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "detectedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponseMailbox struct {

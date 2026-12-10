@@ -31,7 +31,10 @@ type ListCampaignAssets200ResponseBusinessNamesInner struct {
 	AssetResourceName         *string `json:"assetResourceName,omitempty"`
 	CampaignAssetResourceName *string `json:"campaignAssetResourceName,omitempty"`
 	Text                      *string `json:"text,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseBusinessNamesInner ListCampaignAssets200ResponseBusinessNamesInner
 
 // NewListCampaignAssets200ResponseBusinessNamesInner instantiates a new ListCampaignAssets200ResponseBusinessNamesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o ListCampaignAssets200ResponseBusinessNamesInner) ToMap() (map[string]int
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseBusinessNamesInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseBusinessNamesInner := _ListCampaignAssets200ResponseBusinessNamesInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseBusinessNamesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseBusinessNamesInner(varListCampaignAssets200ResponseBusinessNamesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "primaryStatus")
+		delete(additionalProperties, "primaryStatusReasons")
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "campaignAssetResourceName")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseBusinessNamesInner struct {

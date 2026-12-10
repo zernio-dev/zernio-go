@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type InboxWebhookAccount struct {
 	Username    string  `json:"username"`
 	DisplayName *string `json:"displayName,omitempty"`
 	// The bare Facebook Page id behind the account, to route inbound messages by Page. Present for Facebook accounts and Instagram accounts connected through Facebook Login; omitted otherwise.
-	PageId *string `json:"pageId,omitempty"`
+	PageId               *string `json:"pageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxWebhookAccount InboxWebhookAccount
@@ -282,6 +282,11 @@ func (o InboxWebhookAccount) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PageId) {
 		toSerialize["pageId"] = o.PageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -311,15 +316,26 @@ func (o *InboxWebhookAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxWebhookAccount := _InboxWebhookAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxWebhookAccount)
+	err = json.Unmarshal(data, &varInboxWebhookAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxWebhookAccount(varInboxWebhookAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "pageId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

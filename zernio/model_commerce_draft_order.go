@@ -43,11 +43,14 @@ type CommerceDraftOrder struct {
 	LineItems       []CommerceDraftOrderLineItemsInner `json:"lineItems,omitempty"`
 	ShippingAddress NullableCommerceAddress            `json:"shippingAddress,omitempty"`
 	// The order it became once completed.
-	OrderId     NullableString `json:"orderId,omitempty"`
-	CreatedAt   *time.Time     `json:"createdAt,omitempty"`
-	UpdatedAt   *time.Time     `json:"updatedAt,omitempty"`
-	CompletedAt NullableTime   `json:"completedAt,omitempty"`
+	OrderId              NullableString `json:"orderId,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time     `json:"updatedAt,omitempty"`
+	CompletedAt          NullableTime   `json:"completedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceDraftOrder CommerceDraftOrder
 
 // NewCommerceDraftOrder instantiates a new CommerceDraftOrder object
 // This constructor will assign default values to properties that have it defined,
@@ -969,7 +972,55 @@ func (o CommerceDraftOrder) ToMap() (map[string]interface{}, error) {
 	if o.CompletedAt.IsSet() {
 		toSerialize["completedAt"] = o.CompletedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceDraftOrder) UnmarshalJSON(data []byte) (err error) {
+	varCommerceDraftOrder := _CommerceDraftOrder{}
+
+	err = json.Unmarshal(data, &varCommerceDraftOrder)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceDraftOrder(varCommerceDraftOrder)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "invoiceUrl")
+		delete(additionalProperties, "invoiceSentAt")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "subtotal")
+		delete(additionalProperties, "discountTotal")
+		delete(additionalProperties, "shippingTotal")
+		delete(additionalProperties, "taxTotal")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "orderId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "completedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceDraftOrder struct {

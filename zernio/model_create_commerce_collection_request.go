@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,14 +21,15 @@ var _ MappedNullable = &CreateCommerceCollectionRequest{}
 
 // CreateCommerceCollectionRequest struct for CreateCommerceCollectionRequest
 type CreateCommerceCollectionRequest struct {
-	AccountId       string                         `json:"accountId"`
-	Title           string                         `json:"title"`
-	DescriptionHtml *string                        `json:"descriptionHtml,omitempty"`
-	Handle          *string                        `json:"handle,omitempty"`
-	SortOrder       *string                        `json:"sortOrder,omitempty"`
-	Seo             *CreateBlogArticleRequestSeo   `json:"seo,omitempty"`
-	Image           *CreateBlogArticleRequestImage `json:"image,omitempty"`
-	ProductIds      []string                       `json:"productIds,omitempty"`
+	AccountId            string                         `json:"accountId"`
+	Title                string                         `json:"title"`
+	DescriptionHtml      *string                        `json:"descriptionHtml,omitempty"`
+	Handle               *string                        `json:"handle,omitempty"`
+	SortOrder            *string                        `json:"sortOrder,omitempty"`
+	Seo                  *CreateBlogArticleRequestSeo   `json:"seo,omitempty"`
+	Image                *CreateBlogArticleRequestImage `json:"image,omitempty"`
+	ProductIds           []string                       `json:"productIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceCollectionRequest CreateCommerceCollectionRequest
@@ -323,6 +323,11 @@ func (o CreateCommerceCollectionRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.ProductIds) {
 		toSerialize["productIds"] = o.ProductIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -351,15 +356,27 @@ func (o *CreateCommerceCollectionRequest) UnmarshalJSON(data []byte) (err error)
 
 	varCreateCommerceCollectionRequest := _CreateCommerceCollectionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceCollectionRequest)
+	err = json.Unmarshal(data, &varCreateCommerceCollectionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceCollectionRequest(varCreateCommerceCollectionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "sortOrder")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "image")
+		delete(additionalProperties, "productIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

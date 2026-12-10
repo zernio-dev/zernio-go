@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreateRcsAgentRequest struct {
 	UseCase     string          `json:"useCase"`
 	Profile     RcsAgentProfile `json:"profile"`
 	// One of your SMS-enabled numbers. Phones without RCS get the message as SMS from it.
-	SmsFallbackFrom *string `json:"smsFallbackFrom,omitempty"`
+	SmsFallbackFrom      *string `json:"smsFallbackFrom,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateRcsAgentRequest CreateRcsAgentRequest
@@ -271,6 +271,11 @@ func (o CreateRcsAgentRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SmsFallbackFrom) {
 		toSerialize["smsFallbackFrom"] = o.SmsFallbackFrom
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -301,15 +306,26 @@ func (o *CreateRcsAgentRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateRcsAgentRequest := _CreateRcsAgentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateRcsAgentRequest)
+	err = json.Unmarshal(data, &varCreateRcsAgentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateRcsAgentRequest(varCreateRcsAgentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "brandId")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "useCase")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "smsFallbackFrom")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

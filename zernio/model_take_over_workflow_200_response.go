@@ -20,9 +20,12 @@ var _ MappedNullable = &TakeOverWorkflow200Response{}
 
 // TakeOverWorkflow200Response struct for TakeOverWorkflow200Response
 type TakeOverWorkflow200Response struct {
-	Success  *bool                                `json:"success,omitempty"`
-	Workflow *TakeOverWorkflow200ResponseWorkflow `json:"workflow,omitempty"`
+	Success              *bool                                `json:"success,omitempty"`
+	Workflow             *TakeOverWorkflow200ResponseWorkflow `json:"workflow,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TakeOverWorkflow200Response TakeOverWorkflow200Response
 
 // NewTakeOverWorkflow200Response instantiates a new TakeOverWorkflow200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o TakeOverWorkflow200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Workflow) {
 		toSerialize["workflow"] = o.Workflow
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TakeOverWorkflow200Response) UnmarshalJSON(data []byte) (err error) {
+	varTakeOverWorkflow200Response := _TakeOverWorkflow200Response{}
+
+	err = json.Unmarshal(data, &varTakeOverWorkflow200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TakeOverWorkflow200Response(varTakeOverWorkflow200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "workflow")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTakeOverWorkflow200Response struct {

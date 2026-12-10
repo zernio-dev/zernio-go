@@ -48,8 +48,11 @@ type RemoveTrackingTagFromStore200ResponseInstall struct {
 	// WordPress only: widget area holding the widget.
 	SidebarId *string `json:"sidebarId,omitempty"`
 	// WordPress only: number of Zernio widgets deleted.
-	Removed *int32 `json:"removed,omitempty"`
+	Removed              *int32 `json:"removed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveTrackingTagFromStore200ResponseInstall RemoveTrackingTagFromStore200ResponseInstall
 
 // NewRemoveTrackingTagFromStore200ResponseInstall instantiates a new RemoveTrackingTagFromStore200ResponseInstall object
 // This constructor will assign default values to properties that have it defined,
@@ -603,7 +606,47 @@ func (o RemoveTrackingTagFromStore200ResponseInstall) ToMap() (map[string]interf
 	if !IsNil(o.Removed) {
 		toSerialize["removed"] = o.Removed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveTrackingTagFromStore200ResponseInstall) UnmarshalJSON(data []byte) (err error) {
+	varRemoveTrackingTagFromStore200ResponseInstall := _RemoveTrackingTagFromStore200ResponseInstall{}
+
+	err = json.Unmarshal(data, &varRemoveTrackingTagFromStore200ResponseInstall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveTrackingTagFromStore200ResponseInstall(varRemoveTrackingTagFromStore200ResponseInstall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "tagPlatform")
+		delete(additionalProperties, "siteTagId")
+		delete(additionalProperties, "installed")
+		delete(additionalProperties, "shopDomain")
+		delete(additionalProperties, "installedTagId")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "webPixelId")
+		delete(additionalProperties, "siteUrl")
+		delete(additionalProperties, "publishRequired")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "widgetId")
+		delete(additionalProperties, "sidebarId")
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveTrackingTagFromStore200ResponseInstall struct {

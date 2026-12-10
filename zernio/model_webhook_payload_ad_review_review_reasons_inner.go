@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &WebhookPayloadAdReviewReviewReasonsInner{}
 
 // WebhookPayloadAdReviewReviewReasonsInner struct for WebhookPayloadAdReviewReviewReasonsInner
 type WebhookPayloadAdReviewReviewReasonsInner struct {
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdReviewReviewReasonsInner WebhookPayloadAdReviewReviewReasonsInner
@@ -80,6 +80,11 @@ func (o WebhookPayloadAdReviewReviewReasonsInner) MarshalJSON() ([]byte, error) 
 func (o WebhookPayloadAdReviewReviewReasonsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *WebhookPayloadAdReviewReviewReasonsInner) UnmarshalJSON(data []byte) (e
 
 	varWebhookPayloadAdReviewReviewReasonsInner := _WebhookPayloadAdReviewReviewReasonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdReviewReviewReasonsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadAdReviewReviewReasonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdReviewReviewReasonsInner(varWebhookPayloadAdReviewReviewReasonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

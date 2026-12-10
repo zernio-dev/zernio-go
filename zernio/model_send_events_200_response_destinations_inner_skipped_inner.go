@@ -26,8 +26,11 @@ type SendEvents200ResponseDestinationsInnerSkippedInner struct {
 	// Set when the skip has a reason of its own: `TEST_MODE_UNSUPPORTED` means the request carried `testCode` and the platform has no test mode, so Zernio sent nothing rather than record a real conversion. Absent for a repeat.
 	Code *string `json:"code,omitempty"`
 	// The reason in words, set with `code`.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEvents200ResponseDestinationsInnerSkippedInner SendEvents200ResponseDestinationsInnerSkippedInner
 
 // NewSendEvents200ResponseDestinationsInnerSkippedInner instantiates a new SendEvents200ResponseDestinationsInnerSkippedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o SendEvents200ResponseDestinationsInnerSkippedInner) ToMap() (map[string]
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEvents200ResponseDestinationsInnerSkippedInner) UnmarshalJSON(data []byte) (err error) {
+	varSendEvents200ResponseDestinationsInnerSkippedInner := _SendEvents200ResponseDestinationsInnerSkippedInner{}
+
+	err = json.Unmarshal(data, &varSendEvents200ResponseDestinationsInnerSkippedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEvents200ResponseDestinationsInnerSkippedInner(varSendEvents200ResponseDestinationsInnerSkippedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventIndex")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEvents200ResponseDestinationsInnerSkippedInner struct {

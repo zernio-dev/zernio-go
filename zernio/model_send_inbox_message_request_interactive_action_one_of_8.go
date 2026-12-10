@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf8{}
 
 // SendInboxMessageRequestInteractiveActionOneOf8 Catalog-message action. `type` on the parent must be `catalog_message`. May be omitted entirely; it is defaulted to `{ \"name\": \"catalog_message\" }`. Requires a Meta catalog connected to the WhatsApp Business Account in Commerce Manager.
 type SendInboxMessageRequestInteractiveActionOneOf8 struct {
-	Name       string                                                    `json:"name"`
-	Parameters *SendInboxMessageRequestInteractiveActionOneOf8Parameters `json:"parameters,omitempty"`
+	Name                 string                                                    `json:"name"`
+	Parameters           *SendInboxMessageRequestInteractiveActionOneOf8Parameters `json:"parameters,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf8 SendInboxMessageRequestInteractiveActionOneOf8
@@ -116,6 +116,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf8) ToMap() (map[string]inte
 	if !IsNil(o.Parameters) {
 		toSerialize["parameters"] = o.Parameters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf8) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf8 := _SendInboxMessageRequestInteractiveActionOneOf8{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf8)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf8)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf8(varSendInboxMessageRequestInteractiveActionOneOf8)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "parameters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

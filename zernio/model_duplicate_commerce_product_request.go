@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &DuplicateCommerceProductRequest{}
 
 // DuplicateCommerceProductRequest struct for DuplicateCommerceProductRequest
 type DuplicateCommerceProductRequest struct {
-	AccountId     string  `json:"accountId"`
-	Title         string  `json:"title"`
-	Status        *string `json:"status,omitempty"`
-	IncludeImages *bool   `json:"includeImages,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Title                string  `json:"title"`
+	Status               *string `json:"status,omitempty"`
+	IncludeImages        *bool   `json:"includeImages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DuplicateCommerceProductRequest DuplicateCommerceProductRequest
@@ -187,6 +187,11 @@ func (o DuplicateCommerceProductRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.IncludeImages) {
 		toSerialize["includeImages"] = o.IncludeImages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -215,15 +220,23 @@ func (o *DuplicateCommerceProductRequest) UnmarshalJSON(data []byte) (err error)
 
 	varDuplicateCommerceProductRequest := _DuplicateCommerceProductRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDuplicateCommerceProductRequest)
+	err = json.Unmarshal(data, &varDuplicateCommerceProductRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DuplicateCommerceProductRequest(varDuplicateCommerceProductRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "includeImages")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

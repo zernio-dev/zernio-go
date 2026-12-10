@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &VerifySmsRegistrationOtpRequest{}
 
 // VerifySmsRegistrationOtpRequest struct for VerifySmsRegistrationOtpRequest
 type VerifySmsRegistrationOtpRequest struct {
-	OtpPin string `json:"otpPin"`
+	OtpPin               string `json:"otpPin"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifySmsRegistrationOtpRequest VerifySmsRegistrationOtpRequest
@@ -80,6 +80,11 @@ func (o VerifySmsRegistrationOtpRequest) MarshalJSON() ([]byte, error) {
 func (o VerifySmsRegistrationOtpRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["otpPin"] = o.OtpPin
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *VerifySmsRegistrationOtpRequest) UnmarshalJSON(data []byte) (err error)
 
 	varVerifySmsRegistrationOtpRequest := _VerifySmsRegistrationOtpRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifySmsRegistrationOtpRequest)
+	err = json.Unmarshal(data, &varVerifySmsRegistrationOtpRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifySmsRegistrationOtpRequest(varVerifySmsRegistrationOtpRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "otpPin")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type UpdateAdStatusRequest struct {
 	// A Zernio Meta Ads or Facebook connection id (also accepted in the query). Changes the status of an ad created in Ads Manager that Zernio has not synced, by numeric Meta id. Ignored when Zernio has the ad. It echoes the requested status; `stage: true` answers 400.
 	AccountId *string `json:"accountId,omitempty"`
 	// Send true to stage this change instead of applying it. Nothing is written to the ad network; the response is `202` with the staged change and its diff. Apply it with POST /v1/ads/changes/{changeId}/confirm. Meta, Google, TikTok, X, Snapchat and Reddit; cannot be combined with `validateOnly` or `dryRun`.
-	Stage *bool `json:"stage,omitempty"`
+	Stage                *bool `json:"stage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdStatusRequest UpdateAdStatusRequest
@@ -154,6 +154,11 @@ func (o UpdateAdStatusRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Stage) {
 		toSerialize["stage"] = o.Stage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *UpdateAdStatusRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAdStatusRequest := _UpdateAdStatusRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdStatusRequest)
+	err = json.Unmarshal(data, &varUpdateAdStatusRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdStatusRequest(varUpdateAdStatusRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "stage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -169,7 +168,8 @@ type CreateCallAdRequest struct {
 	// E.164 number the CALL_NOW CTA dials (e.g. +34600111222).
 	PhoneNumber string `json:"phoneNumber"`
 	// Website shown as the creative's link. Required: Meta rejects tel: as link_data.link; the phone number rides only the CTA.
-	LinkUrl string `json:"linkUrl"`
+	LinkUrl              string `json:"linkUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCallAdRequest CreateCallAdRequest
@@ -2928,6 +2928,11 @@ func (o CreateCallAdRequest) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["phoneNumber"] = o.PhoneNumber
 	toSerialize["linkUrl"] = o.LinkUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -2959,15 +2964,98 @@ func (o *CreateCallAdRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCallAdRequest := _CreateCallAdRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCallAdRequest)
+	err = json.Unmarshal(data, &varCreateCallAdRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCallAdRequest(varCreateCallAdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "retryOnServerError")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "aiDisclosure")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "existingPostId")
+		delete(additionalProperties, "objectStoryId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "whatsappPhoneNumber")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "welcomeMessage")
+		delete(additionalProperties, "carouselCards")
+		delete(additionalProperties, "optimizeCardOrder")
+		delete(additionalProperties, "creatives")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "existingCampaignId")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "countryGroups")
+		delete(additionalProperties, "customLocations")
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "audienceId")
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "places")
+		delete(additionalProperties, "neighborhoods")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "behaviors")
+		delete(additionalProperties, "workPositions")
+		delete(additionalProperties, "workEmployers")
+		delete(additionalProperties, "workIndustries")
+		delete(additionalProperties, "incomeTier")
+		delete(additionalProperties, "userOs")
+		delete(additionalProperties, "userDevice")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "savedTargetingId")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "metaSavedAudienceId")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "specialAdCategoryCountry")
+		delete(additionalProperties, "advantageAudience")
+		delete(additionalProperties, "objective")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "adSetStatus")
+		delete(additionalProperties, "adStatus")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "linkUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

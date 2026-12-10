@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,13 +23,14 @@ var _ MappedNullable = &AdRuleAutomationDefinition{}
 type AdRuleAutomationDefinition struct {
 	Name string `json:"name"`
 	// A new ad rule stays paused unless `active`.
-	Status     *string                   `json:"status,omitempty"`
-	Trigger    AutomationScheduleTrigger `json:"trigger"`
-	Subjects   AutomationSubjects        `json:"subjects"`
-	Conditions AdRuleConditions          `json:"conditions"`
-	Alert      *AutomationAlert          `json:"alert,omitempty"`
-	Steps      []AutomationStep          `json:"steps"`
-	Limits     *AutomationLimits         `json:"limits,omitempty"`
+	Status               *string                   `json:"status,omitempty"`
+	Trigger              AutomationScheduleTrigger `json:"trigger"`
+	Subjects             AutomationSubjects        `json:"subjects"`
+	Conditions           AdRuleConditions          `json:"conditions"`
+	Alert                *AutomationAlert          `json:"alert,omitempty"`
+	Steps                []AutomationStep          `json:"steps"`
+	Limits               *AutomationLimits         `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleAutomationDefinition AdRuleAutomationDefinition
@@ -301,6 +301,11 @@ func (o AdRuleAutomationDefinition) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -332,15 +337,27 @@ func (o *AdRuleAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleAutomationDefinition := _AdRuleAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleAutomationDefinition)
+	err = json.Unmarshal(data, &varAdRuleAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleAutomationDefinition(varAdRuleAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "alert")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

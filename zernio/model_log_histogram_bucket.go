@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type LogHistogramBucket struct {
 	// Entries in the bucket
 	Total int32 `json:"total"`
 	// Failed entries in the bucket
-	Errors int32 `json:"errors"`
+	Errors               int32 `json:"errors"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LogHistogramBucket LogHistogramBucket
@@ -137,6 +137,11 @@ func (o LogHistogramBucket) ToMap() (map[string]interface{}, error) {
 	toSerialize["bucket"] = o.Bucket
 	toSerialize["total"] = o.Total
 	toSerialize["errors"] = o.Errors
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *LogHistogramBucket) UnmarshalJSON(data []byte) (err error) {
 
 	varLogHistogramBucket := _LogHistogramBucket{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLogHistogramBucket)
+	err = json.Unmarshal(data, &varLogHistogramBucket)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LogHistogramBucket(varLogHistogramBucket)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bucket")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "errors")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

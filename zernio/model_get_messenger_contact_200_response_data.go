@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type GetMessengerContact200ResponseData struct {
 	// Offset from UTC in hours, fractional for half-hour zones (for example -5.5).
 	Timezone NullableFloat32 `json:"timezone"`
 	// Gender as Meta reports it, for example `female` or `male`.
-	Gender NullableString `json:"gender"`
+	Gender               NullableString `json:"gender"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetMessengerContact200ResponseData GetMessengerContact200ResponseData
@@ -143,6 +143,11 @@ func (o GetMessengerContact200ResponseData) ToMap() (map[string]interface{}, err
 	toSerialize["locale"] = o.Locale.Get()
 	toSerialize["timezone"] = o.Timezone.Get()
 	toSerialize["gender"] = o.Gender.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *GetMessengerContact200ResponseData) UnmarshalJSON(data []byte) (err err
 
 	varGetMessengerContact200ResponseData := _GetMessengerContact200ResponseData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetMessengerContact200ResponseData)
+	err = json.Unmarshal(data, &varGetMessengerContact200ResponseData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetMessengerContact200ResponseData(varGetMessengerContact200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "gender")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

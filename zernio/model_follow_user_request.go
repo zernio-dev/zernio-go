@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type FollowUserRequest struct {
 	// The account ID
 	AccountId string `json:"accountId"`
 	// The X ID of the user to follow
-	TargetUserId string `json:"targetUserId"`
+	TargetUserId         string `json:"targetUserId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FollowUserRequest FollowUserRequest
@@ -109,6 +109,11 @@ func (o FollowUserRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["targetUserId"] = o.TargetUserId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *FollowUserRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varFollowUserRequest := _FollowUserRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFollowUserRequest)
+	err = json.Unmarshal(data, &varFollowUserRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FollowUserRequest(varFollowUserRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "targetUserId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

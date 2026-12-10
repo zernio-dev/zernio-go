@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &MoveAccountToProfileRequest{}
 // MoveAccountToProfileRequest struct for MoveAccountToProfileRequest
 type MoveAccountToProfileRequest struct {
 	// Target profile ID (must be a valid ObjectId and a profile of the same team as the account).
-	ProfileId string `json:"profileId"`
+	ProfileId            string `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MoveAccountToProfileRequest MoveAccountToProfileRequest
@@ -81,6 +81,11 @@ func (o MoveAccountToProfileRequest) MarshalJSON() ([]byte, error) {
 func (o MoveAccountToProfileRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["profileId"] = o.ProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *MoveAccountToProfileRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varMoveAccountToProfileRequest := _MoveAccountToProfileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMoveAccountToProfileRequest)
+	err = json.Unmarshal(data, &varMoveAccountToProfileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MoveAccountToProfileRequest(varMoveAccountToProfileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

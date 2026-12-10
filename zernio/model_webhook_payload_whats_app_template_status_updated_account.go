@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &WebhookPayloadWhatsAppTemplateStatusUpdatedAccount{}
 
 // WebhookPayloadWhatsAppTemplateStatusUpdatedAccount struct for WebhookPayloadWhatsAppTemplateStatusUpdatedAccount
 type WebhookPayloadWhatsAppTemplateStatusUpdatedAccount struct {
-	AccountId   string  `json:"accountId"`
-	ProfileId   string  `json:"profileId"`
-	Platform    string  `json:"platform"`
-	Username    string  `json:"username"`
-	DisplayName *string `json:"displayName,omitempty"`
+	AccountId            string  `json:"accountId"`
+	ProfileId            string  `json:"profileId"`
+	Platform             string  `json:"platform"`
+	Username             string  `json:"username"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWhatsAppTemplateStatusUpdatedAccount WebhookPayloadWhatsAppTemplateStatusUpdatedAccount
@@ -197,6 +197,11 @@ func (o WebhookPayloadWhatsAppTemplateStatusUpdatedAccount) ToMap() (map[string]
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -227,15 +232,24 @@ func (o *WebhookPayloadWhatsAppTemplateStatusUpdatedAccount) UnmarshalJSON(data 
 
 	varWebhookPayloadWhatsAppTemplateStatusUpdatedAccount := _WebhookPayloadWhatsAppTemplateStatusUpdatedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWhatsAppTemplateStatusUpdatedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadWhatsAppTemplateStatusUpdatedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWhatsAppTemplateStatusUpdatedAccount(varWebhookPayloadWhatsAppTemplateStatusUpdatedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

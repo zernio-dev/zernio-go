@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,9 +23,10 @@ var _ MappedNullable = &CreateAutomationTemplateRequest{}
 type CreateAutomationTemplateRequest struct {
 	From *AutomationTemplateContentFrom `json:"from,omitempty"`
 	// Automation definitions, each checked like a `POST /v1/automations` body. Ad accounts, a trigger's profile and accounts, and alert destinations become inputs.
-	Automations []AutomationDefinition `json:"automations,omitempty"`
-	Name        string                 `json:"name"`
-	Description *string                `json:"description,omitempty"`
+	Automations          []AutomationDefinition `json:"automations,omitempty"`
+	Name                 string                 `json:"name"`
+	Description          *string                `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAutomationTemplateRequest CreateAutomationTemplateRequest
@@ -193,6 +193,11 @@ func (o CreateAutomationTemplateRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,23 @@ func (o *CreateAutomationTemplateRequest) UnmarshalJSON(data []byte) (err error)
 
 	varCreateAutomationTemplateRequest := _CreateAutomationTemplateRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAutomationTemplateRequest)
+	err = json.Unmarshal(data, &varCreateAutomationTemplateRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAutomationTemplateRequest(varCreateAutomationTemplateRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "automations")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

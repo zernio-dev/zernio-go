@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &RequestCreatorSample201Response{}
 
 // RequestCreatorSample201Response struct for RequestCreatorSample201Response
 type RequestCreatorSample201Response struct {
-	Sample CreatorPortalSample `json:"sample"`
+	Sample               CreatorPortalSample `json:"sample"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RequestCreatorSample201Response RequestCreatorSample201Response
@@ -80,6 +80,11 @@ func (o RequestCreatorSample201Response) MarshalJSON() ([]byte, error) {
 func (o RequestCreatorSample201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["sample"] = o.Sample
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *RequestCreatorSample201Response) UnmarshalJSON(data []byte) (err error)
 
 	varRequestCreatorSample201Response := _RequestCreatorSample201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRequestCreatorSample201Response)
+	err = json.Unmarshal(data, &varRequestCreatorSample201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RequestCreatorSample201Response(varRequestCreatorSample201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sample")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

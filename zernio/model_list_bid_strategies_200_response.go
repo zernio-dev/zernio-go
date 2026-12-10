@@ -28,8 +28,11 @@ type ListBidStrategies200Response struct {
 	// When this data was fetched from Google. Null when it was never served from cache.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBidStrategies200Response ListBidStrategies200Response
 
 // NewListBidStrategies200Response instantiates a new ListBidStrategies200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -244,7 +247,37 @@ func (o ListBidStrategies200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBidStrategies200Response) UnmarshalJSON(data []byte) (err error) {
+	varListBidStrategies200Response := _ListBidStrategies200Response{}
+
+	err = json.Unmarshal(data, &varListBidStrategies200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBidStrategies200Response(varListBidStrategies200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "strategies")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBidStrategies200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type GoogleAnalyticsReportFields struct {
 	// Google OrderBy objects, e.g. `{ \"metric\": { \"metricName\": \"sessions\" }, \"desc\": true }`.
 	OrderBys []map[string]interface{} `json:"orderBys,omitempty"`
 	// Rows to return. Defaults to Google's default (10000).
-	Limit *int32 `json:"limit,omitempty"`
+	Limit                *int32 `json:"limit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAnalyticsReportFields GoogleAnalyticsReportFields
@@ -294,6 +294,11 @@ func (o GoogleAnalyticsReportFields) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limit) {
 		toSerialize["limit"] = o.Limit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -322,15 +327,26 @@ func (o *GoogleAnalyticsReportFields) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleAnalyticsReportFields := _GoogleAnalyticsReportFields{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAnalyticsReportFields)
+	err = json.Unmarshal(data, &varGoogleAnalyticsReportFields)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAnalyticsReportFields(varGoogleAnalyticsReportFields)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "dimensionFilter")
+		delete(additionalProperties, "metricFilter")
+		delete(additionalProperties, "orderBys")
+		delete(additionalProperties, "limit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

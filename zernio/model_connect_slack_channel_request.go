@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type ConnectSlackChannelRequest struct {
 	// Nonce from the OAuth redirect. Required unless accountId is sent.
 	PendingDataToken *string `json:"pendingDataToken,omitempty"`
 	// Existing Slack account whose workspace token is reused. Required unless pendingDataToken is sent.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectSlackChannelRequest ConnectSlackChannelRequest
@@ -265,6 +265,11 @@ func (o ConnectSlackChannelRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -292,15 +297,25 @@ func (o *ConnectSlackChannelRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varConnectSlackChannelRequest := _ConnectSlackChannelRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectSlackChannelRequest)
+	err = json.Unmarshal(data, &varConnectSlackChannelRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectSlackChannelRequest(varConnectSlackChannelRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "channelIds")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "pendingDataToken")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

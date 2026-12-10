@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &NameOrGoal{}
 // NameOrGoal Compares without case; a missing name reads as empty.
 type NameOrGoal struct {
 	// The object's own name, its campaign's or ad set's name, or the campaign goal (objective) as the platform reports it.
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value string `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _NameOrGoal NameOrGoal
@@ -135,6 +135,11 @@ func (o NameOrGoal) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *NameOrGoal) UnmarshalJSON(data []byte) (err error) {
 
 	varNameOrGoal := _NameOrGoal{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varNameOrGoal)
+	err = json.Unmarshal(data, &varNameOrGoal)
 
 	if err != nil {
 		return err
 	}
 
 	*o = NameOrGoal(varNameOrGoal)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

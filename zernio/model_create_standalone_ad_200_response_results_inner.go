@@ -24,8 +24,11 @@ type CreateStandaloneAd200ResponseResultsInner struct {
 	Node   *string `json:"node,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// Explanation for the node's result:  - On skipped: why the node could not be validated. - On unverified: why the platform could not dry-run it although the other nodes passed (Meta), or what only a real create checks (TikTok). - On validated: what the dry run could not check, and what the request would do as sent. For example, a Performance Max validation with no location targeting reports here that the campaign would run worldwide.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateStandaloneAd200ResponseResultsInner CreateStandaloneAd200ResponseResultsInner
 
 // NewCreateStandaloneAd200ResponseResultsInner instantiates a new CreateStandaloneAd200ResponseResultsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o CreateStandaloneAd200ResponseResultsInner) ToMap() (map[string]interface
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAd200ResponseResultsInner) UnmarshalJSON(data []byte) (err error) {
+	varCreateStandaloneAd200ResponseResultsInner := _CreateStandaloneAd200ResponseResultsInner{}
+
+	err = json.Unmarshal(data, &varCreateStandaloneAd200ResponseResultsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAd200ResponseResultsInner(varCreateStandaloneAd200ResponseResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "node")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateStandaloneAd200ResponseResultsInner struct {

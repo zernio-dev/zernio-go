@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type CreateWebhookSettingsRequest struct {
 	// Profiles this subscription receives events for. Omit or send an empty array to receive every profile. Every id must be a profile in your team, otherwise the request fails with 404 `profile_not_found` and nothing is created. Typical use is routing the profile that holds test accounts to a staging endpoint.
 	ProfileIds []string `json:"profileIds,omitempty"`
 	// Connected accounts this subscription receives events for. Omit or send an empty array to receive every account. Every id must be an account in your team, otherwise the request fails with 404 `account_not_found` and nothing is created. Combine with `profileIds` to narrow further; both must match.
-	AccountIds []string `json:"accountIds,omitempty"`
+	AccountIds           []string `json:"accountIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateWebhookSettingsRequest CreateWebhookSettingsRequest
@@ -363,6 +363,11 @@ func (o CreateWebhookSettingsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountIds) {
 		toSerialize["accountIds"] = o.AccountIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -392,15 +397,28 @@ func (o *CreateWebhookSettingsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateWebhookSettingsRequest := _CreateWebhookSettingsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWebhookSettingsRequest)
+	err = json.Unmarshal(data, &varCreateWebhookSettingsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWebhookSettingsRequest(varCreateWebhookSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "secret")
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "customHeaders")
+		delete(additionalProperties, "disabledResourceGroups")
+		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "accountIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

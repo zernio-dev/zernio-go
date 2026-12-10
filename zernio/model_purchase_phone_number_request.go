@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type PurchasePhoneNumberRequest struct {
 	// Optional idempotency key. Send the same value when retrying a purchase: if a number was already bought under this key, the API returns { status: \"already_purchased\", numberId, phoneNumber, profileId } instead of provisioning a second number. Generate a fresh key for each genuinely new purchase.
 	PurchaseIntentId *string `json:"purchaseIntentId,omitempty"`
 	// Any second purchase within 10 minutes of a previous one is rejected with 409 code PURCHASE_VELOCITY as duplicate protection. Pass true to confirm the additional purchase is intentional (e.g. bulk provisioning).
-	AllowMultiple *bool `json:"allowMultiple,omitempty"`
+	AllowMultiple        *bool `json:"allowMultiple,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PurchasePhoneNumberRequest PurchasePhoneNumberRequest
@@ -471,6 +471,11 @@ func (o PurchasePhoneNumberRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AllowMultiple) {
 		toSerialize["allowMultiple"] = o.AllowMultiple
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -498,15 +503,30 @@ func (o *PurchasePhoneNumberRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varPurchasePhoneNumberRequest := _PurchasePhoneNumberRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPurchasePhoneNumberRequest)
+	err = json.Unmarshal(data, &varPurchasePhoneNumberRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PurchasePhoneNumberRequest(varPurchasePhoneNumberRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "areaCode")
+		delete(additionalProperties, "claimId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "connectWhatsapp")
+		delete(additionalProperties, "wantsSms")
+		delete(additionalProperties, "wantsWhatsapp")
+		delete(additionalProperties, "purchaseIntentId")
+		delete(additionalProperties, "allowMultiple")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

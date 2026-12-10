@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type GoogleDemandGenInputImages struct {
 	// 4:5, at least 480x600.
 	Portrait []string `json:"portrait,omitempty"`
 	// 1:1, at least 128x128.
-	Logo []string `json:"logo"`
+	Logo                 []string `json:"logo"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleDemandGenInputImages GoogleDemandGenInputImages
@@ -192,6 +192,11 @@ func (o GoogleDemandGenInputImages) ToMap() (map[string]interface{}, error) {
 		toSerialize["portrait"] = o.Portrait
 	}
 	toSerialize["logo"] = o.Logo
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *GoogleDemandGenInputImages) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleDemandGenInputImages := _GoogleDemandGenInputImages{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleDemandGenInputImages)
+	err = json.Unmarshal(data, &varGoogleDemandGenInputImages)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleDemandGenInputImages(varGoogleDemandGenInputImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landscape")
+		delete(additionalProperties, "square")
+		delete(additionalProperties, "portrait")
+		delete(additionalProperties, "logo")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

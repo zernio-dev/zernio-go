@@ -29,8 +29,11 @@ type GetPhoneNumberKycForm200ResponseFieldsInner struct {
 	// Concrete example value.
 	Example NullableString `json:"example,omitempty"`
 	// ISO country the value must be local to
-	LocalTo NullableString `json:"localTo,omitempty"`
+	LocalTo              NullableString `json:"localTo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberKycForm200ResponseFieldsInner GetPhoneNumberKycForm200ResponseFieldsInner
 
 // NewGetPhoneNumberKycForm200ResponseFieldsInner instantiates a new GetPhoneNumberKycForm200ResponseFieldsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,38 @@ func (o GetPhoneNumberKycForm200ResponseFieldsInner) ToMap() (map[string]interfa
 	if o.LocalTo.IsSet() {
 		toSerialize["localTo"] = o.LocalTo.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberKycForm200ResponseFieldsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberKycForm200ResponseFieldsInner := _GetPhoneNumberKycForm200ResponseFieldsInner{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberKycForm200ResponseFieldsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberKycForm200ResponseFieldsInner(varGetPhoneNumberKycForm200ResponseFieldsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "example")
+		delete(additionalProperties, "localTo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberKycForm200ResponseFieldsInner struct {

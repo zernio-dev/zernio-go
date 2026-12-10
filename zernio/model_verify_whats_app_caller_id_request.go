@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &VerifyWhatsAppCallerIdRequest{}
 
 // VerifyWhatsAppCallerIdRequest struct for VerifyWhatsAppCallerIdRequest
 type VerifyWhatsAppCallerIdRequest struct {
-	Code string `json:"code"`
+	Code                 string `json:"code"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VerifyWhatsAppCallerIdRequest VerifyWhatsAppCallerIdRequest
@@ -80,6 +80,11 @@ func (o VerifyWhatsAppCallerIdRequest) MarshalJSON() ([]byte, error) {
 func (o VerifyWhatsAppCallerIdRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *VerifyWhatsAppCallerIdRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varVerifyWhatsAppCallerIdRequest := _VerifyWhatsAppCallerIdRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVerifyWhatsAppCallerIdRequest)
+	err = json.Unmarshal(data, &varVerifyWhatsAppCallerIdRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VerifyWhatsAppCallerIdRequest(varVerifyWhatsAppCallerIdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

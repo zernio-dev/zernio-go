@@ -20,9 +20,12 @@ var _ MappedNullable = &GetPhoneNumberPortInOrderRequirements200Response{}
 
 // GetPhoneNumberPortInOrderRequirements200Response struct for GetPhoneNumberPortInOrderRequirements200Response
 type GetPhoneNumberPortInOrderRequirements200Response struct {
-	Country      *string                                                             `json:"country,omitempty"`
-	Requirements []GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner `json:"requirements,omitempty"`
+	Country              *string                                                             `json:"country,omitempty"`
+	Requirements         []GetPhoneNumberPortInOrderRequirements200ResponseRequirementsInner `json:"requirements,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberPortInOrderRequirements200Response GetPhoneNumberPortInOrderRequirements200Response
 
 // NewGetPhoneNumberPortInOrderRequirements200Response instantiates a new GetPhoneNumberPortInOrderRequirements200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetPhoneNumberPortInOrderRequirements200Response) ToMap() (map[string]in
 	if !IsNil(o.Requirements) {
 		toSerialize["requirements"] = o.Requirements
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberPortInOrderRequirements200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberPortInOrderRequirements200Response := _GetPhoneNumberPortInOrderRequirements200Response{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberPortInOrderRequirements200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberPortInOrderRequirements200Response(varGetPhoneNumberPortInOrderRequirements200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "requirements")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberPortInOrderRequirements200Response struct {

@@ -24,7 +24,10 @@ type ListAdGroupAssets200ResponseStructuredSnippetsInner struct {
 	AdGroupAssetResourceName *string  `json:"adGroupAssetResourceName,omitempty"`
 	Header                   *string  `json:"header,omitempty"`
 	Values                   []string `json:"values,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _ListAdGroupAssets200ResponseStructuredSnippetsInner ListAdGroupAssets200ResponseStructuredSnippetsInner
 
 // NewListAdGroupAssets200ResponseStructuredSnippetsInner instantiates a new ListAdGroupAssets200ResponseStructuredSnippetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListAdGroupAssets200ResponseStructuredSnippetsInner) ToMap() (map[string
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdGroupAssets200ResponseStructuredSnippetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdGroupAssets200ResponseStructuredSnippetsInner := _ListAdGroupAssets200ResponseStructuredSnippetsInner{}
+
+	err = json.Unmarshal(data, &varListAdGroupAssets200ResponseStructuredSnippetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdGroupAssets200ResponseStructuredSnippetsInner(varListAdGroupAssets200ResponseStructuredSnippetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "adGroupAssetResourceName")
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdGroupAssets200ResponseStructuredSnippetsInner struct {

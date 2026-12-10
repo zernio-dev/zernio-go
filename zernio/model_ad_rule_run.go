@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,10 +27,11 @@ type AdRuleRun struct {
 	// Result of the rule run:  - `triggered`: the rule acted on at least one object (`error` is set if the webhook could not be sent afterwards). - `cooldown`: objects matched but all were in cooldown. - `daily_limit`: objects matched but the rule had used its `maxChangesPerDay`. - `paused`: the run did not happen: the team used its free automation runs with no payment method on file (see `error`). - `no_match`: nothing matched. - `failed`: the metrics could not be read, every action failed, or the webhook of a notify-only rule could not be sent (see `error`).
 	Outcome string `json:"outcome"`
 	// Objects the rule judged. 0 means its campaigns and filters matched nothing that is running.
-	ObjectsEvaluated int32               `json:"objectsEvaluated"`
-	ActedObjectIds   []string            `json:"actedObjectIds"`
-	Evaluation       AdRuleRunEvaluation `json:"evaluation"`
-	Error            NullableString      `json:"error"`
+	ObjectsEvaluated     int32               `json:"objectsEvaluated"`
+	ActedObjectIds       []string            `json:"actedObjectIds"`
+	Evaluation           AdRuleRunEvaluation `json:"evaluation"`
+	Error                NullableString      `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleRun AdRuleRun
@@ -247,6 +247,11 @@ func (o AdRuleRun) ToMap() (map[string]interface{}, error) {
 	toSerialize["actedObjectIds"] = o.ActedObjectIds
 	toSerialize["evaluation"] = o.Evaluation
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -280,15 +285,26 @@ func (o *AdRuleRun) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleRun := _AdRuleRun{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleRun)
+	err = json.Unmarshal(data, &varAdRuleRun)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleRun(varAdRuleRun)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "ranAt")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "objectsEvaluated")
+		delete(additionalProperties, "actedObjectIds")
+		delete(additionalProperties, "evaluation")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

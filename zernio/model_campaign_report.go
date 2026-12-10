@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CampaignReport struct {
 	// Top 10 participants by payable, settling and settled cents.
 	Participants []CampaignReportParticipantsInner `json:"participants"`
 	// Authenticity score histogram in ten buckets (0-9 through 90-100).
-	Authenticity []CampaignReportAuthenticityInner `json:"authenticity"`
+	Authenticity         []CampaignReportAuthenticityInner `json:"authenticity"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignReport CampaignReport
@@ -218,6 +218,11 @@ func (o CampaignReport) ToMap() (map[string]interface{}, error) {
 	toSerialize["submissions"] = o.Submissions
 	toSerialize["participants"] = o.Participants
 	toSerialize["authenticity"] = o.Authenticity
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -250,15 +255,25 @@ func (o *CampaignReport) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignReport := _CampaignReport{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignReport)
+	err = json.Unmarshal(data, &varCampaignReport)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignReport(varCampaignReport)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "engagements")
+		delete(additionalProperties, "submissions")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "authenticity")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

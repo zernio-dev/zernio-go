@@ -24,8 +24,11 @@ type MoveWhatsAppNumberToProfile200Response struct {
 	// The profile the number is now on.
 	ProfileId *string `json:"profileId,omitempty"`
 	// Platforms whose accounts travelled with the number (phone, sms, whatsapp). Absent when the number was already on the destination profile.
-	MovedPlatforms []string `json:"movedPlatforms,omitempty"`
+	MovedPlatforms       []string `json:"movedPlatforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MoveWhatsAppNumberToProfile200Response MoveWhatsAppNumberToProfile200Response
 
 // NewMoveWhatsAppNumberToProfile200Response instantiates a new MoveWhatsAppNumberToProfile200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o MoveWhatsAppNumberToProfile200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.MovedPlatforms) {
 		toSerialize["movedPlatforms"] = o.MovedPlatforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MoveWhatsAppNumberToProfile200Response) UnmarshalJSON(data []byte) (err error) {
+	varMoveWhatsAppNumberToProfile200Response := _MoveWhatsAppNumberToProfile200Response{}
+
+	err = json.Unmarshal(data, &varMoveWhatsAppNumberToProfile200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MoveWhatsAppNumberToProfile200Response(varMoveWhatsAppNumberToProfile200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "movedPlatforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMoveWhatsAppNumberToProfile200Response struct {

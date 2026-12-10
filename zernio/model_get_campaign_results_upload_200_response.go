@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,9 +30,10 @@ type GetCampaignResultsUpload200Response struct {
 	RowsUnmatched int32                                               `json:"rowsUnmatched"`
 	Unmatched     []GetCampaignResultsUpload200ResponseUnmatchedInner `json:"unmatched"`
 	// Set when `status` is `failed`. `queue_unavailable`: the upload could not be queued. `processing_failed`: its rows could not be stored after several retries. Both are on our side.
-	FailureReason NullableString `json:"failureReason"`
-	CreatedAt     time.Time      `json:"createdAt"`
-	CompletedAt   NullableTime   `json:"completedAt"`
+	FailureReason        NullableString `json:"failureReason"`
+	CreatedAt            time.Time      `json:"createdAt"`
+	CompletedAt          NullableTime   `json:"completedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCampaignResultsUpload200Response GetCampaignResultsUpload200Response
@@ -329,6 +329,11 @@ func (o GetCampaignResultsUpload200Response) ToMap() (map[string]interface{}, er
 	toSerialize["failureReason"] = o.FailureReason.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["completedAt"] = o.CompletedAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -365,15 +370,29 @@ func (o *GetCampaignResultsUpload200Response) UnmarshalJSON(data []byte) (err er
 
 	varGetCampaignResultsUpload200Response := _GetCampaignResultsUpload200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCampaignResultsUpload200Response)
+	err = json.Unmarshal(data, &varGetCampaignResultsUpload200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCampaignResultsUpload200Response(varGetCampaignResultsUpload200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploadId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "rowsReceived")
+		delete(additionalProperties, "rowsMatched")
+		delete(additionalProperties, "rowsUnmatched")
+		delete(additionalProperties, "unmatched")
+		delete(additionalProperties, "failureReason")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "completedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

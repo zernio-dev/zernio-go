@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CreateAdCatalogProductSetRequest struct {
 	CatalogAccountId *string `json:"catalogAccountId,omitempty"`
 	Name             string  `json:"name"`
 	// Meta product set filter
-	Filter map[string]interface{} `json:"filter"`
+	Filter               map[string]interface{} `json:"filter"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCatalogProductSetRequest CreateAdCatalogProductSetRequest
@@ -171,6 +171,11 @@ func (o CreateAdCatalogProductSetRequest) ToMap() (map[string]interface{}, error
 	}
 	toSerialize["name"] = o.Name
 	toSerialize["filter"] = o.Filter
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *CreateAdCatalogProductSetRequest) UnmarshalJSON(data []byte) (err error
 
 	varCreateAdCatalogProductSetRequest := _CreateAdCatalogProductSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCatalogProductSetRequest)
+	err = json.Unmarshal(data, &varCreateAdCatalogProductSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCatalogProductSetRequest(varCreateAdCatalogProductSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "filter")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

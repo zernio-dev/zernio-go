@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AutomationTemplateShare struct {
 	// The share token for `/v1/automations/templates/shared/{shareToken}`.
 	Token string `json:"token"`
 	// The dashboard page that opens the template.
-	Path string `json:"path"`
+	Path                 string `json:"path"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateShare AutomationTemplateShare
@@ -109,6 +109,11 @@ func (o AutomationTemplateShare) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["token"] = o.Token
 	toSerialize["path"] = o.Path
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *AutomationTemplateShare) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationTemplateShare := _AutomationTemplateShare{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateShare)
+	err = json.Unmarshal(data, &varAutomationTemplateShare)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateShare(varAutomationTemplateShare)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "path")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

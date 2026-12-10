@@ -23,8 +23,11 @@ type TestAutomationRequest struct {
 	// The sample event, shaped by the automation's kind.
 	Event map[string]interface{} `json:"event,omitempty"`
 	// A sequence's contact, a scheduled automation's post or an ad rule's object.
-	SubjectId *string `json:"subjectId,omitempty"`
+	SubjectId            *string `json:"subjectId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TestAutomationRequest TestAutomationRequest
 
 // NewTestAutomationRequest instantiates a new TestAutomationRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o TestAutomationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SubjectId) {
 		toSerialize["subjectId"] = o.SubjectId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TestAutomationRequest) UnmarshalJSON(data []byte) (err error) {
+	varTestAutomationRequest := _TestAutomationRequest{}
+
+	err = json.Unmarshal(data, &varTestAutomationRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TestAutomationRequest(varTestAutomationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "subjectId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTestAutomationRequest struct {

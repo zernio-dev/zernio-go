@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ConversionAuditMonitorAnswer{}
 type ConversionAuditMonitorAnswer struct {
 	Monitor ConversionAuditMonitor `json:"monitor"`
 	// False when the domain was already watched.
-	Created bool `json:"created"`
+	Created              bool `json:"created"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditMonitorAnswer ConversionAuditMonitorAnswer
@@ -108,6 +108,11 @@ func (o ConversionAuditMonitorAnswer) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["monitor"] = o.Monitor
 	toSerialize["created"] = o.Created
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *ConversionAuditMonitorAnswer) UnmarshalJSON(data []byte) (err error) {
 
 	varConversionAuditMonitorAnswer := _ConversionAuditMonitorAnswer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditMonitorAnswer)
+	err = json.Unmarshal(data, &varConversionAuditMonitorAnswer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditMonitorAnswer(varConversionAuditMonitorAnswer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "monitor")
+		delete(additionalProperties, "created")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

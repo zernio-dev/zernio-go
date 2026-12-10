@@ -20,8 +20,11 @@ var _ MappedNullable = &SetPartnershipAdPermission200Response{}
 
 // SetPartnershipAdPermission200Response struct for SetPartnershipAdPermission200Response
 type SetPartnershipAdPermission200Response struct {
-	Permission *ListPartnershipAdPermissions200ResponsePermissionsInner `json:"permission,omitempty"`
+	Permission           *ListPartnershipAdPermissions200ResponsePermissionsInner `json:"permission,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetPartnershipAdPermission200Response SetPartnershipAdPermission200Response
 
 // NewSetPartnershipAdPermission200Response instantiates a new SetPartnershipAdPermission200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o SetPartnershipAdPermission200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Permission) {
 		toSerialize["permission"] = o.Permission
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetPartnershipAdPermission200Response) UnmarshalJSON(data []byte) (err error) {
+	varSetPartnershipAdPermission200Response := _SetPartnershipAdPermission200Response{}
+
+	err = json.Unmarshal(data, &varSetPartnershipAdPermission200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetPartnershipAdPermission200Response(varSetPartnershipAdPermission200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "permission")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetPartnershipAdPermission200Response struct {

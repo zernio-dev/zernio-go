@@ -21,14 +21,17 @@ var _ MappedNullable = &ListDiscordPinnedMessages200ResponseDataInner{}
 
 // ListDiscordPinnedMessages200ResponseDataInner Raw Discord Message object. See DiscordPlatformData for embed/attachment shapes.
 type ListDiscordPinnedMessages200ResponseDataInner struct {
-	Id          *string                  `json:"id,omitempty"`
-	ChannelId   *string                  `json:"channel_id,omitempty"`
-	Content     *string                  `json:"content,omitempty"`
-	Timestamp   *time.Time               `json:"timestamp,omitempty"`
-	Author      map[string]interface{}   `json:"author,omitempty"`
-	Attachments []map[string]interface{} `json:"attachments,omitempty"`
-	Embeds      []map[string]interface{} `json:"embeds,omitempty"`
+	Id                   *string                  `json:"id,omitempty"`
+	ChannelId            *string                  `json:"channel_id,omitempty"`
+	Content              *string                  `json:"content,omitempty"`
+	Timestamp            *time.Time               `json:"timestamp,omitempty"`
+	Author               map[string]interface{}   `json:"author,omitempty"`
+	Attachments          []map[string]interface{} `json:"attachments,omitempty"`
+	Embeds               []map[string]interface{} `json:"embeds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDiscordPinnedMessages200ResponseDataInner ListDiscordPinnedMessages200ResponseDataInner
 
 // NewListDiscordPinnedMessages200ResponseDataInner instantiates a new ListDiscordPinnedMessages200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o ListDiscordPinnedMessages200ResponseDataInner) ToMap() (map[string]inter
 	if !IsNil(o.Embeds) {
 		toSerialize["embeds"] = o.Embeds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDiscordPinnedMessages200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListDiscordPinnedMessages200ResponseDataInner := _ListDiscordPinnedMessages200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListDiscordPinnedMessages200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDiscordPinnedMessages200ResponseDataInner(varListDiscordPinnedMessages200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "channel_id")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "embeds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDiscordPinnedMessages200ResponseDataInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CancelCommerceOrderRequest struct {
 	Restock        *bool `json:"restock,omitempty"`
 	NotifyCustomer *bool `json:"notifyCustomer,omitempty"`
 	// Visible to staff only.
-	StaffNote *string `json:"staffNote,omitempty"`
+	StaffNote            *string `json:"staffNote,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CancelCommerceOrderRequest CancelCommerceOrderRequest
@@ -266,6 +266,11 @@ func (o CancelCommerceOrderRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StaffNote) {
 		toSerialize["staffNote"] = o.StaffNote
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -294,15 +299,25 @@ func (o *CancelCommerceOrderRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCancelCommerceOrderRequest := _CancelCommerceOrderRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCancelCommerceOrderRequest)
+	err = json.Unmarshal(data, &varCancelCommerceOrderRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CancelCommerceOrderRequest(varCancelCommerceOrderRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "refund")
+		delete(additionalProperties, "restock")
+		delete(additionalProperties, "notifyCustomer")
+		delete(additionalProperties, "staffNote")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

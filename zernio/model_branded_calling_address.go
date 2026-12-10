@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type BrandedCallingAddress struct {
 	AdministrativeArea string `json:"administrativeArea"`
 	PostalCode         string `json:"postalCode"`
 	// ISO 3166-1 alpha-2 (US or CA).
-	Country string `json:"country"`
+	Country              string `json:"country"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BrandedCallingAddress BrandedCallingAddress
@@ -226,6 +226,11 @@ func (o BrandedCallingAddress) ToMap() (map[string]interface{}, error) {
 	toSerialize["administrativeArea"] = o.AdministrativeArea
 	toSerialize["postalCode"] = o.PostalCode
 	toSerialize["country"] = o.Country
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -257,15 +262,25 @@ func (o *BrandedCallingAddress) UnmarshalJSON(data []byte) (err error) {
 
 	varBrandedCallingAddress := _BrandedCallingAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBrandedCallingAddress)
+	err = json.Unmarshal(data, &varBrandedCallingAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BrandedCallingAddress(varBrandedCallingAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "streetAddress")
+		delete(additionalProperties, "extendedAddress")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "administrativeArea")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

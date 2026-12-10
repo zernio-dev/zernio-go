@@ -21,8 +21,11 @@ var _ MappedNullable = &GetMessengerGetStarted200ResponseData{}
 // GetMessengerGetStarted200ResponseData struct for GetMessengerGetStarted200ResponseData
 type GetMessengerGetStarted200ResponseData struct {
 	// Postback payload sent when a person taps Get Started
-	Payload *string `json:"payload,omitempty"`
+	Payload              *string `json:"payload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetMessengerGetStarted200ResponseData GetMessengerGetStarted200ResponseData
 
 // NewGetMessengerGetStarted200ResponseData instantiates a new GetMessengerGetStarted200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o GetMessengerGetStarted200ResponseData) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Payload) {
 		toSerialize["payload"] = o.Payload
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetMessengerGetStarted200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varGetMessengerGetStarted200ResponseData := _GetMessengerGetStarted200ResponseData{}
+
+	err = json.Unmarshal(data, &varGetMessengerGetStarted200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetMessengerGetStarted200ResponseData(varGetMessengerGetStarted200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetMessengerGetStarted200ResponseData struct {

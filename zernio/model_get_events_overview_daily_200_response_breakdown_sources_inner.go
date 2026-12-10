@@ -20,9 +20,12 @@ var _ MappedNullable = &GetEventsOverviewDaily200ResponseBreakdownSourcesInner{}
 
 // GetEventsOverviewDaily200ResponseBreakdownSourcesInner struct for GetEventsOverviewDaily200ResponseBreakdownSourcesInner
 type GetEventsOverviewDaily200ResponseBreakdownSourcesInner struct {
-	Source      *string `json:"source,omitempty"`
-	Conversions *int32  `json:"conversions,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	Conversions          *int32  `json:"conversions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseBreakdownSourcesInner GetEventsOverviewDaily200ResponseBreakdownSourcesInner
 
 // NewGetEventsOverviewDaily200ResponseBreakdownSourcesInner instantiates a new GetEventsOverviewDaily200ResponseBreakdownSourcesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetEventsOverviewDaily200ResponseBreakdownSourcesInner) ToMap() (map[str
 	if !IsNil(o.Conversions) {
 		toSerialize["conversions"] = o.Conversions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseBreakdownSourcesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseBreakdownSourcesInner := _GetEventsOverviewDaily200ResponseBreakdownSourcesInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseBreakdownSourcesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseBreakdownSourcesInner(varGetEventsOverviewDaily200ResponseBreakdownSourcesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "conversions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseBreakdownSourcesInner struct {

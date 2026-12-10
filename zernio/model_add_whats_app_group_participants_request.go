@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AddWhatsAppGroupParticipantsRequest{}
 // AddWhatsAppGroupParticipantsRequest struct for AddWhatsAppGroupParticipantsRequest
 type AddWhatsAppGroupParticipantsRequest struct {
 	// Phone numbers in E.164 format (max 8)
-	PhoneNumbers []string `json:"phoneNumbers"`
+	PhoneNumbers         []string `json:"phoneNumbers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddWhatsAppGroupParticipantsRequest AddWhatsAppGroupParticipantsRequest
@@ -81,6 +81,11 @@ func (o AddWhatsAppGroupParticipantsRequest) MarshalJSON() ([]byte, error) {
 func (o AddWhatsAppGroupParticipantsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["phoneNumbers"] = o.PhoneNumbers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AddWhatsAppGroupParticipantsRequest) UnmarshalJSON(data []byte) (err er
 
 	varAddWhatsAppGroupParticipantsRequest := _AddWhatsAppGroupParticipantsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddWhatsAppGroupParticipantsRequest)
+	err = json.Unmarshal(data, &varAddWhatsAppGroupParticipantsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddWhatsAppGroupParticipantsRequest(varAddWhatsAppGroupParticipantsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumbers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateCommerceCatalogSync202Response{}
 
 // CreateCommerceCatalogSync202Response struct for CreateCommerceCatalogSync202Response
 type CreateCommerceCatalogSync202Response struct {
-	CatalogSync *CommerceCatalogSync `json:"catalogSync,omitempty"`
+	CatalogSync          *CommerceCatalogSync `json:"catalogSync,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceCatalogSync202Response CreateCommerceCatalogSync202Response
 
 // NewCreateCommerceCatalogSync202Response instantiates a new CreateCommerceCatalogSync202Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateCommerceCatalogSync202Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.CatalogSync) {
 		toSerialize["catalogSync"] = o.CatalogSync
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceCatalogSync202Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceCatalogSync202Response := _CreateCommerceCatalogSync202Response{}
+
+	err = json.Unmarshal(data, &varCreateCommerceCatalogSync202Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceCatalogSync202Response(varCreateCommerceCatalogSync202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "catalogSync")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceCatalogSync202Response struct {

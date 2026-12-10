@@ -23,8 +23,11 @@ type ReplyToPhoneNumberReviewerRequest struct {
 	// The reply message to the reviewer.
 	Text *string `json:"text,omitempty"`
 	// Files (PDF/JPG/PNG/WEBP, max 10 MB each) whose links are added to the reply.
-	Attachments []ReplyToPhoneNumberReviewerRequestAttachmentsInner `json:"attachments,omitempty"`
+	Attachments          []ReplyToPhoneNumberReviewerRequestAttachmentsInner `json:"attachments,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplyToPhoneNumberReviewerRequest ReplyToPhoneNumberReviewerRequest
 
 // NewReplyToPhoneNumberReviewerRequest instantiates a new ReplyToPhoneNumberReviewerRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ReplyToPhoneNumberReviewerRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Attachments) {
 		toSerialize["attachments"] = o.Attachments
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplyToPhoneNumberReviewerRequest) UnmarshalJSON(data []byte) (err error) {
+	varReplyToPhoneNumberReviewerRequest := _ReplyToPhoneNumberReviewerRequest{}
+
+	err = json.Unmarshal(data, &varReplyToPhoneNumberReviewerRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplyToPhoneNumberReviewerRequest(varReplyToPhoneNumberReviewerRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "attachments")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplyToPhoneNumberReviewerRequest struct {

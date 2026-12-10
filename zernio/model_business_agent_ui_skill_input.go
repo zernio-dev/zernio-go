@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type BusinessAgentUiSkillInput struct {
 	// When to send the component and everything needed to fill its fields.
 	Instruction string `json:"instruction"`
 	// Required for component_type flow, rejected otherwise.
-	FlowId *int32 `json:"flow_id,omitempty"`
+	FlowId               *int32 `json:"flow_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentUiSkillInput BusinessAgentUiSkillInput
@@ -208,6 +208,11 @@ func (o BusinessAgentUiSkillInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FlowId) {
 		toSerialize["flow_id"] = o.FlowId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -237,15 +242,24 @@ func (o *BusinessAgentUiSkillInput) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentUiSkillInput := _BusinessAgentUiSkillInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentUiSkillInput)
+	err = json.Unmarshal(data, &varBusinessAgentUiSkillInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentUiSkillInput(varBusinessAgentUiSkillInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "component_type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "instruction")
+		delete(additionalProperties, "flow_id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

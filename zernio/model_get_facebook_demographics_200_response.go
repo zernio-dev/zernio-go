@@ -25,10 +25,13 @@ type GetFacebookDemographics200Response struct {
 	Platform  *string `json:"platform,omitempty"`
 	Metric    *string `json:"metric,omitempty"`
 	// Date of Meta's snapshot (YYYY-MM-DD), or null when Meta has no snapshot yet.
-	SnapshotDate NullableString                                  `json:"snapshotDate,omitempty"`
-	Demographics *GetFacebookDemographics200ResponseDemographics `json:"demographics,omitempty"`
-	Note         *string                                         `json:"note,omitempty"`
+	SnapshotDate         NullableString                                  `json:"snapshotDate,omitempty"`
+	Demographics         *GetFacebookDemographics200ResponseDemographics `json:"demographics,omitempty"`
+	Note                 *string                                         `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookDemographics200Response GetFacebookDemographics200Response
 
 // NewGetFacebookDemographics200Response instantiates a new GetFacebookDemographics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -313,7 +316,39 @@ func (o GetFacebookDemographics200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookDemographics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookDemographics200Response := _GetFacebookDemographics200Response{}
+
+	err = json.Unmarshal(data, &varGetFacebookDemographics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookDemographics200Response(varGetFacebookDemographics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "snapshotDate")
+		delete(additionalProperties, "demographics")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookDemographics200Response struct {

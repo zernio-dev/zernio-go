@@ -30,10 +30,13 @@ type WebhookPayloadCommerceOrder struct {
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
 	Timestamp *time.Time `json:"timestamp,omitempty"`
 	// The profiles this event belongs to, each with the externalId you set on it (null when none is set). Use it to route the event to your tenant without storing Zernio profile ids.  Present on every event tied to a profile, absent on events that belong to none. Events spanning several profiles (a post published to accounts of different profiles) list each once.
-	Profiles []WebhookProfilesInner               `json:"profiles,omitempty"`
-	Store    *WebhookPayloadCommerceProductStore  `json:"store,omitempty"`
-	Resource *WebhookPayloadCommerceOrderResource `json:"resource,omitempty"`
+	Profiles             []WebhookProfilesInner               `json:"profiles,omitempty"`
+	Store                *WebhookPayloadCommerceProductStore  `json:"store,omitempty"`
+	Resource             *WebhookPayloadCommerceOrderResource `json:"resource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommerceOrder WebhookPayloadCommerceOrder
 
 // NewWebhookPayloadCommerceOrder instantiates a new WebhookPayloadCommerceOrder object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o WebhookPayloadCommerceOrder) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Resource) {
 		toSerialize["resource"] = o.Resource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommerceOrder) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommerceOrder := _WebhookPayloadCommerceOrder{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommerceOrder)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommerceOrder(varWebhookPayloadCommerceOrder)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "store")
+		delete(additionalProperties, "resource")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommerceOrder struct {

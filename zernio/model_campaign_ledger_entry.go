@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,9 +35,10 @@ type CampaignLedgerEntry struct {
 	ReferenceId       NullableString    `json:"referenceId"`
 	Cause             string            `json:"cause"`
 	// The payout reference recorded with a settlement (your transfer or invoice id).
-	ExternalReference NullableString `json:"externalReference"`
-	Actor             string         `json:"actor"`
-	CreatedAt         time.Time      `json:"createdAt"`
+	ExternalReference    NullableString `json:"externalReference"`
+	Actor                string         `json:"actor"`
+	CreatedAt            time.Time      `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignLedgerEntry CampaignLedgerEntry
@@ -446,6 +446,11 @@ func (o CampaignLedgerEntry) ToMap() (map[string]interface{}, error) {
 	toSerialize["externalReference"] = o.ExternalReference.Get()
 	toSerialize["actor"] = o.Actor
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -486,15 +491,33 @@ func (o *CampaignLedgerEntry) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignLedgerEntry := _CampaignLedgerEntry{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignLedgerEntry)
+	err = json.Unmarshal(data, &varCampaignLedgerEntry)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignLedgerEntry(varCampaignLedgerEntry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "debit")
+		delete(additionalProperties, "credit")
+		delete(additionalProperties, "holdUntil")
+		delete(additionalProperties, "releasedByEntryId")
+		delete(additionalProperties, "reversesEntryId")
+		delete(additionalProperties, "referenceType")
+		delete(additionalProperties, "referenceId")
+		delete(additionalProperties, "cause")
+		delete(additionalProperties, "externalReference")
+		delete(additionalProperties, "actor")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

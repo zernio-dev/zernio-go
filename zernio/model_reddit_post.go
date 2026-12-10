@@ -45,8 +45,11 @@ type RedditPost struct {
 	// Link flair text if any
 	FlairText NullableString `json:"flairText,omitempty"`
 	// True if the post is a Reddit gallery (multiple images)
-	IsGallery *bool `json:"isGallery,omitempty"`
+	IsGallery            *bool `json:"isGallery,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RedditPost RedditPost
 
 // NewRedditPost instantiates a new RedditPost object
 // This constructor will assign default values to properties that have it defined,
@@ -611,7 +614,47 @@ func (o RedditPost) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsGallery) {
 		toSerialize["isGallery"] = o.IsGallery
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RedditPost) UnmarshalJSON(data []byte) (err error) {
+	varRedditPost := _RedditPost{}
+
+	err = json.Unmarshal(data, &varRedditPost)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RedditPost(varRedditPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "fullname")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "selftext")
+		delete(additionalProperties, "author")
+		delete(additionalProperties, "subreddit")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "numComments")
+		delete(additionalProperties, "createdUtc")
+		delete(additionalProperties, "over18")
+		delete(additionalProperties, "stickied")
+		delete(additionalProperties, "flairText")
+		delete(additionalProperties, "isGallery")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRedditPost struct {

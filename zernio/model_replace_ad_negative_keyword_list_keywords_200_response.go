@@ -25,8 +25,11 @@ type ReplaceAdNegativeKeywordListKeywords200Response struct {
 	// Existing criteria or campaign links removed.
 	Removed *int32 `json:"removed,omitempty"`
 	// Resolved Google Ads customer id.
-	CustomerId *string `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	CustomerId           *string `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplaceAdNegativeKeywordListKeywords200Response ReplaceAdNegativeKeywordListKeywords200Response
 
 // NewReplaceAdNegativeKeywordListKeywords200Response instantiates a new ReplaceAdNegativeKeywordListKeywords200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ReplaceAdNegativeKeywordListKeywords200Response) ToMap() (map[string]int
 	if !IsNil(o.CustomerId) {
 		toSerialize["customerId"] = o.CustomerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplaceAdNegativeKeywordListKeywords200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplaceAdNegativeKeywordListKeywords200Response := _ReplaceAdNegativeKeywordListKeywords200Response{}
+
+	err = json.Unmarshal(data, &varReplaceAdNegativeKeywordListKeywords200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplaceAdNegativeKeywordListKeywords200Response(varReplaceAdNegativeKeywordListKeywords200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "removed")
+		delete(additionalProperties, "customerId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplaceAdNegativeKeywordListKeywords200Response struct {

@@ -21,8 +21,11 @@ var _ MappedNullable = &SnapchatPlatformData{}
 // SnapchatPlatformData Requires a Public Profile. Single media item only. Content types: story (ephemeral 24h), saved_story (permanent, title max 45 chars), spotlight (video, max 160 chars).
 type SnapchatPlatformData struct {
 	// Content type: story (ephemeral 24h, default), saved_story (permanent on Public Profile), spotlight (video feed)
-	ContentType *string `json:"contentType,omitempty"`
+	ContentType          *string `json:"contentType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SnapchatPlatformData SnapchatPlatformData
 
 // NewSnapchatPlatformData instantiates a new SnapchatPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -90,7 +93,33 @@ func (o SnapchatPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ContentType) {
 		toSerialize["contentType"] = o.ContentType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SnapchatPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varSnapchatPlatformData := _SnapchatPlatformData{}
+
+	err = json.Unmarshal(data, &varSnapchatPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SnapchatPlatformData(varSnapchatPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contentType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSnapchatPlatformData struct {

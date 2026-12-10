@@ -23,8 +23,11 @@ type RcsCapability struct {
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	RcsCapable  *bool   `json:"rcsCapable,omitempty"`
 	// e.g. RICHCARD_STANDALONE, RICHCARD_CAROUSEL, ACTION_OPEN_URL, ACTION_DIAL. Absent when not capable.
-	Features []string `json:"features,omitempty"`
+	Features             []string `json:"features,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RcsCapability RcsCapability
 
 // NewRcsCapability instantiates a new RcsCapability object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o RcsCapability) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Features) {
 		toSerialize["features"] = o.Features
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RcsCapability) UnmarshalJSON(data []byte) (err error) {
+	varRcsCapability := _RcsCapability{}
+
+	err = json.Unmarshal(data, &varRcsCapability)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RcsCapability(varRcsCapability)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "rcsCapable")
+		delete(additionalProperties, "features")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRcsCapability struct {

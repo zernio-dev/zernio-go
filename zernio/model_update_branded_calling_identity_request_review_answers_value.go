@@ -22,8 +22,11 @@ var _ MappedNullable = &UpdateBrandedCallingIdentityRequestReviewAnswersValue{}
 type UpdateBrandedCallingIdentityRequestReviewAnswersValue struct {
 	Text *string `json:"text,omitempty"`
 	// A live page, or the URL of an uploaded file for file points.
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBrandedCallingIdentityRequestReviewAnswersValue UpdateBrandedCallingIdentityRequestReviewAnswersValue
 
 // NewUpdateBrandedCallingIdentityRequestReviewAnswersValue instantiates a new UpdateBrandedCallingIdentityRequestReviewAnswersValue object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o UpdateBrandedCallingIdentityRequestReviewAnswersValue) ToMap() (map[stri
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBrandedCallingIdentityRequestReviewAnswersValue) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBrandedCallingIdentityRequestReviewAnswersValue := _UpdateBrandedCallingIdentityRequestReviewAnswersValue{}
+
+	err = json.Unmarshal(data, &varUpdateBrandedCallingIdentityRequestReviewAnswersValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBrandedCallingIdentityRequestReviewAnswersValue(varUpdateBrandedCallingIdentityRequestReviewAnswersValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBrandedCallingIdentityRequestReviewAnswersValue struct {

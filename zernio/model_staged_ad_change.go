@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -60,8 +59,9 @@ type StagedAdChange struct {
 	// When the confirm ended, as `confirmed` or `failed`. A finished change is deleted 7 days later, a failed create 30 days later.
 	FinishedAt NullableTime `json:"finishedAt"`
 	// Present once `confirmed`: the response body of the write.
-	Result map[string]interface{} `json:"result,omitempty"`
-	Error  *StagedAdChangeError   `json:"error,omitempty"`
+	Result               map[string]interface{} `json:"result,omitempty"`
+	Error                *StagedAdChangeError   `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StagedAdChange StagedAdChange
@@ -746,6 +746,11 @@ func (o StagedAdChange) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -784,15 +789,40 @@ func (o *StagedAdChange) UnmarshalJSON(data []byte) (err error) {
 
 	varStagedAdChange := _StagedAdChange{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStagedAdChange)
+	err = json.Unmarshal(data, &varStagedAdChange)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StagedAdChange(varStagedAdChange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "request")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "targetId")
+		delete(additionalProperties, "targetName")
+		delete(additionalProperties, "creates")
+		delete(additionalProperties, "leftBehind")
+		delete(additionalProperties, "restaged")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "diff")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "confirmedBy")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "finishedAt")
+		delete(additionalProperties, "result")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

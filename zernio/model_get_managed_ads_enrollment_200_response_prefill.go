@@ -21,8 +21,11 @@ var _ MappedNullable = &GetManagedAdsEnrollment200ResponsePrefill{}
 // GetManagedAdsEnrollment200ResponsePrefill struct for GetManagedAdsEnrollment200ResponsePrefill
 type GetManagedAdsEnrollment200ResponsePrefill struct {
 	// The workspace's billing address, to suggest as the registered address. Null when there is none.
-	RegisteredAddress NullableString `json:"registeredAddress,omitempty"`
+	RegisteredAddress    NullableString `json:"registeredAddress,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetManagedAdsEnrollment200ResponsePrefill GetManagedAdsEnrollment200ResponsePrefill
 
 // NewGetManagedAdsEnrollment200ResponsePrefill instantiates a new GetManagedAdsEnrollment200ResponsePrefill object
 // This constructor will assign default values to properties that have it defined,
@@ -97,7 +100,33 @@ func (o GetManagedAdsEnrollment200ResponsePrefill) ToMap() (map[string]interface
 	if o.RegisteredAddress.IsSet() {
 		toSerialize["registeredAddress"] = o.RegisteredAddress.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetManagedAdsEnrollment200ResponsePrefill) UnmarshalJSON(data []byte) (err error) {
+	varGetManagedAdsEnrollment200ResponsePrefill := _GetManagedAdsEnrollment200ResponsePrefill{}
+
+	err = json.Unmarshal(data, &varGetManagedAdsEnrollment200ResponsePrefill)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetManagedAdsEnrollment200ResponsePrefill(varGetManagedAdsEnrollment200ResponsePrefill)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registeredAddress")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetManagedAdsEnrollment200ResponsePrefill struct {

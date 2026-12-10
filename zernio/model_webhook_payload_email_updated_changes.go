@@ -20,12 +20,15 @@ var _ MappedNullable = &WebhookPayloadEmailUpdatedChanges{}
 
 // WebhookPayloadEmailUpdatedChanges What changed. Gmail only; null on Outlook.
 type WebhookPayloadEmailUpdatedChanges struct {
-	Unread        *bool    `json:"unread,omitempty"`
-	Starred       *bool    `json:"starred,omitempty"`
-	Folder        *string  `json:"folder,omitempty"`
-	LabelsAdded   []string `json:"labelsAdded,omitempty"`
-	LabelsRemoved []string `json:"labelsRemoved,omitempty"`
+	Unread               *bool    `json:"unread,omitempty"`
+	Starred              *bool    `json:"starred,omitempty"`
+	Folder               *string  `json:"folder,omitempty"`
+	LabelsAdded          []string `json:"labelsAdded,omitempty"`
+	LabelsRemoved        []string `json:"labelsRemoved,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailUpdatedChanges WebhookPayloadEmailUpdatedChanges
 
 // NewWebhookPayloadEmailUpdatedChanges instantiates a new WebhookPayloadEmailUpdatedChanges object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o WebhookPayloadEmailUpdatedChanges) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.LabelsRemoved) {
 		toSerialize["labelsRemoved"] = o.LabelsRemoved
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailUpdatedChanges) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailUpdatedChanges := _WebhookPayloadEmailUpdatedChanges{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailUpdatedChanges)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailUpdatedChanges(varWebhookPayloadEmailUpdatedChanges)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "unread")
+		delete(additionalProperties, "starred")
+		delete(additionalProperties, "folder")
+		delete(additionalProperties, "labelsAdded")
+		delete(additionalProperties, "labelsRemoved")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailUpdatedChanges struct {

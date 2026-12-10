@@ -30,7 +30,10 @@ type CreatorCampaignCapsInput struct {
 	MaxXReadSpendCents *int32 `json:"maxXReadSpendCents,omitempty"`
 	// A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create, whether `caps` is left out or sent without it.
 	AuthenticityThreshold *float32 `json:"authenticityThreshold,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _CreatorCampaignCapsInput CreatorCampaignCapsInput
 
 // NewCreatorCampaignCapsInput instantiates a new CreatorCampaignCapsInput object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o CreatorCampaignCapsInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AuthenticityThreshold) {
 		toSerialize["authenticityThreshold"] = o.AuthenticityThreshold
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatorCampaignCapsInput) UnmarshalJSON(data []byte) (err error) {
+	varCreatorCampaignCapsInput := _CreatorCampaignCapsInput{}
+
+	err = json.Unmarshal(data, &varCreatorCampaignCapsInput)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatorCampaignCapsInput(varCreatorCampaignCapsInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "maxParticipants")
+		delete(additionalProperties, "maxSubmissionsPerParticipantPerDay")
+		delete(additionalProperties, "maxAccountsPerParticipant")
+		delete(additionalProperties, "maxXReadSpendCents")
+		delete(additionalProperties, "authenticityThreshold")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatorCampaignCapsInput struct {

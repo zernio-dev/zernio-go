@@ -26,8 +26,11 @@ type UpdateWhatsAppTemplate200ResponseTemplate struct {
 	// The variant that was edited.
 	Language *string `json:"language,omitempty"`
 	// Approval state read back from Meta after the update, normally PENDING. If the state cannot be read back, the last known status is returned instead.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWhatsAppTemplate200ResponseTemplate UpdateWhatsAppTemplate200ResponseTemplate
 
 // NewUpdateWhatsAppTemplate200ResponseTemplate instantiates a new UpdateWhatsAppTemplate200ResponseTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o UpdateWhatsAppTemplate200ResponseTemplate) ToMap() (map[string]interface
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWhatsAppTemplate200ResponseTemplate) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWhatsAppTemplate200ResponseTemplate := _UpdateWhatsAppTemplate200ResponseTemplate{}
+
+	err = json.Unmarshal(data, &varUpdateWhatsAppTemplate200ResponseTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWhatsAppTemplate200ResponseTemplate(varUpdateWhatsAppTemplate200ResponseTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWhatsAppTemplate200ResponseTemplate struct {

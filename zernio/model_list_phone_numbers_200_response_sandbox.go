@@ -20,11 +20,14 @@ var _ MappedNullable = &ListPhoneNumbers200ResponseSandbox{}
 
 // ListPhoneNumbers200ResponseSandbox The shared WhatsApp sandbox (one Zernio-owned number, all users test against it). Present when the sandbox is configured; null otherwise. The `accountId` lets you address the sandbox in compose endpoints. `template` is the only template a sandbox send is allowed to use.
 type ListPhoneNumbers200ResponseSandbox struct {
-	PhoneNumber *string                                     `json:"phoneNumber,omitempty"`
-	AccountId   NullableString                              `json:"accountId,omitempty"`
-	Template    *ListPhoneNumbers200ResponseSandboxTemplate `json:"template,omitempty"`
-	IsSandbox   *bool                                       `json:"isSandbox,omitempty"`
+	PhoneNumber          *string                                     `json:"phoneNumber,omitempty"`
+	AccountId            NullableString                              `json:"accountId,omitempty"`
+	Template             *ListPhoneNumbers200ResponseSandboxTemplate `json:"template,omitempty"`
+	IsSandbox            *bool                                       `json:"isSandbox,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumbers200ResponseSandbox ListPhoneNumbers200ResponseSandbox
 
 // NewListPhoneNumbers200ResponseSandbox instantiates a new ListPhoneNumbers200ResponseSandbox object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o ListPhoneNumbers200ResponseSandbox) ToMap() (map[string]interface{}, err
 	if !IsNil(o.IsSandbox) {
 		toSerialize["isSandbox"] = o.IsSandbox
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumbers200ResponseSandbox) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumbers200ResponseSandbox := _ListPhoneNumbers200ResponseSandbox{}
+
+	err = json.Unmarshal(data, &varListPhoneNumbers200ResponseSandbox)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumbers200ResponseSandbox(varListPhoneNumbers200ResponseSandbox)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "isSandbox")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumbers200ResponseSandbox struct {

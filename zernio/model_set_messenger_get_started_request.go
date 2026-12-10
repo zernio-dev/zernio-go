@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SetMessengerGetStartedRequest{}
 // SetMessengerGetStartedRequest struct for SetMessengerGetStartedRequest
 type SetMessengerGetStartedRequest struct {
 	// Postback payload sent when a person taps Get Started, e.g. `GET_STARTED` or `zernio:workflow:<workflowId>`.
-	Payload string `json:"payload"`
+	Payload              string `json:"payload"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetMessengerGetStartedRequest SetMessengerGetStartedRequest
@@ -81,6 +81,11 @@ func (o SetMessengerGetStartedRequest) MarshalJSON() ([]byte, error) {
 func (o SetMessengerGetStartedRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["payload"] = o.Payload
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SetMessengerGetStartedRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetMessengerGetStartedRequest := _SetMessengerGetStartedRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetMessengerGetStartedRequest)
+	err = json.Unmarshal(data, &varSetMessengerGetStartedRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetMessengerGetStartedRequest(varSetMessengerGetStartedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

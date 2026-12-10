@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type PrepareMediaRequest struct {
 	// Public http(s) URL of the image or video.
 	Url string `json:"url"`
 	// Where the media will be published. `twitter`, `googlebusiness` and `youtube_thumbnail` take images only; `facebook_reel` takes videos only.
-	Target string `json:"target"`
+	Target               string `json:"target"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PrepareMediaRequest PrepareMediaRequest
@@ -109,6 +109,11 @@ func (o PrepareMediaRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["target"] = o.Target
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *PrepareMediaRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varPrepareMediaRequest := _PrepareMediaRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPrepareMediaRequest)
+	err = json.Unmarshal(data, &varPrepareMediaRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PrepareMediaRequest(varPrepareMediaRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "target")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

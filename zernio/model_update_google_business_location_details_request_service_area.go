@@ -23,8 +23,11 @@ type UpdateGoogleBusinessLocationDetailsRequestServiceArea struct {
 	BusinessType *string                                                      `json:"businessType,omitempty"`
 	Places       *UpdateGoogleBusinessLocationDetailsRequestServiceAreaPlaces `json:"places,omitempty"`
 	// Immutable. CLDR region code of the country the business is based in (e.g. 'BR')
-	RegionCode *string `json:"regionCode,omitempty"`
+	RegionCode           *string `json:"regionCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestServiceArea UpdateGoogleBusinessLocationDetailsRequestServiceArea
 
 // NewUpdateGoogleBusinessLocationDetailsRequestServiceArea instantiates a new UpdateGoogleBusinessLocationDetailsRequestServiceArea object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o UpdateGoogleBusinessLocationDetailsRequestServiceArea) ToMap() (map[stri
 	if !IsNil(o.RegionCode) {
 		toSerialize["regionCode"] = o.RegionCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestServiceArea) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestServiceArea := _UpdateGoogleBusinessLocationDetailsRequestServiceArea{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestServiceArea)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestServiceArea(varUpdateGoogleBusinessLocationDetailsRequestServiceArea)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "businessType")
+		delete(additionalProperties, "places")
+		delete(additionalProperties, "regionCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestServiceArea struct {

@@ -31,9 +31,12 @@ type OnWhatsAppNumberReactivatedRequest struct {
 	Profiles []WebhookProfilesInner `json:"profiles,omitempty"`
 	Event    *string                `json:"event,omitempty"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp *time.Time                              `json:"timestamp,omitempty"`
-	Number    *OnWhatsAppNumberActivatedRequestNumber `json:"number,omitempty"`
+	Timestamp            *time.Time                              `json:"timestamp,omitempty"`
+	Number               *OnWhatsAppNumberActivatedRequestNumber `json:"number,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnWhatsAppNumberReactivatedRequest OnWhatsAppNumberReactivatedRequest
 
 // NewOnWhatsAppNumberReactivatedRequest instantiates a new OnWhatsAppNumberReactivatedRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -307,7 +310,39 @@ func (o OnWhatsAppNumberReactivatedRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Number) {
 		toSerialize["number"] = o.Number
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnWhatsAppNumberReactivatedRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnWhatsAppNumberReactivatedRequest := _OnWhatsAppNumberReactivatedRequest{}
+
+	err = json.Unmarshal(data, &varOnWhatsAppNumberReactivatedRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnWhatsAppNumberReactivatedRequest(varOnWhatsAppNumberReactivatedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "number")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnWhatsAppNumberReactivatedRequest struct {

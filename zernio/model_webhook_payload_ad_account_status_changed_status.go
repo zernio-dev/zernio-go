@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadAdAccountStatusChangedStatus struct {
 	Previous string `json:"previous"`
 	Current  string `json:"current"`
 	// Platform-native status, forwarded verbatim (Meta `account_status` code such as `2`, Google `SUSPENDED`, TikTok `STATUS_LIMIT`, X `REJECTED`).
-	Raw string `json:"raw"`
+	Raw                  string `json:"raw"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdAccountStatusChangedStatus WebhookPayloadAdAccountStatusChangedStatus
@@ -135,6 +135,11 @@ func (o WebhookPayloadAdAccountStatusChangedStatus) ToMap() (map[string]interfac
 	toSerialize["previous"] = o.Previous
 	toSerialize["current"] = o.Current
 	toSerialize["raw"] = o.Raw
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *WebhookPayloadAdAccountStatusChangedStatus) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadAdAccountStatusChangedStatus := _WebhookPayloadAdAccountStatusChangedStatus{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdAccountStatusChangedStatus)
+	err = json.Unmarshal(data, &varWebhookPayloadAdAccountStatusChangedStatus)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdAccountStatusChangedStatus(varWebhookPayloadAdAccountStatusChangedStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "current")
+		delete(additionalProperties, "raw")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

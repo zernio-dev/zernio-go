@@ -20,11 +20,14 @@ var _ MappedNullable = &ListLeads200Response{}
 
 // ListLeads200Response struct for ListLeads200Response
 type ListLeads200Response struct {
-	Status     *string                                    `json:"status,omitempty"`
-	Leads      []AdLead                                   `json:"leads,omitempty"`
-	Pagination *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *ListLeads200ResponseMeta                  `json:"meta,omitempty"`
+	Status               *string                                    `json:"status,omitempty"`
+	Leads                []AdLead                                   `json:"leads,omitempty"`
+	Pagination           *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *ListLeads200ResponseMeta                  `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLeads200Response ListLeads200Response
 
 // NewListLeads200Response instantiates a new ListLeads200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListLeads200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLeads200Response) UnmarshalJSON(data []byte) (err error) {
+	varListLeads200Response := _ListLeads200Response{}
+
+	err = json.Unmarshal(data, &varListLeads200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLeads200Response(varListLeads200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "leads")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLeads200Response struct {

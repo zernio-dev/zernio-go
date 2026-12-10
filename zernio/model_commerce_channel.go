@@ -20,9 +20,12 @@ var _ MappedNullable = &CommerceChannel{}
 
 // CommerceChannel struct for CommerceChannel
 type CommerceChannel struct {
-	Id   *string `json:"id,omitempty"`
-	Name *string `json:"name,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceChannel CommerceChannel
 
 // NewCommerceChannel instantiates a new CommerceChannel object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CommerceChannel) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceChannel) UnmarshalJSON(data []byte) (err error) {
+	varCommerceChannel := _CommerceChannel{}
+
+	err = json.Unmarshal(data, &varCommerceChannel)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceChannel(varCommerceChannel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceChannel struct {

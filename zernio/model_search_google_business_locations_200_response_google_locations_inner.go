@@ -26,7 +26,10 @@ type SearchGoogleBusinessLocations200ResponseGoogleLocationsInner struct {
 	Location map[string]interface{} `json:"location,omitempty"`
 	// Present only when the listing is already claimed. Link to request admin rights.
 	RequestAdminRightsUri *string `json:"requestAdminRightsUri,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _SearchGoogleBusinessLocations200ResponseGoogleLocationsInner SearchGoogleBusinessLocations200ResponseGoogleLocationsInner
 
 // NewSearchGoogleBusinessLocations200ResponseGoogleLocationsInner instantiates a new SearchGoogleBusinessLocations200ResponseGoogleLocationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o SearchGoogleBusinessLocations200ResponseGoogleLocationsInner) ToMap() (m
 	if !IsNil(o.RequestAdminRightsUri) {
 		toSerialize["requestAdminRightsUri"] = o.RequestAdminRightsUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchGoogleBusinessLocations200ResponseGoogleLocationsInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchGoogleBusinessLocations200ResponseGoogleLocationsInner := _SearchGoogleBusinessLocations200ResponseGoogleLocationsInner{}
+
+	err = json.Unmarshal(data, &varSearchGoogleBusinessLocations200ResponseGoogleLocationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchGoogleBusinessLocations200ResponseGoogleLocationsInner(varSearchGoogleBusinessLocations200ResponseGoogleLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "requestAdminRightsUri")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchGoogleBusinessLocations200ResponseGoogleLocationsInner struct {

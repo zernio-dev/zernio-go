@@ -29,10 +29,13 @@ type LinkedInAggregateAnalyticsDailyResponse struct {
 	DateRange   *LinkedInAggregateAnalyticsTotalResponseDateRange `json:"dateRange,omitempty"`
 	Analytics   *LinkedInAggregateAnalyticsDailyResponseAnalytics `json:"analytics,omitempty"`
 	// Metrics that were skipped due to API limitations
-	SkippedMetrics []string   `json:"skippedMetrics,omitempty"`
-	Note           *string    `json:"note,omitempty"`
-	LastUpdated    *time.Time `json:"lastUpdated,omitempty"`
+	SkippedMetrics       []string   `json:"skippedMetrics,omitempty"`
+	Note                 *string    `json:"note,omitempty"`
+	LastUpdated          *time.Time `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInAggregateAnalyticsDailyResponse LinkedInAggregateAnalyticsDailyResponse
 
 // NewLinkedInAggregateAnalyticsDailyResponse instantiates a new LinkedInAggregateAnalyticsDailyResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -411,7 +414,42 @@ func (o LinkedInAggregateAnalyticsDailyResponse) ToMap() (map[string]interface{}
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInAggregateAnalyticsDailyResponse) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInAggregateAnalyticsDailyResponse := _LinkedInAggregateAnalyticsDailyResponse{}
+
+	err = json.Unmarshal(data, &varLinkedInAggregateAnalyticsDailyResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInAggregateAnalyticsDailyResponse(varLinkedInAggregateAnalyticsDailyResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountType")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "aggregation")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "skippedMetrics")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInAggregateAnalyticsDailyResponse struct {

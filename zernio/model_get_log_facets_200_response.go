@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type GetLogFacets200Response struct {
 	// Account ID to its username or display name, for the accounts in `facets.account` that belong to you
 	AccountLabels map[string]string `json:"accountLabels"`
 	// API key ID to its name and preview, for the keys in `facets.apiKey`
-	ApiKeyLabels map[string]string `json:"apiKeyLabels"`
+	ApiKeyLabels         map[string]string `json:"apiKeyLabels"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLogFacets200Response GetLogFacets200Response
@@ -136,6 +136,11 @@ func (o GetLogFacets200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["facets"] = o.Facets
 	toSerialize["accountLabels"] = o.AccountLabels
 	toSerialize["apiKeyLabels"] = o.ApiKeyLabels
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GetLogFacets200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetLogFacets200Response := _GetLogFacets200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLogFacets200Response)
+	err = json.Unmarshal(data, &varGetLogFacets200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLogFacets200Response(varGetLogFacets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "facets")
+		delete(additionalProperties, "accountLabels")
+		delete(additionalProperties, "apiKeyLabels")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

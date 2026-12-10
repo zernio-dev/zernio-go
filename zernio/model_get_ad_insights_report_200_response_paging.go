@@ -20,8 +20,11 @@ var _ MappedNullable = &GetAdInsightsReport200ResponsePaging{}
 
 // GetAdInsightsReport200ResponsePaging struct for GetAdInsightsReport200ResponsePaging
 type GetAdInsightsReport200ResponsePaging struct {
-	After NullableString `json:"after,omitempty"`
+	After                NullableString `json:"after,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdInsightsReport200ResponsePaging GetAdInsightsReport200ResponsePaging
 
 // NewGetAdInsightsReport200ResponsePaging instantiates a new GetAdInsightsReport200ResponsePaging object
 // This constructor will assign default values to properties that have it defined,
@@ -96,7 +99,33 @@ func (o GetAdInsightsReport200ResponsePaging) ToMap() (map[string]interface{}, e
 	if o.After.IsSet() {
 		toSerialize["after"] = o.After.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdInsightsReport200ResponsePaging) UnmarshalJSON(data []byte) (err error) {
+	varGetAdInsightsReport200ResponsePaging := _GetAdInsightsReport200ResponsePaging{}
+
+	err = json.Unmarshal(data, &varGetAdInsightsReport200ResponsePaging)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdInsightsReport200ResponsePaging(varGetAdInsightsReport200ResponsePaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "after")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdInsightsReport200ResponsePaging struct {

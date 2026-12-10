@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,7 +24,8 @@ var _ MappedNullable = &SendEmailDraftRequest{}
 type SendEmailDraftRequest struct {
 	AccountId string `json:"accountId"`
 	// Send later, 1 minute to 30 days ahead: answers 202 with a `ScheduledEmail`. The draft stays editable in the mailbox and goes out as it stands then. Cancelling with `DELETE /v1/email/messages/scheduled/{scheduleId}` keeps the draft.
-	SendAt *time.Time `json:"sendAt,omitempty"`
+	SendAt               *time.Time `json:"sendAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendEmailDraftRequest SendEmailDraftRequest
@@ -118,6 +118,11 @@ func (o SendEmailDraftRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SendAt) {
 		toSerialize["sendAt"] = o.SendAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *SendEmailDraftRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendEmailDraftRequest := _SendEmailDraftRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendEmailDraftRequest)
+	err = json.Unmarshal(data, &varSendEmailDraftRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendEmailDraftRequest(varSendEmailDraftRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "sendAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

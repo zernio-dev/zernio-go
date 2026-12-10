@@ -28,9 +28,12 @@ type AdRuleSchedule struct {
 	// The rule runs from this time on.
 	StartsAt NullableTime `json:"startsAt,omitempty"`
 	// The rule stops running after this time.
-	EndsAt     NullableTime              `json:"endsAt,omitempty"`
-	QuietHours *AdRuleScheduleQuietHours `json:"quietHours,omitempty"`
+	EndsAt               NullableTime              `json:"endsAt,omitempty"`
+	QuietHours           *AdRuleScheduleQuietHours `json:"quietHours,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleSchedule AdRuleSchedule
 
 // NewAdRuleSchedule instantiates a new AdRuleSchedule object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,37 @@ func (o AdRuleSchedule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.QuietHours) {
 		toSerialize["quietHours"] = o.QuietHours
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleSchedule) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleSchedule := _AdRuleSchedule{}
+
+	err = json.Unmarshal(data, &varAdRuleSchedule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleSchedule(varAdRuleSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "everyMinutes")
+		delete(additionalProperties, "times")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "quietHours")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleSchedule struct {

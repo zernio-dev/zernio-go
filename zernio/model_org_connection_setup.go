@@ -29,7 +29,10 @@ type OrgConnectionSetup struct {
 	AdminConsentUrl        NullableString               `json:"adminConsentUrl,omitempty"`
 	ApplicationPermissions []string                     `json:"applicationPermissions,omitempty"`
 	Steps                  []string                     `json:"steps,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _OrgConnectionSetup OrgConnectionSetup
 
 // NewOrgConnectionSetup instantiates a new OrgConnectionSetup object
 // This constructor will assign default values to properties that have it defined,
@@ -395,7 +398,41 @@ func (o OrgConnectionSetup) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Steps) {
 		toSerialize["steps"] = o.Steps
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OrgConnectionSetup) UnmarshalJSON(data []byte) (err error) {
+	varOrgConnectionSetup := _OrgConnectionSetup{}
+
+	err = json.Unmarshal(data, &varOrgConnectionSetup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OrgConnectionSetup(varOrgConnectionSetup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "dnsRecord")
+		delete(additionalProperties, "adminConsoleUrl")
+		delete(additionalProperties, "clientId")
+		delete(additionalProperties, "scopes")
+		delete(additionalProperties, "directoryScope")
+		delete(additionalProperties, "adminConsentUrl")
+		delete(additionalProperties, "applicationPermissions")
+		delete(additionalProperties, "steps")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOrgConnectionSetup struct {

@@ -25,9 +25,12 @@ type GetTikTokDemographics200Response struct {
 	Platform  *string `json:"platform,omitempty"`
 	Metric    *string `json:"metric,omitempty"`
 	// Only the requested breakdowns are present. Entries are sorted by value, largest first.
-	Demographics map[string][]GetTikTokDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
-	Note         *string                                                             `json:"note,omitempty"`
+	Demographics         map[string][]GetTikTokDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
+	Note                 *string                                                             `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokDemographics200Response GetTikTokDemographics200Response
 
 // NewGetTikTokDemographics200Response instantiates a new GetTikTokDemographics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o GetTikTokDemographics200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokDemographics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokDemographics200Response := _GetTikTokDemographics200Response{}
+
+	err = json.Unmarshal(data, &varGetTikTokDemographics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokDemographics200Response(varGetTikTokDemographics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "demographics")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokDemographics200Response struct {

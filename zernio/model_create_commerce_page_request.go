@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &CreateCommercePageRequest{}
 
 // CreateCommercePageRequest struct for CreateCommercePageRequest
 type CreateCommercePageRequest struct {
-	AccountId   string  `json:"accountId"`
-	Title       string  `json:"title"`
-	Handle      *string `json:"handle,omitempty"`
-	BodyHtml    *string `json:"bodyHtml,omitempty"`
-	IsPublished *bool   `json:"isPublished,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Title                string  `json:"title"`
+	Handle               *string `json:"handle,omitempty"`
+	BodyHtml             *string `json:"bodyHtml,omitempty"`
+	IsPublished          *bool   `json:"isPublished,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommercePageRequest CreateCommercePageRequest
@@ -215,6 +215,11 @@ func (o CreateCommercePageRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsPublished) {
 		toSerialize["isPublished"] = o.IsPublished
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -243,15 +248,24 @@ func (o *CreateCommercePageRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCommercePageRequest := _CreateCommercePageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommercePageRequest)
+	err = json.Unmarshal(data, &varCreateCommercePageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommercePageRequest(varCreateCommercePageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "bodyHtml")
+		delete(additionalProperties, "isPublished")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

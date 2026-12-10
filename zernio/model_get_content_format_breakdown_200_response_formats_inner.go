@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type GetContentFormatBreakdown200ResponseFormatsInner struct {
 	TotalShares      int32 `json:"totalShares"`
 	TotalSaves       int32 `json:"totalSaves"`
 	// Engagement rate of the format's posts as a percentage: 7.52 means 7.52%.
-	AvgEngagementRate float32 `json:"avgEngagementRate"`
+	AvgEngagementRate    float32 `json:"avgEngagementRate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetContentFormatBreakdown200ResponseFormatsInner GetContentFormatBreakdown200ResponseFormatsInner
@@ -325,6 +325,11 @@ func (o GetContentFormatBreakdown200ResponseFormatsInner) ToMap() (map[string]in
 	toSerialize["totalShares"] = o.TotalShares
 	toSerialize["totalSaves"] = o.TotalSaves
 	toSerialize["avgEngagementRate"] = o.AvgEngagementRate
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,29 @@ func (o *GetContentFormatBreakdown200ResponseFormatsInner) UnmarshalJSON(data []
 
 	varGetContentFormatBreakdown200ResponseFormatsInner := _GetContentFormatBreakdown200ResponseFormatsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetContentFormatBreakdown200ResponseFormatsInner)
+	err = json.Unmarshal(data, &varGetContentFormatBreakdown200ResponseFormatsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetContentFormatBreakdown200ResponseFormatsInner(varGetContentFormatBreakdown200ResponseFormatsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "totalImpressions")
+		delete(additionalProperties, "totalReach")
+		delete(additionalProperties, "totalViews")
+		delete(additionalProperties, "totalLikes")
+		delete(additionalProperties, "totalComments")
+		delete(additionalProperties, "totalShares")
+		delete(additionalProperties, "totalSaves")
+		delete(additionalProperties, "avgEngagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

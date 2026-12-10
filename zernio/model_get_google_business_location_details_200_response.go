@@ -33,8 +33,11 @@ type GetGoogleBusinessLocationDetails200Response struct {
 	PhoneNumbers *GetGoogleBusinessLocationDetails200ResponsePhoneNumbers `json:"phoneNumbers,omitempty"`
 	Categories   *GetGoogleBusinessLocationDetails200ResponseCategories   `json:"categories,omitempty"`
 	// Services offered (returned when readMask includes 'serviceItems')
-	ServiceItems []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner `json:"serviceItems,omitempty"`
+	ServiceItems         []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner `json:"serviceItems,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200Response GetGoogleBusinessLocationDetails200Response
 
 // NewGetGoogleBusinessLocationDetails200Response instantiates a new GetGoogleBusinessLocationDetails200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -483,7 +486,44 @@ func (o GetGoogleBusinessLocationDetails200Response) ToMap() (map[string]interfa
 	if !IsNil(o.ServiceItems) {
 		toSerialize["serviceItems"] = o.ServiceItems
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200Response := _GetGoogleBusinessLocationDetails200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200Response(varGetGoogleBusinessLocationDetails200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "regularHours")
+		delete(additionalProperties, "specialHours")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "websiteUri")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "categories")
+		delete(additionalProperties, "serviceItems")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200Response struct {

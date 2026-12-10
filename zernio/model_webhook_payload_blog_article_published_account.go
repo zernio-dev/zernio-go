@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &WebhookPayloadBlogArticlePublishedAccount{}
 // WebhookPayloadBlogArticlePublishedAccount struct for WebhookPayloadBlogArticlePublishedAccount
 type WebhookPayloadBlogArticlePublishedAccount struct {
 	// The connected blog account.
-	Id       string         `json:"id"`
-	Platform string         `json:"platform"`
-	Username NullableString `json:"username"`
+	Id                   string         `json:"id"`
+	Platform             string         `json:"platform"`
+	Username             NullableString `json:"username"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBlogArticlePublishedAccount WebhookPayloadBlogArticlePublishedAccount
@@ -137,6 +137,11 @@ func (o WebhookPayloadBlogArticlePublishedAccount) ToMap() (map[string]interface
 	toSerialize["id"] = o.Id
 	toSerialize["platform"] = o.Platform
 	toSerialize["username"] = o.Username.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *WebhookPayloadBlogArticlePublishedAccount) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadBlogArticlePublishedAccount := _WebhookPayloadBlogArticlePublishedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBlogArticlePublishedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadBlogArticlePublishedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBlogArticlePublishedAccount(varWebhookPayloadBlogArticlePublishedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -27,8 +27,11 @@ type UsageStatsSpend struct {
 	// Current-period X API spend in cents, summed from `xApiCallsByOperation` × per-operation prices. Tier-agnostic (covers every price including the $0.200 URL tier). Rounded up for conservative enforcement against `xSpendLimitCents`.
 	XSpendCents *int32 `json:"xSpendCents,omitempty"`
 	// Monthly X spend cap set by the account owner, or null if no cap. When current X spend hits this cap, all billable X API activity is paused until the billing period resets or the cap is raised, including publishing, analytics and inbox sync, and likes, reposts and follows.
-	XSpendLimitCents NullableInt32 `json:"xSpendLimitCents,omitempty"`
+	XSpendLimitCents     NullableInt32 `json:"xSpendLimitCents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageStatsSpend UsageStatsSpend
 
 // NewUsageStatsSpend instantiates a new UsageStatsSpend object
 // This constructor will assign default values to properties that have it defined,
@@ -208,7 +211,36 @@ func (o UsageStatsSpend) ToMap() (map[string]interface{}, error) {
 	if o.XSpendLimitCents.IsSet() {
 		toSerialize["xSpendLimitCents"] = o.XSpendLimitCents.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageStatsSpend) UnmarshalJSON(data []byte) (err error) {
+	varUsageStatsSpend := _UsageStatsSpend{}
+
+	err = json.Unmarshal(data, &varUsageStatsSpend)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageStatsSpend(varUsageStatsSpend)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currentPeriodCents")
+		delete(additionalProperties, "creditsRemainingCents")
+		delete(additionalProperties, "xSpendCents")
+		delete(additionalProperties, "xSpendLimitCents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageStatsSpend struct {

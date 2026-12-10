@@ -20,10 +20,13 @@ var _ MappedNullable = &GetLinkedInSupplyForecast200ResponseForecastInner{}
 
 // GetLinkedInSupplyForecast200ResponseForecastInner struct for GetLinkedInSupplyForecast200ResponseForecastInner
 type GetLinkedInSupplyForecast200ResponseForecastInner struct {
-	MetricType  *string                                                            `json:"metricType,omitempty"`
-	Granularity *string                                                            `json:"granularity,omitempty"`
-	TimeSeries  []GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInner `json:"timeSeries,omitempty"`
+	MetricType           *string                                                            `json:"metricType,omitempty"`
+	Granularity          *string                                                            `json:"granularity,omitempty"`
+	TimeSeries           []GetLinkedInSupplyForecast200ResponseForecastInnerTimeSeriesInner `json:"timeSeries,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInSupplyForecast200ResponseForecastInner GetLinkedInSupplyForecast200ResponseForecastInner
 
 // NewGetLinkedInSupplyForecast200ResponseForecastInner instantiates a new GetLinkedInSupplyForecast200ResponseForecastInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetLinkedInSupplyForecast200ResponseForecastInner) ToMap() (map[string]i
 	if !IsNil(o.TimeSeries) {
 		toSerialize["timeSeries"] = o.TimeSeries
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInSupplyForecast200ResponseForecastInner) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInSupplyForecast200ResponseForecastInner := _GetLinkedInSupplyForecast200ResponseForecastInner{}
+
+	err = json.Unmarshal(data, &varGetLinkedInSupplyForecast200ResponseForecastInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInSupplyForecast200ResponseForecastInner(varGetLinkedInSupplyForecast200ResponseForecastInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metricType")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "timeSeries")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInSupplyForecast200ResponseForecastInner struct {

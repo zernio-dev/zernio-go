@@ -38,8 +38,11 @@ type UpdateAutomationRequest struct {
 	// The steps the automation's kind takes.
 	Steps []UpdateAutomationRequestStepsInner `json:"steps,omitempty"`
 	// The limits of the automation's kind.
-	Limits map[string]interface{} `json:"limits,omitempty"`
+	Limits               map[string]interface{} `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAutomationRequest UpdateAutomationRequest
 
 // NewUpdateAutomationRequest instantiates a new UpdateAutomationRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -499,7 +502,44 @@ func (o UpdateAutomationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAutomationRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAutomationRequest := _UpdateAutomationRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAutomationRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAutomationRequest(varUpdateAutomationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "orTriggers")
+		delete(additionalProperties, "graph")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "filter")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "alert")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAutomationRequest struct {

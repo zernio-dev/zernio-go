@@ -21,8 +21,11 @@ var _ MappedNullable = &GetWhatsAppDataset200Response{}
 // GetWhatsAppDataset200Response struct for GetWhatsAppDataset200Response
 type GetWhatsAppDataset200Response struct {
 	// Meta dataset ID linked to the WABA, or null if not provisioned yet
-	DatasetId NullableString `json:"datasetId,omitempty"`
+	DatasetId            NullableString `json:"datasetId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppDataset200Response GetWhatsAppDataset200Response
 
 // NewGetWhatsAppDataset200Response instantiates a new GetWhatsAppDataset200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -97,7 +100,33 @@ func (o GetWhatsAppDataset200Response) ToMap() (map[string]interface{}, error) {
 	if o.DatasetId.IsSet() {
 		toSerialize["datasetId"] = o.DatasetId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppDataset200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppDataset200Response := _GetWhatsAppDataset200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppDataset200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppDataset200Response(varGetWhatsAppDataset200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "datasetId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppDataset200Response struct {

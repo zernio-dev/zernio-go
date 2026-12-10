@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type WebhookPayloadAccountRecoveredRecovery struct {
 	RestrictedSince time.Time `json:"restrictedSince"`
 	RecoveredAt     time.Time `json:"recoveredAt"`
 	// The post that published.
-	PostId string `json:"postId"`
+	PostId               string `json:"postId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountRecoveredRecovery WebhookPayloadAccountRecoveredRecovery
@@ -164,6 +164,11 @@ func (o WebhookPayloadAccountRecoveredRecovery) ToMap() (map[string]interface{},
 	toSerialize["restrictedSince"] = o.RestrictedSince
 	toSerialize["recoveredAt"] = o.RecoveredAt
 	toSerialize["postId"] = o.PostId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *WebhookPayloadAccountRecoveredRecovery) UnmarshalJSON(data []byte) (err
 
 	varWebhookPayloadAccountRecoveredRecovery := _WebhookPayloadAccountRecoveredRecovery{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountRecoveredRecovery)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountRecoveredRecovery)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountRecoveredRecovery(varWebhookPayloadAccountRecoveredRecovery)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "restrictedSince")
+		delete(additionalProperties, "recoveredAt")
+		delete(additionalProperties, "postId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

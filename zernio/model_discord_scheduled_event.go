@@ -43,8 +43,11 @@ type DiscordScheduledEvent struct {
 	// Number of members who RSVP'd. Only present when withUserCount=true on list.
 	UserCount *int32 `json:"user_count,omitempty"`
 	// Cover image hash; build URL via cdn.discordapp.com.
-	Image NullableString `json:"image,omitempty"`
+	Image                NullableString `json:"image,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordScheduledEvent DiscordScheduledEvent
 
 // NewDiscordScheduledEvent instantiates a new DiscordScheduledEvent object
 // This constructor will assign default values to properties that have it defined,
@@ -664,7 +667,47 @@ func (o DiscordScheduledEvent) ToMap() (map[string]interface{}, error) {
 	if o.Image.IsSet() {
 		toSerialize["image"] = o.Image.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordScheduledEvent) UnmarshalJSON(data []byte) (err error) {
+	varDiscordScheduledEvent := _DiscordScheduledEvent{}
+
+	err = json.Unmarshal(data, &varDiscordScheduledEvent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordScheduledEvent(varDiscordScheduledEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "guild_id")
+		delete(additionalProperties, "channel_id")
+		delete(additionalProperties, "creator_id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "scheduled_start_time")
+		delete(additionalProperties, "scheduled_end_time")
+		delete(additionalProperties, "privacy_level")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "entity_type")
+		delete(additionalProperties, "entity_id")
+		delete(additionalProperties, "entity_metadata")
+		delete(additionalProperties, "user_count")
+		delete(additionalProperties, "image")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordScheduledEvent struct {

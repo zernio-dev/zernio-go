@@ -30,8 +30,11 @@ type GetAdAccountBilling200Response struct {
 	// When this data was fetched from Google. Null when the cache is unavailable.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's quota was exhausted and this is the last successful fetch.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountBilling200Response GetAdAccountBilling200Response
 
 // NewGetAdAccountBilling200Response instantiates a new GetAdAccountBilling200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -316,7 +319,39 @@ func (o GetAdAccountBilling200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountBilling200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountBilling200Response := _GetAdAccountBilling200Response{}
+
+	err = json.Unmarshal(data, &varGetAdAccountBilling200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountBilling200Response(varGetAdAccountBilling200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "paymentsAccounts")
+		delete(additionalProperties, "billingSetups")
+		delete(additionalProperties, "accountBudgets")
+		delete(additionalProperties, "pendingBudgetProposals")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountBilling200Response struct {

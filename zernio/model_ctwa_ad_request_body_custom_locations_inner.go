@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &CtwaAdRequestBodyCustomLocationsInner{}
 
 // CtwaAdRequestBodyCustomLocationsInner struct for CtwaAdRequestBodyCustomLocationsInner
 type CtwaAdRequestBodyCustomLocationsInner struct {
-	Latitude     float32 `json:"latitude"`
-	Longitude    float32 `json:"longitude"`
-	Radius       float32 `json:"radius"`
-	DistanceUnit string  `json:"distanceUnit"`
-	Name         *string `json:"name,omitempty"`
-	Address      *string `json:"address,omitempty"`
+	Latitude             float32 `json:"latitude"`
+	Longitude            float32 `json:"longitude"`
+	Radius               float32 `json:"radius"`
+	DistanceUnit         string  `json:"distanceUnit"`
+	Name                 *string `json:"name,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaAdRequestBodyCustomLocationsInner CtwaAdRequestBodyCustomLocationsInner
@@ -233,6 +233,11 @@ func (o CtwaAdRequestBodyCustomLocationsInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -263,15 +268,25 @@ func (o *CtwaAdRequestBodyCustomLocationsInner) UnmarshalJSON(data []byte) (err 
 
 	varCtwaAdRequestBodyCustomLocationsInner := _CtwaAdRequestBodyCustomLocationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBodyCustomLocationsInner)
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyCustomLocationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBodyCustomLocationsInner(varCtwaAdRequestBodyCustomLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "latitude")
+		delete(additionalProperties, "longitude")
+		delete(additionalProperties, "radius")
+		delete(additionalProperties, "distanceUnit")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

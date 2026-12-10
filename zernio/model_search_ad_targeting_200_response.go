@@ -20,8 +20,11 @@ var _ MappedNullable = &SearchAdTargeting200Response{}
 
 // SearchAdTargeting200Response struct for SearchAdTargeting200Response
 type SearchAdTargeting200Response struct {
-	Results []TargetingSearchResult `json:"results,omitempty"`
+	Results              []TargetingSearchResult `json:"results,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchAdTargeting200Response SearchAdTargeting200Response
 
 // NewSearchAdTargeting200Response instantiates a new SearchAdTargeting200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o SearchAdTargeting200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Results) {
 		toSerialize["results"] = o.Results
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchAdTargeting200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchAdTargeting200Response := _SearchAdTargeting200Response{}
+
+	err = json.Unmarshal(data, &varSearchAdTargeting200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAdTargeting200Response(varSearchAdTargeting200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "results")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchAdTargeting200Response struct {

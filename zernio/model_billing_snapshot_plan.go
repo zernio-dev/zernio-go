@@ -23,8 +23,11 @@ type BillingSnapshotPlan struct {
 	Name         *string `json:"name,omitempty"`
 	IsUsageBased *bool   `json:"isUsageBased,omitempty"`
 	// True when the key belongs to an account with an active paid billing relationship (Stripe subscription, usage-based billing, or Shopify-managed billing).
-	IsPaid *bool `json:"isPaid,omitempty"`
+	IsPaid               *bool `json:"isPaid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BillingSnapshotPlan BillingSnapshotPlan
 
 // NewBillingSnapshotPlan instantiates a new BillingSnapshotPlan object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o BillingSnapshotPlan) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsPaid) {
 		toSerialize["isPaid"] = o.IsPaid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BillingSnapshotPlan) UnmarshalJSON(data []byte) (err error) {
+	varBillingSnapshotPlan := _BillingSnapshotPlan{}
+
+	err = json.Unmarshal(data, &varBillingSnapshotPlan)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BillingSnapshotPlan(varBillingSnapshotPlan)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "isUsageBased")
+		delete(additionalProperties, "isPaid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBillingSnapshotPlan struct {

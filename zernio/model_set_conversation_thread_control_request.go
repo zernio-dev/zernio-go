@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type SetConversationThreadControlRequest struct {
 	// Facebook and Instagram only, required with action pass: the Meta app id receiving the thread.
 	TargetAppId *string `json:"targetAppId,omitempty" validate:"regexp=^[0-9]+$"`
 	// Free-form note forwarded verbatim to the app receiving control (its messaging_handovers webhook).
-	Metadata *string `json:"metadata,omitempty"`
+	Metadata             *string `json:"metadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetConversationThreadControlRequest SetConversationThreadControlRequest
@@ -220,6 +220,11 @@ func (o SetConversationThreadControlRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *SetConversationThreadControlRequest) UnmarshalJSON(data []byte) (err er
 
 	varSetConversationThreadControlRequest := _SetConversationThreadControlRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetConversationThreadControlRequest)
+	err = json.Unmarshal(data, &varSetConversationThreadControlRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetConversationThreadControlRequest(varSetConversationThreadControlRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "targetAppId")
+		delete(additionalProperties, "metadata")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

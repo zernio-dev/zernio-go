@@ -47,8 +47,11 @@ type TreasuryTopup struct {
 	// The paid payment has an invoice (getTopupInvoice): every balance top-up paid since 2026-11-05 (unless charged without one for a Stripe credit balance), and Checkout payments before 2026-10-29. Every paid payment has a card receipt (getTopupReceipt).
 	HasInvoice *bool `json:"hasInvoice,omitempty"`
 	// Bonus credit added with this payment and not taken back, in cents. Null when there is none.
-	BonusCents NullableInt32 `json:"bonusCents,omitempty"`
+	BonusCents           NullableInt32 `json:"bonusCents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TreasuryTopup TreasuryTopup
 
 // NewTreasuryTopup instantiates a new TreasuryTopup object
 // This constructor will assign default values to properties that have it defined,
@@ -692,7 +695,48 @@ func (o TreasuryTopup) ToMap() (map[string]interface{}, error) {
 	if o.BonusCents.IsSet() {
 		toSerialize["bonusCents"] = o.BonusCents.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TreasuryTopup) UnmarshalJSON(data []byte) (err error) {
+	varTreasuryTopup := _TreasuryTopup{}
+
+	err = json.Unmarshal(data, &varTreasuryTopup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TreasuryTopup(varTreasuryTopup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "purpose")
+		delete(additionalProperties, "payoutBatch")
+		delete(additionalProperties, "feeCoveredByZernio")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "taxCents")
+		delete(additionalProperties, "chargedCents")
+		delete(additionalProperties, "stripeFeeCents")
+		delete(additionalProperties, "netCents")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "succeededAt")
+		delete(additionalProperties, "hasInvoice")
+		delete(additionalProperties, "bonusCents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTreasuryTopup struct {

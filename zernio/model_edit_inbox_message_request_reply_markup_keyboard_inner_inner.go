@@ -20,10 +20,13 @@ var _ MappedNullable = &EditInboxMessageRequestReplyMarkupKeyboardInnerInner{}
 
 // EditInboxMessageRequestReplyMarkupKeyboardInnerInner struct for EditInboxMessageRequestReplyMarkupKeyboardInnerInner
 type EditInboxMessageRequestReplyMarkupKeyboardInnerInner struct {
-	Text         *string `json:"text,omitempty"`
-	CallbackData *string `json:"callbackData,omitempty"`
-	Url          *string `json:"url,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	CallbackData         *string `json:"callbackData,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EditInboxMessageRequestReplyMarkupKeyboardInnerInner EditInboxMessageRequestReplyMarkupKeyboardInnerInner
 
 // NewEditInboxMessageRequestReplyMarkupKeyboardInnerInner instantiates a new EditInboxMessageRequestReplyMarkupKeyboardInnerInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o EditInboxMessageRequestReplyMarkupKeyboardInnerInner) ToMap() (map[strin
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EditInboxMessageRequestReplyMarkupKeyboardInnerInner) UnmarshalJSON(data []byte) (err error) {
+	varEditInboxMessageRequestReplyMarkupKeyboardInnerInner := _EditInboxMessageRequestReplyMarkupKeyboardInnerInner{}
+
+	err = json.Unmarshal(data, &varEditInboxMessageRequestReplyMarkupKeyboardInnerInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EditInboxMessageRequestReplyMarkupKeyboardInnerInner(varEditInboxMessageRequestReplyMarkupKeyboardInnerInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "callbackData")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEditInboxMessageRequestReplyMarkupKeyboardInnerInner struct {

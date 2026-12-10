@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &SendDiscordDirectMessageRequestAttachmentsInner{}
 
 // SendDiscordDirectMessageRequestAttachmentsInner struct for SendDiscordDirectMessageRequestAttachmentsInner
 type SendDiscordDirectMessageRequestAttachmentsInner struct {
-	Type     string  `json:"type"`
-	Url      string  `json:"url"`
-	Filename *string `json:"filename,omitempty"`
-	MimeType *string `json:"mimeType,omitempty"`
-	Size     *int32  `json:"size,omitempty"`
+	Type                 string  `json:"type"`
+	Url                  string  `json:"url"`
+	Filename             *string `json:"filename,omitempty"`
+	MimeType             *string `json:"mimeType,omitempty"`
+	Size                 *int32  `json:"size,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendDiscordDirectMessageRequestAttachmentsInner SendDiscordDirectMessageRequestAttachmentsInner
@@ -215,6 +215,11 @@ func (o SendDiscordDirectMessageRequestAttachmentsInner) ToMap() (map[string]int
 	if !IsNil(o.Size) {
 		toSerialize["size"] = o.Size
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -243,15 +248,24 @@ func (o *SendDiscordDirectMessageRequestAttachmentsInner) UnmarshalJSON(data []b
 
 	varSendDiscordDirectMessageRequestAttachmentsInner := _SendDiscordDirectMessageRequestAttachmentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendDiscordDirectMessageRequestAttachmentsInner)
+	err = json.Unmarshal(data, &varSendDiscordDirectMessageRequestAttachmentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendDiscordDirectMessageRequestAttachmentsInner(varSendDiscordDirectMessageRequestAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "mimeType")
+		delete(additionalProperties, "size")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

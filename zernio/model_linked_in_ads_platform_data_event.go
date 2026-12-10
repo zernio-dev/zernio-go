@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &LinkedInAdsPlatformDataEvent{}
 // LinkedInAdsPlatformDataEvent POST /v1/ads/create only. Promotes an existing LinkedIn Event; no headline needed. Mutually exclusive with the other creative sources.
 type LinkedInAdsPlatformDataEvent struct {
 	// LinkedIn Event URN, urn:li:event:N.
-	Urn string `json:"urn" validate:"regexp=^urn:li:event:\\\\d+$"`
+	Urn                  string `json:"urn" validate:"regexp=^urn:li:event:\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataEvent LinkedInAdsPlatformDataEvent
@@ -81,6 +81,11 @@ func (o LinkedInAdsPlatformDataEvent) MarshalJSON() ([]byte, error) {
 func (o LinkedInAdsPlatformDataEvent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["urn"] = o.Urn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *LinkedInAdsPlatformDataEvent) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInAdsPlatformDataEvent := _LinkedInAdsPlatformDataEvent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataEvent)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataEvent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataEvent(varLinkedInAdsPlatformDataEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "urn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

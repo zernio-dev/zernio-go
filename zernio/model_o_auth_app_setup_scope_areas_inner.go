@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &OAuthAppSetupScopeAreasInner{}
 
 // OAuthAppSetupScopeAreasInner struct for OAuthAppSetupScopeAreasInner
 type OAuthAppSetupScopeAreasInner struct {
-	Area   string   `json:"area"`
-	Scopes []string `json:"scopes"`
+	Area                 string   `json:"area"`
+	Scopes               []string `json:"scopes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OAuthAppSetupScopeAreasInner OAuthAppSetupScopeAreasInner
@@ -107,6 +107,11 @@ func (o OAuthAppSetupScopeAreasInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["area"] = o.Area
 	toSerialize["scopes"] = o.Scopes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *OAuthAppSetupScopeAreasInner) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthAppSetupScopeAreasInner := _OAuthAppSetupScopeAreasInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthAppSetupScopeAreasInner)
+	err = json.Unmarshal(data, &varOAuthAppSetupScopeAreasInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthAppSetupScopeAreasInner(varOAuthAppSetupScopeAreasInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "area")
+		delete(additionalProperties, "scopes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

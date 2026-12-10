@@ -69,127 +69,55 @@ func TikTokAdsPlatformDataAsCreateStandaloneAdRequestPlatformSpecificData(v *Tik
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateStandaloneAdRequestPlatformSpecificData) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AmazonAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.AmazonAdsPlatformData)
-	if err == nil {
-		jsonAmazonAdsPlatformData, _ := json.Marshal(dst.AmazonAdsPlatformData)
-		if string(jsonAmazonAdsPlatformData) == "{}" { // empty struct
-			dst.AmazonAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.AmazonAdsPlatformData); err != nil {
-				dst.AmazonAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AmazonAdsPlatformData, validator.Validate),
+		fitVariant(data, &dst.AppLovinAdsPlatformData, validator.Validate),
+		fitVariant(data, &dst.AppleAdsPlatformData, validator.Validate),
+		fitVariant(data, &dst.LinkedInAdsPlatformData, validator.Validate),
+		fitVariant(data, &dst.MetaAdsPlatformData, validator.Validate),
+		fitVariant(data, &dst.TikTokAdsPlatformData, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AmazonAdsPlatformData = nil
 	}
-
-	// try to unmarshal data into AppLovinAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.AppLovinAdsPlatformData)
-	if err == nil {
-		jsonAppLovinAdsPlatformData, _ := json.Marshal(dst.AppLovinAdsPlatformData)
-		if string(jsonAppLovinAdsPlatformData) == "{}" { // empty struct
-			dst.AppLovinAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.AppLovinAdsPlatformData); err != nil {
-				dst.AppLovinAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AppLovinAdsPlatformData = nil
 	}
-
-	// try to unmarshal data into AppleAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.AppleAdsPlatformData)
-	if err == nil {
-		jsonAppleAdsPlatformData, _ := json.Marshal(dst.AppleAdsPlatformData)
-		if string(jsonAppleAdsPlatformData) == "{}" { // empty struct
-			dst.AppleAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.AppleAdsPlatformData); err != nil {
-				dst.AppleAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AppleAdsPlatformData = nil
 	}
-
-	// try to unmarshal data into LinkedInAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.LinkedInAdsPlatformData)
-	if err == nil {
-		jsonLinkedInAdsPlatformData, _ := json.Marshal(dst.LinkedInAdsPlatformData)
-		if string(jsonLinkedInAdsPlatformData) == "{}" { // empty struct
-			dst.LinkedInAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.LinkedInAdsPlatformData); err != nil {
-				dst.LinkedInAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.LinkedInAdsPlatformData = nil
 	}
-
-	// try to unmarshal data into MetaAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.MetaAdsPlatformData)
-	if err == nil {
-		jsonMetaAdsPlatformData, _ := json.Marshal(dst.MetaAdsPlatformData)
-		if string(jsonMetaAdsPlatformData) == "{}" { // empty struct
-			dst.MetaAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.MetaAdsPlatformData); err != nil {
-				dst.MetaAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.MetaAdsPlatformData = nil
 	}
-
-	// try to unmarshal data into TikTokAdsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.TikTokAdsPlatformData)
-	if err == nil {
-		jsonTikTokAdsPlatformData, _ := json.Marshal(dst.TikTokAdsPlatformData)
-		if string(jsonTikTokAdsPlatformData) == "{}" { // empty struct
-			dst.TikTokAdsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.TikTokAdsPlatformData); err != nil {
-				dst.TikTokAdsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.TikTokAdsPlatformData = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AmazonAdsPlatformData = nil
-		dst.AppLovinAdsPlatformData = nil
-		dst.AppleAdsPlatformData = nil
-		dst.LinkedInAdsPlatformData = nil
-		dst.MetaAdsPlatformData = nil
-		dst.TikTokAdsPlatformData = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateStandaloneAdRequestPlatformSpecificData)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateStandaloneAdRequestPlatformSpecificData)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

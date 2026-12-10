@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CreateCommerceProductOptionsRequest{}
 
 // CreateCommerceProductOptionsRequest struct for CreateCommerceProductOptionsRequest
 type CreateCommerceProductOptionsRequest struct {
-	AccountId      string                                `json:"accountId"`
-	Options        []CreateTestLeadRequestFieldDataInner `json:"options"`
-	CreateVariants *bool                                 `json:"createVariants,omitempty"`
+	AccountId            string                                `json:"accountId"`
+	Options              []CreateTestLeadRequestFieldDataInner `json:"options"`
+	CreateVariants       *bool                                 `json:"createVariants,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceProductOptionsRequest CreateCommerceProductOptionsRequest
@@ -147,6 +147,11 @@ func (o CreateCommerceProductOptionsRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.CreateVariants) {
 		toSerialize["createVariants"] = o.CreateVariants
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -175,15 +180,22 @@ func (o *CreateCommerceProductOptionsRequest) UnmarshalJSON(data []byte) (err er
 
 	varCreateCommerceProductOptionsRequest := _CreateCommerceProductOptionsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceProductOptionsRequest)
+	err = json.Unmarshal(data, &varCreateCommerceProductOptionsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceProductOptionsRequest(varCreateCommerceProductOptionsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "createVariants")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

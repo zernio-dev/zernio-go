@@ -20,8 +20,11 @@ var _ MappedNullable = &GetSlackSettings200Response{}
 
 // GetSlackSettings200Response struct for GetSlackSettings200Response
 type GetSlackSettings200Response struct {
-	Account *GetSlackSettings200ResponseAccount `json:"account,omitempty"`
+	Account              *GetSlackSettings200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSlackSettings200Response GetSlackSettings200Response
 
 // NewGetSlackSettings200Response instantiates a new GetSlackSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetSlackSettings200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSlackSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetSlackSettings200Response := _GetSlackSettings200Response{}
+
+	err = json.Unmarshal(data, &varGetSlackSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSlackSettings200Response(varGetSlackSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSlackSettings200Response struct {

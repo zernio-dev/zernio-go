@@ -20,8 +20,11 @@ var _ MappedNullable = &GetHubSpotSettings200Response{}
 
 // GetHubSpotSettings200Response struct for GetHubSpotSettings200Response
 type GetHubSpotSettings200Response struct {
-	Account *HubSpotSettings `json:"account,omitempty"`
+	Account              *HubSpotSettings `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetHubSpotSettings200Response GetHubSpotSettings200Response
 
 // NewGetHubSpotSettings200Response instantiates a new GetHubSpotSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetHubSpotSettings200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetHubSpotSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetHubSpotSettings200Response := _GetHubSpotSettings200Response{}
+
+	err = json.Unmarshal(data, &varGetHubSpotSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetHubSpotSettings200Response(varGetHubSpotSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetHubSpotSettings200Response struct {

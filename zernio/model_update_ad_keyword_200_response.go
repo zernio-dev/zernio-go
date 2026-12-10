@@ -20,8 +20,11 @@ var _ MappedNullable = &UpdateAdKeyword200Response{}
 
 // UpdateAdKeyword200Response struct for UpdateAdKeyword200Response
 type UpdateAdKeyword200Response struct {
-	Keyword *AdKeyword `json:"keyword,omitempty"`
+	Keyword              *AdKeyword `json:"keyword,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdKeyword200Response UpdateAdKeyword200Response
 
 // NewUpdateAdKeyword200Response instantiates a new UpdateAdKeyword200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o UpdateAdKeyword200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Keyword) {
 		toSerialize["keyword"] = o.Keyword
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdKeyword200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdKeyword200Response := _UpdateAdKeyword200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdKeyword200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdKeyword200Response(varUpdateAdKeyword200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keyword")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdKeyword200Response struct {

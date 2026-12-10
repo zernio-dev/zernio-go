@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &CreateWhatsAppSandboxSessionRequest{}
 // CreateWhatsAppSandboxSessionRequest struct for CreateWhatsAppSandboxSessionRequest
 type CreateWhatsAppSandboxSessionRequest struct {
 	// Recipient phone in international format. Digits, spaces, dashes and a leading `+` are all accepted; the server normalizes to E.164 digits-only.
-	Phone string `json:"phone"`
+	Phone                string `json:"phone"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateWhatsAppSandboxSessionRequest CreateWhatsAppSandboxSessionRequest
@@ -81,6 +81,11 @@ func (o CreateWhatsAppSandboxSessionRequest) MarshalJSON() ([]byte, error) {
 func (o CreateWhatsAppSandboxSessionRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["phone"] = o.Phone
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *CreateWhatsAppSandboxSessionRequest) UnmarshalJSON(data []byte) (err er
 
 	varCreateWhatsAppSandboxSessionRequest := _CreateWhatsAppSandboxSessionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWhatsAppSandboxSessionRequest)
+	err = json.Unmarshal(data, &varCreateWhatsAppSandboxSessionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWhatsAppSandboxSessionRequest(varCreateWhatsAppSandboxSessionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SetCommerceDiscountActiveRequest{}
 
 // SetCommerceDiscountActiveRequest struct for SetCommerceDiscountActiveRequest
 type SetCommerceDiscountActiveRequest struct {
-	AccountId string `json:"accountId"`
-	Active    bool   `json:"active"`
+	AccountId            string `json:"accountId"`
+	Active               bool   `json:"active"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCommerceDiscountActiveRequest SetCommerceDiscountActiveRequest
@@ -107,6 +107,11 @@ func (o SetCommerceDiscountActiveRequest) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["active"] = o.Active
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SetCommerceDiscountActiveRequest) UnmarshalJSON(data []byte) (err error
 
 	varSetCommerceDiscountActiveRequest := _SetCommerceDiscountActiveRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCommerceDiscountActiveRequest)
+	err = json.Unmarshal(data, &varSetCommerceDiscountActiveRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCommerceDiscountActiveRequest(varSetCommerceDiscountActiveRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "active")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &OrderImessageSenderRequestContact{}
 
 // OrderImessageSenderRequestContact Contact card (vCard) attached to the sender, shown when recipients save it. Required before sending with contactCard.
 type OrderImessageSenderRequestContact struct {
-	FirstName string  `json:"firstName"`
-	LastName  *string `json:"lastName,omitempty"`
-	PhotoUrl  *string `json:"photoUrl,omitempty"`
+	FirstName            string  `json:"firstName"`
+	LastName             *string `json:"lastName,omitempty"`
+	PhotoUrl             *string `json:"photoUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OrderImessageSenderRequestContact OrderImessageSenderRequestContact
@@ -152,6 +152,11 @@ func (o OrderImessageSenderRequestContact) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.PhotoUrl) {
 		toSerialize["photoUrl"] = o.PhotoUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *OrderImessageSenderRequestContact) UnmarshalJSON(data []byte) (err erro
 
 	varOrderImessageSenderRequestContact := _OrderImessageSenderRequestContact{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOrderImessageSenderRequestContact)
+	err = json.Unmarshal(data, &varOrderImessageSenderRequestContact)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OrderImessageSenderRequestContact(varOrderImessageSenderRequestContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "photoUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

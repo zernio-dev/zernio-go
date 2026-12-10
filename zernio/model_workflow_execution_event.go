@@ -38,8 +38,11 @@ type WorkflowExecutionEvent struct {
 	// Per-node-type payload. Shape varies; see WorkflowNode `type`. Examples:   `send_message` → `{ messageType, text, recipient }`,   `webhook` → `{ url, method, statusCode, responseTimeMs, responsePreview }`,   `ai` → `{ model, provider, inputTokens, outputTokens, responsePreview }`,   `condition` → `{ matchedHandle, rulesEvaluated }`,   `a_b_split` → `{ percentage, chosen }`.
 	Meta map[string]interface{} `json:"meta,omitempty"`
 	// Event timestamp (UTC)
-	At *time.Time `json:"at,omitempty"`
+	At                   *time.Time `json:"at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WorkflowExecutionEvent WorkflowExecutionEvent
 
 // NewWorkflowExecutionEvent instantiates a new WorkflowExecutionEvent object
 // This constructor will assign default values to properties that have it defined,
@@ -485,7 +488,42 @@ func (o WorkflowExecutionEvent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.At) {
 		toSerialize["at"] = o.At
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WorkflowExecutionEvent) UnmarshalJSON(data []byte) (err error) {
+	varWorkflowExecutionEvent := _WorkflowExecutionEvent{}
+
+	err = json.Unmarshal(data, &varWorkflowExecutionEvent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WorkflowExecutionEvent(varWorkflowExecutionEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "nodeId")
+		delete(additionalProperties, "nodeType")
+		delete(additionalProperties, "sourceHandle")
+		delete(additionalProperties, "durationMs")
+		delete(additionalProperties, "errorMessage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "meta")
+		delete(additionalProperties, "at")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWorkflowExecutionEvent struct {

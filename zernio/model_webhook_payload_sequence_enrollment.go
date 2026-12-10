@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type WebhookPayloadSequenceEnrollment struct {
 	Contact    CreateTestLead200ResponseTestLead                     `json:"contact"`
 	Enrollment CreateTestLead200ResponseTestLead                     `json:"enrollment"`
 	// sequence.exited only. completed: the last step was sent; replied: the contact replied and the sequence exits on reply; manual: unenrolled through the API; failed: the step kept failing to send; unsubscribed: the contact opted out.
-	ExitReason *string `json:"exitReason,omitempty"`
+	ExitReason           *string `json:"exitReason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadSequenceEnrollment WebhookPayloadSequenceEnrollment
@@ -365,6 +365,11 @@ func (o WebhookPayloadSequenceEnrollment) ToMap() (map[string]interface{}, error
 	if !IsNil(o.ExitReason) {
 		toSerialize["exitReason"] = o.ExitReason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -397,15 +402,29 @@ func (o *WebhookPayloadSequenceEnrollment) UnmarshalJSON(data []byte) (err error
 
 	varWebhookPayloadSequenceEnrollment := _WebhookPayloadSequenceEnrollment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadSequenceEnrollment)
+	err = json.Unmarshal(data, &varWebhookPayloadSequenceEnrollment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadSequenceEnrollment(varWebhookPayloadSequenceEnrollment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "sequence")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "enrollment")
+		delete(additionalProperties, "exitReason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

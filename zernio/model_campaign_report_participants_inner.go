@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type CampaignReportParticipantsInner struct {
 	Creator       WebhookPayloadCampaignSubmissionCreator `json:"creator"`
 	PayableCents  int32                                   `json:"payableCents"`
 	// A treasury payout in progress.
-	SettlingCents int32 `json:"settlingCents"`
-	SettledCents  int32 `json:"settledCents"`
+	SettlingCents        int32 `json:"settlingCents"`
+	SettledCents         int32 `json:"settledCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignReportParticipantsInner CampaignReportParticipantsInner
@@ -189,6 +189,11 @@ func (o CampaignReportParticipantsInner) ToMap() (map[string]interface{}, error)
 	toSerialize["payableCents"] = o.PayableCents
 	toSerialize["settlingCents"] = o.SettlingCents
 	toSerialize["settledCents"] = o.SettledCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,24 @@ func (o *CampaignReportParticipantsInner) UnmarshalJSON(data []byte) (err error)
 
 	varCampaignReportParticipantsInner := _CampaignReportParticipantsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignReportParticipantsInner)
+	err = json.Unmarshal(data, &varCampaignReportParticipantsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignReportParticipantsInner(varCampaignReportParticipantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "payableCents")
+		delete(additionalProperties, "settlingCents")
+		delete(additionalProperties, "settledCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

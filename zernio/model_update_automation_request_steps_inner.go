@@ -45,73 +45,40 @@ func AutomationStepAsUpdateAutomationRequestStepsInner(v *AutomationStep) Update
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *UpdateAutomationRequestStepsInner) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AutomationBoostStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationBoostStep)
-	if err == nil {
-		jsonAutomationBoostStep, _ := json.Marshal(dst.AutomationBoostStep)
-		if string(jsonAutomationBoostStep) == "{}" { // empty struct
-			dst.AutomationBoostStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationBoostStep); err != nil {
-				dst.AutomationBoostStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AutomationBoostStep, validator.Validate),
+		fitVariant(data, &dst.AutomationSequenceStep, validator.Validate),
+		fitVariant(data, &dst.AutomationStep, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AutomationBoostStep = nil
 	}
-
-	// try to unmarshal data into AutomationSequenceStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationSequenceStep)
-	if err == nil {
-		jsonAutomationSequenceStep, _ := json.Marshal(dst.AutomationSequenceStep)
-		if string(jsonAutomationSequenceStep) == "{}" { // empty struct
-			dst.AutomationSequenceStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationSequenceStep); err != nil {
-				dst.AutomationSequenceStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationSequenceStep = nil
 	}
-
-	// try to unmarshal data into AutomationStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationStep)
-	if err == nil {
-		jsonAutomationStep, _ := json.Marshal(dst.AutomationStep)
-		if string(jsonAutomationStep) == "{}" { // empty struct
-			dst.AutomationStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationStep); err != nil {
-				dst.AutomationStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationStep = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AutomationBoostStep = nil
-		dst.AutomationSequenceStep = nil
-		dst.AutomationStep = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(UpdateAutomationRequestStepsInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(UpdateAutomationRequestStepsInner)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

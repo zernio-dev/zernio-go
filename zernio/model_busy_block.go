@@ -21,9 +21,12 @@ var _ MappedNullable = &BusyBlock{}
 
 // BusyBlock struct for BusyBlock
 type BusyBlock struct {
-	Start *time.Time `json:"start,omitempty"`
-	End   *time.Time `json:"end,omitempty"`
+	Start                *time.Time `json:"start,omitempty"`
+	End                  *time.Time `json:"end,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusyBlock BusyBlock
 
 // NewBusyBlock instantiates a new BusyBlock object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o BusyBlock) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.End) {
 		toSerialize["end"] = o.End
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusyBlock) UnmarshalJSON(data []byte) (err error) {
+	varBusyBlock := _BusyBlock{}
+
+	err = json.Unmarshal(data, &varBusyBlock)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusyBlock(varBusyBlock)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusyBlock struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ApiChangelogEntryChanges{}
 
 // ApiChangelogEntryChanges Deterministic diff of the OpenAPI spec behind the entry. Empty lists when nothing of that kind changed.
 type ApiChangelogEntryChanges struct {
-	Endpoints ApiChangelogEntryChangesEndpoints `json:"endpoints"`
-	Schemas   ApiChangelogEntryChangesSchemas   `json:"schemas"`
+	Endpoints            ApiChangelogEntryChangesEndpoints `json:"endpoints"`
+	Schemas              ApiChangelogEntryChangesSchemas   `json:"schemas"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiChangelogEntryChanges ApiChangelogEntryChanges
@@ -107,6 +107,11 @@ func (o ApiChangelogEntryChanges) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["endpoints"] = o.Endpoints
 	toSerialize["schemas"] = o.Schemas
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ApiChangelogEntryChanges) UnmarshalJSON(data []byte) (err error) {
 
 	varApiChangelogEntryChanges := _ApiChangelogEntryChanges{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiChangelogEntryChanges)
+	err = json.Unmarshal(data, &varApiChangelogEntryChanges)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiChangelogEntryChanges(varApiChangelogEntryChanges)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "endpoints")
+		delete(additionalProperties, "schemas")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

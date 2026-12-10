@@ -21,11 +21,14 @@ var _ MappedNullable = &ListWorkflowExecutionEvents200ResponseExecution{}
 
 // ListWorkflowExecutionEvents200ResponseExecution struct for ListWorkflowExecutionEvents200ResponseExecution
 type ListWorkflowExecutionEvents200ResponseExecution struct {
-	Id          *string      `json:"id,omitempty"`
-	Status      *string      `json:"status,omitempty"`
-	StartedAt   NullableTime `json:"startedAt,omitempty"`
-	CompletedAt NullableTime `json:"completedAt,omitempty"`
+	Id                   *string      `json:"id,omitempty"`
+	Status               *string      `json:"status,omitempty"`
+	StartedAt            NullableTime `json:"startedAt,omitempty"`
+	CompletedAt          NullableTime `json:"completedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWorkflowExecutionEvents200ResponseExecution ListWorkflowExecutionEvents200ResponseExecution
 
 // NewListWorkflowExecutionEvents200ResponseExecution instantiates a new ListWorkflowExecutionEvents200ResponseExecution object
 // This constructor will assign default values to properties that have it defined,
@@ -216,7 +219,36 @@ func (o ListWorkflowExecutionEvents200ResponseExecution) ToMap() (map[string]int
 	if o.CompletedAt.IsSet() {
 		toSerialize["completedAt"] = o.CompletedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWorkflowExecutionEvents200ResponseExecution) UnmarshalJSON(data []byte) (err error) {
+	varListWorkflowExecutionEvents200ResponseExecution := _ListWorkflowExecutionEvents200ResponseExecution{}
+
+	err = json.Unmarshal(data, &varListWorkflowExecutionEvents200ResponseExecution)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWorkflowExecutionEvents200ResponseExecution(varListWorkflowExecutionEvents200ResponseExecution)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "completedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWorkflowExecutionEvents200ResponseExecution struct {

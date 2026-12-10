@@ -21,12 +21,15 @@ var _ MappedNullable = &AdsPerformanceResponseAdsInnerCreative{}
 // AdsPerformanceResponseAdsInnerCreative struct for AdsPerformanceResponseAdsInnerCreative
 type AdsPerformanceResponseAdsInnerCreative struct {
 	// Same classification as the ad `creativeType`.
-	Type         NullableString `json:"type,omitempty"`
-	ThumbnailUrl NullableString `json:"thumbnailUrl,omitempty"`
-	Headline     NullableString `json:"headline,omitempty"`
-	Body         NullableString `json:"body,omitempty"`
-	LinkUrl      NullableString `json:"linkUrl,omitempty"`
+	Type                 NullableString `json:"type,omitempty"`
+	ThumbnailUrl         NullableString `json:"thumbnailUrl,omitempty"`
+	Headline             NullableString `json:"headline,omitempty"`
+	Body                 NullableString `json:"body,omitempty"`
+	LinkUrl              NullableString `json:"linkUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsPerformanceResponseAdsInnerCreative AdsPerformanceResponseAdsInnerCreative
 
 // NewAdsPerformanceResponseAdsInnerCreative instantiates a new AdsPerformanceResponseAdsInnerCreative object
 // This constructor will assign default values to properties that have it defined,
@@ -285,7 +288,37 @@ func (o AdsPerformanceResponseAdsInnerCreative) ToMap() (map[string]interface{},
 	if o.LinkUrl.IsSet() {
 		toSerialize["linkUrl"] = o.LinkUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsPerformanceResponseAdsInnerCreative) UnmarshalJSON(data []byte) (err error) {
+	varAdsPerformanceResponseAdsInnerCreative := _AdsPerformanceResponseAdsInnerCreative{}
+
+	err = json.Unmarshal(data, &varAdsPerformanceResponseAdsInnerCreative)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsPerformanceResponseAdsInnerCreative(varAdsPerformanceResponseAdsInnerCreative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "linkUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsPerformanceResponseAdsInnerCreative struct {

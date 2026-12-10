@@ -45,73 +45,40 @@ func AmazonSponsoredBrandsAdDataAllOfAdOneOf2AsAmazonSponsoredBrandsAdDataAllOfA
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AmazonSponsoredBrandsAdDataAllOfAd) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AmazonSponsoredBrandsAdDataAllOfAdOneOf
-	err = newStrictDecoder(data).Decode(&dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf)
-	if err == nil {
-		jsonAmazonSponsoredBrandsAdDataAllOfAdOneOf, _ := json.Marshal(dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf)
-		if string(jsonAmazonSponsoredBrandsAdDataAllOfAdOneOf) == "{}" { // empty struct
-			dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf = nil
-		} else {
-			if err = validator.Validate(dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf); err != nil {
-				dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf, validator.Validate),
+		fitVariant(data, &dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1, validator.Validate),
+		fitVariant(data, &dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf = nil
 	}
-
-	// try to unmarshal data into AmazonSponsoredBrandsAdDataAllOfAdOneOf1
-	err = newStrictDecoder(data).Decode(&dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1)
-	if err == nil {
-		jsonAmazonSponsoredBrandsAdDataAllOfAdOneOf1, _ := json.Marshal(dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1)
-		if string(jsonAmazonSponsoredBrandsAdDataAllOfAdOneOf1) == "{}" { // empty struct
-			dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1); err != nil {
-				dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1 = nil
 	}
-
-	// try to unmarshal data into AmazonSponsoredBrandsAdDataAllOfAdOneOf2
-	err = newStrictDecoder(data).Decode(&dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2)
-	if err == nil {
-		jsonAmazonSponsoredBrandsAdDataAllOfAdOneOf2, _ := json.Marshal(dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2)
-		if string(jsonAmazonSponsoredBrandsAdDataAllOfAdOneOf2) == "{}" { // empty struct
-			dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2); err != nil {
-				dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf = nil
-		dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf1 = nil
-		dst.AmazonSponsoredBrandsAdDataAllOfAdOneOf2 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AmazonSponsoredBrandsAdDataAllOfAd)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AmazonSponsoredBrandsAdDataAllOfAd)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

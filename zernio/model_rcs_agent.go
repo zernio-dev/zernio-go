@@ -37,13 +37,16 @@ type RcsAgent struct {
 	TestDevices      []RcsTestDevice          `json:"testDevices,omitempty"`
 	SmsFallbackFrom  NullableString           `json:"smsFallbackFrom,omitempty"`
 	// Our note while status is changes_requested.
-	ReviewNote    NullableString `json:"reviewNote,omitempty"`
-	DeclineReason NullableString `json:"declineReason,omitempty"`
-	RequestedAt   NullableTime   `json:"requestedAt,omitempty"`
-	SubmittedAt   NullableTime   `json:"submittedAt,omitempty"`
-	LiveAt        NullableTime   `json:"liveAt,omitempty"`
-	CreatedAt     *time.Time     `json:"createdAt,omitempty"`
+	ReviewNote           NullableString `json:"reviewNote,omitempty"`
+	DeclineReason        NullableString `json:"declineReason,omitempty"`
+	RequestedAt          NullableTime   `json:"requestedAt,omitempty"`
+	SubmittedAt          NullableTime   `json:"submittedAt,omitempty"`
+	LiveAt               NullableTime   `json:"liveAt,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RcsAgent RcsAgent
 
 // NewRcsAgent instantiates a new RcsAgent object
 // This constructor will assign default values to properties that have it defined,
@@ -836,7 +839,51 @@ func (o RcsAgent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RcsAgent) UnmarshalJSON(data []byte) (err error) {
+	varRcsAgent := _RcsAgent{}
+
+	err = json.Unmarshal(data, &varRcsAgent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RcsAgent(varRcsAgent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "useCase")
+		delete(additionalProperties, "profile")
+		delete(additionalProperties, "brand")
+		delete(additionalProperties, "launchRequest")
+		delete(additionalProperties, "carrierApprovals")
+		delete(additionalProperties, "testDevices")
+		delete(additionalProperties, "smsFallbackFrom")
+		delete(additionalProperties, "reviewNote")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "requestedAt")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "liveAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRcsAgent struct {

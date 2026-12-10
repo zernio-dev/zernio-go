@@ -22,7 +22,10 @@ var _ MappedNullable = &BusinessAgentConnectorInputAuthConfig{}
 type BusinessAgentConnectorInputAuthConfig struct {
 	Oauth2ClientCredentials *BusinessAgentOAuthClientCredentials `json:"oauth2_client_credentials,omitempty"`
 	ApiKey                  *BusinessAgentApiKeyConfig           `json:"api_key,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _BusinessAgentConnectorInputAuthConfig BusinessAgentConnectorInputAuthConfig
 
 // NewBusinessAgentConnectorInputAuthConfig instantiates a new BusinessAgentConnectorInputAuthConfig object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o BusinessAgentConnectorInputAuthConfig) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ApiKey) {
 		toSerialize["api_key"] = o.ApiKey
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentConnectorInputAuthConfig) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentConnectorInputAuthConfig := _BusinessAgentConnectorInputAuthConfig{}
+
+	err = json.Unmarshal(data, &varBusinessAgentConnectorInputAuthConfig)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentConnectorInputAuthConfig(varBusinessAgentConnectorInputAuthConfig)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "oauth2_client_credentials")
+		delete(additionalProperties, "api_key")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentConnectorInputAuthConfig struct {

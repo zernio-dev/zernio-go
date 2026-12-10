@@ -22,11 +22,14 @@ var _ MappedNullable = &WebhookPayloadEmailSendFailedScheduledEmail{}
 // WebhookPayloadEmailSendFailedScheduledEmail struct for WebhookPayloadEmailSendFailedScheduledEmail
 type WebhookPayloadEmailSendFailedScheduledEmail struct {
 	// The `scheduleId`.
-	Id           *string           `json:"id,omitempty"`
-	ScheduledFor *time.Time        `json:"scheduledFor,omitempty"`
-	Error        *string           `json:"error,omitempty"`
-	Metadata     map[string]string `json:"metadata,omitempty"`
+	Id                   *string           `json:"id,omitempty"`
+	ScheduledFor         *time.Time        `json:"scheduledFor,omitempty"`
+	Error                *string           `json:"error,omitempty"`
+	Metadata             map[string]string `json:"metadata,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailSendFailedScheduledEmail WebhookPayloadEmailSendFailedScheduledEmail
 
 // NewWebhookPayloadEmailSendFailedScheduledEmail instantiates a new WebhookPayloadEmailSendFailedScheduledEmail object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o WebhookPayloadEmailSendFailedScheduledEmail) ToMap() (map[string]interfa
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailSendFailedScheduledEmail) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailSendFailedScheduledEmail := _WebhookPayloadEmailSendFailedScheduledEmail{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailSendFailedScheduledEmail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailSendFailedScheduledEmail(varWebhookPayloadEmailSendFailedScheduledEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "metadata")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailSendFailedScheduledEmail struct {

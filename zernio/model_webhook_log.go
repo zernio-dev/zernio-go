@@ -50,8 +50,11 @@ type WebhookLog struct {
 	// Time taken by the destination endpoint to respond, in milliseconds
 	ResponseTime *int32 `json:"responseTime,omitempty"`
 	// Timestamp the delivery was attempted
-	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookLog WebhookLog
 
 // NewWebhookLog instantiates a new WebhookLog object
 // This constructor will assign default values to properties that have it defined,
@@ -605,7 +608,47 @@ func (o WebhookLog) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookLog) UnmarshalJSON(data []byte) (err error) {
+	varWebhookLog := _WebhookLog{}
+
+	err = json.Unmarshal(data, &varWebhookLog)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookLog(varWebhookLog)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "webhookId")
+		delete(additionalProperties, "webhookName")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "statusCode")
+		delete(additionalProperties, "requestPayload")
+		delete(additionalProperties, "responseBody")
+		delete(additionalProperties, "errorMessage")
+		delete(additionalProperties, "attemptNumber")
+		delete(additionalProperties, "responseTime")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookLog struct {

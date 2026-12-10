@@ -20,11 +20,14 @@ var _ MappedNullable = &YouTubeScopeMissingResponse{}
 
 // YouTubeScopeMissingResponse struct for YouTubeScopeMissingResponse
 type YouTubeScopeMissingResponse struct {
-	Success     *bool                                   `json:"success,omitempty"`
-	Error       *string                                 `json:"error,omitempty"`
-	Code        *string                                 `json:"code,omitempty"`
-	ScopeStatus *YouTubeScopeMissingResponseScopeStatus `json:"scopeStatus,omitempty"`
+	Success              *bool                                   `json:"success,omitempty"`
+	Error                *string                                 `json:"error,omitempty"`
+	Code                 *string                                 `json:"code,omitempty"`
+	ScopeStatus          *YouTubeScopeMissingResponseScopeStatus `json:"scopeStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeScopeMissingResponse YouTubeScopeMissingResponse
 
 // NewYouTubeScopeMissingResponse instantiates a new YouTubeScopeMissingResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o YouTubeScopeMissingResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ScopeStatus) {
 		toSerialize["scopeStatus"] = o.ScopeStatus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeScopeMissingResponse) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeScopeMissingResponse := _YouTubeScopeMissingResponse{}
+
+	err = json.Unmarshal(data, &varYouTubeScopeMissingResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeScopeMissingResponse(varYouTubeScopeMissingResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "scopeStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeScopeMissingResponse struct {

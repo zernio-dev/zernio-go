@@ -20,9 +20,12 @@ var _ MappedNullable = &ValidatePost200ResponseOneOfWarningsInner{}
 
 // ValidatePost200ResponseOneOfWarningsInner struct for ValidatePost200ResponseOneOfWarningsInner
 type ValidatePost200ResponseOneOfWarningsInner struct {
-	Platform *string `json:"platform,omitempty"`
-	Warning  *string `json:"warning,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Warning              *string `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePost200ResponseOneOfWarningsInner ValidatePost200ResponseOneOfWarningsInner
 
 // NewValidatePost200ResponseOneOfWarningsInner instantiates a new ValidatePost200ResponseOneOfWarningsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ValidatePost200ResponseOneOfWarningsInner) ToMap() (map[string]interface
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePost200ResponseOneOfWarningsInner) UnmarshalJSON(data []byte) (err error) {
+	varValidatePost200ResponseOneOfWarningsInner := _ValidatePost200ResponseOneOfWarningsInner{}
+
+	err = json.Unmarshal(data, &varValidatePost200ResponseOneOfWarningsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePost200ResponseOneOfWarningsInner(varValidatePost200ResponseOneOfWarningsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "warning")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePost200ResponseOneOfWarningsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type CreatorPortalDraft struct {
 	SubmittedAt time.Time                         `json:"submittedAt"`
 	ReviewedAt  NullableTime                      `json:"reviewedAt"`
 	// The live post submitted for this draft.
-	SubmissionId NullableString `json:"submissionId"`
+	SubmissionId         NullableString `json:"submissionId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalDraft CreatorPortalDraft
@@ -415,6 +415,11 @@ func (o CreatorPortalDraft) ToMap() (map[string]interface{}, error) {
 	toSerialize["submittedAt"] = o.SubmittedAt
 	toSerialize["reviewedAt"] = o.ReviewedAt.Get()
 	toSerialize["submissionId"] = o.SubmissionId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -454,15 +459,32 @@ func (o *CreatorPortalDraft) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalDraft := _CreatorPortalDraft{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalDraft)
+	err = json.Unmarshal(data, &varCreatorPortalDraft)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalDraft(varCreatorPortalDraft)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "chainId")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "revisionOf")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "reviewNote")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "reviewedAt")
+		delete(additionalProperties, "submissionId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

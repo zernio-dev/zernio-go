@@ -21,12 +21,15 @@ var _ MappedNullable = &CreatePost422ResponseDetails{}
 
 // CreatePost422ResponseDetails struct for CreatePost422ResponseDetails
 type CreatePost422ResponseDetails struct {
-	AccountId    *string    `json:"accountId,omitempty"`
-	Platform     *string    `json:"platform,omitempty"`
-	Reason       *string    `json:"reason,omitempty"`
-	Since        *time.Time `json:"since,omitempty"`
-	LastFailedAt *time.Time `json:"lastFailedAt,omitempty"`
+	AccountId            *string    `json:"accountId,omitempty"`
+	Platform             *string    `json:"platform,omitempty"`
+	Reason               *string    `json:"reason,omitempty"`
+	Since                *time.Time `json:"since,omitempty"`
+	LastFailedAt         *time.Time `json:"lastFailedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePost422ResponseDetails CreatePost422ResponseDetails
 
 // NewCreatePost422ResponseDetails instantiates a new CreatePost422ResponseDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o CreatePost422ResponseDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastFailedAt) {
 		toSerialize["lastFailedAt"] = o.LastFailedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePost422ResponseDetails) UnmarshalJSON(data []byte) (err error) {
+	varCreatePost422ResponseDetails := _CreatePost422ResponseDetails{}
+
+	err = json.Unmarshal(data, &varCreatePost422ResponseDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePost422ResponseDetails(varCreatePost422ResponseDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "since")
+		delete(additionalProperties, "lastFailedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePost422ResponseDetails struct {

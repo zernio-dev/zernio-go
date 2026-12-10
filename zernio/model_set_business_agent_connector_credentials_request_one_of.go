@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SetBusinessAgentConnectorCredentialsRequestOneOf{}
 
 // SetBusinessAgentConnectorCredentialsRequestOneOf struct for SetBusinessAgentConnectorCredentialsRequestOneOf
 type SetBusinessAgentConnectorCredentialsRequestOneOf struct {
-	Kind         string                    `json:"kind"`
-	ApiKeyConfig BusinessAgentApiKeyConfig `json:"api_key_config"`
+	Kind                 string                    `json:"kind"`
+	ApiKeyConfig         BusinessAgentApiKeyConfig `json:"api_key_config"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetBusinessAgentConnectorCredentialsRequestOneOf SetBusinessAgentConnectorCredentialsRequestOneOf
@@ -107,6 +107,11 @@ func (o SetBusinessAgentConnectorCredentialsRequestOneOf) ToMap() (map[string]in
 	toSerialize := map[string]interface{}{}
 	toSerialize["kind"] = o.Kind
 	toSerialize["api_key_config"] = o.ApiKeyConfig
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SetBusinessAgentConnectorCredentialsRequestOneOf) UnmarshalJSON(data []
 
 	varSetBusinessAgentConnectorCredentialsRequestOneOf := _SetBusinessAgentConnectorCredentialsRequestOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetBusinessAgentConnectorCredentialsRequestOneOf)
+	err = json.Unmarshal(data, &varSetBusinessAgentConnectorCredentialsRequestOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetBusinessAgentConnectorCredentialsRequestOneOf(varSetBusinessAgentConnectorCredentialsRequestOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "api_key_config")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

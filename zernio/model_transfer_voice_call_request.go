@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type TransferVoiceCallRequest struct {
 	// +E164 phone number (tel: prefix optional) or a sip: URI. wss:// is not a valid transfer target.
 	To string `json:"to"`
 	// Caller ID shown on the transfer leg. `business` is your own number. `caller` is the original caller's number, for inbound calls only. The carrier may refuse `caller` on some routes: you get a 422, then retry with `business`.
-	CallerId *string `json:"callerId,omitempty"`
+	CallerId             *string `json:"callerId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TransferVoiceCallRequest TransferVoiceCallRequest
@@ -122,6 +122,11 @@ func (o TransferVoiceCallRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CallerId) {
 		toSerialize["callerId"] = o.CallerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -149,15 +154,21 @@ func (o *TransferVoiceCallRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varTransferVoiceCallRequest := _TransferVoiceCallRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTransferVoiceCallRequest)
+	err = json.Unmarshal(data, &varTransferVoiceCallRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TransferVoiceCallRequest(varTransferVoiceCallRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "callerId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

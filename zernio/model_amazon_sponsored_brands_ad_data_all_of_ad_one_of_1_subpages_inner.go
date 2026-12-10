@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner{}
 
 // AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner struct for AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner
 type AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner struct {
-	PageTitle string `json:"pageTitle"`
-	Asin      string `json:"asin"`
-	Url       string `json:"url"`
+	PageTitle            string `json:"pageTitle"`
+	Asin                 string `json:"asin"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner
@@ -134,6 +134,11 @@ func (o AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner) ToMap() (map[stri
 	toSerialize["pageTitle"] = o.PageTitle
 	toSerialize["asin"] = o.Asin
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner) UnmarshalJSON(da
 
 	varAmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner := _AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner(varAmazonSponsoredBrandsAdDataAllOfAdOneOf1SubpagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageTitle")
+		delete(additionalProperties, "asin")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

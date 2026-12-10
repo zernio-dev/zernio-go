@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WebhookPayloadCampaignStatusChangedReasons{}
 
 // WebhookPayloadCampaignStatusChangedReasons Google's `primary_status_reasons` (for example `BUDGET_CONSTRAINED`), sorted. Always empty on other networks.
 type WebhookPayloadCampaignStatusChangedReasons struct {
-	Previous []string `json:"previous"`
-	Current  []string `json:"current"`
+	Previous             []string `json:"previous"`
+	Current              []string `json:"current"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignStatusChangedReasons WebhookPayloadCampaignStatusChangedReasons
@@ -107,6 +107,11 @@ func (o WebhookPayloadCampaignStatusChangedReasons) ToMap() (map[string]interfac
 	toSerialize := map[string]interface{}{}
 	toSerialize["previous"] = o.Previous
 	toSerialize["current"] = o.Current
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WebhookPayloadCampaignStatusChangedReasons) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadCampaignStatusChangedReasons := _WebhookPayloadCampaignStatusChangedReasons{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignStatusChangedReasons)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignStatusChangedReasons)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignStatusChangedReasons(varWebhookPayloadCampaignStatusChangedReasons)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "previous")
+		delete(additionalProperties, "current")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

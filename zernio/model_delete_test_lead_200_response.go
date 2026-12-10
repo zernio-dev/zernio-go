@@ -22,8 +22,11 @@ var _ MappedNullable = &DeleteTestLead200Response{}
 type DeleteTestLead200Response struct {
 	Status *string `json:"status,omitempty"`
 	// Ids of the test leads removed.
-	Deleted []string `json:"deleted,omitempty"`
+	Deleted              []string `json:"deleted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteTestLead200Response DeleteTestLead200Response
 
 // NewDeleteTestLead200Response instantiates a new DeleteTestLead200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DeleteTestLead200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Deleted) {
 		toSerialize["deleted"] = o.Deleted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteTestLead200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteTestLead200Response := _DeleteTestLead200Response{}
+
+	err = json.Unmarshal(data, &varDeleteTestLead200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteTestLead200Response(varDeleteTestLead200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "deleted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteTestLead200Response struct {

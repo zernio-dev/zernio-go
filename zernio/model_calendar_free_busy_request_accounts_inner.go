@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type CalendarFreeBusyRequestAccountsInner struct {
 	// Calendars to read (ids from GET /v1/calendar/calendars, or `primary`).
 	CalendarIds []string `json:"calendarIds,omitempty"`
 	// Coworkers whose free-busy this account can see, usually people in the same organization.
-	Emails []string `json:"emails,omitempty"`
+	Emails               []string `json:"emails,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CalendarFreeBusyRequestAccountsInner CalendarFreeBusyRequestAccountsInner
@@ -154,6 +154,11 @@ func (o CalendarFreeBusyRequestAccountsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Emails) {
 		toSerialize["emails"] = o.Emails
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *CalendarFreeBusyRequestAccountsInner) UnmarshalJSON(data []byte) (err e
 
 	varCalendarFreeBusyRequestAccountsInner := _CalendarFreeBusyRequestAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCalendarFreeBusyRequestAccountsInner)
+	err = json.Unmarshal(data, &varCalendarFreeBusyRequestAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CalendarFreeBusyRequestAccountsInner(varCalendarFreeBusyRequestAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "calendarIds")
+		delete(additionalProperties, "emails")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

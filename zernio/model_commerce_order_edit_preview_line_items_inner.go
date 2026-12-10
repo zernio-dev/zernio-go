@@ -21,12 +21,15 @@ var _ MappedNullable = &CommerceOrderEditPreviewLineItemsInner{}
 // CommerceOrderEditPreviewLineItemsInner struct for CommerceOrderEditPreviewLineItemsInner
 type CommerceOrderEditPreviewLineItemsInner struct {
 	// Null for a line the edit adds.
-	LineItemId NullableString `json:"lineItemId,omitempty"`
-	VariantId  NullableString `json:"variantId,omitempty"`
-	Title      *string        `json:"title,omitempty"`
-	Quantity   *int32         `json:"quantity,omitempty"`
-	UnitPrice  *CommerceMoney `json:"unitPrice,omitempty"`
+	LineItemId           NullableString `json:"lineItemId,omitempty"`
+	VariantId            NullableString `json:"variantId,omitempty"`
+	Title                *string        `json:"title,omitempty"`
+	Quantity             *int32         `json:"quantity,omitempty"`
+	UnitPrice            *CommerceMoney `json:"unitPrice,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderEditPreviewLineItemsInner CommerceOrderEditPreviewLineItemsInner
 
 // NewCommerceOrderEditPreviewLineItemsInner instantiates a new CommerceOrderEditPreviewLineItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -252,7 +255,37 @@ func (o CommerceOrderEditPreviewLineItemsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.UnitPrice) {
 		toSerialize["unitPrice"] = o.UnitPrice
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderEditPreviewLineItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderEditPreviewLineItemsInner := _CommerceOrderEditPreviewLineItemsInner{}
+
+	err = json.Unmarshal(data, &varCommerceOrderEditPreviewLineItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderEditPreviewLineItemsInner(varCommerceOrderEditPreviewLineItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lineItemId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "unitPrice")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderEditPreviewLineItemsInner struct {

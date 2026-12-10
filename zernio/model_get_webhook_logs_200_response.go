@@ -20,9 +20,12 @@ var _ MappedNullable = &GetWebhookLogs200Response{}
 
 // GetWebhookLogs200Response struct for GetWebhookLogs200Response
 type GetWebhookLogs200Response struct {
-	Logs       []WebhookLog                         `json:"logs,omitempty"`
-	Pagination *GetWebhookLogs200ResponsePagination `json:"pagination,omitempty"`
+	Logs                 []WebhookLog                         `json:"logs,omitempty"`
+	Pagination           *GetWebhookLogs200ResponsePagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWebhookLogs200Response GetWebhookLogs200Response
 
 // NewGetWebhookLogs200Response instantiates a new GetWebhookLogs200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetWebhookLogs200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWebhookLogs200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWebhookLogs200Response := _GetWebhookLogs200Response{}
+
+	err = json.Unmarshal(data, &varGetWebhookLogs200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWebhookLogs200Response(varGetWebhookLogs200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "logs")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWebhookLogs200Response struct {

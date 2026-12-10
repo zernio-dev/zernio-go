@@ -29,9 +29,12 @@ type LeadFormMeta struct {
 	// LinkedIn only: the ad account of the forms.
 	AdAccountId *string `json:"adAccountId,omitempty"`
 	// Test leads only: the form the test lead was sent to.
-	FormId      *string    `json:"formId,omitempty"`
-	LastUpdated *time.Time `json:"lastUpdated,omitempty"`
+	FormId               *string    `json:"formId,omitempty"`
+	LastUpdated          *time.Time `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LeadFormMeta LeadFormMeta
 
 // NewLeadFormMeta instantiates a new LeadFormMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o LeadFormMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LeadFormMeta) UnmarshalJSON(data []byte) (err error) {
+	varLeadFormMeta := _LeadFormMeta{}
+
+	err = json.Unmarshal(data, &varLeadFormMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LeadFormMeta(varLeadFormMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLeadFormMeta struct {

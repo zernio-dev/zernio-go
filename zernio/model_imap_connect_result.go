@@ -28,8 +28,11 @@ type ImapConnectResult struct {
 	Folders     *ImapConnectResultFolders  `json:"folders,omitempty"`
 	Settings    *ImapConnectResultSettings `json:"settings,omitempty"`
 	// Hosted page only: where to send the user next.
-	RedirectUrl *string `json:"redirectUrl,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapConnectResult ImapConnectResult
 
 // NewImapConnectResult instantiates a new ImapConnectResult object
 // This constructor will assign default values to properties that have it defined,
@@ -338,7 +341,40 @@ func (o ImapConnectResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapConnectResult) UnmarshalJSON(data []byte) (err error) {
+	varImapConnectResult := _ImapConnectResult{}
+
+	err = json.Unmarshal(data, &varImapConnectResult)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapConnectResult(varImapConnectResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dryRun")
+		delete(additionalProperties, "created")
+		delete(additionalProperties, "reconnected")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "stages")
+		delete(additionalProperties, "folders")
+		delete(additionalProperties, "settings")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapConnectResult struct {

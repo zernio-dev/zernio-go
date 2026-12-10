@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WebhookPayloadAdCreatedAdObjectCampaign{}
 
 // WebhookPayloadAdCreatedAdObjectCampaign The campaign the ad belongs to, or null when the platform has none.
 type WebhookPayloadAdCreatedAdObjectCampaign struct {
-	PlatformCampaignId string         `json:"platformCampaignId"`
-	Name               NullableString `json:"name"`
+	PlatformCampaignId   string         `json:"platformCampaignId"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdCreatedAdObjectCampaign WebhookPayloadAdCreatedAdObjectCampaign
@@ -109,6 +109,11 @@ func (o WebhookPayloadAdCreatedAdObjectCampaign) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["platformCampaignId"] = o.PlatformCampaignId
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadAdCreatedAdObjectCampaign) UnmarshalJSON(data []byte) (er
 
 	varWebhookPayloadAdCreatedAdObjectCampaign := _WebhookPayloadAdCreatedAdObjectCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdCreatedAdObjectCampaign)
+	err = json.Unmarshal(data, &varWebhookPayloadAdCreatedAdObjectCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdCreatedAdObjectCampaign(varWebhookPayloadAdCreatedAdObjectCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,9 +23,12 @@ type GetAccountHealth200ResponsePlatformConnectionMetaError struct {
 	// Meta Graph error code (100)
 	Code *int32 `json:"code,omitempty"`
 	// Meta Graph error subcode (33)
-	Subcode *int32  `json:"subcode,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Subcode              *int32  `json:"subcode,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAccountHealth200ResponsePlatformConnectionMetaError GetAccountHealth200ResponsePlatformConnectionMetaError
 
 // NewGetAccountHealth200ResponsePlatformConnectionMetaError instantiates a new GetAccountHealth200ResponsePlatformConnectionMetaError object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetAccountHealth200ResponsePlatformConnectionMetaError) ToMap() (map[str
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAccountHealth200ResponsePlatformConnectionMetaError) UnmarshalJSON(data []byte) (err error) {
+	varGetAccountHealth200ResponsePlatformConnectionMetaError := _GetAccountHealth200ResponsePlatformConnectionMetaError{}
+
+	err = json.Unmarshal(data, &varGetAccountHealth200ResponsePlatformConnectionMetaError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAccountHealth200ResponsePlatformConnectionMetaError(varGetAccountHealth200ResponsePlatformConnectionMetaError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAccountHealth200ResponsePlatformConnectionMetaError struct {

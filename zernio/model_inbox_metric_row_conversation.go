@@ -25,7 +25,10 @@ type InboxMetricRowConversation struct {
 	ParticipantUsername    NullableString `json:"participantUsername,omitempty"`
 	ParticipantPicture     NullableString `json:"participantPicture,omitempty"`
 	LastMessage            NullableString `json:"lastMessage,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _InboxMetricRowConversation InboxMetricRowConversation
 
 // NewInboxMetricRowConversation instantiates a new InboxMetricRowConversation object
 // This constructor will assign default values to properties that have it defined,
@@ -273,7 +276,37 @@ func (o InboxMetricRowConversation) ToMap() (map[string]interface{}, error) {
 	if o.LastMessage.IsSet() {
 		toSerialize["lastMessage"] = o.LastMessage.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InboxMetricRowConversation) UnmarshalJSON(data []byte) (err error) {
+	varInboxMetricRowConversation := _InboxMetricRowConversation{}
+
+	err = json.Unmarshal(data, &varInboxMetricRowConversation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InboxMetricRowConversation(varInboxMetricRowConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformConversationId")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "participantUsername")
+		delete(additionalProperties, "participantPicture")
+		delete(additionalProperties, "lastMessage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInboxMetricRowConversation struct {

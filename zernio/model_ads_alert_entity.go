@@ -22,9 +22,12 @@ var _ MappedNullable = &AdsAlertEntity{}
 type AdsAlertEntity struct {
 	Level *string `json:"level,omitempty"`
 	// The platform id of the entity.
-	Id   *string        `json:"id,omitempty"`
-	Name NullableString `json:"name,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsAlertEntity AdsAlertEntity
 
 // NewAdsAlertEntity instantiates a new AdsAlertEntity object
 // This constructor will assign default values to properties that have it defined,
@@ -169,7 +172,35 @@ func (o AdsAlertEntity) ToMap() (map[string]interface{}, error) {
 	if o.Name.IsSet() {
 		toSerialize["name"] = o.Name.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsAlertEntity) UnmarshalJSON(data []byte) (err error) {
+	varAdsAlertEntity := _AdsAlertEntity{}
+
+	err = json.Unmarshal(data, &varAdsAlertEntity)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsAlertEntity(varAdsAlertEntity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsAlertEntity struct {

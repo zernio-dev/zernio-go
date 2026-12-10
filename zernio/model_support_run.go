@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -47,7 +46,8 @@ type SupportRun struct {
 	FinishedAt    NullableTime            `json:"finishedAt"`
 	SupportTicket SupportRunSupportTicket `json:"supportTicket"`
 	// Seconds to wait before polling again. Present only while the run is queued or running.
-	PollAfterSeconds *int32 `json:"pollAfterSeconds,omitempty"`
+	PollAfterSeconds     *int32 `json:"pollAfterSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SupportRun SupportRun
@@ -490,6 +490,11 @@ func (o SupportRun) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PollAfterSeconds) {
 		toSerialize["pollAfterSeconds"] = o.PollAfterSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -530,15 +535,34 @@ func (o *SupportRun) UnmarshalJSON(data []byte) (err error) {
 
 	varSupportRun := _SupportRun{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSupportRun)
+	err = json.Unmarshal(data, &varSupportRun)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SupportRun(varSupportRun)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "runId")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "stopReason")
+		delete(additionalProperties, "question")
+		delete(additionalProperties, "answer")
+		delete(additionalProperties, "diagnosis")
+		delete(additionalProperties, "usage")
+		delete(additionalProperties, "costUsd")
+		delete(additionalProperties, "maxCostUsd")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "finishedAt")
+		delete(additionalProperties, "supportTicket")
+		delete(additionalProperties, "pollAfterSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

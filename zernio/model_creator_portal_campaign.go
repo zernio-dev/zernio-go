@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -57,6 +56,7 @@ type CreatorPortalCampaign struct {
 	SampleProducts []CreatorCampaignSampleProduct `json:"sampleProducts"`
 	// Days after a sample is approved by which a post is expected.
 	SampleContentDueDays int32 `json:"sampleContentDueDays"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalCampaign CreatorPortalCampaign
@@ -676,6 +676,11 @@ func (o CreatorPortalCampaign) ToMap() (map[string]interface{}, error) {
 	toSerialize["requireDraftApproval"] = o.RequireDraftApproval
 	toSerialize["sampleProducts"] = o.SampleProducts
 	toSerialize["sampleContentDueDays"] = o.SampleContentDueDays
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -724,15 +729,41 @@ func (o *CreatorPortalCampaign) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalCampaign := _CreatorPortalCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalCampaign)
+	err = json.Unmarshal(data, &varCreatorPortalCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalCampaign(varCreatorPortalCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "theme")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "contentRules")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "economics")
+		delete(additionalProperties, "maxPostAgeMinutes")
+		delete(additionalProperties, "holdDays")
+		delete(additionalProperties, "trackingDays")
+		delete(additionalProperties, "trackingFrom")
+		delete(additionalProperties, "maxAccountsPerParticipant")
+		delete(additionalProperties, "joinApproval")
+		delete(additionalProperties, "requireDraftApproval")
+		delete(additionalProperties, "sampleProducts")
+		delete(additionalProperties, "sampleContentDueDays")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

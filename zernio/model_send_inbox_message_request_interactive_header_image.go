@@ -20,8 +20,11 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveHeaderImage{}
 
 // SendInboxMessageRequestInteractiveHeaderImage struct for SendInboxMessageRequestInteractiveHeaderImage
 type SendInboxMessageRequestInteractiveHeaderImage struct {
-	Link *string `json:"link,omitempty"`
+	Link                 *string `json:"link,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestInteractiveHeaderImage SendInboxMessageRequestInteractiveHeaderImage
 
 // NewSendInboxMessageRequestInteractiveHeaderImage instantiates a new SendInboxMessageRequestInteractiveHeaderImage object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o SendInboxMessageRequestInteractiveHeaderImage) ToMap() (map[string]inter
 	if !IsNil(o.Link) {
 		toSerialize["link"] = o.Link
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestInteractiveHeaderImage) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestInteractiveHeaderImage := _SendInboxMessageRequestInteractiveHeaderImage{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveHeaderImage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestInteractiveHeaderImage(varSendInboxMessageRequestInteractiveHeaderImage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "link")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestInteractiveHeaderImage struct {

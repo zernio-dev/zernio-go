@@ -25,8 +25,11 @@ type SubmitPhoneNumberKyc200Response struct {
 	PreOrder    *bool                                       `json:"preOrder,omitempty"`
 	PhoneNumber *SubmitPhoneNumberKyc200ResponsePhoneNumber `json:"phoneNumber,omitempty"`
 	// Every number provisioned from this submission. Length equals the requested `quantity` on full success (fewer if some orders failed; best-effort). The first element mirrors `phoneNumber`.
-	Numbers []SubmitPhoneNumberKyc200ResponseNumbersInner `json:"numbers,omitempty"`
+	Numbers              []SubmitPhoneNumberKyc200ResponseNumbersInner `json:"numbers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SubmitPhoneNumberKyc200Response SubmitPhoneNumberKyc200Response
 
 // NewSubmitPhoneNumberKyc200Response instantiates a new SubmitPhoneNumberKyc200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o SubmitPhoneNumberKyc200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Numbers) {
 		toSerialize["numbers"] = o.Numbers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SubmitPhoneNumberKyc200Response) UnmarshalJSON(data []byte) (err error) {
+	varSubmitPhoneNumberKyc200Response := _SubmitPhoneNumberKyc200Response{}
+
+	err = json.Unmarshal(data, &varSubmitPhoneNumberKyc200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SubmitPhoneNumberKyc200Response(varSubmitPhoneNumberKyc200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "preOrder")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "numbers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSubmitPhoneNumberKyc200Response struct {

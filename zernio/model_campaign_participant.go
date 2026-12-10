@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,11 +28,12 @@ type CampaignParticipant struct {
 	Status     string                     `json:"status"`
 	JoinedAt   NullableTime               `json:"joinedAt"`
 	// Social accounts the creator connected, verified once Zernio confirmed the creator owns them.
-	Accounts         []CampaignParticipantAccountsInner `json:"accounts"`
-	Balances         CampaignParticipantBalances        `json:"balances"`
-	Flags            []CampaignParticipantFlagsInner    `json:"flags"`
-	SubmissionCounts CampaignSubmissionCounts           `json:"submissionCounts"`
-	Payout           CampaignParticipantPayout          `json:"payout"`
+	Accounts             []CampaignParticipantAccountsInner `json:"accounts"`
+	Balances             CampaignParticipantBalances        `json:"balances"`
+	Flags                []CampaignParticipantFlagsInner    `json:"flags"`
+	SubmissionCounts     CampaignSubmissionCounts           `json:"submissionCounts"`
+	Payout               CampaignParticipantPayout          `json:"payout"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignParticipant CampaignParticipant
@@ -327,6 +327,11 @@ func (o CampaignParticipant) ToMap() (map[string]interface{}, error) {
 	toSerialize["flags"] = o.Flags
 	toSerialize["submissionCounts"] = o.SubmissionCounts
 	toSerialize["payout"] = o.Payout
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -363,15 +368,29 @@ func (o *CampaignParticipant) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignParticipant := _CampaignParticipant{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignParticipant)
+	err = json.Unmarshal(data, &varCampaignParticipant)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignParticipant(varCampaignParticipant)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "joinedAt")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "balances")
+		delete(additionalProperties, "flags")
+		delete(additionalProperties, "submissionCounts")
+		delete(additionalProperties, "payout")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

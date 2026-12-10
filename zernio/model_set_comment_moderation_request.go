@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type SetCommentModerationRequest struct {
 	// published approves the comment, rejected removes it, heldForReview returns it to the queue.
 	ModerationStatus string `json:"moderationStatus"`
 	// Also ban the comment's author, auto-rejecting their future comments. Only valid when moderationStatus is \"rejected\"; any other pairing is a 400.
-	BanAuthor *bool `json:"banAuthor,omitempty"`
+	BanAuthor            *bool `json:"banAuthor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCommentModerationRequest SetCommentModerationRequest
@@ -174,6 +174,11 @@ func (o SetCommentModerationRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BanAuthor) {
 		toSerialize["banAuthor"] = o.BanAuthor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *SetCommentModerationRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetCommentModerationRequest := _SetCommentModerationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCommentModerationRequest)
+	err = json.Unmarshal(data, &varSetCommentModerationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCommentModerationRequest(varSetCommentModerationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "moderationStatus")
+		delete(additionalProperties, "banAuthor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

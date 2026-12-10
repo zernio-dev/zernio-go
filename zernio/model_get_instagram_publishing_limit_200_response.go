@@ -26,7 +26,10 @@ type GetInstagramPublishingLimit200Response struct {
 	QuotaTotal *int32 `json:"quotaTotal,omitempty"`
 	// Length of the rolling window in seconds
 	QuotaDurationSeconds *int32 `json:"quotaDurationSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInstagramPublishingLimit200Response GetInstagramPublishingLimit200Response
 
 // NewGetInstagramPublishingLimit200Response instantiates a new GetInstagramPublishingLimit200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o GetInstagramPublishingLimit200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.QuotaDurationSeconds) {
 		toSerialize["quotaDurationSeconds"] = o.QuotaDurationSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInstagramPublishingLimit200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInstagramPublishingLimit200Response := _GetInstagramPublishingLimit200Response{}
+
+	err = json.Unmarshal(data, &varGetInstagramPublishingLimit200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInstagramPublishingLimit200Response(varGetInstagramPublishingLimit200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "quotaUsage")
+		delete(additionalProperties, "quotaTotal")
+		delete(additionalProperties, "quotaDurationSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInstagramPublishingLimit200Response struct {

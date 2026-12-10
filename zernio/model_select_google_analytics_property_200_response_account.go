@@ -20,11 +20,14 @@ var _ MappedNullable = &SelectGoogleAnalyticsProperty200ResponseAccount{}
 
 // SelectGoogleAnalyticsProperty200ResponseAccount The connected account, or null when the connect was refused.
 type SelectGoogleAnalyticsProperty200ResponseAccount struct {
-	AccountId   *string `json:"accountId,omitempty"`
-	Platform    *string `json:"platform,omitempty"`
-	Username    *string `json:"username,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectGoogleAnalyticsProperty200ResponseAccount SelectGoogleAnalyticsProperty200ResponseAccount
 
 // NewSelectGoogleAnalyticsProperty200ResponseAccount instantiates a new SelectGoogleAnalyticsProperty200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o SelectGoogleAnalyticsProperty200ResponseAccount) ToMap() (map[string]int
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectGoogleAnalyticsProperty200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varSelectGoogleAnalyticsProperty200ResponseAccount := _SelectGoogleAnalyticsProperty200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varSelectGoogleAnalyticsProperty200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectGoogleAnalyticsProperty200ResponseAccount(varSelectGoogleAnalyticsProperty200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectGoogleAnalyticsProperty200ResponseAccount struct {

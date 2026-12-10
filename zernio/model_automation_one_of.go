@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -47,7 +46,8 @@ type AutomationOneOf struct {
 	// The IANA timezone `trigger.times` and `trigger.quietHours` run in. `UTC` when the ad account has no stored timezone. Null when the trigger has neither (an interval alone).
 	Timezone NullableString `json:"timezone"`
 	// `ad_account` when `timezone` is the ad account's own timezone, `default_utc` when the ad account has none stored so the schedule runs in UTC. Null with a null `timezone`.
-	TimezoneSource NullableString `json:"timezoneSource"`
+	TimezoneSource       NullableString `json:"timezoneSource"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationOneOf AutomationOneOf
@@ -613,6 +613,11 @@ func (o AutomationOneOf) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["timezone"] = o.Timezone.Get()
 	toSerialize["timezoneSource"] = o.TimezoneSource.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -654,15 +659,38 @@ func (o *AutomationOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationOneOf := _AutomationOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationOneOf)
+	err = json.Unmarshal(data, &varAutomationOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationOneOf(varAutomationOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "alert")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "lastCheckAt")
+		delete(additionalProperties, "nextCheckAt")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "graph")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "timezoneSource")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

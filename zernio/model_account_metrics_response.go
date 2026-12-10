@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AccountMetricsResponse{}
 
 // AccountMetricsResponse struct for AccountMetricsResponse
 type AccountMetricsResponse struct {
-	Data       []AccountMetricRow         `json:"data"`
-	Pagination MetricsPagination          `json:"pagination"`
-	Meta       AccountMetricsResponseMeta `json:"meta"`
+	Data                 []AccountMetricRow         `json:"data"`
+	Pagination           MetricsPagination          `json:"pagination"`
+	Meta                 AccountMetricsResponseMeta `json:"meta"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountMetricsResponse AccountMetricsResponse
@@ -134,6 +134,11 @@ func (o AccountMetricsResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["data"] = o.Data
 	toSerialize["pagination"] = o.Pagination
 	toSerialize["meta"] = o.Meta
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AccountMetricsResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountMetricsResponse := _AccountMetricsResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountMetricsResponse)
+	err = json.Unmarshal(data, &varAccountMetricsResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountMetricsResponse(varAccountMetricsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

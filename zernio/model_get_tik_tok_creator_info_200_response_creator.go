@@ -27,8 +27,11 @@ type GetTikTokCreatorInfo200ResponseCreator struct {
 	// Whether the creator is verified
 	IsVerified *bool `json:"isVerified,omitempty"`
 	// Whether the creator can publish more posts right now
-	CanPostMore *bool `json:"canPostMore,omitempty"`
+	CanPostMore          *bool `json:"canPostMore,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokCreatorInfo200ResponseCreator GetTikTokCreatorInfo200ResponseCreator
 
 // NewGetTikTokCreatorInfo200ResponseCreator instantiates a new GetTikTokCreatorInfo200ResponseCreator object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetTikTokCreatorInfo200ResponseCreator) ToMap() (map[string]interface{},
 	if !IsNil(o.CanPostMore) {
 		toSerialize["canPostMore"] = o.CanPostMore
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokCreatorInfo200ResponseCreator) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokCreatorInfo200ResponseCreator := _GetTikTokCreatorInfo200ResponseCreator{}
+
+	err = json.Unmarshal(data, &varGetTikTokCreatorInfo200ResponseCreator)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokCreatorInfo200ResponseCreator(varGetTikTokCreatorInfo200ResponseCreator)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nickname")
+		delete(additionalProperties, "avatarUrl")
+		delete(additionalProperties, "isVerified")
+		delete(additionalProperties, "canPostMore")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokCreatorInfo200ResponseCreator struct {

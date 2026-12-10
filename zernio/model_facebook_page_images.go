@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type FacebookPageImages struct {
 	// Facebook photo ID of the cover, null when the Page has none.
 	CoverPhotoId NullableString `json:"coverPhotoId"`
 	// Temporary Facebook CDN URL of the cover photo.
-	CoverUrl NullableString `json:"coverUrl"`
+	CoverUrl             NullableString `json:"coverUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookPageImages FacebookPageImages
@@ -171,6 +171,11 @@ func (o FacebookPageImages) ToMap() (map[string]interface{}, error) {
 	toSerialize["isDefaultPicture"] = o.IsDefaultPicture
 	toSerialize["coverPhotoId"] = o.CoverPhotoId.Get()
 	toSerialize["coverUrl"] = o.CoverUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -201,15 +206,23 @@ func (o *FacebookPageImages) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookPageImages := _FacebookPageImages{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookPageImages)
+	err = json.Unmarshal(data, &varFacebookPageImages)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookPageImages(varFacebookPageImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pictureUrl")
+		delete(additionalProperties, "isDefaultPicture")
+		delete(additionalProperties, "coverPhotoId")
+		delete(additionalProperties, "coverUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

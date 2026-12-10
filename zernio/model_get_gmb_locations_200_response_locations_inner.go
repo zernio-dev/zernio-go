@@ -20,15 +20,18 @@ var _ MappedNullable = &GetGmbLocations200ResponseLocationsInner{}
 
 // GetGmbLocations200ResponseLocationsInner struct for GetGmbLocations200ResponseLocationsInner
 type GetGmbLocations200ResponseLocationsInner struct {
-	Id          *string `json:"id,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	AccountId   *string `json:"accountId,omitempty"`
-	AccountName *string `json:"accountName,omitempty"`
-	Address     *string `json:"address,omitempty"`
-	Category    *string `json:"category,omitempty"`
-	WebsiteUrl  *string `json:"websiteUrl,omitempty"`
-	StoreCode   *string `json:"storeCode,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	Category             *string `json:"category,omitempty"`
+	WebsiteUrl           *string `json:"websiteUrl,omitempty"`
+	StoreCode            *string `json:"storeCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGmbLocations200ResponseLocationsInner GetGmbLocations200ResponseLocationsInner
 
 // NewGetGmbLocations200ResponseLocationsInner instantiates a new GetGmbLocations200ResponseLocationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -337,7 +340,40 @@ func (o GetGmbLocations200ResponseLocationsInner) ToMap() (map[string]interface{
 	if !IsNil(o.StoreCode) {
 		toSerialize["storeCode"] = o.StoreCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGmbLocations200ResponseLocationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetGmbLocations200ResponseLocationsInner := _GetGmbLocations200ResponseLocationsInner{}
+
+	err = json.Unmarshal(data, &varGetGmbLocations200ResponseLocationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGmbLocations200ResponseLocationsInner(varGetGmbLocations200ResponseLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "websiteUrl")
+		delete(additionalProperties, "storeCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGmbLocations200ResponseLocationsInner struct {

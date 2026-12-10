@@ -23,8 +23,11 @@ type BlockWhatsAppUsers200ResponseBlockedInner struct {
 	// The value you sent.
 	Input *string `json:"input,omitempty"`
 	// Resolved WhatsApp user ID.
-	WaId *string `json:"waId,omitempty"`
+	WaId                 *string `json:"waId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BlockWhatsAppUsers200ResponseBlockedInner BlockWhatsAppUsers200ResponseBlockedInner
 
 // NewBlockWhatsAppUsers200ResponseBlockedInner instantiates a new BlockWhatsAppUsers200ResponseBlockedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o BlockWhatsAppUsers200ResponseBlockedInner) ToMap() (map[string]interface
 	if !IsNil(o.WaId) {
 		toSerialize["waId"] = o.WaId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BlockWhatsAppUsers200ResponseBlockedInner) UnmarshalJSON(data []byte) (err error) {
+	varBlockWhatsAppUsers200ResponseBlockedInner := _BlockWhatsAppUsers200ResponseBlockedInner{}
+
+	err = json.Unmarshal(data, &varBlockWhatsAppUsers200ResponseBlockedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BlockWhatsAppUsers200ResponseBlockedInner(varBlockWhatsAppUsers200ResponseBlockedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "input")
+		delete(additionalProperties, "waId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBlockWhatsAppUsers200ResponseBlockedInner struct {

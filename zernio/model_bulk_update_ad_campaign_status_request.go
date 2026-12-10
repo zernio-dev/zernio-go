@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &BulkUpdateAdCampaignStatusRequest{}
 // BulkUpdateAdCampaignStatusRequest struct for BulkUpdateAdCampaignStatusRequest
 type BulkUpdateAdCampaignStatusRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
-	Stage     *bool                                             `json:"stage,omitempty"`
-	Status    string                                            `json:"status"`
-	Campaigns []BulkUpdateAdCampaignStatusRequestCampaignsInner `json:"campaigns"`
+	Stage                *bool                                             `json:"stage,omitempty"`
+	Status               string                                            `json:"status"`
+	Campaigns            []BulkUpdateAdCampaignStatusRequestCampaignsInner `json:"campaigns"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BulkUpdateAdCampaignStatusRequest BulkUpdateAdCampaignStatusRequest
@@ -144,6 +144,11 @@ func (o BulkUpdateAdCampaignStatusRequest) ToMap() (map[string]interface{}, erro
 	}
 	toSerialize["status"] = o.Status
 	toSerialize["campaigns"] = o.Campaigns
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *BulkUpdateAdCampaignStatusRequest) UnmarshalJSON(data []byte) (err erro
 
 	varBulkUpdateAdCampaignStatusRequest := _BulkUpdateAdCampaignStatusRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBulkUpdateAdCampaignStatusRequest)
+	err = json.Unmarshal(data, &varBulkUpdateAdCampaignStatusRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BulkUpdateAdCampaignStatusRequest(varBulkUpdateAdCampaignStatusRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaigns")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

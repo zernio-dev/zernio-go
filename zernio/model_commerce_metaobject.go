@@ -20,12 +20,15 @@ var _ MappedNullable = &CommerceMetaobject{}
 
 // CommerceMetaobject struct for CommerceMetaobject
 type CommerceMetaobject struct {
-	Id          *string                         `json:"id,omitempty"`
-	Type        *string                         `json:"type,omitempty"`
-	Handle      *string                         `json:"handle,omitempty"`
-	DisplayName *string                         `json:"displayName,omitempty"`
-	Fields      []CommerceMetaobjectFieldsInner `json:"fields,omitempty"`
+	Id                   *string                         `json:"id,omitempty"`
+	Type                 *string                         `json:"type,omitempty"`
+	Handle               *string                         `json:"handle,omitempty"`
+	DisplayName          *string                         `json:"displayName,omitempty"`
+	Fields               []CommerceMetaobjectFieldsInner `json:"fields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceMetaobject CommerceMetaobject
 
 // NewCommerceMetaobject instantiates a new CommerceMetaobject object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o CommerceMetaobject) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Fields) {
 		toSerialize["fields"] = o.Fields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceMetaobject) UnmarshalJSON(data []byte) (err error) {
+	varCommerceMetaobject := _CommerceMetaobject{}
+
+	err = json.Unmarshal(data, &varCommerceMetaobject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceMetaobject(varCommerceMetaobject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "fields")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceMetaobject struct {

@@ -21,9 +21,12 @@ var _ MappedNullable = &WebhookPayloadFilePickedPicker{}
 // WebhookPayloadFilePickedPicker struct for WebhookPayloadFilePickedPicker
 type WebhookPayloadFilePickedPicker struct {
 	// The `id` returned when the session was created.
-	SessionId *string                                    `json:"sessionId,omitempty"`
-	Files     []WebhookPayloadFilePickedPickerFilesInner `json:"files,omitempty"`
+	SessionId            *string                                    `json:"sessionId,omitempty"`
+	Files                []WebhookPayloadFilePickedPickerFilesInner `json:"files,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadFilePickedPicker WebhookPayloadFilePickedPicker
 
 // NewWebhookPayloadFilePickedPicker instantiates a new WebhookPayloadFilePickedPicker object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o WebhookPayloadFilePickedPicker) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Files) {
 		toSerialize["files"] = o.Files
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadFilePickedPicker) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadFilePickedPicker := _WebhookPayloadFilePickedPicker{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadFilePickedPicker)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadFilePickedPicker(varWebhookPayloadFilePickedPicker)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sessionId")
+		delete(additionalProperties, "files")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadFilePickedPicker struct {

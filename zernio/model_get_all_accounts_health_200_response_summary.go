@@ -29,8 +29,11 @@ type GetAllAccountsHealth200ResponseSummary struct {
 	// Number of accounts with errors
 	Error *int32 `json:"error,omitempty"`
 	// Number of accounts needing reconnection
-	NeedsReconnect *int32 `json:"needsReconnect,omitempty"`
+	NeedsReconnect       *int32 `json:"needsReconnect,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAllAccountsHealth200ResponseSummary GetAllAccountsHealth200ResponseSummary
 
 // NewGetAllAccountsHealth200ResponseSummary instantiates a new GetAllAccountsHealth200ResponseSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o GetAllAccountsHealth200ResponseSummary) ToMap() (map[string]interface{},
 	if !IsNil(o.NeedsReconnect) {
 		toSerialize["needsReconnect"] = o.NeedsReconnect
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAllAccountsHealth200ResponseSummary) UnmarshalJSON(data []byte) (err error) {
+	varGetAllAccountsHealth200ResponseSummary := _GetAllAccountsHealth200ResponseSummary{}
+
+	err = json.Unmarshal(data, &varGetAllAccountsHealth200ResponseSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAllAccountsHealth200ResponseSummary(varGetAllAccountsHealth200ResponseSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "healthy")
+		delete(additionalProperties, "warning")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "needsReconnect")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAllAccountsHealth200ResponseSummary struct {

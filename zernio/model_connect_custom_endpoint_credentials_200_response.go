@@ -25,9 +25,12 @@ type ConnectCustomEndpointCredentials200Response struct {
 	EndpointId  *string `json:"endpointId,omitempty"`
 	AccountName *string `json:"accountName,omitempty"`
 	// The secret every request is signed with.
-	SigningSecret *string `json:"signingSecret,omitempty"`
-	RedirectUrl   *string `json:"redirectUrl,omitempty"`
+	SigningSecret        *string `json:"signingSecret,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectCustomEndpointCredentials200Response ConnectCustomEndpointCredentials200Response
 
 // NewConnectCustomEndpointCredentials200Response instantiates a new ConnectCustomEndpointCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o ConnectCustomEndpointCredentials200Response) ToMap() (map[string]interfa
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectCustomEndpointCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectCustomEndpointCredentials200Response := _ConnectCustomEndpointCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectCustomEndpointCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectCustomEndpointCredentials200Response(varConnectCustomEndpointCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "endpointId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "signingSecret")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectCustomEndpointCredentials200Response struct {

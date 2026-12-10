@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &ReplyToGoogleBusinessReviewRequest{}
 // ReplyToGoogleBusinessReviewRequest struct for ReplyToGoogleBusinessReviewRequest
 type ReplyToGoogleBusinessReviewRequest struct {
 	// The reply text to post on the review. Must be non-empty.
-	Comment string `json:"comment"`
+	Comment              string `json:"comment"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplyToGoogleBusinessReviewRequest ReplyToGoogleBusinessReviewRequest
@@ -81,6 +81,11 @@ func (o ReplyToGoogleBusinessReviewRequest) MarshalJSON() ([]byte, error) {
 func (o ReplyToGoogleBusinessReviewRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["comment"] = o.Comment
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *ReplyToGoogleBusinessReviewRequest) UnmarshalJSON(data []byte) (err err
 
 	varReplyToGoogleBusinessReviewRequest := _ReplyToGoogleBusinessReviewRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplyToGoogleBusinessReviewRequest)
+	err = json.Unmarshal(data, &varReplyToGoogleBusinessReviewRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplyToGoogleBusinessReviewRequest(varReplyToGoogleBusinessReviewRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "comment")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GetBalance200ResponseHeld struct {
 	// Total held, in USD cents.
 	Cents int32 `json:"cents"`
 	// Numbers with a held first month.
-	Count int32 `json:"count"`
+	Count                int32 `json:"count"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetBalance200ResponseHeld GetBalance200ResponseHeld
@@ -109,6 +109,11 @@ func (o GetBalance200ResponseHeld) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["cents"] = o.Cents
 	toSerialize["count"] = o.Count
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *GetBalance200ResponseHeld) UnmarshalJSON(data []byte) (err error) {
 
 	varGetBalance200ResponseHeld := _GetBalance200ResponseHeld{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetBalance200ResponseHeld)
+	err = json.Unmarshal(data, &varGetBalance200ResponseHeld)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetBalance200ResponseHeld(varGetBalance200ResponseHeld)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cents")
+		delete(additionalProperties, "count")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

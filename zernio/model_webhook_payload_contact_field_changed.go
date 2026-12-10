@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -39,7 +38,8 @@ type WebhookPayloadContactFieldChanged struct {
 	PreviousValue interface{} `json:"previousValue"`
 	Value         interface{} `json:"value"`
 	// Who wrote the field: the API or dashboard, a workflow set_field node, or an automation.
-	Source string `json:"source"`
+	Source               string `json:"source"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadContactFieldChanged WebhookPayloadContactFieldChanged
@@ -392,6 +392,11 @@ func (o WebhookPayloadContactFieldChanged) ToMap() (map[string]interface{}, erro
 		toSerialize["value"] = o.Value
 	}
 	toSerialize["source"] = o.Source
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -426,15 +431,30 @@ func (o *WebhookPayloadContactFieldChanged) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadContactFieldChanged := _WebhookPayloadContactFieldChanged{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadContactFieldChanged)
+	err = json.Unmarshal(data, &varWebhookPayloadContactFieldChanged)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadContactFieldChanged(varWebhookPayloadContactFieldChanged)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "previousValue")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,8 +24,11 @@ type UpdateAccountRequest struct {
 	DisplayName   *string                            `json:"displayName,omitempty"`
 	XCapabilities *UpdateAccountRequestXCapabilities `json:"xCapabilities,omitempty"`
 	// Facebook only (400 `invalid_field_value` on any other platform). Off by default for every Facebook account.  `true` makes this account sync the Meta ads of the ad accounts it reaches, like a `metaads` connection.  - The first sync starts at once (14 days, then 90 days of history in the background) and fires `account.ads.initial_sync_completed` for this `accountId` with `platform: metaads`. - It then refreshes on the Meta Ads schedule. - Each switch from `false` to `true` runs another initial sync and fires the webhook again. Sending `true` while it is on changes nothing. - Needs `ads_management` and `ads_read` on the account (403 `reconnect_required` otherwise, with `details.requiredPermissions`). - Needs ads access (403 `ads_addon_required`) and room in the managed ads allowance (403 `ads_allowance_exceeded`). - While a `metaads` connection has this account as `parentAccountId`, that connection syncs the ads instead.  Synced active ads count on the managed ads meter like ads from a Meta Ads connection.  `false` stops the sync. Ads already synced are kept, never deleted: they stop updating and stop counting on the meter, and a `metaads` connection of yours that reaches the same ad account takes them over. Posting, inbox and comments on the account are not affected.
-	MetaAdsSyncEnabled *bool `json:"metaAdsSyncEnabled,omitempty"`
+	MetaAdsSyncEnabled   *bool `json:"metaAdsSyncEnabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAccountRequest UpdateAccountRequest
 
 // NewUpdateAccountRequest instantiates a new UpdateAccountRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o UpdateAccountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MetaAdsSyncEnabled) {
 		toSerialize["metaAdsSyncEnabled"] = o.MetaAdsSyncEnabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAccountRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAccountRequest := _UpdateAccountRequest{}
+
+	err = json.Unmarshal(data, &varUpdateAccountRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAccountRequest(varUpdateAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "xCapabilities")
+		delete(additionalProperties, "metaAdsSyncEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAccountRequest struct {

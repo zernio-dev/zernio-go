@@ -24,8 +24,11 @@ type GetMessageAttachment200Response struct {
 	// Live media url. Short-lived; re-request this endpoint rather than storing it.
 	Url *string `json:"url,omitempty"`
 	// True when the stored url had expired and was re-minted from the platform.
-	Refreshed *bool `json:"refreshed,omitempty"`
+	Refreshed            *bool `json:"refreshed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetMessageAttachment200Response GetMessageAttachment200Response
 
 // NewGetMessageAttachment200Response instantiates a new GetMessageAttachment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetMessageAttachment200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Refreshed) {
 		toSerialize["refreshed"] = o.Refreshed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetMessageAttachment200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetMessageAttachment200Response := _GetMessageAttachment200Response{}
+
+	err = json.Unmarshal(data, &varGetMessageAttachment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetMessageAttachment200Response(varGetMessageAttachment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "refreshed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetMessageAttachment200Response struct {

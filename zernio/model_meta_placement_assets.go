@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type MetaPlacementAssets struct {
 	// Video mode (optional). Poster image for the default video; Meta auto-generates one when omitted.
 	DefaultThumbnailUrl *string `json:"defaultThumbnailUrl,omitempty"`
 	// One entry per placement group you want to pin a specific asset to.
-	Rules []MetaPlacementAssetsRulesInner `json:"rules"`
+	Rules                []MetaPlacementAssetsRulesInner `json:"rules"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaPlacementAssets MetaPlacementAssets
@@ -229,6 +229,11 @@ func (o MetaPlacementAssets) ToMap() (map[string]interface{}, error) {
 		toSerialize["defaultThumbnailUrl"] = o.DefaultThumbnailUrl
 	}
 	toSerialize["rules"] = o.Rules
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,24 @@ func (o *MetaPlacementAssets) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaPlacementAssets := _MetaPlacementAssets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaPlacementAssets)
+	err = json.Unmarshal(data, &varMetaPlacementAssets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaPlacementAssets(varMetaPlacementAssets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultImageUrl")
+		delete(additionalProperties, "defaultVideoUrl")
+		delete(additionalProperties, "defaultVideoId")
+		delete(additionalProperties, "defaultThumbnailUrl")
+		delete(additionalProperties, "rules")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

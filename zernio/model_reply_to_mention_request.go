@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type ReplyToMentionRequest struct {
 	// The mentioning comment's ID. Omit for a caption mention.
 	CommentId *string `json:"commentId,omitempty"`
 	// The reply text
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReplyToMentionRequest ReplyToMentionRequest
@@ -174,6 +174,11 @@ func (o ReplyToMentionRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["commentId"] = o.CommentId
 	}
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *ReplyToMentionRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varReplyToMentionRequest := _ReplyToMentionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReplyToMentionRequest)
+	err = json.Unmarshal(data, &varReplyToMentionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReplyToMentionRequest(varReplyToMentionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

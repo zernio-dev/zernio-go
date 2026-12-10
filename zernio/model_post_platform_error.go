@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type PostPlatformError struct {
 	// Meta error_subcode, when Meta sent one.
 	Subcode *int32 `json:"subcode,omitempty"`
 	// The platform's raw error message or media processing status text.
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostPlatformError PostPlatformError
@@ -155,6 +155,11 @@ func (o PostPlatformError) ToMap() (map[string]interface{}, error) {
 		toSerialize["subcode"] = o.Subcode
 	}
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *PostPlatformError) UnmarshalJSON(data []byte) (err error) {
 
 	varPostPlatformError := _PostPlatformError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostPlatformError)
+	err = json.Unmarshal(data, &varPostPlatformError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostPlatformError(varPostPlatformError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

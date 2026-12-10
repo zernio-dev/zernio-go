@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -45,7 +44,8 @@ type CreateLeadRequest struct {
 	// Ad click and browser ids: `fbclid` or `fbc`, `fbp`, `gclid`, `gbraid`, `wbraid`, `ttclid`, `msclkid`, `li_fat_id`, ...
 	ClickIds map[string]string `json:"clickIds,omitempty"`
 	// `utm_source`, `utm_campaign`, ...
-	Utm map[string]string `json:"utm,omitempty"`
+	Utm                  map[string]string `json:"utm,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateLeadRequest CreateLeadRequest
@@ -488,6 +488,11 @@ func (o CreateLeadRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Utm) {
 		toSerialize["utm"] = o.Utm
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -515,15 +520,31 @@ func (o *CreateLeadRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateLeadRequest := _CreateLeadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateLeadRequest)
+	err = json.Unmarshal(data, &varCreateLeadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateLeadRequest(varCreateLeadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "fields")
+		delete(additionalProperties, "formId")
+		delete(additionalProperties, "formName")
+		delete(additionalProperties, "leadId")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "visitorId")
+		delete(additionalProperties, "clickIds")
+		delete(additionalProperties, "utm")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

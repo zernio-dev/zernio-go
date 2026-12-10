@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AssignGoogleBusinessLocationRequest struct {
 	// The Google Business Profile location ID to assign (e.g. \"locations/123\").
 	SelectedLocationId string `json:"selectedLocationId"`
 	// Optional but recommended. The Google Business Profile Account resource name (\"accounts/123\") that owns the location (from GET gmb-locations). When provided the location is resolved directly instead of by enumerating the account, required for accounts with many locations.
-	GoogleAccountId *string `json:"googleAccountId,omitempty"`
+	GoogleAccountId      *string `json:"googleAccountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AssignGoogleBusinessLocationRequest AssignGoogleBusinessLocationRequest
@@ -146,6 +146,11 @@ func (o AssignGoogleBusinessLocationRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.GoogleAccountId) {
 		toSerialize["googleAccountId"] = o.GoogleAccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *AssignGoogleBusinessLocationRequest) UnmarshalJSON(data []byte) (err er
 
 	varAssignGoogleBusinessLocationRequest := _AssignGoogleBusinessLocationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAssignGoogleBusinessLocationRequest)
+	err = json.Unmarshal(data, &varAssignGoogleBusinessLocationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AssignGoogleBusinessLocationRequest(varAssignGoogleBusinessLocationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "selectedLocationId")
+		delete(additionalProperties, "googleAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

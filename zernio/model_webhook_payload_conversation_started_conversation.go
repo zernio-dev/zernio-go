@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,9 +34,10 @@ type WebhookPayloadConversationStartedConversation struct {
 	ParticipantPicture  *string `json:"participantPicture,omitempty"`
 	Status              string  `json:"status"`
 	// Zernio CRM Contact ID for the participant, when one exists. Lets integrators seed the CRM straight from `conversation.started` without waiting for the first `message.*` event.  Resolved by joining `participantId` to the ContactChannel collection (the same join used by message.*, reaction.received, and call.* webhooks). Best-effort: omitted when no channel matches or `participantId` is absent.
-	ContactId     *string                      `json:"contactId,omitempty"`
-	Metadata      *InboxConversationAdMetadata `json:"metadata,omitempty"`
-	AdAttribution ConversationAdAttribution    `json:"adAttribution"`
+	ContactId            *string                      `json:"contactId,omitempty"`
+	Metadata             *InboxConversationAdMetadata `json:"metadata,omitempty"`
+	AdAttribution        ConversationAdAttribution    `json:"adAttribution"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadConversationStartedConversation WebhookPayloadConversationStartedConversation
@@ -400,6 +400,11 @@ func (o WebhookPayloadConversationStartedConversation) ToMap() (map[string]inter
 		toSerialize["metadata"] = o.Metadata
 	}
 	toSerialize["adAttribution"] = o.AdAttribution
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -432,15 +437,30 @@ func (o *WebhookPayloadConversationStartedConversation) UnmarshalJSON(data []byt
 
 	varWebhookPayloadConversationStartedConversation := _WebhookPayloadConversationStartedConversation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadConversationStartedConversation)
+	err = json.Unmarshal(data, &varWebhookPayloadConversationStartedConversation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadConversationStartedConversation(varWebhookPayloadConversationStartedConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformConversationId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "participantUsername")
+		delete(additionalProperties, "participantPicture")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "adAttribution")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

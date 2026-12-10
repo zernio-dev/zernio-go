@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type CtwaMultiResponse struct {
 	// Present when Meta created the ad set differently from the request:  - A multi-destination ad set (`destinations` including whatsapp) that Meta kept without the requested `whatsappPhoneNumber` in its promoted_object, which an existing ad set cannot change. A WhatsApp-only ad set returns no such warning, because every ad routes conversations by the number on its WhatsApp button. - The ad set joined a CBO campaign (`existingCampaignId`) whose own bid strategy applies, so a different `bidStrategy`, or a `roasAverageFloor` that strategy cannot take, was not applied. - An entry starting with `activation_failed:` when Meta refused the final switch to ACTIVE. Nothing was deleted; the entry names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later. - An entry starting with `Ignored fields` (POST /v1/ads/messaging): the request carried fields this endpoint does not accept, listed in `ignoredFields`.
 	Warnings []string `json:"warnings,omitempty"`
 	// POST /v1/ads/messaging only. Request fields this endpoint does not accept, so nothing was applied from them, top level or per creative (as `creatives[1].bodies`). A matching entry is added to `warnings`. The request still succeeds.
-	IgnoredFields []string `json:"ignoredFields,omitempty"`
+	IgnoredFields        []string `json:"ignoredFields,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaMultiResponse CtwaMultiResponse
@@ -300,6 +300,11 @@ func (o CtwaMultiResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IgnoredFields) {
 		toSerialize["ignoredFields"] = o.IgnoredFields
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -331,15 +336,27 @@ func (o *CtwaMultiResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varCtwaMultiResponse := _CtwaMultiResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaMultiResponse)
+	err = json.Unmarshal(data, &varCtwaMultiResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaMultiResponse(varCtwaMultiResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adType")
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "recoveredWrites")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "ignoredFields")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

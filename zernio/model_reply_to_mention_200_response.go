@@ -22,8 +22,11 @@ var _ MappedNullable = &ReplyToMention200Response{}
 type ReplyToMention200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// ID of the created reply or comment
-	Id *string `json:"id,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplyToMention200Response ReplyToMention200Response
 
 // NewReplyToMention200Response instantiates a new ReplyToMention200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ReplyToMention200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Id) {
 		toSerialize["id"] = o.Id
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplyToMention200Response) UnmarshalJSON(data []byte) (err error) {
+	varReplyToMention200Response := _ReplyToMention200Response{}
+
+	err = json.Unmarshal(data, &varReplyToMention200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplyToMention200Response(varReplyToMention200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplyToMention200Response struct {

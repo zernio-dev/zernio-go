@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type WebhookPayloadAdStatusChangedError struct {
 	// Short human-readable summary (Meta `error_summary`). Localized to the ad-account owner's Meta locale. Display only, do not match on it.
 	Summary *string `json:"summary,omitempty"`
 	// Full human-readable error message (Meta `error_message`). Localized, display only.
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdStatusChangedError WebhookPayloadAdStatusChangedError
@@ -155,6 +155,11 @@ func (o WebhookPayloadAdStatusChangedError) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *WebhookPayloadAdStatusChangedError) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadAdStatusChangedError := _WebhookPayloadAdStatusChangedError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdStatusChangedError)
+	err = json.Unmarshal(data, &varWebhookPayloadAdStatusChangedError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdStatusChangedError(varWebhookPayloadAdStatusChangedError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

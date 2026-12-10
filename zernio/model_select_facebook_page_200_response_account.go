@@ -21,14 +21,17 @@ var _ MappedNullable = &SelectFacebookPage200ResponseAccount{}
 // SelectFacebookPage200ResponseAccount struct for SelectFacebookPage200ResponseAccount
 type SelectFacebookPage200ResponseAccount struct {
 	// ID of the created SocialAccount
-	AccountId        *string `json:"accountId,omitempty"`
-	Platform         *string `json:"platform,omitempty"`
-	Username         *string `json:"username,omitempty"`
-	DisplayName      *string `json:"displayName,omitempty"`
-	ProfilePicture   *string `json:"profilePicture,omitempty"`
-	IsActive         *bool   `json:"isActive,omitempty"`
-	SelectedPageName *string `json:"selectedPageName,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfilePicture       *string `json:"profilePicture,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	SelectedPageName     *string `json:"selectedPageName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectFacebookPage200ResponseAccount SelectFacebookPage200ResponseAccount
 
 // NewSelectFacebookPage200ResponseAccount instantiates a new SelectFacebookPage200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o SelectFacebookPage200ResponseAccount) ToMap() (map[string]interface{}, e
 	if !IsNil(o.SelectedPageName) {
 		toSerialize["selectedPageName"] = o.SelectedPageName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectFacebookPage200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varSelectFacebookPage200ResponseAccount := _SelectFacebookPage200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varSelectFacebookPage200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectFacebookPage200ResponseAccount(varSelectFacebookPage200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "selectedPageName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectFacebookPage200ResponseAccount struct {

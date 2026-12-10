@@ -25,8 +25,11 @@ type CreateStandaloneAdRequestImages struct {
 	// Square 1:1 marketing image URL (e.g. 1080x1080). Required for Google Display.
 	Square *string `json:"square,omitempty"`
 	// Google Search only (ignored on every other campaign type and on Microsoft Ads). The business logo shown with the ads of the new campaign, attached to it after the create as a campaign asset (`field_type` BUSINESS_LOGO) when Google accepts it.  It never fails the create: when it is not attached, the response carries a `business_logo_not_attached:` (or `business_identity_not_attached:`) entry in `warnings` with the reason.  - PNG or JPG, square (1:1), at least 128x128 (1200x1200 recommended), at most 5120 KB. Zernio downloads it first and skips it with a warning when it is not. - Google accepts it only for an account that completed Advertiser verification and has recent Search activity, when it matches the verified business and appears on the landing page. - Only a create that makes the campaign attaches it; with `existingCampaignId` or `adSetId` the existing campaign keeps its own. - The response's `creative.businessLogo` echoes the URL with the Google asset `resourceName`. Read its approval with GET /v1/ads/campaigns/{campaignId}/assets (`businessLogos`).
-	Logo *string `json:"logo,omitempty"`
+	Logo                 *string `json:"logo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateStandaloneAdRequestImages CreateStandaloneAdRequestImages
 
 // NewCreateStandaloneAdRequestImages instantiates a new CreateStandaloneAdRequestImages object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CreateStandaloneAdRequestImages) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Logo) {
 		toSerialize["logo"] = o.Logo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAdRequestImages) UnmarshalJSON(data []byte) (err error) {
+	varCreateStandaloneAdRequestImages := _CreateStandaloneAdRequestImages{}
+
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestImages)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAdRequestImages(varCreateStandaloneAdRequestImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landscape")
+		delete(additionalProperties, "square")
+		delete(additionalProperties, "logo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateStandaloneAdRequestImages struct {

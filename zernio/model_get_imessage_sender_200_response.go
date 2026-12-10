@@ -24,8 +24,11 @@ type GetImessageSender200Response struct {
 	Sender  *ImessageSenderLifecycle            `json:"sender,omitempty"`
 	Health  *GetImessageSender200ResponseHealth `json:"health,omitempty"`
 	// Provider-hosted opt-in page for this sender (opens Messages on any Apple device); null until the sender is active or when the provider cannot report it.
-	ImessageLink NullableString `json:"imessageLink,omitempty"`
+	ImessageLink         NullableString `json:"imessageLink,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetImessageSender200Response GetImessageSender200Response
 
 // NewGetImessageSender200Response instantiates a new GetImessageSender200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o GetImessageSender200Response) ToMap() (map[string]interface{}, error) {
 	if o.ImessageLink.IsSet() {
 		toSerialize["imessageLink"] = o.ImessageLink.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetImessageSender200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetImessageSender200Response := _GetImessageSender200Response{}
+
+	err = json.Unmarshal(data, &varGetImessageSender200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetImessageSender200Response(varGetImessageSender200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "health")
+		delete(additionalProperties, "imessageLink")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetImessageSender200Response struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &DeleteCommerceProductMetafields200Response{}
 
 // DeleteCommerceProductMetafields200Response struct for DeleteCommerceProductMetafields200Response
 type DeleteCommerceProductMetafields200Response struct {
-	Deleted *int32 `json:"deleted,omitempty"`
+	Deleted              *int32 `json:"deleted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteCommerceProductMetafields200Response DeleteCommerceProductMetafields200Response
 
 // NewDeleteCommerceProductMetafields200Response instantiates a new DeleteCommerceProductMetafields200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o DeleteCommerceProductMetafields200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Deleted) {
 		toSerialize["deleted"] = o.Deleted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteCommerceProductMetafields200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteCommerceProductMetafields200Response := _DeleteCommerceProductMetafields200Response{}
+
+	err = json.Unmarshal(data, &varDeleteCommerceProductMetafields200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteCommerceProductMetafields200Response(varDeleteCommerceProductMetafields200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "deleted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteCommerceProductMetafields200Response struct {

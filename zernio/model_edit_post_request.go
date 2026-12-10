@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type EditPostRequest struct {
 	// The new post text content
 	Content string `json:"content"`
 	// Which account's copy of the post to edit when the post was published to several accounts on the same platform. Required in that case.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EditPostRequest EditPostRequest
@@ -146,6 +146,11 @@ func (o EditPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *EditPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varEditPostRequest := _EditPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEditPostRequest)
+	err = json.Unmarshal(data, &varEditPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EditPostRequest(varEditPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

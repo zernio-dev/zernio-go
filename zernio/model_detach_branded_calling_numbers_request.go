@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &DetachBrandedCallingNumbersRequest{}
 // DetachBrandedCallingNumbersRequest struct for DetachBrandedCallingNumbersRequest
 type DetachBrandedCallingNumbersRequest struct {
 	// E.164 numbers currently on this identity.
-	PhoneNumbers []string `json:"phoneNumbers"`
+	PhoneNumbers         []string `json:"phoneNumbers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DetachBrandedCallingNumbersRequest DetachBrandedCallingNumbersRequest
@@ -81,6 +81,11 @@ func (o DetachBrandedCallingNumbersRequest) MarshalJSON() ([]byte, error) {
 func (o DetachBrandedCallingNumbersRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["phoneNumbers"] = o.PhoneNumbers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *DetachBrandedCallingNumbersRequest) UnmarshalJSON(data []byte) (err err
 
 	varDetachBrandedCallingNumbersRequest := _DetachBrandedCallingNumbersRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDetachBrandedCallingNumbersRequest)
+	err = json.Unmarshal(data, &varDetachBrandedCallingNumbersRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DetachBrandedCallingNumbersRequest(varDetachBrandedCallingNumbersRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumbers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

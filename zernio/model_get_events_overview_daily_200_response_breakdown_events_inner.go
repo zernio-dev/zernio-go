@@ -20,9 +20,12 @@ var _ MappedNullable = &GetEventsOverviewDaily200ResponseBreakdownEventsInner{}
 
 // GetEventsOverviewDaily200ResponseBreakdownEventsInner struct for GetEventsOverviewDaily200ResponseBreakdownEventsInner
 type GetEventsOverviewDaily200ResponseBreakdownEventsInner struct {
-	EventName   *string `json:"eventName,omitempty"`
-	Conversions *int32  `json:"conversions,omitempty"`
+	EventName            *string `json:"eventName,omitempty"`
+	Conversions          *int32  `json:"conversions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseBreakdownEventsInner GetEventsOverviewDaily200ResponseBreakdownEventsInner
 
 // NewGetEventsOverviewDaily200ResponseBreakdownEventsInner instantiates a new GetEventsOverviewDaily200ResponseBreakdownEventsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetEventsOverviewDaily200ResponseBreakdownEventsInner) ToMap() (map[stri
 	if !IsNil(o.Conversions) {
 		toSerialize["conversions"] = o.Conversions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseBreakdownEventsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseBreakdownEventsInner := _GetEventsOverviewDaily200ResponseBreakdownEventsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseBreakdownEventsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseBreakdownEventsInner(varGetEventsOverviewDaily200ResponseBreakdownEventsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "conversions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseBreakdownEventsInner struct {

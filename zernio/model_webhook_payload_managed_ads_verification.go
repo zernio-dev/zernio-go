@@ -24,10 +24,13 @@ type WebhookPayloadManagedAdsVerification struct {
 	State  *string        `json:"state,omitempty"`
 	Action NullableString `json:"action,omitempty"`
 	// Where the end business acts: Google's verification link, or the Zernio dashboard page to upload documents.
-	ActionUrl NullableString `json:"actionUrl,omitempty"`
-	Documents []string       `json:"documents,omitempty"`
-	Deadline  NullableTime   `json:"deadline,omitempty"`
+	ActionUrl            NullableString `json:"actionUrl,omitempty"`
+	Documents            []string       `json:"documents,omitempty"`
+	Deadline             NullableTime   `json:"deadline,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadManagedAdsVerification WebhookPayloadManagedAdsVerification
 
 // NewWebhookPayloadManagedAdsVerification instantiates a new WebhookPayloadManagedAdsVerification object
 // This constructor will assign default values to properties that have it defined,
@@ -264,7 +267,37 @@ func (o WebhookPayloadManagedAdsVerification) ToMap() (map[string]interface{}, e
 	if o.Deadline.IsSet() {
 		toSerialize["deadline"] = o.Deadline.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadManagedAdsVerification) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadManagedAdsVerification := _WebhookPayloadManagedAdsVerification{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAdsVerification)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadManagedAdsVerification(varWebhookPayloadManagedAdsVerification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "actionUrl")
+		delete(additionalProperties, "documents")
+		delete(additionalProperties, "deadline")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadManagedAdsVerification struct {

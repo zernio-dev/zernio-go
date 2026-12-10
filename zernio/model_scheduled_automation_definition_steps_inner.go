@@ -37,55 +37,35 @@ func AutomationNotifyStepAsScheduledAutomationDefinitionStepsInner(v *Automation
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *ScheduledAutomationDefinitionStepsInner) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AutomationBoostStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationBoostStep)
-	if err == nil {
-		jsonAutomationBoostStep, _ := json.Marshal(dst.AutomationBoostStep)
-		if string(jsonAutomationBoostStep) == "{}" { // empty struct
-			dst.AutomationBoostStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationBoostStep); err != nil {
-				dst.AutomationBoostStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AutomationBoostStep, validator.Validate),
+		fitVariant(data, &dst.AutomationNotifyStep, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AutomationBoostStep = nil
 	}
-
-	// try to unmarshal data into AutomationNotifyStep
-	err = newStrictDecoder(data).Decode(&dst.AutomationNotifyStep)
-	if err == nil {
-		jsonAutomationNotifyStep, _ := json.Marshal(dst.AutomationNotifyStep)
-		if string(jsonAutomationNotifyStep) == "{}" { // empty struct
-			dst.AutomationNotifyStep = nil
-		} else {
-			if err = validator.Validate(dst.AutomationNotifyStep); err != nil {
-				dst.AutomationNotifyStep = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AutomationNotifyStep = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AutomationBoostStep = nil
-		dst.AutomationNotifyStep = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(ScheduledAutomationDefinitionStepsInner)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(ScheduledAutomationDefinitionStepsInner)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

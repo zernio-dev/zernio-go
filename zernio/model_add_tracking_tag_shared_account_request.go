@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AddTrackingTagSharedAccountRequest{}
 // AddTrackingTagSharedAccountRequest struct for AddTrackingTagSharedAccountRequest
 type AddTrackingTagSharedAccountRequest struct {
 	// Ad account to share with, e.g. `act_123456789`.
-	AdAccountId string `json:"adAccountId"`
+	AdAccountId          string `json:"adAccountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddTrackingTagSharedAccountRequest AddTrackingTagSharedAccountRequest
@@ -81,6 +81,11 @@ func (o AddTrackingTagSharedAccountRequest) MarshalJSON() ([]byte, error) {
 func (o AddTrackingTagSharedAccountRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["adAccountId"] = o.AdAccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AddTrackingTagSharedAccountRequest) UnmarshalJSON(data []byte) (err err
 
 	varAddTrackingTagSharedAccountRequest := _AddTrackingTagSharedAccountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddTrackingTagSharedAccountRequest)
+	err = json.Unmarshal(data, &varAddTrackingTagSharedAccountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddTrackingTagSharedAccountRequest(varAddTrackingTagSharedAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

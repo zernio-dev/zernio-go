@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -39,7 +38,8 @@ type WebhookPayloadWorkflowRun struct {
 	Contact      WebhookPayloadWorkflowRunConversation `json:"contact"`
 	Trigger      WebhookPayloadWorkflowRunTrigger      `json:"trigger"`
 	// workflow.run.failed only: which node failed and why.
-	Error *string `json:"error,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadWorkflowRun WebhookPayloadWorkflowRun
@@ -419,6 +419,11 @@ func (o WebhookPayloadWorkflowRun) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -453,15 +458,31 @@ func (o *WebhookPayloadWorkflowRun) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadWorkflowRun := _WebhookPayloadWorkflowRun{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadWorkflowRun)
+	err = json.Unmarshal(data, &varWebhookPayloadWorkflowRun)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadWorkflowRun(varWebhookPayloadWorkflowRun)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "workflow")
+		delete(additionalProperties, "execution")
+		delete(additionalProperties, "conversation")
+		delete(additionalProperties, "contact")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

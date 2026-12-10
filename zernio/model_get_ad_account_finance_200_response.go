@@ -28,9 +28,12 @@ type GetAdAccountFinance200Response struct {
 	// Lifetime amount spent in whole currency units.
 	AmountSpent *float32 `json:"amountSpent,omitempty"`
 	// Account spend cap; null when none is set.
-	SpendCap      NullableFloat32                              `json:"spendCap,omitempty"`
-	FundingSource *GetAdAccountFinance200ResponseFundingSource `json:"fundingSource,omitempty"`
+	SpendCap             NullableFloat32                              `json:"spendCap,omitempty"`
+	FundingSource        *GetAdAccountFinance200ResponseFundingSource `json:"fundingSource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountFinance200Response GetAdAccountFinance200Response
 
 // NewGetAdAccountFinance200Response instantiates a new GetAdAccountFinance200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -280,7 +283,38 @@ func (o GetAdAccountFinance200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.FundingSource) {
 		toSerialize["fundingSource"] = o.FundingSource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountFinance200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountFinance200Response := _GetAdAccountFinance200Response{}
+
+	err = json.Unmarshal(data, &varGetAdAccountFinance200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountFinance200Response(varGetAdAccountFinance200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "balance")
+		delete(additionalProperties, "amountSpent")
+		delete(additionalProperties, "spendCap")
+		delete(additionalProperties, "fundingSource")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountFinance200Response struct {

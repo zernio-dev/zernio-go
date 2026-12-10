@@ -20,11 +20,14 @@ var _ MappedNullable = &DeleteInboxConversation200ResponseData{}
 
 // DeleteInboxConversation200ResponseData struct for DeleteInboxConversation200ResponseData
 type DeleteInboxConversation200ResponseData struct {
-	Id              *string `json:"id,omitempty"`
-	AccountId       *string `json:"accountId,omitempty"`
-	Platform        *string `json:"platform,omitempty"`
-	DeletedMessages *int32  `json:"deletedMessages,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	DeletedMessages      *int32  `json:"deletedMessages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteInboxConversation200ResponseData DeleteInboxConversation200ResponseData
 
 // NewDeleteInboxConversation200ResponseData instantiates a new DeleteInboxConversation200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o DeleteInboxConversation200ResponseData) ToMap() (map[string]interface{},
 	if !IsNil(o.DeletedMessages) {
 		toSerialize["deletedMessages"] = o.DeletedMessages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteInboxConversation200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varDeleteInboxConversation200ResponseData := _DeleteInboxConversation200ResponseData{}
+
+	err = json.Unmarshal(data, &varDeleteInboxConversation200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteInboxConversation200ResponseData(varDeleteInboxConversation200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "deletedMessages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteInboxConversation200ResponseData struct {

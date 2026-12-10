@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type DeleteLead200Response struct {
 	Deleted      DeleteLead200ResponseDeleted `json:"deleted"`
 	MetaDeletion string                       `json:"metaDeletion"`
 	// Why Meta could not be reached. Only when metaDeletion is failed.
-	MetaError *string `json:"metaError,omitempty"`
+	MetaError            *string `json:"metaError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DeleteLead200Response DeleteLead200Response
@@ -171,6 +171,11 @@ func (o DeleteLead200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MetaError) {
 		toSerialize["metaError"] = o.MetaError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -200,15 +205,23 @@ func (o *DeleteLead200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varDeleteLead200Response := _DeleteLead200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDeleteLead200Response)
+	err = json.Unmarshal(data, &varDeleteLead200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DeleteLead200Response(varDeleteLead200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "metaDeletion")
+		delete(additionalProperties, "metaError")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

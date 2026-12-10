@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UpdateGoogleBusinessFoodMenusRequest struct {
 	// Array of food menus to set
 	Menus []FoodMenu `json:"menus"`
 	// Field mask for partial updates (e.g. \"menus\")
-	UpdateMask *string `json:"updateMask,omitempty"`
+	UpdateMask           *string `json:"updateMask,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateGoogleBusinessFoodMenusRequest UpdateGoogleBusinessFoodMenusRequest
@@ -118,6 +118,11 @@ func (o UpdateGoogleBusinessFoodMenusRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.UpdateMask) {
 		toSerialize["updateMask"] = o.UpdateMask
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *UpdateGoogleBusinessFoodMenusRequest) UnmarshalJSON(data []byte) (err e
 
 	varUpdateGoogleBusinessFoodMenusRequest := _UpdateGoogleBusinessFoodMenusRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateGoogleBusinessFoodMenusRequest)
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessFoodMenusRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateGoogleBusinessFoodMenusRequest(varUpdateGoogleBusinessFoodMenusRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "menus")
+		delete(additionalProperties, "updateMask")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

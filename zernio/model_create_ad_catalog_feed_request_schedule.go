@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CreateAdCatalogFeedRequestSchedule{}
 
 // CreateAdCatalogFeedRequestSchedule struct for CreateAdCatalogFeedRequestSchedule
 type CreateAdCatalogFeedRequestSchedule struct {
-	Interval  string  `json:"interval"`
-	Url       string  `json:"url"`
-	Hour      *int32  `json:"hour,omitempty"`
-	DayOfWeek *string `json:"dayOfWeek,omitempty"`
+	Interval             string  `json:"interval"`
+	Url                  string  `json:"url"`
+	Hour                 *int32  `json:"hour,omitempty"`
+	DayOfWeek            *string `json:"dayOfWeek,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCatalogFeedRequestSchedule CreateAdCatalogFeedRequestSchedule
@@ -179,6 +179,11 @@ func (o CreateAdCatalogFeedRequestSchedule) ToMap() (map[string]interface{}, err
 	if !IsNil(o.DayOfWeek) {
 		toSerialize["dayOfWeek"] = o.DayOfWeek
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *CreateAdCatalogFeedRequestSchedule) UnmarshalJSON(data []byte) (err err
 
 	varCreateAdCatalogFeedRequestSchedule := _CreateAdCatalogFeedRequestSchedule{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCatalogFeedRequestSchedule)
+	err = json.Unmarshal(data, &varCreateAdCatalogFeedRequestSchedule)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCatalogFeedRequestSchedule(varCreateAdCatalogFeedRequestSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "interval")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "dayOfWeek")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

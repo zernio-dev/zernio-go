@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type InstallTrackingTagOnStoreRequest struct {
 	// WordPress only: widget area to use (see `install.preflight.sidebars` from GET). Defaults to a footer area.
 	SidebarId *string `json:"sidebarId,omitempty"`
 	// WordPress only: fetch the homepage afterwards and report `homepageCheck`.
-	VerifyHomepage *bool `json:"verifyHomepage,omitempty"`
+	VerifyHomepage       *bool `json:"verifyHomepage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstallTrackingTagOnStoreRequest InstallTrackingTagOnStoreRequest
@@ -196,6 +196,11 @@ func (o InstallTrackingTagOnStoreRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.VerifyHomepage) {
 		toSerialize["verifyHomepage"] = o.VerifyHomepage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,23 @@ func (o *InstallTrackingTagOnStoreRequest) UnmarshalJSON(data []byte) (err error
 
 	varInstallTrackingTagOnStoreRequest := _InstallTrackingTagOnStoreRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstallTrackingTagOnStoreRequest)
+	err = json.Unmarshal(data, &varInstallTrackingTagOnStoreRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstallTrackingTagOnStoreRequest(varInstallTrackingTagOnStoreRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "sidebarId")
+		delete(additionalProperties, "verifyHomepage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

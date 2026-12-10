@@ -20,9 +20,12 @@ var _ MappedNullable = &AdjustConversionsRequestAdjustmentsInnerUser{}
 
 // AdjustConversionsRequestAdjustmentsInnerUser ENHANCEMENT only. First-party identifiers (hashed server-side). At least one of email/phone required.
 type AdjustConversionsRequestAdjustmentsInnerUser struct {
-	Email *string `json:"email,omitempty"`
-	Phone *string `json:"phone,omitempty"`
+	Email                *string `json:"email,omitempty"`
+	Phone                *string `json:"phone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdjustConversionsRequestAdjustmentsInnerUser AdjustConversionsRequestAdjustmentsInnerUser
 
 // NewAdjustConversionsRequestAdjustmentsInnerUser instantiates a new AdjustConversionsRequestAdjustmentsInnerUser object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AdjustConversionsRequestAdjustmentsInnerUser) ToMap() (map[string]interf
 	if !IsNil(o.Phone) {
 		toSerialize["phone"] = o.Phone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdjustConversionsRequestAdjustmentsInnerUser) UnmarshalJSON(data []byte) (err error) {
+	varAdjustConversionsRequestAdjustmentsInnerUser := _AdjustConversionsRequestAdjustmentsInnerUser{}
+
+	err = json.Unmarshal(data, &varAdjustConversionsRequestAdjustmentsInnerUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdjustConversionsRequestAdjustmentsInnerUser(varAdjustConversionsRequestAdjustmentsInnerUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdjustConversionsRequestAdjustmentsInnerUser struct {

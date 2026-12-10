@@ -28,8 +28,11 @@ type AnalyticsListResponse struct {
 	// Whether user has analytics access
 	HasAnalyticsAccess *bool `json:"hasAnalyticsAccess,omitempty"`
 	// The X accounts this list covers (after its platform, profile and account filters) whose analytics sync does not run: their numbers stay as of the last read. Also sent with `view=summary`. Absent when there are none.
-	AnalyticsOff []AnalyticsOffAccount `json:"analyticsOff,omitempty"`
+	AnalyticsOff         []AnalyticsOffAccount `json:"analyticsOff,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsListResponse AnalyticsListResponse
 
 // NewAnalyticsListResponse instantiates a new AnalyticsListResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o AnalyticsListResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AnalyticsOff) {
 		toSerialize["analyticsOff"] = o.AnalyticsOff
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsListResponse) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsListResponse := _AnalyticsListResponse{}
+
+	err = json.Unmarshal(data, &varAnalyticsListResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsListResponse(varAnalyticsListResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "overview")
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "hasAnalyticsAccess")
+		delete(additionalProperties, "analyticsOff")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsListResponse struct {

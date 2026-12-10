@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CampaignMetricsResponseMeta struct {
 	FromDate   string `json:"fromDate"`
 	ToDate     string `json:"toDate"`
 	// With metrics, asked campaignIds that are not campaigns the caller can see.
-	MissingIds []string `json:"missingIds,omitempty"`
+	MissingIds           []string `json:"missingIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignMetricsResponseMeta CampaignMetricsResponseMeta
@@ -200,6 +200,11 @@ func (o CampaignMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MissingIds) {
 		toSerialize["missingIds"] = o.MissingIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -230,15 +235,24 @@ func (o *CampaignMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignMetricsResponseMeta := _CampaignMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignMetricsResponseMeta)
+	err = json.Unmarshal(data, &varCampaignMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignMetricsResponseMeta(varCampaignMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "missingIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

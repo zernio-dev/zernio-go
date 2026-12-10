@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type AuthProviderError struct {
 	// The provider's error description, whitespace collapsed and cut to 500 characters. Microsoft's includes its trace and correlation IDs.
 	Message NullableString `json:"message"`
 	// Microsoft only: every AADSTS code in the answer, as numbers.
-	ErrorCodes []int32 `json:"errorCodes,omitempty"`
+	ErrorCodes           []int32 `json:"errorCodes,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AuthProviderError AuthProviderError
@@ -176,6 +176,11 @@ func (o AuthProviderError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ErrorCodes) {
 		toSerialize["errorCodes"] = o.ErrorCodes
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -205,15 +210,23 @@ func (o *AuthProviderError) UnmarshalJSON(data []byte) (err error) {
 
 	varAuthProviderError := _AuthProviderError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAuthProviderError)
+	err = json.Unmarshal(data, &varAuthProviderError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AuthProviderError(varAuthProviderError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "errorCodes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

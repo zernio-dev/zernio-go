@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &AutomationRunResult{}
 type AutomationRunResult struct {
 	Type string `json:"type"`
 	// `unknown` when the platform never answered, so the outcome is not known.
-	Status string         `json:"status"`
-	Reason NullableString `json:"reason"`
+	Status               string         `json:"status"`
+	Reason               NullableString `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationRunResult AutomationRunResult
@@ -137,6 +137,11 @@ func (o AutomationRunResult) ToMap() (map[string]interface{}, error) {
 	toSerialize["type"] = o.Type
 	toSerialize["status"] = o.Status
 	toSerialize["reason"] = o.Reason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *AutomationRunResult) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationRunResult := _AutomationRunResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationRunResult)
+	err = json.Unmarshal(data, &varAutomationRunResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationRunResult(varAutomationRunResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

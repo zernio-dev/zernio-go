@@ -27,8 +27,11 @@ type WebhookPayloadMessageMetadataOrderProductItemsInner struct {
 	// Unit price of the item.
 	ItemPrice *float32 `json:"item_price,omitempty"`
 	// ISO 4217 currency code (e.g. USD).
-	Currency *string `json:"currency,omitempty"`
+	Currency             *string `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataOrderProductItemsInner WebhookPayloadMessageMetadataOrderProductItemsInner
 
 // NewWebhookPayloadMessageMetadataOrderProductItemsInner instantiates a new WebhookPayloadMessageMetadataOrderProductItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o WebhookPayloadMessageMetadataOrderProductItemsInner) ToMap() (map[string
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataOrderProductItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataOrderProductItemsInner := _WebhookPayloadMessageMetadataOrderProductItemsInner{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataOrderProductItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataOrderProductItemsInner(varWebhookPayloadMessageMetadataOrderProductItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "product_retailer_id")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "item_price")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataOrderProductItemsInner struct {

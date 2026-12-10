@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SequenceAutomationDefinitionTrigger struct {
 	Type      string `json:"type"`
 	ProfileId string `json:"profileId"`
 	// The account it messages from, on the profile. It cannot change once saved.
-	AccountId string `json:"accountId"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SequenceAutomationDefinitionTrigger SequenceAutomationDefinitionTrigger
@@ -135,6 +135,11 @@ func (o SequenceAutomationDefinitionTrigger) ToMap() (map[string]interface{}, er
 	toSerialize["type"] = o.Type
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *SequenceAutomationDefinitionTrigger) UnmarshalJSON(data []byte) (err er
 
 	varSequenceAutomationDefinitionTrigger := _SequenceAutomationDefinitionTrigger{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSequenceAutomationDefinitionTrigger)
+	err = json.Unmarshal(data, &varSequenceAutomationDefinitionTrigger)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SequenceAutomationDefinitionTrigger(varSequenceAutomationDefinitionTrigger)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

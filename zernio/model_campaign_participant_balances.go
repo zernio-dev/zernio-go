@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &CampaignParticipantBalances{}
 
 // CampaignParticipantBalances USD cents in each state. accruing: earned on posts not yet approved. owed: approved and on hold. payable: past the hold, ready to pay. settling: a treasury payout in progress, no longer payable and not reversible by a reject. settled: paid out.
 type CampaignParticipantBalances struct {
-	Accruing int32 `json:"accruing"`
-	Owed     int32 `json:"owed"`
-	Payable  int32 `json:"payable"`
-	Settling int32 `json:"settling"`
-	Settled  int32 `json:"settled"`
+	Accruing             int32 `json:"accruing"`
+	Owed                 int32 `json:"owed"`
+	Payable              int32 `json:"payable"`
+	Settling             int32 `json:"settling"`
+	Settled              int32 `json:"settled"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignParticipantBalances CampaignParticipantBalances
@@ -188,6 +188,11 @@ func (o CampaignParticipantBalances) ToMap() (map[string]interface{}, error) {
 	toSerialize["payable"] = o.Payable
 	toSerialize["settling"] = o.Settling
 	toSerialize["settled"] = o.Settled
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,24 @@ func (o *CampaignParticipantBalances) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignParticipantBalances := _CampaignParticipantBalances{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignParticipantBalances)
+	err = json.Unmarshal(data, &varCampaignParticipantBalances)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignParticipantBalances(varCampaignParticipantBalances)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accruing")
+		delete(additionalProperties, "owed")
+		delete(additionalProperties, "payable")
+		delete(additionalProperties, "settling")
+		delete(additionalProperties, "settled")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

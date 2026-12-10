@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &AccountCursorPagination{}
 type AccountCursorPagination struct {
 	Limit int32 `json:"limit"`
 	// Opaque cursor for the next page; pass it back as `cursor`. Null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AccountCursorPagination AccountCursorPagination
@@ -110,6 +110,11 @@ func (o AccountCursorPagination) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["limit"] = o.Limit
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *AccountCursorPagination) UnmarshalJSON(data []byte) (err error) {
 
 	varAccountCursorPagination := _AccountCursorPagination{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAccountCursorPagination)
+	err = json.Unmarshal(data, &varAccountCursorPagination)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AccountCursorPagination(varAccountCursorPagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

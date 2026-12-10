@@ -20,10 +20,13 @@ var _ MappedNullable = &CreateCommerceOrderEdit200Response{}
 
 // CreateCommerceOrderEdit200Response struct for CreateCommerceOrderEdit200Response
 type CreateCommerceOrderEdit200Response struct {
-	ValidateOnly *bool                     `json:"validateOnly,omitempty"`
-	Order        *CommerceOrder            `json:"order,omitempty"`
-	Edit         *CommerceOrderEditPreview `json:"edit,omitempty"`
+	ValidateOnly         *bool                     `json:"validateOnly,omitempty"`
+	Order                *CommerceOrder            `json:"order,omitempty"`
+	Edit                 *CommerceOrderEditPreview `json:"edit,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceOrderEdit200Response CreateCommerceOrderEdit200Response
 
 // NewCreateCommerceOrderEdit200Response instantiates a new CreateCommerceOrderEdit200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CreateCommerceOrderEdit200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Edit) {
 		toSerialize["edit"] = o.Edit
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceOrderEdit200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceOrderEdit200Response := _CreateCommerceOrderEdit200Response{}
+
+	err = json.Unmarshal(data, &varCreateCommerceOrderEdit200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceOrderEdit200Response(varCreateCommerceOrderEdit200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "order")
+		delete(additionalProperties, "edit")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceOrderEdit200Response struct {

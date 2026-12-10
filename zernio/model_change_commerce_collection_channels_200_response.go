@@ -20,10 +20,13 @@ var _ MappedNullable = &ChangeCommerceCollectionChannels200Response{}
 
 // ChangeCommerceCollectionChannels200Response struct for ChangeCommerceCollectionChannels200Response
 type ChangeCommerceCollectionChannels200Response struct {
-	CollectionId *string  `json:"collectionId,omitempty"`
-	Published    []string `json:"published,omitempty"`
-	Unpublished  []string `json:"unpublished,omitempty"`
+	CollectionId         *string  `json:"collectionId,omitempty"`
+	Published            []string `json:"published,omitempty"`
+	Unpublished          []string `json:"unpublished,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ChangeCommerceCollectionChannels200Response ChangeCommerceCollectionChannels200Response
 
 // NewChangeCommerceCollectionChannels200Response instantiates a new ChangeCommerceCollectionChannels200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ChangeCommerceCollectionChannels200Response) ToMap() (map[string]interfa
 	if !IsNil(o.Unpublished) {
 		toSerialize["unpublished"] = o.Unpublished
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ChangeCommerceCollectionChannels200Response) UnmarshalJSON(data []byte) (err error) {
+	varChangeCommerceCollectionChannels200Response := _ChangeCommerceCollectionChannels200Response{}
+
+	err = json.Unmarshal(data, &varChangeCommerceCollectionChannels200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ChangeCommerceCollectionChannels200Response(varChangeCommerceCollectionChannels200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "collectionId")
+		delete(additionalProperties, "published")
+		delete(additionalProperties, "unpublished")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableChangeCommerceCollectionChannels200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type UpdateWhatsAppFlowRequest struct {
 	Name       *string  `json:"name,omitempty"`
 	Categories []string `json:"categories,omitempty"`
 	// HTTPS-only data exchange endpoint for the flow. Settable only while the flow is in DRAFT, and the flow's uploaded Flow JSON must declare data_api_version \"3.0\" for the endpoint to be used.
-	EndpointUri *string `json:"endpointUri,omitempty"`
+	EndpointUri          *string `json:"endpointUri,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateWhatsAppFlowRequest UpdateWhatsAppFlowRequest
@@ -191,6 +191,11 @@ func (o UpdateWhatsAppFlowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EndpointUri) {
 		toSerialize["endpointUri"] = o.EndpointUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -218,15 +223,23 @@ func (o *UpdateWhatsAppFlowRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateWhatsAppFlowRequest := _UpdateWhatsAppFlowRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateWhatsAppFlowRequest)
+	err = json.Unmarshal(data, &varUpdateWhatsAppFlowRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateWhatsAppFlowRequest(varUpdateWhatsAppFlowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "categories")
+		delete(additionalProperties, "endpointUri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

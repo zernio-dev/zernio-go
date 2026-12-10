@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type SupportRunDiagnosis struct {
 	// Links to docs.zernio.com that the answer itself cites. Empty when it cites none.
 	DocsLinks []string `json:"docsLinks"`
 	// Who has to act to resolve it: you (`integrator`), your end user, Zernio, the social platform, or nobody. New values may be added: treat any value you do not recognize as `none`.
-	WhoMustAct string `json:"whoMustAct"`
+	WhoMustAct           string `json:"whoMustAct"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SupportRunDiagnosis SupportRunDiagnosis
@@ -195,6 +195,11 @@ func (o SupportRunDiagnosis) ToMap() (map[string]interface{}, error) {
 	toSerialize["fixSteps"] = o.FixSteps
 	toSerialize["docsLinks"] = o.DocsLinks
 	toSerialize["whoMustAct"] = o.WhoMustAct
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -226,15 +231,24 @@ func (o *SupportRunDiagnosis) UnmarshalJSON(data []byte) (err error) {
 
 	varSupportRunDiagnosis := _SupportRunDiagnosis{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSupportRunDiagnosis)
+	err = json.Unmarshal(data, &varSupportRunDiagnosis)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SupportRunDiagnosis(varSupportRunDiagnosis)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "cause")
+		delete(additionalProperties, "fixSteps")
+		delete(additionalProperties, "docsLinks")
+		delete(additionalProperties, "whoMustAct")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

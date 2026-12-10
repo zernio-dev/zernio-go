@@ -29,8 +29,11 @@ type AdKeywordMetrics struct {
 	// Account currency
 	FirstPageCpc NullableFloat32 `json:"firstPageCpc,omitempty"`
 	// Account currency
-	FirstPositionCpc NullableFloat32 `json:"firstPositionCpc,omitempty"`
+	FirstPositionCpc     NullableFloat32 `json:"firstPositionCpc,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdKeywordMetrics AdKeywordMetrics
 
 // NewAdKeywordMetrics instantiates a new AdKeywordMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -326,7 +329,39 @@ func (o AdKeywordMetrics) ToMap() (map[string]interface{}, error) {
 	if o.FirstPositionCpc.IsSet() {
 		toSerialize["firstPositionCpc"] = o.FirstPositionCpc.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdKeywordMetrics) UnmarshalJSON(data []byte) (err error) {
+	varAdKeywordMetrics := _AdKeywordMetrics{}
+
+	err = json.Unmarshal(data, &varAdKeywordMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdKeywordMetrics(varAdKeywordMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "windowDays")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "cost")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "firstPageCpc")
+		delete(additionalProperties, "firstPositionCpc")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdKeywordMetrics struct {

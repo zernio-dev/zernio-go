@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,7 +30,8 @@ type WebhookPayloadReviewDeletedReview struct {
 	// When the reviewer posted the review. Null when it was never recorded. Always null on Facebook.
 	CreatedAt NullableTime `json:"createdAt"`
 	// Last time Zernio saw Google return this review. On Facebook, when Meta's removal notice arrived.
-	LastSeenAt time.Time `json:"lastSeenAt"`
+	LastSeenAt           time.Time `json:"lastSeenAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadReviewDeletedReview WebhookPayloadReviewDeletedReview
@@ -197,6 +197,11 @@ func (o WebhookPayloadReviewDeletedReview) ToMap() (map[string]interface{}, erro
 	toSerialize["rating"] = o.Rating.Get()
 	toSerialize["createdAt"] = o.CreatedAt.Get()
 	toSerialize["lastSeenAt"] = o.LastSeenAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -228,15 +233,24 @@ func (o *WebhookPayloadReviewDeletedReview) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadReviewDeletedReview := _WebhookPayloadReviewDeletedReview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadReviewDeletedReview)
+	err = json.Unmarshal(data, &varWebhookPayloadReviewDeletedReview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadReviewDeletedReview(varWebhookPayloadReviewDeletedReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "rating")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "lastSeenAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

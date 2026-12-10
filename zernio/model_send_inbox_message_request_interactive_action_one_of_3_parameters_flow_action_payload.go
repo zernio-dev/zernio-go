@@ -23,8 +23,11 @@ type SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload s
 	// First screen to show.
 	Screen *string `json:"screen,omitempty"`
 	// Optional pre-filled data passed to the screen.
-	Data map[string]interface{} `json:"data,omitempty"`
+	Data                 map[string]interface{} `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload
 
 // NewSendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload instantiates a new SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayloa
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload := _SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload(varSendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "screen")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestInteractiveActionOneOf3ParametersFlowActionPayload struct {

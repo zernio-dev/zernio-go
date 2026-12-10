@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,9 +25,10 @@ type InstagramMentionedComment struct {
 	Id   string         `json:"id"`
 	Text NullableString `json:"text"`
 	// Creation time as Meta returns it (ISO 8601).
-	Timestamp NullableString                 `json:"timestamp"`
-	LikeCount NullableInt32                  `json:"likeCount"`
-	Media     InstagramMentionedCommentMedia `json:"media"`
+	Timestamp            NullableString                 `json:"timestamp"`
+	LikeCount            NullableInt32                  `json:"likeCount"`
+	Media                InstagramMentionedCommentMedia `json:"media"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramMentionedComment InstagramMentionedComment
@@ -196,6 +196,11 @@ func (o InstagramMentionedComment) ToMap() (map[string]interface{}, error) {
 	toSerialize["timestamp"] = o.Timestamp.Get()
 	toSerialize["likeCount"] = o.LikeCount.Get()
 	toSerialize["media"] = o.Media
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -227,15 +232,24 @@ func (o *InstagramMentionedComment) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramMentionedComment := _InstagramMentionedComment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramMentionedComment)
+	err = json.Unmarshal(data, &varInstagramMentionedComment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramMentionedComment(varInstagramMentionedComment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "media")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

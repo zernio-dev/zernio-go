@@ -53,91 +53,45 @@ func ScheduledAutomationCheckAsAutomationCheck(v *ScheduledAutomationCheck) Auto
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AutomationCheck) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AdRuleAutomationCheck
-	err = newStrictDecoder(data).Decode(&dst.AdRuleAutomationCheck)
-	if err == nil {
-		jsonAdRuleAutomationCheck, _ := json.Marshal(dst.AdRuleAutomationCheck)
-		if string(jsonAdRuleAutomationCheck) == "{}" { // empty struct
-			dst.AdRuleAutomationCheck = nil
-		} else {
-			if err = validator.Validate(dst.AdRuleAutomationCheck); err != nil {
-				dst.AdRuleAutomationCheck = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AdRuleAutomationCheck, validator.Validate),
+		fitVariant(data, &dst.CommentAutomationCheck, validator.Validate),
+		fitVariant(data, &dst.EventAutomationCheck, validator.Validate),
+		fitVariant(data, &dst.ScheduledAutomationCheck, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AdRuleAutomationCheck = nil
 	}
-
-	// try to unmarshal data into CommentAutomationCheck
-	err = newStrictDecoder(data).Decode(&dst.CommentAutomationCheck)
-	if err == nil {
-		jsonCommentAutomationCheck, _ := json.Marshal(dst.CommentAutomationCheck)
-		if string(jsonCommentAutomationCheck) == "{}" { // empty struct
-			dst.CommentAutomationCheck = nil
-		} else {
-			if err = validator.Validate(dst.CommentAutomationCheck); err != nil {
-				dst.CommentAutomationCheck = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CommentAutomationCheck = nil
 	}
-
-	// try to unmarshal data into EventAutomationCheck
-	err = newStrictDecoder(data).Decode(&dst.EventAutomationCheck)
-	if err == nil {
-		jsonEventAutomationCheck, _ := json.Marshal(dst.EventAutomationCheck)
-		if string(jsonEventAutomationCheck) == "{}" { // empty struct
-			dst.EventAutomationCheck = nil
-		} else {
-			if err = validator.Validate(dst.EventAutomationCheck); err != nil {
-				dst.EventAutomationCheck = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.EventAutomationCheck = nil
 	}
-
-	// try to unmarshal data into ScheduledAutomationCheck
-	err = newStrictDecoder(data).Decode(&dst.ScheduledAutomationCheck)
-	if err == nil {
-		jsonScheduledAutomationCheck, _ := json.Marshal(dst.ScheduledAutomationCheck)
-		if string(jsonScheduledAutomationCheck) == "{}" { // empty struct
-			dst.ScheduledAutomationCheck = nil
-		} else {
-			if err = validator.Validate(dst.ScheduledAutomationCheck); err != nil {
-				dst.ScheduledAutomationCheck = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.ScheduledAutomationCheck = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AdRuleAutomationCheck = nil
-		dst.CommentAutomationCheck = nil
-		dst.EventAutomationCheck = nil
-		dst.ScheduledAutomationCheck = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AutomationCheck)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AutomationCheck)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

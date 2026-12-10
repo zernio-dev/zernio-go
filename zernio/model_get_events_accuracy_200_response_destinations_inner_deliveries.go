@@ -20,11 +20,14 @@ var _ MappedNullable = &GetEventsAccuracy200ResponseDestinationsInnerDeliveries{
 
 // GetEventsAccuracy200ResponseDestinationsInnerDeliveries Every event of any source the rule takes that had a send in the period, by the latest outcome of each.
 type GetEventsAccuracy200ResponseDestinationsInnerDeliveries struct {
-	Events   *int32 `json:"events,omitempty"`
-	Accepted *int32 `json:"accepted,omitempty"`
-	Failed   *int32 `json:"failed,omitempty"`
-	Retrying *int32 `json:"retrying,omitempty"`
+	Events               *int32 `json:"events,omitempty"`
+	Accepted             *int32 `json:"accepted,omitempty"`
+	Failed               *int32 `json:"failed,omitempty"`
+	Retrying             *int32 `json:"retrying,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsAccuracy200ResponseDestinationsInnerDeliveries GetEventsAccuracy200ResponseDestinationsInnerDeliveries
 
 // NewGetEventsAccuracy200ResponseDestinationsInnerDeliveries instantiates a new GetEventsAccuracy200ResponseDestinationsInnerDeliveries object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetEventsAccuracy200ResponseDestinationsInnerDeliveries) ToMap() (map[st
 	if !IsNil(o.Retrying) {
 		toSerialize["retrying"] = o.Retrying
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsAccuracy200ResponseDestinationsInnerDeliveries) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsAccuracy200ResponseDestinationsInnerDeliveries := _GetEventsAccuracy200ResponseDestinationsInnerDeliveries{}
+
+	err = json.Unmarshal(data, &varGetEventsAccuracy200ResponseDestinationsInnerDeliveries)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsAccuracy200ResponseDestinationsInnerDeliveries(varGetEventsAccuracy200ResponseDestinationsInnerDeliveries)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "events")
+		delete(additionalProperties, "accepted")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "retrying")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsAccuracy200ResponseDestinationsInnerDeliveries struct {

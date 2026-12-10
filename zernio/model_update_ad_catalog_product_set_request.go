@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &UpdateAdCatalogProductSetRequest{}
 
 // UpdateAdCatalogProductSetRequest struct for UpdateAdCatalogProductSetRequest
 type UpdateAdCatalogProductSetRequest struct {
-	AccountId        string                 `json:"accountId"`
-	CatalogAccountId *string                `json:"catalogAccountId,omitempty"`
-	Name             *string                `json:"name,omitempty"`
-	Filter           map[string]interface{} `json:"filter,omitempty"`
+	AccountId            string                 `json:"accountId"`
+	CatalogAccountId     *string                `json:"catalogAccountId,omitempty"`
+	Name                 *string                `json:"name,omitempty"`
+	Filter               map[string]interface{} `json:"filter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAdCatalogProductSetRequest UpdateAdCatalogProductSetRequest
@@ -188,6 +188,11 @@ func (o UpdateAdCatalogProductSetRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Filter) {
 		toSerialize["filter"] = o.Filter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -215,15 +220,23 @@ func (o *UpdateAdCatalogProductSetRequest) UnmarshalJSON(data []byte) (err error
 
 	varUpdateAdCatalogProductSetRequest := _UpdateAdCatalogProductSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAdCatalogProductSetRequest)
+	err = json.Unmarshal(data, &varUpdateAdCatalogProductSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAdCatalogProductSetRequest(varUpdateAdCatalogProductSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "filter")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

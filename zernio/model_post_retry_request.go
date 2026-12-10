@@ -21,8 +21,11 @@ var _ MappedNullable = &PostRetryRequest{}
 // PostRetryRequest Optional. Omit the body to retry every failed or pending platform of the post.
 type PostRetryRequest struct {
 	// Retry only these platforms. Platforms not listed are left as they are, so a platform that already published is never posted twice. Each entry matches the post platforms with that `platform` and, when given, that `accountId`.
-	Platforms []PostRetryRequestPlatformsInner `json:"platforms,omitempty"`
+	Platforms            []PostRetryRequestPlatformsInner `json:"platforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostRetryRequest PostRetryRequest
 
 // NewPostRetryRequest instantiates a new PostRetryRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o PostRetryRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platforms) {
 		toSerialize["platforms"] = o.Platforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostRetryRequest) UnmarshalJSON(data []byte) (err error) {
+	varPostRetryRequest := _PostRetryRequest{}
+
+	err = json.Unmarshal(data, &varPostRetryRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostRetryRequest(varPostRetryRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostRetryRequest struct {

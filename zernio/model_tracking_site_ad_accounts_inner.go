@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type TrackingSiteAdAccountsInner struct {
 	// One of the ad account's `destinations`. Left out: its purchase destination, else one Zernio creates.
 	DestinationId *string `json:"destinationId,omitempty"`
 	// Event names to forward; null or left out forwards every event.
-	EventNames []string `json:"eventNames,omitempty"`
+	EventNames           []string `json:"eventNames,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingSiteAdAccountsInner TrackingSiteAdAccountsInner
@@ -186,6 +186,11 @@ func (o TrackingSiteAdAccountsInner) ToMap() (map[string]interface{}, error) {
 	if o.EventNames != nil {
 		toSerialize["eventNames"] = o.EventNames
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -214,15 +219,23 @@ func (o *TrackingSiteAdAccountsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingSiteAdAccountsInner := _TrackingSiteAdAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingSiteAdAccountsInner)
+	err = json.Unmarshal(data, &varTrackingSiteAdAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingSiteAdAccountsInner(varTrackingSiteAdAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "eventNames")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

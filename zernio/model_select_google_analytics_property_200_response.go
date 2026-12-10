@@ -21,9 +21,12 @@ var _ MappedNullable = &SelectGoogleAnalyticsProperty200Response{}
 // SelectGoogleAnalyticsProperty200Response struct for SelectGoogleAnalyticsProperty200Response
 type SelectGoogleAnalyticsProperty200Response struct {
 	// Where to send the user next.
-	RedirectUrl *string                                          `json:"redirect_url,omitempty"`
-	Account     *SelectGoogleAnalyticsProperty200ResponseAccount `json:"account,omitempty"`
+	RedirectUrl          *string                                          `json:"redirect_url,omitempty"`
+	Account              *SelectGoogleAnalyticsProperty200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectGoogleAnalyticsProperty200Response SelectGoogleAnalyticsProperty200Response
 
 // NewSelectGoogleAnalyticsProperty200Response instantiates a new SelectGoogleAnalyticsProperty200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o SelectGoogleAnalyticsProperty200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectGoogleAnalyticsProperty200Response) UnmarshalJSON(data []byte) (err error) {
+	varSelectGoogleAnalyticsProperty200Response := _SelectGoogleAnalyticsProperty200Response{}
+
+	err = json.Unmarshal(data, &varSelectGoogleAnalyticsProperty200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectGoogleAnalyticsProperty200Response(varSelectGoogleAnalyticsProperty200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectGoogleAnalyticsProperty200Response struct {

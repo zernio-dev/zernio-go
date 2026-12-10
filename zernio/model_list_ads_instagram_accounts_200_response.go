@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ListAdsInstagramAccounts200Response{}
 
 // ListAdsInstagramAccounts200Response struct for ListAdsInstagramAccounts200Response
 type ListAdsInstagramAccounts200Response struct {
-	Accounts []ListAdsInstagramAccounts200ResponseAccountsInner `json:"accounts"`
-	Pages    []ListAdsInstagramAccounts200ResponsePagesInner    `json:"pages"`
-	Resolved ListAdsInstagramAccounts200ResponseResolved        `json:"resolved"`
+	Accounts             []ListAdsInstagramAccounts200ResponseAccountsInner `json:"accounts"`
+	Pages                []ListAdsInstagramAccounts200ResponsePagesInner    `json:"pages"`
+	Resolved             ListAdsInstagramAccounts200ResponseResolved        `json:"resolved"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsInstagramAccounts200Response ListAdsInstagramAccounts200Response
@@ -134,6 +134,11 @@ func (o ListAdsInstagramAccounts200Response) ToMap() (map[string]interface{}, er
 	toSerialize["accounts"] = o.Accounts
 	toSerialize["pages"] = o.Pages
 	toSerialize["resolved"] = o.Resolved
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ListAdsInstagramAccounts200Response) UnmarshalJSON(data []byte) (err er
 
 	varListAdsInstagramAccounts200Response := _ListAdsInstagramAccounts200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramAccounts200Response)
+	err = json.Unmarshal(data, &varListAdsInstagramAccounts200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramAccounts200Response(varListAdsInstagramAccounts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "pages")
+		delete(additionalProperties, "resolved")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

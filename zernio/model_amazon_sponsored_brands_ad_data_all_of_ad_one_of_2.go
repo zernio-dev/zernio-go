@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &AmazonSponsoredBrandsAdDataAllOfAdOneOf2{}
 
 // AmazonSponsoredBrandsAdDataAllOfAdOneOf2 struct for AmazonSponsoredBrandsAdDataAllOfAdOneOf2
 type AmazonSponsoredBrandsAdDataAllOfAdOneOf2 struct {
-	Format           string  `json:"format"`
-	VideoAssetId     string  `json:"videoAssetId"`
-	Asin             string  `json:"asin"`
-	BrandName        *string `json:"brandName,omitempty"`
-	BrandLogoAssetId *string `json:"brandLogoAssetId,omitempty"`
-	Headline         *string `json:"headline,omitempty"`
+	Format               string  `json:"format"`
+	VideoAssetId         string  `json:"videoAssetId"`
+	Asin                 string  `json:"asin"`
+	BrandName            *string `json:"brandName,omitempty"`
+	BrandLogoAssetId     *string `json:"brandLogoAssetId,omitempty"`
+	Headline             *string `json:"headline,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredBrandsAdDataAllOfAdOneOf2 AmazonSponsoredBrandsAdDataAllOfAdOneOf2
@@ -242,6 +242,11 @@ func (o AmazonSponsoredBrandsAdDataAllOfAdOneOf2) ToMap() (map[string]interface{
 	if !IsNil(o.Headline) {
 		toSerialize["headline"] = o.Headline
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -271,15 +276,25 @@ func (o *AmazonSponsoredBrandsAdDataAllOfAdOneOf2) UnmarshalJSON(data []byte) (e
 
 	varAmazonSponsoredBrandsAdDataAllOfAdOneOf2 := _AmazonSponsoredBrandsAdDataAllOfAdOneOf2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredBrandsAdDataAllOfAdOneOf2)
+	err = json.Unmarshal(data, &varAmazonSponsoredBrandsAdDataAllOfAdOneOf2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredBrandsAdDataAllOfAdOneOf2(varAmazonSponsoredBrandsAdDataAllOfAdOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "videoAssetId")
+		delete(additionalProperties, "asin")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "brandLogoAssetId")
+		delete(additionalProperties, "headline")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

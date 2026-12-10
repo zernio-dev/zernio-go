@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,7 +28,8 @@ type WebhookPayloadTest struct {
 	// Human-readable test message
 	Message string `json:"message"`
 	// UTC time at which Zernio generated this test event (set once when the payload is built). Test fires are sent synchronously as a single attempt; a later redelivery of this event keeps the original value.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadTest WebhookPayloadTest
@@ -165,6 +165,11 @@ func (o WebhookPayloadTest) ToMap() (map[string]interface{}, error) {
 	toSerialize["event"] = o.Event
 	toSerialize["message"] = o.Message
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *WebhookPayloadTest) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadTest := _WebhookPayloadTest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadTest)
+	err = json.Unmarshal(data, &varWebhookPayloadTest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadTest(varWebhookPayloadTest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

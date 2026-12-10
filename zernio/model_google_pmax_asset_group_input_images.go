@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type GooglePmaxAssetGroupInputImages struct {
 	// Square marketing images. Aspect ratio 1:1, minimum 300 x 300 pixels.
 	Square []string `json:"square"`
 	// Required square logos. Aspect ratio 1:1, minimum 128 x 128 pixels.
-	Logo []string `json:"logo"`
+	Logo                 []string `json:"logo"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GooglePmaxAssetGroupInputImages GooglePmaxAssetGroupInputImages
@@ -137,6 +137,11 @@ func (o GooglePmaxAssetGroupInputImages) ToMap() (map[string]interface{}, error)
 	toSerialize["landscape"] = o.Landscape
 	toSerialize["square"] = o.Square
 	toSerialize["logo"] = o.Logo
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *GooglePmaxAssetGroupInputImages) UnmarshalJSON(data []byte) (err error)
 
 	varGooglePmaxAssetGroupInputImages := _GooglePmaxAssetGroupInputImages{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGooglePmaxAssetGroupInputImages)
+	err = json.Unmarshal(data, &varGooglePmaxAssetGroupInputImages)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GooglePmaxAssetGroupInputImages(varGooglePmaxAssetGroupInputImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landscape")
+		delete(additionalProperties, "square")
+		delete(additionalProperties, "logo")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

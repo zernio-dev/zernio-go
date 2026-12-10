@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,9 +23,10 @@ var _ MappedNullable = &GoogleDemandGenInputCarouselCardsInner{}
 type GoogleDemandGenInputCarouselCardsInner struct {
 	Headline string `json:"headline"`
 	// Defaults to demandGen.finalUrl.
-	FinalUrl     *string                                      `json:"finalUrl,omitempty"`
-	CallToAction *string                                      `json:"callToAction,omitempty"`
-	Images       GoogleDemandGenInputCarouselCardsInnerImages `json:"images"`
+	FinalUrl             *string                                      `json:"finalUrl,omitempty"`
+	CallToAction         *string                                      `json:"callToAction,omitempty"`
+	Images               GoogleDemandGenInputCarouselCardsInnerImages `json:"images"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleDemandGenInputCarouselCardsInner GoogleDemandGenInputCarouselCardsInner
@@ -180,6 +180,11 @@ func (o GoogleDemandGenInputCarouselCardsInner) ToMap() (map[string]interface{},
 		toSerialize["callToAction"] = o.CallToAction
 	}
 	toSerialize["images"] = o.Images
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *GoogleDemandGenInputCarouselCardsInner) UnmarshalJSON(data []byte) (err
 
 	varGoogleDemandGenInputCarouselCardsInner := _GoogleDemandGenInputCarouselCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleDemandGenInputCarouselCardsInner)
+	err = json.Unmarshal(data, &varGoogleDemandGenInputCarouselCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleDemandGenInputCarouselCardsInner(varGoogleDemandGenInputCarouselCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "finalUrl")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "images")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectAttentiveCredentials200Response{}
 
 // ConnectAttentiveCredentials200Response struct for ConnectAttentiveCredentials200Response
 type ConnectAttentiveCredentials200Response struct {
-	AccountId   *string `json:"accountId,omitempty"`
-	CompanyId   *string `json:"companyId,omitempty"`
-	AccountName *string `json:"accountName,omitempty"`
-	RedirectUrl *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	CompanyId            *string `json:"companyId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectAttentiveCredentials200Response ConnectAttentiveCredentials200Response
 
 // NewConnectAttentiveCredentials200Response instantiates a new ConnectAttentiveCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectAttentiveCredentials200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectAttentiveCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectAttentiveCredentials200Response := _ConnectAttentiveCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectAttentiveCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectAttentiveCredentials200Response(varConnectAttentiveCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "companyId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectAttentiveCredentials200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf1{}
 
 // SendInboxMessageRequestInteractiveActionOneOf1 CTA URL action. `type` on the parent must be `cta_url`.
 type SendInboxMessageRequestInteractiveActionOneOf1 struct {
-	Name       string                                                   `json:"name"`
-	Parameters SendInboxMessageRequestInteractiveActionOneOf1Parameters `json:"parameters"`
+	Name                 string                                                   `json:"name"`
+	Parameters           SendInboxMessageRequestInteractiveActionOneOf1Parameters `json:"parameters"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf1 SendInboxMessageRequestInteractiveActionOneOf1
@@ -107,6 +107,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf1) ToMap() (map[string]inte
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["parameters"] = o.Parameters
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf1) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf1 := _SendInboxMessageRequestInteractiveActionOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf1)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf1(varSendInboxMessageRequestInteractiveActionOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "parameters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

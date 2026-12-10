@@ -20,10 +20,13 @@ var _ MappedNullable = &SetWhatsappBusinessUsername200Response{}
 
 // SetWhatsappBusinessUsername200Response struct for SetWhatsappBusinessUsername200Response
 type SetWhatsappBusinessUsername200Response struct {
-	Success  *bool   `json:"success,omitempty"`
-	Username *string `json:"username,omitempty"`
-	Status   *string `json:"status,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetWhatsappBusinessUsername200Response SetWhatsappBusinessUsername200Response
 
 // NewSetWhatsappBusinessUsername200Response instantiates a new SetWhatsappBusinessUsername200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SetWhatsappBusinessUsername200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetWhatsappBusinessUsername200Response) UnmarshalJSON(data []byte) (err error) {
+	varSetWhatsappBusinessUsername200Response := _SetWhatsappBusinessUsername200Response{}
+
+	err = json.Unmarshal(data, &varSetWhatsappBusinessUsername200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetWhatsappBusinessUsername200Response(varSetWhatsappBusinessUsername200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetWhatsappBusinessUsername200Response struct {

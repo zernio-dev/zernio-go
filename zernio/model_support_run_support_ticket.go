@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,7 +22,8 @@ var _ MappedNullable = &SupportRunSupportTicket{}
 
 // SupportRunSupportTicket Set when the assistant opened a support ticket with the Zernio team. Null otherwise. A teammate follows up by email with the user whose API key started the run.
 type SupportRunSupportTicket struct {
-	OpenedAt time.Time `json:"openedAt"`
+	OpenedAt             time.Time `json:"openedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SupportRunSupportTicket SupportRunSupportTicket
@@ -81,6 +81,11 @@ func (o SupportRunSupportTicket) MarshalJSON() ([]byte, error) {
 func (o SupportRunSupportTicket) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["openedAt"] = o.OpenedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SupportRunSupportTicket) UnmarshalJSON(data []byte) (err error) {
 
 	varSupportRunSupportTicket := _SupportRunSupportTicket{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSupportRunSupportTicket)
+	err = json.Unmarshal(data, &varSupportRunSupportTicket)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SupportRunSupportTicket(varSupportRunSupportTicket)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "openedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

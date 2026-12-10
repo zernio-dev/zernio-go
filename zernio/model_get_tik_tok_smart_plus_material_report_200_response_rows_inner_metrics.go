@@ -20,17 +20,20 @@ var _ MappedNullable = &GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetr
 
 // GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics struct for GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics
 type GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics struct {
-	Spend            NullableFloat32 `json:"spend,omitempty"`
-	Impressions      NullableFloat32 `json:"impressions,omitempty"`
-	Clicks           NullableFloat32 `json:"clicks,omitempty"`
-	Cpc              NullableFloat32 `json:"cpc,omitempty"`
-	AddToCart        NullableFloat32 `json:"addToCart,omitempty"`
-	InitiateCheckout NullableFloat32 `json:"initiateCheckout,omitempty"`
-	AddPaymentInfo   NullableFloat32 `json:"addPaymentInfo,omitempty"`
-	Purchases        NullableFloat32 `json:"purchases,omitempty"`
-	PurchaseValue    NullableFloat32 `json:"purchaseValue,omitempty"`
-	Roas             NullableFloat32 `json:"roas,omitempty"`
+	Spend                NullableFloat32 `json:"spend,omitempty"`
+	Impressions          NullableFloat32 `json:"impressions,omitempty"`
+	Clicks               NullableFloat32 `json:"clicks,omitempty"`
+	Cpc                  NullableFloat32 `json:"cpc,omitempty"`
+	AddToCart            NullableFloat32 `json:"addToCart,omitempty"`
+	InitiateCheckout     NullableFloat32 `json:"initiateCheckout,omitempty"`
+	AddPaymentInfo       NullableFloat32 `json:"addPaymentInfo,omitempty"`
+	Purchases            NullableFloat32 `json:"purchases,omitempty"`
+	PurchaseValue        NullableFloat32 `json:"purchaseValue,omitempty"`
+	Roas                 NullableFloat32 `json:"roas,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics
 
 // NewGetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics instantiates a new GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -519,7 +522,42 @@ func (o GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics) ToMap() (ma
 	if o.Roas.IsSet() {
 		toSerialize["roas"] = o.Roas.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics := _GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics{}
+
+	err = json.Unmarshal(data, &varGetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics(varGetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "cpc")
+		delete(additionalProperties, "addToCart")
+		delete(additionalProperties, "initiateCheckout")
+		delete(additionalProperties, "addPaymentInfo")
+		delete(additionalProperties, "purchases")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics struct {

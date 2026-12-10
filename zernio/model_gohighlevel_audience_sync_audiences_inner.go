@@ -24,8 +24,11 @@ type GohighlevelAudienceSyncAudiencesInner struct {
 	Platform    *string        `json:"platform,omitempty"`
 	AdAccountId NullableString `json:"adAccountId,omitempty"`
 	// Why the last upload to this audience failed, null when it went through.
-	Error NullableString `json:"error,omitempty"`
+	Error                NullableString `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GohighlevelAudienceSyncAudiencesInner GohighlevelAudienceSyncAudiencesInner
 
 // NewGohighlevelAudienceSyncAudiencesInner instantiates a new GohighlevelAudienceSyncAudiencesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -216,7 +219,36 @@ func (o GohighlevelAudienceSyncAudiencesInner) ToMap() (map[string]interface{}, 
 	if o.Error.IsSet() {
 		toSerialize["error"] = o.Error.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GohighlevelAudienceSyncAudiencesInner) UnmarshalJSON(data []byte) (err error) {
+	varGohighlevelAudienceSyncAudiencesInner := _GohighlevelAudienceSyncAudiencesInner{}
+
+	err = json.Unmarshal(data, &varGohighlevelAudienceSyncAudiencesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GohighlevelAudienceSyncAudiencesInner(varGohighlevelAudienceSyncAudiencesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGohighlevelAudienceSyncAudiencesInner struct {

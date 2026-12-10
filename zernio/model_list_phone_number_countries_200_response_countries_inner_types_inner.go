@@ -34,8 +34,11 @@ type ListPhoneNumberCountries200ResponseCountriesInnerTypesInner struct {
 	// `request`: the carrier stocks this type nowhere and only sources it to order, so it is always a pre-order.
 	Fulfilment *string `json:"fulfilment,omitempty"`
 	// Out of stock but orderable anyway. Submit KYC as usual (POST /v1/phone-numbers/kyc): we buy regular stock the moment it returns, otherwise the carrier sources the number. Usually 2 to 4 weeks, never guaranteed. Only document tiers (3/4) qualify, and nothing is billed until the number is active.
-	PreOrderable *bool `json:"preOrderable,omitempty"`
+	PreOrderable         *bool `json:"preOrderable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumberCountries200ResponseCountriesInnerTypesInner ListPhoneNumberCountries200ResponseCountriesInnerTypesInner
 
 // NewListPhoneNumberCountries200ResponseCountriesInnerTypesInner instantiates a new ListPhoneNumberCountries200ResponseCountriesInnerTypesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -425,7 +428,42 @@ func (o ListPhoneNumberCountries200ResponseCountriesInnerTypesInner) ToMap() (ma
 	if !IsNil(o.PreOrderable) {
 		toSerialize["preOrderable"] = o.PreOrderable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumberCountries200ResponseCountriesInnerTypesInner) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumberCountries200ResponseCountriesInnerTypesInner := _ListPhoneNumberCountries200ResponseCountriesInnerTypesInner{}
+
+	err = json.Unmarshal(data, &varListPhoneNumberCountries200ResponseCountriesInnerTypesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumberCountries200ResponseCountriesInnerTypesInner(varListPhoneNumberCountries200ResponseCountriesInnerTypesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "tier")
+		delete(additionalProperties, "needsKyc")
+		delete(additionalProperties, "monthlyCents")
+		delete(additionalProperties, "whatsappAvailable")
+		delete(additionalProperties, "smsAvailable")
+		delete(additionalProperties, "callsAvailable")
+		delete(additionalProperties, "inStock")
+		delete(additionalProperties, "fulfilment")
+		delete(additionalProperties, "preOrderable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumberCountries200ResponseCountriesInnerTypesInner struct {

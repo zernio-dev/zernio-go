@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,6 +37,7 @@ type UpdateWhatsAppBusinessProfileRequest struct {
 	Vertical *string `json:"vertical,omitempty"`
 	// Handle from resumable upload for profile picture
 	ProfilePictureHandle *string `json:"profilePictureHandle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateWhatsAppBusinessProfileRequest UpdateWhatsAppBusinessProfileRequest
@@ -340,6 +340,11 @@ func (o UpdateWhatsAppBusinessProfileRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.ProfilePictureHandle) {
 		toSerialize["profilePictureHandle"] = o.ProfilePictureHandle
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -367,15 +372,27 @@ func (o *UpdateWhatsAppBusinessProfileRequest) UnmarshalJSON(data []byte) (err e
 
 	varUpdateWhatsAppBusinessProfileRequest := _UpdateWhatsAppBusinessProfileRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateWhatsAppBusinessProfileRequest)
+	err = json.Unmarshal(data, &varUpdateWhatsAppBusinessProfileRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateWhatsAppBusinessProfileRequest(varUpdateWhatsAppBusinessProfileRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "about")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "websites")
+		delete(additionalProperties, "vertical")
+		delete(additionalProperties, "profilePictureHandle")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

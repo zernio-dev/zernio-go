@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,6 +32,7 @@ type BusinessAgentConnectorInput struct {
 	AuthConfig              *BusinessAgentConnectorInputAuthConfig              `json:"auth_config,omitempty"`
 	UserAuthInjectionConfig *BusinessAgentConnectorInputUserAuthInjectionConfig `json:"user_auth_injection_config,omitempty"`
 	RequiresCertificate     *bool                                               `json:"requires_certificate,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _BusinessAgentConnectorInput BusinessAgentConnectorInput
@@ -317,6 +317,11 @@ func (o BusinessAgentConnectorInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequiresCertificate) {
 		toSerialize["requires_certificate"] = o.RequiresCertificate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -346,15 +351,27 @@ func (o *BusinessAgentConnectorInput) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentConnectorInput := _BusinessAgentConnectorInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentConnectorInput)
+	err = json.Unmarshal(data, &varBusinessAgentConnectorInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentConnectorInput(varBusinessAgentConnectorInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "base_url")
+		delete(additionalProperties, "connector_protocol")
+		delete(additionalProperties, "auth_type")
+		delete(additionalProperties, "auth_config")
+		delete(additionalProperties, "user_auth_injection_config")
+		delete(additionalProperties, "requires_certificate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

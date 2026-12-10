@@ -20,11 +20,14 @@ var _ MappedNullable = &StartGoogleBusinessVerification200Response{}
 
 // StartGoogleBusinessVerification200Response struct for StartGoogleBusinessVerification200Response
 type StartGoogleBusinessVerification200Response struct {
-	Success      *bool                                                        `json:"success,omitempty"`
-	AccountId    *string                                                      `json:"accountId,omitempty"`
-	LocationId   *string                                                      `json:"locationId,omitempty"`
-	Verification *GetGoogleBusinessVerifications200ResponseVerificationsInner `json:"verification,omitempty"`
+	Success              *bool                                                        `json:"success,omitempty"`
+	AccountId            *string                                                      `json:"accountId,omitempty"`
+	LocationId           *string                                                      `json:"locationId,omitempty"`
+	Verification         *GetGoogleBusinessVerifications200ResponseVerificationsInner `json:"verification,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StartGoogleBusinessVerification200Response StartGoogleBusinessVerification200Response
 
 // NewStartGoogleBusinessVerification200Response instantiates a new StartGoogleBusinessVerification200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o StartGoogleBusinessVerification200Response) ToMap() (map[string]interfac
 	if !IsNil(o.Verification) {
 		toSerialize["verification"] = o.Verification
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StartGoogleBusinessVerification200Response) UnmarshalJSON(data []byte) (err error) {
+	varStartGoogleBusinessVerification200Response := _StartGoogleBusinessVerification200Response{}
+
+	err = json.Unmarshal(data, &varStartGoogleBusinessVerification200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StartGoogleBusinessVerification200Response(varStartGoogleBusinessVerification200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "verification")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStartGoogleBusinessVerification200Response struct {

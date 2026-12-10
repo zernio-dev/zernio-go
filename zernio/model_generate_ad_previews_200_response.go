@@ -20,8 +20,11 @@ var _ MappedNullable = &GenerateAdPreviews200Response{}
 
 // GenerateAdPreviews200Response struct for GenerateAdPreviews200Response
 type GenerateAdPreviews200Response struct {
-	Previews []GenerateAdPreviews200ResponsePreviewsInner `json:"previews,omitempty"`
+	Previews             []GenerateAdPreviews200ResponsePreviewsInner `json:"previews,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GenerateAdPreviews200Response GenerateAdPreviews200Response
 
 // NewGenerateAdPreviews200Response instantiates a new GenerateAdPreviews200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GenerateAdPreviews200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Previews) {
 		toSerialize["previews"] = o.Previews
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GenerateAdPreviews200Response) UnmarshalJSON(data []byte) (err error) {
+	varGenerateAdPreviews200Response := _GenerateAdPreviews200Response{}
+
+	err = json.Unmarshal(data, &varGenerateAdPreviews200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GenerateAdPreviews200Response(varGenerateAdPreviews200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "previews")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGenerateAdPreviews200Response struct {

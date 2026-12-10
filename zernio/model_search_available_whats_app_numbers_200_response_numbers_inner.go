@@ -20,10 +20,13 @@ var _ MappedNullable = &SearchAvailableWhatsAppNumbers200ResponseNumbersInner{}
 
 // SearchAvailableWhatsAppNumbers200ResponseNumbersInner struct for SearchAvailableWhatsAppNumbers200ResponseNumbersInner
 type SearchAvailableWhatsAppNumbers200ResponseNumbersInner struct {
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
-	Locality    *string `json:"locality,omitempty"`
-	BestEffort  *bool   `json:"bestEffort,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	Locality             *string `json:"locality,omitempty"`
+	BestEffort           *bool   `json:"bestEffort,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchAvailableWhatsAppNumbers200ResponseNumbersInner SearchAvailableWhatsAppNumbers200ResponseNumbersInner
 
 // NewSearchAvailableWhatsAppNumbers200ResponseNumbersInner instantiates a new SearchAvailableWhatsAppNumbers200ResponseNumbersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SearchAvailableWhatsAppNumbers200ResponseNumbersInner) ToMap() (map[stri
 	if !IsNil(o.BestEffort) {
 		toSerialize["bestEffort"] = o.BestEffort
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchAvailableWhatsAppNumbers200ResponseNumbersInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchAvailableWhatsAppNumbers200ResponseNumbersInner := _SearchAvailableWhatsAppNumbers200ResponseNumbersInner{}
+
+	err = json.Unmarshal(data, &varSearchAvailableWhatsAppNumbers200ResponseNumbersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAvailableWhatsAppNumbers200ResponseNumbersInner(varSearchAvailableWhatsAppNumbers200ResponseNumbersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "bestEffort")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchAvailableWhatsAppNumbers200ResponseNumbersInner struct {

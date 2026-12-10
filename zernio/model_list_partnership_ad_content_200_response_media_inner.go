@@ -28,8 +28,11 @@ type ListPartnershipAdContent200ResponseMediaInner struct {
 	// Meta's eligibility for the post: AD_READY, NEEDS_ATTENTION, INELIGIBLE or EXCLUDED.
 	AdEligibility *string `json:"adEligibility,omitempty"`
 	// Why Meta will not run the post, or what needs attention.
-	EligibilityErrors []string `json:"eligibilityErrors,omitempty"`
+	EligibilityErrors    []string `json:"eligibilityErrors,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPartnershipAdContent200ResponseMediaInner ListPartnershipAdContent200ResponseMediaInner
 
 // NewListPartnershipAdContent200ResponseMediaInner instantiates a new ListPartnershipAdContent200ResponseMediaInner object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o ListPartnershipAdContent200ResponseMediaInner) ToMap() (map[string]inter
 	if !IsNil(o.EligibilityErrors) {
 		toSerialize["eligibilityErrors"] = o.EligibilityErrors
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPartnershipAdContent200ResponseMediaInner) UnmarshalJSON(data []byte) (err error) {
+	varListPartnershipAdContent200ResponseMediaInner := _ListPartnershipAdContent200ResponseMediaInner{}
+
+	err = json.Unmarshal(data, &varListPartnershipAdContent200ResponseMediaInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPartnershipAdContent200ResponseMediaInner(varListPartnershipAdContent200ResponseMediaInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "ownerId")
+		delete(additionalProperties, "hasPermissionForPartnershipAd")
+		delete(additionalProperties, "adEligibility")
+		delete(additionalProperties, "eligibilityErrors")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPartnershipAdContent200ResponseMediaInner struct {

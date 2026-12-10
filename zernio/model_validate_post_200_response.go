@@ -37,55 +37,35 @@ func ValidatePost200ResponseOneOf1AsValidatePost200Response(v *ValidatePost200Re
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *ValidatePost200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into ValidatePost200ResponseOneOf
-	err = newStrictDecoder(data).Decode(&dst.ValidatePost200ResponseOneOf)
-	if err == nil {
-		jsonValidatePost200ResponseOneOf, _ := json.Marshal(dst.ValidatePost200ResponseOneOf)
-		if string(jsonValidatePost200ResponseOneOf) == "{}" { // empty struct
-			dst.ValidatePost200ResponseOneOf = nil
-		} else {
-			if err = validator.Validate(dst.ValidatePost200ResponseOneOf); err != nil {
-				dst.ValidatePost200ResponseOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.ValidatePost200ResponseOneOf, validator.Validate),
+		fitVariant(data, &dst.ValidatePost200ResponseOneOf1, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.ValidatePost200ResponseOneOf = nil
 	}
-
-	// try to unmarshal data into ValidatePost200ResponseOneOf1
-	err = newStrictDecoder(data).Decode(&dst.ValidatePost200ResponseOneOf1)
-	if err == nil {
-		jsonValidatePost200ResponseOneOf1, _ := json.Marshal(dst.ValidatePost200ResponseOneOf1)
-		if string(jsonValidatePost200ResponseOneOf1) == "{}" { // empty struct
-			dst.ValidatePost200ResponseOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.ValidatePost200ResponseOneOf1); err != nil {
-				dst.ValidatePost200ResponseOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.ValidatePost200ResponseOneOf1 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.ValidatePost200ResponseOneOf = nil
-		dst.ValidatePost200ResponseOneOf1 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(ValidatePost200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(ValidatePost200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

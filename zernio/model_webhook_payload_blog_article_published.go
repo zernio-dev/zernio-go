@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type WebhookPayloadBlogArticlePublished struct {
 	// The account's profile. Null when the account was disconnected.
 	ProfileId NullableString `json:"profileId"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBlogArticlePublished WebhookPayloadBlogArticlePublished
@@ -332,6 +332,11 @@ func (o WebhookPayloadBlogArticlePublished) ToMap() (map[string]interface{}, err
 	toSerialize["account"] = o.Account
 	toSerialize["profileId"] = o.ProfileId.Get()
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -364,15 +369,28 @@ func (o *WebhookPayloadBlogArticlePublished) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadBlogArticlePublished := _WebhookPayloadBlogArticlePublished{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBlogArticlePublished)
+	err = json.Unmarshal(data, &varWebhookPayloadBlogArticlePublished)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBlogArticlePublished(varWebhookPayloadBlogArticlePublished)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "article")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

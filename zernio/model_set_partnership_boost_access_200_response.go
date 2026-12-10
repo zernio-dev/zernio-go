@@ -22,9 +22,12 @@ var _ MappedNullable = &SetPartnershipBoostAccess200Response{}
 type SetPartnershipBoostAccess200Response struct {
 	MediaId *string `json:"mediaId,omitempty"`
 	// Instagram account ID of the brand.
-	SponsorId *string `json:"sponsorId,omitempty"`
-	Allowed   *bool   `json:"allowed,omitempty"`
+	SponsorId            *string `json:"sponsorId,omitempty"`
+	Allowed              *bool   `json:"allowed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetPartnershipBoostAccess200Response SetPartnershipBoostAccess200Response
 
 // NewSetPartnershipBoostAccess200Response instantiates a new SetPartnershipBoostAccess200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o SetPartnershipBoostAccess200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Allowed) {
 		toSerialize["allowed"] = o.Allowed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetPartnershipBoostAccess200Response) UnmarshalJSON(data []byte) (err error) {
+	varSetPartnershipBoostAccess200Response := _SetPartnershipBoostAccess200Response{}
+
+	err = json.Unmarshal(data, &varSetPartnershipBoostAccess200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetPartnershipBoostAccess200Response(varSetPartnershipBoostAccess200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "sponsorId")
+		delete(additionalProperties, "allowed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetPartnershipBoostAccess200Response struct {

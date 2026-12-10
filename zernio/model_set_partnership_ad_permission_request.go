@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &SetPartnershipAdPermissionRequest{}
 // SetPartnershipAdPermissionRequest struct for SetPartnershipAdPermissionRequest
 type SetPartnershipAdPermissionRequest struct {
 	// Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
-	Stage           *bool  `json:"stage,omitempty"`
-	AccountId       string `json:"accountId" validate:"regexp=^[a-fA-F0-9]{24}$"`
-	CreatorUsername string `json:"creatorUsername"`
-	Revoke          *bool  `json:"revoke,omitempty"`
+	Stage                *bool  `json:"stage,omitempty"`
+	AccountId            string `json:"accountId" validate:"regexp=^[a-fA-F0-9]{24}$"`
+	CreatorUsername      string `json:"creatorUsername"`
+	Revoke               *bool  `json:"revoke,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetPartnershipAdPermissionRequest SetPartnershipAdPermissionRequest
@@ -180,6 +180,11 @@ func (o SetPartnershipAdPermissionRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Revoke) {
 		toSerialize["revoke"] = o.Revoke
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *SetPartnershipAdPermissionRequest) UnmarshalJSON(data []byte) (err erro
 
 	varSetPartnershipAdPermissionRequest := _SetPartnershipAdPermissionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetPartnershipAdPermissionRequest)
+	err = json.Unmarshal(data, &varSetPartnershipAdPermissionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetPartnershipAdPermissionRequest(varSetPartnershipAdPermissionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "creatorUsername")
+		delete(additionalProperties, "revoke")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

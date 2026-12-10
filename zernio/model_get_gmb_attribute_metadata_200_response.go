@@ -26,8 +26,11 @@ type GetGmbAttributeMetadata200Response struct {
 	LocationId        *string                                                    `json:"locationId,omitempty"`
 	AttributeMetadata []GetGmbAttributeMetadata200ResponseAttributeMetadataInner `json:"attributeMetadata,omitempty"`
 	// Present when additional pages of results are available.
-	NextPageToken *string `json:"nextPageToken,omitempty"`
+	NextPageToken        *string `json:"nextPageToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGmbAttributeMetadata200Response GetGmbAttributeMetadata200Response
 
 // NewGetGmbAttributeMetadata200Response instantiates a new GetGmbAttributeMetadata200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o GetGmbAttributeMetadata200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.NextPageToken) {
 		toSerialize["nextPageToken"] = o.NextPageToken
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGmbAttributeMetadata200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGmbAttributeMetadata200Response := _GetGmbAttributeMetadata200Response{}
+
+	err = json.Unmarshal(data, &varGetGmbAttributeMetadata200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGmbAttributeMetadata200Response(varGetGmbAttributeMetadata200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "attributeMetadata")
+		delete(additionalProperties, "nextPageToken")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGmbAttributeMetadata200Response struct {

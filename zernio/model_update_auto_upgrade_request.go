@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateAutoUpgradeRequest{}
 
 // UpdateAutoUpgradeRequest struct for UpdateAutoUpgradeRequest
 type UpdateAutoUpgradeRequest struct {
-	AutoUpgradeEnabled bool `json:"autoUpgradeEnabled"`
+	AutoUpgradeEnabled   bool `json:"autoUpgradeEnabled"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAutoUpgradeRequest UpdateAutoUpgradeRequest
@@ -80,6 +80,11 @@ func (o UpdateAutoUpgradeRequest) MarshalJSON() ([]byte, error) {
 func (o UpdateAutoUpgradeRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["autoUpgradeEnabled"] = o.AutoUpgradeEnabled
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UpdateAutoUpgradeRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAutoUpgradeRequest := _UpdateAutoUpgradeRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAutoUpgradeRequest)
+	err = json.Unmarshal(data, &varUpdateAutoUpgradeRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAutoUpgradeRequest(varUpdateAutoUpgradeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "autoUpgradeEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

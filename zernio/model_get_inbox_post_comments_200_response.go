@@ -24,10 +24,13 @@ type GetInboxPostComments200Response struct {
 	Comments []GetInboxPostComments200ResponseCommentsInner `json:"comments,omitempty"`
 	Post     NullableGetInboxPostComments200ResponsePost    `json:"post,omitempty"`
 	// (Facebook and Instagram only) Present when `commentId` was passed: the requested comment itself, in the same shape as an entry in comments[]. comments[] then holds that comment's replies instead of the post's top-level comments.
-	Comment    map[string]interface{}                     `json:"comment,omitempty"`
-	Pagination *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *GetInboxPostComments200ResponseMeta       `json:"meta,omitempty"`
+	Comment              map[string]interface{}                     `json:"comment,omitempty"`
+	Pagination           *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *GetInboxPostComments200ResponseMeta       `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxPostComments200Response GetInboxPostComments200Response
 
 // NewGetInboxPostComments200Response instantiates a new GetInboxPostComments200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -277,7 +280,38 @@ func (o GetInboxPostComments200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxPostComments200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxPostComments200Response := _GetInboxPostComments200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxPostComments200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxPostComments200Response(varGetInboxPostComments200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "comment")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxPostComments200Response struct {

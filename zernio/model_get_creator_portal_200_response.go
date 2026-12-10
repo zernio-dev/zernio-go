@@ -37,55 +37,35 @@ func CreatorPortalParticipantAsGetCreatorPortal200Response(v *CreatorPortalParti
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *GetCreatorPortal200Response) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into CreatorPortalInvite
-	err = newStrictDecoder(data).Decode(&dst.CreatorPortalInvite)
-	if err == nil {
-		jsonCreatorPortalInvite, _ := json.Marshal(dst.CreatorPortalInvite)
-		if string(jsonCreatorPortalInvite) == "{}" { // empty struct
-			dst.CreatorPortalInvite = nil
-		} else {
-			if err = validator.Validate(dst.CreatorPortalInvite); err != nil {
-				dst.CreatorPortalInvite = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CreatorPortalInvite, validator.Validate),
+		fitVariant(data, &dst.CreatorPortalParticipant, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.CreatorPortalInvite = nil
 	}
-
-	// try to unmarshal data into CreatorPortalParticipant
-	err = newStrictDecoder(data).Decode(&dst.CreatorPortalParticipant)
-	if err == nil {
-		jsonCreatorPortalParticipant, _ := json.Marshal(dst.CreatorPortalParticipant)
-		if string(jsonCreatorPortalParticipant) == "{}" { // empty struct
-			dst.CreatorPortalParticipant = nil
-		} else {
-			if err = validator.Validate(dst.CreatorPortalParticipant); err != nil {
-				dst.CreatorPortalParticipant = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreatorPortalParticipant = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.CreatorPortalInvite = nil
-		dst.CreatorPortalParticipant = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(GetCreatorPortal200Response)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(GetCreatorPortal200Response)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

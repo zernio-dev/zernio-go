@@ -26,8 +26,11 @@ type RemoveUsersFromAdAudience200Response struct {
 	// Rows the platform could not read.
 	NumInvalid *int32 `json:"numInvalid,omitempty"`
 	// A sample of the rows Meta could not read, passed through as Meta returns it. Empty when every row was valid.
-	InvalidEntrySamples map[string]string `json:"invalidEntrySamples,omitempty"`
+	InvalidEntrySamples  map[string]string `json:"invalidEntrySamples,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveUsersFromAdAudience200Response RemoveUsersFromAdAudience200Response
 
 // NewRemoveUsersFromAdAudience200Response instantiates a new RemoveUsersFromAdAudience200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o RemoveUsersFromAdAudience200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.InvalidEntrySamples) {
 		toSerialize["invalidEntrySamples"] = o.InvalidEntrySamples
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveUsersFromAdAudience200Response) UnmarshalJSON(data []byte) (err error) {
+	varRemoveUsersFromAdAudience200Response := _RemoveUsersFromAdAudience200Response{}
+
+	err = json.Unmarshal(data, &varRemoveUsersFromAdAudience200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveUsersFromAdAudience200Response(varRemoveUsersFromAdAudience200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "numReceived")
+		delete(additionalProperties, "numInvalid")
+		delete(additionalProperties, "invalidEntrySamples")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveUsersFromAdAudience200Response struct {

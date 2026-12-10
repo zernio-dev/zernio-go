@@ -37,55 +37,35 @@ func SelectFacebookPageRequestOneOf1AsSelectFacebookPageRequest(v *SelectFaceboo
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *SelectFacebookPageRequest) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into SelectFacebookPageRequestOneOf
-	err = newStrictDecoder(data).Decode(&dst.SelectFacebookPageRequestOneOf)
-	if err == nil {
-		jsonSelectFacebookPageRequestOneOf, _ := json.Marshal(dst.SelectFacebookPageRequestOneOf)
-		if string(jsonSelectFacebookPageRequestOneOf) == "{}" { // empty struct
-			dst.SelectFacebookPageRequestOneOf = nil
-		} else {
-			if err = validator.Validate(dst.SelectFacebookPageRequestOneOf); err != nil {
-				dst.SelectFacebookPageRequestOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.SelectFacebookPageRequestOneOf, validator.Validate),
+		fitVariant(data, &dst.SelectFacebookPageRequestOneOf1, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.SelectFacebookPageRequestOneOf = nil
 	}
-
-	// try to unmarshal data into SelectFacebookPageRequestOneOf1
-	err = newStrictDecoder(data).Decode(&dst.SelectFacebookPageRequestOneOf1)
-	if err == nil {
-		jsonSelectFacebookPageRequestOneOf1, _ := json.Marshal(dst.SelectFacebookPageRequestOneOf1)
-		if string(jsonSelectFacebookPageRequestOneOf1) == "{}" { // empty struct
-			dst.SelectFacebookPageRequestOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.SelectFacebookPageRequestOneOf1); err != nil {
-				dst.SelectFacebookPageRequestOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SelectFacebookPageRequestOneOf1 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.SelectFacebookPageRequestOneOf = nil
-		dst.SelectFacebookPageRequestOneOf1 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(SelectFacebookPageRequest)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(SelectFacebookPageRequest)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

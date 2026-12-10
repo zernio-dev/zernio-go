@@ -29,9 +29,12 @@ type GetAdNegativeKeywordList200ResponseList struct {
 	// Number of keywords in the list.
 	MemberCount *int32 `json:"memberCount,omitempty"`
 	// Number of resources referencing the list.
-	ReferenceCount *int32                         `json:"referenceCount,omitempty"`
-	Keywords       []AdNegativeKeywordListKeyword `json:"keywords,omitempty"`
+	ReferenceCount       *int32                         `json:"referenceCount,omitempty"`
+	Keywords             []AdNegativeKeywordListKeyword `json:"keywords,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdNegativeKeywordList200ResponseList GetAdNegativeKeywordList200ResponseList
 
 // NewGetAdNegativeKeywordList200ResponseList instantiates a new GetAdNegativeKeywordList200ResponseList object
 // This constructor will assign default values to properties that have it defined,
@@ -270,7 +273,38 @@ func (o GetAdNegativeKeywordList200ResponseList) ToMap() (map[string]interface{}
 	if !IsNil(o.Keywords) {
 		toSerialize["keywords"] = o.Keywords
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdNegativeKeywordList200ResponseList) UnmarshalJSON(data []byte) (err error) {
+	varGetAdNegativeKeywordList200ResponseList := _GetAdNegativeKeywordList200ResponseList{}
+
+	err = json.Unmarshal(data, &varGetAdNegativeKeywordList200ResponseList)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdNegativeKeywordList200ResponseList(varGetAdNegativeKeywordList200ResponseList)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "memberCount")
+		delete(additionalProperties, "referenceCount")
+		delete(additionalProperties, "keywords")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdNegativeKeywordList200ResponseList struct {

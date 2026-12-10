@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &GoogleStructuredSnippet{}
 
 // GoogleStructuredSnippet struct for GoogleStructuredSnippet
 type GoogleStructuredSnippet struct {
-	Header string   `json:"header"`
-	Values []string `json:"values"`
+	Header               string   `json:"header"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleStructuredSnippet GoogleStructuredSnippet
@@ -107,6 +107,11 @@ func (o GoogleStructuredSnippet) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["header"] = o.Header
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *GoogleStructuredSnippet) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleStructuredSnippet := _GoogleStructuredSnippet{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleStructuredSnippet)
+	err = json.Unmarshal(data, &varGoogleStructuredSnippet)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleStructuredSnippet(varGoogleStructuredSnippet)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

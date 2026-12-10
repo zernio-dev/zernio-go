@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -69,7 +68,8 @@ type GetAdBudget200ResponseAdBudgetAccountsInner struct {
 	// Where the account's conversion tracking stands. Null unless `state` is `open` or `paused`, or when it could not be read.
 	Conversions NullableManagedConversions `json:"conversions"`
 	// Zernio is switching the account back on (`switching_on`: paused for the balance, now above `resumesAboveCents`) or off (`switching_off`: while its pause call runs). Set until the network confirms, a minute at most; read the budget again until it is null.
-	Transition NullableString `json:"transition"`
+	Transition           NullableString `json:"transition"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdBudget200ResponseAdBudgetAccountsInner GetAdBudget200ResponseAdBudgetAccountsInner
@@ -848,6 +848,11 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInner) ToMap() (map[string]interfa
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["conversions"] = o.Conversions.Get()
 	toSerialize["transition"] = o.Transition.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -899,15 +904,46 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnmarshalJSON(data []byte)
 
 	varGetAdBudget200ResponseAdBudgetAccountsInner := _GetAdBudget200ResponseAdBudgetAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdBudget200ResponseAdBudgetAccountsInner)
+	err = json.Unmarshal(data, &varGetAdBudget200ResponseAdBudgetAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdBudget200ResponseAdBudgetAccountsInner(varGetAdBudget200ResponseAdBudgetAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "takingLonger")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "settlesAt")
+		delete(additionalProperties, "closesUnusedAt")
+		delete(additionalProperties, "canKeep")
+		delete(additionalProperties, "canPause")
+		delete(additionalProperties, "canResume")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "pause")
+		delete(additionalProperties, "monthlyCapCents")
+		delete(additionalProperties, "spendMonthCents")
+		delete(additionalProperties, "resumedAt")
+		delete(additionalProperties, "dailyBudgetLimit")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "transition")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

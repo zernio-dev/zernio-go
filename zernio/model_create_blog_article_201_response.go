@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateBlogArticle201Response{}
 
 // CreateBlogArticle201Response struct for CreateBlogArticle201Response
 type CreateBlogArticle201Response struct {
-	Platform *string      `json:"platform,omitempty"`
-	Article  *BlogArticle `json:"article,omitempty"`
+	Platform             *string      `json:"platform,omitempty"`
+	Article              *BlogArticle `json:"article,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBlogArticle201Response CreateBlogArticle201Response
 
 // NewCreateBlogArticle201Response instantiates a new CreateBlogArticle201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateBlogArticle201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Article) {
 		toSerialize["article"] = o.Article
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBlogArticle201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateBlogArticle201Response := _CreateBlogArticle201Response{}
+
+	err = json.Unmarshal(data, &varCreateBlogArticle201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBlogArticle201Response(varCreateBlogArticle201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "article")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBlogArticle201Response struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &PauseWorkflow200Response{}
 
 // PauseWorkflow200Response struct for PauseWorkflow200Response
 type PauseWorkflow200Response struct {
-	Success  *bool                                       `json:"success,omitempty"`
-	Workflow *RemediatePhoneNumber200ResponsePhoneNumber `json:"workflow,omitempty"`
+	Success              *bool                                       `json:"success,omitempty"`
+	Workflow             *RemediatePhoneNumber200ResponsePhoneNumber `json:"workflow,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PauseWorkflow200Response PauseWorkflow200Response
 
 // NewPauseWorkflow200Response instantiates a new PauseWorkflow200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o PauseWorkflow200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Workflow) {
 		toSerialize["workflow"] = o.Workflow
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PauseWorkflow200Response) UnmarshalJSON(data []byte) (err error) {
+	varPauseWorkflow200Response := _PauseWorkflow200Response{}
+
+	err = json.Unmarshal(data, &varPauseWorkflow200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PauseWorkflow200Response(varPauseWorkflow200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "workflow")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePauseWorkflow200Response struct {

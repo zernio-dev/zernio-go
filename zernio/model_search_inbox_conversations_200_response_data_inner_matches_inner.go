@@ -21,11 +21,14 @@ var _ MappedNullable = &SearchInboxConversations200ResponseDataInnerMatchesInner
 
 // SearchInboxConversations200ResponseDataInnerMatchesInner struct for SearchInboxConversations200ResponseDataInnerMatchesInner
 type SearchInboxConversations200ResponseDataInnerMatchesInner struct {
-	Id        *string        `json:"id,omitempty"`
-	Text      NullableString `json:"text,omitempty"`
-	Direction *string        `json:"direction,omitempty"`
-	Timestamp *time.Time     `json:"timestamp,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Text                 NullableString `json:"text,omitempty"`
+	Direction            *string        `json:"direction,omitempty"`
+	Timestamp            *time.Time     `json:"timestamp,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchInboxConversations200ResponseDataInnerMatchesInner SearchInboxConversations200ResponseDataInnerMatchesInner
 
 // NewSearchInboxConversations200ResponseDataInnerMatchesInner instantiates a new SearchInboxConversations200ResponseDataInnerMatchesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o SearchInboxConversations200ResponseDataInnerMatchesInner) ToMap() (map[s
 	if !IsNil(o.Timestamp) {
 		toSerialize["timestamp"] = o.Timestamp
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchInboxConversations200ResponseDataInnerMatchesInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchInboxConversations200ResponseDataInnerMatchesInner := _SearchInboxConversations200ResponseDataInnerMatchesInner{}
+
+	err = json.Unmarshal(data, &varSearchInboxConversations200ResponseDataInnerMatchesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchInboxConversations200ResponseDataInnerMatchesInner(varSearchInboxConversations200ResponseDataInnerMatchesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchInboxConversations200ResponseDataInnerMatchesInner struct {

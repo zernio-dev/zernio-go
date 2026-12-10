@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListInboxReviews200ResponseDataInnerRepliesInnerAuthor{}
 type ListInboxReviews200ResponseDataInnerRepliesInnerAuthor struct {
 	Id NullableString `json:"id"`
 	// Null when Facebook hides the author.
-	Name NullableString `json:"name"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListInboxReviews200ResponseDataInnerRepliesInnerAuthor ListInboxReviews200ResponseDataInnerRepliesInnerAuthor
@@ -112,6 +112,11 @@ func (o ListInboxReviews200ResponseDataInnerRepliesInnerAuthor) ToMap() (map[str
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id.Get()
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -140,15 +145,21 @@ func (o *ListInboxReviews200ResponseDataInnerRepliesInnerAuthor) UnmarshalJSON(d
 
 	varListInboxReviews200ResponseDataInnerRepliesInnerAuthor := _ListInboxReviews200ResponseDataInnerRepliesInnerAuthor{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListInboxReviews200ResponseDataInnerRepliesInnerAuthor)
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseDataInnerRepliesInnerAuthor)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListInboxReviews200ResponseDataInnerRepliesInnerAuthor(varListInboxReviews200ResponseDataInnerRepliesInnerAuthor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

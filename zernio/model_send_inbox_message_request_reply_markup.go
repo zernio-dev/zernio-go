@@ -25,8 +25,11 @@ type SendInboxMessageRequestReplyMarkup struct {
 	// Array of rows, each row is an array of buttons
 	Keyboard [][]SendInboxMessageRequestReplyMarkupKeyboardInnerInner `json:"keyboard,omitempty"`
 	// Hide keyboard after use (reply_keyboard only)
-	OneTime *bool `json:"oneTime,omitempty"`
+	OneTime              *bool `json:"oneTime,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessageRequestReplyMarkup SendInboxMessageRequestReplyMarkup
 
 // NewSendInboxMessageRequestReplyMarkup instantiates a new SendInboxMessageRequestReplyMarkup object
 // This constructor will assign default values to properties that have it defined,
@@ -164,7 +167,35 @@ func (o SendInboxMessageRequestReplyMarkup) ToMap() (map[string]interface{}, err
 	if !IsNil(o.OneTime) {
 		toSerialize["oneTime"] = o.OneTime
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessageRequestReplyMarkup) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessageRequestReplyMarkup := _SendInboxMessageRequestReplyMarkup{}
+
+	err = json.Unmarshal(data, &varSendInboxMessageRequestReplyMarkup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessageRequestReplyMarkup(varSendInboxMessageRequestReplyMarkup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "keyboard")
+		delete(additionalProperties, "oneTime")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessageRequestReplyMarkup struct {

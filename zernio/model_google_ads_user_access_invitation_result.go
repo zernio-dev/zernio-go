@@ -30,7 +30,10 @@ type GoogleAdsUserAccessInvitationResult struct {
 	// Google's multi-party approval review id when status is PENDING_APPROVAL.
 	MultiPartyAuthReviewId NullableString `json:"multiPartyAuthReviewId,omitempty"`
 	ValidateOnly           *bool          `json:"validateOnly,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GoogleAdsUserAccessInvitationResult GoogleAdsUserAccessInvitationResult
 
 // NewGoogleAdsUserAccessInvitationResult instantiates a new GoogleAdsUserAccessInvitationResult object
 // This constructor will assign default values to properties that have it defined,
@@ -326,7 +329,39 @@ func (o GoogleAdsUserAccessInvitationResult) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAdsUserAccessInvitationResult) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAdsUserAccessInvitationResult := _GoogleAdsUserAccessInvitationResult{}
+
+	err = json.Unmarshal(data, &varGoogleAdsUserAccessInvitationResult)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAdsUserAccessInvitationResult(varGoogleAdsUserAccessInvitationResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "emailAddress")
+		delete(additionalProperties, "accessRole")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "invitationId")
+		delete(additionalProperties, "multiPartyAuthReviewId")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAdsUserAccessInvitationResult struct {

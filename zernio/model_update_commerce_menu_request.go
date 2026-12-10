@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &UpdateCommerceMenuRequest{}
 
 // UpdateCommerceMenuRequest struct for UpdateCommerceMenuRequest
 type UpdateCommerceMenuRequest struct {
-	AccountId string                  `json:"accountId"`
-	Title     string                  `json:"title"`
-	Handle    *string                 `json:"handle,omitempty"`
-	Items     []CommerceMenuItemInput `json:"items"`
+	AccountId            string                  `json:"accountId"`
+	Title                string                  `json:"title"`
+	Handle               *string                 `json:"handle,omitempty"`
+	Items                []CommerceMenuItemInput `json:"items"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCommerceMenuRequest UpdateCommerceMenuRequest
@@ -170,6 +170,11 @@ func (o UpdateCommerceMenuRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["handle"] = o.Handle
 	}
 	toSerialize["items"] = o.Items
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *UpdateCommerceMenuRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateCommerceMenuRequest := _UpdateCommerceMenuRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCommerceMenuRequest)
+	err = json.Unmarshal(data, &varUpdateCommerceMenuRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCommerceMenuRequest(varUpdateCommerceMenuRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "items")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

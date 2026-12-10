@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateCommerceProduct201Response{}
 
 // CreateCommerceProduct201Response struct for CreateCommerceProduct201Response
 type CreateCommerceProduct201Response struct {
-	Product *CommerceProduct `json:"product,omitempty"`
+	Product              *CommerceProduct `json:"product,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceProduct201Response CreateCommerceProduct201Response
 
 // NewCreateCommerceProduct201Response instantiates a new CreateCommerceProduct201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateCommerceProduct201Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Product) {
 		toSerialize["product"] = o.Product
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceProduct201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceProduct201Response := _CreateCommerceProduct201Response{}
+
+	err = json.Unmarshal(data, &varCreateCommerceProduct201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceProduct201Response(varCreateCommerceProduct201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "product")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceProduct201Response struct {

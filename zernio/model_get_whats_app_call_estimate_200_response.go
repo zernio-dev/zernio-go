@@ -20,10 +20,13 @@ var _ MappedNullable = &GetWhatsAppCallEstimate200Response{}
 
 // GetWhatsAppCallEstimate200Response struct for GetWhatsAppCallEstimate200Response
 type GetWhatsAppCallEstimate200Response struct {
-	DestinationCountry NullableString                               `json:"destinationCountry,omitempty"`
-	PerMinuteUsd       *float32                                     `json:"perMinuteUsd,omitempty"`
-	Breakdown          *GetWhatsAppCallEstimate200ResponseBreakdown `json:"breakdown,omitempty"`
+	DestinationCountry   NullableString                               `json:"destinationCountry,omitempty"`
+	PerMinuteUsd         *float32                                     `json:"perMinuteUsd,omitempty"`
+	Breakdown            *GetWhatsAppCallEstimate200ResponseBreakdown `json:"breakdown,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppCallEstimate200Response GetWhatsAppCallEstimate200Response
 
 // NewGetWhatsAppCallEstimate200Response instantiates a new GetWhatsAppCallEstimate200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o GetWhatsAppCallEstimate200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Breakdown) {
 		toSerialize["breakdown"] = o.Breakdown
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppCallEstimate200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppCallEstimate200Response := _GetWhatsAppCallEstimate200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppCallEstimate200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppCallEstimate200Response(varGetWhatsAppCallEstimate200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "destinationCountry")
+		delete(additionalProperties, "perMinuteUsd")
+		delete(additionalProperties, "breakdown")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppCallEstimate200Response struct {

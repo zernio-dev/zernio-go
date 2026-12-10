@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type ValidatePhoneNumberKycAddressRequest struct {
 	// City / town.
 	Locality string `json:"locality"`
 	// State / province / region. When omitted, the pre-check is skipped (the final submit still validates).
-	AdministrativeArea *string `json:"administrative_area,omitempty"`
-	PostalCode         string  `json:"postal_code"`
+	AdministrativeArea   *string `json:"administrative_area,omitempty"`
+	PostalCode           string  `json:"postal_code"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValidatePhoneNumberKycAddressRequest ValidatePhoneNumberKycAddressRequest
@@ -237,6 +237,11 @@ func (o ValidatePhoneNumberKycAddressRequest) ToMap() (map[string]interface{}, e
 		toSerialize["administrative_area"] = o.AdministrativeArea
 	}
 	toSerialize["postal_code"] = o.PostalCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -267,15 +272,25 @@ func (o *ValidatePhoneNumberKycAddressRequest) UnmarshalJSON(data []byte) (err e
 
 	varValidatePhoneNumberKycAddressRequest := _ValidatePhoneNumberKycAddressRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValidatePhoneNumberKycAddressRequest)
+	err = json.Unmarshal(data, &varValidatePhoneNumberKycAddressRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValidatePhoneNumberKycAddressRequest(varValidatePhoneNumberKycAddressRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "street_address")
+		delete(additionalProperties, "extended_address")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "administrative_area")
+		delete(additionalProperties, "postal_code")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

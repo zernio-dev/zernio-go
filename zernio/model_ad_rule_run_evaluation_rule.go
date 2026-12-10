@@ -20,13 +20,16 @@ var _ MappedNullable = &AdRuleRunEvaluationRule{}
 
 // AdRuleRunEvaluationRule The rule as it was when this run happened, so its actions stay readable after the rule is renamed or deleted. Absent on runs recorded before October 2026.
 type AdRuleRunEvaluationRule struct {
-	Name                *string `json:"name,omitempty"`
-	ProfileId           *string `json:"profileId,omitempty"`
-	AccountId           *string `json:"accountId,omitempty"`
-	Platform            *string `json:"platform,omitempty"`
-	PlatformAdAccountId *string `json:"platformAdAccountId,omitempty"`
-	Level               *string `json:"level,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	PlatformAdAccountId  *string `json:"platformAdAccountId,omitempty"`
+	Level                *string `json:"level,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleRunEvaluationRule AdRuleRunEvaluationRule
 
 // NewAdRuleRunEvaluationRule instantiates a new AdRuleRunEvaluationRule object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o AdRuleRunEvaluationRule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Level) {
 		toSerialize["level"] = o.Level
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleRunEvaluationRule) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleRunEvaluationRule := _AdRuleRunEvaluationRule{}
+
+	err = json.Unmarshal(data, &varAdRuleRunEvaluationRule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleRunEvaluationRule(varAdRuleRunEvaluationRule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "level")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleRunEvaluationRule struct {

@@ -23,8 +23,11 @@ type QueueSlot struct {
 	// Day of week (0=Sunday, 6=Saturday)
 	DayOfWeek *int32 `json:"dayOfWeek,omitempty"`
 	// Time in HH:mm format (24-hour)
-	Time *string `json:"time,omitempty" validate:"regexp=^([0-1][0-9]|2[0-3]):[0-5][0-9]$"`
+	Time                 *string `json:"time,omitempty" validate:"regexp=^([0-1][0-9]|2[0-3]):[0-5][0-9]$"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueueSlot QueueSlot
 
 // NewQueueSlot instantiates a new QueueSlot object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o QueueSlot) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Time) {
 		toSerialize["time"] = o.Time
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueueSlot) UnmarshalJSON(data []byte) (err error) {
+	varQueueSlot := _QueueSlot{}
+
+	err = json.Unmarshal(data, &varQueueSlot)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueueSlot(varQueueSlot)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "time")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueueSlot struct {

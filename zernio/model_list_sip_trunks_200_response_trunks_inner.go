@@ -21,15 +21,18 @@ var _ MappedNullable = &ListSipTrunks200ResponseTrunksInner{}
 
 // ListSipTrunks200ResponseTrunksInner struct for ListSipTrunks200ResponseTrunksInner
 type ListSipTrunks200ResponseTrunksInner struct {
-	Id              *string                                         `json:"id,omitempty"`
-	Label           *string                                         `json:"label,omitempty"`
-	SipHost         *string                                         `json:"sipHost,omitempty"`
-	SipPort         *int32                                          `json:"sipPort,omitempty"`
-	Transport       *string                                         `json:"transport,omitempty"`
-	Termination     *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
-	NumbersAttached *int32                                          `json:"numbersAttached,omitempty"`
-	CreatedAt       NullableTime                                    `json:"createdAt,omitempty"`
+	Id                   *string                                         `json:"id,omitempty"`
+	Label                *string                                         `json:"label,omitempty"`
+	SipHost              *string                                         `json:"sipHost,omitempty"`
+	SipPort              *int32                                          `json:"sipPort,omitempty"`
+	Transport            *string                                         `json:"transport,omitempty"`
+	Termination          *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
+	NumbersAttached      *int32                                          `json:"numbersAttached,omitempty"`
+	CreatedAt            NullableTime                                    `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSipTrunks200ResponseTrunksInner ListSipTrunks200ResponseTrunksInner
 
 // NewListSipTrunks200ResponseTrunksInner instantiates a new ListSipTrunks200ResponseTrunksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -349,7 +352,40 @@ func (o ListSipTrunks200ResponseTrunksInner) ToMap() (map[string]interface{}, er
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSipTrunks200ResponseTrunksInner) UnmarshalJSON(data []byte) (err error) {
+	varListSipTrunks200ResponseTrunksInner := _ListSipTrunks200ResponseTrunksInner{}
+
+	err = json.Unmarshal(data, &varListSipTrunks200ResponseTrunksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSipTrunks200ResponseTrunksInner(varListSipTrunks200ResponseTrunksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "sipHost")
+		delete(additionalProperties, "sipPort")
+		delete(additionalProperties, "transport")
+		delete(additionalProperties, "termination")
+		delete(additionalProperties, "numbersAttached")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSipTrunks200ResponseTrunksInner struct {

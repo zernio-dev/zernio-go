@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationTemplateInstallation{}
 
 // AutomationTemplateInstallation struct for AutomationTemplateInstallation
 type AutomationTemplateInstallation struct {
-	TemplateId      string       `json:"templateId"`
-	TemplateVersion int32        `json:"templateVersion"`
-	Automations     []Automation `json:"automations"`
+	TemplateId           string       `json:"templateId"`
+	TemplateVersion      int32        `json:"templateVersion"`
+	Automations          []Automation `json:"automations"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationTemplateInstallation AutomationTemplateInstallation
@@ -134,6 +134,11 @@ func (o AutomationTemplateInstallation) ToMap() (map[string]interface{}, error) 
 	toSerialize["templateId"] = o.TemplateId
 	toSerialize["templateVersion"] = o.TemplateVersion
 	toSerialize["automations"] = o.Automations
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationTemplateInstallation) UnmarshalJSON(data []byte) (err error) 
 
 	varAutomationTemplateInstallation := _AutomationTemplateInstallation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationTemplateInstallation)
+	err = json.Unmarshal(data, &varAutomationTemplateInstallation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationTemplateInstallation(varAutomationTemplateInstallation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "templateId")
+		delete(additionalProperties, "templateVersion")
+		delete(additionalProperties, "automations")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

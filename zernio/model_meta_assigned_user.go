@@ -21,10 +21,13 @@ var _ MappedNullable = &MetaAssignedUser{}
 // MetaAssignedUser struct for MetaAssignedUser
 type MetaAssignedUser struct {
 	// Business-scoped user id.
-	Id    *string  `json:"id,omitempty"`
-	Name  *string  `json:"name,omitempty"`
-	Tasks []string `json:"tasks,omitempty"`
+	Id                   *string  `json:"id,omitempty"`
+	Name                 *string  `json:"name,omitempty"`
+	Tasks                []string `json:"tasks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaAssignedUser MetaAssignedUser
 
 // NewMetaAssignedUser instantiates a new MetaAssignedUser object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o MetaAssignedUser) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Tasks) {
 		toSerialize["tasks"] = o.Tasks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaAssignedUser) UnmarshalJSON(data []byte) (err error) {
+	varMetaAssignedUser := _MetaAssignedUser{}
+
+	err = json.Unmarshal(data, &varMetaAssignedUser)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaAssignedUser(varMetaAssignedUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "tasks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaAssignedUser struct {

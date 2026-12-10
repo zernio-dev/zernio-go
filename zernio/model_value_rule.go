@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type ValueRule struct {
 	// Meta returns `ACTIVE` here but documents no enum for the field. Treat it as a passthrough: echo whatever the `GET` returned, and do not synthesize values.
 	Status *string `json:"status,omitempty"`
 	// All criteria on a rule must match for the rule to fire.
-	Criteria []ValueRuleCriterion `json:"criteria"`
+	Criteria             []ValueRuleCriterion `json:"criteria"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ValueRule ValueRule
@@ -238,6 +238,11 @@ func (o ValueRule) ToMap() (map[string]interface{}, error) {
 		toSerialize["status"] = o.Status
 	}
 	toSerialize["criteria"] = o.Criteria
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -268,15 +273,25 @@ func (o *ValueRule) UnmarshalJSON(data []byte) (err error) {
 
 	varValueRule := _ValueRule{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varValueRule)
+	err = json.Unmarshal(data, &varValueRule)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ValueRule(varValueRule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "adjustSign")
+		delete(additionalProperties, "adjustValue")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "criteria")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -27,7 +27,10 @@ type WebhookPayloadManagedAdsBalance struct {
 	RunLineUsdCents        *int32        `json:"runLineUsdCents,omitempty"`
 	AutoTopUp              *bool         `json:"autoTopUp,omitempty"`
 	AutoTopUpBelowUsdCents NullableInt32 `json:"autoTopUpBelowUsdCents,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _WebhookPayloadManagedAdsBalance WebhookPayloadManagedAdsBalance
 
 // NewWebhookPayloadManagedAdsBalance instantiates a new WebhookPayloadManagedAdsBalance object
 // This constructor will assign default values to properties that have it defined,
@@ -288,7 +291,38 @@ func (o WebhookPayloadManagedAdsBalance) ToMap() (map[string]interface{}, error)
 	if o.AutoTopUpBelowUsdCents.IsSet() {
 		toSerialize["autoTopUpBelowUsdCents"] = o.AutoTopUpBelowUsdCents.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadManagedAdsBalance) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadManagedAdsBalance := _WebhookPayloadManagedAdsBalance{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAdsBalance)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadManagedAdsBalance(varWebhookPayloadManagedAdsBalance)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "remainingUsdCents")
+		delete(additionalProperties, "runwayDays")
+		delete(additionalProperties, "runLineUsdCents")
+		delete(additionalProperties, "autoTopUp")
+		delete(additionalProperties, "autoTopUpBelowUsdCents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadManagedAdsBalance struct {

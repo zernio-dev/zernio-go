@@ -31,8 +31,11 @@ type WebhookPayloadEmailBouncedEmail struct {
 	// From the headers the report quotes.
 	Subject NullableString `json:"subject,omitempty"`
 	// From the headers the report quotes.
-	SentAt NullableTime `json:"sentAt,omitempty"`
+	SentAt               NullableTime `json:"sentAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailBouncedEmail WebhookPayloadEmailBouncedEmail
 
 // NewWebhookPayloadEmailBouncedEmail instantiates a new WebhookPayloadEmailBouncedEmail object
 // This constructor will assign default values to properties that have it defined,
@@ -361,7 +364,39 @@ func (o WebhookPayloadEmailBouncedEmail) ToMap() (map[string]interface{}, error)
 	if o.SentAt.IsSet() {
 		toSerialize["sentAt"] = o.SentAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailBouncedEmail) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailBouncedEmail := _WebhookPayloadEmailBouncedEmail{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailBouncedEmail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailBouncedEmail(varWebhookPayloadEmailBouncedEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "internetMessageId")
+		delete(additionalProperties, "trackingId")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "sentAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailBouncedEmail struct {

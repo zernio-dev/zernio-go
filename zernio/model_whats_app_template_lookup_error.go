@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &WhatsAppTemplateLookupError{}
 
 // WhatsAppTemplateLookupError struct for WhatsAppTemplateLookupError
 type WhatsAppTemplateLookupError struct {
-	Error         string                                    `json:"error"`
-	Type          string                                    `json:"type"`
-	Code          string                                    `json:"code"`
-	Platform      string                                    `json:"platform"`
-	PlatformError *WhatsAppTemplateLookupErrorPlatformError `json:"platformError,omitempty"`
-	Details       WhatsAppTemplateLookupErrorDetails        `json:"details"`
+	Error                string                                    `json:"error"`
+	Type                 string                                    `json:"type"`
+	Code                 string                                    `json:"code"`
+	Platform             string                                    `json:"platform"`
+	PlatformError        *WhatsAppTemplateLookupErrorPlatformError `json:"platformError,omitempty"`
+	Details              WhatsAppTemplateLookupErrorDetails        `json:"details"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppTemplateLookupError WhatsAppTemplateLookupError
@@ -224,6 +224,11 @@ func (o WhatsAppTemplateLookupError) ToMap() (map[string]interface{}, error) {
 		toSerialize["platformError"] = o.PlatformError
 	}
 	toSerialize["details"] = o.Details
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -255,15 +260,25 @@ func (o *WhatsAppTemplateLookupError) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppTemplateLookupError := _WhatsAppTemplateLookupError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppTemplateLookupError)
+	err = json.Unmarshal(data, &varWhatsAppTemplateLookupError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppTemplateLookupError(varWhatsAppTemplateLookupError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

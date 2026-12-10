@@ -100,8 +100,11 @@ type AdDailyMetrics struct {
 	// Present on individual ads only, not on campaign aggregations. Null when the ad has never been synced or has no stored metrics in the range.
 	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
 	// Calendar day (YYYY-MM-DD) these metrics apply to.
-	Date *string `json:"date,omitempty"`
+	Date                 *string `json:"date,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdDailyMetrics AdDailyMetrics
 
 // NewAdDailyMetrics instantiates a new AdDailyMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -1635,7 +1638,75 @@ func (o AdDailyMetrics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Date) {
 		toSerialize["date"] = o.Date
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdDailyMetrics) UnmarshalJSON(data []byte) (err error) {
+	varAdDailyMetrics := _AdDailyMetrics{}
+
+	err = json.Unmarshal(data, &varAdDailyMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdDailyMetrics(varAdDailyMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "cpc")
+		delete(additionalProperties, "cpm")
+		delete(additionalProperties, "engagement")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "allConversions")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "actionValues")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "costPerAction")
+		delete(additionalProperties, "outboundClicks")
+		delete(additionalProperties, "outboundClicksCtr")
+		delete(additionalProperties, "inlineLinkClicks")
+		delete(additionalProperties, "inlineLinkClickCtr")
+		delete(additionalProperties, "uniqueClicks")
+		delete(additionalProperties, "uniqueCtr")
+		delete(additionalProperties, "videoPlayActions")
+		delete(additionalProperties, "video30SecWatchedActions")
+		delete(additionalProperties, "videoThruplayWatchedActions")
+		delete(additionalProperties, "videoP25WatchedActions")
+		delete(additionalProperties, "videoP50WatchedActions")
+		delete(additionalProperties, "videoP75WatchedActions")
+		delete(additionalProperties, "videoP95WatchedActions")
+		delete(additionalProperties, "videoP100WatchedActions")
+		delete(additionalProperties, "video2SecWatchedActions")
+		delete(additionalProperties, "video6SecWatchedActions")
+		delete(additionalProperties, "video6SecFocusedViews")
+		delete(additionalProperties, "videoAvgTimeWatchedActions")
+		delete(additionalProperties, "costPerThruplay")
+		delete(additionalProperties, "funnel")
+		delete(additionalProperties, "engagementBreakdown")
+		delete(additionalProperties, "videoTotalWatchTime")
+		delete(additionalProperties, "qualityRanking")
+		delete(additionalProperties, "engagementRateRanking")
+		delete(additionalProperties, "conversionRateRanking")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "date")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdDailyMetrics struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &InstagramMentionedCommentMedia{}
 // InstagramMentionedCommentMedia The post the comment was left on.
 type InstagramMentionedCommentMedia struct {
 	// Instagram media ID of the post.
-	Id string `json:"id"`
+	Id                   string `json:"id"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramMentionedCommentMedia InstagramMentionedCommentMedia
@@ -81,6 +81,11 @@ func (o InstagramMentionedCommentMedia) MarshalJSON() ([]byte, error) {
 func (o InstagramMentionedCommentMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *InstagramMentionedCommentMedia) UnmarshalJSON(data []byte) (err error) 
 
 	varInstagramMentionedCommentMedia := _InstagramMentionedCommentMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramMentionedCommentMedia)
+	err = json.Unmarshal(data, &varInstagramMentionedCommentMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramMentionedCommentMedia(varInstagramMentionedCommentMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

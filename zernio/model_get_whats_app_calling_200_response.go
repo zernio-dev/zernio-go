@@ -40,7 +40,10 @@ type GetWhatsAppCalling200Response struct {
 	// Hard cap (seconds) on forwarded calls; null = no cap.
 	MaxCallDurationSeconds NullableInt32 `json:"maxCallDurationSeconds,omitempty"`
 	ForwardCallerId        *string       `json:"forwardCallerId,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GetWhatsAppCalling200Response GetWhatsAppCalling200Response
 
 // NewGetWhatsAppCalling200Response instantiates a new GetWhatsAppCalling200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -569,7 +572,45 @@ func (o GetWhatsAppCalling200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ForwardCallerId) {
 		toSerialize["forwardCallerId"] = o.ForwardCallerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppCalling200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppCalling200Response := _GetWhatsAppCalling200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppCalling200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppCalling200Response(varGetWhatsAppCalling200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "callingEnabled")
+		delete(additionalProperties, "callDeepLink")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "sipAuthUsername")
+		delete(additionalProperties, "sipAuthPasswordConfigured")
+		delete(additionalProperties, "callIconCountries")
+		delete(additionalProperties, "outboundDisabled")
+		delete(additionalProperties, "callerIdMode")
+		delete(additionalProperties, "callerIdVerified")
+		delete(additionalProperties, "maxCallDurationSeconds")
+		delete(additionalProperties, "forwardCallerId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppCalling200Response struct {

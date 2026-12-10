@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,7 +33,8 @@ type InboxMetricsResponseMeta struct {
 	// With groupBy=conversation and include=total: the conversations the list holds, up to 100,000.
 	Total NullableInt32 `json:"total"`
 	// true when the conversation list holds more than 100,000 conversations.
-	TotalIsCapped bool `json:"totalIsCapped"`
+	TotalIsCapped        bool `json:"totalIsCapped"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InboxMetricsResponseMeta InboxMetricsResponseMeta
@@ -302,6 +302,11 @@ func (o InboxMetricsResponseMeta) ToMap() (map[string]interface{}, error) {
 	toSerialize["toDate"] = o.ToDate
 	toSerialize["total"] = o.Total.Get()
 	toSerialize["totalIsCapped"] = o.TotalIsCapped
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -337,15 +342,28 @@ func (o *InboxMetricsResponseMeta) UnmarshalJSON(data []byte) (err error) {
 
 	varInboxMetricsResponseMeta := _InboxMetricsResponseMeta{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInboxMetricsResponseMeta)
+	err = json.Unmarshal(data, &varInboxMetricsResponseMeta)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InboxMetricsResponseMeta(varInboxMetricsResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "staleSince")
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "totalIsCapped")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

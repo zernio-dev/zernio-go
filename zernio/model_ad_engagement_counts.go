@@ -37,8 +37,11 @@ type AdEngagementCounts struct {
 	// Video views, from the `video_view` action. Meta counts a 3-second view; LinkedIn's own `videoViews` threshold (2 continuous seconds, or 25% of the video) lands under the same key, so compare across platforms with care. For completion-based counts use `videoThruplayWatchedActions`.
 	VideoViews *int32 `json:"videoViews,omitempty"`
 	// Attributed link clicks (`link_click`). This is the attribution-window count, which differs from the in-session count in the sibling `inlineLinkClicks` field.
-	LinkClicks *int32 `json:"linkClicks,omitempty"`
+	LinkClicks           *int32 `json:"linkClicks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdEngagementCounts AdEngagementCounts
 
 // NewAdEngagementCounts instantiates a new AdEngagementCounts object
 // This constructor will assign default values to properties that have it defined,
@@ -382,7 +385,41 @@ func (o AdEngagementCounts) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LinkClicks) {
 		toSerialize["linkClicks"] = o.LinkClicks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdEngagementCounts) UnmarshalJSON(data []byte) (err error) {
+	varAdEngagementCounts := _AdEngagementCounts{}
+
+	err = json.Unmarshal(data, &varAdEngagementCounts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdEngagementCounts(varAdEngagementCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postEngagement")
+		delete(additionalProperties, "pageEngagement")
+		delete(additionalProperties, "reactions")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "pageLikes")
+		delete(additionalProperties, "videoViews")
+		delete(additionalProperties, "linkClicks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdEngagementCounts struct {

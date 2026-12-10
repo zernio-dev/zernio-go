@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,18 +21,19 @@ var _ MappedNullable = &CreateCommerceProductRequest{}
 
 // CreateCommerceProductRequest struct for CreateCommerceProductRequest
 type CreateCommerceProductRequest struct {
-	AccountId       string                                      `json:"accountId"`
-	Title           string                                      `json:"title"`
-	DescriptionHtml *string                                     `json:"descriptionHtml,omitempty"`
-	Handle          *string                                     `json:"handle,omitempty"`
-	Vendor          *string                                     `json:"vendor,omitempty"`
-	ProductType     *string                                     `json:"productType,omitempty"`
-	Tags            []string                                    `json:"tags,omitempty"`
-	Seo             *CreateBlogArticleRequestSeo                `json:"seo,omitempty"`
-	Status          *string                                     `json:"status,omitempty"`
-	Images          []CreateBlogArticleRequestImage             `json:"images,omitempty"`
-	Options         []CreateTestLeadRequestFieldDataInner       `json:"options,omitempty"`
-	Variants        []CreateCommerceProductRequestVariantsInner `json:"variants"`
+	AccountId            string                                      `json:"accountId"`
+	Title                string                                      `json:"title"`
+	DescriptionHtml      *string                                     `json:"descriptionHtml,omitempty"`
+	Handle               *string                                     `json:"handle,omitempty"`
+	Vendor               *string                                     `json:"vendor,omitempty"`
+	ProductType          *string                                     `json:"productType,omitempty"`
+	Tags                 []string                                    `json:"tags,omitempty"`
+	Seo                  *CreateBlogArticleRequestSeo                `json:"seo,omitempty"`
+	Status               *string                                     `json:"status,omitempty"`
+	Images               []CreateBlogArticleRequestImage             `json:"images,omitempty"`
+	Options              []CreateTestLeadRequestFieldDataInner       `json:"options,omitempty"`
+	Variants             []CreateCommerceProductRequestVariantsInner `json:"variants"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceProductRequest CreateCommerceProductRequest
@@ -462,6 +462,11 @@ func (o CreateCommerceProductRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["options"] = o.Options
 	}
 	toSerialize["variants"] = o.Variants
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -491,15 +496,31 @@ func (o *CreateCommerceProductRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateCommerceProductRequest := _CreateCommerceProductRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceProductRequest)
+	err = json.Unmarshal(data, &varCreateCommerceProductRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceProductRequest(varCreateCommerceProductRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "descriptionHtml")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "vendor")
+		delete(additionalProperties, "productType")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "seo")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "options")
+		delete(additionalProperties, "variants")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

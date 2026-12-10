@@ -20,10 +20,13 @@ var _ MappedNullable = &GetEventsOverview200ResponseSitesInnerTotals{}
 
 // GetEventsOverview200ResponseSitesInnerTotals The site's page views per period (`today`, `7d`, `30d`), each ending today (UTC).
 type GetEventsOverview200ResponseSitesInnerTotals struct {
-	Today  *TrackingSitePeriodTotals `json:"today,omitempty"`
-	Var7d  *TrackingSitePeriodTotals `json:"7d,omitempty"`
-	Var30d *TrackingSitePeriodTotals `json:"30d,omitempty"`
+	Today                *TrackingSitePeriodTotals `json:"today,omitempty"`
+	Var7d                *TrackingSitePeriodTotals `json:"7d,omitempty"`
+	Var30d               *TrackingSitePeriodTotals `json:"30d,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200ResponseSitesInnerTotals GetEventsOverview200ResponseSitesInnerTotals
 
 // NewGetEventsOverview200ResponseSitesInnerTotals instantiates a new GetEventsOverview200ResponseSitesInnerTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetEventsOverview200ResponseSitesInnerTotals) ToMap() (map[string]interf
 	if !IsNil(o.Var30d) {
 		toSerialize["30d"] = o.Var30d
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200ResponseSitesInnerTotals) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200ResponseSitesInnerTotals := _GetEventsOverview200ResponseSitesInnerTotals{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200ResponseSitesInnerTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200ResponseSitesInnerTotals(varGetEventsOverview200ResponseSitesInnerTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "today")
+		delete(additionalProperties, "7d")
+		delete(additionalProperties, "30d")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200ResponseSitesInnerTotals struct {

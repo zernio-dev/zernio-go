@@ -20,9 +20,12 @@ var _ MappedNullable = &ListInboxMentions200ResponseMeta{}
 
 // ListInboxMentions200ResponseMeta struct for ListInboxMentions200ResponseMeta
 type ListInboxMentions200ResponseMeta struct {
-	Total     *int32  `json:"total,omitempty"`
-	SortOrder *string `json:"sortOrder,omitempty"`
+	Total                *int32  `json:"total,omitempty"`
+	SortOrder            *string `json:"sortOrder,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxMentions200ResponseMeta ListInboxMentions200ResponseMeta
 
 // NewListInboxMentions200ResponseMeta instantiates a new ListInboxMentions200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListInboxMentions200ResponseMeta) ToMap() (map[string]interface{}, error
 	if !IsNil(o.SortOrder) {
 		toSerialize["sortOrder"] = o.SortOrder
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxMentions200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListInboxMentions200ResponseMeta := _ListInboxMentions200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListInboxMentions200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxMentions200ResponseMeta(varListInboxMentions200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "sortOrder")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxMentions200ResponseMeta struct {

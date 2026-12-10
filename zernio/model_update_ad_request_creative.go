@@ -61,8 +61,11 @@ type UpdateAdRequestCreative struct {
 	// Meta only. Replaces the ad's media with a placement asset feed (`optimization_type: PLACEMENT`), in the shape POST /v1/ads/create takes, and repoints the ad at the new creative. Works on an ad that already runs a placement feed and on a single image or video ad.  - The live creative's copy, link, call to action, instant form, Page, Instagram account, `url_tags` and enhancement settings are carried over. Its display link (`caption`) is not: a placement feed has no slot for it. - `headline`, `headlines`, `body`, `bodies`, `description`, `callToAction`, `linkUrl` and `leadGenFormId` sent beside it replace the carried values, as on create. Copy pinned to an old rule is not carried: pin it on the new rules. - The stored ad shows the default media as `imageUrl`, `videoUrl` or `videoId`. - 400 with `imageUrl`, `videoUrl`, `videoId`, `existingCreativeId`, `catalogFormat`, `descriptions`, `caption`, `callToActionLink` or `callToAction: GET_DIRECTIONS`, on the same block errors as create, and on other networks. - 422 on catalog, carousel, language, dynamic creative, click-to-message and call creatives, and in a dynamic creative ad set. - 422 when the live creative has several descriptions (send `description`), a `GET_DIRECTIONS` button (send `callToAction`), rules linking to different URLs (send `linkUrl`), or lacks copy create requires. - `validateOnly` returns 400, as for any rebuilt creative.
 	PlacementAssets *MetaPlacementAssets `json:"placementAssets,omitempty"`
 	// Meta only. The map location the `GET_DIRECTIONS` button opens, while the ad link stays as it is. Send it with `callToAction: GET_DIRECTIONS`.  - 400 with any other `callToAction`, with a value that is not an `fbgeo://` location, and on other networks. - 422 on video ads (their only link is the button, so change `linkUrl`), on lead ads, and on asset feed creatives that list their calls to action in the feed. - Required with `callToAction: GET_DIRECTIONS` on a full image creative (headline, body, callToAction, linkUrl, imageUrl), and on a partial edit of an image ad whose button has no location yet. Without it the request is a 400, and no other field of it reaches Meta.
-	CallToActionLink *string `json:"callToActionLink,omitempty"`
+	CallToActionLink     *string `json:"callToActionLink,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdRequestCreative UpdateAdRequestCreative
 
 // NewUpdateAdRequestCreative instantiates a new UpdateAdRequestCreative object
 // This constructor will assign default values to properties that have it defined,
@@ -897,7 +900,55 @@ func (o UpdateAdRequestCreative) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CallToActionLink) {
 		toSerialize["callToActionLink"] = o.CallToActionLink
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdRequestCreative) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdRequestCreative := _UpdateAdRequestCreative{}
+
+	err = json.Unmarshal(data, &varUpdateAdRequestCreative)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdRequestCreative(varUpdateAdRequestCreative)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "promotion")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "messageExtensions")
+		delete(additionalProperties, "catalogFormat")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "longHeadline")
+		delete(additionalProperties, "businessName")
+		delete(additionalProperties, "squareImageUrl")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "bodies")
+		delete(additionalProperties, "headlines")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "descriptions")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "videoUrl")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "existingCreativeId")
+		delete(additionalProperties, "leadGenFormId")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "placementAssets")
+		delete(additionalProperties, "callToActionLink")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdRequestCreative struct {

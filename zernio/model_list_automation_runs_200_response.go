@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListAutomationRuns200Response{}
 type ListAutomationRuns200Response struct {
 	Runs []AutomationRun `json:"runs"`
 	// Null on the last page.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAutomationRuns200Response ListAutomationRuns200Response
@@ -110,6 +110,11 @@ func (o ListAutomationRuns200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["runs"] = o.Runs
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ListAutomationRuns200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListAutomationRuns200Response := _ListAutomationRuns200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAutomationRuns200Response)
+	err = json.Unmarshal(data, &varListAutomationRuns200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAutomationRuns200Response(varListAutomationRuns200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "runs")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

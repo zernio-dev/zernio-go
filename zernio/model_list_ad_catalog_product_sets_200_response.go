@@ -20,8 +20,11 @@ var _ MappedNullable = &ListAdCatalogProductSets200Response{}
 
 // ListAdCatalogProductSets200Response struct for ListAdCatalogProductSets200Response
 type ListAdCatalogProductSets200Response struct {
-	ProductSets []ListAdCatalogProductSets200ResponseProductSetsInner `json:"productSets,omitempty"`
+	ProductSets          []ListAdCatalogProductSets200ResponseProductSetsInner `json:"productSets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdCatalogProductSets200Response ListAdCatalogProductSets200Response
 
 // NewListAdCatalogProductSets200Response instantiates a new ListAdCatalogProductSets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListAdCatalogProductSets200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ProductSets) {
 		toSerialize["productSets"] = o.ProductSets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdCatalogProductSets200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdCatalogProductSets200Response := _ListAdCatalogProductSets200Response{}
+
+	err = json.Unmarshal(data, &varListAdCatalogProductSets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdCatalogProductSets200Response(varListAdCatalogProductSets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productSets")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdCatalogProductSets200Response struct {

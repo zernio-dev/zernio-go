@@ -35,9 +35,12 @@ type CommerceOrderLineItemsInner struct {
 	Subtotal      *CommerceMoney `json:"subtotal,omitempty"`
 	DiscountTotal *CommerceMoney `json:"discountTotal,omitempty"`
 	// subtotal minus discountTotal.
-	Total    *CommerceMoney    `json:"total,omitempty"`
-	TaxLines []CommerceTaxLine `json:"taxLines,omitempty"`
+	Total                *CommerceMoney    `json:"total,omitempty"`
+	TaxLines             []CommerceTaxLine `json:"taxLines,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderLineItemsInner CommerceOrderLineItemsInner
 
 // NewCommerceOrderLineItemsInner instantiates a new CommerceOrderLineItemsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -530,7 +533,44 @@ func (o CommerceOrderLineItemsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TaxLines) {
 		toSerialize["taxLines"] = o.TaxLines
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderLineItemsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderLineItemsInner := _CommerceOrderLineItemsInner{}
+
+	err = json.Unmarshal(data, &varCommerceOrderLineItemsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderLineItemsInner(varCommerceOrderLineItemsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "sku")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "variantTitle")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "unitPrice")
+		delete(additionalProperties, "subtotal")
+		delete(additionalProperties, "discountTotal")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "taxLines")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderLineItemsInner struct {

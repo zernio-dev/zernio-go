@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type GenerateKeywordIdeasRequest struct {
 	IncludeAdultKeywords *bool   `json:"includeAdultKeywords,omitempty"`
 	PageSize             *int32  `json:"pageSize,omitempty"`
 	// Cursor from paging.nextPageToken of the previous page.
-	PageToken *string `json:"pageToken,omitempty"`
+	PageToken            *string `json:"pageToken,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GenerateKeywordIdeasRequest GenerateKeywordIdeasRequest
@@ -460,6 +460,11 @@ func (o GenerateKeywordIdeasRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PageToken) {
 		toSerialize["pageToken"] = o.PageToken
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -487,15 +492,30 @@ func (o *GenerateKeywordIdeasRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varGenerateKeywordIdeasRequest := _GenerateKeywordIdeasRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGenerateKeywordIdeasRequest)
+	err = json.Unmarshal(data, &varGenerateKeywordIdeasRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GenerateKeywordIdeasRequest(varGenerateKeywordIdeasRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "seedKeywords")
+		delete(additionalProperties, "seedUrl")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "languageConstantId")
+		delete(additionalProperties, "network")
+		delete(additionalProperties, "includeAdultKeywords")
+		delete(additionalProperties, "pageSize")
+		delete(additionalProperties, "pageToken")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

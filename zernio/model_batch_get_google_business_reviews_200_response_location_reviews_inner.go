@@ -23,8 +23,11 @@ type BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner struct {
 	// LOCATION resource name the review belongs to (accounts/{accountId}/locations/{locationId}) - NOT the review resource name. Use it to attribute the review to a location; the review identity is review.reviewId (full review resource name at review.name).
 	Name *string `json:"name,omitempty"`
 	// The review object: reviewId (the review's identity), name (full review resource name, accounts/_*_/locations/_*_/reviews/_*), starRating, comment, reviewer, createTime, updateTime, reviewReply, and reviewMediaItems (review photos/videos; photo items carry thumbnailUrl, video items carry videoUrl)
-	Review map[string]interface{} `json:"review,omitempty"`
+	Review               map[string]interface{} `json:"review,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner
 
 // NewBatchGetGoogleBusinessReviews200ResponseLocationReviewsInner instantiates a new BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner) ToMap() (m
 	if !IsNil(o.Review) {
 		toSerialize["review"] = o.Review
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner) UnmarshalJSON(data []byte) (err error) {
+	varBatchGetGoogleBusinessReviews200ResponseLocationReviewsInner := _BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner{}
+
+	err = json.Unmarshal(data, &varBatchGetGoogleBusinessReviews200ResponseLocationReviewsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BatchGetGoogleBusinessReviews200ResponseLocationReviewsInner(varBatchGetGoogleBusinessReviews200ResponseLocationReviewsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "review")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBatchGetGoogleBusinessReviews200ResponseLocationReviewsInner struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &GetWechatServerConfig200Response{}
 
 // GetWechatServerConfig200Response struct for GetWechatServerConfig200Response
 type GetWechatServerConfig200Response struct {
-	Server *ConnectWechatCredentials200ResponseServer `json:"server,omitempty"`
+	Server               *ConnectWechatCredentials200ResponseServer `json:"server,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWechatServerConfig200Response GetWechatServerConfig200Response
 
 // NewGetWechatServerConfig200Response instantiates a new GetWechatServerConfig200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetWechatServerConfig200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Server) {
 		toSerialize["server"] = o.Server
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWechatServerConfig200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWechatServerConfig200Response := _GetWechatServerConfig200Response{}
+
+	err = json.Unmarshal(data, &varGetWechatServerConfig200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWechatServerConfig200Response(varGetWechatServerConfig200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "server")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWechatServerConfig200Response struct {

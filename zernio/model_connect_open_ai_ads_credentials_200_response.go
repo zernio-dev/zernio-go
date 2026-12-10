@@ -20,10 +20,13 @@ var _ MappedNullable = &ConnectOpenAIAdsCredentials200Response{}
 
 // ConnectOpenAIAdsCredentials200Response struct for ConnectOpenAIAdsCredentials200Response
 type ConnectOpenAIAdsCredentials200Response struct {
-	AccountId     *string `json:"accountId,omitempty"`
-	AdAccountName *string `json:"adAccountName,omitempty"`
-	RedirectUrl   *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdAccountName        *string `json:"adAccountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectOpenAIAdsCredentials200Response ConnectOpenAIAdsCredentials200Response
 
 // NewConnectOpenAIAdsCredentials200Response instantiates a new ConnectOpenAIAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ConnectOpenAIAdsCredentials200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectOpenAIAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectOpenAIAdsCredentials200Response := _ConnectOpenAIAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectOpenAIAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectOpenAIAdsCredentials200Response(varConnectOpenAIAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectOpenAIAdsCredentials200Response struct {

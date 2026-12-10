@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type ListAdsInstagramAccounts200ResponseResolved struct {
 	// Instagram identity selected by the shared ad-creation resolver.
 	IgUserId NullableString `json:"igUserId"`
 	// Discovery source of the resolved identity; null when absent from discovery.
-	Source NullableString `json:"source"`
+	Source               NullableString `json:"source"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsInstagramAccounts200ResponseResolved ListAdsInstagramAccounts200ResponseResolved
@@ -143,6 +143,11 @@ func (o ListAdsInstagramAccounts200ResponseResolved) ToMap() (map[string]interfa
 	toSerialize["pageId"] = o.PageId.Get()
 	toSerialize["igUserId"] = o.IgUserId.Get()
 	toSerialize["source"] = o.Source.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *ListAdsInstagramAccounts200ResponseResolved) UnmarshalJSON(data []byte)
 
 	varListAdsInstagramAccounts200ResponseResolved := _ListAdsInstagramAccounts200ResponseResolved{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramAccounts200ResponseResolved)
+	err = json.Unmarshal(data, &varListAdsInstagramAccounts200ResponseResolved)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramAccounts200ResponseResolved(varListAdsInstagramAccounts200ResponseResolved)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "igUserId")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

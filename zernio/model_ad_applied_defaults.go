@@ -29,8 +29,11 @@ type AdAppliedDefaults struct {
 	// Sent when a lifetime budget had no `endDate`: 7 days after the start. A daily budget never gets one and runs until paused.  - A start with an offset (or no start) gets a UTC instant. - An offset-less start gets an offset-less end, read in the ad account timezone like the start. - A date-only start gets the date 6 days later, which runs to 23:59:59.
 	EndDate *string `json:"endDate,omitempty"`
 	// Sent when the request sent no countries and the ad gets the long-standing United States default. Not sent on attach, Google Performance Max or Demand Gen, or a Google ad group joining `existingCampaignId`, which keep their own geo.
-	Countries []string `json:"countries,omitempty"`
+	Countries            []string `json:"countries,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdAppliedDefaults AdAppliedDefaults
 
 // NewAdAppliedDefaults instantiates a new AdAppliedDefaults object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o AdAppliedDefaults) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Countries) {
 		toSerialize["countries"] = o.Countries
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdAppliedDefaults) UnmarshalJSON(data []byte) (err error) {
+	varAdAppliedDefaults := _AdAppliedDefaults{}
+
+	err = json.Unmarshal(data, &varAdAppliedDefaults)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdAppliedDefaults(varAdAppliedDefaults)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "countries")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdAppliedDefaults struct {

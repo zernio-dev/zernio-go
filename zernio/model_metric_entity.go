@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,12 +31,13 @@ type MetricEntity struct {
 	Granularities    []string      `json:"granularities"`
 	Sorts            []string      `json:"sorts"`
 	// How deep a list sorted by a metric can be read. null when the entity has no metric sort or the depth has no cap.
-	MaxSortedRows NullableInt32                   `json:"maxSortedRows"`
-	Includes      []MetricEntityIncludesInner     `json:"includes"`
-	GroupBy       []MetricEntityGroupByInner      `json:"groupBy"`
-	Attributions  []MetricEntityAttributionsInner `json:"attributions"`
-	Origins       []string                        `json:"origins"`
-	Metrics       []MetricDefinition              `json:"metrics"`
+	MaxSortedRows        NullableInt32                   `json:"maxSortedRows"`
+	Includes             []MetricEntityIncludesInner     `json:"includes"`
+	GroupBy              []MetricEntityGroupByInner      `json:"groupBy"`
+	Attributions         []MetricEntityAttributionsInner `json:"attributions"`
+	Origins              []string                        `json:"origins"`
+	Metrics              []MetricDefinition              `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricEntity MetricEntity
@@ -437,6 +437,11 @@ func (o MetricEntity) ToMap() (map[string]interface{}, error) {
 	toSerialize["attributions"] = o.Attributions
 	toSerialize["origins"] = o.Origins
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -477,15 +482,33 @@ func (o *MetricEntity) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricEntity := _MetricEntity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricEntity)
+	err = json.Unmarshal(data, &varMetricEntity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricEntity(varMetricEntity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entity")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "requiredScope")
+		delete(additionalProperties, "maxScopeIds")
+		delete(additionalProperties, "maxRangeDays")
+		delete(additionalProperties, "defaultRangeDays")
+		delete(additionalProperties, "granularities")
+		delete(additionalProperties, "sorts")
+		delete(additionalProperties, "maxSortedRows")
+		delete(additionalProperties, "includes")
+		delete(additionalProperties, "groupBy")
+		delete(additionalProperties, "attributions")
+		delete(additionalProperties, "origins")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -39,8 +39,11 @@ type LinkedInPlatformDataAudience struct {
 	// urn:li:fieldOfStudy:<id> or id (LinkedIn standardized fields of study).
 	FieldsOfStudy []string `json:"fieldsOfStudy,omitempty"`
 	// Schools, as urn:li:organization:<id> or id (LinkedIn's Organization Lookup).
-	Organizations []string `json:"organizations,omitempty"`
+	Organizations        []string `json:"organizations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _LinkedInPlatformDataAudience LinkedInPlatformDataAudience
 
 // NewLinkedInPlatformDataAudience instantiates a new LinkedInPlatformDataAudience object
 // This constructor will assign default values to properties that have it defined,
@@ -419,7 +422,42 @@ func (o LinkedInPlatformDataAudience) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Organizations) {
 		toSerialize["organizations"] = o.Organizations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *LinkedInPlatformDataAudience) UnmarshalJSON(data []byte) (err error) {
+	varLinkedInPlatformDataAudience := _LinkedInPlatformDataAudience{}
+
+	err = json.Unmarshal(data, &varLinkedInPlatformDataAudience)
+
+	if err != nil {
+		return err
+	}
+
+	*o = LinkedInPlatformDataAudience(varLinkedInPlatformDataAudience)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "geoLocations")
+		delete(additionalProperties, "interfaceLocales")
+		delete(additionalProperties, "industries")
+		delete(additionalProperties, "jobFunctions")
+		delete(additionalProperties, "seniorities")
+		delete(additionalProperties, "staffCountRanges")
+		delete(additionalProperties, "degrees")
+		delete(additionalProperties, "fieldsOfStudy")
+		delete(additionalProperties, "organizations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableLinkedInPlatformDataAudience struct {

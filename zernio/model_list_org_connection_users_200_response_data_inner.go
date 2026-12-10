@@ -20,12 +20,15 @@ var _ MappedNullable = &ListOrgConnectionUsers200ResponseDataInner{}
 
 // ListOrgConnectionUsers200ResponseDataInner struct for ListOrgConnectionUsers200ResponseDataInner
 type ListOrgConnectionUsers200ResponseDataInner struct {
-	Id        *string        `json:"id,omitempty"`
-	Email     *string        `json:"email,omitempty"`
-	Name      NullableString `json:"name,omitempty"`
-	Allowed   *bool          `json:"allowed,omitempty"`
-	AccountId NullableString `json:"accountId,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Email                *string        `json:"email,omitempty"`
+	Name                 NullableString `json:"name,omitempty"`
+	Allowed              *bool          `json:"allowed,omitempty"`
+	AccountId            NullableString `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListOrgConnectionUsers200ResponseDataInner ListOrgConnectionUsers200ResponseDataInner
 
 // NewListOrgConnectionUsers200ResponseDataInner instantiates a new ListOrgConnectionUsers200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -251,7 +254,37 @@ func (o ListOrgConnectionUsers200ResponseDataInner) ToMap() (map[string]interfac
 	if o.AccountId.IsSet() {
 		toSerialize["accountId"] = o.AccountId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListOrgConnectionUsers200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListOrgConnectionUsers200ResponseDataInner := _ListOrgConnectionUsers200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListOrgConnectionUsers200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListOrgConnectionUsers200ResponseDataInner(varListOrgConnectionUsers200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "allowed")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListOrgConnectionUsers200ResponseDataInner struct {

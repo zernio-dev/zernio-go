@@ -26,9 +26,12 @@ type WebhookPayloadEmailThreadRepliedReply struct {
 	From       NullableEmailAddress `json:"from,omitempty"`
 	ReceivedAt *time.Time           `json:"receivedAt,omitempty"`
 	// Replies in the thread so far.
-	Count *int32                                      `json:"count,omitempty"`
-	Clean *WebhookPayloadEmailThreadRepliedReplyClean `json:"clean,omitempty"`
+	Count                *int32                                      `json:"count,omitempty"`
+	Clean                *WebhookPayloadEmailThreadRepliedReplyClean `json:"clean,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailThreadRepliedReply WebhookPayloadEmailThreadRepliedReply
 
 // NewWebhookPayloadEmailThreadRepliedReply instantiates a new WebhookPayloadEmailThreadRepliedReply object
 // This constructor will assign default values to properties that have it defined,
@@ -243,7 +246,37 @@ func (o WebhookPayloadEmailThreadRepliedReply) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Clean) {
 		toSerialize["clean"] = o.Clean
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailThreadRepliedReply) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailThreadRepliedReply := _WebhookPayloadEmailThreadRepliedReply{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailThreadRepliedReply)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailThreadRepliedReply(varWebhookPayloadEmailThreadRepliedReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "receivedAt")
+		delete(additionalProperties, "count")
+		delete(additionalProperties, "clean")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailThreadRepliedReply struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateInboxConversationRequestTemplateButtonParamsInner struct {
 	// The button kind, which decides how the value is sent: copy_code sends it as the coupon_code payload, flow as the flow token, url as the dynamic suffix appended to the button's base URL.
 	SubType string `json:"subType"`
 	// The value to send (e.g. the Pix copy-and-paste code for a copy_code button).
-	Value string `json:"value"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequestTemplateButtonParamsInner CreateInboxConversationRequestTemplateButtonParamsInner
@@ -137,6 +137,11 @@ func (o CreateInboxConversationRequestTemplateButtonParamsInner) ToMap() (map[st
 	toSerialize["index"] = o.Index
 	toSerialize["subType"] = o.SubType
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *CreateInboxConversationRequestTemplateButtonParamsInner) UnmarshalJSON(
 
 	varCreateInboxConversationRequestTemplateButtonParamsInner := _CreateInboxConversationRequestTemplateButtonParamsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequestTemplateButtonParamsInner)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequestTemplateButtonParamsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequestTemplateButtonParamsInner(varCreateInboxConversationRequestTemplateButtonParamsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "index")
+		delete(additionalProperties, "subType")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

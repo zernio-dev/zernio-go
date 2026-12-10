@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &RemoveWhatsAppGroupParticipantsRequest{}
 // RemoveWhatsAppGroupParticipantsRequest struct for RemoveWhatsAppGroupParticipantsRequest
 type RemoveWhatsAppGroupParticipantsRequest struct {
 	// Phone numbers to remove
-	PhoneNumbers []string `json:"phoneNumbers"`
+	PhoneNumbers         []string `json:"phoneNumbers"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RemoveWhatsAppGroupParticipantsRequest RemoveWhatsAppGroupParticipantsRequest
@@ -81,6 +81,11 @@ func (o RemoveWhatsAppGroupParticipantsRequest) MarshalJSON() ([]byte, error) {
 func (o RemoveWhatsAppGroupParticipantsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["phoneNumbers"] = o.PhoneNumbers
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *RemoveWhatsAppGroupParticipantsRequest) UnmarshalJSON(data []byte) (err
 
 	varRemoveWhatsAppGroupParticipantsRequest := _RemoveWhatsAppGroupParticipantsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRemoveWhatsAppGroupParticipantsRequest)
+	err = json.Unmarshal(data, &varRemoveWhatsAppGroupParticipantsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RemoveWhatsAppGroupParticipantsRequest(varRemoveWhatsAppGroupParticipantsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumbers")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

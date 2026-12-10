@@ -54,11 +54,14 @@ type ListInboxConversations200ResponseDataInner struct {
 	// iMessage only, true for a group thread. Manage it through the /v1/imessage/groups/{conversationId} endpoints.
 	IsGroup *bool `json:"isGroup,omitempty"`
 	// Direct link to open the conversation on the platform (if available)
-	Url              NullableString                                              `json:"url,omitempty"`
-	InstagramProfile *ListInboxConversations200ResponseDataInnerInstagramProfile `json:"instagramProfile,omitempty"`
-	Metadata         *InboxConversationAdMetadata                                `json:"metadata,omitempty"`
-	AdAttribution    *ConversationAdAttribution                                  `json:"adAttribution,omitempty"`
+	Url                  NullableString                                              `json:"url,omitempty"`
+	InstagramProfile     *ListInboxConversations200ResponseDataInnerInstagramProfile `json:"instagramProfile,omitempty"`
+	Metadata             *InboxConversationAdMetadata                                `json:"metadata,omitempty"`
+	AdAttribution        *ConversationAdAttribution                                  `json:"adAttribution,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200ResponseDataInner ListInboxConversations200ResponseDataInner
 
 // NewListInboxConversations200ResponseDataInner instantiates a new ListInboxConversations200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -1004,7 +1007,56 @@ func (o ListInboxConversations200ResponseDataInner) ToMap() (map[string]interfac
 	if !IsNil(o.AdAttribution) {
 		toSerialize["adAttribution"] = o.AdAttribution
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200ResponseDataInner := _ListInboxConversations200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200ResponseDataInner(varListInboxConversations200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "participantPicture")
+		delete(additionalProperties, "participantVerifiedType")
+		delete(additionalProperties, "businessScopedUserId")
+		delete(additionalProperties, "whatsappUsername")
+		delete(additionalProperties, "lastMessage")
+		delete(additionalProperties, "updatedTime")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "unreadCount")
+		delete(additionalProperties, "threadControl")
+		delete(additionalProperties, "folder")
+		delete(additionalProperties, "isGroup")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "instagramProfile")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "adAttribution")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200ResponseDataInner struct {

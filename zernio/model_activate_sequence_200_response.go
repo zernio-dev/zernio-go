@@ -20,9 +20,12 @@ var _ MappedNullable = &ActivateSequence200Response{}
 
 // ActivateSequence200Response struct for ActivateSequence200Response
 type ActivateSequence200Response struct {
-	Success  *bool                                       `json:"success,omitempty"`
-	Sequence *RemediatePhoneNumber200ResponsePhoneNumber `json:"sequence,omitempty"`
+	Success              *bool                                       `json:"success,omitempty"`
+	Sequence             *RemediatePhoneNumber200ResponsePhoneNumber `json:"sequence,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ActivateSequence200Response ActivateSequence200Response
 
 // NewActivateSequence200Response instantiates a new ActivateSequence200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ActivateSequence200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Sequence) {
 		toSerialize["sequence"] = o.Sequence
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ActivateSequence200Response) UnmarshalJSON(data []byte) (err error) {
+	varActivateSequence200Response := _ActivateSequence200Response{}
+
+	err = json.Unmarshal(data, &varActivateSequence200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ActivateSequence200Response(varActivateSequence200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "sequence")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableActivateSequence200Response struct {

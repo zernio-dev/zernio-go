@@ -20,11 +20,14 @@ var _ MappedNullable = &GetDailyMetrics200ResponseDailyDataInner{}
 
 // GetDailyMetrics200ResponseDailyDataInner struct for GetDailyMetrics200ResponseDailyDataInner
 type GetDailyMetrics200ResponseDailyDataInner struct {
-	Date      *string                                          `json:"date,omitempty"`
-	PostCount *int32                                           `json:"postCount,omitempty"`
-	Platforms map[string]int32                                 `json:"platforms,omitempty"`
-	Metrics   *GetDailyMetrics200ResponseDailyDataInnerMetrics `json:"metrics,omitempty"`
+	Date                 *string                                          `json:"date,omitempty"`
+	PostCount            *int32                                           `json:"postCount,omitempty"`
+	Platforms            map[string]int32                                 `json:"platforms,omitempty"`
+	Metrics              *GetDailyMetrics200ResponseDailyDataInnerMetrics `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDailyMetrics200ResponseDailyDataInner GetDailyMetrics200ResponseDailyDataInner
 
 // NewGetDailyMetrics200ResponseDailyDataInner instantiates a new GetDailyMetrics200ResponseDailyDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetDailyMetrics200ResponseDailyDataInner) ToMap() (map[string]interface{
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDailyMetrics200ResponseDailyDataInner) UnmarshalJSON(data []byte) (err error) {
+	varGetDailyMetrics200ResponseDailyDataInner := _GetDailyMetrics200ResponseDailyDataInner{}
+
+	err = json.Unmarshal(data, &varGetDailyMetrics200ResponseDailyDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDailyMetrics200ResponseDailyDataInner(varGetDailyMetrics200ResponseDailyDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDailyMetrics200ResponseDailyDataInner struct {

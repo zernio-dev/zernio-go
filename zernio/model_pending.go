@@ -24,8 +24,11 @@ type Pending struct {
 	Status    *string    `json:"status,omitempty"`
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 	// Seconds until expiration
-	ExpiresIn *int32 `json:"expiresIn,omitempty"`
+	ExpiresIn            *int32 `json:"expiresIn,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Pending Pending
 
 // NewPending instantiates a new Pending object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o Pending) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExpiresIn) {
 		toSerialize["expiresIn"] = o.ExpiresIn
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Pending) UnmarshalJSON(data []byte) (err error) {
+	varPending := _Pending{}
+
+	err = json.Unmarshal(data, &varPending)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Pending(varPending)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "expiresIn")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePending struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,8 +32,9 @@ type AmazonSponsoredDisplayAdData struct {
 	// US: 0.02 to 1000 per click, 1 to 1000 per thousand viewable impressions (goal awareness).
 	DefaultBid *float32 `json:"defaultBid,omitempty"`
 	// Required for a new ad group. Each entry is one Amazon targeting clause, in Amazon's own shape:  - Contextual: `{ type: similarProduct }`, `{ type: asinSameAs, value: B0... }`, `{ type: asinCategorySameAs, value: \"12345\" }` with optional brand, price or rating refinements in the same expression, `{ type: contentCategorySameAs, value: \"amzn1.iab-content.325\" }`. - Audiences (tactic T00030 only): `{ type: views | purchases, value: [{ type: exactProduct | similarProduct | relatedProduct | asinCategorySameAs ... }, { type: lookback, value: \"30\" }] }`, or `{ type: audience, value: [{ type: audienceSameAs, value: \"<audience id>\" }] }` for in-market and lifestyle audiences.
-	Targets         []AmazonSponsoredDisplayAdDataAllOfTargets               `json:"targets,omitempty"`
-	NegativeTargets []AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets `json:"negativeTargets,omitempty"`
+	Targets              []AmazonSponsoredDisplayAdDataAllOfTargets               `json:"targets,omitempty"`
+	NegativeTargets      []AmazonSponsoredBrandsAdDataAllOfNegativeProductTargets `json:"negativeTargets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredDisplayAdData AmazonSponsoredDisplayAdData
@@ -337,6 +337,11 @@ func (o AmazonSponsoredDisplayAdData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NegativeTargets) {
 		toSerialize["negativeTargets"] = o.NegativeTargets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -364,15 +369,27 @@ func (o *AmazonSponsoredDisplayAdData) UnmarshalJSON(data []byte) (err error) {
 
 	varAmazonSponsoredDisplayAdData := _AmazonSponsoredDisplayAdData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredDisplayAdData)
+	err = json.Unmarshal(data, &varAmazonSponsoredDisplayAdData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredDisplayAdData(varAmazonSponsoredDisplayAdData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adProduct")
+		delete(additionalProperties, "tactic")
+		delete(additionalProperties, "portfolioId")
+		delete(additionalProperties, "asins")
+		delete(additionalProperties, "skus")
+		delete(additionalProperties, "defaultBid")
+		delete(additionalProperties, "targets")
+		delete(additionalProperties, "negativeTargets")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

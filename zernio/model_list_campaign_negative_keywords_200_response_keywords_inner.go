@@ -20,10 +20,13 @@ var _ MappedNullable = &ListCampaignNegativeKeywords200ResponseKeywordsInner{}
 
 // ListCampaignNegativeKeywords200ResponseKeywordsInner struct for ListCampaignNegativeKeywords200ResponseKeywordsInner
 type ListCampaignNegativeKeywords200ResponseKeywordsInner struct {
-	CriterionId *string `json:"criterionId,omitempty"`
-	Text        *string `json:"text,omitempty"`
-	MatchType   *string `json:"matchType,omitempty"`
+	CriterionId          *string `json:"criterionId,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	MatchType            *string `json:"matchType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCampaignNegativeKeywords200ResponseKeywordsInner ListCampaignNegativeKeywords200ResponseKeywordsInner
 
 // NewListCampaignNegativeKeywords200ResponseKeywordsInner instantiates a new ListCampaignNegativeKeywords200ResponseKeywordsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListCampaignNegativeKeywords200ResponseKeywordsInner) ToMap() (map[strin
 	if !IsNil(o.MatchType) {
 		toSerialize["matchType"] = o.MatchType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignNegativeKeywords200ResponseKeywordsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignNegativeKeywords200ResponseKeywordsInner := _ListCampaignNegativeKeywords200ResponseKeywordsInner{}
+
+	err = json.Unmarshal(data, &varListCampaignNegativeKeywords200ResponseKeywordsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignNegativeKeywords200ResponseKeywordsInner(varListCampaignNegativeKeywords200ResponseKeywordsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "criterionId")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "matchType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignNegativeKeywords200ResponseKeywordsInner struct {

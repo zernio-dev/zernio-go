@@ -20,11 +20,14 @@ var _ MappedNullable = &GetGoogleBusinessReview200Response{}
 
 // GetGoogleBusinessReview200Response struct for GetGoogleBusinessReview200Response
 type GetGoogleBusinessReview200Response struct {
-	Success    *bool                 `json:"success,omitempty"`
-	AccountId  *string               `json:"accountId,omitempty"`
-	LocationId *string               `json:"locationId,omitempty"`
-	Review     *GoogleBusinessReview `json:"review,omitempty"`
+	Success              *bool                 `json:"success,omitempty"`
+	AccountId            *string               `json:"accountId,omitempty"`
+	LocationId           *string               `json:"locationId,omitempty"`
+	Review               *GoogleBusinessReview `json:"review,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessReview200Response GetGoogleBusinessReview200Response
 
 // NewGetGoogleBusinessReview200Response instantiates a new GetGoogleBusinessReview200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetGoogleBusinessReview200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Review) {
 		toSerialize["review"] = o.Review
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessReview200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessReview200Response := _GetGoogleBusinessReview200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessReview200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessReview200Response(varGetGoogleBusinessReview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "review")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessReview200Response struct {

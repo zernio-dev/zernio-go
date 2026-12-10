@@ -20,15 +20,18 @@ var _ MappedNullable = &ValidateSubreddit200ResponseOneOfSubreddit{}
 
 // ValidateSubreddit200ResponseOneOfSubreddit struct for ValidateSubreddit200ResponseOneOfSubreddit
 type ValidateSubreddit200ResponseOneOfSubreddit struct {
-	Name        *string `json:"name,omitempty"`
-	Title       *string `json:"title,omitempty"`
-	Description *string `json:"description,omitempty"`
-	Subscribers *int32  `json:"subscribers,omitempty"`
-	IsNSFW      *bool   `json:"isNSFW,omitempty"`
-	Type        *string `json:"type,omitempty"`
-	AllowImages *bool   `json:"allowImages,omitempty"`
-	AllowVideos *bool   `json:"allowVideos,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Title                *string `json:"title,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	Subscribers          *int32  `json:"subscribers,omitempty"`
+	IsNSFW               *bool   `json:"isNSFW,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	AllowImages          *bool   `json:"allowImages,omitempty"`
+	AllowVideos          *bool   `json:"allowVideos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidateSubreddit200ResponseOneOfSubreddit ValidateSubreddit200ResponseOneOfSubreddit
 
 // NewValidateSubreddit200ResponseOneOfSubreddit instantiates a new ValidateSubreddit200ResponseOneOfSubreddit object
 // This constructor will assign default values to properties that have it defined,
@@ -337,7 +340,40 @@ func (o ValidateSubreddit200ResponseOneOfSubreddit) ToMap() (map[string]interfac
 	if !IsNil(o.AllowVideos) {
 		toSerialize["allowVideos"] = o.AllowVideos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidateSubreddit200ResponseOneOfSubreddit) UnmarshalJSON(data []byte) (err error) {
+	varValidateSubreddit200ResponseOneOfSubreddit := _ValidateSubreddit200ResponseOneOfSubreddit{}
+
+	err = json.Unmarshal(data, &varValidateSubreddit200ResponseOneOfSubreddit)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidateSubreddit200ResponseOneOfSubreddit(varValidateSubreddit200ResponseOneOfSubreddit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "subscribers")
+		delete(additionalProperties, "isNSFW")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "allowImages")
+		delete(additionalProperties, "allowVideos")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidateSubreddit200ResponseOneOfSubreddit struct {

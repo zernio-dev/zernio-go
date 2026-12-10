@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CommentAutomationFilter{}
 
 // CommentAutomationFilter struct for CommentAutomationFilter
 type CommentAutomationFilter struct {
-	Left  CommentAutomationFilterLeft  `json:"left"`
-	Op    string                       `json:"op"`
-	Right CommentAutomationFilterRight `json:"right"`
+	Left                 CommentAutomationFilterLeft  `json:"left"`
+	Op                   string                       `json:"op"`
+	Right                CommentAutomationFilterRight `json:"right"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationFilter CommentAutomationFilter
@@ -134,6 +134,11 @@ func (o CommentAutomationFilter) ToMap() (map[string]interface{}, error) {
 	toSerialize["left"] = o.Left
 	toSerialize["op"] = o.Op
 	toSerialize["right"] = o.Right
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *CommentAutomationFilter) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationFilter := _CommentAutomationFilter{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationFilter)
+	err = json.Unmarshal(data, &varCommentAutomationFilter)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationFilter(varCommentAutomationFilter)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "left")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "right")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

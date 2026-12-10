@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,7 +36,8 @@ type WebhookPayloadConversationControlChanged struct {
 	Control      WebhookPayloadConversationControlChangedControl `json:"control"`
 	ChangedAt    time.Time                                       `json:"changedAt"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadConversationControlChanged WebhookPayloadConversationControlChanged
@@ -356,6 +356,11 @@ func (o WebhookPayloadConversationControlChanged) ToMap() (map[string]interface{
 	toSerialize["control"] = o.Control
 	toSerialize["changedAt"] = o.ChangedAt
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -389,15 +394,29 @@ func (o *WebhookPayloadConversationControlChanged) UnmarshalJSON(data []byte) (e
 
 	varWebhookPayloadConversationControlChanged := _WebhookPayloadConversationControlChanged{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadConversationControlChanged)
+	err = json.Unmarshal(data, &varWebhookPayloadConversationControlChanged)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadConversationControlChanged(varWebhookPayloadConversationControlChanged)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "conversation")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "control")
+		delete(additionalProperties, "changedAt")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

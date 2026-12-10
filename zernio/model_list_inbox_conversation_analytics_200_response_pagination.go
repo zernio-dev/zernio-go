@@ -20,12 +20,15 @@ var _ MappedNullable = &ListInboxConversationAnalytics200ResponsePagination{}
 
 // ListInboxConversationAnalytics200ResponsePagination struct for ListInboxConversationAnalytics200ResponsePagination
 type ListInboxConversationAnalytics200ResponsePagination struct {
-	Page       *int32 `json:"page,omitempty"`
-	Limit      *int32 `json:"limit,omitempty"`
-	Total      *int32 `json:"total,omitempty"`
-	TotalPages *int32 `json:"totalPages,omitempty"`
-	HasMore    *bool  `json:"hasMore,omitempty"`
+	Page                 *int32 `json:"page,omitempty"`
+	Limit                *int32 `json:"limit,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	TotalPages           *int32 `json:"totalPages,omitempty"`
+	HasMore              *bool  `json:"hasMore,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversationAnalytics200ResponsePagination ListInboxConversationAnalytics200ResponsePagination
 
 // NewListInboxConversationAnalytics200ResponsePagination instantiates a new ListInboxConversationAnalytics200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o ListInboxConversationAnalytics200ResponsePagination) ToMap() (map[string
 	if !IsNil(o.HasMore) {
 		toSerialize["hasMore"] = o.HasMore
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversationAnalytics200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversationAnalytics200ResponsePagination := _ListInboxConversationAnalytics200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varListInboxConversationAnalytics200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversationAnalytics200ResponsePagination(varListInboxConversationAnalytics200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "totalPages")
+		delete(additionalProperties, "hasMore")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversationAnalytics200ResponsePagination struct {

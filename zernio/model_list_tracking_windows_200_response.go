@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListTrackingWindows200Response{}
 
 // ListTrackingWindows200Response struct for ListTrackingWindows200Response
 type ListTrackingWindows200Response struct {
-	Windows []TrackingWindow `json:"windows"`
+	Windows              []TrackingWindow `json:"windows"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingWindows200Response ListTrackingWindows200Response
@@ -80,6 +80,11 @@ func (o ListTrackingWindows200Response) MarshalJSON() ([]byte, error) {
 func (o ListTrackingWindows200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["windows"] = o.Windows
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListTrackingWindows200Response) UnmarshalJSON(data []byte) (err error) 
 
 	varListTrackingWindows200Response := _ListTrackingWindows200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingWindows200Response)
+	err = json.Unmarshal(data, &varListTrackingWindows200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingWindows200Response(varListTrackingWindows200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "windows")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

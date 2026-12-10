@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type PostRetryPlatformResult struct {
 	// Who caused the failure (`user`, `platform` or `system`), or null.
 	ErrorSource NullableString `json:"errorSource"`
 	// Error code returned by the platform, when it sent one.
-	PlatformErrorCode NullableInt32 `json:"platformErrorCode"`
+	PlatformErrorCode    NullableInt32 `json:"platformErrorCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostRetryPlatformResult PostRetryPlatformResult
@@ -285,6 +285,11 @@ func (o PostRetryPlatformResult) ToMap() (map[string]interface{}, error) {
 	toSerialize["errorCategory"] = o.ErrorCategory.Get()
 	toSerialize["errorSource"] = o.ErrorSource.Get()
 	toSerialize["platformErrorCode"] = o.PlatformErrorCode.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -319,15 +324,27 @@ func (o *PostRetryPlatformResult) UnmarshalJSON(data []byte) (err error) {
 
 	varPostRetryPlatformResult := _PostRetryPlatformResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostRetryPlatformResult)
+	err = json.Unmarshal(data, &varPostRetryPlatformResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostRetryPlatformResult(varPostRetryPlatformResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "retried")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorCategory")
+		delete(additionalProperties, "errorSource")
+		delete(additionalProperties, "platformErrorCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

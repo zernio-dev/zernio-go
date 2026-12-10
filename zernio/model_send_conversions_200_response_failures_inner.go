@@ -31,8 +31,11 @@ type SendConversions200ResponseFailuresInner struct {
 	// Google Ads and Campaign Manager 360 only, when Google refused the request. Absent for other platforms.  - `event`: Google named this event, and `message` is its own violation. - `batch`: the refusal is about the whole request (destination, account, an outage) and is copied to every event of it. - `batch_rejected`: Google did not name this event, but its resend without the named events failed too. `message` is that resend's error.
 	Scope *string `json:"scope,omitempty"`
 	// Meta only. Meta's own error for the rejected chunk, with credentials redacted: `message`, `type`, `code`, `error_subcode`, `error_user_title`, `error_user_msg` and `fbtrace_id` when Meta sends them. `message` above already ends with `error_user_msg`. Absent when Meta returned no error body.
-	PlatformError map[string]interface{} `json:"platformError,omitempty"`
+	PlatformError        map[string]interface{} `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendConversions200ResponseFailuresInner SendConversions200ResponseFailuresInner
 
 // NewSendConversions200ResponseFailuresInner instantiates a new SendConversions200ResponseFailuresInner object
 // This constructor will assign default values to properties that have it defined,
@@ -306,7 +309,39 @@ func (o SendConversions200ResponseFailuresInner) ToMap() (map[string]interface{}
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendConversions200ResponseFailuresInner) UnmarshalJSON(data []byte) (err error) {
+	varSendConversions200ResponseFailuresInner := _SendConversions200ResponseFailuresInner{}
+
+	err = json.Unmarshal(data, &varSendConversions200ResponseFailuresInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendConversions200ResponseFailuresInner(varSendConversions200ResponseFailuresInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventIndex")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendConversions200ResponseFailuresInner struct {

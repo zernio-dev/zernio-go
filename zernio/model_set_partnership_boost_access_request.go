@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SetPartnershipBoostAccessRequest struct {
 	MediaId       string `json:"mediaId"`
 	BrandUsername string `json:"brandUsername"`
 	// True lets the brand boost the post, false withdraws it.
-	Allowed bool `json:"allowed"`
+	Allowed              bool `json:"allowed"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetPartnershipBoostAccessRequest SetPartnershipBoostAccessRequest
@@ -163,6 +163,11 @@ func (o SetPartnershipBoostAccessRequest) ToMap() (map[string]interface{}, error
 	toSerialize["mediaId"] = o.MediaId
 	toSerialize["brandUsername"] = o.BrandUsername
 	toSerialize["allowed"] = o.Allowed
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *SetPartnershipBoostAccessRequest) UnmarshalJSON(data []byte) (err error
 
 	varSetPartnershipBoostAccessRequest := _SetPartnershipBoostAccessRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetPartnershipBoostAccessRequest)
+	err = json.Unmarshal(data, &varSetPartnershipBoostAccessRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetPartnershipBoostAccessRequest(varSetPartnershipBoostAccessRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "brandUsername")
+		delete(additionalProperties, "allowed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

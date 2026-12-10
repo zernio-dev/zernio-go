@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,8 +25,9 @@ type PrefillManagedAdsEnrollment200ResponsePrefillWebsite struct {
 	// The site builder, e.g. Shopify.
 	Platform NullableString `json:"platform"`
 	// The public address an admin URL names.
-	SuggestedWebsite NullableString `json:"suggestedWebsite"`
-	Industry         NullableString `json:"industry"`
+	SuggestedWebsite     NullableString `json:"suggestedWebsite"`
+	Industry             NullableString `json:"industry"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PrefillManagedAdsEnrollment200ResponsePrefillWebsite PrefillManagedAdsEnrollment200ResponsePrefillWebsite
@@ -169,6 +169,11 @@ func (o PrefillManagedAdsEnrollment200ResponsePrefillWebsite) ToMap() (map[strin
 	toSerialize["platform"] = o.Platform.Get()
 	toSerialize["suggestedWebsite"] = o.SuggestedWebsite.Get()
 	toSerialize["industry"] = o.Industry.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *PrefillManagedAdsEnrollment200ResponsePrefillWebsite) UnmarshalJSON(dat
 
 	varPrefillManagedAdsEnrollment200ResponsePrefillWebsite := _PrefillManagedAdsEnrollment200ResponsePrefillWebsite{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPrefillManagedAdsEnrollment200ResponsePrefillWebsite)
+	err = json.Unmarshal(data, &varPrefillManagedAdsEnrollment200ResponsePrefillWebsite)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PrefillManagedAdsEnrollment200ResponsePrefillWebsite(varPrefillManagedAdsEnrollment200ResponsePrefillWebsite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "verdict")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "suggestedWebsite")
+		delete(additionalProperties, "industry")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -22,8 +22,11 @@ var _ MappedNullable = &DeleteSipTrunk200Response{}
 type DeleteSipTrunk200Response struct {
 	Deleted *bool `json:"deleted,omitempty"`
 	// Numbers (E.164) that were attached to the trunk and are now detached.
-	DetachedNumbers []string `json:"detachedNumbers,omitempty"`
+	DetachedNumbers      []string `json:"detachedNumbers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteSipTrunk200Response DeleteSipTrunk200Response
 
 // NewDeleteSipTrunk200Response instantiates a new DeleteSipTrunk200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DeleteSipTrunk200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DetachedNumbers) {
 		toSerialize["detachedNumbers"] = o.DetachedNumbers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteSipTrunk200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteSipTrunk200Response := _DeleteSipTrunk200Response{}
+
+	err = json.Unmarshal(data, &varDeleteSipTrunk200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteSipTrunk200Response(varDeleteSipTrunk200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "detachedNumbers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteSipTrunk200Response struct {

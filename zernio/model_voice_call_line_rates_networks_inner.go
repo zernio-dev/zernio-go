@@ -24,8 +24,11 @@ type VoiceCallLineRatesNetworksInner struct {
 	Name         *string  `json:"name,omitempty"`
 	PerMinuteUsd *float32 `json:"perMinuteUsd,omitempty"`
 	// Trunk calls only. True when the trunk's cap refuses calls to this network.
-	AboveRateCap *bool `json:"aboveRateCap,omitempty"`
+	AboveRateCap         *bool `json:"aboveRateCap,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VoiceCallLineRatesNetworksInner VoiceCallLineRatesNetworksInner
 
 // NewVoiceCallLineRatesNetworksInner instantiates a new VoiceCallLineRatesNetworksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o VoiceCallLineRatesNetworksInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.AboveRateCap) {
 		toSerialize["aboveRateCap"] = o.AboveRateCap
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VoiceCallLineRatesNetworksInner) UnmarshalJSON(data []byte) (err error) {
+	varVoiceCallLineRatesNetworksInner := _VoiceCallLineRatesNetworksInner{}
+
+	err = json.Unmarshal(data, &varVoiceCallLineRatesNetworksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VoiceCallLineRatesNetworksInner(varVoiceCallLineRatesNetworksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "perMinuteUsd")
+		delete(additionalProperties, "aboveRateCap")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVoiceCallLineRatesNetworksInner struct {

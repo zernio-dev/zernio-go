@@ -33,8 +33,11 @@ type ExternalPostSummaryAnalytics struct {
 	// Percentage, rounded to 2 decimals. Same definition as PostAnalytics.engagementRate: (likes + comments + shares + saves) / (impressions or reach or views) * 100, where the denominator is the first of the three that is non-zero. Clicks and follows are never counted.
 	EngagementRate *float32 `json:"engagementRate,omitempty"`
 	// When these metrics were last refreshed
-	LastUpdated *time.Time `json:"lastUpdated,omitempty"`
+	LastUpdated          *time.Time `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ExternalPostSummaryAnalytics ExternalPostSummaryAnalytics
 
 // NewExternalPostSummaryAnalytics instantiates a new ExternalPostSummaryAnalytics object
 // This constructor will assign default values to properties that have it defined,
@@ -448,7 +451,43 @@ func (o ExternalPostSummaryAnalytics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ExternalPostSummaryAnalytics) UnmarshalJSON(data []byte) (err error) {
+	varExternalPostSummaryAnalytics := _ExternalPostSummaryAnalytics{}
+
+	err = json.Unmarshal(data, &varExternalPostSummaryAnalytics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ExternalPostSummaryAnalytics(varExternalPostSummaryAnalytics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "sends")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "engagementRate")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableExternalPostSummaryAnalytics struct {

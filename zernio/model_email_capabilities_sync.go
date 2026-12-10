@@ -20,9 +20,12 @@ var _ MappedNullable = &EmailCapabilitiesSync{}
 
 // EmailCapabilitiesSync struct for EmailCapabilitiesSync
 type EmailCapabilitiesSync struct {
-	Mode                *string `json:"mode,omitempty"`
-	TypicalDelaySeconds *int32  `json:"typicalDelaySeconds,omitempty"`
+	Mode                 *string `json:"mode,omitempty"`
+	TypicalDelaySeconds  *int32  `json:"typicalDelaySeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesSync EmailCapabilitiesSync
 
 // NewEmailCapabilitiesSync instantiates a new EmailCapabilitiesSync object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o EmailCapabilitiesSync) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TypicalDelaySeconds) {
 		toSerialize["typicalDelaySeconds"] = o.TypicalDelaySeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesSync) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesSync := _EmailCapabilitiesSync{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesSync)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesSync(varEmailCapabilitiesSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "typicalDelaySeconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesSync struct {

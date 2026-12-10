@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &SubmitPhoneNumberKycRequestDocumentsInnerOneOf{}
 
 // SubmitPhoneNumberKycRequestDocumentsInnerOneOf struct for SubmitPhoneNumberKycRequestDocumentsInnerOneOf
 type SubmitPhoneNumberKycRequestDocumentsInnerOneOf struct {
-	RequirementId string `json:"requirementId"`
-	Filename      string `json:"filename"`
-	Base64        string `json:"base64"`
+	RequirementId        string `json:"requirementId"`
+	Filename             string `json:"filename"`
+	Base64               string `json:"base64"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitPhoneNumberKycRequestDocumentsInnerOneOf SubmitPhoneNumberKycRequestDocumentsInnerOneOf
@@ -134,6 +134,11 @@ func (o SubmitPhoneNumberKycRequestDocumentsInnerOneOf) ToMap() (map[string]inte
 	toSerialize["requirementId"] = o.RequirementId
 	toSerialize["filename"] = o.Filename
 	toSerialize["base64"] = o.Base64
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *SubmitPhoneNumberKycRequestDocumentsInnerOneOf) UnmarshalJSON(data []by
 
 	varSubmitPhoneNumberKycRequestDocumentsInnerOneOf := _SubmitPhoneNumberKycRequestDocumentsInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitPhoneNumberKycRequestDocumentsInnerOneOf)
+	err = json.Unmarshal(data, &varSubmitPhoneNumberKycRequestDocumentsInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitPhoneNumberKycRequestDocumentsInnerOneOf(varSubmitPhoneNumberKycRequestDocumentsInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "base64")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

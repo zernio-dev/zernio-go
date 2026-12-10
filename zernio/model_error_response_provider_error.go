@@ -20,9 +20,12 @@ var _ MappedNullable = &ErrorResponseProviderError{}
 
 // ErrorResponseProviderError Email API: the provider's own error code and message, for support and logs. Branch on `code`, not on this.
 type ErrorResponseProviderError struct {
-	Code    NullableString `json:"code,omitempty"`
-	Message NullableString `json:"message,omitempty"`
+	Code                 NullableString `json:"code,omitempty"`
+	Message              NullableString `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ErrorResponseProviderError ErrorResponseProviderError
 
 // NewErrorResponseProviderError instantiates a new ErrorResponseProviderError object
 // This constructor will assign default values to properties that have it defined,
@@ -143,7 +146,34 @@ func (o ErrorResponseProviderError) ToMap() (map[string]interface{}, error) {
 	if o.Message.IsSet() {
 		toSerialize["message"] = o.Message.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ErrorResponseProviderError) UnmarshalJSON(data []byte) (err error) {
+	varErrorResponseProviderError := _ErrorResponseProviderError{}
+
+	err = json.Unmarshal(data, &varErrorResponseProviderError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ErrorResponseProviderError(varErrorResponseProviderError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableErrorResponseProviderError struct {

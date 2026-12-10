@@ -24,8 +24,11 @@ type ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner stru
 	Label *string `json:"label,omitempty"`
 	Value *string `json:"value,omitempty"`
 	// Present when the correction is a Spanish regional street-name form (e.g. 'Artazagane Kalea 5' for 'Calle Artazagane 5') that the carrier validates, rather than the carrier's own correction. Show it for the customer to confirm, never apply it automatically.
-	Source *string `json:"source,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner
 
 // NewValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner instantiates a new ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner) 
 	if !IsNil(o.Source) {
 		toSerialize["source"] = o.Source
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner) UnmarshalJSON(data []byte) (err error) {
+	varValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner := _ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner{}
+
+	err = json.Unmarshal(data, &varValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner(varValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePhoneNumberKycAddress400ResponseDetailsAddressSuggestionsInner struct {

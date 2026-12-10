@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,7 +37,8 @@ type GoogleAdLabelAssignments struct {
 	// Google ad group ad ids, {adGroupId}~{adId}
 	AdIds []string `json:"adIds,omitempty"`
 	// Google keyword criterion ids, {adGroupId}~{criterionId}
-	KeywordIds []string `json:"keywordIds,omitempty"`
+	KeywordIds           []string `json:"keywordIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAdLabelAssignments GoogleAdLabelAssignments
@@ -344,6 +344,11 @@ func (o GoogleAdLabelAssignments) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.KeywordIds) {
 		toSerialize["keywordIds"] = o.KeywordIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -371,15 +376,27 @@ func (o *GoogleAdLabelAssignments) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleAdLabelAssignments := _GoogleAdLabelAssignments{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAdLabelAssignments)
+	err = json.Unmarshal(data, &varGoogleAdLabelAssignments)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAdLabelAssignments(varGoogleAdLabelAssignments)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "campaignIds")
+		delete(additionalProperties, "adSetIds")
+		delete(additionalProperties, "adIds")
+		delete(additionalProperties, "keywordIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,8 +21,11 @@ var _ MappedNullable = &InstagramPlatformDataTrialParams{}
 // InstagramPlatformDataTrialParams Trial Reels configuration. Trial reels are shared to non-followers first and can later be graduated to regular reels manually or automatically based on performance. Only applies to Reels.
 type InstagramPlatformDataTrialParams struct {
 	// MANUAL (graduate from Instagram app) or SS_PERFORMANCE (auto-graduate if performs well with non-followers)
-	GraduationStrategy *string `json:"graduationStrategy,omitempty"`
+	GraduationStrategy   *string `json:"graduationStrategy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InstagramPlatformDataTrialParams InstagramPlatformDataTrialParams
 
 // NewInstagramPlatformDataTrialParams instantiates a new InstagramPlatformDataTrialParams object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o InstagramPlatformDataTrialParams) ToMap() (map[string]interface{}, error
 	if !IsNil(o.GraduationStrategy) {
 		toSerialize["graduationStrategy"] = o.GraduationStrategy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramPlatformDataTrialParams) UnmarshalJSON(data []byte) (err error) {
+	varInstagramPlatformDataTrialParams := _InstagramPlatformDataTrialParams{}
+
+	err = json.Unmarshal(data, &varInstagramPlatformDataTrialParams)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramPlatformDataTrialParams(varInstagramPlatformDataTrialParams)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "graduationStrategy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramPlatformDataTrialParams struct {

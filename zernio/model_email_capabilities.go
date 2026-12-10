@@ -20,17 +20,20 @@ var _ MappedNullable = &EmailCapabilities{}
 
 // EmailCapabilities On Google, Microsoft and IMAP accounts with email access: what this mailbox provider can do, so you can branch before calling.
 type EmailCapabilities struct {
-	Sync          *EmailCapabilitiesSync          `json:"sync,omitempty"`
-	SentItems     *EmailCapabilitiesSync          `json:"sentItems,omitempty"`
-	Drafts        *EmailCapabilitiesDrafts        `json:"drafts,omitempty"`
-	Forward       *EmailCapabilitiesForward       `json:"forward,omitempty"`
-	SendAs        *EmailCapabilitiesSendAs        `json:"sendAs,omitempty"`
-	Signatures    *EmailCapabilitiesSignatures    `json:"signatures,omitempty"`
-	Labels        *EmailCapabilitiesLabels        `json:"labels,omitempty"`
-	Bounces       *EmailCapabilitiesBounces       `json:"bounces,omitempty"`
-	ScheduledSend *EmailCapabilitiesScheduledSend `json:"scheduledSend,omitempty"`
-	Tracking      *bool                           `json:"tracking,omitempty"`
+	Sync                 *EmailCapabilitiesSync          `json:"sync,omitempty"`
+	SentItems            *EmailCapabilitiesSync          `json:"sentItems,omitempty"`
+	Drafts               *EmailCapabilitiesDrafts        `json:"drafts,omitempty"`
+	Forward              *EmailCapabilitiesForward       `json:"forward,omitempty"`
+	SendAs               *EmailCapabilitiesSendAs        `json:"sendAs,omitempty"`
+	Signatures           *EmailCapabilitiesSignatures    `json:"signatures,omitempty"`
+	Labels               *EmailCapabilitiesLabels        `json:"labels,omitempty"`
+	Bounces              *EmailCapabilitiesBounces       `json:"bounces,omitempty"`
+	ScheduledSend        *EmailCapabilitiesScheduledSend `json:"scheduledSend,omitempty"`
+	Tracking             *bool                           `json:"tracking,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilities EmailCapabilities
 
 // NewEmailCapabilities instantiates a new EmailCapabilities object
 // This constructor will assign default values to properties that have it defined,
@@ -409,7 +412,42 @@ func (o EmailCapabilities) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Tracking) {
 		toSerialize["tracking"] = o.Tracking
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilities) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilities := _EmailCapabilities{}
+
+	err = json.Unmarshal(data, &varEmailCapabilities)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilities(varEmailCapabilities)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sync")
+		delete(additionalProperties, "sentItems")
+		delete(additionalProperties, "drafts")
+		delete(additionalProperties, "forward")
+		delete(additionalProperties, "sendAs")
+		delete(additionalProperties, "signatures")
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "bounces")
+		delete(additionalProperties, "scheduledSend")
+		delete(additionalProperties, "tracking")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilities struct {

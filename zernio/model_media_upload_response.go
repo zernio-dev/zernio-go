@@ -20,8 +20,11 @@ var _ MappedNullable = &MediaUploadResponse{}
 
 // MediaUploadResponse struct for MediaUploadResponse
 type MediaUploadResponse struct {
-	Files []UploadedFile `json:"files,omitempty"`
+	Files                []UploadedFile `json:"files,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MediaUploadResponse MediaUploadResponse
 
 // NewMediaUploadResponse instantiates a new MediaUploadResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o MediaUploadResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Files) {
 		toSerialize["files"] = o.Files
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MediaUploadResponse) UnmarshalJSON(data []byte) (err error) {
+	varMediaUploadResponse := _MediaUploadResponse{}
+
+	err = json.Unmarshal(data, &varMediaUploadResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MediaUploadResponse(varMediaUploadResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "files")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMediaUploadResponse struct {

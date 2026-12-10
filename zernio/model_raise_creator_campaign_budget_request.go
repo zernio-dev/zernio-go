@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &RaiseCreatorCampaignBudgetRequest{}
 // RaiseCreatorCampaignBudgetRequest struct for RaiseCreatorCampaignBudgetRequest
 type RaiseCreatorCampaignBudgetRequest struct {
 	// The new total budget in cents.
-	BudgetCents int32 `json:"budgetCents"`
+	BudgetCents          int32 `json:"budgetCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RaiseCreatorCampaignBudgetRequest RaiseCreatorCampaignBudgetRequest
@@ -81,6 +81,11 @@ func (o RaiseCreatorCampaignBudgetRequest) MarshalJSON() ([]byte, error) {
 func (o RaiseCreatorCampaignBudgetRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["budgetCents"] = o.BudgetCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *RaiseCreatorCampaignBudgetRequest) UnmarshalJSON(data []byte) (err erro
 
 	varRaiseCreatorCampaignBudgetRequest := _RaiseCreatorCampaignBudgetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRaiseCreatorCampaignBudgetRequest)
+	err = json.Unmarshal(data, &varRaiseCreatorCampaignBudgetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RaiseCreatorCampaignBudgetRequest(varRaiseCreatorCampaignBudgetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "budgetCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

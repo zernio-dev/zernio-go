@@ -21,9 +21,12 @@ var _ MappedNullable = &ImessageAudienceContactOptIn{}
 
 // ImessageAudienceContactOptIn Present when the thread was opened through a tracked opt-in link
 type ImessageAudienceContactOptIn struct {
-	At         *time.Time             `json:"at,omitempty"`
-	Parameters map[string]interface{} `json:"parameters,omitempty"`
+	At                   *time.Time             `json:"at,omitempty"`
+	Parameters           map[string]interface{} `json:"parameters,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImessageAudienceContactOptIn ImessageAudienceContactOptIn
 
 // NewImessageAudienceContactOptIn instantiates a new ImessageAudienceContactOptIn object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ImessageAudienceContactOptIn) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Parameters) {
 		toSerialize["parameters"] = o.Parameters
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImessageAudienceContactOptIn) UnmarshalJSON(data []byte) (err error) {
+	varImessageAudienceContactOptIn := _ImessageAudienceContactOptIn{}
+
+	err = json.Unmarshal(data, &varImessageAudienceContactOptIn)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImessageAudienceContactOptIn(varImessageAudienceContactOptIn)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "at")
+		delete(additionalProperties, "parameters")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImessageAudienceContactOptIn struct {

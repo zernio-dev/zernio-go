@@ -29,8 +29,11 @@ type GetAdAccountHierarchy200Response struct {
 	// When this data was fetched from Google. Null on a live read.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's quota was exhausted and this is the last successful fetch.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHierarchy200Response GetAdAccountHierarchy200Response
 
 // NewGetAdAccountHierarchy200Response instantiates a new GetAdAccountHierarchy200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -315,7 +318,39 @@ func (o GetAdAccountHierarchy200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHierarchy200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHierarchy200Response := _GetAdAccountHierarchy200Response{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHierarchy200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHierarchy200Response(varGetAdAccountHierarchy200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "roots")
+		delete(additionalProperties, "directCustomers")
+		delete(additionalProperties, "unavailable")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHierarchy200Response struct {

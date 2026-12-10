@@ -141,289 +141,100 @@ func YouTubePlatformDataAsCreatePostRequestPlatformsInnerPlatformSpecificData(v 
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreatePostRequestPlatformsInnerPlatformSpecificData) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into BlueskyPlatformData
-	err = newStrictDecoder(data).Decode(&dst.BlueskyPlatformData)
-	if err == nil {
-		jsonBlueskyPlatformData, _ := json.Marshal(dst.BlueskyPlatformData)
-		if string(jsonBlueskyPlatformData) == "{}" { // empty struct
-			dst.BlueskyPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.BlueskyPlatformData); err != nil {
-				dst.BlueskyPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.BlueskyPlatformData, validator.Validate),
+		fitVariant(data, &dst.DiscordPlatformData, validator.Validate),
+		fitVariant(data, &dst.FacebookPlatformData, validator.Validate),
+		fitVariant(data, &dst.GoogleBusinessPlatformData, validator.Validate),
+		fitVariant(data, &dst.InstagramPlatformData, validator.Validate),
+		fitVariant(data, &dst.LinkedInPlatformData, validator.Validate),
+		fitVariant(data, &dst.PinterestPlatformData, validator.Validate),
+		fitVariant(data, &dst.RedditPlatformData, validator.Validate),
+		fitVariant(data, &dst.SlackPlatformData, validator.Validate),
+		fitVariant(data, &dst.SnapchatPlatformData, validator.Validate),
+		fitVariant(data, &dst.TelegramPlatformData, validator.Validate),
+		fitVariant(data, &dst.ThreadsPlatformData, validator.Validate),
+		fitVariant(data, &dst.TikTokPlatformData, validator.Validate),
+		fitVariant(data, &dst.TwitterPlatformData, validator.Validate),
+		fitVariant(data, &dst.YouTubePlatformData, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.BlueskyPlatformData = nil
 	}
-
-	// try to unmarshal data into DiscordPlatformData
-	err = newStrictDecoder(data).Decode(&dst.DiscordPlatformData)
-	if err == nil {
-		jsonDiscordPlatformData, _ := json.Marshal(dst.DiscordPlatformData)
-		if string(jsonDiscordPlatformData) == "{}" { // empty struct
-			dst.DiscordPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.DiscordPlatformData); err != nil {
-				dst.DiscordPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.DiscordPlatformData = nil
 	}
-
-	// try to unmarshal data into FacebookPlatformData
-	err = newStrictDecoder(data).Decode(&dst.FacebookPlatformData)
-	if err == nil {
-		jsonFacebookPlatformData, _ := json.Marshal(dst.FacebookPlatformData)
-		if string(jsonFacebookPlatformData) == "{}" { // empty struct
-			dst.FacebookPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.FacebookPlatformData); err != nil {
-				dst.FacebookPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.FacebookPlatformData = nil
 	}
-
-	// try to unmarshal data into GoogleBusinessPlatformData
-	err = newStrictDecoder(data).Decode(&dst.GoogleBusinessPlatformData)
-	if err == nil {
-		jsonGoogleBusinessPlatformData, _ := json.Marshal(dst.GoogleBusinessPlatformData)
-		if string(jsonGoogleBusinessPlatformData) == "{}" { // empty struct
-			dst.GoogleBusinessPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.GoogleBusinessPlatformData); err != nil {
-				dst.GoogleBusinessPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.GoogleBusinessPlatformData = nil
 	}
-
-	// try to unmarshal data into InstagramPlatformData
-	err = newStrictDecoder(data).Decode(&dst.InstagramPlatformData)
-	if err == nil {
-		jsonInstagramPlatformData, _ := json.Marshal(dst.InstagramPlatformData)
-		if string(jsonInstagramPlatformData) == "{}" { // empty struct
-			dst.InstagramPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.InstagramPlatformData); err != nil {
-				dst.InstagramPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.InstagramPlatformData = nil
 	}
-
-	// try to unmarshal data into LinkedInPlatformData
-	err = newStrictDecoder(data).Decode(&dst.LinkedInPlatformData)
-	if err == nil {
-		jsonLinkedInPlatformData, _ := json.Marshal(dst.LinkedInPlatformData)
-		if string(jsonLinkedInPlatformData) == "{}" { // empty struct
-			dst.LinkedInPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.LinkedInPlatformData); err != nil {
-				dst.LinkedInPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.LinkedInPlatformData = nil
 	}
-
-	// try to unmarshal data into PinterestPlatformData
-	err = newStrictDecoder(data).Decode(&dst.PinterestPlatformData)
-	if err == nil {
-		jsonPinterestPlatformData, _ := json.Marshal(dst.PinterestPlatformData)
-		if string(jsonPinterestPlatformData) == "{}" { // empty struct
-			dst.PinterestPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.PinterestPlatformData); err != nil {
-				dst.PinterestPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.PinterestPlatformData = nil
 	}
-
-	// try to unmarshal data into RedditPlatformData
-	err = newStrictDecoder(data).Decode(&dst.RedditPlatformData)
-	if err == nil {
-		jsonRedditPlatformData, _ := json.Marshal(dst.RedditPlatformData)
-		if string(jsonRedditPlatformData) == "{}" { // empty struct
-			dst.RedditPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.RedditPlatformData); err != nil {
-				dst.RedditPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.RedditPlatformData = nil
 	}
-
-	// try to unmarshal data into SlackPlatformData
-	err = newStrictDecoder(data).Decode(&dst.SlackPlatformData)
-	if err == nil {
-		jsonSlackPlatformData, _ := json.Marshal(dst.SlackPlatformData)
-		if string(jsonSlackPlatformData) == "{}" { // empty struct
-			dst.SlackPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.SlackPlatformData); err != nil {
-				dst.SlackPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SlackPlatformData = nil
 	}
-
-	// try to unmarshal data into SnapchatPlatformData
-	err = newStrictDecoder(data).Decode(&dst.SnapchatPlatformData)
-	if err == nil {
-		jsonSnapchatPlatformData, _ := json.Marshal(dst.SnapchatPlatformData)
-		if string(jsonSnapchatPlatformData) == "{}" { // empty struct
-			dst.SnapchatPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.SnapchatPlatformData); err != nil {
-				dst.SnapchatPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SnapchatPlatformData = nil
 	}
-
-	// try to unmarshal data into TelegramPlatformData
-	err = newStrictDecoder(data).Decode(&dst.TelegramPlatformData)
-	if err == nil {
-		jsonTelegramPlatformData, _ := json.Marshal(dst.TelegramPlatformData)
-		if string(jsonTelegramPlatformData) == "{}" { // empty struct
-			dst.TelegramPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.TelegramPlatformData); err != nil {
-				dst.TelegramPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.TelegramPlatformData = nil
 	}
-
-	// try to unmarshal data into ThreadsPlatformData
-	err = newStrictDecoder(data).Decode(&dst.ThreadsPlatformData)
-	if err == nil {
-		jsonThreadsPlatformData, _ := json.Marshal(dst.ThreadsPlatformData)
-		if string(jsonThreadsPlatformData) == "{}" { // empty struct
-			dst.ThreadsPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.ThreadsPlatformData); err != nil {
-				dst.ThreadsPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.ThreadsPlatformData = nil
 	}
-
-	// try to unmarshal data into TikTokPlatformData
-	err = newStrictDecoder(data).Decode(&dst.TikTokPlatformData)
-	if err == nil {
-		jsonTikTokPlatformData, _ := json.Marshal(dst.TikTokPlatformData)
-		if string(jsonTikTokPlatformData) == "{}" { // empty struct
-			dst.TikTokPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.TikTokPlatformData); err != nil {
-				dst.TikTokPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.TikTokPlatformData = nil
 	}
-
-	// try to unmarshal data into TwitterPlatformData
-	err = newStrictDecoder(data).Decode(&dst.TwitterPlatformData)
-	if err == nil {
-		jsonTwitterPlatformData, _ := json.Marshal(dst.TwitterPlatformData)
-		if string(jsonTwitterPlatformData) == "{}" { // empty struct
-			dst.TwitterPlatformData = nil
-		} else {
-			if err = validator.Validate(dst.TwitterPlatformData); err != nil {
-				dst.TwitterPlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.TwitterPlatformData = nil
 	}
-
-	// try to unmarshal data into YouTubePlatformData
-	err = newStrictDecoder(data).Decode(&dst.YouTubePlatformData)
-	if err == nil {
-		jsonYouTubePlatformData, _ := json.Marshal(dst.YouTubePlatformData)
-		if string(jsonYouTubePlatformData) == "{}" { // empty struct
-			dst.YouTubePlatformData = nil
-		} else {
-			if err = validator.Validate(dst.YouTubePlatformData); err != nil {
-				dst.YouTubePlatformData = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.YouTubePlatformData = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.BlueskyPlatformData = nil
-		dst.DiscordPlatformData = nil
-		dst.FacebookPlatformData = nil
-		dst.GoogleBusinessPlatformData = nil
-		dst.InstagramPlatformData = nil
-		dst.LinkedInPlatformData = nil
-		dst.PinterestPlatformData = nil
-		dst.RedditPlatformData = nil
-		dst.SlackPlatformData = nil
-		dst.SnapchatPlatformData = nil
-		dst.TelegramPlatformData = nil
-		dst.ThreadsPlatformData = nil
-		dst.TikTokPlatformData = nil
-		dst.TwitterPlatformData = nil
-		dst.YouTubePlatformData = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreatePostRequestPlatformsInnerPlatformSpecificData)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreatePostRequestPlatformsInnerPlatformSpecificData)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

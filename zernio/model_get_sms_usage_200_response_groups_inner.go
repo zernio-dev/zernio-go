@@ -25,11 +25,14 @@ type GetSmsUsage200ResponseGroupsInner struct {
 	// With `groupBy=profile` only: the profile id (same as `key`).
 	ProfileId *string `json:"profileId,omitempty"`
 	// With `groupBy=profile` only: the externalId set on the profile, null when it has none.
-	ExternalId NullableString `json:"externalId,omitempty"`
-	Sent       *int32         `json:"sent,omitempty"`
-	Received   *int32         `json:"received,omitempty"`
-	Total      *int32         `json:"total,omitempty"`
+	ExternalId           NullableString `json:"externalId,omitempty"`
+	Sent                 *int32         `json:"sent,omitempty"`
+	Received             *int32         `json:"received,omitempty"`
+	Total                *int32         `json:"total,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSmsUsage200ResponseGroupsInner GetSmsUsage200ResponseGroupsInner
 
 // NewGetSmsUsage200ResponseGroupsInner instantiates a new GetSmsUsage200ResponseGroupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o GetSmsUsage200ResponseGroupsInner) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSmsUsage200ResponseGroupsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetSmsUsage200ResponseGroupsInner := _GetSmsUsage200ResponseGroupsInner{}
+
+	err = json.Unmarshal(data, &varGetSmsUsage200ResponseGroupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSmsUsage200ResponseGroupsInner(varGetSmsUsage200ResponseGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "total")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSmsUsage200ResponseGroupsInner struct {

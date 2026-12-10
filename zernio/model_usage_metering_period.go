@@ -24,8 +24,11 @@ type UsageMeteringPeriod struct {
 	Start *time.Time `json:"start,omitempty"`
 	End   *time.Time `json:"end,omitempty"`
 	// `cycle` = a real billing period resolved; `window` = trailing/custom window (or cycle fallback).
-	Source *string `json:"source,omitempty"`
+	Source               *string `json:"source,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringPeriod UsageMeteringPeriod
 
 // NewUsageMeteringPeriod instantiates a new UsageMeteringPeriod object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o UsageMeteringPeriod) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Source) {
 		toSerialize["source"] = o.Source
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringPeriod) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringPeriod := _UsageMeteringPeriod{}
+
+	err = json.Unmarshal(data, &varUsageMeteringPeriod)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringPeriod(varUsageMeteringPeriod)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringPeriod struct {

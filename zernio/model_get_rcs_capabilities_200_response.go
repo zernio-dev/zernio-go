@@ -20,8 +20,11 @@ var _ MappedNullable = &GetRcsCapabilities200Response{}
 
 // GetRcsCapabilities200Response struct for GetRcsCapabilities200Response
 type GetRcsCapabilities200Response struct {
-	Capabilities []RcsCapability `json:"capabilities,omitempty"`
+	Capabilities         []RcsCapability `json:"capabilities,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetRcsCapabilities200Response GetRcsCapabilities200Response
 
 // NewGetRcsCapabilities200Response instantiates a new GetRcsCapabilities200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetRcsCapabilities200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Capabilities) {
 		toSerialize["capabilities"] = o.Capabilities
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetRcsCapabilities200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetRcsCapabilities200Response := _GetRcsCapabilities200Response{}
+
+	err = json.Unmarshal(data, &varGetRcsCapabilities200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetRcsCapabilities200Response(varGetRcsCapabilities200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "capabilities")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetRcsCapabilities200Response struct {

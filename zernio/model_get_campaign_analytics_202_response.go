@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &GetCampaignAnalytics202Response{}
 // GetCampaignAnalytics202Response struct for GetCampaignAnalytics202Response
 type GetCampaignAnalytics202Response struct {
 	// Always true on this response. Part of the requested range is still being backfilled; retry until the request returns 200.
-	BackfillPending bool                                `json:"backfillPending"`
-	Campaign        *CampaignAnalyticsResponseCampaign  `json:"campaign,omitempty"`
-	Analytics       *CampaignAnalyticsResponseAnalytics `json:"analytics,omitempty"`
+	BackfillPending      bool                                `json:"backfillPending"`
+	Campaign             *CampaignAnalyticsResponseCampaign  `json:"campaign,omitempty"`
+	Analytics            *CampaignAnalyticsResponseAnalytics `json:"analytics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCampaignAnalytics202Response GetCampaignAnalytics202Response
@@ -153,6 +153,11 @@ func (o GetCampaignAnalytics202Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Analytics) {
 		toSerialize["analytics"] = o.Analytics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *GetCampaignAnalytics202Response) UnmarshalJSON(data []byte) (err error)
 
 	varGetCampaignAnalytics202Response := _GetCampaignAnalytics202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCampaignAnalytics202Response)
+	err = json.Unmarshal(data, &varGetCampaignAnalytics202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCampaignAnalytics202Response(varGetCampaignAnalytics202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "analytics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

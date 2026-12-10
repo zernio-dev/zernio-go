@@ -24,9 +24,12 @@ type GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner struct {
 	Impressions *int32  `json:"impressions,omitempty"`
 	Clicks      *int32  `json:"clicks,omitempty"`
 	// Account currency, not USD-normalized.
-	Cost        *float32 `json:"cost,omitempty"`
-	Conversions *float32 `json:"conversions,omitempty"`
+	Cost                 *float32 `json:"cost,omitempty"`
+	Conversions          *float32 `json:"conversions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner
 
 // NewGetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner instantiates a new GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner) ToMap() (ma
 	if !IsNil(o.Conversions) {
 		toSerialize["conversions"] = o.Conversions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner := _GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner(varGetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "cost")
+		delete(additionalProperties, "conversions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignAdSchedule200ResponsePerformanceByDayOfWeekInner struct {

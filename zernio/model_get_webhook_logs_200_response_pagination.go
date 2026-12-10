@@ -29,8 +29,11 @@ type GetWebhookLogs200ResponsePagination struct {
 	// Total number of pages
 	Pages *int32 `json:"pages,omitempty"`
 	// Whether more logs are available beyond this page
-	HasMore *bool `json:"hasMore,omitempty"`
+	HasMore              *bool `json:"hasMore,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWebhookLogs200ResponsePagination GetWebhookLogs200ResponsePagination
 
 // NewGetWebhookLogs200ResponsePagination instantiates a new GetWebhookLogs200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o GetWebhookLogs200ResponsePagination) ToMap() (map[string]interface{}, er
 	if !IsNil(o.HasMore) {
 		toSerialize["hasMore"] = o.HasMore
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWebhookLogs200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varGetWebhookLogs200ResponsePagination := _GetWebhookLogs200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varGetWebhookLogs200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWebhookLogs200ResponsePagination(varGetWebhookLogs200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "skip")
+		delete(additionalProperties, "pages")
+		delete(additionalProperties, "hasMore")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWebhookLogs200ResponsePagination struct {

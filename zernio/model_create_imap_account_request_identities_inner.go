@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateImapAccountRequestIdentitiesInner{}
 
 // CreateImapAccountRequestIdentitiesInner struct for CreateImapAccountRequestIdentitiesInner
 type CreateImapAccountRequestIdentitiesInner struct {
-	Email string  `json:"email"`
-	Name  *string `json:"name,omitempty"`
+	Email                string  `json:"email"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateImapAccountRequestIdentitiesInner CreateImapAccountRequestIdentitiesInner
@@ -116,6 +116,11 @@ func (o CreateImapAccountRequestIdentitiesInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *CreateImapAccountRequestIdentitiesInner) UnmarshalJSON(data []byte) (er
 
 	varCreateImapAccountRequestIdentitiesInner := _CreateImapAccountRequestIdentitiesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateImapAccountRequestIdentitiesInner)
+	err = json.Unmarshal(data, &varCreateImapAccountRequestIdentitiesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateImapAccountRequestIdentitiesInner(varCreateImapAccountRequestIdentitiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

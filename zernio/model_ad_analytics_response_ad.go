@@ -25,8 +25,11 @@ type AdAnalyticsResponseAd struct {
 	Platform *string `json:"platform,omitempty"`
 	Status   *string `json:"status,omitempty"`
 	// ISO 4217 code of the ad account that owns this ad (e.g. USD, THB, INR). All money values in `summary` and `daily` are in this currency. Null only on legacy ads synced before currency was persisted.
-	Currency NullableString `json:"currency,omitempty"`
+	Currency             NullableString `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdAnalyticsResponseAd AdAnalyticsResponseAd
 
 // NewAdAnalyticsResponseAd instantiates a new AdAnalyticsResponseAd object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o AdAnalyticsResponseAd) ToMap() (map[string]interface{}, error) {
 	if o.Currency.IsSet() {
 		toSerialize["currency"] = o.Currency.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdAnalyticsResponseAd) UnmarshalJSON(data []byte) (err error) {
+	varAdAnalyticsResponseAd := _AdAnalyticsResponseAd{}
+
+	err = json.Unmarshal(data, &varAdAnalyticsResponseAd)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdAnalyticsResponseAd(varAdAnalyticsResponseAd)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdAnalyticsResponseAd struct {

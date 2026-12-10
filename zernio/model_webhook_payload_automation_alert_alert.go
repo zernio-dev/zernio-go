@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type WebhookPayloadAutomationAlertAlert struct {
 	SubjectId string         `json:"subjectId"`
 	Severity  NullableString `json:"severity"`
 	// Why it resolved, on `automation.alert.resolved` only.
-	Reason NullableString `json:"reason"`
+	Reason               NullableString `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAutomationAlertAlert WebhookPayloadAutomationAlertAlert
@@ -167,6 +167,11 @@ func (o WebhookPayloadAutomationAlertAlert) ToMap() (map[string]interface{}, err
 	toSerialize["subjectId"] = o.SubjectId
 	toSerialize["severity"] = o.Severity.Get()
 	toSerialize["reason"] = o.Reason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -197,15 +202,23 @@ func (o *WebhookPayloadAutomationAlertAlert) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadAutomationAlertAlert := _WebhookPayloadAutomationAlertAlert{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAutomationAlertAlert)
+	err = json.Unmarshal(data, &varWebhookPayloadAutomationAlertAlert)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAutomationAlertAlert(varWebhookPayloadAutomationAlertAlert)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "subjectId")
+		delete(additionalProperties, "severity")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

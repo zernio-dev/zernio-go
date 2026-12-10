@@ -24,8 +24,11 @@ type ErrorResponseDetailsCreatedObjectsInner struct {
 	// Meta object id; for `image` the image hash.
 	Id *string `json:"id,omitempty"`
 	// - `deleted`: Zernio deleted it. - `left_behind`: cleanup could not delete it (Meta refused the delete, or the delete hit a network error), so it still exists. - `kept`: deliberately not deleted. Either an image (hashes are shared by every upload of the same file), or an object Zernio found by name after Meta lost its answer to the create, which may belong to another request with the same name.
-	Cleanup *string `json:"cleanup,omitempty"`
+	Cleanup              *string `json:"cleanup,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ErrorResponseDetailsCreatedObjectsInner ErrorResponseDetailsCreatedObjectsInner
 
 // NewErrorResponseDetailsCreatedObjectsInner instantiates a new ErrorResponseDetailsCreatedObjectsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o ErrorResponseDetailsCreatedObjectsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Cleanup) {
 		toSerialize["cleanup"] = o.Cleanup
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ErrorResponseDetailsCreatedObjectsInner) UnmarshalJSON(data []byte) (err error) {
+	varErrorResponseDetailsCreatedObjectsInner := _ErrorResponseDetailsCreatedObjectsInner{}
+
+	err = json.Unmarshal(data, &varErrorResponseDetailsCreatedObjectsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ErrorResponseDetailsCreatedObjectsInner(varErrorResponseDetailsCreatedObjectsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "cleanup")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableErrorResponseDetailsCreatedObjectsInner struct {

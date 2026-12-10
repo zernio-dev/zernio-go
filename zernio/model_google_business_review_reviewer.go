@@ -20,10 +20,13 @@ var _ MappedNullable = &GoogleBusinessReviewReviewer{}
 
 // GoogleBusinessReviewReviewer struct for GoogleBusinessReviewReviewer
 type GoogleBusinessReviewReviewer struct {
-	DisplayName     *string        `json:"displayName,omitempty"`
-	ProfilePhotoUrl NullableString `json:"profilePhotoUrl,omitempty"`
-	IsAnonymous     *bool          `json:"isAnonymous,omitempty"`
+	DisplayName          *string        `json:"displayName,omitempty"`
+	ProfilePhotoUrl      NullableString `json:"profilePhotoUrl,omitempty"`
+	IsAnonymous          *bool          `json:"isAnonymous,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessReviewReviewer GoogleBusinessReviewReviewer
 
 // NewGoogleBusinessReviewReviewer instantiates a new GoogleBusinessReviewReviewer object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o GoogleBusinessReviewReviewer) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IsAnonymous) {
 		toSerialize["isAnonymous"] = o.IsAnonymous
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessReviewReviewer) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessReviewReviewer := _GoogleBusinessReviewReviewer{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessReviewReviewer)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessReviewReviewer(varGoogleBusinessReviewReviewer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePhotoUrl")
+		delete(additionalProperties, "isAnonymous")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessReviewReviewer struct {

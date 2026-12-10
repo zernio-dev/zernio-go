@@ -20,11 +20,14 @@ var _ MappedNullable = &UpdateEmailSignatureRequest{}
 
 // UpdateEmailSignatureRequest struct for UpdateEmailSignatureRequest
 type UpdateEmailSignatureRequest struct {
-	Name       *string        `json:"name,omitempty"`
-	Html       *string        `json:"html,omitempty"`
-	Text       NullableString `json:"text,omitempty"`
-	DefaultFor []string       `json:"defaultFor,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Html                 *string        `json:"html,omitempty"`
+	Text                 NullableString `json:"text,omitempty"`
+	DefaultFor           []string       `json:"defaultFor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateEmailSignatureRequest UpdateEmailSignatureRequest
 
 // NewUpdateEmailSignatureRequest instantiates a new UpdateEmailSignatureRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o UpdateEmailSignatureRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DefaultFor) {
 		toSerialize["defaultFor"] = o.DefaultFor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateEmailSignatureRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateEmailSignatureRequest := _UpdateEmailSignatureRequest{}
+
+	err = json.Unmarshal(data, &varUpdateEmailSignatureRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateEmailSignatureRequest(varUpdateEmailSignatureRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "defaultFor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateEmailSignatureRequest struct {

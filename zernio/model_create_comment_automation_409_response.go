@@ -42,9 +42,12 @@ type CreateCommentAutomation409Response struct {
 	// Email API: the request id, also in the `X-Request-Id` header. Quote it when you contact support.
 	RequestId *string `json:"requestId,omitempty"`
 	// Email API: where this `code` is documented.
-	DocsUrl *string                                         `json:"docsUrl,omitempty"`
-	Details *CreateCommentAutomation409ResponseAllOfDetails `json:"details,omitempty"`
+	DocsUrl              *string                                         `json:"docsUrl,omitempty"`
+	Details              *CreateCommentAutomation409ResponseAllOfDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommentAutomation409Response CreateCommentAutomation409Response
 
 // NewCreateCommentAutomation409Response instantiates a new CreateCommentAutomation409Response object
 // This constructor will assign default values to properties that have it defined,
@@ -528,7 +531,45 @@ func (o CreateCommentAutomation409Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommentAutomation409Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommentAutomation409Response := _CreateCommentAutomation409Response{}
+
+	err = json.Unmarshal(data, &varCreateCommentAutomation409Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommentAutomation409Response(varCreateCommentAutomation409Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "docUrl")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "providerError")
+		delete(additionalProperties, "retryable")
+		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "docsUrl")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommentAutomation409Response struct {

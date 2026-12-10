@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &MessengerGreeting{}
 // MessengerGreeting struct for MessengerGreeting
 type MessengerGreeting struct {
 	// Meta locale, e.g. `default`, `en_US`, `es_ES`.
-	Locale string `json:"locale"`
-	Text   string `json:"text"`
+	Locale               string `json:"locale"`
+	Text                 string `json:"text"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MessengerGreeting MessengerGreeting
@@ -108,6 +108,11 @@ func (o MessengerGreeting) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["locale"] = o.Locale
 	toSerialize["text"] = o.Text
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *MessengerGreeting) UnmarshalJSON(data []byte) (err error) {
 
 	varMessengerGreeting := _MessengerGreeting{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMessengerGreeting)
+	err = json.Unmarshal(data, &varMessengerGreeting)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MessengerGreeting(varMessengerGreeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locale")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

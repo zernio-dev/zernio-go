@@ -20,8 +20,11 @@ var _ MappedNullable = &InlineObject3{}
 
 // InlineObject3 struct for InlineObject3
 type InlineObject3 struct {
-	Data *InlineObject3Data `json:"data,omitempty"`
+	Data                 *InlineObject3Data `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject3 InlineObject3
 
 // NewInlineObject3 instantiates a new InlineObject3 object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o InlineObject3) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject3) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject3 := _InlineObject3{}
+
+	err = json.Unmarshal(data, &varInlineObject3)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject3(varInlineObject3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject3 struct {

@@ -20,15 +20,18 @@ var _ MappedNullable = &MetaFeedUpload{}
 
 // MetaFeedUpload struct for MetaFeedUpload
 type MetaFeedUpload struct {
-	Id            *string        `json:"id,omitempty"`
-	Url           NullableString `json:"url,omitempty"`
-	StartTime     NullableString `json:"startTime,omitempty"`
-	EndTime       NullableString `json:"endTime,omitempty"`
-	ErrorCount    *int32         `json:"errorCount,omitempty"`
-	WarningCount  *int32         `json:"warningCount,omitempty"`
-	ItemsDetected *int32         `json:"itemsDetected,omitempty"`
-	ItemsDeleted  *int32         `json:"itemsDeleted,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Url                  NullableString `json:"url,omitempty"`
+	StartTime            NullableString `json:"startTime,omitempty"`
+	EndTime              NullableString `json:"endTime,omitempty"`
+	ErrorCount           *int32         `json:"errorCount,omitempty"`
+	WarningCount         *int32         `json:"warningCount,omitempty"`
+	ItemsDetected        *int32         `json:"itemsDetected,omitempty"`
+	ItemsDeleted         *int32         `json:"itemsDeleted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaFeedUpload MetaFeedUpload
 
 // NewMetaFeedUpload instantiates a new MetaFeedUpload object
 // This constructor will assign default values to properties that have it defined,
@@ -370,7 +373,40 @@ func (o MetaFeedUpload) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ItemsDeleted) {
 		toSerialize["itemsDeleted"] = o.ItemsDeleted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaFeedUpload) UnmarshalJSON(data []byte) (err error) {
+	varMetaFeedUpload := _MetaFeedUpload{}
+
+	err = json.Unmarshal(data, &varMetaFeedUpload)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaFeedUpload(varMetaFeedUpload)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "endTime")
+		delete(additionalProperties, "errorCount")
+		delete(additionalProperties, "warningCount")
+		delete(additionalProperties, "itemsDetected")
+		delete(additionalProperties, "itemsDeleted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaFeedUpload struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &CreateSequenceRequestStepsInner{}
 
 // CreateSequenceRequestStepsInner struct for CreateSequenceRequestStepsInner
 type CreateSequenceRequestStepsInner struct {
-	Order        int32                                     `json:"order"`
-	DelayMinutes int32                                     `json:"delayMinutes"`
-	Message      *SendInboxMessageRequestInteractiveFooter `json:"message,omitempty"`
-	Template     *UpdateBroadcastRequestTemplate           `json:"template,omitempty"`
+	Order                int32                                     `json:"order"`
+	DelayMinutes         int32                                     `json:"delayMinutes"`
+	Message              *SendInboxMessageRequestInteractiveFooter `json:"message,omitempty"`
+	Template             *UpdateBroadcastRequestTemplate           `json:"template,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateSequenceRequestStepsInner CreateSequenceRequestStepsInner
@@ -179,6 +179,11 @@ func (o CreateSequenceRequestStepsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Template) {
 		toSerialize["template"] = o.Template
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *CreateSequenceRequestStepsInner) UnmarshalJSON(data []byte) (err error)
 
 	varCreateSequenceRequestStepsInner := _CreateSequenceRequestStepsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateSequenceRequestStepsInner)
+	err = json.Unmarshal(data, &varCreateSequenceRequestStepsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateSequenceRequestStepsInner(varCreateSequenceRequestStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "order")
+		delete(additionalProperties, "delayMinutes")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "template")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

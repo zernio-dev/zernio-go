@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &CreateStandaloneAdRequestCreativesInnerVideo{}
 
 // CreateStandaloneAdRequestCreativesInnerVideo Video creative for this entry. Mutually exclusive with `imageUrl`. thumbnailUrl is optional: when omitted, the poster is auto-generated from Meta's preferred video thumbnail, and the request fails with a 502 platform_error (reason: video_thumbnail_unavailable) if Meta produces no candidate.
 type CreateStandaloneAdRequestCreativesInnerVideo struct {
-	Url          string  `json:"url"`
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
+	Url                  string  `json:"url"`
+	ThumbnailUrl         *string `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestCreativesInnerVideo CreateStandaloneAdRequestCreativesInnerVideo
@@ -116,6 +116,11 @@ func (o CreateStandaloneAdRequestCreativesInnerVideo) ToMap() (map[string]interf
 	if !IsNil(o.ThumbnailUrl) {
 		toSerialize["thumbnailUrl"] = o.ThumbnailUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *CreateStandaloneAdRequestCreativesInnerVideo) UnmarshalJSON(data []byte
 
 	varCreateStandaloneAdRequestCreativesInnerVideo := _CreateStandaloneAdRequestCreativesInnerVideo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestCreativesInnerVideo)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestCreativesInnerVideo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestCreativesInnerVideo(varCreateStandaloneAdRequestCreativesInnerVideo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type CreateInboxConversationRequestTemplateCardsInner struct {
 	Params      []string                                                     `json:"params,omitempty"`
 	HeaderMedia *CreateInboxConversationRequestTemplateCardsInnerHeaderMedia `json:"headerMedia,omitempty"`
 	// Values for this card's own buttons, each addressed by the button's index within the card.
-	Buttons []CreateInboxConversationRequestTemplateCardsInnerButtonsInner `json:"buttons,omitempty"`
+	Buttons              []CreateInboxConversationRequestTemplateCardsInnerButtonsInner `json:"buttons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequestTemplateCardsInner CreateInboxConversationRequestTemplateCardsInner
@@ -191,6 +191,11 @@ func (o CreateInboxConversationRequestTemplateCardsInner) ToMap() (map[string]in
 	if !IsNil(o.Buttons) {
 		toSerialize["buttons"] = o.Buttons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -218,15 +223,23 @@ func (o *CreateInboxConversationRequestTemplateCardsInner) UnmarshalJSON(data []
 
 	varCreateInboxConversationRequestTemplateCardsInner := _CreateInboxConversationRequestTemplateCardsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequestTemplateCardsInner)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequestTemplateCardsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequestTemplateCardsInner(varCreateInboxConversationRequestTemplateCardsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cardIndex")
+		delete(additionalProperties, "params")
+		delete(additionalProperties, "headerMedia")
+		delete(additionalProperties, "buttons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -54,6 +53,7 @@ type CreateMetaAdAccountRequest struct {
 	FundingId *string `json:"fundingId,omitempty" validate:"regexp=^[1-9][0-9]*$"`
 	// Meta Business Manager creation flag.
 	AdAccountCreatedFromBmFlag *bool `json:"adAccountCreatedFromBmFlag,omitempty"`
+	AdditionalProperties       map[string]interface{}
 }
 
 type _CreateMetaAdAccountRequest CreateMetaAdAccountRequest
@@ -612,6 +612,11 @@ func (o CreateMetaAdAccountRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdAccountCreatedFromBmFlag) {
 		toSerialize["adAccountCreatedFromBmFlag"] = o.AdAccountCreatedFromBmFlag
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -643,15 +648,35 @@ func (o *CreateMetaAdAccountRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateMetaAdAccountRequest := _CreateMetaAdAccountRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateMetaAdAccountRequest)
+	err = json.Unmarshal(data, &varCreateMetaAdAccountRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateMetaAdAccountRequest(varCreateMetaAdAccountRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "timezoneId")
+		delete(additionalProperties, "endAdvertiser")
+		delete(additionalProperties, "mediaAgency")
+		delete(additionalProperties, "partner")
+		delete(additionalProperties, "invoice")
+		delete(additionalProperties, "invoiceGroupId")
+		delete(additionalProperties, "invoicingEmails")
+		delete(additionalProperties, "io")
+		delete(additionalProperties, "poNumber")
+		delete(additionalProperties, "fundingId")
+		delete(additionalProperties, "adAccountCreatedFromBmFlag")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

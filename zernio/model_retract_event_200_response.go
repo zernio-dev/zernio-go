@@ -20,10 +20,13 @@ var _ MappedNullable = &RetractEvent200Response{}
 
 // RetractEvent200Response struct for RetractEvent200Response
 type RetractEvent200Response struct {
-	EventId      *string           `json:"eventId,omitempty"`
-	Deleted      *bool             `json:"deleted,omitempty"`
-	Destinations []EventCorrection `json:"destinations,omitempty"`
+	EventId              *string           `json:"eventId,omitempty"`
+	Deleted              *bool             `json:"deleted,omitempty"`
+	Destinations         []EventCorrection `json:"destinations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RetractEvent200Response RetractEvent200Response
 
 // NewRetractEvent200Response instantiates a new RetractEvent200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o RetractEvent200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RetractEvent200Response) UnmarshalJSON(data []byte) (err error) {
+	varRetractEvent200Response := _RetractEvent200Response{}
+
+	err = json.Unmarshal(data, &varRetractEvent200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RetractEvent200Response(varRetractEvent200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "destinations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRetractEvent200Response struct {

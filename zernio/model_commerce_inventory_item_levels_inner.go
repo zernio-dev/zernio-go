@@ -24,9 +24,12 @@ type CommerceInventoryItemLevelsInner struct {
 	Available  NullableInt32 `json:"available,omitempty"`
 	OnHand     NullableInt32 `json:"onHand,omitempty"`
 	// Reserved for unfulfilled orders.
-	Committed NullableInt32 `json:"committed,omitempty"`
-	Incoming  NullableInt32 `json:"incoming,omitempty"`
+	Committed            NullableInt32 `json:"committed,omitempty"`
+	Incoming             NullableInt32 `json:"incoming,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceInventoryItemLevelsInner CommerceInventoryItemLevelsInner
 
 // NewCommerceInventoryItemLevelsInner instantiates a new CommerceInventoryItemLevelsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -274,7 +277,37 @@ func (o CommerceInventoryItemLevelsInner) ToMap() (map[string]interface{}, error
 	if o.Incoming.IsSet() {
 		toSerialize["incoming"] = o.Incoming.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceInventoryItemLevelsInner) UnmarshalJSON(data []byte) (err error) {
+	varCommerceInventoryItemLevelsInner := _CommerceInventoryItemLevelsInner{}
+
+	err = json.Unmarshal(data, &varCommerceInventoryItemLevelsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceInventoryItemLevelsInner(varCommerceInventoryItemLevelsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "onHand")
+		delete(additionalProperties, "committed")
+		delete(additionalProperties, "incoming")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceInventoryItemLevelsInner struct {

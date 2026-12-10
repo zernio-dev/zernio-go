@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AutomationRunSteps struct {
 	// Steps the run has taken.
 	Done int32 `json:"done"`
 	// The graph node the run is at, where its kind has one.
-	CurrentNodeId NullableString `json:"currentNodeId"`
+	CurrentNodeId        NullableString `json:"currentNodeId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationRunSteps AutomationRunSteps
@@ -111,6 +111,11 @@ func (o AutomationRunSteps) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["done"] = o.Done
 	toSerialize["currentNodeId"] = o.CurrentNodeId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -139,15 +144,21 @@ func (o *AutomationRunSteps) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationRunSteps := _AutomationRunSteps{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationRunSteps)
+	err = json.Unmarshal(data, &varAutomationRunSteps)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationRunSteps(varAutomationRunSteps)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "done")
+		delete(additionalProperties, "currentNodeId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

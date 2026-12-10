@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -26,9 +25,10 @@ type CalendarFreeBusyRequest struct {
 	// Accounts to read with their defaults. Send this or `accounts`.
 	AccountIds []string `json:"accountIds,omitempty"`
 	// Accounts with per-account options. Send this or `accountIds`.
-	Accounts []CalendarFreeBusyRequestAccountsInner `json:"accounts,omitempty"`
-	From     time.Time                              `json:"from"`
-	To       time.Time                              `json:"to"`
+	Accounts             []CalendarFreeBusyRequestAccountsInner `json:"accounts,omitempty"`
+	From                 time.Time                              `json:"from"`
+	To                   time.Time                              `json:"to"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CalendarFreeBusyRequest CalendarFreeBusyRequest
@@ -182,6 +182,11 @@ func (o CalendarFreeBusyRequest) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["from"] = o.From
 	toSerialize["to"] = o.To
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *CalendarFreeBusyRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCalendarFreeBusyRequest := _CalendarFreeBusyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCalendarFreeBusyRequest)
+	err = json.Unmarshal(data, &varCalendarFreeBusyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CalendarFreeBusyRequest(varCalendarFreeBusyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountIds")
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ListAutomationActions200Response{}
 
 // ListAutomationActions200Response struct for ListAutomationActions200Response
 type ListAutomationActions200Response struct {
-	Actions    []AutomationAction `json:"actions"`
-	NextCursor NullableString     `json:"nextCursor"`
+	Actions              []AutomationAction `json:"actions"`
+	NextCursor           NullableString     `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAutomationActions200Response ListAutomationActions200Response
@@ -109,6 +109,11 @@ func (o ListAutomationActions200Response) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["actions"] = o.Actions
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *ListAutomationActions200Response) UnmarshalJSON(data []byte) (err error
 
 	varListAutomationActions200Response := _ListAutomationActions200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAutomationActions200Response)
+	err = json.Unmarshal(data, &varListAutomationActions200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAutomationActions200Response(varListAutomationActions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

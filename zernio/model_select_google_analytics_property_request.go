@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SelectGoogleAnalyticsPropertyRequest struct {
 	// Token from the headless redirect.
 	PendingDataToken string `json:"pendingDataToken"`
 	// A propertyId from the properties list.
-	PropertyId string `json:"propertyId"`
+	PropertyId           string `json:"propertyId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectGoogleAnalyticsPropertyRequest SelectGoogleAnalyticsPropertyRequest
@@ -109,6 +109,11 @@ func (o SelectGoogleAnalyticsPropertyRequest) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["pendingDataToken"] = o.PendingDataToken
 	toSerialize["propertyId"] = o.PropertyId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SelectGoogleAnalyticsPropertyRequest) UnmarshalJSON(data []byte) (err e
 
 	varSelectGoogleAnalyticsPropertyRequest := _SelectGoogleAnalyticsPropertyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectGoogleAnalyticsPropertyRequest)
+	err = json.Unmarshal(data, &varSelectGoogleAnalyticsPropertyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectGoogleAnalyticsPropertyRequest(varSelectGoogleAnalyticsPropertyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pendingDataToken")
+		delete(additionalProperties, "propertyId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

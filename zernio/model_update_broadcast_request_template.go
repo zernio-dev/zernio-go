@@ -23,8 +23,11 @@ type UpdateBroadcastRequestTemplate struct {
 	Name     *string `json:"name,omitempty"`
 	Language *string `json:"language,omitempty"`
 	// Maps template variable positions to contact fields. Keys are position strings (\"1\", \"2\"); values are { field, customValue }.
-	VariableMapping map[string]CreateBroadcastRequestTemplateVariableMappingValue `json:"variableMapping,omitempty"`
+	VariableMapping      map[string]CreateBroadcastRequestTemplateVariableMappingValue `json:"variableMapping,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateBroadcastRequestTemplate UpdateBroadcastRequestTemplate
 
 // NewUpdateBroadcastRequestTemplate instantiates a new UpdateBroadcastRequestTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o UpdateBroadcastRequestTemplate) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.VariableMapping) {
 		toSerialize["variableMapping"] = o.VariableMapping
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateBroadcastRequestTemplate) UnmarshalJSON(data []byte) (err error) {
+	varUpdateBroadcastRequestTemplate := _UpdateBroadcastRequestTemplate{}
+
+	err = json.Unmarshal(data, &varUpdateBroadcastRequestTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateBroadcastRequestTemplate(varUpdateBroadcastRequestTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "variableMapping")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateBroadcastRequestTemplate struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type WorkflowEdge struct {
 	// Target node id
 	Target string `json:"target"`
 	// Selects a branch output of a multi-output node. Null (or omitted) = the node's single/default output. Known handles per node type:  - **condition**: a rule's `id`, or `'default'` (no rule matched) - **wait_for_reply**: `'reply'` (contact replied) | `'timeout'` (no reply in window) - **webhook**: `'success'` (2xx) | `'error'` (non-2xx / fetch failed) - **hubspot_upsert_contact**: `'success'` | `'error'` (not connected / HubSpot refused) - **salesforce_upsert_contact**: `'success'` | `'error'` (not connected / Salesforce refused) - **gohighlevel_upsert_contact**: `'success'` | `'error'` (not connected / LeadConnector refused) - **crm_upsert_deal**, **crm_add_note**, **crm_create_task**: `'success'` | `'error'` (not connected / the CRM refused) - **ai**: `'success'` (text/JSON response) | `'tool:<toolName>'` (model invoked that tool) | `'error'` (upstream failure / non-JSON in JSON mode) - **agent**: `'complete'` | `'handoff'` (only with `handoffPolicy: follow_edge`) | `'timeout'` | `'error'` - **start_call**: `'success'` | `'permission_required'` | `'failed'` - **a_b_split**: `'a'` | `'b'` - **enroll_sequence**: `'success'` | `'error'`
-	SourceHandle NullableString `json:"sourceHandle,omitempty"`
+	SourceHandle         NullableString `json:"sourceHandle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WorkflowEdge WorkflowEdge
@@ -184,6 +184,11 @@ func (o WorkflowEdge) ToMap() (map[string]interface{}, error) {
 	if o.SourceHandle.IsSet() {
 		toSerialize["sourceHandle"] = o.SourceHandle.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -213,15 +218,23 @@ func (o *WorkflowEdge) UnmarshalJSON(data []byte) (err error) {
 
 	varWorkflowEdge := _WorkflowEdge{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWorkflowEdge)
+	err = json.Unmarshal(data, &varWorkflowEdge)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WorkflowEdge(varWorkflowEdge)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "sourceHandle")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

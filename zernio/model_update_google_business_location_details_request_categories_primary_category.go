@@ -21,8 +21,11 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetailsRequestCategoriesPrim
 // UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory struct for UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory
 type UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory struct {
 	// Category resource name (e.g. 'categories/gcid:laundromat'). Use Google's Categories API to look up valid IDs.
-	Name *string `json:"name,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory
 
 // NewUpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory instantiates a new UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory) ToM
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory := _UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory(varUpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestCategoriesPrimaryCategory struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,10 +23,11 @@ var _ MappedNullable = &AutomationGraphNodesInner{}
 type AutomationGraphNodesInner struct {
 	Id string `json:"id"`
 	// A step type such as `notify.send`, `messages.send`, `delay` or `condition`.
-	Type     string                             `json:"type"`
-	Config   map[string]interface{}             `json:"config"`
-	Position *AutomationGraphNodesInnerPosition `json:"position,omitempty"`
-	Label    *string                            `json:"label,omitempty"`
+	Type                 string                             `json:"type"`
+	Config               map[string]interface{}             `json:"config"`
+	Position             *AutomationGraphNodesInnerPosition `json:"position,omitempty"`
+	Label                *string                            `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationGraphNodesInner AutomationGraphNodesInner
@@ -207,6 +207,11 @@ func (o AutomationGraphNodesInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -236,15 +241,24 @@ func (o *AutomationGraphNodesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationGraphNodesInner := _AutomationGraphNodesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationGraphNodesInner)
+	err = json.Unmarshal(data, &varAutomationGraphNodesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationGraphNodesInner(varAutomationGraphNodesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "config")
+		delete(additionalProperties, "position")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

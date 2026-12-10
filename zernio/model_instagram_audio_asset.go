@@ -42,7 +42,10 @@ type InstagramAudioAsset struct {
 	IsAdsEligible NullableBool `json:"isAdsEligible,omitempty"`
 	// Instagram web link to preview the audio.
 	OnPlatformAudioPreviewLink NullableString `json:"onPlatformAudioPreviewLink,omitempty"`
+	AdditionalProperties       map[string]interface{}
 }
+
+type _InstagramAudioAsset InstagramAudioAsset
 
 // NewInstagramAudioAsset instantiates a new InstagramAudioAsset object
 // This constructor will assign default values to properties that have it defined,
@@ -566,7 +569,43 @@ func (o InstagramAudioAsset) ToMap() (map[string]interface{}, error) {
 	if o.OnPlatformAudioPreviewLink.IsSet() {
 		toSerialize["onPlatformAudioPreviewLink"] = o.OnPlatformAudioPreviewLink.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InstagramAudioAsset) UnmarshalJSON(data []byte) (err error) {
+	varInstagramAudioAsset := _InstagramAudioAsset{}
+
+	err = json.Unmarshal(data, &varInstagramAudioAsset)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InstagramAudioAsset(varInstagramAudioAsset)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "audioId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "audioType")
+		delete(additionalProperties, "durationInMs")
+		delete(additionalProperties, "displayArtist")
+		delete(additionalProperties, "coverArtworkThumbnailUrl")
+		delete(additionalProperties, "downloadUrl")
+		delete(additionalProperties, "igUsername")
+		delete(additionalProperties, "profilePictureUrl")
+		delete(additionalProperties, "isAdsEligible")
+		delete(additionalProperties, "onPlatformAudioPreviewLink")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInstagramAudioAsset struct {

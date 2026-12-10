@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type ConfigureTikTokAdsBrandIdentityRequest struct {
 	// Brand name shown above the ad on TikTok.
 	DisplayName string `json:"displayName"`
 	// Public URL of a square brand image (≥98×98 px, JPG/PNG, max 5 MB). Used as the brand avatar on the ad.
-	ImageUrl string `json:"imageUrl"`
+	ImageUrl             string `json:"imageUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConfigureTikTokAdsBrandIdentityRequest ConfigureTikTokAdsBrandIdentityRequest
@@ -137,6 +137,11 @@ func (o ConfigureTikTokAdsBrandIdentityRequest) ToMap() (map[string]interface{},
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["imageUrl"] = o.ImageUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *ConfigureTikTokAdsBrandIdentityRequest) UnmarshalJSON(data []byte) (err
 
 	varConfigureTikTokAdsBrandIdentityRequest := _ConfigureTikTokAdsBrandIdentityRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConfigureTikTokAdsBrandIdentityRequest)
+	err = json.Unmarshal(data, &varConfigureTikTokAdsBrandIdentityRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConfigureTikTokAdsBrandIdentityRequest(varConfigureTikTokAdsBrandIdentityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

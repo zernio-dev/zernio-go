@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type LaunchCampaignAds200ResponseResultsInner struct {
 	// Zernio ad id, as in /v1/ads.
 	AdId NullableString `json:"adId"`
 	// Why the post did not launch.
-	Error NullableString `json:"error"`
+	Error                NullableString `json:"error"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LaunchCampaignAds200ResponseResultsInner LaunchCampaignAds200ResponseResultsInner
@@ -195,6 +195,11 @@ func (o LaunchCampaignAds200ResponseResultsInner) ToMap() (map[string]interface{
 	toSerialize["identity"] = o.Identity
 	toSerialize["adId"] = o.AdId.Get()
 	toSerialize["error"] = o.Error.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -226,15 +231,24 @@ func (o *LaunchCampaignAds200ResponseResultsInner) UnmarshalJSON(data []byte) (e
 
 	varLaunchCampaignAds200ResponseResultsInner := _LaunchCampaignAds200ResponseResultsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLaunchCampaignAds200ResponseResultsInner)
+	err = json.Unmarshal(data, &varLaunchCampaignAds200ResponseResultsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LaunchCampaignAds200ResponseResultsInner(varLaunchCampaignAds200ResponseResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "submissionId")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "identity")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

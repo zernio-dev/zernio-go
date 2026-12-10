@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type StartGohighlevelAudienceSyncRequestTargetsInner struct {
 	// The Zernio ads connection id (`targetChoices[].accountId`).
 	AccountId string `json:"accountId"`
 	// The ad account on that connection, such as `act_123456789` for Meta.
-	AdAccountId string `json:"adAccountId"`
+	AdAccountId          string `json:"adAccountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartGohighlevelAudienceSyncRequestTargetsInner StartGohighlevelAudienceSyncRequestTargetsInner
@@ -109,6 +109,11 @@ func (o StartGohighlevelAudienceSyncRequestTargetsInner) ToMap() (map[string]int
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["adAccountId"] = o.AdAccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *StartGohighlevelAudienceSyncRequestTargetsInner) UnmarshalJSON(data []b
 
 	varStartGohighlevelAudienceSyncRequestTargetsInner := _StartGohighlevelAudienceSyncRequestTargetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartGohighlevelAudienceSyncRequestTargetsInner)
+	err = json.Unmarshal(data, &varStartGohighlevelAudienceSyncRequestTargetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartGohighlevelAudienceSyncRequestTargetsInner(varStartGohighlevelAudienceSyncRequestTargetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

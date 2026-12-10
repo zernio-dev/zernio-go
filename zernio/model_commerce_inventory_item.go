@@ -24,9 +24,12 @@ type CommerceInventoryItem struct {
 	VariantId *string        `json:"variantId,omitempty"`
 	Sku       NullableString `json:"sku,omitempty"`
 	// False when the platform does not count stock for the variant.
-	Tracked *bool                              `json:"tracked,omitempty"`
-	Levels  []CommerceInventoryItemLevelsInner `json:"levels,omitempty"`
+	Tracked              *bool                              `json:"tracked,omitempty"`
+	Levels               []CommerceInventoryItemLevelsInner `json:"levels,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceInventoryItem CommerceInventoryItem
 
 // NewCommerceInventoryItem instantiates a new CommerceInventoryItem object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o CommerceInventoryItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Levels) {
 		toSerialize["levels"] = o.Levels
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceInventoryItem) UnmarshalJSON(data []byte) (err error) {
+	varCommerceInventoryItem := _CommerceInventoryItem{}
+
+	err = json.Unmarshal(data, &varCommerceInventoryItem)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceInventoryItem(varCommerceInventoryItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "sku")
+		delete(additionalProperties, "tracked")
+		delete(additionalProperties, "levels")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceInventoryItem struct {

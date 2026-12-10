@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,9 +26,10 @@ type CreatorCampaignEconomicsCommission struct {
 	// A flat amount per credited order.
 	PerOrderCents *int32 `json:"perOrderCents,omitempty"`
 	// How an order is credited: the creator's discount code, the last click on their tracking link, or both with the code winning.
-	Attribution *string `json:"attribution,omitempty"`
-	Type        string  `json:"type"`
-	BudgetCents int32   `json:"budgetCents"`
+	Attribution          *string `json:"attribution,omitempty"`
+	Type                 string  `json:"type"`
+	BudgetCents          int32   `json:"budgetCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignEconomicsCommission CreatorCampaignEconomicsCommission
@@ -222,6 +222,11 @@ func (o CreatorCampaignEconomicsCommission) ToMap() (map[string]interface{}, err
 	}
 	toSerialize["type"] = o.Type
 	toSerialize["budgetCents"] = o.BudgetCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -250,15 +255,24 @@ func (o *CreatorCampaignEconomicsCommission) UnmarshalJSON(data []byte) (err err
 
 	varCreatorCampaignEconomicsCommission := _CreatorCampaignEconomicsCommission{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignEconomicsCommission)
+	err = json.Unmarshal(data, &varCreatorCampaignEconomicsCommission)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignEconomicsCommission(varCreatorCampaignEconomicsCommission)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "percentOfSalesBps")
+		delete(additionalProperties, "perOrderCents")
+		delete(additionalProperties, "attribution")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "budgetCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

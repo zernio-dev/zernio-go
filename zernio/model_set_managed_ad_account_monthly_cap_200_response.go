@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SetManagedAdAccountMonthlyCap200Response{}
 
 // SetManagedAdAccountMonthlyCap200Response struct for SetManagedAdAccountMonthlyCap200Response
 type SetManagedAdAccountMonthlyCap200Response struct {
-	Account ManagedAdAccount `json:"account"`
+	Account              ManagedAdAccount `json:"account"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetManagedAdAccountMonthlyCap200Response SetManagedAdAccountMonthlyCap200Response
@@ -80,6 +80,11 @@ func (o SetManagedAdAccountMonthlyCap200Response) MarshalJSON() ([]byte, error) 
 func (o SetManagedAdAccountMonthlyCap200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["account"] = o.Account
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SetManagedAdAccountMonthlyCap200Response) UnmarshalJSON(data []byte) (e
 
 	varSetManagedAdAccountMonthlyCap200Response := _SetManagedAdAccountMonthlyCap200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetManagedAdAccountMonthlyCap200Response)
+	err = json.Unmarshal(data, &varSetManagedAdAccountMonthlyCap200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetManagedAdAccountMonthlyCap200Response(varSetManagedAdAccountMonthlyCap200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

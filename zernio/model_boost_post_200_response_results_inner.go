@@ -23,8 +23,11 @@ type BoostPost200ResponseResultsInner struct {
 	Node   *string `json:"node,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// Why the node was skipped (it already exists with adSetId), why Meta could not dry-run it (on unverified), or what the dry run could not check (on validated).
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPost200ResponseResultsInner BoostPost200ResponseResultsInner
 
 // NewBoostPost200ResponseResultsInner instantiates a new BoostPost200ResponseResultsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o BoostPost200ResponseResultsInner) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPost200ResponseResultsInner) UnmarshalJSON(data []byte) (err error) {
+	varBoostPost200ResponseResultsInner := _BoostPost200ResponseResultsInner{}
+
+	err = json.Unmarshal(data, &varBoostPost200ResponseResultsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPost200ResponseResultsInner(varBoostPost200ResponseResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "node")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPost200ResponseResultsInner struct {

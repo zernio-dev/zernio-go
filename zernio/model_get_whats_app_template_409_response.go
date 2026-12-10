@@ -20,12 +20,15 @@ var _ MappedNullable = &GetWhatsAppTemplate409Response{}
 
 // GetWhatsAppTemplate409Response struct for GetWhatsAppTemplate409Response
 type GetWhatsAppTemplate409Response struct {
-	Error   *string                                `json:"error,omitempty"`
-	Type    *string                                `json:"type,omitempty"`
-	Code    *string                                `json:"code,omitempty"`
-	Param   *string                                `json:"param,omitempty"`
-	Details *GetWhatsAppTemplate409ResponseDetails `json:"details,omitempty"`
+	Error                *string                                `json:"error,omitempty"`
+	Type                 *string                                `json:"type,omitempty"`
+	Code                 *string                                `json:"code,omitempty"`
+	Param                *string                                `json:"param,omitempty"`
+	Details              *GetWhatsAppTemplate409ResponseDetails `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppTemplate409Response GetWhatsAppTemplate409Response
 
 // NewGetWhatsAppTemplate409Response instantiates a new GetWhatsAppTemplate409Response object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o GetWhatsAppTemplate409Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppTemplate409Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppTemplate409Response := _GetWhatsAppTemplate409Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppTemplate409Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppTemplate409Response(varGetWhatsAppTemplate409Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppTemplate409Response struct {

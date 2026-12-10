@@ -28,8 +28,11 @@ type GoogleAdsUserInvitationApproval struct {
 	// Google user who sent the invitation. Only this user can withdraw it.
 	RequestUserEmail NullableString `json:"requestUserEmail,omitempty"`
 	// Google's creation time, yyyy-MM-dd HH:mm:ss.ssssss in the account's time zone.
-	CreatedAt NullableString `json:"createdAt,omitempty"`
+	CreatedAt            NullableString `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAdsUserInvitationApproval GoogleAdsUserInvitationApproval
 
 // NewGoogleAdsUserInvitationApproval instantiates a new GoogleAdsUserInvitationApproval object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,37 @@ func (o GoogleAdsUserInvitationApproval) ToMap() (map[string]interface{}, error)
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAdsUserInvitationApproval) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAdsUserInvitationApproval := _GoogleAdsUserInvitationApproval{}
+
+	err = json.Unmarshal(data, &varGoogleAdsUserInvitationApproval)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAdsUserInvitationApproval(varGoogleAdsUserInvitationApproval)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "multiPartyAuthReviewId")
+		delete(additionalProperties, "emailAddress")
+		delete(additionalProperties, "accessRole")
+		delete(additionalProperties, "requestUserEmail")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAdsUserInvitationApproval struct {

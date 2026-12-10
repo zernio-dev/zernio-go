@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListBusinessAgentAllowlist200Response{}
 
 // ListBusinessAgentAllowlist200Response struct for ListBusinessAgentAllowlist200Response
 type ListBusinessAgentAllowlist200Response struct {
-	Entries []BusinessAgentAllowlistEntry `json:"entries"`
+	Entries              []BusinessAgentAllowlistEntry `json:"entries"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListBusinessAgentAllowlist200Response ListBusinessAgentAllowlist200Response
@@ -80,6 +80,11 @@ func (o ListBusinessAgentAllowlist200Response) MarshalJSON() ([]byte, error) {
 func (o ListBusinessAgentAllowlist200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["entries"] = o.Entries
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListBusinessAgentAllowlist200Response) UnmarshalJSON(data []byte) (err 
 
 	varListBusinessAgentAllowlist200Response := _ListBusinessAgentAllowlist200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListBusinessAgentAllowlist200Response)
+	err = json.Unmarshal(data, &varListBusinessAgentAllowlist200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListBusinessAgentAllowlist200Response(varListBusinessAgentAllowlist200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entries")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

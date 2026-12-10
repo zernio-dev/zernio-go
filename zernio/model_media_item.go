@@ -44,8 +44,11 @@ type MediaItem struct {
 	// Subtitle (closed caption) files for a video item, in SRT or WebVTT. Each language may appear once per video. Zernio downloads each file when the post is created or updated and converts it to the format each platform requires.  Sent to YouTube, Facebook videos, LinkedIn, X and Bluesky; ignored with a warning elsewhere. Per platform:  - YouTube: every track. - Facebook: every track, up to 200 KB each. - Bluesky: every track, up to 20 KB each after conversion to WebVTT. - X: the first track only (one subtitle per video). - LinkedIn: the first English track only.  Tracks a platform cannot take are skipped and reported in the response warnings.  A file that is unreachable, redirects, exceeds 1 MB, is not valid SRT or WebVTT, or is over a platform limit is rejected with a 400 (code INVALID_SUBTITLES). If a platform rejects a file at publish time, the post still publishes, without subtitles.
 	Subtitles []MediaSubtitle `json:"subtitles,omitempty"`
 	// Internal flag indicating the image was resized for TikTok
-	TiktokProcessed *bool `json:"tiktokProcessed,omitempty"`
+	TiktokProcessed      *bool `json:"tiktokProcessed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MediaItem MediaItem
 
 // NewMediaItem instantiates a new MediaItem object
 // This constructor will assign default values to properties that have it defined,
@@ -529,7 +532,45 @@ func (o MediaItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TiktokProcessed) {
 		toSerialize["tiktokProcessed"] = o.TiktokProcessed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MediaItem) UnmarshalJSON(data []byte) (err error) {
+	varMediaItem := _MediaItem{}
+
+	err = json.Unmarshal(data, &varMediaItem)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MediaItem(varMediaItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "fileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "altText")
+		delete(additionalProperties, "filename")
+		delete(additionalProperties, "size")
+		delete(additionalProperties, "mimeType")
+		delete(additionalProperties, "thumbnail")
+		delete(additionalProperties, "instagramThumbnail")
+		delete(additionalProperties, "subtitles")
+		delete(additionalProperties, "tiktokProcessed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMediaItem struct {

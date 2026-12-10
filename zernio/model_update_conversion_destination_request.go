@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,6 +32,7 @@ type UpdateConversionDestinationRequest struct {
 	ViewThroughAttributionWindowSize *int32                                     `json:"viewThroughAttributionWindowSize,omitempty"`
 	ValueType                        *string                                    `json:"valueType,omitempty"`
 	Value                            *UpdateAdConversionDestinationRequestValue `json:"value,omitempty"`
+	AdditionalProperties             map[string]interface{}
 }
 
 type _UpdateConversionDestinationRequest UpdateConversionDestinationRequest
@@ -335,6 +335,11 @@ func (o UpdateConversionDestinationRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -362,15 +367,27 @@ func (o *UpdateConversionDestinationRequest) UnmarshalJSON(data []byte) (err err
 
 	varUpdateConversionDestinationRequest := _UpdateConversionDestinationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateConversionDestinationRequest)
+	err = json.Unmarshal(data, &varUpdateConversionDestinationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateConversionDestinationRequest(varUpdateConversionDestinationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "attributionType")
+		delete(additionalProperties, "postClickAttributionWindowSize")
+		delete(additionalProperties, "viewThroughAttributionWindowSize")
+		delete(additionalProperties, "valueType")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &InspectGoogleSearchConsoleUrl200Response{}
 
 // InspectGoogleSearchConsoleUrl200Response struct for InspectGoogleSearchConsoleUrl200Response
 type InspectGoogleSearchConsoleUrl200Response struct {
-	Data *InspectGoogleSearchConsoleUrl200ResponseData   `json:"data,omitempty"`
-	Meta *ListGoogleSearchConsoleSitemaps200ResponseMeta `json:"meta,omitempty"`
+	Data                 *InspectGoogleSearchConsoleUrl200ResponseData   `json:"data,omitempty"`
+	Meta                 *ListGoogleSearchConsoleSitemaps200ResponseMeta `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InspectGoogleSearchConsoleUrl200Response InspectGoogleSearchConsoleUrl200Response
 
 // NewInspectGoogleSearchConsoleUrl200Response instantiates a new InspectGoogleSearchConsoleUrl200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o InspectGoogleSearchConsoleUrl200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InspectGoogleSearchConsoleUrl200Response) UnmarshalJSON(data []byte) (err error) {
+	varInspectGoogleSearchConsoleUrl200Response := _InspectGoogleSearchConsoleUrl200Response{}
+
+	err = json.Unmarshal(data, &varInspectGoogleSearchConsoleUrl200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InspectGoogleSearchConsoleUrl200Response(varInspectGoogleSearchConsoleUrl200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInspectGoogleSearchConsoleUrl200Response struct {

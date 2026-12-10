@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &CreateStandaloneAdRequestStructuredSnippetsInner{}
 // CreateStandaloneAdRequestStructuredSnippetsInner struct for CreateStandaloneAdRequestStructuredSnippetsInner
 type CreateStandaloneAdRequestStructuredSnippetsInner struct {
 	// One of Google's 13 predefined snippet headers.
-	Header string   `json:"header"`
-	Values []string `json:"values"`
+	Header               string   `json:"header"`
+	Values               []string `json:"values"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestStructuredSnippetsInner CreateStandaloneAdRequestStructuredSnippetsInner
@@ -108,6 +108,11 @@ func (o CreateStandaloneAdRequestStructuredSnippetsInner) ToMap() (map[string]in
 	toSerialize := map[string]interface{}{}
 	toSerialize["header"] = o.Header
 	toSerialize["values"] = o.Values
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CreateStandaloneAdRequestStructuredSnippetsInner) UnmarshalJSON(data []
 
 	varCreateStandaloneAdRequestStructuredSnippetsInner := _CreateStandaloneAdRequestStructuredSnippetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestStructuredSnippetsInner)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestStructuredSnippetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestStructuredSnippetsInner(varCreateStandaloneAdRequestStructuredSnippetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "header")
+		delete(additionalProperties, "values")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

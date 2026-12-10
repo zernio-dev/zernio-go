@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SubmitCreatorDraft201Response{}
 
 // SubmitCreatorDraft201Response struct for SubmitCreatorDraft201Response
 type SubmitCreatorDraft201Response struct {
-	Draft CreatorPortalDraft `json:"draft"`
+	Draft                CreatorPortalDraft `json:"draft"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitCreatorDraft201Response SubmitCreatorDraft201Response
@@ -80,6 +80,11 @@ func (o SubmitCreatorDraft201Response) MarshalJSON() ([]byte, error) {
 func (o SubmitCreatorDraft201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["draft"] = o.Draft
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SubmitCreatorDraft201Response) UnmarshalJSON(data []byte) (err error) {
 
 	varSubmitCreatorDraft201Response := _SubmitCreatorDraft201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitCreatorDraft201Response)
+	err = json.Unmarshal(data, &varSubmitCreatorDraft201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitCreatorDraft201Response(varSubmitCreatorDraft201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "draft")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

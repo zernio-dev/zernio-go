@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,8 +33,9 @@ type InstagramMentionedMedia struct {
 	// Instagram handle of the account that posted the media and mentioned yours.
 	Username NullableString `json:"username"`
 	// Null when the owner hides like counts.
-	LikeCount     NullableInt32 `json:"likeCount"`
-	CommentsCount NullableInt32 `json:"commentsCount"`
+	LikeCount            NullableInt32 `json:"likeCount"`
+	CommentsCount        NullableInt32 `json:"commentsCount"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramMentionedMedia InstagramMentionedMedia
@@ -289,6 +289,11 @@ func (o InstagramMentionedMedia) ToMap() (map[string]interface{}, error) {
 	toSerialize["username"] = o.Username.Get()
 	toSerialize["likeCount"] = o.LikeCount.Get()
 	toSerialize["commentsCount"] = o.CommentsCount.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -323,15 +328,27 @@ func (o *InstagramMentionedMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramMentionedMedia := _InstagramMentionedMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramMentionedMedia)
+	err = json.Unmarshal(data, &varInstagramMentionedMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramMentionedMedia(varInstagramMentionedMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "mediaUrl")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "commentsCount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

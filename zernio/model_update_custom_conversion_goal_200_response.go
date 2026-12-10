@@ -20,9 +20,12 @@ var _ MappedNullable = &UpdateCustomConversionGoal200Response{}
 
 // UpdateCustomConversionGoal200Response struct for UpdateCustomConversionGoal200Response
 type UpdateCustomConversionGoal200Response struct {
-	CustomerId *string                     `json:"customerId,omitempty"`
-	Goal       *GoogleCustomConversionGoal `json:"goal,omitempty"`
+	CustomerId           *string                     `json:"customerId,omitempty"`
+	Goal                 *GoogleCustomConversionGoal `json:"goal,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCustomConversionGoal200Response UpdateCustomConversionGoal200Response
 
 // NewUpdateCustomConversionGoal200Response instantiates a new UpdateCustomConversionGoal200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UpdateCustomConversionGoal200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Goal) {
 		toSerialize["goal"] = o.Goal
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCustomConversionGoal200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCustomConversionGoal200Response := _UpdateCustomConversionGoal200Response{}
+
+	err = json.Unmarshal(data, &varUpdateCustomConversionGoal200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCustomConversionGoal200Response(varUpdateCustomConversionGoal200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "goal")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCustomConversionGoal200Response struct {

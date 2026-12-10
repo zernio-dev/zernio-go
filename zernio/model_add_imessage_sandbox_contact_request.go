@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AddImessageSandboxContactRequest{}
 // AddImessageSandboxContactRequest struct for AddImessageSandboxContactRequest
 type AddImessageSandboxContactRequest struct {
 	// Phone in international format (+15551234567) or an Apple ID email
-	Handle string `json:"handle"`
+	Handle               string `json:"handle"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddImessageSandboxContactRequest AddImessageSandboxContactRequest
@@ -81,6 +81,11 @@ func (o AddImessageSandboxContactRequest) MarshalJSON() ([]byte, error) {
 func (o AddImessageSandboxContactRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["handle"] = o.Handle
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AddImessageSandboxContactRequest) UnmarshalJSON(data []byte) (err error
 
 	varAddImessageSandboxContactRequest := _AddImessageSandboxContactRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddImessageSandboxContactRequest)
+	err = json.Unmarshal(data, &varAddImessageSandboxContactRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddImessageSandboxContactRequest(varAddImessageSandboxContactRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "handle")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

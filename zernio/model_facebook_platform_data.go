@@ -36,9 +36,12 @@ type FacebookPlatformData struct {
 	// Facebook Page IDs (numeric, up to 10 unique) to invite as collaborators. Reels only (contentType=reel), sent after the Reel is published, never for drafts. Each Page must accept. Meta allows 10 invites per Page per 24 hours; rejected invites are listed in failedCollaborators. Other values are ignored with a warning.
 	Collaborators []string `json:"collaborators,omitempty"`
 	// Output only. Collaborator invites Facebook rejected after the Reel was published. The Reel itself stays published.
-	FailedCollaborators []FacebookPlatformDataFailedCollaboratorsInner `json:"failedCollaborators,omitempty"`
-	FacebookSettings    *FacebookSettings                              `json:"facebookSettings,omitempty"`
+	FailedCollaborators  []FacebookPlatformDataFailedCollaboratorsInner `json:"failedCollaborators,omitempty"`
+	FacebookSettings     *FacebookSettings                              `json:"facebookSettings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FacebookPlatformData FacebookPlatformData
 
 // NewFacebookPlatformData instantiates a new FacebookPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -421,7 +424,42 @@ func (o FacebookPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.FacebookSettings) {
 		toSerialize["facebookSettings"] = o.FacebookSettings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FacebookPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varFacebookPlatformData := _FacebookPlatformData{}
+
+	err = json.Unmarshal(data, &varFacebookPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FacebookPlatformData(varFacebookPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "contentType")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "firstComment")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "albumId")
+		delete(additionalProperties, "geoRestriction")
+		delete(additionalProperties, "collaborators")
+		delete(additionalProperties, "failedCollaborators")
+		delete(additionalProperties, "facebookSettings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFacebookPlatformData struct {

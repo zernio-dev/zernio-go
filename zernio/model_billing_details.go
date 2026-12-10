@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &BillingDetails{}
 // BillingDetails struct for BillingDetails
 type BillingDetails struct {
 	// The person or company invoices are issued to.
-	Name    NullableString              `json:"name"`
-	Address BillingDetailsAddress       `json:"address"`
-	TaxIds  []BillingDetailsTaxIdsInner `json:"taxIds"`
+	Name                 NullableString              `json:"name"`
+	Address              BillingDetailsAddress       `json:"address"`
+	TaxIds               []BillingDetailsTaxIdsInner `json:"taxIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BillingDetails BillingDetails
@@ -137,6 +137,11 @@ func (o BillingDetails) ToMap() (map[string]interface{}, error) {
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["address"] = o.Address
 	toSerialize["taxIds"] = o.TaxIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *BillingDetails) UnmarshalJSON(data []byte) (err error) {
 
 	varBillingDetails := _BillingDetails{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBillingDetails)
+	err = json.Unmarshal(data, &varBillingDetails)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BillingDetails(varBillingDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "taxIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

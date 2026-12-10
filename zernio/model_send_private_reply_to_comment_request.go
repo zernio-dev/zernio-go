@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type SendPrivateReplyToCommentRequest struct {
 	// Optional quick-reply chips appended to the message. Visible only in the Instagram and Messenger apps (not on web). Maximum 13 entries. Mutually exclusive with `buttons`. Note: chips do NOT render in the Instagram Message Requests folder where DMs from non-followers land. Use `buttons` instead for cold reach.
 	QuickReplies []SendPrivateReplyToCommentRequestQuickRepliesInner `json:"quickReplies,omitempty"`
 	// Optional 1-3 inline buttons rendered as part of the same message bubble via Meta's button_template. Visible in the Instagram Message Requests folder (unlike quick replies). Mutually exclusive with `quickReplies`.
-	Buttons []SendPrivateReplyToCommentRequestButtonsInner `json:"buttons,omitempty"`
+	Buttons              []SendPrivateReplyToCommentRequestButtonsInner `json:"buttons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendPrivateReplyToCommentRequest SendPrivateReplyToCommentRequest
@@ -183,6 +183,11 @@ func (o SendPrivateReplyToCommentRequest) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Buttons) {
 		toSerialize["buttons"] = o.Buttons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *SendPrivateReplyToCommentRequest) UnmarshalJSON(data []byte) (err error
 
 	varSendPrivateReplyToCommentRequest := _SendPrivateReplyToCommentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendPrivateReplyToCommentRequest)
+	err = json.Unmarshal(data, &varSendPrivateReplyToCommentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendPrivateReplyToCommentRequest(varSendPrivateReplyToCommentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "quickReplies")
+		delete(additionalProperties, "buttons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

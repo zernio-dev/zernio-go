@@ -27,8 +27,11 @@ type GetBestTimeToPost200ResponseSlotsInner struct {
 	// Average engagement (likes + comments + shares + saves)
 	AvgEngagement *float32 `json:"avg_engagement,omitempty"`
 	// Number of posts in this slot
-	PostCount *int32 `json:"post_count,omitempty"`
+	PostCount            *int32 `json:"post_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBestTimeToPost200ResponseSlotsInner GetBestTimeToPost200ResponseSlotsInner
 
 // NewGetBestTimeToPost200ResponseSlotsInner instantiates a new GetBestTimeToPost200ResponseSlotsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o GetBestTimeToPost200ResponseSlotsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.PostCount) {
 		toSerialize["post_count"] = o.PostCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBestTimeToPost200ResponseSlotsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetBestTimeToPost200ResponseSlotsInner := _GetBestTimeToPost200ResponseSlotsInner{}
+
+	err = json.Unmarshal(data, &varGetBestTimeToPost200ResponseSlotsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBestTimeToPost200ResponseSlotsInner(varGetBestTimeToPost200ResponseSlotsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day_of_week")
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "avg_engagement")
+		delete(additionalProperties, "post_count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBestTimeToPost200ResponseSlotsInner struct {

@@ -36,9 +36,12 @@ type UpdateAdSetRequestPlatformSpecificData struct {
 	LifetimeMinSpendTarget *float32               `json:"lifetimeMinSpendTarget,omitempty"`
 	CustomerLifecycle      *MetaCustomerLifecycle `json:"customerLifecycle,omitempty"`
 	// Replaces the ad set's dayparting (Meta `adset_schedule`, `pacing_type: [\"day_parting\"]`). An empty array removes the schedule (`pacing_type: [\"standard\"]`).  Meta runs a schedule only on a lifetime budget. Before writing anything, Zernio takes `budget.type` from the same request or reads the ad set's budget (or its campaign's under Advantage campaign budget). A daily one is a 400 with `param: platformSpecificData.adSchedule`.  After the write, Zernio reads `adset_schedule` back:  - Meta can answer success yet keep the previous schedule on some ad sets (seen on delivering ad sets built in Ads Manager). - That is a 502 `platform_error` with `param: platformSpecificData.adSchedule` naming the schedule Meta kept, not a silent 200. - Other fields in the same request are already saved. - Change the schedule in Ads Manager, or create a new ad set with it.  Read it back with `GET /v1/ads/ad-sets/{adSetId}` (`adset_schedule`, `pacing_type`) or as `adSchedule` on `GET /v1/ads/accounts/live`.
-	AdSchedule     []MetaAdScheduleInner                                 `json:"adSchedule,omitempty"`
-	PromotedObject *UpdateAdSetRequestPlatformSpecificDataPromotedObject `json:"promotedObject,omitempty"`
+	AdSchedule           []MetaAdScheduleInner                                 `json:"adSchedule,omitempty"`
+	PromotedObject       *UpdateAdSetRequestPlatformSpecificDataPromotedObject `json:"promotedObject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdSetRequestPlatformSpecificData UpdateAdSetRequestPlatformSpecificData
 
 // NewUpdateAdSetRequestPlatformSpecificData instantiates a new UpdateAdSetRequestPlatformSpecificData object
 // This constructor will assign default values to properties that have it defined,
@@ -429,7 +432,42 @@ func (o UpdateAdSetRequestPlatformSpecificData) ToMap() (map[string]interface{},
 	if !IsNil(o.PromotedObject) {
 		toSerialize["promotedObject"] = o.PromotedObject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdSetRequestPlatformSpecificData) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdSetRequestPlatformSpecificData := _UpdateAdSetRequestPlatformSpecificData{}
+
+	err = json.Unmarshal(data, &varUpdateAdSetRequestPlatformSpecificData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdSetRequestPlatformSpecificData(varUpdateAdSetRequestPlatformSpecificData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "billingEvent")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "dailyMinSpendTarget")
+		delete(additionalProperties, "lifetimeMinSpendTarget")
+		delete(additionalProperties, "customerLifecycle")
+		delete(additionalProperties, "adSchedule")
+		delete(additionalProperties, "promotedObject")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdSetRequestPlatformSpecificData struct {

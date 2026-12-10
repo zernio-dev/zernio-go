@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WebhookProfilesInner{}
 
 // WebhookProfilesInner struct for WebhookProfilesInner
 type WebhookProfilesInner struct {
-	Id         string         `json:"id"`
-	ExternalId NullableString `json:"externalId"`
+	Id                   string         `json:"id"`
+	ExternalId           NullableString `json:"externalId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookProfilesInner WebhookProfilesInner
@@ -109,6 +109,11 @@ func (o WebhookProfilesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["externalId"] = o.ExternalId.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookProfilesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookProfilesInner := _WebhookProfilesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookProfilesInner)
+	err = json.Unmarshal(data, &varWebhookProfilesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookProfilesInner(varWebhookProfilesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "externalId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

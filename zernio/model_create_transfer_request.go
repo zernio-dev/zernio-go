@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type CreateTransferRequest struct {
 	// 24-character payee id
 	PayeeId string `json:"payeeId"`
 	// Amount the payee receives, in cents. The fee is added on top.
-	AmountCents int32                           `json:"amountCents"`
-	Reference   *CreateTransferRequestReference `json:"reference,omitempty"`
+	AmountCents          int32                           `json:"amountCents"`
+	Reference            *CreateTransferRequestReference `json:"reference,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateTransferRequest CreateTransferRequest
@@ -145,6 +145,11 @@ func (o CreateTransferRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Reference) {
 		toSerialize["reference"] = o.Reference
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *CreateTransferRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateTransferRequest := _CreateTransferRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateTransferRequest)
+	err = json.Unmarshal(data, &varCreateTransferRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateTransferRequest(varCreateTransferRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payeeId")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "reference")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

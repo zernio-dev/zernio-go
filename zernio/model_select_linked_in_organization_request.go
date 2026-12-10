@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,6 +30,7 @@ type SelectLinkedInOrganizationRequest struct {
 	Selections           []SelectLinkedInOrganizationRequestSelectionsInner     `json:"selections,omitempty"`
 	SelectedOrganization *SelectLinkedInOrganizationRequestSelectedOrganization `json:"selectedOrganization,omitempty"`
 	RedirectUrl          *string                                                `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectLinkedInOrganizationRequest SelectLinkedInOrganizationRequest
@@ -280,6 +280,11 @@ func (o SelectLinkedInOrganizationRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -309,15 +314,26 @@ func (o *SelectLinkedInOrganizationRequest) UnmarshalJSON(data []byte) (err erro
 
 	varSelectLinkedInOrganizationRequest := _SelectLinkedInOrganizationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectLinkedInOrganizationRequest)
+	err = json.Unmarshal(data, &varSelectLinkedInOrganizationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectLinkedInOrganizationRequest(varSelectLinkedInOrganizationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "tempToken")
+		delete(additionalProperties, "userProfile")
+		delete(additionalProperties, "accountType")
+		delete(additionalProperties, "selections")
+		delete(additionalProperties, "selectedOrganization")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

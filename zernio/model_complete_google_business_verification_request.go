@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &CompleteGoogleBusinessVerificationRequest{}
 // CompleteGoogleBusinessVerificationRequest struct for CompleteGoogleBusinessVerificationRequest
 type CompleteGoogleBusinessVerificationRequest struct {
 	// The code Google sent to the business.
-	Pin string `json:"pin"`
+	Pin                  string `json:"pin"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CompleteGoogleBusinessVerificationRequest CompleteGoogleBusinessVerificationRequest
@@ -81,6 +81,11 @@ func (o CompleteGoogleBusinessVerificationRequest) MarshalJSON() ([]byte, error)
 func (o CompleteGoogleBusinessVerificationRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["pin"] = o.Pin
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *CompleteGoogleBusinessVerificationRequest) UnmarshalJSON(data []byte) (
 
 	varCompleteGoogleBusinessVerificationRequest := _CompleteGoogleBusinessVerificationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCompleteGoogleBusinessVerificationRequest)
+	err = json.Unmarshal(data, &varCompleteGoogleBusinessVerificationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CompleteGoogleBusinessVerificationRequest(varCompleteGoogleBusinessVerificationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pin")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

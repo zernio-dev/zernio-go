@@ -29,9 +29,12 @@ type GetTikTokSmartPlusMaterialReport200Response struct {
 	TotalRows   *int32  `json:"totalRows,omitempty"`
 	TotalPages  *int32  `json:"totalPages,omitempty"`
 	// Rows TikTok declared that a read and its retry could not return. 0 when the result is complete.
-	MissingRows *int32                                                 `json:"missingRows,omitempty"`
-	Rows        []GetTikTokSmartPlusMaterialReport200ResponseRowsInner `json:"rows,omitempty"`
+	MissingRows          *int32                                                 `json:"missingRows,omitempty"`
+	Rows                 []GetTikTokSmartPlusMaterialReport200ResponseRowsInner `json:"rows,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokSmartPlusMaterialReport200Response GetTikTokSmartPlusMaterialReport200Response
 
 // NewGetTikTokSmartPlusMaterialReport200Response instantiates a new GetTikTokSmartPlusMaterialReport200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -410,7 +413,42 @@ func (o GetTikTokSmartPlusMaterialReport200Response) ToMap() (map[string]interfa
 	if !IsNil(o.Rows) {
 		toSerialize["rows"] = o.Rows
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokSmartPlusMaterialReport200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokSmartPlusMaterialReport200Response := _GetTikTokSmartPlusMaterialReport200Response{}
+
+	err = json.Unmarshal(data, &varGetTikTokSmartPlusMaterialReport200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokSmartPlusMaterialReport200Response(varGetTikTokSmartPlusMaterialReport200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "pageSize")
+		delete(additionalProperties, "totalRows")
+		delete(additionalProperties, "totalPages")
+		delete(additionalProperties, "missingRows")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokSmartPlusMaterialReport200Response struct {

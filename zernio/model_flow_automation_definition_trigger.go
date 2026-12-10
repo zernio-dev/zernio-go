@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type FlowAutomationDefinitionTrigger struct {
 	// Read from the graph's trigger node; sent, it must agree with it. Absent while the graph has no trigger node.
 	Type *string `json:"type,omitempty"`
 	// The account it runs on.
-	AccountId string `json:"accountId"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FlowAutomationDefinitionTrigger FlowAutomationDefinitionTrigger
@@ -118,6 +118,11 @@ func (o FlowAutomationDefinitionTrigger) ToMap() (map[string]interface{}, error)
 		toSerialize["type"] = o.Type
 	}
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *FlowAutomationDefinitionTrigger) UnmarshalJSON(data []byte) (err error)
 
 	varFlowAutomationDefinitionTrigger := _FlowAutomationDefinitionTrigger{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFlowAutomationDefinitionTrigger)
+	err = json.Unmarshal(data, &varFlowAutomationDefinitionTrigger)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FlowAutomationDefinitionTrigger(varFlowAutomationDefinitionTrigger)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

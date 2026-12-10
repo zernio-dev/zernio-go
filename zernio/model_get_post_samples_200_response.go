@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &GetPostSamples200Response{}
 // GetPostSamples200Response struct for GetPostSamples200Response
 type GetPostSamples200Response struct {
 	// The postId that was requested
-	PostId  string       `json:"postId"`
-	Samples []PostSample `json:"samples"`
+	PostId               string       `json:"postId"`
+	Samples              []PostSample `json:"samples"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetPostSamples200Response GetPostSamples200Response
@@ -108,6 +108,11 @@ func (o GetPostSamples200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["postId"] = o.PostId
 	toSerialize["samples"] = o.Samples
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *GetPostSamples200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetPostSamples200Response := _GetPostSamples200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetPostSamples200Response)
+	err = json.Unmarshal(data, &varGetPostSamples200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetPostSamples200Response(varGetPostSamples200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "samples")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

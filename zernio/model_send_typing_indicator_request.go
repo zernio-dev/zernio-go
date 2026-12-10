@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SendTypingIndicatorRequest{}
 // SendTypingIndicatorRequest struct for SendTypingIndicatorRequest
 type SendTypingIndicatorRequest struct {
 	// Account ID
-	AccountId string `json:"accountId"`
+	AccountId            string `json:"accountId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendTypingIndicatorRequest SendTypingIndicatorRequest
@@ -81,6 +81,11 @@ func (o SendTypingIndicatorRequest) MarshalJSON() ([]byte, error) {
 func (o SendTypingIndicatorRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SendTypingIndicatorRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSendTypingIndicatorRequest := _SendTypingIndicatorRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendTypingIndicatorRequest)
+	err = json.Unmarshal(data, &varSendTypingIndicatorRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendTypingIndicatorRequest(varSendTypingIndicatorRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

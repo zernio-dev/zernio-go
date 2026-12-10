@@ -20,11 +20,14 @@ var _ MappedNullable = &SearchTweets200Response{}
 
 // SearchTweets200Response struct for SearchTweets200Response
 type SearchTweets200Response struct {
-	Status     *string                                    `json:"status,omitempty"`
-	Tweets     []SearchTweets200ResponseTweetsInner       `json:"tweets,omitempty"`
-	Pagination *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
-	Meta       *SearchTweets200ResponseMeta               `json:"meta,omitempty"`
+	Status               *string                                    `json:"status,omitempty"`
+	Tweets               []SearchTweets200ResponseTweetsInner       `json:"tweets,omitempty"`
+	Pagination           *GetInboxPostComments200ResponsePagination `json:"pagination,omitempty"`
+	Meta                 *SearchTweets200ResponseMeta               `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchTweets200Response SearchTweets200Response
 
 // NewSearchTweets200Response instantiates a new SearchTweets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o SearchTweets200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchTweets200Response) UnmarshalJSON(data []byte) (err error) {
+	varSearchTweets200Response := _SearchTweets200Response{}
+
+	err = json.Unmarshal(data, &varSearchTweets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchTweets200Response(varSearchTweets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tweets")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchTweets200Response struct {

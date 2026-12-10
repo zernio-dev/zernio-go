@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ConnectManagedAdAccountConversions200Response{}
 
 // ConnectManagedAdAccountConversions200Response struct for ConnectManagedAdAccountConversions200Response
 type ConnectManagedAdAccountConversions200Response struct {
-	Conversions ManagedConversions `json:"conversions"`
+	Conversions          ManagedConversions `json:"conversions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectManagedAdAccountConversions200Response ConnectManagedAdAccountConversions200Response
@@ -80,6 +80,11 @@ func (o ConnectManagedAdAccountConversions200Response) MarshalJSON() ([]byte, er
 func (o ConnectManagedAdAccountConversions200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["conversions"] = o.Conversions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ConnectManagedAdAccountConversions200Response) UnmarshalJSON(data []byt
 
 	varConnectManagedAdAccountConversions200Response := _ConnectManagedAdAccountConversions200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectManagedAdAccountConversions200Response)
+	err = json.Unmarshal(data, &varConnectManagedAdAccountConversions200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectManagedAdAccountConversions200Response(varConnectManagedAdAccountConversions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

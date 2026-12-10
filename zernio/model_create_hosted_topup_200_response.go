@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreateHostedTopup200Response struct {
 	TopupId string `json:"topupId"`
 	Status  string `json:"status"`
 	// Stripe's page to pay on. Null once the top-up is credited, or while its invoice is still being made.
-	PageUrl NullableString `json:"pageUrl"`
+	PageUrl              NullableString `json:"pageUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateHostedTopup200Response CreateHostedTopup200Response
@@ -137,6 +137,11 @@ func (o CreateHostedTopup200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["topupId"] = o.TopupId
 	toSerialize["status"] = o.Status
 	toSerialize["pageUrl"] = o.PageUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *CreateHostedTopup200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateHostedTopup200Response := _CreateHostedTopup200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateHostedTopup200Response)
+	err = json.Unmarshal(data, &varCreateHostedTopup200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateHostedTopup200Response(varCreateHostedTopup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "topupId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "pageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

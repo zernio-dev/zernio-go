@@ -22,8 +22,11 @@ var _ MappedNullable = &DeleteAdCampaign200Response{}
 type DeleteAdCampaign200Response struct {
 	Deleted *bool `json:"deleted,omitempty"`
 	// Number of local Ad docs marked cancelled
-	AdCount *int32 `json:"adCount,omitempty"`
+	AdCount              *int32 `json:"adCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteAdCampaign200Response DeleteAdCampaign200Response
 
 // NewDeleteAdCampaign200Response instantiates a new DeleteAdCampaign200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DeleteAdCampaign200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AdCount) {
 		toSerialize["adCount"] = o.AdCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteAdCampaign200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteAdCampaign200Response := _DeleteAdCampaign200Response{}
+
+	err = json.Unmarshal(data, &varDeleteAdCampaign200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteAdCampaign200Response(varDeleteAdCampaign200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "adCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteAdCampaign200Response struct {

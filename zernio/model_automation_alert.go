@@ -20,10 +20,13 @@ var _ MappedNullable = &AutomationAlert{}
 
 // AutomationAlert Turns matches into alerts: the ad rule acts only after `confirmChecks` matching checks in a row, keeps the alert open while `hold` holds and marks it critical while `critical` holds.
 type AutomationAlert struct {
-	ConfirmChecks *int32            `json:"confirmChecks,omitempty"`
-	Hold          *AdRuleConditions `json:"hold,omitempty"`
-	Critical      *AdRuleConditions `json:"critical,omitempty"`
+	ConfirmChecks        *int32            `json:"confirmChecks,omitempty"`
+	Hold                 *AdRuleConditions `json:"hold,omitempty"`
+	Critical             *AdRuleConditions `json:"critical,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AutomationAlert AutomationAlert
 
 // NewAutomationAlert instantiates a new AutomationAlert object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o AutomationAlert) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Critical) {
 		toSerialize["critical"] = o.Critical
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AutomationAlert) UnmarshalJSON(data []byte) (err error) {
+	varAutomationAlert := _AutomationAlert{}
+
+	err = json.Unmarshal(data, &varAutomationAlert)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AutomationAlert(varAutomationAlert)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "confirmChecks")
+		delete(additionalProperties, "hold")
+		delete(additionalProperties, "critical")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAutomationAlert struct {

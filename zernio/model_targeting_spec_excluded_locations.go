@@ -32,8 +32,11 @@ type TargetingSpecExcludedLocations struct {
 	// Named neighbourhood areas to exclude. `key` from /v1/ads/targeting/search.
 	Neighborhoods []CreateAdCampaignRequestRegionsInner `json:"neighborhoods,omitempty"`
 	// Point-radius (lat/lng) pins to exclude (Meta excluded_geo_locations.custom_locations). Mirrors the inclusion customLocations shape.
-	CustomLocations []BoostPostRequestTargetingCustomLocationsInner `json:"customLocations,omitempty"`
+	CustomLocations      []BoostPostRequestTargetingCustomLocationsInner `json:"customLocations,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TargetingSpecExcludedLocations TargetingSpecExcludedLocations
 
 // NewTargetingSpecExcludedLocations instantiates a new TargetingSpecExcludedLocations object
 // This constructor will assign default values to properties that have it defined,
@@ -342,7 +345,40 @@ func (o TargetingSpecExcludedLocations) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.CustomLocations) {
 		toSerialize["customLocations"] = o.CustomLocations
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TargetingSpecExcludedLocations) UnmarshalJSON(data []byte) (err error) {
+	varTargetingSpecExcludedLocations := _TargetingSpecExcludedLocations{}
+
+	err = json.Unmarshal(data, &varTargetingSpecExcludedLocations)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TargetingSpecExcludedLocations(varTargetingSpecExcludedLocations)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "countryGroups")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "places")
+		delete(additionalProperties, "neighborhoods")
+		delete(additionalProperties, "customLocations")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTargetingSpecExcludedLocations struct {

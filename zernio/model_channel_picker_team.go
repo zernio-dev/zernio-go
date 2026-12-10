@@ -24,8 +24,11 @@ type ChannelPickerTeam struct {
 	Id   *string        `json:"id,omitempty"`
 	Name NullableString `json:"name,omitempty"`
 	// Workspace icon URL
-	Icon NullableString `json:"icon,omitempty"`
+	Icon                 NullableString `json:"icon,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ChannelPickerTeam ChannelPickerTeam
 
 // NewChannelPickerTeam instantiates a new ChannelPickerTeam object
 // This constructor will assign default values to properties that have it defined,
@@ -181,7 +184,35 @@ func (o ChannelPickerTeam) ToMap() (map[string]interface{}, error) {
 	if o.Icon.IsSet() {
 		toSerialize["icon"] = o.Icon.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ChannelPickerTeam) UnmarshalJSON(data []byte) (err error) {
+	varChannelPickerTeam := _ChannelPickerTeam{}
+
+	err = json.Unmarshal(data, &varChannelPickerTeam)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ChannelPickerTeam(varChannelPickerTeam)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "icon")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableChannelPickerTeam struct {

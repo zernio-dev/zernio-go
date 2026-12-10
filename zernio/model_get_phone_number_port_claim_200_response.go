@@ -23,8 +23,11 @@ type GetPhoneNumberPortClaim200Response struct {
 	// E.164.
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	// ISO country of the number.
-	CountryCode NullableString `json:"countryCode,omitempty"`
+	CountryCode          NullableString `json:"countryCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberPortClaim200Response GetPhoneNumberPortClaim200Response
 
 // NewGetPhoneNumberPortClaim200Response instantiates a new GetPhoneNumberPortClaim200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o GetPhoneNumberPortClaim200Response) ToMap() (map[string]interface{}, err
 	if o.CountryCode.IsSet() {
 		toSerialize["countryCode"] = o.CountryCode.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberPortClaim200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberPortClaim200Response := _GetPhoneNumberPortClaim200Response{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberPortClaim200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberPortClaim200Response(varGetPhoneNumberPortClaim200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "countryCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberPortClaim200Response struct {

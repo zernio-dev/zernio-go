@@ -23,8 +23,11 @@ type ListAdConversionAssociations200ResponseAssociationsInner struct {
 	CampaignId   *string `json:"campaignId,omitempty"`
 	ConversionId *string `json:"conversionId,omitempty"`
 	// Epoch ms.
-	AssociatedAt *int32 `json:"associatedAt,omitempty"`
+	AssociatedAt         *int32 `json:"associatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdConversionAssociations200ResponseAssociationsInner ListAdConversionAssociations200ResponseAssociationsInner
 
 // NewListAdConversionAssociations200ResponseAssociationsInner instantiates a new ListAdConversionAssociations200ResponseAssociationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ListAdConversionAssociations200ResponseAssociationsInner) ToMap() (map[s
 	if !IsNil(o.AssociatedAt) {
 		toSerialize["associatedAt"] = o.AssociatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdConversionAssociations200ResponseAssociationsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdConversionAssociations200ResponseAssociationsInner := _ListAdConversionAssociations200ResponseAssociationsInner{}
+
+	err = json.Unmarshal(data, &varListAdConversionAssociations200ResponseAssociationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdConversionAssociations200ResponseAssociationsInner(varListAdConversionAssociations200ResponseAssociationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "conversionId")
+		delete(additionalProperties, "associatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdConversionAssociations200ResponseAssociationsInner struct {

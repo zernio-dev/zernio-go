@@ -21,9 +21,12 @@ var _ MappedNullable = &CampaignAnalyticsResponseAnalyticsImpressionShareCache{}
 
 // CampaignAnalyticsResponseAnalyticsImpressionShareCache Google only. Cache status of the single date-range impression-share query.
 type CampaignAnalyticsResponseAnalyticsImpressionShareCache struct {
-	CachedAt NullableTime `json:"cachedAt,omitempty"`
-	Stale    *bool        `json:"stale,omitempty"`
+	CachedAt             NullableTime `json:"cachedAt,omitempty"`
+	Stale                *bool        `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CampaignAnalyticsResponseAnalyticsImpressionShareCache CampaignAnalyticsResponseAnalyticsImpressionShareCache
 
 // NewCampaignAnalyticsResponseAnalyticsImpressionShareCache instantiates a new CampaignAnalyticsResponseAnalyticsImpressionShareCache object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o CampaignAnalyticsResponseAnalyticsImpressionShareCache) ToMap() (map[str
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CampaignAnalyticsResponseAnalyticsImpressionShareCache) UnmarshalJSON(data []byte) (err error) {
+	varCampaignAnalyticsResponseAnalyticsImpressionShareCache := _CampaignAnalyticsResponseAnalyticsImpressionShareCache{}
+
+	err = json.Unmarshal(data, &varCampaignAnalyticsResponseAnalyticsImpressionShareCache)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CampaignAnalyticsResponseAnalyticsImpressionShareCache(varCampaignAnalyticsResponseAnalyticsImpressionShareCache)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCampaignAnalyticsResponseAnalyticsImpressionShareCache struct {

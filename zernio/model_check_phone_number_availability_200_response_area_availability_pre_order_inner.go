@@ -25,8 +25,11 @@ type CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner struct
 	// Every area code of the city, deepest first (Madrid: 915, 911, 910, ...). `ndc` is the one an order is placed against.
 	Ndcs []string `json:"ndcs,omitempty"`
 	// Other names the area answers to, present only when it has some (Milano for Milan, Sevilla for Seville).
-	Aliases []string `json:"aliases,omitempty"`
+	Aliases              []string `json:"aliases,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner
 
 // NewCheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner instantiates a new CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner) To
 	if !IsNil(o.Aliases) {
 		toSerialize["aliases"] = o.Aliases
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner := _CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner(varCheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ndc")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "ndcs")
+		delete(additionalProperties, "aliases")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberAvailability200ResponseAreaAvailabilityPreOrderInner struct {

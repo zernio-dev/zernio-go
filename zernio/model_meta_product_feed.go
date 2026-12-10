@@ -20,13 +20,16 @@ var _ MappedNullable = &MetaProductFeed{}
 
 // MetaProductFeed struct for MetaProductFeed
 type MetaProductFeed struct {
-	Id           *string                  `json:"id,omitempty"`
-	Name         *string                  `json:"name,omitempty"`
-	ProductCount *int32                   `json:"productCount,omitempty"`
-	Schedule     *MetaProductFeedSchedule `json:"schedule,omitempty"`
-	CreatedTime  NullableString           `json:"createdTime,omitempty"`
-	LatestUpload NullableMetaFeedUpload   `json:"latestUpload,omitempty"`
+	Id                   *string                  `json:"id,omitempty"`
+	Name                 *string                  `json:"name,omitempty"`
+	ProductCount         *int32                   `json:"productCount,omitempty"`
+	Schedule             *MetaProductFeedSchedule `json:"schedule,omitempty"`
+	CreatedTime          NullableString           `json:"createdTime,omitempty"`
+	LatestUpload         NullableMetaFeedUpload   `json:"latestUpload,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _MetaProductFeed MetaProductFeed
 
 // NewMetaProductFeed instantiates a new MetaProductFeed object
 // This constructor will assign default values to properties that have it defined,
@@ -287,7 +290,38 @@ func (o MetaProductFeed) ToMap() (map[string]interface{}, error) {
 	if o.LatestUpload.IsSet() {
 		toSerialize["latestUpload"] = o.LatestUpload.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaProductFeed) UnmarshalJSON(data []byte) (err error) {
+	varMetaProductFeed := _MetaProductFeed{}
+
+	err = json.Unmarshal(data, &varMetaProductFeed)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaProductFeed(varMetaProductFeed)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "productCount")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "latestUpload")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaProductFeed struct {

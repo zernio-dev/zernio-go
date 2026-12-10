@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,7 +31,8 @@ type CreateAdCatalogRequest struct {
 	BusinessId *string `json:"businessId,omitempty"`
 	Name       string  `json:"name"`
 	// Meta catalog vertical. Use services for a professional services catalog (for example one linked to WhatsApp). local_service_business is a deprecated alias of local_service_businesses. The product endpoints under /v1/ads/catalogs/{catalogId}/products write commerce product items only.
-	Vertical *string `json:"vertical,omitempty"`
+	Vertical             *string `json:"vertical,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdCatalogRequest CreateAdCatalogRequest
@@ -260,6 +260,11 @@ func (o CreateAdCatalogRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Vertical) {
 		toSerialize["vertical"] = o.Vertical
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -288,15 +293,25 @@ func (o *CreateAdCatalogRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdCatalogRequest := _CreateAdCatalogRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdCatalogRequest)
+	err = json.Unmarshal(data, &varCreateAdCatalogRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdCatalogRequest(varCreateAdCatalogRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "catalogAccountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "vertical")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

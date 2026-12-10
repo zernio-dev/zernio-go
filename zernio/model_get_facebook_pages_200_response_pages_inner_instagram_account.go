@@ -21,9 +21,12 @@ var _ MappedNullable = &GetFacebookPages200ResponsePagesInnerInstagramAccount{}
 // GetFacebookPages200ResponsePagesInnerInstagramAccount The Instagram professional account linked to the Page (Meta instagram_business_account), or null when none is linked or the list was served from a cache stored before this field existed (pass refresh=true to re-read it).
 type GetFacebookPages200ResponsePagesInnerInstagramAccount struct {
 	// Instagram professional account id, usable as instagramAccountId on POST /v1/ads/create
-	Id       *string        `json:"id,omitempty"`
-	Username NullableString `json:"username,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Username             NullableString `json:"username,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetFacebookPages200ResponsePagesInnerInstagramAccount GetFacebookPages200ResponsePagesInnerInstagramAccount
 
 // NewGetFacebookPages200ResponsePagesInnerInstagramAccount instantiates a new GetFacebookPages200ResponsePagesInnerInstagramAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o GetFacebookPages200ResponsePagesInnerInstagramAccount) ToMap() (map[stri
 	if o.Username.IsSet() {
 		toSerialize["username"] = o.Username.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetFacebookPages200ResponsePagesInnerInstagramAccount) UnmarshalJSON(data []byte) (err error) {
+	varGetFacebookPages200ResponsePagesInnerInstagramAccount := _GetFacebookPages200ResponsePagesInnerInstagramAccount{}
+
+	err = json.Unmarshal(data, &varGetFacebookPages200ResponsePagesInnerInstagramAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetFacebookPages200ResponsePagesInnerInstagramAccount(varGetFacebookPages200ResponsePagesInnerInstagramAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetFacebookPages200ResponsePagesInnerInstagramAccount struct {

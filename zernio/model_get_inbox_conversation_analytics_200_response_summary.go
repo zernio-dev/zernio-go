@@ -21,14 +21,17 @@ var _ MappedNullable = &GetInboxConversationAnalytics200ResponseSummary{}
 
 // GetInboxConversationAnalytics200ResponseSummary struct for GetInboxConversationAnalytics200ResponseSummary
 type GetInboxConversationAnalytics200ResponseSummary struct {
-	Received       *int32       `json:"received,omitempty"`
-	Sent           *int32       `json:"sent,omitempty"`
-	Read           *int32       `json:"read,omitempty"`
-	Failed         *int32       `json:"failed,omitempty"`
-	TotalMessages  *int32       `json:"totalMessages,omitempty"`
-	FirstMessageAt NullableTime `json:"firstMessageAt,omitempty"`
-	LastMessageAt  NullableTime `json:"lastMessageAt,omitempty"`
+	Received             *int32       `json:"received,omitempty"`
+	Sent                 *int32       `json:"sent,omitempty"`
+	Read                 *int32       `json:"read,omitempty"`
+	Failed               *int32       `json:"failed,omitempty"`
+	TotalMessages        *int32       `json:"totalMessages,omitempty"`
+	FirstMessageAt       NullableTime `json:"firstMessageAt,omitempty"`
+	LastMessageAt        NullableTime `json:"lastMessageAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationAnalytics200ResponseSummary GetInboxConversationAnalytics200ResponseSummary
 
 // NewGetInboxConversationAnalytics200ResponseSummary instantiates a new GetInboxConversationAnalytics200ResponseSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -324,7 +327,39 @@ func (o GetInboxConversationAnalytics200ResponseSummary) ToMap() (map[string]int
 	if o.LastMessageAt.IsSet() {
 		toSerialize["lastMessageAt"] = o.LastMessageAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationAnalytics200ResponseSummary) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationAnalytics200ResponseSummary := _GetInboxConversationAnalytics200ResponseSummary{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationAnalytics200ResponseSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationAnalytics200ResponseSummary(varGetInboxConversationAnalytics200ResponseSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "received")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "failed")
+		delete(additionalProperties, "totalMessages")
+		delete(additionalProperties, "firstMessageAt")
+		delete(additionalProperties, "lastMessageAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationAnalytics200ResponseSummary struct {

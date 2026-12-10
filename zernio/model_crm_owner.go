@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,13 +21,14 @@ var _ MappedNullable = &CrmOwner{}
 
 // CrmOwner struct for CrmOwner
 type CrmOwner struct {
-	Id        string                 `json:"id"`
-	FirstName NullableString         `json:"firstName"`
-	LastName  NullableString         `json:"lastName"`
-	Name      NullableString         `json:"name"`
-	Email     NullableString         `json:"email"`
-	Active    bool                   `json:"active"`
-	Raw       map[string]interface{} `json:"raw,omitempty"`
+	Id                   string                 `json:"id"`
+	FirstName            NullableString         `json:"firstName"`
+	LastName             NullableString         `json:"lastName"`
+	Name                 NullableString         `json:"name"`
+	Email                NullableString         `json:"email"`
+	Active               bool                   `json:"active"`
+	Raw                  map[string]interface{} `json:"raw,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CrmOwner CrmOwner
@@ -259,6 +259,11 @@ func (o CrmOwner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Raw) {
 		toSerialize["raw"] = o.Raw
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -291,15 +296,26 @@ func (o *CrmOwner) UnmarshalJSON(data []byte) (err error) {
 
 	varCrmOwner := _CrmOwner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCrmOwner)
+	err = json.Unmarshal(data, &varCrmOwner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CrmOwner(varCrmOwner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "raw")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

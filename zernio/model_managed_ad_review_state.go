@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,7 +31,8 @@ type ManagedAdReviewState struct {
 	// The sentence to show.
 	Message string `json:"message"`
 	// When a person should have checked the ad. Only on `staff_review`.
-	ExpectedBy NullableTime `json:"expectedBy"`
+	ExpectedBy           NullableTime `json:"expectedBy"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedAdReviewState ManagedAdReviewState
@@ -224,6 +224,11 @@ func (o ManagedAdReviewState) ToMap() (map[string]interface{}, error) {
 	toSerialize["stage"] = o.Stage
 	toSerialize["message"] = o.Message
 	toSerialize["expectedBy"] = o.ExpectedBy.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,25 @@ func (o *ManagedAdReviewState) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedAdReviewState := _ManagedAdReviewState{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedAdReviewState)
+	err = json.Unmarshal(data, &varManagedAdReviewState)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedAdReviewState(varManagedAdReviewState)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "expectedBy")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

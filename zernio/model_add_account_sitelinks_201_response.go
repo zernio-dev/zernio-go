@@ -20,9 +20,12 @@ var _ MappedNullable = &AddAccountSitelinks201Response{}
 
 // AddAccountSitelinks201Response struct for AddAccountSitelinks201Response
 type AddAccountSitelinks201Response struct {
-	CustomerId *string                                        `json:"customerId,omitempty"`
-	Sitelinks  []AddAccountSitelinks201ResponseSitelinksInner `json:"sitelinks,omitempty"`
+	CustomerId           *string                                        `json:"customerId,omitempty"`
+	Sitelinks            []AddAccountSitelinks201ResponseSitelinksInner `json:"sitelinks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAccountSitelinks201Response AddAccountSitelinks201Response
 
 // NewAddAccountSitelinks201Response instantiates a new AddAccountSitelinks201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o AddAccountSitelinks201Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Sitelinks) {
 		toSerialize["sitelinks"] = o.Sitelinks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAccountSitelinks201Response) UnmarshalJSON(data []byte) (err error) {
+	varAddAccountSitelinks201Response := _AddAccountSitelinks201Response{}
+
+	err = json.Unmarshal(data, &varAddAccountSitelinks201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAccountSitelinks201Response(varAddAccountSitelinks201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "sitelinks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAccountSitelinks201Response struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &InlineObject6{}
 
 // InlineObject6 struct for InlineObject6
 type InlineObject6 struct {
-	Status            *string                    `json:"status,omitempty"`
-	RetryAfterSeconds *int32                     `json:"retryAfterSeconds,omitempty"`
-	Meta              *CampaignManagerReportMeta `json:"meta,omitempty"`
+	Status               *string                    `json:"status,omitempty"`
+	RetryAfterSeconds    *int32                     `json:"retryAfterSeconds,omitempty"`
+	Meta                 *CampaignManagerReportMeta `json:"meta,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObject6 InlineObject6
 
 // NewInlineObject6 instantiates a new InlineObject6 object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o InlineObject6) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Meta) {
 		toSerialize["meta"] = o.Meta
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObject6) UnmarshalJSON(data []byte) (err error) {
+	varInlineObject6 := _InlineObject6{}
+
+	err = json.Unmarshal(data, &varInlineObject6)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObject6(varInlineObject6)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "retryAfterSeconds")
+		delete(additionalProperties, "meta")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObject6 struct {

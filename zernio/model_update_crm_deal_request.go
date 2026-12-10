@@ -30,8 +30,11 @@ type UpdateCrmDealRequest struct {
 	// An id from `GET /v1/crm/{accountId}/owners`.
 	OwnerId *string `json:"ownerId,omitempty"`
 	// Native fields by internal name (HubSpot `lifecyclestage`, Salesforce `LeadSource` or `Industry__c`). On LeadConnector, a record field (`source`, an opportunity `status`) or else a custom field id or key. A unified field of the same request wins over its native twin. `null` clears a field.
-	Properties map[string]CrmNativePropertiesValue `json:"properties,omitempty"`
+	Properties           map[string]CrmNativePropertiesValue `json:"properties,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCrmDealRequest UpdateCrmDealRequest
 
 // NewUpdateCrmDealRequest instantiates a new UpdateCrmDealRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -327,7 +330,39 @@ func (o UpdateCrmDealRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Properties) {
 		toSerialize["properties"] = o.Properties
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCrmDealRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCrmDealRequest := _UpdateCrmDealRequest{}
+
+	err = json.Unmarshal(data, &varUpdateCrmDealRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCrmDealRequest(varUpdateCrmDealRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "closeDate")
+		delete(additionalProperties, "ownerId")
+		delete(additionalProperties, "properties")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCrmDealRequest struct {

@@ -28,8 +28,11 @@ type BoostPost201Response struct {
 	// Only on an ad account opened with `POST /v1/connect/{platform}/zernio-managed`: the boost is created paused and waits for the Zernio check. The decision arrives as `ad.review.approved` or `ad.review.rejected`.
 	ManagedReview *ManagedAdReview `json:"managedReview,omitempty"`
 	// Human-readable notes about the boost.  - **With instagramVideoFallback:** one line saying how the Instagram video was boosted. - **`activation_failed:` (Meta):** Meta refused the final switch to ACTIVE of the campaign, ad set or ad this boost created. Nothing was deleted and `message` says not everything is ACTIVE. - **`activation_failed:` content:** names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later. - **`replayed_paused:`:** a retry without Idempotency-Key inside the 10-minute dedup window found the stored ad PAUSED although it asks for ACTIVE. Carries the same status calls.
-	Warnings []string `json:"warnings,omitempty"`
+	Warnings             []string `json:"warnings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPost201Response BoostPost201Response
 
 // NewBoostPost201Response instantiates a new BoostPost201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o BoostPost201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warnings) {
 		toSerialize["warnings"] = o.Warnings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPost201Response) UnmarshalJSON(data []byte) (err error) {
+	varBoostPost201Response := _BoostPost201Response{}
+
+	err = json.Unmarshal(data, &varBoostPost201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPost201Response(varBoostPost201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "instagramVideoFallback")
+		delete(additionalProperties, "recoveredWrites")
+		delete(additionalProperties, "managedReview")
+		delete(additionalProperties, "warnings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPost201Response struct {

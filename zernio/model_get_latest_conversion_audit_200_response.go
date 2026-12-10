@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type GetLatestConversionAudit200Response struct {
 	FixPrompt    string                                    `json:"fixPrompt"`
 	PublicReport NullableConversionAuditAnswerPublicReport `json:"publicReport"`
 	// The normalized host the report is stored under.
-	Host string `json:"host"`
+	Host                 string `json:"host"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLatestConversionAudit200Response GetLatestConversionAudit200Response
@@ -221,6 +221,11 @@ func (o GetLatestConversionAudit200Response) ToMap() (map[string]interface{}, er
 	toSerialize["fixPrompt"] = o.FixPrompt
 	toSerialize["publicReport"] = o.PublicReport.Get()
 	toSerialize["host"] = o.Host
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -253,15 +258,25 @@ func (o *GetLatestConversionAudit200Response) UnmarshalJSON(data []byte) (err er
 
 	varGetLatestConversionAudit200Response := _GetLatestConversionAudit200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLatestConversionAudit200Response)
+	err = json.Unmarshal(data, &varGetLatestConversionAudit200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLatestConversionAudit200Response(varGetLatestConversionAudit200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "report")
+		delete(additionalProperties, "networks")
+		delete(additionalProperties, "topFixes")
+		delete(additionalProperties, "fixPrompt")
+		delete(additionalProperties, "publicReport")
+		delete(additionalProperties, "host")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

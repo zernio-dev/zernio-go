@@ -20,9 +20,12 @@ var _ MappedNullable = &ListUsers200Response{}
 
 // ListUsers200Response struct for ListUsers200Response
 type ListUsers200Response struct {
-	CurrentUserId *string                          `json:"currentUserId,omitempty"`
-	Users         []ListUsers200ResponseUsersInner `json:"users,omitempty"`
+	CurrentUserId        *string                          `json:"currentUserId,omitempty"`
+	Users                []ListUsers200ResponseUsersInner `json:"users,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListUsers200Response ListUsers200Response
 
 // NewListUsers200Response instantiates a new ListUsers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListUsers200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Users) {
 		toSerialize["users"] = o.Users
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListUsers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListUsers200Response := _ListUsers200Response{}
+
+	err = json.Unmarshal(data, &varListUsers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListUsers200Response(varListUsers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currentUserId")
+		delete(additionalProperties, "users")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListUsers200Response struct {

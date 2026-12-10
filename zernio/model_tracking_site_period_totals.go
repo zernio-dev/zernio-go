@@ -35,8 +35,11 @@ type TrackingSitePeriodTotals struct {
 	// Leads recorded on the site without bots or hits held as suspicious.
 	Leads *int32 `json:"leads,omitempty"`
 	// Checkouts started on the site without bots or hits held as suspicious.
-	Checkouts *int32 `json:"checkouts,omitempty"`
+	Checkouts            *int32 `json:"checkouts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSitePeriodTotals TrackingSitePeriodTotals
 
 // NewTrackingSitePeriodTotals instantiates a new TrackingSitePeriodTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o TrackingSitePeriodTotals) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Checkouts) {
 		toSerialize["checkouts"] = o.Checkouts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSitePeriodTotals) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSitePeriodTotals := _TrackingSitePeriodTotals{}
+
+	err = json.Unmarshal(data, &varTrackingSitePeriodTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSitePeriodTotals(varTrackingSitePeriodTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "visits")
+		delete(additionalProperties, "bots")
+		delete(additionalProperties, "held")
+		delete(additionalProperties, "consented")
+		delete(additionalProperties, "purchases")
+		delete(additionalProperties, "recovered")
+		delete(additionalProperties, "leads")
+		delete(additionalProperties, "checkouts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSitePeriodTotals struct {

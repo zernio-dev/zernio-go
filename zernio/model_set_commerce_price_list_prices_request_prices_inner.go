@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &SetCommercePriceListPricesRequestPricesInner{}
 type SetCommercePriceListPricesRequestPricesInner struct {
 	VariantId string `json:"variantId"`
 	// Decimal in the price list currency.
-	Price          string         `json:"price"`
-	CompareAtPrice NullableString `json:"compareAtPrice,omitempty"`
+	Price                string         `json:"price"`
+	CompareAtPrice       NullableString `json:"compareAtPrice,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCommercePriceListPricesRequestPricesInner SetCommercePriceListPricesRequestPricesInner
@@ -155,6 +155,11 @@ func (o SetCommercePriceListPricesRequestPricesInner) ToMap() (map[string]interf
 	if o.CompareAtPrice.IsSet() {
 		toSerialize["compareAtPrice"] = o.CompareAtPrice.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -183,15 +188,22 @@ func (o *SetCommercePriceListPricesRequestPricesInner) UnmarshalJSON(data []byte
 
 	varSetCommercePriceListPricesRequestPricesInner := _SetCommercePriceListPricesRequestPricesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCommercePriceListPricesRequestPricesInner)
+	err = json.Unmarshal(data, &varSetCommercePriceListPricesRequestPricesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCommercePriceListPricesRequestPricesInner(varSetCommercePriceListPricesRequestPricesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "price")
+		delete(additionalProperties, "compareAtPrice")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

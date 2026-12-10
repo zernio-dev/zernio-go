@@ -29,8 +29,11 @@ type CreateInboxConversation201ResponseData struct {
 	// Display name of the recipient
 	ParticipantName NullableString `json:"participantName,omitempty"`
 	// X username of the recipient
-	ParticipantUsername NullableString `json:"participantUsername,omitempty"`
+	ParticipantUsername  NullableString `json:"participantUsername,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateInboxConversation201ResponseData CreateInboxConversation201ResponseData
 
 // NewCreateInboxConversation201ResponseData instantiates a new CreateInboxConversation201ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -256,7 +259,37 @@ func (o CreateInboxConversation201ResponseData) ToMap() (map[string]interface{},
 	if o.ParticipantUsername.IsSet() {
 		toSerialize["participantUsername"] = o.ParticipantUsername.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateInboxConversation201ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varCreateInboxConversation201ResponseData := _CreateInboxConversation201ResponseData{}
+
+	err = json.Unmarshal(data, &varCreateInboxConversation201ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateInboxConversation201ResponseData(varCreateInboxConversation201ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "participantName")
+		delete(additionalProperties, "participantUsername")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateInboxConversation201ResponseData struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &ConnectShopifyWithToken200Response{}
 
 // ConnectShopifyWithToken200Response struct for ConnectShopifyWithToken200Response
 type ConnectShopifyWithToken200Response struct {
-	Account *ConnectShopifyWithToken200ResponseAccount `json:"account,omitempty"`
+	Account              *ConnectShopifyWithToken200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectShopifyWithToken200Response ConnectShopifyWithToken200Response
 
 // NewConnectShopifyWithToken200Response instantiates a new ConnectShopifyWithToken200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ConnectShopifyWithToken200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectShopifyWithToken200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectShopifyWithToken200Response := _ConnectShopifyWithToken200Response{}
+
+	err = json.Unmarshal(data, &varConnectShopifyWithToken200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectShopifyWithToken200Response(varConnectShopifyWithToken200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectShopifyWithToken200Response struct {

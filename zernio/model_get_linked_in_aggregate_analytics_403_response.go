@@ -20,11 +20,14 @@ var _ MappedNullable = &GetLinkedInAggregateAnalytics403Response{}
 
 // GetLinkedInAggregateAnalytics403Response struct for GetLinkedInAggregateAnalytics403Response
 type GetLinkedInAggregateAnalytics403Response struct {
-	Error         *string `json:"error,omitempty"`
-	Code          *string `json:"code,omitempty"`
-	RequiredScope *string `json:"requiredScope,omitempty"`
-	Action        *string `json:"action,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	RequiredScope        *string `json:"requiredScope,omitempty"`
+	Action               *string `json:"action,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInAggregateAnalytics403Response GetLinkedInAggregateAnalytics403Response
 
 // NewGetLinkedInAggregateAnalytics403Response instantiates a new GetLinkedInAggregateAnalytics403Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetLinkedInAggregateAnalytics403Response) ToMap() (map[string]interface{
 	if !IsNil(o.Action) {
 		toSerialize["action"] = o.Action
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInAggregateAnalytics403Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInAggregateAnalytics403Response := _GetLinkedInAggregateAnalytics403Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInAggregateAnalytics403Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInAggregateAnalytics403Response(varGetLinkedInAggregateAnalytics403Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "requiredScope")
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInAggregateAnalytics403Response struct {

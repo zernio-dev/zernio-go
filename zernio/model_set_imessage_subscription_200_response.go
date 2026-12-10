@@ -20,10 +20,13 @@ var _ MappedNullable = &SetImessageSubscription200Response{}
 
 // SetImessageSubscription200Response struct for SetImessageSubscription200Response
 type SetImessageSubscription200Response struct {
-	Success        *bool   `json:"success,omitempty"`
-	ConversationId *string `json:"conversationId,omitempty"`
-	Subscribed     *bool   `json:"subscribed,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	ConversationId       *string `json:"conversationId,omitempty"`
+	Subscribed           *bool   `json:"subscribed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SetImessageSubscription200Response SetImessageSubscription200Response
 
 // NewSetImessageSubscription200Response instantiates a new SetImessageSubscription200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SetImessageSubscription200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Subscribed) {
 		toSerialize["subscribed"] = o.Subscribed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SetImessageSubscription200Response) UnmarshalJSON(data []byte) (err error) {
+	varSetImessageSubscription200Response := _SetImessageSubscription200Response{}
+
+	err = json.Unmarshal(data, &varSetImessageSubscription200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SetImessageSubscription200Response(varSetImessageSubscription200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "subscribed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSetImessageSubscription200Response struct {

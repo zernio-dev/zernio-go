@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type InstagramMediaCollaborator struct {
 	// Instagram handle of the collaborator.
 	Username NullableString `json:"username"`
 	// accepted or pending. Any other value Meta adds later is passed through in lowercase.
-	InviteStatus NullableString `json:"inviteStatus"`
+	InviteStatus         NullableString `json:"inviteStatus"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramMediaCollaborator InstagramMediaCollaborator
@@ -141,6 +141,11 @@ func (o InstagramMediaCollaborator) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["username"] = o.Username.Get()
 	toSerialize["inviteStatus"] = o.InviteStatus.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -170,15 +175,22 @@ func (o *InstagramMediaCollaborator) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramMediaCollaborator := _InstagramMediaCollaborator{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramMediaCollaborator)
+	err = json.Unmarshal(data, &varInstagramMediaCollaborator)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramMediaCollaborator(varInstagramMediaCollaborator)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "inviteStatus")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

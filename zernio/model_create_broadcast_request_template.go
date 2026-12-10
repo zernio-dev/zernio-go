@@ -25,8 +25,11 @@ type CreateBroadcastRequestTemplate struct {
 	// Optional. Without it, variableMapping fills the template body. In send shape, a parameter text of \"{{1}}\" is filled per recipient from variableMapping position \"1\". An unmapped {{n}} is refused with 400.
 	Components []map[string]interface{} `json:"components,omitempty"`
 	// Maps template variable positions (\"1\", \"2\") to contact fields or static values. Resolved per recipient at send time: {\"1\": {\"field\": \"name\"}} fills {{1}} with each contact name (or \"there\" when it has none).
-	VariableMapping map[string]CreateBroadcastRequestTemplateVariableMappingValue `json:"variableMapping,omitempty"`
+	VariableMapping      map[string]CreateBroadcastRequestTemplateVariableMappingValue `json:"variableMapping,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBroadcastRequestTemplate CreateBroadcastRequestTemplate
 
 // NewCreateBroadcastRequestTemplate instantiates a new CreateBroadcastRequestTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o CreateBroadcastRequestTemplate) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.VariableMapping) {
 		toSerialize["variableMapping"] = o.VariableMapping
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBroadcastRequestTemplate) UnmarshalJSON(data []byte) (err error) {
+	varCreateBroadcastRequestTemplate := _CreateBroadcastRequestTemplate{}
+
+	err = json.Unmarshal(data, &varCreateBroadcastRequestTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBroadcastRequestTemplate(varCreateBroadcastRequestTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "components")
+		delete(additionalProperties, "variableMapping")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBroadcastRequestTemplate struct {

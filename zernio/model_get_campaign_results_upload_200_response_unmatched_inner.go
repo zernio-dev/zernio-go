@@ -23,9 +23,12 @@ type GetCampaignResultsUpload200ResponseUnmatchedInner struct {
 	// The row's position in the request.
 	Index *int32 `json:"index,omitempty"`
 	// The campaign id, UTM or name the row gave.
-	Campaign *string `json:"campaign,omitempty"`
-	Reason   *string `json:"reason,omitempty"`
+	Campaign             *string `json:"campaign,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignResultsUpload200ResponseUnmatchedInner GetCampaignResultsUpload200ResponseUnmatchedInner
 
 // NewGetCampaignResultsUpload200ResponseUnmatchedInner instantiates a new GetCampaignResultsUpload200ResponseUnmatchedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetCampaignResultsUpload200ResponseUnmatchedInner) ToMap() (map[string]i
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignResultsUpload200ResponseUnmatchedInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignResultsUpload200ResponseUnmatchedInner := _GetCampaignResultsUpload200ResponseUnmatchedInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignResultsUpload200ResponseUnmatchedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignResultsUpload200ResponseUnmatchedInner(varGetCampaignResultsUpload200ResponseUnmatchedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "index")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignResultsUpload200ResponseUnmatchedInner struct {

@@ -30,8 +30,11 @@ type GetCallsUsage200ResponseTotals struct {
 	// Outbound calls that carried a Branded Calling surcharge.
 	BrandedCalls *int32 `json:"brandedCalls,omitempty"`
 	// The Branded Calling surcharge on those calls, already inside billableUSD.
-	BrandedCallUSD *float32 `json:"brandedCallUSD,omitempty"`
+	BrandedCallUSD       *float32 `json:"brandedCallUSD,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCallsUsage200ResponseTotals GetCallsUsage200ResponseTotals
 
 // NewGetCallsUsage200ResponseTotals instantiates a new GetCallsUsage200ResponseTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -305,7 +308,39 @@ func (o GetCallsUsage200ResponseTotals) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.BrandedCallUSD) {
 		toSerialize["brandedCallUSD"] = o.BrandedCallUSD
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCallsUsage200ResponseTotals) UnmarshalJSON(data []byte) (err error) {
+	varGetCallsUsage200ResponseTotals := _GetCallsUsage200ResponseTotals{}
+
+	err = json.Unmarshal(data, &varGetCallsUsage200ResponseTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCallsUsage200ResponseTotals(varGetCallsUsage200ResponseTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "answered")
+		delete(additionalProperties, "minutes")
+		delete(additionalProperties, "billableUSD")
+		delete(additionalProperties, "metaUSD")
+		delete(additionalProperties, "brandedCalls")
+		delete(additionalProperties, "brandedCallUSD")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCallsUsage200ResponseTotals struct {

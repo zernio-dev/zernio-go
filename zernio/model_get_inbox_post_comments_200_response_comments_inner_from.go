@@ -30,8 +30,11 @@ type GetInboxPostComments200ResponseCommentsInnerFrom struct {
 	// LinkedIn only: the commenter's public profile URL. Absent when LinkedIn does not return it.
 	ProfileUrl *string `json:"profileUrl,omitempty"`
 	// X verified badge type. Only present for X comments.
-	VerifiedType NullableString `json:"verifiedType,omitempty"`
+	VerifiedType         NullableString `json:"verifiedType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxPostComments200ResponseCommentsInnerFrom GetInboxPostComments200ResponseCommentsInnerFrom
 
 // NewGetInboxPostComments200ResponseCommentsInnerFrom instantiates a new GetInboxPostComments200ResponseCommentsInnerFrom object
 // This constructor will assign default values to properties that have it defined,
@@ -362,7 +365,40 @@ func (o GetInboxPostComments200ResponseCommentsInnerFrom) ToMap() (map[string]in
 	if o.VerifiedType.IsSet() {
 		toSerialize["verifiedType"] = o.VerifiedType.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxPostComments200ResponseCommentsInnerFrom) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxPostComments200ResponseCommentsInnerFrom := _GetInboxPostComments200ResponseCommentsInnerFrom{}
+
+	err = json.Unmarshal(data, &varGetInboxPostComments200ResponseCommentsInnerFrom)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxPostComments200ResponseCommentsInnerFrom(varGetInboxPostComments200ResponseCommentsInnerFrom)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "isOwner")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "profileUrl")
+		delete(additionalProperties, "verifiedType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxPostComments200ResponseCommentsInnerFrom struct {

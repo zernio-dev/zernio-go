@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type OpenHoursInner struct {
 	Start    string  `json:"start"`
 	End      string  `json:"end"`
 	// Dates to exclude.
-	Exdates []string `json:"exdates,omitempty"`
+	Exdates              []string `json:"exdates,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OpenHoursInner OpenHoursInner
@@ -199,6 +199,11 @@ func (o OpenHoursInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Exdates) {
 		toSerialize["exdates"] = o.Exdates
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -229,15 +234,24 @@ func (o *OpenHoursInner) UnmarshalJSON(data []byte) (err error) {
 
 	varOpenHoursInner := _OpenHoursInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOpenHoursInner)
+	err = json.Unmarshal(data, &varOpenHoursInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OpenHoursInner(varOpenHoursInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "days")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "start")
+		delete(additionalProperties, "end")
+		delete(additionalProperties, "exdates")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

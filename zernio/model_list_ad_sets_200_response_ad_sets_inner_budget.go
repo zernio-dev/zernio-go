@@ -27,8 +27,11 @@ type ListAdSets200ResponseAdSetsInnerBudget struct {
 	// LinkedIn and X only. The lifetime total (LinkedIn: the campaign's `totalBudget`; X: the line item's `total_budget_amount_local_micro`), readable even when a daily budget is also set.
 	Lifetime *float32 `json:"lifetime,omitempty"`
 	// LinkedIn only. The campaign's `pacingStrategy`: how fast LinkedIn may spend the budget. Typically LINEAR or ACCELERATED; the list is open.
-	Pacing *string `json:"pacing,omitempty"`
+	Pacing               *string `json:"pacing,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdSets200ResponseAdSetsInnerBudget ListAdSets200ResponseAdSetsInnerBudget
 
 // NewListAdSets200ResponseAdSetsInnerBudget instantiates a new ListAdSets200ResponseAdSetsInnerBudget object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o ListAdSets200ResponseAdSetsInnerBudget) ToMap() (map[string]interface{},
 	if !IsNil(o.Pacing) {
 		toSerialize["pacing"] = o.Pacing
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdSets200ResponseAdSetsInnerBudget) UnmarshalJSON(data []byte) (err error) {
+	varListAdSets200ResponseAdSetsInnerBudget := _ListAdSets200ResponseAdSetsInnerBudget{}
+
+	err = json.Unmarshal(data, &varListAdSets200ResponseAdSetsInnerBudget)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdSets200ResponseAdSetsInnerBudget(varListAdSets200ResponseAdSetsInnerBudget)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "lifetime")
+		delete(additionalProperties, "pacing")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdSets200ResponseAdSetsInnerBudget struct {

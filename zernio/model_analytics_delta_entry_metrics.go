@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -55,7 +54,8 @@ type AnalyticsDeltaEntryMetrics struct {
 	// Facebook Reels only: plays that were replays. 0 elsewhere.
 	Replays *int32 `json:"replays,omitempty"`
 	// Share of viewers still watching at each second of playback, as fractions 0 to 1. Filled for Facebook Reels and the TikTok business lane; an empty object for other media and platforms.  **Facebook Reels** (Meta post_video_retention_graph):  - The base is a subset of plays that Meta selects and does not expose. On small Reels it can be far below views (6 of 51 measured), so a value is a share of that subset, not of all plays. - Keys are whole seconds from the start of a play (\"3\" is the share still watching at 3 s). - Loops count as continued playback, so a short Reel's curve runs past its length (an 8 s Reel has keys \"0\" to \"12\"). - Meta returns at most 41 points, so a long Reel covers only its first 40 s.  **TikTok** (accounts connected through the TikTok for Business app, from TikTok video_view_retention): share still watching at each whole second, fractions 0 to 1, at most 61 points, thinned evenly on videos longer than 60 s.
-	RetentionCurve map[string]float32 `json:"retentionCurve,omitempty"`
+	RetentionCurve       map[string]float32 `json:"retentionCurve,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsDeltaEntryMetrics AnalyticsDeltaEntryMetrics
@@ -677,6 +677,11 @@ func (o AnalyticsDeltaEntryMetrics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RetentionCurve) {
 		toSerialize["retentionCurve"] = o.RetentionCurve
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -723,15 +728,41 @@ func (o *AnalyticsDeltaEntryMetrics) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsDeltaEntryMetrics := _AnalyticsDeltaEntryMetrics{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsDeltaEntryMetrics)
+	err = json.Unmarshal(data, &varAnalyticsDeltaEntryMetrics)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsDeltaEntryMetrics(varAnalyticsDeltaEntryMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "sends")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "follows")
+		delete(additionalProperties, "igReelsAvgWatchTime")
+		delete(additionalProperties, "igReelsVideoViewTotalTime")
+		delete(additionalProperties, "reposts")
+		delete(additionalProperties, "reelsSkipRate")
+		delete(additionalProperties, "completionRate")
+		delete(additionalProperties, "profileViews")
+		delete(additionalProperties, "websiteClicks")
+		delete(additionalProperties, "impressionSources")
+		delete(additionalProperties, "audienceTypes")
+		delete(additionalProperties, "audienceCountries")
+		delete(additionalProperties, "replays")
+		delete(additionalProperties, "retentionCurve")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -28,8 +28,11 @@ type WebhookPayloadCallPermissionRequestPermission struct {
 	// Present only when temporary
 	ExpirationTimestamp *time.Time `json:"expirationTimestamp,omitempty"`
 	// Meta's response source, typically `user_action`
-	ResponseSource *string `json:"responseSource,omitempty"`
+	ResponseSource       *string `json:"responseSource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallPermissionRequestPermission WebhookPayloadCallPermissionRequestPermission
 
 // NewWebhookPayloadCallPermissionRequestPermission instantiates a new WebhookPayloadCallPermissionRequestPermission object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o WebhookPayloadCallPermissionRequestPermission) ToMap() (map[string]inter
 	if !IsNil(o.ResponseSource) {
 		toSerialize["responseSource"] = o.ResponseSource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallPermissionRequestPermission) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallPermissionRequestPermission := _WebhookPayloadCallPermissionRequestPermission{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallPermissionRequestPermission)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallPermissionRequestPermission(varWebhookPayloadCallPermissionRequestPermission)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "response")
+		delete(additionalProperties, "isPermanent")
+		delete(additionalProperties, "expirationTimestamp")
+		delete(additionalProperties, "responseSource")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallPermissionRequestPermission struct {

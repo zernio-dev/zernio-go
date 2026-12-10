@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,9 +22,10 @@ var _ MappedNullable = &MetaDatasetAuditDatasetsInner{}
 
 // MetaDatasetAuditDatasetsInner struct for MetaDatasetAuditDatasetsInner
 type MetaDatasetAuditDatasetsInner struct {
-	Id          string       `json:"id"`
-	Name        string       `json:"name"`
-	LastFiredAt NullableTime `json:"lastFiredAt"`
+	Id                   string       `json:"id"`
+	Name                 string       `json:"name"`
+	LastFiredAt          NullableTime `json:"lastFiredAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditDatasetsInner MetaDatasetAuditDatasetsInner
@@ -137,6 +137,11 @@ func (o MetaDatasetAuditDatasetsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
 	toSerialize["lastFiredAt"] = o.LastFiredAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *MetaDatasetAuditDatasetsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaDatasetAuditDatasetsInner := _MetaDatasetAuditDatasetsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditDatasetsInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditDatasetsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditDatasetsInner(varMetaDatasetAuditDatasetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "lastFiredAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

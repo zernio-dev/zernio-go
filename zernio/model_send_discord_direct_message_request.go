@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type SendDiscordDirectMessageRequest struct {
 	// Up to 10 media attachments. Each is `{ type: image|video|gif|document, url, filename?, mimeType?, size? }`.
 	Attachments []SendDiscordDirectMessageRequestAttachmentsInner `json:"attachments,omitempty"`
 	// Send as text-to-speech message.
-	Tts *bool `json:"tts,omitempty"`
+	Tts                  *bool `json:"tts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendDiscordDirectMessageRequest SendDiscordDirectMessageRequest
@@ -257,6 +257,11 @@ func (o SendDiscordDirectMessageRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Tts) {
 		toSerialize["tts"] = o.Tts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -285,15 +290,25 @@ func (o *SendDiscordDirectMessageRequest) UnmarshalJSON(data []byte) (err error)
 
 	varSendDiscordDirectMessageRequest := _SendDiscordDirectMessageRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendDiscordDirectMessageRequest)
+	err = json.Unmarshal(data, &varSendDiscordDirectMessageRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendDiscordDirectMessageRequest(varSendDiscordDirectMessageRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "embeds")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "tts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

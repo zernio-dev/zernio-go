@@ -20,12 +20,15 @@ var _ MappedNullable = &AddAccountSitelinks201ResponseSitelinksInner{}
 
 // AddAccountSitelinks201ResponseSitelinksInner struct for AddAccountSitelinks201ResponseSitelinksInner
 type AddAccountSitelinks201ResponseSitelinksInner struct {
-	AssetId      *string `json:"assetId,omitempty"`
-	Text         *string `json:"text,omitempty"`
-	LinkUrl      *string `json:"linkUrl,omitempty"`
-	Description1 *string `json:"description1,omitempty"`
-	Description2 *string `json:"description2,omitempty"`
+	AssetId              *string `json:"assetId,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	LinkUrl              *string `json:"linkUrl,omitempty"`
+	Description1         *string `json:"description1,omitempty"`
+	Description2         *string `json:"description2,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AddAccountSitelinks201ResponseSitelinksInner AddAccountSitelinks201ResponseSitelinksInner
 
 // NewAddAccountSitelinks201ResponseSitelinksInner instantiates a new AddAccountSitelinks201ResponseSitelinksInner object
 // This constructor will assign default values to properties that have it defined,
@@ -229,7 +232,37 @@ func (o AddAccountSitelinks201ResponseSitelinksInner) ToMap() (map[string]interf
 	if !IsNil(o.Description2) {
 		toSerialize["description2"] = o.Description2
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AddAccountSitelinks201ResponseSitelinksInner) UnmarshalJSON(data []byte) (err error) {
+	varAddAccountSitelinks201ResponseSitelinksInner := _AddAccountSitelinks201ResponseSitelinksInner{}
+
+	err = json.Unmarshal(data, &varAddAccountSitelinks201ResponseSitelinksInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AddAccountSitelinks201ResponseSitelinksInner(varAddAccountSitelinks201ResponseSitelinksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "description1")
+		delete(additionalProperties, "description2")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAddAccountSitelinks201ResponseSitelinksInner struct {

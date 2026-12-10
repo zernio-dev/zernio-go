@@ -29,8 +29,11 @@ type UpdateAdStatus200Response struct {
 	// The ad's own on/off switch (`ACTIVE` / `PAUSED`), re-read from the platform after the write. Null where the platform exposes no per-ad switch (X) or the read-back failed and the platform does not store one.
 	ConfiguredStatus NullableString `json:"configuredStatus,omitempty"`
 	// Human-readable summary (present only when skipped), e.g. \"No change: the ad's own switch is already off\"
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdStatus200Response UpdateAdStatus200Response
 
 // NewUpdateAdStatus200Response instantiates a new UpdateAdStatus200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -245,7 +248,37 @@ func (o UpdateAdStatus200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdStatus200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdStatus200Response := _UpdateAdStatus200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdStatus200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdStatus200Response(varUpdateAdStatus200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "skipped")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "configuredStatus")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdStatus200Response struct {

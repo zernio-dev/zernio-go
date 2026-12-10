@@ -20,10 +20,13 @@ var _ MappedNullable = &WebhookPayloadConversionConversionCampaign{}
 
 // WebhookPayloadConversionConversionCampaign The campaign the event counts for in campaign results and ad rules.
 type WebhookPayloadConversionConversionCampaign struct {
-	Platform    *string `json:"platform,omitempty"`
-	AdAccountId *string `json:"adAccountId,omitempty"`
-	CampaignId  *string `json:"campaignId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdAccountId          *string `json:"adAccountId,omitempty"`
+	CampaignId           *string `json:"campaignId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadConversionConversionCampaign WebhookPayloadConversionConversionCampaign
 
 // NewWebhookPayloadConversionConversionCampaign instantiates a new WebhookPayloadConversionConversionCampaign object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o WebhookPayloadConversionConversionCampaign) ToMap() (map[string]interfac
 	if !IsNil(o.CampaignId) {
 		toSerialize["campaignId"] = o.CampaignId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadConversionConversionCampaign) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadConversionConversionCampaign := _WebhookPayloadConversionConversionCampaign{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadConversionConversionCampaign)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadConversionConversionCampaign(varWebhookPayloadConversionConversionCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadConversionConversionCampaign struct {

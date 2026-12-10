@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateImessageOptInLinkRequest struct {
 	// Custom key/values (e.g. leadId, campaign) echoed back on the opt-in message.
 	Parameters map[string]string `json:"parameters,omitempty"`
 	// Your own code in place of the generated one (3-8 characters, no spaces or `#`, `!`, `-`). An unredeemed link lives 24 hours; re-issuing with the same code replaces it, and the earlier URL stops matching.
-	OptInCode *string `json:"optInCode,omitempty"`
+	OptInCode            *string `json:"optInCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateImessageOptInLinkRequest CreateImessageOptInLinkRequest
@@ -155,6 +155,11 @@ func (o CreateImessageOptInLinkRequest) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.OptInCode) {
 		toSerialize["optInCode"] = o.OptInCode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *CreateImessageOptInLinkRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varCreateImessageOptInLinkRequest := _CreateImessageOptInLinkRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateImessageOptInLinkRequest)
+	err = json.Unmarshal(data, &varCreateImessageOptInLinkRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateImessageOptInLinkRequest(varCreateImessageOptInLinkRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "parameters")
+		delete(additionalProperties, "optInCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

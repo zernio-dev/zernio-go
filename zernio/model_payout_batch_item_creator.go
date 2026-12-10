@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &PayoutBatchItemCreator{}
 
 // PayoutBatchItemCreator struct for PayoutBatchItemCreator
 type PayoutBatchItemCreator struct {
-	DisplayName string `json:"displayName"`
+	DisplayName          string `json:"displayName"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PayoutBatchItemCreator PayoutBatchItemCreator
@@ -80,6 +80,11 @@ func (o PayoutBatchItemCreator) MarshalJSON() ([]byte, error) {
 func (o PayoutBatchItemCreator) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["displayName"] = o.DisplayName
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *PayoutBatchItemCreator) UnmarshalJSON(data []byte) (err error) {
 
 	varPayoutBatchItemCreator := _PayoutBatchItemCreator{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPayoutBatchItemCreator)
+	err = json.Unmarshal(data, &varPayoutBatchItemCreator)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PayoutBatchItemCreator(varPayoutBatchItemCreator)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

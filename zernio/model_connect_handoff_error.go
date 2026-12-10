@@ -24,8 +24,11 @@ type ConnectHandoffError struct {
 	Code    *string        `json:"code,omitempty"`
 	Message NullableString `json:"message,omitempty"`
 	// The other params the redirect flow appends for that error, such as `is_user_fixable`, `reason`, `dashboard_url`, `request_id` and `stage`. All optional.
-	Details map[string]string `json:"details,omitempty"`
+	Details              map[string]string `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectHandoffError ConnectHandoffError
 
 // NewConnectHandoffError instantiates a new ConnectHandoffError object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o ConnectHandoffError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectHandoffError) UnmarshalJSON(data []byte) (err error) {
+	varConnectHandoffError := _ConnectHandoffError{}
+
+	err = json.Unmarshal(data, &varConnectHandoffError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectHandoffError(varConnectHandoffError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectHandoffError struct {

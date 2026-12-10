@@ -20,10 +20,13 @@ var _ MappedNullable = &GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner{
 
 // GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner struct for GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner
 type GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner struct {
-	StartMinutesAgo *int32  `json:"startMinutesAgo,omitempty"`
-	EndMinutesAgo   *int32  `json:"endMinutesAgo,omitempty"`
-	Name            *string `json:"name,omitempty"`
+	StartMinutesAgo      *int32  `json:"startMinutesAgo,omitempty"`
+	EndMinutesAgo        *int32  `json:"endMinutesAgo,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner
 
 // NewGoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner instantiates a new GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner) ToMap() (map[st
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner := _GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner{}
+
+	err = json.Unmarshal(data, &varGoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner(varGoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startMinutesAgo")
+		delete(additionalProperties, "endMinutesAgo")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAnalyticsPlatformQueryBodyOneOf1MinuteRangesInner struct {

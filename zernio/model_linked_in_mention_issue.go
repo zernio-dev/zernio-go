@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type LinkedInMentionIssue struct {
 	// Why it failed.
 	Code string `json:"code"`
 	// Human-readable reason.
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInMentionIssue LinkedInMentionIssue
@@ -137,6 +137,11 @@ func (o LinkedInMentionIssue) ToMap() (map[string]interface{}, error) {
 	toSerialize["input"] = o.Input
 	toSerialize["code"] = o.Code
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *LinkedInMentionIssue) UnmarshalJSON(data []byte) (err error) {
 
 	varLinkedInMentionIssue := _LinkedInMentionIssue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInMentionIssue)
+	err = json.Unmarshal(data, &varLinkedInMentionIssue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInMentionIssue(varLinkedInMentionIssue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "input")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

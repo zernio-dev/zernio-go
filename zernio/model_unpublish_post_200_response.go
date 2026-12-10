@@ -20,9 +20,12 @@ var _ MappedNullable = &UnpublishPost200Response{}
 
 // UnpublishPost200Response struct for UnpublishPost200Response
 type UnpublishPost200Response struct {
-	Success *bool   `json:"success,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UnpublishPost200Response UnpublishPost200Response
 
 // NewUnpublishPost200Response instantiates a new UnpublishPost200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UnpublishPost200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UnpublishPost200Response) UnmarshalJSON(data []byte) (err error) {
+	varUnpublishPost200Response := _UnpublishPost200Response{}
+
+	err = json.Unmarshal(data, &varUnpublishPost200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UnpublishPost200Response(varUnpublishPost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUnpublishPost200Response struct {

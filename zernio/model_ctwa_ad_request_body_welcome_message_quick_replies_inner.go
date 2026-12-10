@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CtwaAdRequestBodyWelcomeMessageQuickRepliesInner struct {
 	// Chip label the person taps.
 	Title string `json:"title"`
 	// Opaque string you choose; delivered on the message.received webhook as interactiveMetadata.quickReplyPayload when the chip is tapped.
-	Payload string `json:"payload"`
+	Payload              string `json:"payload"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CtwaAdRequestBodyWelcomeMessageQuickRepliesInner CtwaAdRequestBodyWelcomeMessageQuickRepliesInner
@@ -109,6 +109,11 @@ func (o CtwaAdRequestBodyWelcomeMessageQuickRepliesInner) ToMap() (map[string]in
 	toSerialize := map[string]interface{}{}
 	toSerialize["title"] = o.Title
 	toSerialize["payload"] = o.Payload
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CtwaAdRequestBodyWelcomeMessageQuickRepliesInner) UnmarshalJSON(data []
 
 	varCtwaAdRequestBodyWelcomeMessageQuickRepliesInner := _CtwaAdRequestBodyWelcomeMessageQuickRepliesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCtwaAdRequestBodyWelcomeMessageQuickRepliesInner)
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyWelcomeMessageQuickRepliesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CtwaAdRequestBodyWelcomeMessageQuickRepliesInner(varCtwaAdRequestBodyWelcomeMessageQuickRepliesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "payload")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

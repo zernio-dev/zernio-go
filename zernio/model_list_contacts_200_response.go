@@ -20,11 +20,14 @@ var _ MappedNullable = &ListContacts200Response{}
 
 // ListContacts200Response struct for ListContacts200Response
 type ListContacts200Response struct {
-	Success    *bool                                  `json:"success,omitempty"`
-	Contacts   []ListContacts200ResponseContactsInner `json:"contacts,omitempty"`
-	Filters    *ListContacts200ResponseFilters        `json:"filters,omitempty"`
-	Pagination *ListWorkspaces200ResponsePagination   `json:"pagination,omitempty"`
+	Success              *bool                                  `json:"success,omitempty"`
+	Contacts             []ListContacts200ResponseContactsInner `json:"contacts,omitempty"`
+	Filters              *ListContacts200ResponseFilters        `json:"filters,omitempty"`
+	Pagination           *ListWorkspaces200ResponsePagination   `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListContacts200Response ListContacts200Response
 
 // NewListContacts200Response instantiates a new ListContacts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ListContacts200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListContacts200Response) UnmarshalJSON(data []byte) (err error) {
+	varListContacts200Response := _ListContacts200Response{}
+
+	err = json.Unmarshal(data, &varListContacts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListContacts200Response(varListContacts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "contacts")
+		delete(additionalProperties, "filters")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListContacts200Response struct {

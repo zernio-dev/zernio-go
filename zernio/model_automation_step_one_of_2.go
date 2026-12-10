@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type AutomationStepOneOf2 struct {
 	Id   *string `json:"id,omitempty"`
 	Type string  `json:"type"`
 	// The copy starts paused unless `active`.
-	Status       *string `json:"status,omitempty"`
-	RenameSuffix *string `json:"renameSuffix,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	RenameSuffix         *string `json:"renameSuffix,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf2 AutomationStepOneOf2
@@ -189,6 +189,11 @@ func (o AutomationStepOneOf2) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RenameSuffix) {
 		toSerialize["renameSuffix"] = o.RenameSuffix
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -216,15 +221,23 @@ func (o *AutomationStepOneOf2) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf2 := _AutomationStepOneOf2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf2)
+	err = json.Unmarshal(data, &varAutomationStepOneOf2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf2(varAutomationStepOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "renameSuffix")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

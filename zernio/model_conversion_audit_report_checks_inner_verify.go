@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ConversionAuditReportChecksInnerVerify{}
 type ConversionAuditReportChecksInnerVerify struct {
 	How string `json:"how"`
 	// A copy-ready curl, DevTools filter or console line.
-	Copy string `json:"copy"`
+	Copy                 string `json:"copy"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportChecksInnerVerify ConversionAuditReportChecksInnerVerify
@@ -108,6 +108,11 @@ func (o ConversionAuditReportChecksInnerVerify) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["how"] = o.How
 	toSerialize["copy"] = o.Copy
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *ConversionAuditReportChecksInnerVerify) UnmarshalJSON(data []byte) (err
 
 	varConversionAuditReportChecksInnerVerify := _ConversionAuditReportChecksInnerVerify{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportChecksInnerVerify)
+	err = json.Unmarshal(data, &varConversionAuditReportChecksInnerVerify)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportChecksInnerVerify(varConversionAuditReportChecksInnerVerify)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "how")
+		delete(additionalProperties, "copy")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

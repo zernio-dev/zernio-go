@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,9 +22,10 @@ var _ MappedNullable = &CampaignSubmissionWindow{}
 
 // CampaignSubmissionWindow The tracking window that samples the post.
 type CampaignSubmissionWindow struct {
-	Id     string    `json:"id"`
-	EndsAt time.Time `json:"endsAt"`
-	Status string    `json:"status"`
+	Id                   string    `json:"id"`
+	EndsAt               time.Time `json:"endsAt"`
+	Status               string    `json:"status"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionWindow CampaignSubmissionWindow
@@ -135,6 +135,11 @@ func (o CampaignSubmissionWindow) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["endsAt"] = o.EndsAt
 	toSerialize["status"] = o.Status
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *CampaignSubmissionWindow) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSubmissionWindow := _CampaignSubmissionWindow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionWindow)
+	err = json.Unmarshal(data, &varCampaignSubmissionWindow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionWindow(varCampaignSubmissionWindow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

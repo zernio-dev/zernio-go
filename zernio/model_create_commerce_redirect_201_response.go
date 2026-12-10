@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateCommerceRedirect201Response{}
 
 // CreateCommerceRedirect201Response struct for CreateCommerceRedirect201Response
 type CreateCommerceRedirect201Response struct {
-	Redirect *CommerceRedirect `json:"redirect,omitempty"`
+	Redirect             *CommerceRedirect `json:"redirect,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceRedirect201Response CreateCommerceRedirect201Response
 
 // NewCreateCommerceRedirect201Response instantiates a new CreateCommerceRedirect201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateCommerceRedirect201Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Redirect) {
 		toSerialize["redirect"] = o.Redirect
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceRedirect201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceRedirect201Response := _CreateCommerceRedirect201Response{}
+
+	err = json.Unmarshal(data, &varCreateCommerceRedirect201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceRedirect201Response(varCreateCommerceRedirect201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "redirect")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceRedirect201Response struct {

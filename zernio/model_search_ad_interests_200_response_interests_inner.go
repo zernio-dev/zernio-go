@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,8 +36,9 @@ type SearchAdInterests200ResponseInterestsInner struct {
 	// ISO-3166 alpha-2 of the country a sub-country geo result (city, region, zip, metro) belongs to, when the platform reports it (Meta does). Useful to know whether a location falls under the EU DSA disclosure rules before creating the ad.
 	CountryCode *string `json:"countryCode,omitempty"`
 	// The platform's own id for the result.  - Reddit `community` results: Reddit's own subreddit id (the `id` is the name). - `country` results: the platform's own id for the country, which `id` replaced with the ISO code. TikTok's native location_id (a GeoNames id such as 2635167 for GB), Meta's country key, Google's geo target constant id, X's targeting value, LinkedIn's geo URN. - Other results: absent.  Use it to match a country against what the platform reports back, e.g. `location_ids` in a TikTok `nativeSettings` read.
-	PlatformId *string `json:"platformId,omitempty"`
-	Category   *string `json:"category,omitempty"`
+	PlatformId           *string `json:"platformId,omitempty"`
+	Category             *string `json:"category,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SearchAdInterests200ResponseInterestsInner SearchAdInterests200ResponseInterestsInner
@@ -358,6 +358,11 @@ func (o SearchAdInterests200ResponseInterestsInner) ToMap() (map[string]interfac
 	if !IsNil(o.Category) {
 		toSerialize["category"] = o.Category
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -387,15 +392,28 @@ func (o *SearchAdInterests200ResponseInterestsInner) UnmarshalJSON(data []byte) 
 
 	varSearchAdInterests200ResponseInterestsInner := _SearchAdInterests200ResponseInterestsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSearchAdInterests200ResponseInterestsInner)
+	err = json.Unmarshal(data, &varSearchAdInterests200ResponseInterestsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SearchAdInterests200ResponseInterestsInner(varSearchAdInterests200ResponseInterestsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "audienceSize")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "platformId")
+		delete(additionalProperties, "category")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

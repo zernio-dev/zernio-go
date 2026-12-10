@@ -41,8 +41,11 @@ type GetCampaignTargeting200Response struct {
 	// When this targeting was fetched from Google. Null when it was never served from cache.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignTargeting200Response GetCampaignTargeting200Response
 
 // NewGetCampaignTargeting200Response instantiates a new GetCampaignTargeting200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -524,7 +527,44 @@ func (o GetCampaignTargeting200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignTargeting200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignTargeting200Response := _GetCampaignTargeting200Response{}
+
+	err = json.Unmarshal(data, &varGetCampaignTargeting200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignTargeting200Response(varGetCampaignTargeting200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "devices")
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "excludedLocationsEditable")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "locationTargetingType")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "audienceMode")
+		delete(additionalProperties, "audienceModeEditable")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignTargeting200Response struct {

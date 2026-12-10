@@ -27,9 +27,12 @@ type UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress struct {
 	// State or province
 	AdministrativeArea *string `json:"administrativeArea,omitempty"`
 	// City
-	Locality     *string  `json:"locality,omitempty"`
-	AddressLines []string `json:"addressLines,omitempty"`
+	Locality             *string  `json:"locality,omitempty"`
+	AddressLines         []string `json:"addressLines,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress
 
 // NewUpdateGoogleBusinessLocationDetailsRequestStorefrontAddress instantiates a new UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress object
 // This constructor will assign default values to properties that have it defined,
@@ -268,7 +271,38 @@ func (o UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress) ToMap() (ma
 	if !IsNil(o.AddressLines) {
 		toSerialize["addressLines"] = o.AddressLines
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetailsRequestStorefrontAddress := _UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetailsRequestStorefrontAddress)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetailsRequestStorefrontAddress(varUpdateGoogleBusinessLocationDetailsRequestStorefrontAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "regionCode")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "administrativeArea")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "addressLines")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetailsRequestStorefrontAddress struct {

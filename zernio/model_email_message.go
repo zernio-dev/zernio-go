@@ -55,8 +55,11 @@ type EmailMessage struct {
 	// On a mail sent from a draft (`POST /v1/email/drafts/{draftId}/send`): the draft it was. The sent mail has a new id.
 	DraftId NullableString `json:"draftId,omitempty"`
 	// On a forward: the message it forwarded.
-	ForwardedFrom NullableString `json:"forwardedFrom,omitempty"`
+	ForwardedFrom        NullableString `json:"forwardedFrom,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailMessage EmailMessage
 
 // NewEmailMessage instantiates a new EmailMessage object
 // This constructor will assign default values to properties that have it defined,
@@ -1107,7 +1110,59 @@ func (o EmailMessage) ToMap() (map[string]interface{}, error) {
 	if o.ForwardedFrom.IsSet() {
 		toSerialize["forwardedFrom"] = o.ForwardedFrom.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailMessage) UnmarshalJSON(data []byte) (err error) {
+	varEmailMessage := _EmailMessage{}
+
+	err = json.Unmarshal(data, &varEmailMessage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailMessage(varEmailMessage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "folders")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "cc")
+		delete(additionalProperties, "bcc")
+		delete(additionalProperties, "replyTo")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "snippet")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "html")
+		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "headers")
+		delete(additionalProperties, "raw")
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "unread")
+		delete(additionalProperties, "starred")
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "trackingId")
+		delete(additionalProperties, "clean")
+		delete(additionalProperties, "draftId")
+		delete(additionalProperties, "forwardedFrom")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailMessage struct {

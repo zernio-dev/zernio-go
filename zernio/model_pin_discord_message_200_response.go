@@ -20,11 +20,14 @@ var _ MappedNullable = &PinDiscordMessage200Response{}
 
 // PinDiscordMessage200Response struct for PinDiscordMessage200Response
 type PinDiscordMessage200Response struct {
-	Success   *bool   `json:"success,omitempty"`
-	Operation *string `json:"operation,omitempty"`
-	ChannelId *string `json:"channelId,omitempty"`
-	MessageId *string `json:"messageId,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Operation            *string `json:"operation,omitempty"`
+	ChannelId            *string `json:"channelId,omitempty"`
+	MessageId            *string `json:"messageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PinDiscordMessage200Response PinDiscordMessage200Response
 
 // NewPinDiscordMessage200Response instantiates a new PinDiscordMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o PinDiscordMessage200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MessageId) {
 		toSerialize["messageId"] = o.MessageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PinDiscordMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varPinDiscordMessage200Response := _PinDiscordMessage200Response{}
+
+	err = json.Unmarshal(data, &varPinDiscordMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PinDiscordMessage200Response(varPinDiscordMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "messageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePinDiscordMessage200Response struct {

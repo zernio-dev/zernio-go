@@ -23,8 +23,11 @@ type AmazonAdvertisedProducts struct {
 	// Vendor profiles: the ASINs to advertise, one product ad each.
 	Asins []string `json:"asins,omitempty"`
 	// Seller profiles: the SKUs to advertise, one product ad each. Sending the identifier the profile does not use returns a 400.
-	Skus []string `json:"skus,omitempty"`
+	Skus                 []string `json:"skus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AmazonAdvertisedProducts AmazonAdvertisedProducts
 
 // NewAmazonAdvertisedProducts instantiates a new AmazonAdvertisedProducts object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o AmazonAdvertisedProducts) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Skus) {
 		toSerialize["skus"] = o.Skus
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AmazonAdvertisedProducts) UnmarshalJSON(data []byte) (err error) {
+	varAmazonAdvertisedProducts := _AmazonAdvertisedProducts{}
+
+	err = json.Unmarshal(data, &varAmazonAdvertisedProducts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AmazonAdvertisedProducts(varAmazonAdvertisedProducts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "asins")
+		delete(additionalProperties, "skus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAmazonAdvertisedProducts struct {

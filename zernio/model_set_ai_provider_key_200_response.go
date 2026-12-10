@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &SetAiProviderKey200Response{}
 type SetAiProviderKey200Response struct {
 	Provider string `json:"provider"`
 	// Always `true`.
-	Configured bool `json:"configured"`
+	Configured           bool `json:"configured"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetAiProviderKey200Response SetAiProviderKey200Response
@@ -108,6 +108,11 @@ func (o SetAiProviderKey200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["provider"] = o.Provider
 	toSerialize["configured"] = o.Configured
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *SetAiProviderKey200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varSetAiProviderKey200Response := _SetAiProviderKey200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetAiProviderKey200Response)
+	err = json.Unmarshal(data, &varSetAiProviderKey200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetAiProviderKey200Response(varSetAiProviderKey200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "configured")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

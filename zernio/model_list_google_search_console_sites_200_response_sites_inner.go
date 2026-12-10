@@ -21,9 +21,12 @@ var _ MappedNullable = &ListGoogleSearchConsoleSites200ResponseSitesInner{}
 // ListGoogleSearchConsoleSites200ResponseSitesInner struct for ListGoogleSearchConsoleSites200ResponseSitesInner
 type ListGoogleSearchConsoleSites200ResponseSitesInner struct {
 	// `sc-domain:` plus the domain for a Domain property, the full URL prefix otherwise.
-	SiteUrl         *string `json:"siteUrl,omitempty"`
-	PermissionLevel *string `json:"permissionLevel,omitempty"`
+	SiteUrl              *string `json:"siteUrl,omitempty"`
+	PermissionLevel      *string `json:"permissionLevel,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleSearchConsoleSites200ResponseSitesInner ListGoogleSearchConsoleSites200ResponseSitesInner
 
 // NewListGoogleSearchConsoleSites200ResponseSitesInner instantiates a new ListGoogleSearchConsoleSites200ResponseSitesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ListGoogleSearchConsoleSites200ResponseSitesInner) ToMap() (map[string]i
 	if !IsNil(o.PermissionLevel) {
 		toSerialize["permissionLevel"] = o.PermissionLevel
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleSearchConsoleSites200ResponseSitesInner) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleSearchConsoleSites200ResponseSitesInner := _ListGoogleSearchConsoleSites200ResponseSitesInner{}
+
+	err = json.Unmarshal(data, &varListGoogleSearchConsoleSites200ResponseSitesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleSearchConsoleSites200ResponseSitesInner(varListGoogleSearchConsoleSites200ResponseSitesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "siteUrl")
+		delete(additionalProperties, "permissionLevel")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleSearchConsoleSites200ResponseSitesInner struct {

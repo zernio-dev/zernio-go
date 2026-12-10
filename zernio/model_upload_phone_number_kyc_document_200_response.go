@@ -21,8 +21,11 @@ var _ MappedNullable = &UploadPhoneNumberKycDocument200Response{}
 // UploadPhoneNumberKycDocument200Response struct for UploadPhoneNumberKycDocument200Response
 type UploadPhoneNumberKycDocument200Response struct {
 	// Reference this id in the KYC submit's documents[].documentId.
-	DocumentId *string `json:"documentId,omitempty"`
+	DocumentId           *string `json:"documentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadPhoneNumberKycDocument200Response UploadPhoneNumberKycDocument200Response
 
 // NewUploadPhoneNumberKycDocument200Response instantiates a new UploadPhoneNumberKycDocument200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o UploadPhoneNumberKycDocument200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.DocumentId) {
 		toSerialize["documentId"] = o.DocumentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadPhoneNumberKycDocument200Response) UnmarshalJSON(data []byte) (err error) {
+	varUploadPhoneNumberKycDocument200Response := _UploadPhoneNumberKycDocument200Response{}
+
+	err = json.Unmarshal(data, &varUploadPhoneNumberKycDocument200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadPhoneNumberKycDocument200Response(varUploadPhoneNumberKycDocument200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "documentId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadPhoneNumberKycDocument200Response struct {

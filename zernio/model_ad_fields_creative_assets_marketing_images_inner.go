@@ -21,8 +21,11 @@ var _ MappedNullable = &AdFieldsCreativeAssetsMarketingImagesInner{}
 // AdFieldsCreativeAssetsMarketingImagesInner struct for AdFieldsCreativeAssetsMarketingImagesInner
 type AdFieldsCreativeAssetsMarketingImagesInner struct {
 	// Google asset resource name, for example customers/1234567890/assets/123.
-	ResourceName *string `json:"resourceName,omitempty"`
+	ResourceName         *string `json:"resourceName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsCreativeAssetsMarketingImagesInner AdFieldsCreativeAssetsMarketingImagesInner
 
 // NewAdFieldsCreativeAssetsMarketingImagesInner instantiates a new AdFieldsCreativeAssetsMarketingImagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o AdFieldsCreativeAssetsMarketingImagesInner) ToMap() (map[string]interfac
 	if !IsNil(o.ResourceName) {
 		toSerialize["resourceName"] = o.ResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeAssetsMarketingImagesInner) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeAssetsMarketingImagesInner := _AdFieldsCreativeAssetsMarketingImagesInner{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeAssetsMarketingImagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeAssetsMarketingImagesInner(varAdFieldsCreativeAssetsMarketingImagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeAssetsMarketingImagesInner struct {

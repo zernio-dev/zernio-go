@@ -20,11 +20,14 @@ var _ MappedNullable = &XArticleBlockData{}
 
 // XArticleBlockData struct for XArticleBlockData
 type XArticleBlockData struct {
-	Cashtags []XArticleTextRange `json:"cashtags,omitempty"`
-	Hashtags []XArticleTextRange `json:"hashtags,omitempty"`
-	Mentions []XArticleTextRange `json:"mentions,omitempty"`
-	Urls     []XArticleTextRange `json:"urls,omitempty"`
+	Cashtags             []XArticleTextRange `json:"cashtags,omitempty"`
+	Hashtags             []XArticleTextRange `json:"hashtags,omitempty"`
+	Mentions             []XArticleTextRange `json:"mentions,omitempty"`
+	Urls                 []XArticleTextRange `json:"urls,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _XArticleBlockData XArticleBlockData
 
 // NewXArticleBlockData instantiates a new XArticleBlockData object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o XArticleBlockData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Urls) {
 		toSerialize["urls"] = o.Urls
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *XArticleBlockData) UnmarshalJSON(data []byte) (err error) {
+	varXArticleBlockData := _XArticleBlockData{}
+
+	err = json.Unmarshal(data, &varXArticleBlockData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = XArticleBlockData(varXArticleBlockData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cashtags")
+		delete(additionalProperties, "hashtags")
+		delete(additionalProperties, "mentions")
+		delete(additionalProperties, "urls")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableXArticleBlockData struct {

@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectSpotifyAdsCredentials200Response{}
 
 // ConnectSpotifyAdsCredentials200Response struct for ConnectSpotifyAdsCredentials200Response
 type ConnectSpotifyAdsCredentials200Response struct {
-	AccountId           *string `json:"accountId,omitempty"`
-	SpotifyConnectionId *string `json:"spotifyConnectionId,omitempty"`
-	AccountName         *string `json:"accountName,omitempty"`
-	RedirectUrl         *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	SpotifyConnectionId  *string `json:"spotifyConnectionId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectSpotifyAdsCredentials200Response ConnectSpotifyAdsCredentials200Response
 
 // NewConnectSpotifyAdsCredentials200Response instantiates a new ConnectSpotifyAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectSpotifyAdsCredentials200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectSpotifyAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectSpotifyAdsCredentials200Response := _ConnectSpotifyAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectSpotifyAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectSpotifyAdsCredentials200Response(varConnectSpotifyAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "spotifyConnectionId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectSpotifyAdsCredentials200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,6 +24,7 @@ type UpdateBusinessAgentSettingsRequestFollowup struct {
 	Enabled                   bool    `json:"enabled"`
 	FollowupIntervalInSeconds *int32  `json:"followup_interval_in_seconds,omitempty"`
 	Message                   *string `json:"message,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
 
 type _UpdateBusinessAgentSettingsRequestFollowup UpdateBusinessAgentSettingsRequestFollowup
@@ -152,6 +152,11 @@ func (o UpdateBusinessAgentSettingsRequestFollowup) ToMap() (map[string]interfac
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *UpdateBusinessAgentSettingsRequestFollowup) UnmarshalJSON(data []byte) 
 
 	varUpdateBusinessAgentSettingsRequestFollowup := _UpdateBusinessAgentSettingsRequestFollowup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateBusinessAgentSettingsRequestFollowup)
+	err = json.Unmarshal(data, &varUpdateBusinessAgentSettingsRequestFollowup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateBusinessAgentSettingsRequestFollowup(varUpdateBusinessAgentSettingsRequestFollowup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "followup_interval_in_seconds")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

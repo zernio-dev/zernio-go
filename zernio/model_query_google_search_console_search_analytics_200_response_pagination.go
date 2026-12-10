@@ -23,8 +23,11 @@ type QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination struct {
 	// True when the page is full, so Google may hold more rows. Google does not say for sure.
 	HasMore *bool `json:"hasMore,omitempty"`
 	// The startRow for the next page, or null when hasMore is false.
-	NextStartRow NullableInt32 `json:"nextStartRow,omitempty"`
+	NextStartRow         NullableInt32 `json:"nextStartRow,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination
 
 // NewQueryGoogleSearchConsoleSearchAnalytics200ResponsePagination instantiates a new QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination) ToMap() (m
 	if o.NextStartRow.IsSet() {
 		toSerialize["nextStartRow"] = o.NextStartRow.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varQueryGoogleSearchConsoleSearchAnalytics200ResponsePagination := _QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varQueryGoogleSearchConsoleSearchAnalytics200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryGoogleSearchConsoleSearchAnalytics200ResponsePagination(varQueryGoogleSearchConsoleSearchAnalytics200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "nextStartRow")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryGoogleSearchConsoleSearchAnalytics200ResponsePagination struct {

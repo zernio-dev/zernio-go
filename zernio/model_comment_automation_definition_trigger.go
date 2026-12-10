@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,7 +35,8 @@ type CommentAutomationDefinitionTrigger struct {
 	PostTitle NullableString          `json:"postTitle,omitempty"`
 	Filter    CommentAutomationFilter `json:"filter"`
 	// The nodes a run starts at.
-	Entry []string `json:"entry"`
+	Entry                []string `json:"entry"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionTrigger CommentAutomationDefinitionTrigger
@@ -375,6 +375,11 @@ func (o CommentAutomationDefinitionTrigger) ToMap() (map[string]interface{}, err
 	}
 	toSerialize["filter"] = o.Filter
 	toSerialize["entry"] = o.Entry
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -406,15 +411,28 @@ func (o *CommentAutomationDefinitionTrigger) UnmarshalJSON(data []byte) (err err
 
 	varCommentAutomationDefinitionTrigger := _CommentAutomationDefinitionTrigger{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionTrigger)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionTrigger)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionTrigger(varCommentAutomationDefinitionTrigger)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "targetType")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "postTitle")
+		delete(additionalProperties, "filter")
+		delete(additionalProperties, "entry")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

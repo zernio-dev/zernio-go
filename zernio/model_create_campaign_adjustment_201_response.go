@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateCampaignAdjustment201Response{}
 
 // CreateCampaignAdjustment201Response struct for CreateCampaignAdjustment201Response
 type CreateCampaignAdjustment201Response struct {
-	Entry CampaignAdjustment `json:"entry"`
+	Entry                CampaignAdjustment `json:"entry"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCampaignAdjustment201Response CreateCampaignAdjustment201Response
@@ -80,6 +80,11 @@ func (o CreateCampaignAdjustment201Response) MarshalJSON() ([]byte, error) {
 func (o CreateCampaignAdjustment201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["entry"] = o.Entry
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateCampaignAdjustment201Response) UnmarshalJSON(data []byte) (err er
 
 	varCreateCampaignAdjustment201Response := _CreateCampaignAdjustment201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCampaignAdjustment201Response)
+	err = json.Unmarshal(data, &varCreateCampaignAdjustment201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCampaignAdjustment201Response(varCreateCampaignAdjustment201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entry")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

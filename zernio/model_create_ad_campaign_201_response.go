@@ -24,9 +24,12 @@ type CreateAdCampaign201Response struct {
 	// Platform id of the new campaign
 	CampaignId *string `json:"campaignId,omitempty"`
 	// Resolved ODAX objective (e.g. OUTCOME_SALES).
-	Objective *string `json:"objective,omitempty"`
-	Status    *string `json:"status,omitempty"`
+	Objective            *string `json:"objective,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateAdCampaign201Response CreateAdCampaign201Response
 
 // NewCreateAdCampaign201Response instantiates a new CreateAdCampaign201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o CreateAdCampaign201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateAdCampaign201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateAdCampaign201Response := _CreateAdCampaign201Response{}
+
+	err = json.Unmarshal(data, &varCreateAdCampaign201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAdCampaign201Response(varCreateAdCampaign201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "objective")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateAdCampaign201Response struct {

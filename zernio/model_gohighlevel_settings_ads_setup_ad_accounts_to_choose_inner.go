@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,10 +22,11 @@ var _ MappedNullable = &GohighlevelSettingsAdsSetupAdAccountsToChooseInner{}
 // GohighlevelSettingsAdsSetupAdAccountsToChooseInner struct for GohighlevelSettingsAdsSetupAdAccountsToChooseInner
 type GohighlevelSettingsAdsSetupAdAccountsToChooseInner struct {
 	// The connected ad platform account.
-	AccountId   string         `json:"accountId"`
-	Platform    string         `json:"platform"`
-	AdAccountId NullableString `json:"adAccountId"`
-	Name        NullableString `json:"name"`
+	AccountId            string         `json:"accountId"`
+	Platform             string         `json:"platform"`
+	AdAccountId          NullableString `json:"adAccountId"`
+	Name                 NullableString `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GohighlevelSettingsAdsSetupAdAccountsToChooseInner GohighlevelSettingsAdsSetupAdAccountsToChooseInner
@@ -166,6 +166,11 @@ func (o GohighlevelSettingsAdsSetupAdAccountsToChooseInner) ToMap() (map[string]
 	toSerialize["platform"] = o.Platform
 	toSerialize["adAccountId"] = o.AdAccountId.Get()
 	toSerialize["name"] = o.Name.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -196,15 +201,23 @@ func (o *GohighlevelSettingsAdsSetupAdAccountsToChooseInner) UnmarshalJSON(data 
 
 	varGohighlevelSettingsAdsSetupAdAccountsToChooseInner := _GohighlevelSettingsAdsSetupAdAccountsToChooseInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGohighlevelSettingsAdsSetupAdAccountsToChooseInner)
+	err = json.Unmarshal(data, &varGohighlevelSettingsAdsSetupAdAccountsToChooseInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GohighlevelSettingsAdsSetupAdAccountsToChooseInner(varGohighlevelSettingsAdsSetupAdAccountsToChooseInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

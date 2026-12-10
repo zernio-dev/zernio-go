@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &LinkedInAdsPlatformDataThoughtLeader{}
 // LinkedInAdsPlatformDataThoughtLeader POST /v1/ads/create only. Sponsors an existing LinkedIn post (a share or ugcPost authored by your organization's Company Page) as the creative, keeping its commentary, author and engagement.  Unlike boostPost, which provisions its own CampaignGroup + Campaign around the post, this attaches the reference under the campaign /v1/ads/create builds, like every other format. You pick bidding / targeting / schedule freely.  No headline, body, imageUrl or organization are needed; the referenced post carries its own commentary and author. Mutually exclusive with the other creative sources.  Posts from personal profiles (Thought Leader Ads) are NOT supported (see postUrn).
 type LinkedInAdsPlatformDataThoughtLeader struct {
 	// LinkedIn share or ugcPost URN: urn:li:share:N or urn:li:ugcPost:N.  Get it via \"Copy link to post\" on the target LinkedIn post. The URL contains -share- (share) or -ugcPost- (ugcPost), then the numeric id.  The post must be authored by an organization (Company Page). Member (personal profile) posts, i.e. Thought Leader Ads proper, are rejected by LinkedIn's public Marketing API regardless of sponsorship approval and post type.  This is a LinkedIn limitation (Campaign Manager creates those through a private API). Referencing a member post returns a 422 with a clear error.
-	PostUrn string `json:"postUrn" validate:"regexp=^urn:li:(share|ugcPost):\\\\d+$"`
+	PostUrn              string `json:"postUrn" validate:"regexp=^urn:li:(share|ugcPost):\\\\d+$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataThoughtLeader LinkedInAdsPlatformDataThoughtLeader
@@ -81,6 +81,11 @@ func (o LinkedInAdsPlatformDataThoughtLeader) MarshalJSON() ([]byte, error) {
 func (o LinkedInAdsPlatformDataThoughtLeader) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["postUrn"] = o.PostUrn
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *LinkedInAdsPlatformDataThoughtLeader) UnmarshalJSON(data []byte) (err e
 
 	varLinkedInAdsPlatformDataThoughtLeader := _LinkedInAdsPlatformDataThoughtLeader{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataThoughtLeader)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataThoughtLeader)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataThoughtLeader(varLinkedInAdsPlatformDataThoughtLeader)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postUrn")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,7 +28,8 @@ type WebhookPayloadCreatorCampaignCampaign struct {
 	// Present on creator_campaign.budget_exhausted only.
 	BudgetExhaustedAt *time.Time `json:"budgetExhaustedAt,omitempty"`
 	// Present on creator_campaign.closed only.
-	ClosedAt *time.Time `json:"closedAt,omitempty"`
+	ClosedAt             *time.Time `json:"closedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCreatorCampaignCampaign WebhookPayloadCreatorCampaignCampaign
@@ -209,6 +209,11 @@ func (o WebhookPayloadCreatorCampaignCampaign) ToMap() (map[string]interface{}, 
 	if !IsNil(o.ClosedAt) {
 		toSerialize["closedAt"] = o.ClosedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -238,15 +243,24 @@ func (o *WebhookPayloadCreatorCampaignCampaign) UnmarshalJSON(data []byte) (err 
 
 	varWebhookPayloadCreatorCampaignCampaign := _WebhookPayloadCreatorCampaignCampaign{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCreatorCampaignCampaign)
+	err = json.Unmarshal(data, &varWebhookPayloadCreatorCampaignCampaign)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCreatorCampaignCampaign(varWebhookPayloadCreatorCampaignCampaign)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "budgetCents")
+		delete(additionalProperties, "budgetExhaustedAt")
+		delete(additionalProperties, "closedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

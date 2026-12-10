@@ -27,8 +27,11 @@ type WebhookPayloadCallEndedCallBilling struct {
 	// The amount Zernio bills you = Telnyx leg + recording. Excludes Meta (billed by Meta directly).
 	BillableCostUSD *float32 `json:"billableCostUSD,omitempty"`
 	// Full economic cost incl. the Meta portion you pay directly (Meta + Telnyx + recording). Display only, not the Zernio-billed amount.
-	TotalCostUSD *float32 `json:"totalCostUSD,omitempty"`
+	TotalCostUSD         *float32 `json:"totalCostUSD,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallEndedCallBilling WebhookPayloadCallEndedCallBilling
 
 // NewWebhookPayloadCallEndedCallBilling instantiates a new WebhookPayloadCallEndedCallBilling object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o WebhookPayloadCallEndedCallBilling) ToMap() (map[string]interface{}, err
 	if !IsNil(o.TotalCostUSD) {
 		toSerialize["totalCostUSD"] = o.TotalCostUSD
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallEndedCallBilling) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallEndedCallBilling := _WebhookPayloadCallEndedCallBilling{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallEndedCallBilling)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallEndedCallBilling(varWebhookPayloadCallEndedCallBilling)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metaCostUSD")
+		delete(additionalProperties, "telnyxCostUSD")
+		delete(additionalProperties, "recordingCostUSD")
+		delete(additionalProperties, "billableCostUSD")
+		delete(additionalProperties, "totalCostUSD")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallEndedCallBilling struct {

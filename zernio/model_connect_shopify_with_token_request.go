@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type ConnectShopifyWithTokenRequest struct {
 	// The myshopify.com store domain, e.g. `your-store.myshopify.com` (the bare `your-store` prefix is accepted too).
 	Shop string `json:"shop"`
 	// Admin API access token of the merchant-created custom app (starts with `shpat_`).
-	AccessToken string `json:"accessToken"`
+	AccessToken          string `json:"accessToken"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectShopifyWithTokenRequest ConnectShopifyWithTokenRequest
@@ -137,6 +137,11 @@ func (o ConnectShopifyWithTokenRequest) ToMap() (map[string]interface{}, error) 
 	toSerialize["profileId"] = o.ProfileId
 	toSerialize["shop"] = o.Shop
 	toSerialize["accessToken"] = o.AccessToken
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *ConnectShopifyWithTokenRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varConnectShopifyWithTokenRequest := _ConnectShopifyWithTokenRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectShopifyWithTokenRequest)
+	err = json.Unmarshal(data, &varConnectShopifyWithTokenRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectShopifyWithTokenRequest(varConnectShopifyWithTokenRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "shop")
+		delete(additionalProperties, "accessToken")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

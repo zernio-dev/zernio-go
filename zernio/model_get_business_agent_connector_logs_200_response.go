@@ -20,9 +20,12 @@ var _ MappedNullable = &GetBusinessAgentConnectorLogs200Response{}
 
 // GetBusinessAgentConnectorLogs200Response struct for GetBusinessAgentConnectorLogs200Response
 type GetBusinessAgentConnectorLogs200Response struct {
-	Data  []map[string]interface{} `json:"data,omitempty"`
-	Stats map[string]interface{}   `json:"stats,omitempty"`
+	Data                 []map[string]interface{} `json:"data,omitempty"`
+	Stats                map[string]interface{}   `json:"stats,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBusinessAgentConnectorLogs200Response GetBusinessAgentConnectorLogs200Response
 
 // NewGetBusinessAgentConnectorLogs200Response instantiates a new GetBusinessAgentConnectorLogs200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetBusinessAgentConnectorLogs200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Stats) {
 		toSerialize["stats"] = o.Stats
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBusinessAgentConnectorLogs200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBusinessAgentConnectorLogs200Response := _GetBusinessAgentConnectorLogs200Response{}
+
+	err = json.Unmarshal(data, &varGetBusinessAgentConnectorLogs200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBusinessAgentConnectorLogs200Response(varGetBusinessAgentConnectorLogs200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "stats")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBusinessAgentConnectorLogs200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,6 +30,7 @@ type BusinessAgentConnectorTool struct {
 	UserAuthActionConfig map[string]interface{} `json:"user_auth_action_config,omitempty"`
 	TransformationSpec   map[string]interface{} `json:"transformation_spec,omitempty"`
 	Id                   string                 `json:"id"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentConnectorTool BusinessAgentConnectorTool
@@ -271,6 +271,11 @@ func (o BusinessAgentConnectorTool) ToMap() (map[string]interface{}, error) {
 		toSerialize["transformation_spec"] = o.TransformationSpec
 	}
 	toSerialize["id"] = o.Id
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -301,15 +306,26 @@ func (o *BusinessAgentConnectorTool) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentConnectorTool := _BusinessAgentConnectorTool{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentConnectorTool)
+	err = json.Unmarshal(data, &varBusinessAgentConnectorTool)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentConnectorTool(varBusinessAgentConnectorTool)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "request_definition")
+		delete(additionalProperties, "user_auth_required")
+		delete(additionalProperties, "user_auth_action_config")
+		delete(additionalProperties, "transformation_spec")
+		delete(additionalProperties, "id")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

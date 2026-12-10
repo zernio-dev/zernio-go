@@ -37,8 +37,11 @@ type CtwaAdRequestBodyCreativesInner struct {
 	Video          *CreateStandaloneAdRequestVideo  `json:"video,omitempty"`
 	WelcomeMessage *CtwaAdRequestBodyWelcomeMessage `json:"welcomeMessage,omitempty"`
 	// A 2-10 card carousel for this entry instead of `imageUrl` / `video`; `body` is required. Same rules as the top-level `carouselCards`. Carousel and single-media entries can be mixed on one ad set.
-	CarouselCards []MessagingCarouselCard `json:"carouselCards,omitempty"`
+	CarouselCards        []MessagingCarouselCard `json:"carouselCards,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CtwaAdRequestBodyCreativesInner CtwaAdRequestBodyCreativesInner
 
 // NewCtwaAdRequestBodyCreativesInner instantiates a new CtwaAdRequestBodyCreativesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -420,7 +423,42 @@ func (o CtwaAdRequestBodyCreativesInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.CarouselCards) {
 		toSerialize["carouselCards"] = o.CarouselCards
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CtwaAdRequestBodyCreativesInner) UnmarshalJSON(data []byte) (err error) {
+	varCtwaAdRequestBodyCreativesInner := _CtwaAdRequestBodyCreativesInner{}
+
+	err = json.Unmarshal(data, &varCtwaAdRequestBodyCreativesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CtwaAdRequestBodyCreativesInner(varCtwaAdRequestBodyCreativesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "existingPostId")
+		delete(additionalProperties, "objectStoryId")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "welcomeMessage")
+		delete(additionalProperties, "carouselCards")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCtwaAdRequestBodyCreativesInner struct {

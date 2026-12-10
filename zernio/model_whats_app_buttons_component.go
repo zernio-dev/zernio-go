@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WhatsAppButtonsComponent{}
 
 // WhatsAppButtonsComponent struct for WhatsAppButtonsComponent
 type WhatsAppButtonsComponent struct {
-	Type    string                   `json:"type"`
-	Buttons []WhatsAppTemplateButton `json:"buttons"`
+	Type                 string                   `json:"type"`
+	Buttons              []WhatsAppTemplateButton `json:"buttons"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppButtonsComponent WhatsAppButtonsComponent
@@ -107,6 +107,11 @@ func (o WhatsAppButtonsComponent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["buttons"] = o.Buttons
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WhatsAppButtonsComponent) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppButtonsComponent := _WhatsAppButtonsComponent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppButtonsComponent)
+	err = json.Unmarshal(data, &varWhatsAppButtonsComponent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppButtonsComponent(varWhatsAppButtonsComponent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "buttons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

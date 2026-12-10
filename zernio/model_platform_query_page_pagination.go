@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &PlatformQueryPagePagination{}
 
 // PlatformQueryPagePagination struct for PlatformQueryPagePagination
 type PlatformQueryPagePagination struct {
-	NextCursor NullableString `json:"nextCursor"`
-	HasMore    bool           `json:"hasMore"`
+	NextCursor           NullableString `json:"nextCursor"`
+	HasMore              bool           `json:"hasMore"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PlatformQueryPagePagination PlatformQueryPagePagination
@@ -109,6 +109,11 @@ func (o PlatformQueryPagePagination) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["nextCursor"] = o.NextCursor.Get()
 	toSerialize["hasMore"] = o.HasMore
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *PlatformQueryPagePagination) UnmarshalJSON(data []byte) (err error) {
 
 	varPlatformQueryPagePagination := _PlatformQueryPagePagination{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPlatformQueryPagePagination)
+	err = json.Unmarshal(data, &varPlatformQueryPagePagination)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PlatformQueryPagePagination(varPlatformQueryPagePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nextCursor")
+		delete(additionalProperties, "hasMore")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

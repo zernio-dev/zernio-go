@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateCommerceProductVariantsRequestVariantsInnerOptions
 
 // CreateCommerceProductVariantsRequestVariantsInnerOptionsInner struct for CreateCommerceProductVariantsRequestVariantsInnerOptionsInner
 type CreateCommerceProductVariantsRequestVariantsInnerOptionsInner struct {
-	Name  *string `json:"name,omitempty"`
-	Value *string `json:"value,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Value                *string `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateCommerceProductVariantsRequestVariantsInnerOptionsInner CreateCommerceProductVariantsRequestVariantsInnerOptionsInner
 
 // NewCreateCommerceProductVariantsRequestVariantsInnerOptionsInner instantiates a new CreateCommerceProductVariantsRequestVariantsInnerOptionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateCommerceProductVariantsRequestVariantsInnerOptionsInner) ToMap() (
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateCommerceProductVariantsRequestVariantsInnerOptionsInner) UnmarshalJSON(data []byte) (err error) {
+	varCreateCommerceProductVariantsRequestVariantsInnerOptionsInner := _CreateCommerceProductVariantsRequestVariantsInnerOptionsInner{}
+
+	err = json.Unmarshal(data, &varCreateCommerceProductVariantsRequestVariantsInnerOptionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateCommerceProductVariantsRequestVariantsInnerOptionsInner(varCreateCommerceProductVariantsRequestVariantsInnerOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateCommerceProductVariantsRequestVariantsInnerOptionsInner struct {

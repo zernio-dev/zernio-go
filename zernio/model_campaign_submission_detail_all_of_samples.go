@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,12 +22,13 @@ var _ MappedNullable = &CampaignSubmissionDetailAllOfSamples{}
 
 // CampaignSubmissionDetailAllOfSamples struct for CampaignSubmissionDetailAllOfSamples
 type CampaignSubmissionDetailAllOfSamples struct {
-	SyncedAt time.Time `json:"syncedAt"`
-	Views    int32     `json:"views"`
-	Likes    int32     `json:"likes"`
-	Comments int32     `json:"comments"`
-	Shares   int32     `json:"shares"`
-	Saves    int32     `json:"saves"`
+	SyncedAt             time.Time `json:"syncedAt"`
+	Views                int32     `json:"views"`
+	Likes                int32     `json:"likes"`
+	Comments             int32     `json:"comments"`
+	Shares               int32     `json:"shares"`
+	Saves                int32     `json:"saves"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionDetailAllOfSamples CampaignSubmissionDetailAllOfSamples
@@ -216,6 +216,11 @@ func (o CampaignSubmissionDetailAllOfSamples) ToMap() (map[string]interface{}, e
 	toSerialize["comments"] = o.Comments
 	toSerialize["shares"] = o.Shares
 	toSerialize["saves"] = o.Saves
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,25 @@ func (o *CampaignSubmissionDetailAllOfSamples) UnmarshalJSON(data []byte) (err e
 
 	varCampaignSubmissionDetailAllOfSamples := _CampaignSubmissionDetailAllOfSamples{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionDetailAllOfSamples)
+	err = json.Unmarshal(data, &varCampaignSubmissionDetailAllOfSamples)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionDetailAllOfSamples(varCampaignSubmissionDetailAllOfSamples)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "syncedAt")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,11 +20,14 @@ var _ MappedNullable = &ConnectSnapchatAdsCredentials200Response{}
 
 // ConnectSnapchatAdsCredentials200Response struct for ConnectSnapchatAdsCredentials200Response
 type ConnectSnapchatAdsCredentials200Response struct {
-	AccountId   *string `json:"accountId,omitempty"`
-	PixelId     *string `json:"pixelId,omitempty"`
-	AccountName *string `json:"accountName,omitempty"`
-	RedirectUrl *string `json:"redirectUrl,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	PixelId              *string `json:"pixelId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	RedirectUrl          *string `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectSnapchatAdsCredentials200Response ConnectSnapchatAdsCredentials200Response
 
 // NewConnectSnapchatAdsCredentials200Response instantiates a new ConnectSnapchatAdsCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ConnectSnapchatAdsCredentials200Response) ToMap() (map[string]interface{
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectSnapchatAdsCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectSnapchatAdsCredentials200Response := _ConnectSnapchatAdsCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectSnapchatAdsCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectSnapchatAdsCredentials200Response(varConnectSnapchatAdsCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "pixelId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectSnapchatAdsCredentials200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GoogleBusinessPlatformDataCallToAction struct {
 	// Button action type: LEARN_MORE, BOOK, ORDER, SHOP, SIGN_UP, CALL. CALL dials the phone number of the listing and ignores url.
 	Type string `json:"type"`
 	// Destination URL for the CTA button. Ignored for CALL, which dials the phone number of the listing.
-	Url string `json:"url"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleBusinessPlatformDataCallToAction GoogleBusinessPlatformDataCallToAction
@@ -109,6 +109,11 @@ func (o GoogleBusinessPlatformDataCallToAction) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *GoogleBusinessPlatformDataCallToAction) UnmarshalJSON(data []byte) (err
 
 	varGoogleBusinessPlatformDataCallToAction := _GoogleBusinessPlatformDataCallToAction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleBusinessPlatformDataCallToAction)
+	err = json.Unmarshal(data, &varGoogleBusinessPlatformDataCallToAction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleBusinessPlatformDataCallToAction(varGoogleBusinessPlatformDataCallToAction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

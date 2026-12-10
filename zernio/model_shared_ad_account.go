@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type SharedAdAccount struct {
 	Id   string  `json:"id"`
 	Name *string `json:"name,omitempty"`
 	// Business Manager id that owns the ad account, when reported.
-	BusinessId *string `json:"businessId,omitempty"`
+	BusinessId           *string `json:"businessId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SharedAdAccount SharedAdAccount
@@ -154,6 +154,11 @@ func (o SharedAdAccount) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BusinessId) {
 		toSerialize["businessId"] = o.BusinessId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -181,15 +186,22 @@ func (o *SharedAdAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varSharedAdAccount := _SharedAdAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSharedAdAccount)
+	err = json.Unmarshal(data, &varSharedAdAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SharedAdAccount(varSharedAdAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "businessId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

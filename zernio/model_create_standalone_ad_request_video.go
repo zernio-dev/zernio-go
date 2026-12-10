@@ -25,8 +25,11 @@ type CreateStandaloneAdRequestVideo struct {
 	// Meta only. Reuse a video ALREADY uploaded to this ad account instead of re-uploading the file: pass the `videoId` returned by a previous create. Wins over `url`, so N ads that differ only in copy share one upload (`existingCreativeId` only covers the identical-copy case). Provide either `url` or `id`.
 	Id *string `json:"id,omitempty"`
 	// Public URL of a still-image thumbnail for the video. OPTIONAL.  - Meta, omitted: the poster is auto-generated from Meta's own preferred video thumbnail (the candidates Ads Manager shows), so video ads usually publish without one. If Meta produces no candidate, the request fails with a 502 platform_error (reason: video_thumbnail_unavailable): retry, or supply this field. - Meta, provided: controls the poster frame exactly (uploaded as an ad image and referenced in object_story_spec.video_data). - LinkedIn: ignored (auto-generated poster frame).
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
+	ThumbnailUrl         *string `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateStandaloneAdRequestVideo CreateStandaloneAdRequestVideo
 
 // NewCreateStandaloneAdRequestVideo instantiates a new CreateStandaloneAdRequestVideo object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CreateStandaloneAdRequestVideo) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.ThumbnailUrl) {
 		toSerialize["thumbnailUrl"] = o.ThumbnailUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateStandaloneAdRequestVideo) UnmarshalJSON(data []byte) (err error) {
+	varCreateStandaloneAdRequestVideo := _CreateStandaloneAdRequestVideo{}
+
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestVideo)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateStandaloneAdRequestVideo(varCreateStandaloneAdRequestVideo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "thumbnailUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateStandaloneAdRequestVideo struct {

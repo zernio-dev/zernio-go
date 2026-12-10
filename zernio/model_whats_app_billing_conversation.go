@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type WhatsAppBillingConversation struct {
 	// When the window expires. Meta sends it only on the `sent` status.
 	ExpiresAt NullableTime `json:"expiresAt"`
 	// Meta `origin.type`, for example `marketing`, `utility`, `service`, `referral_conversion`.
-	OriginType NullableString `json:"originType"`
+	OriginType           NullableString `json:"originType"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppBillingConversation WhatsAppBillingConversation
@@ -144,6 +144,11 @@ func (o WhatsAppBillingConversation) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id.Get()
 	toSerialize["expiresAt"] = o.ExpiresAt.Get()
 	toSerialize["originType"] = o.OriginType.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *WhatsAppBillingConversation) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppBillingConversation := _WhatsAppBillingConversation{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppBillingConversation)
+	err = json.Unmarshal(data, &varWhatsAppBillingConversation)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppBillingConversation(varWhatsAppBillingConversation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "originType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

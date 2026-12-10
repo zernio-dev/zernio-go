@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AnalyticsDeltaResponse struct {
 	// Cursor to send on the next call. ALWAYS present, including on an empty page, so you always have something to advance with, and it never moves backwards. Opaque: pass it back verbatim, and do not parse, construct or compare cursors.
 	NextCursor string `json:"nextCursor"`
 	// True when more changes are already waiting past `nextCursor`, so call again immediately. False means you are caught up: keep `nextCursor` and poll again later. This feed never ends, so `hasMore: false` does NOT mean `nextCursor` is null.
-	HasMore bool `json:"hasMore"`
+	HasMore              bool `json:"hasMore"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsDeltaResponse AnalyticsDeltaResponse
@@ -137,6 +137,11 @@ func (o AnalyticsDeltaResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["data"] = o.Data
 	toSerialize["nextCursor"] = o.NextCursor
 	toSerialize["hasMore"] = o.HasMore
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *AnalyticsDeltaResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsDeltaResponse := _AnalyticsDeltaResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsDeltaResponse)
+	err = json.Unmarshal(data, &varAnalyticsDeltaResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsDeltaResponse(varAnalyticsDeltaResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "nextCursor")
+		delete(additionalProperties, "hasMore")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

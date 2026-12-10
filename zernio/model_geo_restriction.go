@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &GeoRestriction{}
 // GeoRestriction Country-level geo-restriction (allowlist). When set, the post is only visible to users in the specified countries. Supported on Facebook (feed posts, videos, reels), X (media-level restriction), and LinkedIn (organization pages only, min 300 targeted followers). Ignored on unsupported platforms. Stories (Facebook, Instagram) do not support geo-restriction.
 type GeoRestriction struct {
 	// ISO 3166-1 alpha-2 country codes (uppercase). Only users in these countries can see the post. Maximum 25 countries per post. Example: [\"US\", \"CA\", \"GB\", \"ES\"].
-	Countries []string `json:"countries"`
+	Countries            []string `json:"countries"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GeoRestriction GeoRestriction
@@ -81,6 +81,11 @@ func (o GeoRestriction) MarshalJSON() ([]byte, error) {
 func (o GeoRestriction) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["countries"] = o.Countries
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *GeoRestriction) UnmarshalJSON(data []byte) (err error) {
 
 	varGeoRestriction := _GeoRestriction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGeoRestriction)
+	err = json.Unmarshal(data, &varGeoRestriction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GeoRestriction(varGeoRestriction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countries")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

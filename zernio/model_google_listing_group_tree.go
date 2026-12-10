@@ -20,8 +20,11 @@ var _ MappedNullable = &GoogleListingGroupTree{}
 
 // GoogleListingGroupTree The root of a Performance Max retail listing-group tree (listing source SHOPPING). No children targets all products. Requires a campaign linked to Merchant Center.
 type GoogleListingGroupTree struct {
-	Children []GoogleListingGroupNode `json:"children,omitempty"`
+	Children             []GoogleListingGroupNode `json:"children,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleListingGroupTree GoogleListingGroupTree
 
 // NewGoogleListingGroupTree instantiates a new GoogleListingGroupTree object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GoogleListingGroupTree) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Children) {
 		toSerialize["children"] = o.Children
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleListingGroupTree) UnmarshalJSON(data []byte) (err error) {
+	varGoogleListingGroupTree := _GoogleListingGroupTree{}
+
+	err = json.Unmarshal(data, &varGoogleListingGroupTree)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleListingGroupTree(varGoogleListingGroupTree)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "children")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleListingGroupTree struct {

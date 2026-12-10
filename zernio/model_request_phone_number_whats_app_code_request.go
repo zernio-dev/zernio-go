@@ -21,8 +21,11 @@ var _ MappedNullable = &RequestPhoneNumberWhatsAppCodeRequest{}
 // RequestPhoneNumberWhatsAppCodeRequest struct for RequestPhoneNumberWhatsAppCodeRequest
 type RequestPhoneNumberWhatsAppCodeRequest struct {
 	// Delivery method for the code. Omit to let Zernio pick (SMS when the number can receive it, else VOICE).
-	Method *string `json:"method,omitempty"`
+	Method               *string `json:"method,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RequestPhoneNumberWhatsAppCodeRequest RequestPhoneNumberWhatsAppCodeRequest
 
 // NewRequestPhoneNumberWhatsAppCodeRequest instantiates a new RequestPhoneNumberWhatsAppCodeRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o RequestPhoneNumberWhatsAppCodeRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Method) {
 		toSerialize["method"] = o.Method
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RequestPhoneNumberWhatsAppCodeRequest) UnmarshalJSON(data []byte) (err error) {
+	varRequestPhoneNumberWhatsAppCodeRequest := _RequestPhoneNumberWhatsAppCodeRequest{}
+
+	err = json.Unmarshal(data, &varRequestPhoneNumberWhatsAppCodeRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RequestPhoneNumberWhatsAppCodeRequest(varRequestPhoneNumberWhatsAppCodeRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRequestPhoneNumberWhatsAppCodeRequest struct {

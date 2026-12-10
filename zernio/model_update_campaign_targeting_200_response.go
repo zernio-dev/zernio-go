@@ -36,9 +36,12 @@ type UpdateCampaignTargeting200Response struct {
 	Devices               []GetCampaignTargeting200ResponseDevicesInner   `json:"devices,omitempty"`
 	Locations             []GetCampaignTargeting200ResponseLocationsInner `json:"locations,omitempty"`
 	// The negative (excluded) location criteria read back after the edit, same item shape as `locations`.
-	ExcludedLocations []GetCampaignTargeting200ResponseLocationsInner `json:"excludedLocations,omitempty"`
-	Languages         []GetCampaignTargeting200ResponseLanguagesInner `json:"languages,omitempty"`
+	ExcludedLocations    []GetCampaignTargeting200ResponseLocationsInner `json:"excludedLocations,omitempty"`
+	Languages            []GetCampaignTargeting200ResponseLanguagesInner `json:"languages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateCampaignTargeting200Response UpdateCampaignTargeting200Response
 
 // NewUpdateCampaignTargeting200Response instantiates a new UpdateCampaignTargeting200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -474,7 +477,43 @@ func (o UpdateCampaignTargeting200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Languages) {
 		toSerialize["languages"] = o.Languages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateCampaignTargeting200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateCampaignTargeting200Response := _UpdateCampaignTargeting200Response{}
+
+	err = json.Unmarshal(data, &varUpdateCampaignTargeting200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateCampaignTargeting200Response(varUpdateCampaignTargeting200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "updated")
+		delete(additionalProperties, "audienceInclude")
+		delete(additionalProperties, "audienceExclude")
+		delete(additionalProperties, "audienceMode")
+		delete(additionalProperties, "locationTargetingType")
+		delete(additionalProperties, "devices")
+		delete(additionalProperties, "locations")
+		delete(additionalProperties, "excludedLocations")
+		delete(additionalProperties, "languages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateCampaignTargeting200Response struct {

@@ -20,9 +20,12 @@ var _ MappedNullable = &UsageMeteringPeaks{}
 
 // UsageMeteringPeaks Peak counts over the window (usage-based COUNT metrics + live active-number count). Null when `profileId` / `accountId` is set.
 type UsageMeteringPeaks struct {
-	Accounts *int32 `json:"accounts,omitempty"`
-	Numbers  *int32 `json:"numbers,omitempty"`
+	Accounts             *int32 `json:"accounts,omitempty"`
+	Numbers              *int32 `json:"numbers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringPeaks UsageMeteringPeaks
 
 // NewUsageMeteringPeaks instantiates a new UsageMeteringPeaks object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o UsageMeteringPeaks) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Numbers) {
 		toSerialize["numbers"] = o.Numbers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringPeaks) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringPeaks := _UsageMeteringPeaks{}
+
+	err = json.Unmarshal(data, &varUsageMeteringPeaks)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringPeaks(varUsageMeteringPeaks)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "numbers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringPeaks struct {

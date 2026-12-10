@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessPerformance200ResponseDateRange{}
 
 // GetGoogleBusinessPerformance200ResponseDateRange struct for GetGoogleBusinessPerformance200ResponseDateRange
 type GetGoogleBusinessPerformance200ResponseDateRange struct {
-	StartDate *string `json:"startDate,omitempty"`
-	EndDate   *string `json:"endDate,omitempty"`
+	StartDate            *string `json:"startDate,omitempty"`
+	EndDate              *string `json:"endDate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessPerformance200ResponseDateRange GetGoogleBusinessPerformance200ResponseDateRange
 
 // NewGetGoogleBusinessPerformance200ResponseDateRange instantiates a new GetGoogleBusinessPerformance200ResponseDateRange object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessPerformance200ResponseDateRange) ToMap() (map[string]in
 	if !IsNil(o.EndDate) {
 		toSerialize["endDate"] = o.EndDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessPerformance200ResponseDateRange) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessPerformance200ResponseDateRange := _GetGoogleBusinessPerformance200ResponseDateRange{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessPerformance200ResponseDateRange)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessPerformance200ResponseDateRange(varGetGoogleBusinessPerformance200ResponseDateRange)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessPerformance200ResponseDateRange struct {

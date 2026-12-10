@@ -20,11 +20,14 @@ var _ MappedNullable = &GoogleCampaignConversionGoalsGoalsInner{}
 
 // GoogleCampaignConversionGoalsGoalsInner struct for GoogleCampaignConversionGoalsGoalsInner
 type GoogleCampaignConversionGoalsGoalsInner struct {
-	Category     *string `json:"category,omitempty"`
-	Origin       *string `json:"origin,omitempty"`
-	Biddable     *bool   `json:"biddable,omitempty"`
-	ResourceName *string `json:"resourceName,omitempty"`
+	Category             *string `json:"category,omitempty"`
+	Origin               *string `json:"origin,omitempty"`
+	Biddable             *bool   `json:"biddable,omitempty"`
+	ResourceName         *string `json:"resourceName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleCampaignConversionGoalsGoalsInner GoogleCampaignConversionGoalsGoalsInner
 
 // NewGoogleCampaignConversionGoalsGoalsInner instantiates a new GoogleCampaignConversionGoalsGoalsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GoogleCampaignConversionGoalsGoalsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.ResourceName) {
 		toSerialize["resourceName"] = o.ResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleCampaignConversionGoalsGoalsInner) UnmarshalJSON(data []byte) (err error) {
+	varGoogleCampaignConversionGoalsGoalsInner := _GoogleCampaignConversionGoalsGoalsInner{}
+
+	err = json.Unmarshal(data, &varGoogleCampaignConversionGoalsGoalsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleCampaignConversionGoalsGoalsInner(varGoogleCampaignConversionGoalsGoalsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "origin")
+		delete(additionalProperties, "biddable")
+		delete(additionalProperties, "resourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleCampaignConversionGoalsGoalsInner struct {

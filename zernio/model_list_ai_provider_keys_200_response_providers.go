@@ -20,13 +20,16 @@ var _ MappedNullable = &ListAiProviderKeys200ResponseProviders{}
 
 // ListAiProviderKeys200ResponseProviders One entry per provider, true when a key is set.
 type ListAiProviderKeys200ResponseProviders struct {
-	Anthropic  *bool `json:"anthropic,omitempty"`
-	Openai     *bool `json:"openai,omitempty"`
-	Google     *bool `json:"google,omitempty"`
-	Mistral    *bool `json:"mistral,omitempty"`
-	Groq       *bool `json:"groq,omitempty"`
-	Openrouter *bool `json:"openrouter,omitempty"`
+	Anthropic            *bool `json:"anthropic,omitempty"`
+	Openai               *bool `json:"openai,omitempty"`
+	Google               *bool `json:"google,omitempty"`
+	Mistral              *bool `json:"mistral,omitempty"`
+	Groq                 *bool `json:"groq,omitempty"`
+	Openrouter           *bool `json:"openrouter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAiProviderKeys200ResponseProviders ListAiProviderKeys200ResponseProviders
 
 // NewListAiProviderKeys200ResponseProviders instantiates a new ListAiProviderKeys200ResponseProviders object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o ListAiProviderKeys200ResponseProviders) ToMap() (map[string]interface{},
 	if !IsNil(o.Openrouter) {
 		toSerialize["openrouter"] = o.Openrouter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAiProviderKeys200ResponseProviders) UnmarshalJSON(data []byte) (err error) {
+	varListAiProviderKeys200ResponseProviders := _ListAiProviderKeys200ResponseProviders{}
+
+	err = json.Unmarshal(data, &varListAiProviderKeys200ResponseProviders)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAiProviderKeys200ResponseProviders(varListAiProviderKeys200ResponseProviders)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "anthropic")
+		delete(additionalProperties, "openai")
+		delete(additionalProperties, "google")
+		delete(additionalProperties, "mistral")
+		delete(additionalProperties, "groq")
+		delete(additionalProperties, "openrouter")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAiProviderKeys200ResponseProviders struct {

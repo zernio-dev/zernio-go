@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AddConversionAssociationsRequest{}
 
 // AddConversionAssociationsRequest struct for AddConversionAssociationsRequest
 type AddConversionAssociationsRequest struct {
-	AdAccountId string   `json:"adAccountId"`
-	CampaignIds []string `json:"campaignIds"`
+	AdAccountId          string   `json:"adAccountId"`
+	CampaignIds          []string `json:"campaignIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AddConversionAssociationsRequest AddConversionAssociationsRequest
@@ -107,6 +107,11 @@ func (o AddConversionAssociationsRequest) ToMap() (map[string]interface{}, error
 	toSerialize := map[string]interface{}{}
 	toSerialize["adAccountId"] = o.AdAccountId
 	toSerialize["campaignIds"] = o.CampaignIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AddConversionAssociationsRequest) UnmarshalJSON(data []byte) (err error
 
 	varAddConversionAssociationsRequest := _AddConversionAssociationsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAddConversionAssociationsRequest)
+	err = json.Unmarshal(data, &varAddConversionAssociationsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AddConversionAssociationsRequest(varAddConversionAssociationsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "campaignIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessAttributes200ResponseAttributesInnerRep
 
 // GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue struct for GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue
 type GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue struct {
-	SetValues   []string `json:"setValues,omitempty"`
-	UnsetValues []string `json:"unsetValues,omitempty"`
+	SetValues            []string `json:"setValues,omitempty"`
+	UnsetValues          []string `json:"unsetValues,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue
 
 // NewGetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue instantiates a new GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue) 
 	if !IsNil(o.UnsetValues) {
 		toSerialize["unsetValues"] = o.UnsetValues
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue := _GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue(varGetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "setValues")
+		delete(additionalProperties, "unsetValues")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessAttributes200ResponseAttributesInnerRepeatedEnumValue struct {

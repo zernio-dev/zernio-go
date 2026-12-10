@@ -20,11 +20,14 @@ var _ MappedNullable = &GetTrackingTagStats200ResponseStats{}
 
 // GetTrackingTagStats200ResponseStats struct for GetTrackingTagStats200ResponseStats
 type GetTrackingTagStats200ResponseStats struct {
-	Aggregation *string                  `json:"aggregation,omitempty"`
-	StartTime   *int32                   `json:"startTime,omitempty"`
-	EndTime     *int32                   `json:"endTime,omitempty"`
-	Rows        []map[string]interface{} `json:"rows,omitempty"`
+	Aggregation          *string                  `json:"aggregation,omitempty"`
+	StartTime            *int32                   `json:"startTime,omitempty"`
+	EndTime              *int32                   `json:"endTime,omitempty"`
+	Rows                 []map[string]interface{} `json:"rows,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTrackingTagStats200ResponseStats GetTrackingTagStats200ResponseStats
 
 // NewGetTrackingTagStats200ResponseStats instantiates a new GetTrackingTagStats200ResponseStats object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetTrackingTagStats200ResponseStats) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Rows) {
 		toSerialize["rows"] = o.Rows
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTrackingTagStats200ResponseStats) UnmarshalJSON(data []byte) (err error) {
+	varGetTrackingTagStats200ResponseStats := _GetTrackingTagStats200ResponseStats{}
+
+	err = json.Unmarshal(data, &varGetTrackingTagStats200ResponseStats)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTrackingTagStats200ResponseStats(varGetTrackingTagStats200ResponseStats)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "aggregation")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "endTime")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTrackingTagStats200ResponseStats struct {

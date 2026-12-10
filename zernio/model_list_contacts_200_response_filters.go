@@ -20,8 +20,11 @@ var _ MappedNullable = &ListContacts200ResponseFilters{}
 
 // ListContacts200ResponseFilters struct for ListContacts200ResponseFilters
 type ListContacts200ResponseFilters struct {
-	Tags []string `json:"tags,omitempty"`
+	Tags                 []string `json:"tags,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListContacts200ResponseFilters ListContacts200ResponseFilters
 
 // NewListContacts200ResponseFilters instantiates a new ListContacts200ResponseFilters object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListContacts200ResponseFilters) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Tags) {
 		toSerialize["tags"] = o.Tags
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListContacts200ResponseFilters) UnmarshalJSON(data []byte) (err error) {
+	varListContacts200ResponseFilters := _ListContacts200ResponseFilters{}
+
+	err = json.Unmarshal(data, &varListContacts200ResponseFilters)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListContacts200ResponseFilters(varListContacts200ResponseFilters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tags")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListContacts200ResponseFilters struct {

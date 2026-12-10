@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &CreatorPortalDraftCommentsInner{}
 // CreatorPortalDraftCommentsInner struct for CreatorPortalDraftCommentsInner
 type CreatorPortalDraftCommentsInner struct {
 	// Milliseconds into the video; null for a general comment.
-	AtMs NullableInt32 `json:"atMs"`
-	Body string        `json:"body"`
+	AtMs                 NullableInt32 `json:"atMs"`
+	Body                 string        `json:"body"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalDraftCommentsInner CreatorPortalDraftCommentsInner
@@ -110,6 +110,11 @@ func (o CreatorPortalDraftCommentsInner) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["atMs"] = o.AtMs.Get()
 	toSerialize["body"] = o.Body
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *CreatorPortalDraftCommentsInner) UnmarshalJSON(data []byte) (err error)
 
 	varCreatorPortalDraftCommentsInner := _CreatorPortalDraftCommentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalDraftCommentsInner)
+	err = json.Unmarshal(data, &varCreatorPortalDraftCommentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalDraftCommentsInner(varCreatorPortalDraftCommentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "atMs")
+		delete(additionalProperties, "body")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

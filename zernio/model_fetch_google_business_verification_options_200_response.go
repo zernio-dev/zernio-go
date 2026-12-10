@@ -20,11 +20,14 @@ var _ MappedNullable = &FetchGoogleBusinessVerificationOptions200Response{}
 
 // FetchGoogleBusinessVerificationOptions200Response struct for FetchGoogleBusinessVerificationOptions200Response
 type FetchGoogleBusinessVerificationOptions200Response struct {
-	Success    *bool                                                           `json:"success,omitempty"`
-	AccountId  *string                                                         `json:"accountId,omitempty"`
-	LocationId *string                                                         `json:"locationId,omitempty"`
-	Options    []FetchGoogleBusinessVerificationOptions200ResponseOptionsInner `json:"options,omitempty"`
+	Success              *bool                                                           `json:"success,omitempty"`
+	AccountId            *string                                                         `json:"accountId,omitempty"`
+	LocationId           *string                                                         `json:"locationId,omitempty"`
+	Options              []FetchGoogleBusinessVerificationOptions200ResponseOptionsInner `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FetchGoogleBusinessVerificationOptions200Response FetchGoogleBusinessVerificationOptions200Response
 
 // NewFetchGoogleBusinessVerificationOptions200Response instantiates a new FetchGoogleBusinessVerificationOptions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o FetchGoogleBusinessVerificationOptions200Response) ToMap() (map[string]i
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FetchGoogleBusinessVerificationOptions200Response) UnmarshalJSON(data []byte) (err error) {
+	varFetchGoogleBusinessVerificationOptions200Response := _FetchGoogleBusinessVerificationOptions200Response{}
+
+	err = json.Unmarshal(data, &varFetchGoogleBusinessVerificationOptions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FetchGoogleBusinessVerificationOptions200Response(varFetchGoogleBusinessVerificationOptions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFetchGoogleBusinessVerificationOptions200Response struct {

@@ -24,10 +24,13 @@ type AdjustConversions200Response struct {
 	// Adjustments accepted by the platform.
 	AdjustmentsReceived *int32 `json:"adjustmentsReceived,omitempty"`
 	// Adjustments rejected (see failures).
-	AdjustmentsFailed *int32                                      `json:"adjustmentsFailed,omitempty"`
-	Failures          []AdjustConversions200ResponseFailuresInner `json:"failures,omitempty"`
-	TraceId           *string                                     `json:"traceId,omitempty"`
+	AdjustmentsFailed    *int32                                      `json:"adjustmentsFailed,omitempty"`
+	Failures             []AdjustConversions200ResponseFailuresInner `json:"failures,omitempty"`
+	TraceId              *string                                     `json:"traceId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdjustConversions200Response AdjustConversions200Response
 
 // NewAdjustConversions200Response instantiates a new AdjustConversions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o AdjustConversions200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TraceId) {
 		toSerialize["traceId"] = o.TraceId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdjustConversions200Response) UnmarshalJSON(data []byte) (err error) {
+	varAdjustConversions200Response := _AdjustConversions200Response{}
+
+	err = json.Unmarshal(data, &varAdjustConversions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdjustConversions200Response(varAdjustConversions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adjustmentsReceived")
+		delete(additionalProperties, "adjustmentsFailed")
+		delete(additionalProperties, "failures")
+		delete(additionalProperties, "traceId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdjustConversions200Response struct {

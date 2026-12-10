@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AmazonSponsoredDisplayAdDataAllOfExpression{}
 
 // AmazonSponsoredDisplayAdDataAllOfExpression struct for AmazonSponsoredDisplayAdDataAllOfExpression
 type AmazonSponsoredDisplayAdDataAllOfExpression struct {
-	Type  string                                  `json:"type"`
-	Value *AmazonSponsoredDisplayAdDataAllOfValue `json:"value,omitempty"`
+	Type                 string                                  `json:"type"`
+	Value                *AmazonSponsoredDisplayAdDataAllOfValue `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredDisplayAdDataAllOfExpression AmazonSponsoredDisplayAdDataAllOfExpression
@@ -116,6 +116,11 @@ func (o AmazonSponsoredDisplayAdDataAllOfExpression) ToMap() (map[string]interfa
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *AmazonSponsoredDisplayAdDataAllOfExpression) UnmarshalJSON(data []byte)
 
 	varAmazonSponsoredDisplayAdDataAllOfExpression := _AmazonSponsoredDisplayAdDataAllOfExpression{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredDisplayAdDataAllOfExpression)
+	err = json.Unmarshal(data, &varAmazonSponsoredDisplayAdDataAllOfExpression)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredDisplayAdDataAllOfExpression(varAmazonSponsoredDisplayAdDataAllOfExpression)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

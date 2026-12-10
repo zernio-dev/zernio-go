@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AmazonSponsoredProductsCampaignDataPlacementBiddingInner
 
 // AmazonSponsoredProductsCampaignDataPlacementBiddingInner struct for AmazonSponsoredProductsCampaignDataPlacementBiddingInner
 type AmazonSponsoredProductsCampaignDataPlacementBiddingInner struct {
-	Placement  string `json:"placement"`
-	Percentage int32  `json:"percentage"`
+	Placement            string `json:"placement"`
+	Percentage           int32  `json:"percentage"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AmazonSponsoredProductsCampaignDataPlacementBiddingInner AmazonSponsoredProductsCampaignDataPlacementBiddingInner
@@ -107,6 +107,11 @@ func (o AmazonSponsoredProductsCampaignDataPlacementBiddingInner) ToMap() (map[s
 	toSerialize := map[string]interface{}{}
 	toSerialize["placement"] = o.Placement
 	toSerialize["percentage"] = o.Percentage
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AmazonSponsoredProductsCampaignDataPlacementBiddingInner) UnmarshalJSON
 
 	varAmazonSponsoredProductsCampaignDataPlacementBiddingInner := _AmazonSponsoredProductsCampaignDataPlacementBiddingInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAmazonSponsoredProductsCampaignDataPlacementBiddingInner)
+	err = json.Unmarshal(data, &varAmazonSponsoredProductsCampaignDataPlacementBiddingInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AmazonSponsoredProductsCampaignDataPlacementBiddingInner(varAmazonSponsoredProductsCampaignDataPlacementBiddingInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placement")
+		delete(additionalProperties, "percentage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

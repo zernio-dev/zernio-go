@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GetPaymentMethodSetupLink200ResponseVerification struct {
 	// The account owes the card check, paid from the Billing page of the dashboard.
 	Required bool `json:"required"`
 	// The amount of the card check, in cents.
-	AmountCents int32 `json:"amountCents"`
+	AmountCents          int32 `json:"amountCents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetPaymentMethodSetupLink200ResponseVerification GetPaymentMethodSetupLink200ResponseVerification
@@ -109,6 +109,11 @@ func (o GetPaymentMethodSetupLink200ResponseVerification) ToMap() (map[string]in
 	toSerialize := map[string]interface{}{}
 	toSerialize["required"] = o.Required
 	toSerialize["amountCents"] = o.AmountCents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *GetPaymentMethodSetupLink200ResponseVerification) UnmarshalJSON(data []
 
 	varGetPaymentMethodSetupLink200ResponseVerification := _GetPaymentMethodSetupLink200ResponseVerification{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetPaymentMethodSetupLink200ResponseVerification)
+	err = json.Unmarshal(data, &varGetPaymentMethodSetupLink200ResponseVerification)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetPaymentMethodSetupLink200ResponseVerification(varGetPaymentMethodSetupLink200ResponseVerification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "required")
+		delete(additionalProperties, "amountCents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

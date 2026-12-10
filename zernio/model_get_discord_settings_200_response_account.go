@@ -39,8 +39,11 @@ type GetDiscordSettings200ResponseAccount struct {
 	// Custom webhook display name (null = default \"Zernio\")
 	WebhookUsername NullableString `json:"webhookUsername,omitempty"`
 	// Custom webhook avatar URL (null = default bot avatar)
-	WebhookAvatarUrl NullableString `json:"webhookAvatarUrl,omitempty"`
+	WebhookAvatarUrl     NullableString `json:"webhookAvatarUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDiscordSettings200ResponseAccount GetDiscordSettings200ResponseAccount
 
 // NewGetDiscordSettings200ResponseAccount instantiates a new GetDiscordSettings200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -476,7 +479,43 @@ func (o GetDiscordSettings200ResponseAccount) ToMap() (map[string]interface{}, e
 	if o.WebhookAvatarUrl.IsSet() {
 		toSerialize["webhookAvatarUrl"] = o.WebhookAvatarUrl.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDiscordSettings200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varGetDiscordSettings200ResponseAccount := _GetDiscordSettings200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varGetDiscordSettings200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDiscordSettings200ResponseAccount(varGetDiscordSettings200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "channelName")
+		delete(additionalProperties, "channelType")
+		delete(additionalProperties, "guildId")
+		delete(additionalProperties, "webhookUsername")
+		delete(additionalProperties, "webhookAvatarUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDiscordSettings200ResponseAccount struct {

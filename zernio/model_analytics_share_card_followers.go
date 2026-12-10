@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &AnalyticsShareCardFollowers{}
 type AnalyticsShareCardFollowers struct {
 	Total int32 `json:"total"`
 	// Negative when the period lost followers.
-	Gained int32 `json:"gained"`
+	Gained               int32 `json:"gained"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardFollowers AnalyticsShareCardFollowers
@@ -108,6 +108,11 @@ func (o AnalyticsShareCardFollowers) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["total"] = o.Total
 	toSerialize["gained"] = o.Gained
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AnalyticsShareCardFollowers) UnmarshalJSON(data []byte) (err error) {
 
 	varAnalyticsShareCardFollowers := _AnalyticsShareCardFollowers{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardFollowers)
+	err = json.Unmarshal(data, &varAnalyticsShareCardFollowers)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardFollowers(varAnalyticsShareCardFollowers)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "gained")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

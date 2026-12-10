@@ -23,7 +23,10 @@ type ListAdGroupAssets200ResponseCalloutsInner struct {
 	AssetResourceName        *string `json:"assetResourceName,omitempty"`
 	AdGroupAssetResourceName *string `json:"adGroupAssetResourceName,omitempty"`
 	CalloutText              *string `json:"calloutText,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _ListAdGroupAssets200ResponseCalloutsInner ListAdGroupAssets200ResponseCalloutsInner
 
 // NewListAdGroupAssets200ResponseCalloutsInner instantiates a new ListAdGroupAssets200ResponseCalloutsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListAdGroupAssets200ResponseCalloutsInner) ToMap() (map[string]interface
 	if !IsNil(o.CalloutText) {
 		toSerialize["calloutText"] = o.CalloutText
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdGroupAssets200ResponseCalloutsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdGroupAssets200ResponseCalloutsInner := _ListAdGroupAssets200ResponseCalloutsInner{}
+
+	err = json.Unmarshal(data, &varListAdGroupAssets200ResponseCalloutsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdGroupAssets200ResponseCalloutsInner(varListAdGroupAssets200ResponseCalloutsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "adGroupAssetResourceName")
+		delete(additionalProperties, "calloutText")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdGroupAssets200ResponseCalloutsInner struct {

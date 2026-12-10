@@ -22,10 +22,13 @@ var _ MappedNullable = &WebhookPayloadNotificationSentNotificationRefs{}
 type WebhookPayloadNotificationSentNotificationRefs struct {
 	Post *WebhookPayloadCampaignSubmissionParticipant `json:"post,omitempty"`
 	// Every platform of the post that failed in this notification.
-	Platforms []WebhookPayloadNotificationSentNotificationRefsPlatformsInner `json:"platforms,omitempty"`
-	Account   *WebhookPayloadNotificationSentNotificationRefsAccount         `json:"account,omitempty"`
-	ApiKey    *WebhookPayloadNotificationSentNotificationRefsApiKey          `json:"apiKey,omitempty"`
+	Platforms            []WebhookPayloadNotificationSentNotificationRefsPlatformsInner `json:"platforms,omitempty"`
+	Account              *WebhookPayloadNotificationSentNotificationRefsAccount         `json:"account,omitempty"`
+	ApiKey               *WebhookPayloadNotificationSentNotificationRefsApiKey          `json:"apiKey,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadNotificationSentNotificationRefs WebhookPayloadNotificationSentNotificationRefs
 
 // NewWebhookPayloadNotificationSentNotificationRefs instantiates a new WebhookPayloadNotificationSentNotificationRefs object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o WebhookPayloadNotificationSentNotificationRefs) ToMap() (map[string]inte
 	if !IsNil(o.ApiKey) {
 		toSerialize["apiKey"] = o.ApiKey
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadNotificationSentNotificationRefs) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadNotificationSentNotificationRefs := _WebhookPayloadNotificationSentNotificationRefs{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadNotificationSentNotificationRefs)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadNotificationSentNotificationRefs(varWebhookPayloadNotificationSentNotificationRefs)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "apiKey")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadNotificationSentNotificationRefs struct {

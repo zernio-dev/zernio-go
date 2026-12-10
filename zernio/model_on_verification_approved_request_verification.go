@@ -20,10 +20,13 @@ var _ MappedNullable = &OnVerificationApprovedRequestVerification{}
 
 // OnVerificationApprovedRequestVerification struct for OnVerificationApprovedRequestVerification
 type OnVerificationApprovedRequestVerification struct {
-	VerificationId *string `json:"verificationId,omitempty"`
-	Channel        *string `json:"channel,omitempty"`
-	To             *string `json:"to,omitempty"`
+	VerificationId       *string `json:"verificationId,omitempty"`
+	Channel              *string `json:"channel,omitempty"`
+	To                   *string `json:"to,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnVerificationApprovedRequestVerification OnVerificationApprovedRequestVerification
 
 // NewOnVerificationApprovedRequestVerification instantiates a new OnVerificationApprovedRequestVerification object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o OnVerificationApprovedRequestVerification) ToMap() (map[string]interface
 	if !IsNil(o.To) {
 		toSerialize["to"] = o.To
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnVerificationApprovedRequestVerification) UnmarshalJSON(data []byte) (err error) {
+	varOnVerificationApprovedRequestVerification := _OnVerificationApprovedRequestVerification{}
+
+	err = json.Unmarshal(data, &varOnVerificationApprovedRequestVerification)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnVerificationApprovedRequestVerification(varOnVerificationApprovedRequestVerification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "verificationId")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "to")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnVerificationApprovedRequestVerification struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &GetSurveyAnswers200Response{}
 
 // GetSurveyAnswers200Response struct for GetSurveyAnswers200Response
 type GetSurveyAnswers200Response struct {
-	FromDate string                                    `json:"fromDate"`
-	ToDate   string                                    `json:"toDate"`
-	Answers  []GetSurveyAnswers200ResponseAnswersInner `json:"answers"`
-	Other    *GetSurveyAnswers200ResponseOther         `json:"other,omitempty"`
+	FromDate             string                                    `json:"fromDate"`
+	ToDate               string                                    `json:"toDate"`
+	Answers              []GetSurveyAnswers200ResponseAnswersInner `json:"answers"`
+	Other                *GetSurveyAnswers200ResponseOther         `json:"other,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetSurveyAnswers200Response GetSurveyAnswers200Response
@@ -170,6 +170,11 @@ func (o GetSurveyAnswers200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Other) {
 		toSerialize["other"] = o.Other
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *GetSurveyAnswers200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetSurveyAnswers200Response := _GetSurveyAnswers200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetSurveyAnswers200Response)
+	err = json.Unmarshal(data, &varGetSurveyAnswers200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetSurveyAnswers200Response(varGetSurveyAnswers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "answers")
+		delete(additionalProperties, "other")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

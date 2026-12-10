@@ -21,8 +21,11 @@ var _ MappedNullable = &DiscordScheduledEventEntityMetadata{}
 // DiscordScheduledEventEntityMetadata struct for DiscordScheduledEventEntityMetadata
 type DiscordScheduledEventEntityMetadata struct {
 	// External event location string.
-	Location *string `json:"location,omitempty"`
+	Location             *string `json:"location,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordScheduledEventEntityMetadata DiscordScheduledEventEntityMetadata
 
 // NewDiscordScheduledEventEntityMetadata instantiates a new DiscordScheduledEventEntityMetadata object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o DiscordScheduledEventEntityMetadata) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Location) {
 		toSerialize["location"] = o.Location
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordScheduledEventEntityMetadata) UnmarshalJSON(data []byte) (err error) {
+	varDiscordScheduledEventEntityMetadata := _DiscordScheduledEventEntityMetadata{}
+
+	err = json.Unmarshal(data, &varDiscordScheduledEventEntityMetadata)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordScheduledEventEntityMetadata(varDiscordScheduledEventEntityMetadata)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "location")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordScheduledEventEntityMetadata struct {

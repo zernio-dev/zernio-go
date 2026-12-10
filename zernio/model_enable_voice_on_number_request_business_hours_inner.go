@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &EnableVoiceOnNumberRequestBusinessHoursInner{}
 // EnableVoiceOnNumberRequestBusinessHoursInner struct for EnableVoiceOnNumberRequestBusinessHoursInner
 type EnableVoiceOnNumberRequestBusinessHoursInner struct {
 	// 0 = Sunday.
-	Day   int32  `json:"day"`
-	Open  string `json:"open" validate:"regexp=^\\\\d{2}:\\\\d{2}$"`
-	Close string `json:"close" validate:"regexp=^\\\\d{2}:\\\\d{2}$"`
+	Day                  int32  `json:"day"`
+	Open                 string `json:"open" validate:"regexp=^\\\\d{2}:\\\\d{2}$"`
+	Close                string `json:"close" validate:"regexp=^\\\\d{2}:\\\\d{2}$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EnableVoiceOnNumberRequestBusinessHoursInner EnableVoiceOnNumberRequestBusinessHoursInner
@@ -135,6 +135,11 @@ func (o EnableVoiceOnNumberRequestBusinessHoursInner) ToMap() (map[string]interf
 	toSerialize["day"] = o.Day
 	toSerialize["open"] = o.Open
 	toSerialize["close"] = o.Close
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *EnableVoiceOnNumberRequestBusinessHoursInner) UnmarshalJSON(data []byte
 
 	varEnableVoiceOnNumberRequestBusinessHoursInner := _EnableVoiceOnNumberRequestBusinessHoursInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEnableVoiceOnNumberRequestBusinessHoursInner)
+	err = json.Unmarshal(data, &varEnableVoiceOnNumberRequestBusinessHoursInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EnableVoiceOnNumberRequestBusinessHoursInner(varEnableVoiceOnNumberRequestBusinessHoursInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day")
+		delete(additionalProperties, "open")
+		delete(additionalProperties, "close")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

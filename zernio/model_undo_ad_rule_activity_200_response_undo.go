@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type UndoAdRuleActivity200ResponseUndo struct {
 	// The undo's own activity entry id.
 	Id string `json:"id"`
 	// `skipped` when the object was already as it was before the change.
-	Status string         `json:"status"`
-	Reason NullableString `json:"reason"`
+	Status               string         `json:"status"`
+	Reason               NullableString `json:"reason"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UndoAdRuleActivity200ResponseUndo UndoAdRuleActivity200ResponseUndo
@@ -138,6 +138,11 @@ func (o UndoAdRuleActivity200ResponseUndo) ToMap() (map[string]interface{}, erro
 	toSerialize["id"] = o.Id
 	toSerialize["status"] = o.Status
 	toSerialize["reason"] = o.Reason.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -167,15 +172,22 @@ func (o *UndoAdRuleActivity200ResponseUndo) UnmarshalJSON(data []byte) (err erro
 
 	varUndoAdRuleActivity200ResponseUndo := _UndoAdRuleActivity200ResponseUndo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUndoAdRuleActivity200ResponseUndo)
+	err = json.Unmarshal(data, &varUndoAdRuleActivity200ResponseUndo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UndoAdRuleActivity200ResponseUndo(varUndoAdRuleActivity200ResponseUndo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

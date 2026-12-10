@@ -25,8 +25,11 @@ type EnableWhatsAppCallingLegacy200Response struct {
 	SipHostname    *string `json:"sipHostname,omitempty"`
 	ForwardTo      *string `json:"forwardTo,omitempty"`
 	// Caller ID the forward-leg callee sees on tel: forwards. business = this WhatsApp number; platform = a Zernio number (customer-brought number without verified caller ID).
-	CallerIdMode *string `json:"callerIdMode,omitempty"`
+	CallerIdMode         *string `json:"callerIdMode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnableWhatsAppCallingLegacy200Response EnableWhatsAppCallingLegacy200Response
 
 // NewEnableWhatsAppCallingLegacy200Response instantiates a new EnableWhatsAppCallingLegacy200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o EnableWhatsAppCallingLegacy200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.CallerIdMode) {
 		toSerialize["callerIdMode"] = o.CallerIdMode
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableWhatsAppCallingLegacy200Response) UnmarshalJSON(data []byte) (err error) {
+	varEnableWhatsAppCallingLegacy200Response := _EnableWhatsAppCallingLegacy200Response{}
+
+	err = json.Unmarshal(data, &varEnableWhatsAppCallingLegacy200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableWhatsAppCallingLegacy200Response(varEnableWhatsAppCallingLegacy200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "callingEnabled")
+		delete(additionalProperties, "sipHostname")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "callerIdMode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableWhatsAppCallingLegacy200Response struct {

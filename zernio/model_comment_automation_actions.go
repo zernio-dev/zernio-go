@@ -23,8 +23,11 @@ type CommentAutomationActions struct {
 	// Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews the permission. Otherwise the like is skipped and logged.
 	LikeComment *bool `json:"likeComment,omitempty"`
 	// Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.
-	HideComment *bool `json:"hideComment,omitempty"`
+	HideComment          *bool `json:"hideComment,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommentAutomationActions CommentAutomationActions
 
 // NewCommentAutomationActions instantiates a new CommentAutomationActions object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o CommentAutomationActions) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.HideComment) {
 		toSerialize["hideComment"] = o.HideComment
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommentAutomationActions) UnmarshalJSON(data []byte) (err error) {
+	varCommentAutomationActions := _CommentAutomationActions{}
+
+	err = json.Unmarshal(data, &varCommentAutomationActions)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommentAutomationActions(varCommentAutomationActions)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "likeComment")
+		delete(additionalProperties, "hideComment")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommentAutomationActions struct {

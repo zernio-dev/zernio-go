@@ -22,8 +22,11 @@ var _ MappedNullable = &FetchGoogleBusinessVerificationOptions200ResponseOptions
 type FetchGoogleBusinessVerificationOptions200ResponseOptionsInner struct {
 	VerificationMethod *string `json:"verificationMethod,omitempty"`
 	// Present for PHONE_CALL / SMS.
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FetchGoogleBusinessVerificationOptions200ResponseOptionsInner FetchGoogleBusinessVerificationOptions200ResponseOptionsInner
 
 // NewFetchGoogleBusinessVerificationOptions200ResponseOptionsInner instantiates a new FetchGoogleBusinessVerificationOptions200ResponseOptionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o FetchGoogleBusinessVerificationOptions200ResponseOptionsInner) ToMap() (
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FetchGoogleBusinessVerificationOptions200ResponseOptionsInner) UnmarshalJSON(data []byte) (err error) {
+	varFetchGoogleBusinessVerificationOptions200ResponseOptionsInner := _FetchGoogleBusinessVerificationOptions200ResponseOptionsInner{}
+
+	err = json.Unmarshal(data, &varFetchGoogleBusinessVerificationOptions200ResponseOptionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FetchGoogleBusinessVerificationOptions200ResponseOptionsInner(varFetchGoogleBusinessVerificationOptions200ResponseOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "verificationMethod")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFetchGoogleBusinessVerificationOptions200ResponseOptionsInner struct {

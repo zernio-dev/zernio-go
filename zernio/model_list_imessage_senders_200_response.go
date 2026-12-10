@@ -20,8 +20,11 @@ var _ MappedNullable = &ListImessageSenders200Response{}
 
 // ListImessageSenders200Response struct for ListImessageSenders200Response
 type ListImessageSenders200Response struct {
-	Senders []ImessageSender `json:"senders,omitempty"`
+	Senders              []ImessageSender `json:"senders,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListImessageSenders200Response ListImessageSenders200Response
 
 // NewListImessageSenders200Response instantiates a new ListImessageSenders200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListImessageSenders200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Senders) {
 		toSerialize["senders"] = o.Senders
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListImessageSenders200Response) UnmarshalJSON(data []byte) (err error) {
+	varListImessageSenders200Response := _ListImessageSenders200Response{}
+
+	err = json.Unmarshal(data, &varListImessageSenders200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListImessageSenders200Response(varListImessageSenders200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "senders")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListImessageSenders200Response struct {

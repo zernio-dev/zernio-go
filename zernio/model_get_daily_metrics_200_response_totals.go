@@ -31,8 +31,11 @@ type GetDailyMetrics200ResponseTotals struct {
 	Clicks   *int32 `json:"clicks,omitempty"`
 	Views    *int32 `json:"views,omitempty"`
 	// Likes, comments, shares and saves (interactions).
-	Engagement *int32 `json:"engagement,omitempty"`
+	Engagement           *int32 `json:"engagement,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDailyMetrics200ResponseTotals GetDailyMetrics200ResponseTotals
 
 // NewGetDailyMetrics200ResponseTotals instantiates a new GetDailyMetrics200ResponseTotals object
 // This constructor will assign default values to properties that have it defined,
@@ -411,7 +414,42 @@ func (o GetDailyMetrics200ResponseTotals) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Engagement) {
 		toSerialize["engagement"] = o.Engagement
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDailyMetrics200ResponseTotals) UnmarshalJSON(data []byte) (err error) {
+	varGetDailyMetrics200ResponseTotals := _GetDailyMetrics200ResponseTotals{}
+
+	err = json.Unmarshal(data, &varGetDailyMetrics200ResponseTotals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDailyMetrics200ResponseTotals(varGetDailyMetrics200ResponseTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "engagement")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDailyMetrics200ResponseTotals struct {

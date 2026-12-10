@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &ListCampaignResultConversionActions200ResponseConversion
 
 // ListCampaignResultConversionActions200ResponseConversionActionsInner struct for ListCampaignResultConversionActions200ResponseConversionActionsInner
 type ListCampaignResultConversionActions200ResponseConversionActionsInner struct {
-	Id   string `json:"id"`
-	Name string `json:"name"`
+	Id                   string `json:"id"`
+	Name                 string `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignResultConversionActions200ResponseConversionActionsInner ListCampaignResultConversionActions200ResponseConversionActionsInner
@@ -107,6 +107,11 @@ func (o ListCampaignResultConversionActions200ResponseConversionActionsInner) To
 	toSerialize := map[string]interface{}{}
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *ListCampaignResultConversionActions200ResponseConversionActionsInner) U
 
 	varListCampaignResultConversionActions200ResponseConversionActionsInner := _ListCampaignResultConversionActions200ResponseConversionActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignResultConversionActions200ResponseConversionActionsInner)
+	err = json.Unmarshal(data, &varListCampaignResultConversionActions200ResponseConversionActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignResultConversionActions200ResponseConversionActionsInner(varListCampaignResultConversionActions200ResponseConversionActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

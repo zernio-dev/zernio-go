@@ -22,8 +22,11 @@ var _ MappedNullable = &GenerateAdPreviews200ResponsePreviewsInner{}
 type GenerateAdPreviews200ResponsePreviewsInner struct {
 	Format *string `json:"format,omitempty"`
 	// Meta's <iframe> snippet; null when Meta returned no preview for the format.
-	Html NullableString `json:"html,omitempty"`
+	Html                 NullableString `json:"html,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GenerateAdPreviews200ResponsePreviewsInner GenerateAdPreviews200ResponsePreviewsInner
 
 // NewGenerateAdPreviews200ResponsePreviewsInner instantiates a new GenerateAdPreviews200ResponsePreviewsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o GenerateAdPreviews200ResponsePreviewsInner) ToMap() (map[string]interfac
 	if o.Html.IsSet() {
 		toSerialize["html"] = o.Html.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GenerateAdPreviews200ResponsePreviewsInner) UnmarshalJSON(data []byte) (err error) {
+	varGenerateAdPreviews200ResponsePreviewsInner := _GenerateAdPreviews200ResponsePreviewsInner{}
+
+	err = json.Unmarshal(data, &varGenerateAdPreviews200ResponsePreviewsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GenerateAdPreviews200ResponsePreviewsInner(varGenerateAdPreviews200ResponsePreviewsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "html")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGenerateAdPreviews200ResponsePreviewsInner struct {

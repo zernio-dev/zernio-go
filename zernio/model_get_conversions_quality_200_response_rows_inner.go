@@ -26,7 +26,10 @@ type GetConversionsQuality200ResponseRowsInner struct {
 	MatchKeys      []GetConversionsQuality200ResponseRowsInnerMatchKeysInner `json:"matchKeys,omitempty"`
 	// Pixel↔CAPI coverage rate for this event.
 	EventCoveragePercentage *float32 `json:"eventCoveragePercentage,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _GetConversionsQuality200ResponseRowsInner GetConversionsQuality200ResponseRowsInner
 
 // NewGetConversionsQuality200ResponseRowsInner instantiates a new GetConversionsQuality200ResponseRowsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetConversionsQuality200ResponseRowsInner) ToMap() (map[string]interface
 	if !IsNil(o.EventCoveragePercentage) {
 		toSerialize["eventCoveragePercentage"] = o.EventCoveragePercentage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetConversionsQuality200ResponseRowsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetConversionsQuality200ResponseRowsInner := _GetConversionsQuality200ResponseRowsInner{}
+
+	err = json.Unmarshal(data, &varGetConversionsQuality200ResponseRowsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetConversionsQuality200ResponseRowsInner(varGetConversionsQuality200ResponseRowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "compositeScore")
+		delete(additionalProperties, "matchKeys")
+		delete(additionalProperties, "eventCoveragePercentage")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetConversionsQuality200ResponseRowsInner struct {

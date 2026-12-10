@@ -23,8 +23,11 @@ type WebhookPayloadMessageMetadataReferredProduct struct {
 	// Meta catalog the product belongs to.
 	CatalogId *string `json:"catalog_id,omitempty"`
 	// Retailer ID (SKU) of the product being asked about.
-	ProductRetailerId *string `json:"product_retailer_id,omitempty"`
+	ProductRetailerId    *string `json:"product_retailer_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataReferredProduct WebhookPayloadMessageMetadataReferredProduct
 
 // NewWebhookPayloadMessageMetadataReferredProduct instantiates a new WebhookPayloadMessageMetadataReferredProduct object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o WebhookPayloadMessageMetadataReferredProduct) ToMap() (map[string]interf
 	if !IsNil(o.ProductRetailerId) {
 		toSerialize["product_retailer_id"] = o.ProductRetailerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataReferredProduct) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataReferredProduct := _WebhookPayloadMessageMetadataReferredProduct{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataReferredProduct)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataReferredProduct(varWebhookPayloadMessageMetadataReferredProduct)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "catalog_id")
+		delete(additionalProperties, "product_retailer_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataReferredProduct struct {

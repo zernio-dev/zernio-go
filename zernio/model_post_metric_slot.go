@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type PostMetricSlot struct {
 	// Posts published in the slot that have been synced at least once.
 	PostCount int32 `json:"postCount"`
 	// Each metric asked, summed over each post's latest snapshot; engagementRate pools them. null when no platform of the slot reports it.
-	Metrics map[string]float32 `json:"metrics"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricSlot PostMetricSlot
@@ -165,6 +165,11 @@ func (o PostMetricSlot) ToMap() (map[string]interface{}, error) {
 	toSerialize["hour"] = o.Hour
 	toSerialize["postCount"] = o.PostCount
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *PostMetricSlot) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricSlot := _PostMetricSlot{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricSlot)
+	err = json.Unmarshal(data, &varPostMetricSlot)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricSlot(varPostMetricSlot)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

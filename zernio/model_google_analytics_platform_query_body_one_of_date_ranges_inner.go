@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner{}
 
 // GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner struct for GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner
 type GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner struct {
-	StartDate string  `json:"startDate" validate:"regexp=^(\\\\d{4}-\\\\d{2}-\\\\d{2}|today|yesterday|\\\\d{1,4}daysAgo)$"`
-	EndDate   string  `json:"endDate" validate:"regexp=^(\\\\d{4}-\\\\d{2}-\\\\d{2}|today|yesterday|\\\\d{1,4}daysAgo)$"`
-	Name      *string `json:"name,omitempty"`
+	StartDate            string  `json:"startDate" validate:"regexp=^(\\\\d{4}-\\\\d{2}-\\\\d{2}|today|yesterday|\\\\d{1,4}daysAgo)$"`
+	EndDate              string  `json:"endDate" validate:"regexp=^(\\\\d{4}-\\\\d{2}-\\\\d{2}|today|yesterday|\\\\d{1,4}daysAgo)$"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner
@@ -143,6 +143,11 @@ func (o GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner) ToMap() (map[strin
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner) UnmarshalJSON(dat
 
 	varGoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner := _GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner)
+	err = json.Unmarshal(data, &varGoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner(varGoogleAnalyticsPlatformQueryBodyOneOfDateRangesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

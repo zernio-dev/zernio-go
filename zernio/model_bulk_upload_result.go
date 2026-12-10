@@ -31,8 +31,11 @@ type BulkUploadResult struct {
 	// Top-level advisory warnings, e.g. `rows_exceed_advisory_limit:500`, `unknown_columns:<a,b,c>` (comma-separated unrecognized CSV column names), or `not_added_to_caption:<columns>` (the `hashtags` and/or `mentions` column is filled: stored on the post, not added to the caption). Empty when none.
 	Warnings []string `json:"warnings,omitempty"`
 	// Present only when one or more rows targeted an account currently in cooldown. Lets callers map `rate_limited:*` row errors back to structured metadata without parsing the error strings.
-	RateLimitedAccounts []BulkUploadResultRateLimitedAccountsInner `json:"rateLimitedAccounts,omitempty"`
+	RateLimitedAccounts  []BulkUploadResultRateLimitedAccountsInner `json:"rateLimitedAccounts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkUploadResult BulkUploadResult
 
 // NewBulkUploadResult instantiates a new BulkUploadResult object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o BulkUploadResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RateLimitedAccounts) {
 		toSerialize["rateLimitedAccounts"] = o.RateLimitedAccounts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkUploadResult) UnmarshalJSON(data []byte) (err error) {
+	varBulkUploadResult := _BulkUploadResult{}
+
+	err = json.Unmarshal(data, &varBulkUploadResult)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkUploadResult(varBulkUploadResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "valid")
+		delete(additionalProperties, "invalid")
+		delete(additionalProperties, "results")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "rateLimitedAccounts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkUploadResult struct {

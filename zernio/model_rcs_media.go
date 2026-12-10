@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type RcsMedia struct {
 	// Public image or video URL.
 	Url string `json:"url"`
 	// Max 100 KB.
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
-	Height       *string `json:"height,omitempty"`
+	ThumbnailUrl         *string `json:"thumbnailUrl,omitempty"`
+	Height               *string `json:"height,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsMedia RcsMedia
@@ -158,6 +158,11 @@ func (o RcsMedia) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Height) {
 		toSerialize["height"] = o.Height
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -185,15 +190,22 @@ func (o *RcsMedia) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsMedia := _RcsMedia{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsMedia)
+	err = json.Unmarshal(data, &varRcsMedia)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsMedia(varRcsMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "height")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

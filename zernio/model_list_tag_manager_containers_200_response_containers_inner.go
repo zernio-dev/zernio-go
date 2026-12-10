@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type ListTagManagerContainers200ResponseContainersInner struct {
 	AccountName string `json:"accountName"`
 	Name        string `json:"name"`
 	// The `GTM-XXXX` id the site loads.
-	PublicId string `json:"publicId"`
+	PublicId             string `json:"publicId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTagManagerContainers200ResponseContainersInner ListTagManagerContainers200ResponseContainersInner
@@ -164,6 +164,11 @@ func (o ListTagManagerContainers200ResponseContainersInner) ToMap() (map[string]
 	toSerialize["accountName"] = o.AccountName
 	toSerialize["name"] = o.Name
 	toSerialize["publicId"] = o.PublicId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *ListTagManagerContainers200ResponseContainersInner) UnmarshalJSON(data 
 
 	varListTagManagerContainers200ResponseContainersInner := _ListTagManagerContainers200ResponseContainersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTagManagerContainers200ResponseContainersInner)
+	err = json.Unmarshal(data, &varListTagManagerContainers200ResponseContainersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTagManagerContainers200ResponseContainersInner(varListTagManagerContainers200ResponseContainersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "publicId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

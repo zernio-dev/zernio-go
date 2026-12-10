@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadAdDeliveryIssueIssue struct {
 	// Platform-native status string, forwarded verbatim (Meta `WITH_ISSUES`, TikTok `ADVERTISER_ACCOUNT_PUNISH`, LinkedIn `REMOVED`, ...).
 	Raw string `json:"raw"`
 	// What the platform says is wrong. Meta reports it per campaign; other networks send no message today, so it is empty there.
-	Reasons []WebhookPayloadAdReviewReviewReasonsInner `json:"reasons"`
+	Reasons              []WebhookPayloadAdReviewReviewReasonsInner `json:"reasons"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdDeliveryIssueIssue WebhookPayloadAdDeliveryIssueIssue
@@ -109,6 +109,11 @@ func (o WebhookPayloadAdDeliveryIssueIssue) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["raw"] = o.Raw
 	toSerialize["reasons"] = o.Reasons
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *WebhookPayloadAdDeliveryIssueIssue) UnmarshalJSON(data []byte) (err err
 
 	varWebhookPayloadAdDeliveryIssueIssue := _WebhookPayloadAdDeliveryIssueIssue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdDeliveryIssueIssue)
+	err = json.Unmarshal(data, &varWebhookPayloadAdDeliveryIssueIssue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdDeliveryIssueIssue(varWebhookPayloadAdDeliveryIssueIssue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "raw")
+		delete(additionalProperties, "reasons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

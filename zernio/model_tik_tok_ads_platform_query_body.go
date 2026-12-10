@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -43,7 +42,8 @@ type TikTokAdsPlatformQueryBody struct {
 	// Rows per page, up to 1,000. Defaults to 1,000.
 	PageSize *int32 `json:"pageSize,omitempty"`
 	// The pagination.nextCursor of the previous page, unchanged.
-	Cursor *string `json:"cursor,omitempty"`
+	Cursor               *string `json:"cursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TikTokAdsPlatformQueryBody TikTokAdsPlatformQueryBody
@@ -405,6 +405,11 @@ func (o TikTokAdsPlatformQueryBody) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Cursor) {
 		toSerialize["cursor"] = o.Cursor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -438,15 +443,30 @@ func (o *TikTokAdsPlatformQueryBody) UnmarshalJSON(data []byte) (err error) {
 
 	varTikTokAdsPlatformQueryBody := _TikTokAdsPlatformQueryBody{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTikTokAdsPlatformQueryBody)
+	err = json.Unmarshal(data, &varTikTokAdsPlatformQueryBody)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TikTokAdsPlatformQueryBody(varTikTokAdsPlatformQueryBody)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "reportType")
+		delete(additionalProperties, "dataLevel")
+		delete(additionalProperties, "dimensions")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "filtering")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "pageSize")
+		delete(additionalProperties, "cursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

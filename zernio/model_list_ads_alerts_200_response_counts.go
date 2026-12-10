@@ -20,10 +20,13 @@ var _ MappedNullable = &ListAdsAlerts200ResponseCounts{}
 
 // ListAdsAlerts200ResponseCounts Open (not dismissed) alerts per severity.
 type ListAdsAlerts200ResponseCounts struct {
-	Error   *int32 `json:"error,omitempty"`
-	Warning *int32 `json:"warning,omitempty"`
-	Info    *int32 `json:"info,omitempty"`
+	Error                *int32 `json:"error,omitempty"`
+	Warning              *int32 `json:"warning,omitempty"`
+	Info                 *int32 `json:"info,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdsAlerts200ResponseCounts ListAdsAlerts200ResponseCounts
 
 // NewListAdsAlerts200ResponseCounts instantiates a new ListAdsAlerts200ResponseCounts object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListAdsAlerts200ResponseCounts) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Info) {
 		toSerialize["info"] = o.Info
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdsAlerts200ResponseCounts) UnmarshalJSON(data []byte) (err error) {
+	varListAdsAlerts200ResponseCounts := _ListAdsAlerts200ResponseCounts{}
+
+	err = json.Unmarshal(data, &varListAdsAlerts200ResponseCounts)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdsAlerts200ResponseCounts(varListAdsAlerts200ResponseCounts)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "warning")
+		delete(additionalProperties, "info")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdsAlerts200ResponseCounts struct {

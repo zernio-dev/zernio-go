@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -31,8 +30,9 @@ type UpdateDiscordScheduledEventRequest struct {
 	// For external events.
 	Location *string `json:"location,omitempty"`
 	// Status transition. Most common: 'cancelled' to cancel an event.
-	Status       *string `json:"status,omitempty"`
-	ImageDataUri *string `json:"imageDataUri,omitempty" validate:"regexp=^data:image\\/(png|jpeg|gif);base64,"`
+	Status               *string `json:"status,omitempty"`
+	ImageDataUri         *string `json:"imageDataUri,omitempty" validate:"regexp=^data:image\\/(png|jpeg|gif);base64,"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateDiscordScheduledEventRequest UpdateDiscordScheduledEventRequest
@@ -335,6 +335,11 @@ func (o UpdateDiscordScheduledEventRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ImageDataUri) {
 		toSerialize["imageDataUri"] = o.ImageDataUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -362,15 +367,27 @@ func (o *UpdateDiscordScheduledEventRequest) UnmarshalJSON(data []byte) (err err
 
 	varUpdateDiscordScheduledEventRequest := _UpdateDiscordScheduledEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateDiscordScheduledEventRequest)
+	err = json.Unmarshal(data, &varUpdateDiscordScheduledEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateDiscordScheduledEventRequest(varUpdateDiscordScheduledEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "startsAt")
+		delete(additionalProperties, "endsAt")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "imageDataUri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

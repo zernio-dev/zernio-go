@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &CommentAutomationDefinitionGraphNodesInner{}
 
 // CommentAutomationDefinitionGraphNodesInner struct for CommentAutomationDefinitionGraphNodesInner
 type CommentAutomationDefinitionGraphNodesInner struct {
-	Id     string                 `json:"id"`
-	Type   string                 `json:"type"`
-	Config map[string]interface{} `json:"config"`
+	Id                   string                 `json:"id"`
+	Type                 string                 `json:"type"`
+	Config               map[string]interface{} `json:"config"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionGraphNodesInner CommentAutomationDefinitionGraphNodesInner
@@ -134,6 +134,11 @@ func (o CommentAutomationDefinitionGraphNodesInner) ToMap() (map[string]interfac
 	toSerialize["id"] = o.Id
 	toSerialize["type"] = o.Type
 	toSerialize["config"] = o.Config
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *CommentAutomationDefinitionGraphNodesInner) UnmarshalJSON(data []byte) 
 
 	varCommentAutomationDefinitionGraphNodesInner := _CommentAutomationDefinitionGraphNodesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionGraphNodesInner)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionGraphNodesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionGraphNodesInner(varCommentAutomationDefinitionGraphNodesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "config")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

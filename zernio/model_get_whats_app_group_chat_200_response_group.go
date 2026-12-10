@@ -27,9 +27,12 @@ type GetWhatsAppGroupChat200ResponseGroup struct {
 	Participants     []GetWhatsAppGroupChat200ResponseGroupParticipantsInner `json:"participants,omitempty"`
 	ParticipantCount *int32                                                  `json:"participantCount,omitempty"`
 	// UNIX timestamp
-	CreatedAt   *int32 `json:"createdAt,omitempty"`
-	IsSuspended *bool  `json:"isSuspended,omitempty"`
+	CreatedAt            *int32 `json:"createdAt,omitempty"`
+	IsSuspended          *bool  `json:"isSuspended,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppGroupChat200ResponseGroup GetWhatsAppGroupChat200ResponseGroup
 
 // NewGetWhatsAppGroupChat200ResponseGroup instantiates a new GetWhatsAppGroupChat200ResponseGroup object
 // This constructor will assign default values to properties that have it defined,
@@ -338,7 +341,40 @@ func (o GetWhatsAppGroupChat200ResponseGroup) ToMap() (map[string]interface{}, e
 	if !IsNil(o.IsSuspended) {
 		toSerialize["isSuspended"] = o.IsSuspended
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppGroupChat200ResponseGroup) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppGroupChat200ResponseGroup := _GetWhatsAppGroupChat200ResponseGroup{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppGroupChat200ResponseGroup)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppGroupChat200ResponseGroup(varGetWhatsAppGroupChat200ResponseGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "joinApprovalMode")
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "participantCount")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "isSuspended")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppGroupChat200ResponseGroup struct {

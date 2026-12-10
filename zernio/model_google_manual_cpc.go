@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &GoogleManualCpc{}
 // GoogleManualCpc Google Search and Display only. Manual CPC bidding. Enhanced CPC is not offered: Google no longer lets Search and Display campaigns enable it. Exclusive with every other strategy field.
 type GoogleManualCpc struct {
 	// Max CPC of the ad groups, in the account's currency units: set on the ad group created with the campaign, and on every ad group of the campaign when an update switches it to Manual CPC. Google gives an ad group without one a 0.01 bid.
-	MaxCpc float32 `json:"maxCpc"`
+	MaxCpc               float32 `json:"maxCpc"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleManualCpc GoogleManualCpc
@@ -81,6 +81,11 @@ func (o GoogleManualCpc) MarshalJSON() ([]byte, error) {
 func (o GoogleManualCpc) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["maxCpc"] = o.MaxCpc
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *GoogleManualCpc) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleManualCpc := _GoogleManualCpc{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleManualCpc)
+	err = json.Unmarshal(data, &varGoogleManualCpc)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleManualCpc(varGoogleManualCpc)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "maxCpc")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

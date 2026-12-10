@@ -20,9 +20,12 @@ var _ MappedNullable = &GetBestTimeToPost403Response{}
 
 // GetBestTimeToPost403Response struct for GetBestTimeToPost403Response
 type GetBestTimeToPost403Response struct {
-	Error         *string `json:"error,omitempty"`
-	RequiresAddon *bool   `json:"requiresAddon,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	RequiresAddon        *bool   `json:"requiresAddon,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBestTimeToPost403Response GetBestTimeToPost403Response
 
 // NewGetBestTimeToPost403Response instantiates a new GetBestTimeToPost403Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetBestTimeToPost403Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequiresAddon) {
 		toSerialize["requiresAddon"] = o.RequiresAddon
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBestTimeToPost403Response) UnmarshalJSON(data []byte) (err error) {
+	varGetBestTimeToPost403Response := _GetBestTimeToPost403Response{}
+
+	err = json.Unmarshal(data, &varGetBestTimeToPost403Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBestTimeToPost403Response(varGetBestTimeToPost403Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "requiresAddon")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBestTimeToPost403Response struct {

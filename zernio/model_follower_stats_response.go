@@ -27,8 +27,11 @@ type FollowerStatsResponse struct {
 	// Present when limit or cursor is sent, and on the default page of 25 that an API request without accountIds gets.
 	Pagination *AccountCursorPagination `json:"pagination,omitempty"`
 	// Only when the response was cut: the default page of 25 accounts (page through the rest with cursor), or a date range longer than a year (dateRange.from shows where the data starts). Both reasons are joined when they apply together.
-	Warning *string `json:"warning,omitempty"`
+	Warning              *string `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FollowerStatsResponse FollowerStatsResponse
 
 // NewFollowerStatsResponse instantiates a new FollowerStatsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o FollowerStatsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FollowerStatsResponse) UnmarshalJSON(data []byte) (err error) {
+	varFollowerStatsResponse := _FollowerStatsResponse{}
+
+	err = json.Unmarshal(data, &varFollowerStatsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FollowerStatsResponse(varFollowerStatsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
+		delete(additionalProperties, "stats")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "granularity")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "warning")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFollowerStatsResponse struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &SetCampaignResultProfitRequest{}
 type SetCampaignResultProfitRequest struct {
 	MarginPercent NullableFloat32 `json:"marginPercent"`
 	// Needs a marginPercent. Omitted: none.
-	CostPerOrder NullableFloat32 `json:"costPerOrder,omitempty"`
+	CostPerOrder         NullableFloat32 `json:"costPerOrder,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCampaignResultProfitRequest SetCampaignResultProfitRequest
@@ -130,6 +130,11 @@ func (o SetCampaignResultProfitRequest) ToMap() (map[string]interface{}, error) 
 	if o.CostPerOrder.IsSet() {
 		toSerialize["costPerOrder"] = o.CostPerOrder.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -157,15 +162,21 @@ func (o *SetCampaignResultProfitRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varSetCampaignResultProfitRequest := _SetCampaignResultProfitRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCampaignResultProfitRequest)
+	err = json.Unmarshal(data, &varSetCampaignResultProfitRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCampaignResultProfitRequest(varSetCampaignResultProfitRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "marginPercent")
+		delete(additionalProperties, "costPerOrder")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

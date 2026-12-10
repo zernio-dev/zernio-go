@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ForwardingRuleValueOverride{}
 type ForwardingRuleValueOverride struct {
 	Mode string `json:"mode"`
 	// Required for `fixed` and `percent` (at most 1000 for `percent`); null for `original`.
-	Amount NullableFloat32 `json:"amount,omitempty"`
+	Amount               NullableFloat32 `json:"amount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ForwardingRuleValueOverride ForwardingRuleValueOverride
@@ -128,6 +128,11 @@ func (o ForwardingRuleValueOverride) ToMap() (map[string]interface{}, error) {
 	if o.Amount.IsSet() {
 		toSerialize["amount"] = o.Amount.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -155,15 +160,21 @@ func (o *ForwardingRuleValueOverride) UnmarshalJSON(data []byte) (err error) {
 
 	varForwardingRuleValueOverride := _ForwardingRuleValueOverride{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varForwardingRuleValueOverride)
+	err = json.Unmarshal(data, &varForwardingRuleValueOverride)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ForwardingRuleValueOverride(varForwardingRuleValueOverride)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "amount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

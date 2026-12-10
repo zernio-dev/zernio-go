@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type SelectSnapchatProfileRequestSelectedPublicProfile struct {
 	// Profile image URL
 	ProfileImageUrl *string `json:"profile_image_url,omitempty"`
 	// Number of subscribers
-	SubscriberCount *int32 `json:"subscriber_count,omitempty"`
+	SubscriberCount      *int32 `json:"subscriber_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectSnapchatProfileRequestSelectedPublicProfile SelectSnapchatProfileRequestSelectedPublicProfile
@@ -220,6 +220,11 @@ func (o SelectSnapchatProfileRequestSelectedPublicProfile) ToMap() (map[string]i
 	if !IsNil(o.SubscriberCount) {
 		toSerialize["subscriber_count"] = o.SubscriberCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -248,15 +253,24 @@ func (o *SelectSnapchatProfileRequestSelectedPublicProfile) UnmarshalJSON(data [
 
 	varSelectSnapchatProfileRequestSelectedPublicProfile := _SelectSnapchatProfileRequestSelectedPublicProfile{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectSnapchatProfileRequestSelectedPublicProfile)
+	err = json.Unmarshal(data, &varSelectSnapchatProfileRequestSelectedPublicProfile)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectSnapchatProfileRequestSelectedPublicProfile(varSelectSnapchatProfileRequestSelectedPublicProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "display_name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profile_image_url")
+		delete(additionalProperties, "subscriber_count")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &FileShareLink{}
 
 // FileShareLink struct for FileShareLink
 type FileShareLink struct {
-	Url   string `json:"url"`
-	Scope string `json:"scope"`
+	Url                  string `json:"url"`
+	Scope                string `json:"scope"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FileShareLink FileShareLink
@@ -107,6 +107,11 @@ func (o FileShareLink) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["scope"] = o.Scope
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *FileShareLink) UnmarshalJSON(data []byte) (err error) {
 
 	varFileShareLink := _FileShareLink{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFileShareLink)
+	err = json.Unmarshal(data, &varFileShareLink)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FileShareLink(varFileShareLink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "scope")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

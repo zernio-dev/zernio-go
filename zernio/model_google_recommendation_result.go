@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type GoogleRecommendationResult struct {
 	ResourceName string `json:"resourceName"`
 	Status       string `json:"status"`
 	// Google's message when status is failed.
-	Error *string `json:"error,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleRecommendationResult GoogleRecommendationResult
@@ -144,6 +144,11 @@ func (o GoogleRecommendationResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *GoogleRecommendationResult) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleRecommendationResult := _GoogleRecommendationResult{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleRecommendationResult)
+	err = json.Unmarshal(data, &varGoogleRecommendationResult)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleRecommendationResult(varGoogleRecommendationResult)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

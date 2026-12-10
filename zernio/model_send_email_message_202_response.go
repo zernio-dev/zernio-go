@@ -20,8 +20,11 @@ var _ MappedNullable = &SendEmailMessage202Response{}
 
 // SendEmailMessage202Response struct for SendEmailMessage202Response
 type SendEmailMessage202Response struct {
-	Data *ScheduledEmail `json:"data,omitempty"`
+	Data                 *ScheduledEmail `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendEmailMessage202Response SendEmailMessage202Response
 
 // NewSendEmailMessage202Response instantiates a new SendEmailMessage202Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o SendEmailMessage202Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendEmailMessage202Response) UnmarshalJSON(data []byte) (err error) {
+	varSendEmailMessage202Response := _SendEmailMessage202Response{}
+
+	err = json.Unmarshal(data, &varSendEmailMessage202Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendEmailMessage202Response(varSendEmailMessage202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendEmailMessage202Response struct {

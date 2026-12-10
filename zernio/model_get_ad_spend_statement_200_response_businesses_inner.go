@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,11 +22,12 @@ var _ MappedNullable = &GetAdSpendStatement200ResponseBusinessesInner{}
 // GetAdSpendStatement200ResponseBusinessesInner struct for GetAdSpendStatement200ResponseBusinessesInner
 type GetAdSpendStatement200ResponseBusinessesInner struct {
 	// Null for accounts that name no business.
-	EnrollmentId        NullableString `json:"enrollmentId"`
-	LegalName           NullableString `json:"legalName"`
-	SpendCents          int32          `json:"spendCents"`
-	FeeCents            int32          `json:"feeCents"`
-	ManagedAdAccountIds []string       `json:"managedAdAccountIds"`
+	EnrollmentId         NullableString `json:"enrollmentId"`
+	LegalName            NullableString `json:"legalName"`
+	SpendCents           int32          `json:"spendCents"`
+	FeeCents             int32          `json:"feeCents"`
+	ManagedAdAccountIds  []string       `json:"managedAdAccountIds"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdSpendStatement200ResponseBusinessesInner GetAdSpendStatement200ResponseBusinessesInner
@@ -193,6 +193,11 @@ func (o GetAdSpendStatement200ResponseBusinessesInner) ToMap() (map[string]inter
 	toSerialize["spendCents"] = o.SpendCents
 	toSerialize["feeCents"] = o.FeeCents
 	toSerialize["managedAdAccountIds"] = o.ManagedAdAccountIds
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -224,15 +229,24 @@ func (o *GetAdSpendStatement200ResponseBusinessesInner) UnmarshalJSON(data []byt
 
 	varGetAdSpendStatement200ResponseBusinessesInner := _GetAdSpendStatement200ResponseBusinessesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdSpendStatement200ResponseBusinessesInner)
+	err = json.Unmarshal(data, &varGetAdSpendStatement200ResponseBusinessesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdSpendStatement200ResponseBusinessesInner(varGetAdSpendStatement200ResponseBusinessesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "spendCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "managedAdAccountIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

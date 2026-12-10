@@ -24,9 +24,12 @@ type FollowUser200Response struct {
 	TargetUserId *string `json:"targetUserId,omitempty"`
 	Following    *bool   `json:"following,omitempty"`
 	// True if the target account is protected and a follow request was sent
-	PendingFollow *bool   `json:"pending_follow,omitempty"`
-	Platform      *string `json:"platform,omitempty"`
+	PendingFollow        *bool   `json:"pending_follow,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FollowUser200Response FollowUser200Response
 
 // NewFollowUser200Response instantiates a new FollowUser200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o FollowUser200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FollowUser200Response) UnmarshalJSON(data []byte) (err error) {
+	varFollowUser200Response := _FollowUser200Response{}
+
+	err = json.Unmarshal(data, &varFollowUser200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FollowUser200Response(varFollowUser200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "targetUserId")
+		delete(additionalProperties, "following")
+		delete(additionalProperties, "pending_follow")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFollowUser200Response struct {

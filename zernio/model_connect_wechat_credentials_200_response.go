@@ -24,10 +24,13 @@ type ConnectWechatCredentials200Response struct {
 	Account *ConnectedMessagingAccount                 `json:"account,omitempty"`
 	Server  *ConnectWechatCredentials200ResponseServer `json:"server,omitempty"`
 	// IPs that must stay on the account's API IP whitelist.
-	IpWhitelist []string `json:"ipWhitelist,omitempty"`
-	NextSteps   []string `json:"nextSteps,omitempty"`
-	RedirectUrl *string  `json:"redirectUrl,omitempty"`
+	IpWhitelist          []string `json:"ipWhitelist,omitempty"`
+	NextSteps            []string `json:"nextSteps,omitempty"`
+	RedirectUrl          *string  `json:"redirectUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectWechatCredentials200Response ConnectWechatCredentials200Response
 
 // NewConnectWechatCredentials200Response instantiates a new ConnectWechatCredentials200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o ConnectWechatCredentials200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirectUrl"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectWechatCredentials200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectWechatCredentials200Response := _ConnectWechatCredentials200Response{}
+
+	err = json.Unmarshal(data, &varConnectWechatCredentials200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectWechatCredentials200Response(varConnectWechatCredentials200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "server")
+		delete(additionalProperties, "ipWhitelist")
+		delete(additionalProperties, "nextSteps")
+		delete(additionalProperties, "redirectUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectWechatCredentials200Response struct {

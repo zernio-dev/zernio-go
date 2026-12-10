@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreatorCampaignViewBonusesTiersInner struct {
 	// Counted views the post needs.
 	Views int32 `json:"views"`
 	// What reaching this tier adds, in cents.
-	Cents int32 `json:"cents"`
+	Cents                int32 `json:"cents"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignViewBonusesTiersInner CreatorCampaignViewBonusesTiersInner
@@ -109,6 +109,11 @@ func (o CreatorCampaignViewBonusesTiersInner) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["views"] = o.Views
 	toSerialize["cents"] = o.Cents
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CreatorCampaignViewBonusesTiersInner) UnmarshalJSON(data []byte) (err e
 
 	varCreatorCampaignViewBonusesTiersInner := _CreatorCampaignViewBonusesTiersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignViewBonusesTiersInner)
+	err = json.Unmarshal(data, &varCreatorCampaignViewBonusesTiersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignViewBonusesTiersInner(varCreatorCampaignViewBonusesTiersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "cents")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

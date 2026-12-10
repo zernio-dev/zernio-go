@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &BrandedCallingReferences{}
 
 // BrandedCallingReferences struct for BrandedCallingReferences
 type BrandedCallingReferences struct {
-	Business  []BrandedCallingReference `json:"business"`
-	Financial BrandedCallingReference   `json:"financial"`
+	Business             []BrandedCallingReference `json:"business"`
+	Financial            BrandedCallingReference   `json:"financial"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BrandedCallingReferences BrandedCallingReferences
@@ -107,6 +107,11 @@ func (o BrandedCallingReferences) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["business"] = o.Business
 	toSerialize["financial"] = o.Financial
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *BrandedCallingReferences) UnmarshalJSON(data []byte) (err error) {
 
 	varBrandedCallingReferences := _BrandedCallingReferences{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBrandedCallingReferences)
+	err = json.Unmarshal(data, &varBrandedCallingReferences)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BrandedCallingReferences(varBrandedCallingReferences)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "business")
+		delete(additionalProperties, "financial")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

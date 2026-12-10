@@ -28,9 +28,12 @@ type ListInstagramStories200ResponseDataInnerMetrics struct {
 	Follows       *int32 `json:"follows,omitempty"`
 	ProfileVisits *int32 `json:"profileVisits,omitempty"`
 	// Taps on links in the story (the link sticker). Facebook Login accounts only; always 0 for Instagram Login accounts. Taps on other stickers (mentions, hashtags, locations) are not reported by Meta.
-	LinkClicks  *int32       `json:"linkClicks,omitempty"`
-	LastUpdated NullableTime `json:"lastUpdated,omitempty"`
+	LinkClicks           *int32       `json:"linkClicks,omitempty"`
+	LastUpdated          NullableTime `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInstagramStories200ResponseDataInnerMetrics ListInstagramStories200ResponseDataInnerMetrics
 
 // NewListInstagramStories200ResponseDataInnerMetrics instantiates a new ListInstagramStories200ResponseDataInnerMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -350,7 +353,40 @@ func (o ListInstagramStories200ResponseDataInnerMetrics) ToMap() (map[string]int
 	if o.LastUpdated.IsSet() {
 		toSerialize["lastUpdated"] = o.LastUpdated.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInstagramStories200ResponseDataInnerMetrics) UnmarshalJSON(data []byte) (err error) {
+	varListInstagramStories200ResponseDataInnerMetrics := _ListInstagramStories200ResponseDataInnerMetrics{}
+
+	err = json.Unmarshal(data, &varListInstagramStories200ResponseDataInnerMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInstagramStories200ResponseDataInnerMetrics(varListInstagramStories200ResponseDataInnerMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "replies")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "follows")
+		delete(additionalProperties, "profileVisits")
+		delete(additionalProperties, "linkClicks")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInstagramStories200ResponseDataInnerMetrics struct {

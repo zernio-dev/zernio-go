@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,8 +34,9 @@ type CreatorCampaignAdResultsTotals struct {
 	// Clicks over impressions, in percent. Null without impressions.
 	Ctr float32 `json:"ctr"`
 	// Posts with at least one ad.
-	Posts int32 `json:"posts"`
-	Ads   int32 `json:"ads"`
+	Posts                int32 `json:"posts"`
+	Ads                  int32 `json:"ads"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAdResultsTotals CreatorCampaignAdResultsTotals
@@ -328,6 +328,11 @@ func (o CreatorCampaignAdResultsTotals) ToMap() (map[string]interface{}, error) 
 	toSerialize["ctr"] = o.Ctr
 	toSerialize["posts"] = o.Posts
 	toSerialize["ads"] = o.Ads
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -364,15 +369,29 @@ func (o *CreatorCampaignAdResultsTotals) UnmarshalJSON(data []byte) (err error) 
 
 	varCreatorCampaignAdResultsTotals := _CreatorCampaignAdResultsTotals{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAdResultsTotals)
+	err = json.Unmarshal(data, &varCreatorCampaignAdResultsTotals)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAdResultsTotals(varCreatorCampaignAdResultsTotals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "spendCents")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "purchases")
+		delete(additionalProperties, "purchaseValueCents")
+		delete(additionalProperties, "roas")
+		delete(additionalProperties, "cpaCents")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "posts")
+		delete(additionalProperties, "ads")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

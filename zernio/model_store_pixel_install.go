@@ -46,8 +46,11 @@ type StorePixelInstall struct {
 	// WordPress only: widget id, e.g. `custom_html-3`.
 	WidgetId NullableString `json:"widgetId,omitempty"`
 	// WordPress only: widget area holding the widget.
-	SidebarId NullableString `json:"sidebarId,omitempty"`
+	SidebarId            NullableString `json:"sidebarId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StorePixelInstall StorePixelInstall
 
 // NewStorePixelInstall instantiates a new StorePixelInstall object
 // This constructor will assign default values to properties that have it defined,
@@ -621,7 +624,46 @@ func (o StorePixelInstall) ToMap() (map[string]interface{}, error) {
 	if o.SidebarId.IsSet() {
 		toSerialize["sidebarId"] = o.SidebarId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StorePixelInstall) UnmarshalJSON(data []byte) (err error) {
+	varStorePixelInstall := _StorePixelInstall{}
+
+	err = json.Unmarshal(data, &varStorePixelInstall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StorePixelInstall(varStorePixelInstall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storeAccountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "tagPlatform")
+		delete(additionalProperties, "siteTagId")
+		delete(additionalProperties, "installed")
+		delete(additionalProperties, "shopDomain")
+		delete(additionalProperties, "installedTagId")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "webPixelId")
+		delete(additionalProperties, "siteUrl")
+		delete(additionalProperties, "publishRequired")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "widgetId")
+		delete(additionalProperties, "sidebarId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStorePixelInstall struct {

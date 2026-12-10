@@ -26,8 +26,11 @@ type ListInboxConversations200ResponseMeta struct {
 	FailedAccounts  []ListInboxConversations200ResponseMetaFailedAccountsInner `json:"failedAccounts,omitempty"`
 	LastUpdated     *time.Time                                                 `json:"lastUpdated,omitempty"`
 	// Connected accounts that were not queried: their platform does not support this feature, or the account is not enabled for it
-	AccountsSkipped []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
+	AccountsSkipped      []ListInboxConversations200ResponseMetaAccountsSkippedInner `json:"accountsSkipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200ResponseMeta ListInboxConversations200ResponseMeta
 
 // NewListInboxConversations200ResponseMeta instantiates a new ListInboxConversations200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -231,7 +234,37 @@ func (o ListInboxConversations200ResponseMeta) ToMap() (map[string]interface{}, 
 	if !IsNil(o.AccountsSkipped) {
 		toSerialize["accountsSkipped"] = o.AccountsSkipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200ResponseMeta := _ListInboxConversations200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200ResponseMeta(varListInboxConversations200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountsQueried")
+		delete(additionalProperties, "accountsFailed")
+		delete(additionalProperties, "failedAccounts")
+		delete(additionalProperties, "lastUpdated")
+		delete(additionalProperties, "accountsSkipped")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200ResponseMeta struct {

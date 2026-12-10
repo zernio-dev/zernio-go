@@ -23,8 +23,11 @@ type RemoveAdLabel200Response struct {
 	CustomerId *string `json:"customerId,omitempty"`
 	LabelId    *string `json:"labelId,omitempty"`
 	// Always true on success
-	Removed *bool `json:"removed,omitempty"`
+	Removed              *bool `json:"removed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RemoveAdLabel200Response RemoveAdLabel200Response
 
 // NewRemoveAdLabel200Response instantiates a new RemoveAdLabel200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o RemoveAdLabel200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Removed) {
 		toSerialize["removed"] = o.Removed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RemoveAdLabel200Response) UnmarshalJSON(data []byte) (err error) {
+	varRemoveAdLabel200Response := _RemoveAdLabel200Response{}
+
+	err = json.Unmarshal(data, &varRemoveAdLabel200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RemoveAdLabel200Response(varRemoveAdLabel200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "labelId")
+		delete(additionalProperties, "removed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRemoveAdLabel200Response struct {

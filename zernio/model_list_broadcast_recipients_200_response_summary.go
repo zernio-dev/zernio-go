@@ -20,13 +20,16 @@ var _ MappedNullable = &ListBroadcastRecipients200ResponseSummary{}
 
 // ListBroadcastRecipients200ResponseSummary Delivery totals across all recipients in the broadcast, independent of pagination and status filtering. Each recipient counts once, under its latest status, so `sent + delivered + read` is everyone the broadcast went out to.
 type ListBroadcastRecipients200ResponseSummary struct {
-	Total     *int32 `json:"total,omitempty"`
-	Pending   *int32 `json:"pending,omitempty"`
-	Sent      *int32 `json:"sent,omitempty"`
-	Delivered *int32 `json:"delivered,omitempty"`
-	Read      *int32 `json:"read,omitempty"`
-	Failed    *int32 `json:"failed,omitempty"`
+	Total                *int32 `json:"total,omitempty"`
+	Pending              *int32 `json:"pending,omitempty"`
+	Sent                 *int32 `json:"sent,omitempty"`
+	Delivered            *int32 `json:"delivered,omitempty"`
+	Read                 *int32 `json:"read,omitempty"`
+	Failed               *int32 `json:"failed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListBroadcastRecipients200ResponseSummary ListBroadcastRecipients200ResponseSummary
 
 // NewListBroadcastRecipients200ResponseSummary instantiates a new ListBroadcastRecipients200ResponseSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o ListBroadcastRecipients200ResponseSummary) ToMap() (map[string]interface
 	if !IsNil(o.Failed) {
 		toSerialize["failed"] = o.Failed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListBroadcastRecipients200ResponseSummary) UnmarshalJSON(data []byte) (err error) {
+	varListBroadcastRecipients200ResponseSummary := _ListBroadcastRecipients200ResponseSummary{}
+
+	err = json.Unmarshal(data, &varListBroadcastRecipients200ResponseSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListBroadcastRecipients200ResponseSummary(varListBroadcastRecipients200ResponseSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "pending")
+		delete(additionalProperties, "sent")
+		delete(additionalProperties, "delivered")
+		delete(additionalProperties, "read")
+		delete(additionalProperties, "failed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListBroadcastRecipients200ResponseSummary struct {

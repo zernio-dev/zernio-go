@@ -30,10 +30,13 @@ type ListWhatsAppCalls200ResponseCallsInner struct {
 	EndedAt         *time.Time `json:"endedAt,omitempty"`
 	DurationSeconds *int32     `json:"durationSeconds,omitempty"`
 	// Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls.
-	EndReason    *string                                        `json:"endReason,omitempty"`
-	RecordingUrl *string                                        `json:"recordingUrl,omitempty"`
-	Billing      *ListWhatsAppCalls200ResponseCallsInnerBilling `json:"billing,omitempty"`
+	EndReason            *string                                        `json:"endReason,omitempty"`
+	RecordingUrl         *string                                        `json:"recordingUrl,omitempty"`
+	Billing              *ListWhatsAppCalls200ResponseCallsInnerBilling `json:"billing,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppCalls200ResponseCallsInner ListWhatsAppCalls200ResponseCallsInner
 
 // NewListWhatsAppCalls200ResponseCallsInner instantiates a new ListWhatsAppCalls200ResponseCallsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -447,7 +450,43 @@ func (o ListWhatsAppCalls200ResponseCallsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.Billing) {
 		toSerialize["billing"] = o.Billing
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppCalls200ResponseCallsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppCalls200ResponseCallsInner := _ListWhatsAppCalls200ResponseCallsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppCalls200ResponseCallsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppCalls200ResponseCallsInner(varListWhatsAppCalls200ResponseCallsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "endedAt")
+		delete(additionalProperties, "durationSeconds")
+		delete(additionalProperties, "endReason")
+		delete(additionalProperties, "recordingUrl")
+		delete(additionalProperties, "billing")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppCalls200ResponseCallsInner struct {

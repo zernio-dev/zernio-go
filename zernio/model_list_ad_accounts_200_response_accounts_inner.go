@@ -65,8 +65,11 @@ type ListAdAccounts200ResponseAccountsInner struct {
 	// Always present. True when the ad account is in this connection's ad-account selection, or when the connection has no selection (then every ad account is usable).  - For a posting account (e.g. facebook, twitter), the selection of its ads connection applies. - Unrelated to `selectable`, which is the platform's own status. - Writes to an ad account with `selected: false` answer 403 `ad_account_not_selected`. - `inScopeOnly=true` lists only the selected ones.
 	Selected *bool `json:"selected,omitempty"`
 	// Present (always `true`) only on an ad account by Zernio, opened with POST /v1/connect/{platform}/zernio-managed. Such a connection lists only its own ad account, never other accounts of the business or manager behind it.
-	ManagedByZernio *bool `json:"managedByZernio,omitempty"`
+	ManagedByZernio      *bool `json:"managedByZernio,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdAccounts200ResponseAccountsInner ListAdAccounts200ResponseAccountsInner
 
 // NewListAdAccounts200ResponseAccountsInner instantiates a new ListAdAccounts200ResponseAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -982,7 +985,57 @@ func (o ListAdAccounts200ResponseAccountsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.ManagedByZernio) {
 		toSerialize["managedByZernio"] = o.ManagedByZernio
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdAccounts200ResponseAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdAccounts200ResponseAccountsInner := _ListAdAccounts200ResponseAccountsInner{}
+
+	err = json.Unmarshal(data, &varListAdAccounts200ResponseAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdAccounts200ResponseAccountsInner(varListAdAccounts200ResponseAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "businessId")
+		delete(additionalProperties, "businessName")
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "accountStatus")
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "disableReason")
+		delete(additionalProperties, "balance")
+		delete(additionalProperties, "cashBalance")
+		delete(additionalProperties, "grantBalance")
+		delete(additionalProperties, "timezoneName")
+		delete(additionalProperties, "timezoneOffsetHoursUtc")
+		delete(additionalProperties, "minimumDailyBudget")
+		delete(additionalProperties, "fundingSource")
+		delete(additionalProperties, "fundingSourceDetails")
+		delete(additionalProperties, "billingStatus")
+		delete(additionalProperties, "selectable")
+		delete(additionalProperties, "unusableReason")
+		delete(additionalProperties, "selected")
+		delete(additionalProperties, "managedByZernio")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdAccounts200ResponseAccountsInner struct {

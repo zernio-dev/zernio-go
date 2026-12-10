@@ -24,11 +24,14 @@ type GetEvent200ResponseAfterInner struct {
 	EventId   *string `json:"eventId,omitempty"`
 	EventName *string `json:"eventName,omitempty"`
 	// Where it came from: `stripe`, `shopify`, `api`, `web`...
-	Source    *string         `json:"source,omitempty"`
-	EventTime *time.Time      `json:"eventTime,omitempty"`
-	Value     NullableFloat32 `json:"value,omitempty"`
-	Currency  NullableString  `json:"currency,omitempty"`
+	Source               *string         `json:"source,omitempty"`
+	EventTime            *time.Time      `json:"eventTime,omitempty"`
+	Value                NullableFloat32 `json:"value,omitempty"`
+	Currency             NullableString  `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEvent200ResponseAfterInner GetEvent200ResponseAfterInner
 
 // NewGetEvent200ResponseAfterInner instantiates a new GetEvent200ResponseAfterInner object
 // This constructor will assign default values to properties that have it defined,
@@ -289,7 +292,38 @@ func (o GetEvent200ResponseAfterInner) ToMap() (map[string]interface{}, error) {
 	if o.Currency.IsSet() {
 		toSerialize["currency"] = o.Currency.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEvent200ResponseAfterInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEvent200ResponseAfterInner := _GetEvent200ResponseAfterInner{}
+
+	err = json.Unmarshal(data, &varGetEvent200ResponseAfterInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEvent200ResponseAfterInner(varGetEvent200ResponseAfterInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "eventTime")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEvent200ResponseAfterInner struct {

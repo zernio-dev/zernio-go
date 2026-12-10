@@ -66,8 +66,11 @@ type InboxConversationAdMetadata struct {
 	// Instagram and Facebook only. The Meta flow the ad launched, for flow ads.
 	MetaAdFlowId *string `json:"meta_ad_flow_id,omitempty"`
 	// Instagram and Facebook only. When Zernio stored this referral. Always present when an Instagram or Facebook referral was captured.
-	MetaAdCapturedAt *time.Time `json:"meta_ad_captured_at,omitempty"`
+	MetaAdCapturedAt     *time.Time `json:"meta_ad_captured_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InboxConversationAdMetadata InboxConversationAdMetadata
 
 // NewInboxConversationAdMetadata instantiates a new InboxConversationAdMetadata object
 // This constructor will assign default values to properties that have it defined,
@@ -901,7 +904,55 @@ func (o InboxConversationAdMetadata) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MetaAdCapturedAt) {
 		toSerialize["meta_ad_captured_at"] = o.MetaAdCapturedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InboxConversationAdMetadata) UnmarshalJSON(data []byte) (err error) {
+	varInboxConversationAdMetadata := _InboxConversationAdMetadata{}
+
+	err = json.Unmarshal(data, &varInboxConversationAdMetadata)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InboxConversationAdMetadata(varInboxConversationAdMetadata)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ctwa_clid")
+		delete(additionalProperties, "ctwa_source_id")
+		delete(additionalProperties, "ctwa_source_type")
+		delete(additionalProperties, "ctwa_source_url")
+		delete(additionalProperties, "ctwa_headline")
+		delete(additionalProperties, "ctwa_body")
+		delete(additionalProperties, "ctwa_media_type")
+		delete(additionalProperties, "ctwa_image_url")
+		delete(additionalProperties, "ctwa_video_url")
+		delete(additionalProperties, "ctwa_thumbnail_url")
+		delete(additionalProperties, "ctwa_captured_at")
+		delete(additionalProperties, "ctwa_message_id")
+		delete(additionalProperties, "meta_ad_id")
+		delete(additionalProperties, "meta_ad_source")
+		delete(additionalProperties, "meta_ad_type")
+		delete(additionalProperties, "meta_ad_ref")
+		delete(additionalProperties, "meta_ad_title")
+		delete(additionalProperties, "meta_ad_photo_url")
+		delete(additionalProperties, "meta_ad_video_url")
+		delete(additionalProperties, "meta_ad_post_id")
+		delete(additionalProperties, "meta_ad_product_id")
+		delete(additionalProperties, "meta_ad_flow_id")
+		delete(additionalProperties, "meta_ad_captured_at")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInboxConversationAdMetadata struct {

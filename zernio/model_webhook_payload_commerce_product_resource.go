@@ -26,8 +26,11 @@ type WebhookPayloadCommerceProductResource struct {
 	// Zernio product status; null on delete.
 	Status NullableCommerceProductStatus `json:"status,omitempty"`
 	// Raw platform status, e.g. ACTIVE; null on delete.
-	PlatformStatus NullableString `json:"platformStatus,omitempty"`
+	PlatformStatus       NullableString `json:"platformStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCommerceProductResource WebhookPayloadCommerceProductResource
 
 // NewWebhookPayloadCommerceProductResource instantiates a new WebhookPayloadCommerceProductResource object
 // This constructor will assign default values to properties that have it defined,
@@ -218,7 +221,36 @@ func (o WebhookPayloadCommerceProductResource) ToMap() (map[string]interface{}, 
 	if o.PlatformStatus.IsSet() {
 		toSerialize["platformStatus"] = o.PlatformStatus.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCommerceProductResource) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCommerceProductResource := _WebhookPayloadCommerceProductResource{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCommerceProductResource)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCommerceProductResource(varWebhookPayloadCommerceProductResource)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platformStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCommerceProductResource struct {

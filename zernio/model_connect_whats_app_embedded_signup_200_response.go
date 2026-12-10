@@ -23,9 +23,12 @@ type ConnectWhatsAppEmbeddedSignup200Response struct {
 	Message *string                                           `json:"message,omitempty"`
 	Account *CompleteWhatsAppPhoneSelection200ResponseAccount `json:"account,omitempty"`
 	// Present only when `redirect_url` was sent; also present on error responses.
-	RedirectUrl *string                 `json:"redirectUrl,omitempty"`
-	Warning     *WhatsAppConnectWarning `json:"warning,omitempty"`
+	RedirectUrl          *string                 `json:"redirectUrl,omitempty"`
+	Warning              *WhatsAppConnectWarning `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectWhatsAppEmbeddedSignup200Response ConnectWhatsAppEmbeddedSignup200Response
 
 // NewConnectWhatsAppEmbeddedSignup200Response instantiates a new ConnectWhatsAppEmbeddedSignup200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o ConnectWhatsAppEmbeddedSignup200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectWhatsAppEmbeddedSignup200Response) UnmarshalJSON(data []byte) (err error) {
+	varConnectWhatsAppEmbeddedSignup200Response := _ConnectWhatsAppEmbeddedSignup200Response{}
+
+	err = json.Unmarshal(data, &varConnectWhatsAppEmbeddedSignup200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectWhatsAppEmbeddedSignup200Response(varConnectWhatsAppEmbeddedSignup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "redirectUrl")
+		delete(additionalProperties, "warning")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectWhatsAppEmbeddedSignup200Response struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &ListAdCatalogFeedUploads200Response{}
 
 // ListAdCatalogFeedUploads200Response struct for ListAdCatalogFeedUploads200Response
 type ListAdCatalogFeedUploads200Response struct {
-	Uploads []MetaFeedUpload `json:"uploads,omitempty"`
+	Uploads              []MetaFeedUpload `json:"uploads,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdCatalogFeedUploads200Response ListAdCatalogFeedUploads200Response
 
 // NewListAdCatalogFeedUploads200Response instantiates a new ListAdCatalogFeedUploads200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListAdCatalogFeedUploads200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Uploads) {
 		toSerialize["uploads"] = o.Uploads
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdCatalogFeedUploads200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdCatalogFeedUploads200Response := _ListAdCatalogFeedUploads200Response{}
+
+	err = json.Unmarshal(data, &varListAdCatalogFeedUploads200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdCatalogFeedUploads200Response(varListAdCatalogFeedUploads200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "uploads")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdCatalogFeedUploads200Response struct {

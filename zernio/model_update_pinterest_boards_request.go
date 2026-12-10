@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &UpdatePinterestBoardsRequest{}
 
 // UpdatePinterestBoardsRequest struct for UpdatePinterestBoardsRequest
 type UpdatePinterestBoardsRequest struct {
-	DefaultBoardId   string  `json:"defaultBoardId"`
-	DefaultBoardName *string `json:"defaultBoardName,omitempty"`
+	DefaultBoardId       string  `json:"defaultBoardId"`
+	DefaultBoardName     *string `json:"defaultBoardName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdatePinterestBoardsRequest UpdatePinterestBoardsRequest
@@ -116,6 +116,11 @@ func (o UpdatePinterestBoardsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DefaultBoardName) {
 		toSerialize["defaultBoardName"] = o.DefaultBoardName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -143,15 +148,21 @@ func (o *UpdatePinterestBoardsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdatePinterestBoardsRequest := _UpdatePinterestBoardsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdatePinterestBoardsRequest)
+	err = json.Unmarshal(data, &varUpdatePinterestBoardsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdatePinterestBoardsRequest(varUpdatePinterestBoardsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultBoardId")
+		delete(additionalProperties, "defaultBoardName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

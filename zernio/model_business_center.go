@@ -25,8 +25,11 @@ type BusinessCenter struct {
 	// Display name set by the BC owner
 	Name *string `json:"name,omitempty"`
 	// Number of advertisers reachable under this BC for the calling token. `null` when the BC asset walk returned empty or failed (typical for agency apps without full BC asset read scope), distinct from `0`, which would imply the BC genuinely has no advertisers.
-	AdvertiserCount NullableInt32 `json:"advertiserCount,omitempty"`
+	AdvertiserCount      NullableInt32 `json:"advertiserCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessCenter BusinessCenter
 
 // NewBusinessCenter instantiates a new BusinessCenter object
 // This constructor will assign default values to properties that have it defined,
@@ -171,7 +174,35 @@ func (o BusinessCenter) ToMap() (map[string]interface{}, error) {
 	if o.AdvertiserCount.IsSet() {
 		toSerialize["advertiserCount"] = o.AdvertiserCount.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessCenter) UnmarshalJSON(data []byte) (err error) {
+	varBusinessCenter := _BusinessCenter{}
+
+	err = json.Unmarshal(data, &varBusinessCenter)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessCenter(varBusinessCenter)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "bcId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "advertiserCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessCenter struct {

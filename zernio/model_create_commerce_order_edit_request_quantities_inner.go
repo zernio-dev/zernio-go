@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateCommerceOrderEditRequestQuantitiesInner struct {
 	// The new quantity; 0 removes the line.
 	Quantity int32 `json:"quantity"`
 	// Put removed units back in stock.
-	Restock *bool `json:"restock,omitempty"`
+	Restock              *bool `json:"restock,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceOrderEditRequestQuantitiesInner CreateCommerceOrderEditRequestQuantitiesInner
@@ -150,6 +150,11 @@ func (o CreateCommerceOrderEditRequestQuantitiesInner) ToMap() (map[string]inter
 	if !IsNil(o.Restock) {
 		toSerialize["restock"] = o.Restock
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -178,15 +183,22 @@ func (o *CreateCommerceOrderEditRequestQuantitiesInner) UnmarshalJSON(data []byt
 
 	varCreateCommerceOrderEditRequestQuantitiesInner := _CreateCommerceOrderEditRequestQuantitiesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceOrderEditRequestQuantitiesInner)
+	err = json.Unmarshal(data, &varCreateCommerceOrderEditRequestQuantitiesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceOrderEditRequestQuantitiesInner(varCreateCommerceOrderEditRequestQuantitiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "lineItemId")
+		delete(additionalProperties, "quantity")
+		delete(additionalProperties, "restock")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

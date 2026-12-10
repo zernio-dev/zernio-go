@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type RegisterOAuthClientRequest struct {
 	GrantTypes    []string `json:"grant_types,omitempty"`
 	ResponseTypes []string `json:"response_types,omitempty"`
 	// Space-separated scopes. Unknown scopes are refused.
-	Scope   *string `json:"scope,omitempty"`
-	LogoUri *string `json:"logo_uri,omitempty"`
+	Scope                *string `json:"scope,omitempty"`
+	LogoUri              *string `json:"logo_uri,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RegisterOAuthClientRequest RegisterOAuthClientRequest
@@ -294,6 +294,11 @@ func (o RegisterOAuthClientRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LogoUri) {
 		toSerialize["logo_uri"] = o.LogoUri
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -322,15 +327,26 @@ func (o *RegisterOAuthClientRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRegisterOAuthClientRequest := _RegisterOAuthClientRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRegisterOAuthClientRequest)
+	err = json.Unmarshal(data, &varRegisterOAuthClientRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RegisterOAuthClientRequest(varRegisterOAuthClientRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "client_name")
+		delete(additionalProperties, "redirect_uris")
+		delete(additionalProperties, "token_endpoint_auth_method")
+		delete(additionalProperties, "grant_types")
+		delete(additionalProperties, "response_types")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "logo_uri")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &GetAutomationTestSample200Response{}
 
 // GetAutomationTestSample200Response struct for GetAutomationTestSample200Response
 type GetAutomationTestSample200Response struct {
-	Kind   string                                   `json:"kind"`
-	Sample GetAutomationTestSample200ResponseSample `json:"sample"`
+	Kind                 string                                   `json:"kind"`
+	Sample               GetAutomationTestSample200ResponseSample `json:"sample"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAutomationTestSample200Response GetAutomationTestSample200Response
@@ -107,6 +107,11 @@ func (o GetAutomationTestSample200Response) ToMap() (map[string]interface{}, err
 	toSerialize := map[string]interface{}{}
 	toSerialize["kind"] = o.Kind
 	toSerialize["sample"] = o.Sample
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *GetAutomationTestSample200Response) UnmarshalJSON(data []byte) (err err
 
 	varGetAutomationTestSample200Response := _GetAutomationTestSample200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAutomationTestSample200Response)
+	err = json.Unmarshal(data, &varGetAutomationTestSample200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAutomationTestSample200Response(varGetAutomationTestSample200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "sample")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

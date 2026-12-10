@@ -21,8 +21,11 @@ var _ MappedNullable = &GetAdCreative200Response{}
 // GetAdCreative200Response struct for GetAdCreative200Response
 type GetAdCreative200Response struct {
 	// Raw Meta creative node
-	Creative map[string]interface{} `json:"creative,omitempty"`
+	Creative             map[string]interface{} `json:"creative,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdCreative200Response GetAdCreative200Response
 
 // NewGetAdCreative200Response instantiates a new GetAdCreative200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o GetAdCreative200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Creative) {
 		toSerialize["creative"] = o.Creative
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdCreative200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdCreative200Response := _GetAdCreative200Response{}
+
+	err = json.Unmarshal(data, &varGetAdCreative200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdCreative200Response(varGetAdCreative200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "creative")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdCreative200Response struct {

@@ -69,127 +69,55 @@ func SequenceAutomationDefinitionAsAutomationDefinition(v *SequenceAutomationDef
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AutomationDefinition) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AdRuleAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.AdRuleAutomationDefinition)
-	if err == nil {
-		jsonAdRuleAutomationDefinition, _ := json.Marshal(dst.AdRuleAutomationDefinition)
-		if string(jsonAdRuleAutomationDefinition) == "{}" { // empty struct
-			dst.AdRuleAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.AdRuleAutomationDefinition); err != nil {
-				dst.AdRuleAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AdRuleAutomationDefinition, validator.Validate),
+		fitVariant(data, &dst.CommentAutomationDefinition, validator.Validate),
+		fitVariant(data, &dst.EventAutomationDefinition, validator.Validate),
+		fitVariant(data, &dst.FlowAutomationDefinition, validator.Validate),
+		fitVariant(data, &dst.ScheduledAutomationDefinition, validator.Validate),
+		fitVariant(data, &dst.SequenceAutomationDefinition, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AdRuleAutomationDefinition = nil
 	}
-
-	// try to unmarshal data into CommentAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.CommentAutomationDefinition)
-	if err == nil {
-		jsonCommentAutomationDefinition, _ := json.Marshal(dst.CommentAutomationDefinition)
-		if string(jsonCommentAutomationDefinition) == "{}" { // empty struct
-			dst.CommentAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.CommentAutomationDefinition); err != nil {
-				dst.CommentAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CommentAutomationDefinition = nil
 	}
-
-	// try to unmarshal data into EventAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.EventAutomationDefinition)
-	if err == nil {
-		jsonEventAutomationDefinition, _ := json.Marshal(dst.EventAutomationDefinition)
-		if string(jsonEventAutomationDefinition) == "{}" { // empty struct
-			dst.EventAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.EventAutomationDefinition); err != nil {
-				dst.EventAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.EventAutomationDefinition = nil
 	}
-
-	// try to unmarshal data into FlowAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.FlowAutomationDefinition)
-	if err == nil {
-		jsonFlowAutomationDefinition, _ := json.Marshal(dst.FlowAutomationDefinition)
-		if string(jsonFlowAutomationDefinition) == "{}" { // empty struct
-			dst.FlowAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.FlowAutomationDefinition); err != nil {
-				dst.FlowAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.FlowAutomationDefinition = nil
 	}
-
-	// try to unmarshal data into ScheduledAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.ScheduledAutomationDefinition)
-	if err == nil {
-		jsonScheduledAutomationDefinition, _ := json.Marshal(dst.ScheduledAutomationDefinition)
-		if string(jsonScheduledAutomationDefinition) == "{}" { // empty struct
-			dst.ScheduledAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.ScheduledAutomationDefinition); err != nil {
-				dst.ScheduledAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.ScheduledAutomationDefinition = nil
 	}
-
-	// try to unmarshal data into SequenceAutomationDefinition
-	err = newStrictDecoder(data).Decode(&dst.SequenceAutomationDefinition)
-	if err == nil {
-		jsonSequenceAutomationDefinition, _ := json.Marshal(dst.SequenceAutomationDefinition)
-		if string(jsonSequenceAutomationDefinition) == "{}" { // empty struct
-			dst.SequenceAutomationDefinition = nil
-		} else {
-			if err = validator.Validate(dst.SequenceAutomationDefinition); err != nil {
-				dst.SequenceAutomationDefinition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SequenceAutomationDefinition = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AdRuleAutomationDefinition = nil
-		dst.CommentAutomationDefinition = nil
-		dst.EventAutomationDefinition = nil
-		dst.FlowAutomationDefinition = nil
-		dst.ScheduledAutomationDefinition = nil
-		dst.SequenceAutomationDefinition = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AutomationDefinition)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AutomationDefinition)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

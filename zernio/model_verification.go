@@ -37,8 +37,11 @@ type Verification struct {
 	DeliveryErrorCode NullableInt32 `json:"deliveryErrorCode,omitempty"`
 	CreatedAt         *time.Time    `json:"createdAt,omitempty"`
 	// Present on create responses: true when an active verification was resent instead of created.
-	Resend *bool `json:"resend,omitempty"`
+	Resend               *bool `json:"resend,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Verification Verification
 
 // NewVerification instantiates a new Verification object
 // This constructor will assign default values to properties that have it defined,
@@ -555,7 +558,45 @@ func (o Verification) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Resend) {
 		toSerialize["resend"] = o.Resend
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Verification) UnmarshalJSON(data []byte) (err error) {
+	varVerification := _Verification{}
+
+	err = json.Unmarshal(data, &varVerification)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Verification(varVerification)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "attempts")
+		delete(additionalProperties, "maxAttempts")
+		delete(additionalProperties, "sendCount")
+		delete(additionalProperties, "lastSentAt")
+		delete(additionalProperties, "deliveryStatus")
+		delete(additionalProperties, "deliveryErrorCode")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "resend")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVerification struct {

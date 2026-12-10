@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAutomationCatalog200ResponseSubjectsInnerMetricsInner
 
 // GetAutomationCatalog200ResponseSubjectsInnerMetricsInner struct for GetAutomationCatalog200ResponseSubjectsInnerMetricsInner
 type GetAutomationCatalog200ResponseSubjectsInnerMetricsInner struct {
-	Metric    *string  `json:"metric,omitempty"`
-	Platforms []string `json:"platforms,omitempty"`
+	Metric               *string  `json:"metric,omitempty"`
+	Platforms            []string `json:"platforms,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAutomationCatalog200ResponseSubjectsInnerMetricsInner GetAutomationCatalog200ResponseSubjectsInnerMetricsInner
 
 // NewGetAutomationCatalog200ResponseSubjectsInnerMetricsInner instantiates a new GetAutomationCatalog200ResponseSubjectsInnerMetricsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAutomationCatalog200ResponseSubjectsInnerMetricsInner) ToMap() (map[s
 	if !IsNil(o.Platforms) {
 		toSerialize["platforms"] = o.Platforms
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAutomationCatalog200ResponseSubjectsInnerMetricsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAutomationCatalog200ResponseSubjectsInnerMetricsInner := _GetAutomationCatalog200ResponseSubjectsInnerMetricsInner{}
+
+	err = json.Unmarshal(data, &varGetAutomationCatalog200ResponseSubjectsInnerMetricsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAutomationCatalog200ResponseSubjectsInnerMetricsInner(varGetAutomationCatalog200ResponseSubjectsInnerMetricsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "platforms")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAutomationCatalog200ResponseSubjectsInnerMetricsInner struct {

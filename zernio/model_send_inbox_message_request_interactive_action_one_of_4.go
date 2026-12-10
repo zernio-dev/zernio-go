@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf4{}
 
 // SendInboxMessageRequestInteractiveActionOneOf4 Location request action. `type` on the parent must be `location_request_message`. May be omitted entirely; it is defaulted.
 type SendInboxMessageRequestInteractiveActionOneOf4 struct {
-	Name string `json:"name"`
+	Name                 string `json:"name"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf4 SendInboxMessageRequestInteractiveActionOneOf4
@@ -80,6 +80,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf4) MarshalJSON() ([]byte, e
 func (o SendInboxMessageRequestInteractiveActionOneOf4) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf4) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf4 := _SendInboxMessageRequestInteractiveActionOneOf4{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf4)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf4)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf4(varSendInboxMessageRequestInteractiveActionOneOf4)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

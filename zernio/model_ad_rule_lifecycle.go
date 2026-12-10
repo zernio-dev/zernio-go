@@ -25,8 +25,11 @@ type AdRuleLifecycle struct {
 	// Keeps an open alert open after the conditions stop matching.
 	Hold *AdRuleConditions `json:"hold,omitempty"`
 	// Marks an open alert critical.
-	Critical *AdRuleConditions `json:"critical,omitempty"`
+	Critical             *AdRuleConditions `json:"critical,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdRuleLifecycle AdRuleLifecycle
 
 // NewAdRuleLifecycle instantiates a new AdRuleLifecycle object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o AdRuleLifecycle) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Critical) {
 		toSerialize["critical"] = o.Critical
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdRuleLifecycle) UnmarshalJSON(data []byte) (err error) {
+	varAdRuleLifecycle := _AdRuleLifecycle{}
+
+	err = json.Unmarshal(data, &varAdRuleLifecycle)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdRuleLifecycle(varAdRuleLifecycle)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "confirmChecks")
+		delete(additionalProperties, "hold")
+		delete(additionalProperties, "critical")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdRuleLifecycle struct {

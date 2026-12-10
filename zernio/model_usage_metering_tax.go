@@ -27,8 +27,11 @@ type UsageMeteringTax struct {
 	// Human jurisdiction label, e.g. \"ES VAT\" or \"WA sales tax\".
 	JurisdictionLabel NullableString `json:"jurisdictionLabel,omitempty"`
 	// True for EU/UK B2B reverse charge (0 tax added by design).
-	ReverseCharge *bool `json:"reverseCharge,omitempty"`
+	ReverseCharge        *bool `json:"reverseCharge,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UsageMeteringTax UsageMeteringTax
 
 // NewUsageMeteringTax instantiates a new UsageMeteringTax object
 // This constructor will assign default values to properties that have it defined,
@@ -219,7 +222,36 @@ func (o UsageMeteringTax) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReverseCharge) {
 		toSerialize["reverseCharge"] = o.ReverseCharge
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UsageMeteringTax) UnmarshalJSON(data []byte) (err error) {
+	varUsageMeteringTax := _UsageMeteringTax{}
+
+	err = json.Unmarshal(data, &varUsageMeteringTax)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UsageMeteringTax(varUsageMeteringTax)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "taxUsd")
+		delete(additionalProperties, "ratePercent")
+		delete(additionalProperties, "jurisdictionLabel")
+		delete(additionalProperties, "reverseCharge")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUsageMeteringTax struct {

@@ -22,10 +22,13 @@ var _ MappedNullable = &CreateGoogleBusinessPlaceAction200Response{}
 type CreateGoogleBusinessPlaceAction200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// Resource name of the created link
-	Name            *string `json:"name,omitempty"`
-	Uri             *string `json:"uri,omitempty"`
-	PlaceActionType *string `json:"placeActionType,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Uri                  *string `json:"uri,omitempty"`
+	PlaceActionType      *string `json:"placeActionType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateGoogleBusinessPlaceAction200Response CreateGoogleBusinessPlaceAction200Response
 
 // NewCreateGoogleBusinessPlaceAction200Response instantiates a new CreateGoogleBusinessPlaceAction200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o CreateGoogleBusinessPlaceAction200Response) ToMap() (map[string]interfac
 	if !IsNil(o.PlaceActionType) {
 		toSerialize["placeActionType"] = o.PlaceActionType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateGoogleBusinessPlaceAction200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateGoogleBusinessPlaceAction200Response := _CreateGoogleBusinessPlaceAction200Response{}
+
+	err = json.Unmarshal(data, &varCreateGoogleBusinessPlaceAction200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateGoogleBusinessPlaceAction200Response(varCreateGoogleBusinessPlaceAction200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "uri")
+		delete(additionalProperties, "placeActionType")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateGoogleBusinessPlaceAction200Response struct {

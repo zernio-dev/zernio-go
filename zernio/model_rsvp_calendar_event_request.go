@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type RsvpCalendarEventRequest struct {
 	Status     string  `json:"status"`
 	Comment    *string `json:"comment,omitempty"`
 	// false records the response without emailing the organizer.
-	SendResponse *bool `json:"sendResponse,omitempty"`
+	SendResponse         *bool `json:"sendResponse,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RsvpCalendarEventRequest RsvpCalendarEventRequest
@@ -221,6 +221,11 @@ func (o RsvpCalendarEventRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SendResponse) {
 		toSerialize["sendResponse"] = o.SendResponse
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -249,15 +254,24 @@ func (o *RsvpCalendarEventRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varRsvpCalendarEventRequest := _RsvpCalendarEventRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRsvpCalendarEventRequest)
+	err = json.Unmarshal(data, &varRsvpCalendarEventRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RsvpCalendarEventRequest(varRsvpCalendarEventRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "calendarId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "comment")
+		delete(additionalProperties, "sendResponse")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

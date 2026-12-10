@@ -27,8 +27,11 @@ type GetAdsSearchTerms200Response struct {
 	// When this data was fetched from Google. Null when it was never served from cache.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdsSearchTerms200Response GetAdsSearchTerms200Response
 
 // NewGetAdsSearchTerms200Response instantiates a new GetAdsSearchTerms200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -243,7 +246,37 @@ func (o GetAdsSearchTerms200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdsSearchTerms200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAdsSearchTerms200Response := _GetAdsSearchTerms200Response{}
+
+	err = json.Unmarshal(data, &varGetAdsSearchTerms200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdsSearchTerms200Response(varGetAdsSearchTerms200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdsSearchTerms200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CreateBrandedCallingIdentityRequestAuthorizer struct {
 	// A real person at the business who authorizes the registration.
 	Name string `json:"name"`
 	// The carrier emails a 6-digit code here once the identity passes review.
-	Email string `json:"email"`
+	Email                string `json:"email"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateBrandedCallingIdentityRequestAuthorizer CreateBrandedCallingIdentityRequestAuthorizer
@@ -109,6 +109,11 @@ func (o CreateBrandedCallingIdentityRequestAuthorizer) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["email"] = o.Email
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *CreateBrandedCallingIdentityRequestAuthorizer) UnmarshalJSON(data []byt
 
 	varCreateBrandedCallingIdentityRequestAuthorizer := _CreateBrandedCallingIdentityRequestAuthorizer{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateBrandedCallingIdentityRequestAuthorizer)
+	err = json.Unmarshal(data, &varCreateBrandedCallingIdentityRequestAuthorizer)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateBrandedCallingIdentityRequestAuthorizer(varCreateBrandedCallingIdentityRequestAuthorizer)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "email")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &EventSendWarning{}
 
 // EventSendWarning struct for EventSendWarning
 type EventSendWarning struct {
-	Code    *string `json:"code,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EventSendWarning EventSendWarning
 
 // NewEventSendWarning instantiates a new EventSendWarning object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o EventSendWarning) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EventSendWarning) UnmarshalJSON(data []byte) (err error) {
+	varEventSendWarning := _EventSendWarning{}
+
+	err = json.Unmarshal(data, &varEventSendWarning)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EventSendWarning(varEventSendWarning)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEventSendWarning struct {

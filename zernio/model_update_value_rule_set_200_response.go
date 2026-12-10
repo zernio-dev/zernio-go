@@ -20,11 +20,14 @@ var _ MappedNullable = &UpdateValueRuleSet200Response{}
 
 // UpdateValueRuleSet200Response struct for UpdateValueRuleSet200Response
 type UpdateValueRuleSet200Response struct {
-	ValueRuleSetId *string     `json:"valueRuleSetId,omitempty"`
-	Name           *string     `json:"name,omitempty"`
-	Rules          []ValueRule `json:"rules,omitempty"`
-	Message        *string     `json:"message,omitempty"`
+	ValueRuleSetId       *string     `json:"valueRuleSetId,omitempty"`
+	Name                 *string     `json:"name,omitempty"`
+	Rules                []ValueRule `json:"rules,omitempty"`
+	Message              *string     `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateValueRuleSet200Response UpdateValueRuleSet200Response
 
 // NewUpdateValueRuleSet200Response instantiates a new UpdateValueRuleSet200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o UpdateValueRuleSet200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateValueRuleSet200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateValueRuleSet200Response := _UpdateValueRuleSet200Response{}
+
+	err = json.Unmarshal(data, &varUpdateValueRuleSet200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateValueRuleSet200Response(varUpdateValueRuleSet200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "valueRuleSetId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "rules")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateValueRuleSet200Response struct {

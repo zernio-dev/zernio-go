@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationEventActionStepOneOf2{}
 
 // AutomationEventActionStepOneOf2 Enrolls the person's contact in a sequence of the automation's profile.
 type AutomationEventActionStepOneOf2 struct {
-	Id         *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
-	Type       string  `json:"type"`
-	SequenceId string  `json:"sequenceId"`
+	Id                   *string `json:"id,omitempty" validate:"regexp=^[a-z][a-z0-9_]{0,39}$"`
+	Type                 string  `json:"type"`
+	SequenceId           string  `json:"sequenceId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationEventActionStepOneOf2 AutomationEventActionStepOneOf2
@@ -143,6 +143,11 @@ func (o AutomationEventActionStepOneOf2) ToMap() (map[string]interface{}, error)
 	}
 	toSerialize["type"] = o.Type
 	toSerialize["sequenceId"] = o.SequenceId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *AutomationEventActionStepOneOf2) UnmarshalJSON(data []byte) (err error)
 
 	varAutomationEventActionStepOneOf2 := _AutomationEventActionStepOneOf2{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationEventActionStepOneOf2)
+	err = json.Unmarshal(data, &varAutomationEventActionStepOneOf2)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationEventActionStepOneOf2(varAutomationEventActionStepOneOf2)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "sequenceId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

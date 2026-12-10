@@ -23,8 +23,11 @@ type UpdateAdSetRequestSmartTargeting struct {
 	// TikTok smart_audience_enabled.
 	Audience *bool `json:"audience,omitempty"`
 	// TikTok smart_interest_behavior_enabled.
-	InterestsBehaviors *bool `json:"interestsBehaviors,omitempty"`
+	InterestsBehaviors   *bool `json:"interestsBehaviors,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdSetRequestSmartTargeting UpdateAdSetRequestSmartTargeting
 
 // NewUpdateAdSetRequestSmartTargeting instantiates a new UpdateAdSetRequestSmartTargeting object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o UpdateAdSetRequestSmartTargeting) ToMap() (map[string]interface{}, error
 	if !IsNil(o.InterestsBehaviors) {
 		toSerialize["interestsBehaviors"] = o.InterestsBehaviors
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdSetRequestSmartTargeting) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdSetRequestSmartTargeting := _UpdateAdSetRequestSmartTargeting{}
+
+	err = json.Unmarshal(data, &varUpdateAdSetRequestSmartTargeting)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdSetRequestSmartTargeting(varUpdateAdSetRequestSmartTargeting)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "audience")
+		delete(additionalProperties, "interestsBehaviors")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdSetRequestSmartTargeting struct {

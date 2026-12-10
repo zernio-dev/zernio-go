@@ -20,8 +20,11 @@ var _ MappedNullable = &GoogleAnalyticsReportRowsInnerDimensionValuesInner{}
 
 // GoogleAnalyticsReportRowsInnerDimensionValuesInner struct for GoogleAnalyticsReportRowsInnerDimensionValuesInner
 type GoogleAnalyticsReportRowsInnerDimensionValuesInner struct {
-	Value *string `json:"value,omitempty"`
+	Value                *string `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAnalyticsReportRowsInnerDimensionValuesInner GoogleAnalyticsReportRowsInnerDimensionValuesInner
 
 // NewGoogleAnalyticsReportRowsInnerDimensionValuesInner instantiates a new GoogleAnalyticsReportRowsInnerDimensionValuesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GoogleAnalyticsReportRowsInnerDimensionValuesInner) ToMap() (map[string]
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAnalyticsReportRowsInnerDimensionValuesInner) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAnalyticsReportRowsInnerDimensionValuesInner := _GoogleAnalyticsReportRowsInnerDimensionValuesInner{}
+
+	err = json.Unmarshal(data, &varGoogleAnalyticsReportRowsInnerDimensionValuesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAnalyticsReportRowsInnerDimensionValuesInner(varGoogleAnalyticsReportRowsInnerDimensionValuesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAnalyticsReportRowsInnerDimensionValuesInner struct {

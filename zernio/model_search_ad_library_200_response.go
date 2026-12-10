@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &SearchAdLibrary200Response{}
 
 // SearchAdLibrary200Response struct for SearchAdLibrary200Response
 type SearchAdLibrary200Response struct {
-	Platform string                           `json:"platform"`
-	Data     []map[string]interface{}         `json:"data"`
-	Paging   SearchAdLibrary200ResponsePaging `json:"paging"`
+	Platform             string                           `json:"platform"`
+	Data                 []map[string]interface{}         `json:"data"`
+	Paging               SearchAdLibrary200ResponsePaging `json:"paging"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SearchAdLibrary200Response SearchAdLibrary200Response
@@ -134,6 +134,11 @@ func (o SearchAdLibrary200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize["platform"] = o.Platform
 	toSerialize["data"] = o.Data
 	toSerialize["paging"] = o.Paging
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *SearchAdLibrary200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varSearchAdLibrary200Response := _SearchAdLibrary200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSearchAdLibrary200Response)
+	err = json.Unmarshal(data, &varSearchAdLibrary200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SearchAdLibrary200Response(varSearchAdLibrary200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "paging")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -40,7 +39,8 @@ type AutomationStepOneOf9 struct {
 	// A giver's budget never goes below this.
 	Min *float32 `json:"min,omitempty"`
 	// A receiver's budget never goes above this.
-	Max *float32 `json:"max,omitempty"`
+	Max                  *float32 `json:"max,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf9 AutomationStepOneOf9
@@ -412,6 +412,11 @@ func (o AutomationStepOneOf9) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Max) {
 		toSerialize["max"] = o.Max
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -443,15 +448,30 @@ func (o *AutomationStepOneOf9) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf9 := _AutomationStepOneOf9{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf9)
+	err = json.Unmarshal(data, &varAutomationStepOneOf9)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf9(varAutomationStepOneOf9)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "metric")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "best")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "by")
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "min")
+		delete(additionalProperties, "max")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

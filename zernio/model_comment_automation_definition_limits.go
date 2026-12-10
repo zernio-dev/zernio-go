@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CommentAutomationDefinitionLimits{}
 type CommentAutomationDefinitionLimits struct {
 	Repeat CommentAutomationDefinitionLimitsRepeat `json:"repeat"`
 	// Skips a DM with the same text to the same person within these hours, across automations.
-	SameTextDedupeHours NullableInt32 `json:"sameTextDedupeHours,omitempty"`
+	SameTextDedupeHours  NullableInt32 `json:"sameTextDedupeHours,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionLimits CommentAutomationDefinitionLimits
@@ -128,6 +128,11 @@ func (o CommentAutomationDefinitionLimits) ToMap() (map[string]interface{}, erro
 	if o.SameTextDedupeHours.IsSet() {
 		toSerialize["sameTextDedupeHours"] = o.SameTextDedupeHours.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -155,15 +160,21 @@ func (o *CommentAutomationDefinitionLimits) UnmarshalJSON(data []byte) (err erro
 
 	varCommentAutomationDefinitionLimits := _CommentAutomationDefinitionLimits{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionLimits)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionLimits)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionLimits(varCommentAutomationDefinitionLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "repeat")
+		delete(additionalProperties, "sameTextDedupeHours")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

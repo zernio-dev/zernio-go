@@ -29,8 +29,11 @@ type GetWhatsAppBusinessProfile200ResponseBusinessProfile struct {
 	ProfilePictureUrl *string  `json:"profilePictureUrl,omitempty"`
 	Websites          []string `json:"websites,omitempty"`
 	// Business category
-	Vertical *string `json:"vertical,omitempty"`
+	Vertical             *string `json:"vertical,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppBusinessProfile200ResponseBusinessProfile GetWhatsAppBusinessProfile200ResponseBusinessProfile
 
 // NewGetWhatsAppBusinessProfile200ResponseBusinessProfile instantiates a new GetWhatsAppBusinessProfile200ResponseBusinessProfile object
 // This constructor will assign default values to properties that have it defined,
@@ -304,7 +307,39 @@ func (o GetWhatsAppBusinessProfile200ResponseBusinessProfile) ToMap() (map[strin
 	if !IsNil(o.Vertical) {
 		toSerialize["vertical"] = o.Vertical
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppBusinessProfile200ResponseBusinessProfile) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppBusinessProfile200ResponseBusinessProfile := _GetWhatsAppBusinessProfile200ResponseBusinessProfile{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppBusinessProfile200ResponseBusinessProfile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppBusinessProfile200ResponseBusinessProfile(varGetWhatsAppBusinessProfile200ResponseBusinessProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "about")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "profilePictureUrl")
+		delete(additionalProperties, "websites")
+		delete(additionalProperties, "vertical")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppBusinessProfile200ResponseBusinessProfile struct {

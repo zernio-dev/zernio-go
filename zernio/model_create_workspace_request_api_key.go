@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,6 +26,7 @@ type CreateWorkspaceRequestApiKey struct {
 	// Days until expiry.
 	ExpiresIn              *int32   `json:"expiresIn,omitempty"`
 	DisabledResourceGroups []string `json:"disabledResourceGroups,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _CreateWorkspaceRequestApiKey CreateWorkspaceRequestApiKey
@@ -193,6 +193,11 @@ func (o CreateWorkspaceRequestApiKey) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisabledResourceGroups) {
 		toSerialize["disabledResourceGroups"] = o.DisabledResourceGroups
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,23 @@ func (o *CreateWorkspaceRequestApiKey) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateWorkspaceRequestApiKey := _CreateWorkspaceRequestApiKey{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWorkspaceRequestApiKey)
+	err = json.Unmarshal(data, &varCreateWorkspaceRequestApiKey)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWorkspaceRequestApiKey(varCreateWorkspaceRequestApiKey)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "permission")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "disabledResourceGroups")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

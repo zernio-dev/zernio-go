@@ -23,8 +23,11 @@ type ValidatePost200ResponseOneOf1ErrorsInner struct {
 	Platform *string `json:"platform,omitempty"`
 	Error    *string `json:"error,omitempty"`
 	// Present on media errors. MEDIA_UNDECODABLE means the bytes at the URL are not a valid image, video or PDF.
-	Code *string `json:"code,omitempty"`
+	Code                 *string `json:"code,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ValidatePost200ResponseOneOf1ErrorsInner ValidatePost200ResponseOneOf1ErrorsInner
 
 // NewValidatePost200ResponseOneOf1ErrorsInner instantiates a new ValidatePost200ResponseOneOf1ErrorsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ValidatePost200ResponseOneOf1ErrorsInner) ToMap() (map[string]interface{
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ValidatePost200ResponseOneOf1ErrorsInner) UnmarshalJSON(data []byte) (err error) {
+	varValidatePost200ResponseOneOf1ErrorsInner := _ValidatePost200ResponseOneOf1ErrorsInner{}
+
+	err = json.Unmarshal(data, &varValidatePost200ResponseOneOf1ErrorsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ValidatePost200ResponseOneOf1ErrorsInner(varValidatePost200ResponseOneOf1ErrorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableValidatePost200ResponseOneOf1ErrorsInner struct {

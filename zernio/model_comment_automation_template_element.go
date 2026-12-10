@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CommentAutomationTemplateElement struct {
 	// Publicly reachable http(s) image rendered large above the card.
 	ImageUrl *string `json:"imageUrl,omitempty"`
 	// Up to 3 card buttons. A generic template has NO phone button, on either platform. `url` buttons are click-tracked when linkTracking is on.
-	Buttons []CommentAutomationTemplateElementButtonsInner `json:"buttons,omitempty"`
+	Buttons              []CommentAutomationTemplateElementButtonsInner `json:"buttons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationTemplateElement CommentAutomationTemplateElement
@@ -192,6 +192,11 @@ func (o CommentAutomationTemplateElement) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Buttons) {
 		toSerialize["buttons"] = o.Buttons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *CommentAutomationTemplateElement) UnmarshalJSON(data []byte) (err error
 
 	varCommentAutomationTemplateElement := _CommentAutomationTemplateElement{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationTemplateElement)
+	err = json.Unmarshal(data, &varCommentAutomationTemplateElement)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationTemplateElement(varCommentAutomationTemplateElement)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "subtitle")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "buttons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

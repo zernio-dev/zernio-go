@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type WebhookPayloadAdReviewReview struct {
 	// Platform-native status string, forwarded verbatim (Meta `ACTIVE` / `DISAPPROVED`, TikTok `DISABLE`, ...).
 	Raw string `json:"raw"`
 	// Why the platform rejected the ad, when it says. Always empty on `approved`. Pinterest, LinkedIn and Reddit send their own reasons, X sends none, and most other networks only return a generic message.
-	Reasons []WebhookPayloadAdReviewReviewReasonsInner `json:"reasons"`
+	Reasons              []WebhookPayloadAdReviewReviewReasonsInner `json:"reasons"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdReviewReview WebhookPayloadAdReviewReview
@@ -136,6 +136,11 @@ func (o WebhookPayloadAdReviewReview) ToMap() (map[string]interface{}, error) {
 	toSerialize["status"] = o.Status
 	toSerialize["raw"] = o.Raw
 	toSerialize["reasons"] = o.Reasons
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *WebhookPayloadAdReviewReview) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadAdReviewReview := _WebhookPayloadAdReviewReview{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdReviewReview)
+	err = json.Unmarshal(data, &varWebhookPayloadAdReviewReview)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdReviewReview(varWebhookPayloadAdReviewReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "raw")
+		delete(additionalProperties, "reasons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &StartBusinessAgentEvalRun202Response{}
 
 // StartBusinessAgentEvalRun202Response struct for StartBusinessAgentEvalRun202Response
 type StartBusinessAgentEvalRun202Response struct {
-	JobId  string `json:"job_id"`
-	Status string `json:"status"`
+	JobId                string `json:"job_id"`
+	Status               string `json:"status"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StartBusinessAgentEvalRun202Response StartBusinessAgentEvalRun202Response
@@ -107,6 +107,11 @@ func (o StartBusinessAgentEvalRun202Response) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["job_id"] = o.JobId
 	toSerialize["status"] = o.Status
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *StartBusinessAgentEvalRun202Response) UnmarshalJSON(data []byte) (err e
 
 	varStartBusinessAgentEvalRun202Response := _StartBusinessAgentEvalRun202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStartBusinessAgentEvalRun202Response)
+	err = json.Unmarshal(data, &varStartBusinessAgentEvalRun202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StartBusinessAgentEvalRun202Response(varStartBusinessAgentEvalRun202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "job_id")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -125,8 +125,11 @@ type Ad struct {
 	// Deprecated
 	LastAdsSyncError *string `json:"lastAdsSyncError,omitempty"`
 	// The ad id.
-	Id *string `json:"_id,omitempty"`
+	Id                   *string `json:"_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Ad Ad
 
 // NewAd instantiates a new Ad object
 // This constructor will assign default values to properties that have it defined,
@@ -2327,7 +2330,93 @@ func (o Ad) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Id) {
 		toSerialize["_id"] = o.Id
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Ad) UnmarshalJSON(data []byte) (err error) {
+	varAd := _Ad{}
+
+	err = json.Unmarshal(data, &varAd)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Ad(varAd)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "configuredStatus")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "adType")
+		delete(additionalProperties, "creativeType")
+		delete(additionalProperties, "platformCreativeType")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "isExternal")
+		delete(additionalProperties, "synced")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "platformAdId")
+		delete(additionalProperties, "platformAdAccountId")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "platformAdSetId")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "platformObjective")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "costType")
+		delete(additionalProperties, "servingStatuses")
+		delete(additionalProperties, "platformAdAccountName")
+		delete(additionalProperties, "platformCreatedAt")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "creative")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "schedule")
+		delete(additionalProperties, "rejectionReason")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "workflowId")
+		delete(additionalProperties, "platformStatus")
+		delete(additionalProperties, "platformCampaignStatus")
+		delete(additionalProperties, "campaignIssuesInfo")
+		delete(additionalProperties, "advertisingChannelType")
+		delete(additionalProperties, "isSmartPlus")
+		delete(additionalProperties, "campaignBudget")
+		delete(additionalProperties, "adSetBudget")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "isBudgetScheduleEnabled")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "adSetLearning")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "initialBackfillCounted")
+		delete(additionalProperties, "nextSyncDueAt")
+		delete(additionalProperties, "adsSyncFailureCount")
+		delete(additionalProperties, "deletionCheckCount")
+		delete(additionalProperties, "lastAdsSyncError")
+		delete(additionalProperties, "_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAd struct {

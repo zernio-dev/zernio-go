@@ -30,9 +30,12 @@ type ListGoogleSearchConsoleSitemaps200ResponseDataInner struct {
 	// Count as a string, as Google sends it.
 	Warnings *string `json:"warnings,omitempty"`
 	// Count as a string, as Google sends it.
-	Errors   *string                                                            `json:"errors,omitempty"`
-	Contents []ListGoogleSearchConsoleSitemaps200ResponseDataInnerContentsInner `json:"contents,omitempty"`
+	Errors               *string                                                            `json:"errors,omitempty"`
+	Contents             []ListGoogleSearchConsoleSitemaps200ResponseDataInnerContentsInner `json:"contents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleSearchConsoleSitemaps200ResponseDataInner ListGoogleSearchConsoleSitemaps200ResponseDataInner
 
 // NewListGoogleSearchConsoleSitemaps200ResponseDataInner instantiates a new ListGoogleSearchConsoleSitemaps200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -376,7 +379,41 @@ func (o ListGoogleSearchConsoleSitemaps200ResponseDataInner) ToMap() (map[string
 	if !IsNil(o.Contents) {
 		toSerialize["contents"] = o.Contents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleSearchConsoleSitemaps200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleSearchConsoleSitemaps200ResponseDataInner := _ListGoogleSearchConsoleSitemaps200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListGoogleSearchConsoleSitemaps200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleSearchConsoleSitemaps200ResponseDataInner(varListGoogleSearchConsoleSitemaps200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "path")
+		delete(additionalProperties, "lastSubmitted")
+		delete(additionalProperties, "lastDownloaded")
+		delete(additionalProperties, "isPending")
+		delete(additionalProperties, "isSitemapsIndex")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "errors")
+		delete(additionalProperties, "contents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleSearchConsoleSitemaps200ResponseDataInner struct {

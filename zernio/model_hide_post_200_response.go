@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &HidePost200Response{}
 
 // HidePost200Response struct for HidePost200Response
 type HidePost200Response struct {
-	Post    Post   `json:"post"`
-	Message string `json:"message"`
+	Post                 Post   `json:"post"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _HidePost200Response HidePost200Response
@@ -107,6 +107,11 @@ func (o HidePost200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["post"] = o.Post
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *HidePost200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varHidePost200Response := _HidePost200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varHidePost200Response)
+	err = json.Unmarshal(data, &varHidePost200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = HidePost200Response(varHidePost200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

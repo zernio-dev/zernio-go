@@ -38,11 +38,14 @@ type WebhookPayloadCallReceivedCall struct {
 	// Carrier call_control_id of this call leg. Equals start.call_control_id of the media stream a wss:// forwardTo receives.
 	TelnyxCallControlId *string `json:"telnyxCallControlId,omitempty"`
 	// Carrier call_session_id of this call. Equals start.call_session_id of the media stream a wss:// forwardTo receives.
-	TelnyxCallSessionId *string    `json:"telnyxCallSessionId,omitempty"`
-	ContactId           *string    `json:"contactId,omitempty"`
-	ConversationId      *string    `json:"conversationId,omitempty"`
-	StartedAt           *time.Time `json:"startedAt,omitempty"`
+	TelnyxCallSessionId  *string    `json:"telnyxCallSessionId,omitempty"`
+	ContactId            *string    `json:"contactId,omitempty"`
+	ConversationId       *string    `json:"conversationId,omitempty"`
+	StartedAt            *time.Time `json:"startedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCallReceivedCall WebhookPayloadCallReceivedCall
 
 // NewWebhookPayloadCallReceivedCall instantiates a new WebhookPayloadCallReceivedCall object
 // This constructor will assign default values to properties that have it defined,
@@ -537,7 +540,45 @@ func (o WebhookPayloadCallReceivedCall) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.StartedAt) {
 		toSerialize["startedAt"] = o.StartedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCallReceivedCall) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCallReceivedCall := _WebhookPayloadCallReceivedCall{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCallReceivedCall)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCallReceivedCall(varWebhookPayloadCallReceivedCall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "metaCallId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		delete(additionalProperties, "direction")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "telnyxCallControlId")
+		delete(additionalProperties, "telnyxCallSessionId")
+		delete(additionalProperties, "contactId")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "startedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCallReceivedCall struct {

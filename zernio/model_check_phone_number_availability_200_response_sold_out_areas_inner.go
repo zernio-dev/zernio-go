@@ -25,8 +25,11 @@ type CheckPhoneNumberAvailability200ResponseSoldOutAreasInner struct {
 	// Area name.
 	Name *string `json:"name,omitempty"`
 	// Whether this area can be pre-ordered: the carrier sources a number in it (usually 2 to 4 weeks, never guaranteed).
-	PreOrderable *bool `json:"preOrderable,omitempty"`
+	PreOrderable         *bool `json:"preOrderable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberAvailability200ResponseSoldOutAreasInner CheckPhoneNumberAvailability200ResponseSoldOutAreasInner
 
 // NewCheckPhoneNumberAvailability200ResponseSoldOutAreasInner instantiates a new CheckPhoneNumberAvailability200ResponseSoldOutAreasInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o CheckPhoneNumberAvailability200ResponseSoldOutAreasInner) ToMap() (map[s
 	if !IsNil(o.PreOrderable) {
 		toSerialize["preOrderable"] = o.PreOrderable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberAvailability200ResponseSoldOutAreasInner) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberAvailability200ResponseSoldOutAreasInner := _CheckPhoneNumberAvailability200ResponseSoldOutAreasInner{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberAvailability200ResponseSoldOutAreasInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberAvailability200ResponseSoldOutAreasInner(varCheckPhoneNumberAvailability200ResponseSoldOutAreasInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ndc")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "preOrderable")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberAvailability200ResponseSoldOutAreasInner struct {

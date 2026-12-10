@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &WebhookPayloadPostPlatformAccount{}
 
 // WebhookPayloadPostPlatformAccount The connected account the platform-write went through.
 type WebhookPayloadPostPlatformAccount struct {
-	AccountId   string  `json:"accountId"`
-	Platform    string  `json:"platform"`
-	Username    string  `json:"username"`
-	DisplayName *string `json:"displayName,omitempty"`
+	AccountId            string  `json:"accountId"`
+	Platform             string  `json:"platform"`
+	Username             string  `json:"username"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostPlatformAccount WebhookPayloadPostPlatformAccount
@@ -170,6 +170,11 @@ func (o WebhookPayloadPostPlatformAccount) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -199,15 +204,23 @@ func (o *WebhookPayloadPostPlatformAccount) UnmarshalJSON(data []byte) (err erro
 
 	varWebhookPayloadPostPlatformAccount := _WebhookPayloadPostPlatformAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostPlatformAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadPostPlatformAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostPlatformAccount(varWebhookPayloadPostPlatformAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

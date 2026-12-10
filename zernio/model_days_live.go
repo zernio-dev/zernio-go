@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &DaysLive{}
 
 // DaysLive Days since the object's first ad was created on the platform. An object without that date never passes.
 type DaysLive struct {
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value int32  `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                int32  `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DaysLive DaysLive
@@ -134,6 +134,11 @@ func (o DaysLive) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *DaysLive) UnmarshalJSON(data []byte) (err error) {
 
 	varDaysLive := _DaysLive{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDaysLive)
+	err = json.Unmarshal(data, &varDaysLive)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DaysLive(varDaysLive)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

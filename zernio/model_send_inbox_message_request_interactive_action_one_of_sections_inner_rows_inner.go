@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner struct 
 	// Row label (max 24 chars).
 	Title string `json:"title"`
 	// Optional description below the title (max 72 chars).
-	Description *string `json:"description,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner
@@ -146,6 +146,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner) ToM
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -174,15 +179,22 @@ func (o *SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner) Un
 
 	varSendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner := _SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner(varSendInboxMessageRequestInteractiveActionOneOfSectionsInnerRowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -20,9 +20,12 @@ var _ MappedNullable = &ListImessageSandboxContacts200Response{}
 
 // ListImessageSandboxContacts200Response struct for ListImessageSandboxContacts200Response
 type ListImessageSandboxContacts200Response struct {
-	Sandbox  *ListImessageSandboxContacts200ResponseSandbox `json:"sandbox,omitempty"`
-	Contacts []ImessageSandboxContact                       `json:"contacts,omitempty"`
+	Sandbox              *ListImessageSandboxContacts200ResponseSandbox `json:"sandbox,omitempty"`
+	Contacts             []ImessageSandboxContact                       `json:"contacts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListImessageSandboxContacts200Response ListImessageSandboxContacts200Response
 
 // NewListImessageSandboxContacts200Response instantiates a new ListImessageSandboxContacts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListImessageSandboxContacts200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Contacts) {
 		toSerialize["contacts"] = o.Contacts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListImessageSandboxContacts200Response) UnmarshalJSON(data []byte) (err error) {
+	varListImessageSandboxContacts200Response := _ListImessageSandboxContacts200Response{}
+
+	err = json.Unmarshal(data, &varListImessageSandboxContacts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListImessageSandboxContacts200Response(varListImessageSandboxContacts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sandbox")
+		delete(additionalProperties, "contacts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListImessageSandboxContacts200Response struct {

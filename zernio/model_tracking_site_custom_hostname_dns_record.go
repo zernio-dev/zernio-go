@@ -22,9 +22,12 @@ var _ MappedNullable = &TrackingSiteCustomHostnameDnsRecord{}
 type TrackingSiteCustomHostnameDnsRecord struct {
 	Type *string `json:"type,omitempty"`
 	// The record name relative to your domain, such as `t`.
-	Name   *string `json:"name,omitempty"`
-	Target *string `json:"target,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Target               *string `json:"target,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingSiteCustomHostnameDnsRecord TrackingSiteCustomHostnameDnsRecord
 
 // NewTrackingSiteCustomHostnameDnsRecord instantiates a new TrackingSiteCustomHostnameDnsRecord object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o TrackingSiteCustomHostnameDnsRecord) ToMap() (map[string]interface{}, er
 	if !IsNil(o.Target) {
 		toSerialize["target"] = o.Target
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingSiteCustomHostnameDnsRecord) UnmarshalJSON(data []byte) (err error) {
+	varTrackingSiteCustomHostnameDnsRecord := _TrackingSiteCustomHostnameDnsRecord{}
+
+	err = json.Unmarshal(data, &varTrackingSiteCustomHostnameDnsRecord)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingSiteCustomHostnameDnsRecord(varTrackingSiteCustomHostnameDnsRecord)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "target")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingSiteCustomHostnameDnsRecord struct {

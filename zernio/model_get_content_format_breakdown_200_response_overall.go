@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &GetContentFormatBreakdown200ResponseOverall{}
 // GetContentFormatBreakdown200ResponseOverall struct for GetContentFormatBreakdown200ResponseOverall
 type GetContentFormatBreakdown200ResponseOverall struct {
 	// Engagement rate of every post in the range as a percentage.
-	AvgEngagementRate float32 `json:"avgEngagementRate"`
+	AvgEngagementRate    float32 `json:"avgEngagementRate"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetContentFormatBreakdown200ResponseOverall GetContentFormatBreakdown200ResponseOverall
@@ -81,6 +81,11 @@ func (o GetContentFormatBreakdown200ResponseOverall) MarshalJSON() ([]byte, erro
 func (o GetContentFormatBreakdown200ResponseOverall) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["avgEngagementRate"] = o.AvgEngagementRate
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *GetContentFormatBreakdown200ResponseOverall) UnmarshalJSON(data []byte)
 
 	varGetContentFormatBreakdown200ResponseOverall := _GetContentFormatBreakdown200ResponseOverall{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetContentFormatBreakdown200ResponseOverall)
+	err = json.Unmarshal(data, &varGetContentFormatBreakdown200ResponseOverall)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetContentFormatBreakdown200ResponseOverall(varGetContentFormatBreakdown200ResponseOverall)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "avgEngagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

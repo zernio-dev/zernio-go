@@ -26,8 +26,11 @@ type ListAccountSitelinks200Response struct {
 	// Time of the cached Google read. Null when no cache was used.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when exhausted quota required returning the last successful read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAccountSitelinks200Response ListAccountSitelinks200Response
 
 // NewListAccountSitelinks200Response instantiates a new ListAccountSitelinks200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -207,7 +210,36 @@ func (o ListAccountSitelinks200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountSitelinks200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAccountSitelinks200Response := _ListAccountSitelinks200Response{}
+
+	err = json.Unmarshal(data, &varListAccountSitelinks200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountSitelinks200Response(varListAccountSitelinks200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "sitelinks")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountSitelinks200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type AutomationControls struct {
 	// When the team switch was turned off; null while it is on.
 	PausedAt NullableTime `json:"pausedAt"`
 	// Every ad account your automations use, plus any ad account that has controls set.
-	AdAccounts []AutomationAdAccountControls `json:"adAccounts"`
+	AdAccounts           []AutomationAdAccountControls `json:"adAccounts"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationControls AutomationControls
@@ -140,6 +140,11 @@ func (o AutomationControls) ToMap() (map[string]interface{}, error) {
 	toSerialize["paused"] = o.Paused
 	toSerialize["pausedAt"] = o.PausedAt.Get()
 	toSerialize["adAccounts"] = o.AdAccounts
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -169,15 +174,22 @@ func (o *AutomationControls) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationControls := _AutomationControls{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationControls)
+	err = json.Unmarshal(data, &varAutomationControls)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationControls(varAutomationControls)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "paused")
+		delete(additionalProperties, "pausedAt")
+		delete(additionalProperties, "adAccounts")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

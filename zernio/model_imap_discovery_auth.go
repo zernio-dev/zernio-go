@@ -20,13 +20,16 @@ var _ MappedNullable = &ImapDiscoveryAuth{}
 
 // ImapDiscoveryAuth struct for ImapDiscoveryAuth
 type ImapDiscoveryAuth struct {
-	Kind    *string  `json:"kind,omitempty"`
-	Label   *string  `json:"label,omitempty"`
-	Why     *string  `json:"why,omitempty"`
-	HelpUrl *string  `json:"helpUrl,omitempty"`
-	Steps   []string `json:"steps,omitempty"`
-	Note    *string  `json:"note,omitempty"`
+	Kind                 *string  `json:"kind,omitempty"`
+	Label                *string  `json:"label,omitempty"`
+	Why                  *string  `json:"why,omitempty"`
+	HelpUrl              *string  `json:"helpUrl,omitempty"`
+	Steps                []string `json:"steps,omitempty"`
+	Note                 *string  `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscoveryAuth ImapDiscoveryAuth
 
 // NewImapDiscoveryAuth instantiates a new ImapDiscoveryAuth object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o ImapDiscoveryAuth) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscoveryAuth) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscoveryAuth := _ImapDiscoveryAuth{}
+
+	err = json.Unmarshal(data, &varImapDiscoveryAuth)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscoveryAuth(varImapDiscoveryAuth)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "why")
+		delete(additionalProperties, "helpUrl")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscoveryAuth struct {

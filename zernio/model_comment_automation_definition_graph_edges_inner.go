@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CommentAutomationDefinitionGraphEdgesInner struct {
 	Source string  `json:"source"`
 	Target string  `json:"target"`
 	// The outcome it follows, such as `sent`, `tapped` or a follower rule. Null follows any outcome.
-	SourceHandle NullableString `json:"sourceHandle,omitempty"`
+	SourceHandle         NullableString `json:"sourceHandle,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationDefinitionGraphEdgesInner CommentAutomationDefinitionGraphEdgesInner
@@ -192,6 +192,11 @@ func (o CommentAutomationDefinitionGraphEdgesInner) ToMap() (map[string]interfac
 	if o.SourceHandle.IsSet() {
 		toSerialize["sourceHandle"] = o.SourceHandle.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -220,15 +225,23 @@ func (o *CommentAutomationDefinitionGraphEdgesInner) UnmarshalJSON(data []byte) 
 
 	varCommentAutomationDefinitionGraphEdgesInner := _CommentAutomationDefinitionGraphEdgesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationDefinitionGraphEdgesInner)
+	err = json.Unmarshal(data, &varCommentAutomationDefinitionGraphEdgesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationDefinitionGraphEdgesInner(varCommentAutomationDefinitionGraphEdgesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "target")
+		delete(additionalProperties, "sourceHandle")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

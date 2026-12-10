@@ -27,8 +27,11 @@ type WebhookPayloadMessageMetadataLocation struct {
 	// Location name, when the user shared a named place.
 	Name *string `json:"name,omitempty"`
 	// Street address, when Meta sends one.
-	Address *string `json:"address,omitempty"`
+	Address              *string `json:"address,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadMessageMetadataLocation WebhookPayloadMessageMetadataLocation
 
 // NewWebhookPayloadMessageMetadataLocation instantiates a new WebhookPayloadMessageMetadataLocation object
 // This constructor will assign default values to properties that have it defined,
@@ -197,7 +200,36 @@ func (o WebhookPayloadMessageMetadataLocation) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Address) {
 		toSerialize["address"] = o.Address
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadMessageMetadataLocation) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadMessageMetadataLocation := _WebhookPayloadMessageMetadataLocation{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataLocation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadMessageMetadataLocation(varWebhookPayloadMessageMetadataLocation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "latitude")
+		delete(additionalProperties, "longitude")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "address")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadMessageMetadataLocation struct {

@@ -25,9 +25,12 @@ type GetGoogleBusinessPerformance200Response struct {
 	Platform  *string                                           `json:"platform,omitempty"`
 	DateRange *GetGoogleBusinessPerformance200ResponseDateRange `json:"dateRange,omitempty"`
 	// Each key is a metric name containing total and daily values.
-	Metrics   map[string]GetGoogleBusinessPerformance200ResponseMetricsValue `json:"metrics,omitempty"`
-	DataDelay *string                                                        `json:"dataDelay,omitempty"`
+	Metrics              map[string]GetGoogleBusinessPerformance200ResponseMetricsValue `json:"metrics,omitempty"`
+	DataDelay            *string                                                        `json:"dataDelay,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessPerformance200Response GetGoogleBusinessPerformance200Response
 
 // NewGetGoogleBusinessPerformance200Response instantiates a new GetGoogleBusinessPerformance200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -266,7 +269,38 @@ func (o GetGoogleBusinessPerformance200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.DataDelay) {
 		toSerialize["dataDelay"] = o.DataDelay
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessPerformance200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessPerformance200Response := _GetGoogleBusinessPerformance200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessPerformance200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessPerformance200Response(varGetGoogleBusinessPerformance200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "dataDelay")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessPerformance200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -26,7 +25,8 @@ type ConversionAuditAnswerPublicReport struct {
 	// The public page, https://is-bleeding.com/<host>.
 	Url string `json:"url"`
 	// When the snapshot the page shows was taken.
-	ScannedAt time.Time `json:"scannedAt"`
+	ScannedAt            time.Time `json:"scannedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditAnswerPublicReport ConversionAuditAnswerPublicReport
@@ -110,6 +110,11 @@ func (o ConversionAuditAnswerPublicReport) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["url"] = o.Url
 	toSerialize["scannedAt"] = o.ScannedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ConversionAuditAnswerPublicReport) UnmarshalJSON(data []byte) (err erro
 
 	varConversionAuditAnswerPublicReport := _ConversionAuditAnswerPublicReport{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditAnswerPublicReport)
+	err = json.Unmarshal(data, &varConversionAuditAnswerPublicReport)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditAnswerPublicReport(varConversionAuditAnswerPublicReport)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "scannedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,11 +25,14 @@ type CalendarFreeBusy200ResponseDataInner struct {
 	From      *time.Time `json:"from,omitempty"`
 	To        *time.Time `json:"to,omitempty"`
 	// The account's own busy time across the calendars read, merged. Null when the account could not be read.
-	Busy      []BusyBlock                                          `json:"busy,omitempty"`
-	Calendars []CalendarFreeBusy200ResponseDataInnerCalendarsInner `json:"calendars,omitempty"`
-	People    []CalendarFreeBusy200ResponseDataInnerPeopleInner    `json:"people,omitempty"`
-	Error     *FreeBusyError                                       `json:"error,omitempty"`
+	Busy                 []BusyBlock                                          `json:"busy,omitempty"`
+	Calendars            []CalendarFreeBusy200ResponseDataInnerCalendarsInner `json:"calendars,omitempty"`
+	People               []CalendarFreeBusy200ResponseDataInnerPeopleInner    `json:"people,omitempty"`
+	Error                *FreeBusyError                                       `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarFreeBusy200ResponseDataInner CalendarFreeBusy200ResponseDataInner
 
 // NewCalendarFreeBusy200ResponseDataInner instantiates a new CalendarFreeBusy200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -304,7 +307,39 @@ func (o CalendarFreeBusy200ResponseDataInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarFreeBusy200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varCalendarFreeBusy200ResponseDataInner := _CalendarFreeBusy200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varCalendarFreeBusy200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarFreeBusy200ResponseDataInner(varCalendarFreeBusy200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "busy")
+		delete(additionalProperties, "calendars")
+		delete(additionalProperties, "people")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarFreeBusy200ResponseDataInner struct {

@@ -22,8 +22,11 @@ var _ MappedNullable = &GetAnalytics400Response{}
 type GetAnalytics400Response struct {
 	Error *string `json:"error,omitempty"`
 	// Detailed validation errors
-	Details map[string]interface{} `json:"details,omitempty"`
+	Details              map[string]interface{} `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAnalytics400Response GetAnalytics400Response
 
 // NewGetAnalytics400Response instantiates a new GetAnalytics400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetAnalytics400Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAnalytics400Response) UnmarshalJSON(data []byte) (err error) {
+	varGetAnalytics400Response := _GetAnalytics400Response{}
+
+	err = json.Unmarshal(data, &varGetAnalytics400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAnalytics400Response(varGetAnalytics400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAnalytics400Response struct {

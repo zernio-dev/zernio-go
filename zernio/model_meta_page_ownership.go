@@ -25,7 +25,10 @@ type MetaPageOwnership struct {
 	Name                     *string                                    `json:"name,omitempty"`
 	Business                 *MetaPageOwnershipBusiness                 `json:"business,omitempty"`
 	InstagramBusinessAccount *MetaPageOwnershipInstagramBusinessAccount `json:"instagramBusinessAccount,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _MetaPageOwnership MetaPageOwnership
 
 // NewMetaPageOwnership instantiates a new MetaPageOwnership object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o MetaPageOwnership) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.InstagramBusinessAccount) {
 		toSerialize["instagramBusinessAccount"] = o.InstagramBusinessAccount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *MetaPageOwnership) UnmarshalJSON(data []byte) (err error) {
+	varMetaPageOwnership := _MetaPageOwnership{}
+
+	err = json.Unmarshal(data, &varMetaPageOwnership)
+
+	if err != nil {
+		return err
+	}
+
+	*o = MetaPageOwnership(varMetaPageOwnership)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "business")
+		delete(additionalProperties, "instagramBusinessAccount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableMetaPageOwnership struct {

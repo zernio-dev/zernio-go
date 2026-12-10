@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CampaignParticipantPayout struct {
 	// `not_started`: no payout account yet. `onboarding`: setup started or under review. `ready`: payouts enabled. `restricted`: Stripe needs more information before paying out.
 	Status string `json:"status"`
 	// ISO 3166-1 alpha-2 country of the payout account, null before setup starts. Zernio pays out only to the US, Canada, the UK, the EEA, Switzerland and Gibraltar; pay creators elsewhere yourself and record it with `recordOnly: true`.
-	Country NullableString `json:"country,omitempty"`
+	Country              NullableString `json:"country,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignParticipantPayout CampaignParticipantPayout
@@ -129,6 +129,11 @@ func (o CampaignParticipantPayout) ToMap() (map[string]interface{}, error) {
 	if o.Country.IsSet() {
 		toSerialize["country"] = o.Country.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -156,15 +161,21 @@ func (o *CampaignParticipantPayout) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignParticipantPayout := _CampaignParticipantPayout{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignParticipantPayout)
+	err = json.Unmarshal(data, &varCampaignParticipantPayout)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignParticipantPayout(varCampaignParticipantPayout)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

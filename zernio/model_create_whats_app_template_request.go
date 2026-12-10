@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -42,6 +41,7 @@ type CreateWhatsAppTemplateRequest struct {
 	LibraryTemplateButtonInputs []CreateWhatsAppTemplateRequestLibraryTemplateButtonInputsInner `json:"library_template_button_inputs,omitempty"`
 	// Delivery validity window in seconds: a message not delivered within it is dropped. Range by category:  - AUTHENTICATION: 30 to 900. - UTILITY: 30 to 43200 (12h). - MARKETING: 43200 to 2592000 (30 days).  -1 (create only) keeps the 30-day default on AUTHENTICATION and UTILITY. Meta defaults to 600 for AUTHENTICATION and 30 days otherwise. If Meta later recategorises the template, it clears the TTL (read it back to check).
 	MessageSendTtlSeconds *int32 `json:"message_send_ttl_seconds,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreateWhatsAppTemplateRequest CreateWhatsAppTemplateRequest
@@ -387,6 +387,11 @@ func (o CreateWhatsAppTemplateRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.MessageSendTtlSeconds) {
 		toSerialize["message_send_ttl_seconds"] = o.MessageSendTtlSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -417,15 +422,29 @@ func (o *CreateWhatsAppTemplateRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateWhatsAppTemplateRequest := _CreateWhatsAppTemplateRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWhatsAppTemplateRequest)
+	err = json.Unmarshal(data, &varCreateWhatsAppTemplateRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWhatsAppTemplateRequest(varCreateWhatsAppTemplateRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "parameter_format")
+		delete(additionalProperties, "components")
+		delete(additionalProperties, "library_template_name")
+		delete(additionalProperties, "library_template_body_inputs")
+		delete(additionalProperties, "library_template_button_inputs")
+		delete(additionalProperties, "message_send_ttl_seconds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -44,7 +43,8 @@ type CreatePhoneNumberPortInRequestEndUser struct {
 	// Postal code. Validated as a US ZIP / Canadian postal code for US/CA; free-form elsewhere.
 	PostalCode string `json:"postalCode"`
 	// Service-address country (a supported port-in country).
-	CountryCode string `json:"countryCode"`
+	CountryCode          string `json:"countryCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatePhoneNumberPortInRequestEndUser CreatePhoneNumberPortInRequestEndUser
@@ -468,6 +468,11 @@ func (o CreatePhoneNumberPortInRequestEndUser) ToMap() (map[string]interface{}, 
 	}
 	toSerialize["postalCode"] = o.PostalCode
 	toSerialize["countryCode"] = o.CountryCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -501,15 +506,32 @@ func (o *CreatePhoneNumberPortInRequestEndUser) UnmarshalJSON(data []byte) (err 
 
 	varCreatePhoneNumberPortInRequestEndUser := _CreatePhoneNumberPortInRequestEndUser{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatePhoneNumberPortInRequestEndUser)
+	err = json.Unmarshal(data, &varCreatePhoneNumberPortInRequestEndUser)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatePhoneNumberPortInRequestEndUser(varCreatePhoneNumberPortInRequestEndUser)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "entityName")
+		delete(additionalProperties, "authPersonName")
+		delete(additionalProperties, "billingPhoneNumber")
+		delete(additionalProperties, "accountNumber")
+		delete(additionalProperties, "pinPasscode")
+		delete(additionalProperties, "taxIdentifier")
+		delete(additionalProperties, "businessIdentifier")
+		delete(additionalProperties, "streetAddress")
+		delete(additionalProperties, "extendedAddress")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "administrativeArea")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "countryCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

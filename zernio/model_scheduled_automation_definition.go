@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,12 +23,13 @@ var _ MappedNullable = &ScheduledAutomationDefinition{}
 type ScheduledAutomationDefinition struct {
 	Name string `json:"name"`
 	// A new scheduled automation is on unless `paused`.
-	Status   *string                                   `json:"status,omitempty"`
-	Trigger  AutomationPostSchedule                    `json:"trigger"`
-	Subjects AutomationPostSubjects                    `json:"subjects"`
-	Filter   *AutomationFactCondition                  `json:"filter,omitempty"`
-	Steps    []ScheduledAutomationDefinitionStepsInner `json:"steps"`
-	Limits   *AutomationEventLimits                    `json:"limits,omitempty"`
+	Status               *string                                   `json:"status,omitempty"`
+	Trigger              AutomationPostSchedule                    `json:"trigger"`
+	Subjects             AutomationPostSubjects                    `json:"subjects"`
+	Filter               *AutomationFactCondition                  `json:"filter,omitempty"`
+	Steps                []ScheduledAutomationDefinitionStepsInner `json:"steps"`
+	Limits               *AutomationEventLimits                    `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ScheduledAutomationDefinition ScheduledAutomationDefinition
@@ -274,6 +274,11 @@ func (o ScheduledAutomationDefinition) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -304,15 +309,26 @@ func (o *ScheduledAutomationDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varScheduledAutomationDefinition := _ScheduledAutomationDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varScheduledAutomationDefinition)
+	err = json.Unmarshal(data, &varScheduledAutomationDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ScheduledAutomationDefinition(varScheduledAutomationDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "trigger")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "filter")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

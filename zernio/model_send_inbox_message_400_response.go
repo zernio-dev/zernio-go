@@ -26,9 +26,12 @@ type SendInboxMessage400Response struct {
 	// Stable machine-readable reason.  - PLATFORM_LIMITATION: a capability the platform does not offer (e.g. Bluesky and Reddit DMs reject media). - MISSING_PARTICIPANT: the stored conversation has no recipient to send to. - DIRECT_SEND_NOT_ELIGIBLE and DIRECT_SEND_BLOCKED: the WhatsApp Business Account needs Meta to grant or restore Direct Send access. - DIRECT_SEND_LIMITED: temporary; Meta lifts it on its own. - platform_api_error: the platform itself rejected the send (see platformError).
 	Code *string `json:"code,omitempty"`
 	// Present alongside code platform_api_error. The platform that rejected the send (e.g. instagram, facebook, whatsapp, tiktok).
-	Platform      *string                                   `json:"platform,omitempty"`
-	PlatformError *SendInboxMessage400ResponsePlatformError `json:"platformError,omitempty"`
+	Platform             *string                                   `json:"platform,omitempty"`
+	PlatformError        *SendInboxMessage400ResponsePlatformError `json:"platformError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage400Response SendInboxMessage400Response
 
 // NewSendInboxMessage400Response instantiates a new SendInboxMessage400Response object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o SendInboxMessage400Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformError) {
 		toSerialize["platformError"] = o.PlatformError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage400Response) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage400Response := _SendInboxMessage400Response{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage400Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage400Response(varSendInboxMessage400Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformError")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage400Response struct {

@@ -53,8 +53,11 @@ type ListExternalPosts200ResponsePostsInner struct {
 	// Zernio id of the synced post.
 	Id *string `json:"_id,omitempty"`
 	// True when the team does not retain content, so `content` is null.
-	ContentNotRetained *bool `json:"contentNotRetained,omitempty"`
+	ContentNotRetained   *bool `json:"contentNotRetained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListExternalPosts200ResponsePostsInner ListExternalPosts200ResponsePostsInner
 
 // NewListExternalPosts200ResponsePostsInner instantiates a new ListExternalPosts200ResponsePostsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -678,7 +681,49 @@ func (o ListExternalPosts200ResponsePostsInner) ToMap() (map[string]interface{},
 	if !IsNil(o.ContentNotRetained) {
 		toSerialize["contentNotRetained"] = o.ContentNotRetained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListExternalPosts200ResponsePostsInner) UnmarshalJSON(data []byte) (err error) {
+	varListExternalPosts200ResponsePostsInner := _ListExternalPosts200ResponsePostsInner{}
+
+	err = json.Unmarshal(data, &varListExternalPosts200ResponsePostsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListExternalPosts200ResponsePostsInner(varListExternalPosts200ResponsePostsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "mediaProductType")
+		delete(additionalProperties, "isAiGenerated")
+		delete(additionalProperties, "isSharedToFeed")
+		delete(additionalProperties, "mediaAudioType")
+		delete(additionalProperties, "upcomingStartAt")
+		delete(additionalProperties, "isOwner")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "contentNotRetained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListExternalPosts200ResponsePostsInner struct {

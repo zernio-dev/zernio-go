@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationAdFilterOneOf4{}
 
 // AutomationAdFilterOneOf4 Where the budget sits: on the campaign (Meta CBO, every Google campaign) or on each ad set.
 type AutomationAdFilterOneOf4 struct {
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value string `json:"value"`
+	Field                string `json:"field"`
+	Op                   string `json:"op"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationAdFilterOneOf4 AutomationAdFilterOneOf4
@@ -134,6 +134,11 @@ func (o AutomationAdFilterOneOf4) ToMap() (map[string]interface{}, error) {
 	toSerialize["field"] = o.Field
 	toSerialize["op"] = o.Op
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AutomationAdFilterOneOf4) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationAdFilterOneOf4 := _AutomationAdFilterOneOf4{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationAdFilterOneOf4)
+	err = json.Unmarshal(data, &varAutomationAdFilterOneOf4)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationAdFilterOneOf4(varAutomationAdFilterOneOf4)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "field")
+		delete(additionalProperties, "op")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

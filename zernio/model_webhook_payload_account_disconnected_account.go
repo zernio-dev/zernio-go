@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,8 +35,9 @@ type WebhookPayloadAccountDisconnectedAccount struct {
 	// IMAP mailboxes: why polling stopped, or replaced when a Google or Microsoft account took over the mailbox. Shopify stores: app_uninstalled when the merchant uninstalled the Zernio app.
 	ReasonCode *string `json:"reasonCode,omitempty"`
 	// IMAP mailboxes only: a hosted link, valid seven days, that reconnects the same account in place. Send it to the user.
-	ReconnectUrl  *string            `json:"reconnectUrl,omitempty"`
-	ProviderError *AuthProviderError `json:"providerError,omitempty"`
+	ReconnectUrl         *string            `json:"reconnectUrl,omitempty"`
+	ProviderError        *AuthProviderError `json:"providerError,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountDisconnectedAccount WebhookPayloadAccountDisconnectedAccount
@@ -365,6 +365,11 @@ func (o WebhookPayloadAccountDisconnectedAccount) ToMap() (map[string]interface{
 	if !IsNil(o.ProviderError) {
 		toSerialize["providerError"] = o.ProviderError
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -397,15 +402,29 @@ func (o *WebhookPayloadAccountDisconnectedAccount) UnmarshalJSON(data []byte) (e
 
 	varWebhookPayloadAccountDisconnectedAccount := _WebhookPayloadAccountDisconnectedAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountDisconnectedAccount)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountDisconnectedAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountDisconnectedAccount(varWebhookPayloadAccountDisconnectedAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "disconnectionType")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "reasonCode")
+		delete(additionalProperties, "reconnectUrl")
+		delete(additionalProperties, "providerError")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

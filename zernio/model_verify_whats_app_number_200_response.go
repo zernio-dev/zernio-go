@@ -20,10 +20,13 @@ var _ MappedNullable = &VerifyWhatsAppNumber200Response{}
 
 // VerifyWhatsAppNumber200Response struct for VerifyWhatsAppNumber200Response
 type VerifyWhatsAppNumber200Response struct {
-	Verified      *bool   `json:"verified,omitempty"`
-	AccountId     *string `json:"accountId,omitempty"`
-	PhoneNumberId *string `json:"phoneNumberId,omitempty"`
+	Verified             *bool   `json:"verified,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	PhoneNumberId        *string `json:"phoneNumberId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _VerifyWhatsAppNumber200Response VerifyWhatsAppNumber200Response
 
 // NewVerifyWhatsAppNumber200Response instantiates a new VerifyWhatsAppNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o VerifyWhatsAppNumber200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.PhoneNumberId) {
 		toSerialize["phoneNumberId"] = o.PhoneNumberId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *VerifyWhatsAppNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varVerifyWhatsAppNumber200Response := _VerifyWhatsAppNumber200Response{}
+
+	err = json.Unmarshal(data, &varVerifyWhatsAppNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = VerifyWhatsAppNumber200Response(varVerifyWhatsAppNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "verified")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumberId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableVerifyWhatsAppNumber200Response struct {

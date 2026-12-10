@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdCatalogBatch200ResponseBatchErrorsInner{}
 
 // GetAdCatalogBatch200ResponseBatchErrorsInner struct for GetAdCatalogBatch200ResponseBatchErrorsInner
 type GetAdCatalogBatch200ResponseBatchErrorsInner struct {
-	RetailerId NullableString `json:"retailerId,omitempty"`
-	Message    *string        `json:"message,omitempty"`
+	RetailerId           NullableString `json:"retailerId,omitempty"`
+	Message              *string        `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdCatalogBatch200ResponseBatchErrorsInner GetAdCatalogBatch200ResponseBatchErrorsInner
 
 // NewGetAdCatalogBatch200ResponseBatchErrorsInner instantiates a new GetAdCatalogBatch200ResponseBatchErrorsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o GetAdCatalogBatch200ResponseBatchErrorsInner) ToMap() (map[string]interf
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdCatalogBatch200ResponseBatchErrorsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdCatalogBatch200ResponseBatchErrorsInner := _GetAdCatalogBatch200ResponseBatchErrorsInner{}
+
+	err = json.Unmarshal(data, &varGetAdCatalogBatch200ResponseBatchErrorsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdCatalogBatch200ResponseBatchErrorsInner(varGetAdCatalogBatch200ResponseBatchErrorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "retailerId")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdCatalogBatch200ResponseBatchErrorsInner struct {

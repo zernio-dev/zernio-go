@@ -24,8 +24,11 @@ type FeedbackReceipt struct {
 	Id     *string `json:"id,omitempty"`
 	Status *string `json:"status,omitempty"`
 	// True when this matched a submission with the same summary from the last 24 hours.
-	Duplicate *bool `json:"duplicate,omitempty"`
+	Duplicate            *bool `json:"duplicate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FeedbackReceipt FeedbackReceipt
 
 // NewFeedbackReceipt instantiates a new FeedbackReceipt object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o FeedbackReceipt) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Duplicate) {
 		toSerialize["duplicate"] = o.Duplicate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FeedbackReceipt) UnmarshalJSON(data []byte) (err error) {
+	varFeedbackReceipt := _FeedbackReceipt{}
+
+	err = json.Unmarshal(data, &varFeedbackReceipt)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FeedbackReceipt(varFeedbackReceipt)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "duplicate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFeedbackReceipt struct {

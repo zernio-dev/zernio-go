@@ -21,12 +21,15 @@ var _ MappedNullable = &GetAdReview200ResponseReviewRejectionsInnerContent{}
 // GetAdReview200ResponseReviewRejectionsInnerContent The content TikTok reviewed.
 type GetAdReview200ResponseReviewRejectionsInnerContent struct {
 	// MODE_STRING, MODE_IMAGE, MODE_VIDEO or MODE_CAROUSEL_MUSIC.
-	Type    NullableString `json:"type,omitempty"`
-	Text    NullableString `json:"text,omitempty"`
-	ImageId NullableString `json:"imageId,omitempty"`
-	VideoId NullableString `json:"videoId,omitempty"`
-	MusicId NullableString `json:"musicId,omitempty"`
+	Type                 NullableString `json:"type,omitempty"`
+	Text                 NullableString `json:"text,omitempty"`
+	ImageId              NullableString `json:"imageId,omitempty"`
+	VideoId              NullableString `json:"videoId,omitempty"`
+	MusicId              NullableString `json:"musicId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdReview200ResponseReviewRejectionsInnerContent GetAdReview200ResponseReviewRejectionsInnerContent
 
 // NewGetAdReview200ResponseReviewRejectionsInnerContent instantiates a new GetAdReview200ResponseReviewRejectionsInnerContent object
 // This constructor will assign default values to properties that have it defined,
@@ -285,7 +288,37 @@ func (o GetAdReview200ResponseReviewRejectionsInnerContent) ToMap() (map[string]
 	if o.MusicId.IsSet() {
 		toSerialize["musicId"] = o.MusicId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdReview200ResponseReviewRejectionsInnerContent) UnmarshalJSON(data []byte) (err error) {
+	varGetAdReview200ResponseReviewRejectionsInnerContent := _GetAdReview200ResponseReviewRejectionsInnerContent{}
+
+	err = json.Unmarshal(data, &varGetAdReview200ResponseReviewRejectionsInnerContent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdReview200ResponseReviewRejectionsInnerContent(varGetAdReview200ResponseReviewRejectionsInnerContent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "imageId")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "musicId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdReview200ResponseReviewRejectionsInnerContent struct {

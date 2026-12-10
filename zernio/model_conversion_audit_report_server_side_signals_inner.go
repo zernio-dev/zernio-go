@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ConversionAuditReportServerSideSignalsInner{}
 
 // ConversionAuditReportServerSideSignalsInner struct for ConversionAuditReportServerSideSignalsInner
 type ConversionAuditReportServerSideSignalsInner struct {
-	Label    string `json:"label"`
-	Strength string `json:"strength"`
-	Evidence string `json:"evidence"`
+	Label                string `json:"label"`
+	Strength             string `json:"strength"`
+	Evidence             string `json:"evidence"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConversionAuditReportServerSideSignalsInner ConversionAuditReportServerSideSignalsInner
@@ -134,6 +134,11 @@ func (o ConversionAuditReportServerSideSignalsInner) ToMap() (map[string]interfa
 	toSerialize["label"] = o.Label
 	toSerialize["strength"] = o.Strength
 	toSerialize["evidence"] = o.Evidence
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ConversionAuditReportServerSideSignalsInner) UnmarshalJSON(data []byte)
 
 	varConversionAuditReportServerSideSignalsInner := _ConversionAuditReportServerSideSignalsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConversionAuditReportServerSideSignalsInner)
+	err = json.Unmarshal(data, &varConversionAuditReportServerSideSignalsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConversionAuditReportServerSideSignalsInner(varConversionAuditReportServerSideSignalsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "strength")
+		delete(additionalProperties, "evidence")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

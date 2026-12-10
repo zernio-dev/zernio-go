@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,13 +22,14 @@ var _ MappedNullable = &RcsSuggestionOneOf5{}
 
 // RcsSuggestionOneOf5 struct for RcsSuggestionOneOf5
 type RcsSuggestionOneOf5 struct {
-	Type         string    `json:"type"`
-	Text         string    `json:"text"`
-	StartTime    time.Time `json:"startTime"`
-	EndTime      time.Time `json:"endTime"`
-	Title        string    `json:"title"`
-	Description  *string   `json:"description,omitempty"`
-	PostbackData *string   `json:"postbackData,omitempty"`
+	Type                 string    `json:"type"`
+	Text                 string    `json:"text"`
+	StartTime            time.Time `json:"startTime"`
+	EndTime              time.Time `json:"endTime"`
+	Title                string    `json:"title"`
+	Description          *string   `json:"description,omitempty"`
+	PostbackData         *string   `json:"postbackData,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsSuggestionOneOf5 RcsSuggestionOneOf5
@@ -261,6 +261,11 @@ func (o RcsSuggestionOneOf5) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PostbackData) {
 		toSerialize["postbackData"] = o.PostbackData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -292,15 +297,26 @@ func (o *RcsSuggestionOneOf5) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsSuggestionOneOf5 := _RcsSuggestionOneOf5{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsSuggestionOneOf5)
+	err = json.Unmarshal(data, &varRcsSuggestionOneOf5)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsSuggestionOneOf5(varRcsSuggestionOneOf5)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "endTime")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "postbackData")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

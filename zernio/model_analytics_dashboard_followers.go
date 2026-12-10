@@ -23,9 +23,12 @@ type AnalyticsDashboardFollowers struct {
 	// Live follower count when the window includes today, otherwise the count the window ended on.
 	Current *int32 `json:"current,omitempty"`
 	// Last minus first follower snapshot inside the window. Can be negative.
-	Gained    *int32                                      `json:"gained,omitempty"`
-	ByAccount []AnalyticsDashboardFollowersByAccountInner `json:"byAccount,omitempty"`
+	Gained               *int32                                      `json:"gained,omitempty"`
+	ByAccount            []AnalyticsDashboardFollowersByAccountInner `json:"byAccount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsDashboardFollowers AnalyticsDashboardFollowers
 
 // NewAnalyticsDashboardFollowers instantiates a new AnalyticsDashboardFollowers object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o AnalyticsDashboardFollowers) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ByAccount) {
 		toSerialize["byAccount"] = o.ByAccount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsDashboardFollowers) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsDashboardFollowers := _AnalyticsDashboardFollowers{}
+
+	err = json.Unmarshal(data, &varAnalyticsDashboardFollowers)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsDashboardFollowers(varAnalyticsDashboardFollowers)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "current")
+		delete(additionalProperties, "gained")
+		delete(additionalProperties, "byAccount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsDashboardFollowers struct {

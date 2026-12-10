@@ -23,8 +23,11 @@ type GetEventsOverviewDaily200ResponseDuplicatesRemoved struct {
 	// Repeats of an event a destination had already accepted, which Zernio did not send again (once per event and destination).
 	RepeatsNotSent *int32 `json:"repeatsNotSent,omitempty"`
 	// Website conversions Zernio sent to a platform whose browser pixel also fired with the same event id, so the platform kept one (once per event and platform).
-	PixelCopiesMerged *int32 `json:"pixelCopiesMerged,omitempty"`
+	PixelCopiesMerged    *int32 `json:"pixelCopiesMerged,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseDuplicatesRemoved GetEventsOverviewDaily200ResponseDuplicatesRemoved
 
 // NewGetEventsOverviewDaily200ResponseDuplicatesRemoved instantiates a new GetEventsOverviewDaily200ResponseDuplicatesRemoved object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetEventsOverviewDaily200ResponseDuplicatesRemoved) ToMap() (map[string]
 	if !IsNil(o.PixelCopiesMerged) {
 		toSerialize["pixelCopiesMerged"] = o.PixelCopiesMerged
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseDuplicatesRemoved) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseDuplicatesRemoved := _GetEventsOverviewDaily200ResponseDuplicatesRemoved{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseDuplicatesRemoved)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseDuplicatesRemoved(varGetEventsOverviewDaily200ResponseDuplicatesRemoved)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "repeatsNotSent")
+		delete(additionalProperties, "pixelCopiesMerged")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseDuplicatesRemoved struct {

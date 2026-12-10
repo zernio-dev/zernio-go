@@ -20,8 +20,11 @@ var _ MappedNullable = &GetInstagramAudio200Response{}
 
 // GetInstagramAudio200Response struct for GetInstagramAudio200Response
 type GetInstagramAudio200Response struct {
-	Audio *InstagramAudioAsset `json:"audio,omitempty"`
+	Audio                *InstagramAudioAsset `json:"audio,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInstagramAudio200Response GetInstagramAudio200Response
 
 // NewGetInstagramAudio200Response instantiates a new GetInstagramAudio200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetInstagramAudio200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Audio) {
 		toSerialize["audio"] = o.Audio
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInstagramAudio200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInstagramAudio200Response := _GetInstagramAudio200Response{}
+
+	err = json.Unmarshal(data, &varGetInstagramAudio200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInstagramAudio200Response(varGetInstagramAudio200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "audio")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInstagramAudio200Response struct {

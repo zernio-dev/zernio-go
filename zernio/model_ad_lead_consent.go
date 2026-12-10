@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &AdLeadConsent{}
 // AdLeadConsent One custom disclaimer checkbox on a Meta lead form (for example a TCPA call or SMS consent), as Meta returns it in custom_disclaimer_responses.
 type AdLeadConsent struct {
 	// The checkbox key as Meta returns it: the one set in platformSpecificData.customDisclaimer.checkboxes[].key on POST /v1/ads/lead-forms, or otherwise a key Meta derives from the checkbox text, which can be long and contain spaces and punctuation.
-	CheckboxKey string `json:"checkboxKey"`
-	IsChecked   bool   `json:"isChecked"`
+	CheckboxKey          string `json:"checkboxKey"`
+	IsChecked            bool   `json:"isChecked"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdLeadConsent AdLeadConsent
@@ -108,6 +108,11 @@ func (o AdLeadConsent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["checkboxKey"] = o.CheckboxKey
 	toSerialize["isChecked"] = o.IsChecked
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *AdLeadConsent) UnmarshalJSON(data []byte) (err error) {
 
 	varAdLeadConsent := _AdLeadConsent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdLeadConsent)
+	err = json.Unmarshal(data, &varAdLeadConsent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdLeadConsent(varAdLeadConsent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "checkboxKey")
+		delete(additionalProperties, "isChecked")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -35,8 +35,11 @@ type SearchAvailablePhoneNumbers200ResponseNumbersInner struct {
 	// Keyless calls only. Opaque, expires after 7 days. Pass it as `claimId` on a keyless POST /v1/phone-numbers/purchase.
 	ClaimId *string `json:"claimId,omitempty"`
 	// Keyless calls only. Signup link that opens the dashboard's confirm step for this number. The number is not held: if it is gone by then, the buyer picks another in the same area.
-	ClaimUrl *string `json:"claimUrl,omitempty"`
+	ClaimUrl             *string `json:"claimUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SearchAvailablePhoneNumbers200ResponseNumbersInner SearchAvailablePhoneNumbers200ResponseNumbersInner
 
 // NewSearchAvailablePhoneNumbers200ResponseNumbersInner instantiates a new SearchAvailablePhoneNumbers200ResponseNumbersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -345,7 +348,40 @@ func (o SearchAvailablePhoneNumbers200ResponseNumbersInner) ToMap() (map[string]
 	if !IsNil(o.ClaimUrl) {
 		toSerialize["claimUrl"] = o.ClaimUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SearchAvailablePhoneNumbers200ResponseNumbersInner) UnmarshalJSON(data []byte) (err error) {
+	varSearchAvailablePhoneNumbers200ResponseNumbersInner := _SearchAvailablePhoneNumbers200ResponseNumbersInner{}
+
+	err = json.Unmarshal(data, &varSearchAvailablePhoneNumbers200ResponseNumbersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SearchAvailablePhoneNumbers200ResponseNumbersInner(varSearchAvailablePhoneNumbers200ResponseNumbersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "features")
+		delete(additionalProperties, "locality")
+		delete(additionalProperties, "bestEffort")
+		delete(additionalProperties, "maskedNumber")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "claimId")
+		delete(additionalProperties, "claimUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSearchAvailablePhoneNumbers200ResponseNumbersInner struct {

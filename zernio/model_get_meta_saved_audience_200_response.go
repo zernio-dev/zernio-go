@@ -20,9 +20,12 @@ var _ MappedNullable = &GetMetaSavedAudience200Response{}
 
 // GetMetaSavedAudience200Response struct for GetMetaSavedAudience200Response
 type GetMetaSavedAudience200Response struct {
-	AdAccountId   *string            `json:"adAccountId,omitempty"`
-	SavedAudience *MetaSavedAudience `json:"savedAudience,omitempty"`
+	AdAccountId          *string            `json:"adAccountId,omitempty"`
+	SavedAudience        *MetaSavedAudience `json:"savedAudience,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetMetaSavedAudience200Response GetMetaSavedAudience200Response
 
 // NewGetMetaSavedAudience200Response instantiates a new GetMetaSavedAudience200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetMetaSavedAudience200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.SavedAudience) {
 		toSerialize["savedAudience"] = o.SavedAudience
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetMetaSavedAudience200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetMetaSavedAudience200Response := _GetMetaSavedAudience200Response{}
+
+	err = json.Unmarshal(data, &varGetMetaSavedAudience200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetMetaSavedAudience200Response(varGetMetaSavedAudience200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "savedAudience")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetMetaSavedAudience200Response struct {

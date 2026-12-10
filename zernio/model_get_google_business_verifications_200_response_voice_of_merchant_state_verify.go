@@ -22,7 +22,10 @@ var _ MappedNullable = &GetGoogleBusinessVerifications200ResponseVoiceOfMerchant
 type GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify struct {
 	// True when a verification is already in progress.
 	HasPendingVerification *bool `json:"hasPendingVerification,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify
 
 // NewGetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify instantiates a new GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify) ToM
 	if !IsNil(o.HasPendingVerification) {
 		toSerialize["hasPendingVerification"] = o.HasPendingVerification
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify := _GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify(varGetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasPendingVerification")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessVerifications200ResponseVoiceOfMerchantStateVerify struct {

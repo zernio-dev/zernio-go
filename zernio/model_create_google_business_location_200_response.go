@@ -28,7 +28,10 @@ type CreateGoogleBusinessLocation200Response struct {
 	Location map[string]interface{} `json:"location,omitempty"`
 	// Verification state of the new listing; null if Google could not return it.
 	VoiceOfMerchantState *map[string]interface{} `json:"voiceOfMerchantState,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateGoogleBusinessLocation200Response CreateGoogleBusinessLocation200Response
 
 // NewCreateGoogleBusinessLocation200Response instantiates a new CreateGoogleBusinessLocation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o CreateGoogleBusinessLocation200Response) ToMap() (map[string]interface{}
 	if !IsNil(o.VoiceOfMerchantState) {
 		toSerialize["voiceOfMerchantState"] = o.VoiceOfMerchantState
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateGoogleBusinessLocation200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateGoogleBusinessLocation200Response := _CreateGoogleBusinessLocation200Response{}
+
+	err = json.Unmarshal(data, &varCreateGoogleBusinessLocation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateGoogleBusinessLocation200Response(varCreateGoogleBusinessLocation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "location")
+		delete(additionalProperties, "voiceOfMerchantState")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateGoogleBusinessLocation200Response struct {

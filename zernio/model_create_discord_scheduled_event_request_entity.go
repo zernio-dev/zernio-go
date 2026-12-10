@@ -45,73 +45,40 @@ func CreateDiscordScheduledEventRequestEntityOneOf2AsCreateDiscordScheduledEvent
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *CreateDiscordScheduledEventRequestEntity) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into CreateDiscordScheduledEventRequestEntityOneOf
-	err = newStrictDecoder(data).Decode(&dst.CreateDiscordScheduledEventRequestEntityOneOf)
-	if err == nil {
-		jsonCreateDiscordScheduledEventRequestEntityOneOf, _ := json.Marshal(dst.CreateDiscordScheduledEventRequestEntityOneOf)
-		if string(jsonCreateDiscordScheduledEventRequestEntityOneOf) == "{}" { // empty struct
-			dst.CreateDiscordScheduledEventRequestEntityOneOf = nil
-		} else {
-			if err = validator.Validate(dst.CreateDiscordScheduledEventRequestEntityOneOf); err != nil {
-				dst.CreateDiscordScheduledEventRequestEntityOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.CreateDiscordScheduledEventRequestEntityOneOf, validator.Validate),
+		fitVariant(data, &dst.CreateDiscordScheduledEventRequestEntityOneOf1, validator.Validate),
+		fitVariant(data, &dst.CreateDiscordScheduledEventRequestEntityOneOf2, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.CreateDiscordScheduledEventRequestEntityOneOf = nil
 	}
-
-	// try to unmarshal data into CreateDiscordScheduledEventRequestEntityOneOf1
-	err = newStrictDecoder(data).Decode(&dst.CreateDiscordScheduledEventRequestEntityOneOf1)
-	if err == nil {
-		jsonCreateDiscordScheduledEventRequestEntityOneOf1, _ := json.Marshal(dst.CreateDiscordScheduledEventRequestEntityOneOf1)
-		if string(jsonCreateDiscordScheduledEventRequestEntityOneOf1) == "{}" { // empty struct
-			dst.CreateDiscordScheduledEventRequestEntityOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.CreateDiscordScheduledEventRequestEntityOneOf1); err != nil {
-				dst.CreateDiscordScheduledEventRequestEntityOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreateDiscordScheduledEventRequestEntityOneOf1 = nil
 	}
-
-	// try to unmarshal data into CreateDiscordScheduledEventRequestEntityOneOf2
-	err = newStrictDecoder(data).Decode(&dst.CreateDiscordScheduledEventRequestEntityOneOf2)
-	if err == nil {
-		jsonCreateDiscordScheduledEventRequestEntityOneOf2, _ := json.Marshal(dst.CreateDiscordScheduledEventRequestEntityOneOf2)
-		if string(jsonCreateDiscordScheduledEventRequestEntityOneOf2) == "{}" { // empty struct
-			dst.CreateDiscordScheduledEventRequestEntityOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.CreateDiscordScheduledEventRequestEntityOneOf2); err != nil {
-				dst.CreateDiscordScheduledEventRequestEntityOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.CreateDiscordScheduledEventRequestEntityOneOf2 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.CreateDiscordScheduledEventRequestEntityOneOf = nil
-		dst.CreateDiscordScheduledEventRequestEntityOneOf1 = nil
-		dst.CreateDiscordScheduledEventRequestEntityOneOf2 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(CreateDiscordScheduledEventRequestEntity)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(CreateDiscordScheduledEventRequestEntity)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

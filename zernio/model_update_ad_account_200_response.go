@@ -20,11 +20,14 @@ var _ MappedNullable = &UpdateAdAccount200Response{}
 
 // UpdateAdAccount200Response struct for UpdateAdAccount200Response
 type UpdateAdAccount200Response struct {
-	AdAccountId *string                                `json:"adAccountId,omitempty"`
-	UrlTracking *UpdateAdAccount200ResponseUrlTracking `json:"urlTracking,omitempty"`
-	DsaDefaults *UpdateAdAccount200ResponseDsaDefaults `json:"dsaDefaults,omitempty"`
-	Settings    *UpdateAdAccount200ResponseSettings    `json:"settings,omitempty"`
+	AdAccountId          *string                                `json:"adAccountId,omitempty"`
+	UrlTracking          *UpdateAdAccount200ResponseUrlTracking `json:"urlTracking,omitempty"`
+	DsaDefaults          *UpdateAdAccount200ResponseDsaDefaults `json:"dsaDefaults,omitempty"`
+	Settings             *UpdateAdAccount200ResponseSettings    `json:"settings,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateAdAccount200Response UpdateAdAccount200Response
 
 // NewUpdateAdAccount200Response instantiates a new UpdateAdAccount200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o UpdateAdAccount200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Settings) {
 		toSerialize["settings"] = o.Settings
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateAdAccount200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateAdAccount200Response := _UpdateAdAccount200Response{}
+
+	err = json.Unmarshal(data, &varUpdateAdAccount200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateAdAccount200Response(varUpdateAdAccount200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "urlTracking")
+		delete(additionalProperties, "dsaDefaults")
+		delete(additionalProperties, "settings")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateAdAccount200Response struct {

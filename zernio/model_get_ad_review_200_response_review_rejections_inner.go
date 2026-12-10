@@ -22,12 +22,15 @@ var _ MappedNullable = &GetAdReview200ResponseReviewRejectionsInner{}
 type GetAdReview200ResponseReviewRejectionsInner struct {
 	Reasons []string `json:"reasons,omitempty"`
 	// TikTok's advice for fixing the rejection.
-	Suggestion          NullableString                                      `json:"suggestion,omitempty"`
-	ForbiddenPlacements []string                                            `json:"forbiddenPlacements,omitempty"`
-	ForbiddenAges       []string                                            `json:"forbiddenAges,omitempty"`
-	ForbiddenLocations  []string                                            `json:"forbiddenLocations,omitempty"`
-	Content             *GetAdReview200ResponseReviewRejectionsInnerContent `json:"content,omitempty"`
+	Suggestion           NullableString                                      `json:"suggestion,omitempty"`
+	ForbiddenPlacements  []string                                            `json:"forbiddenPlacements,omitempty"`
+	ForbiddenAges        []string                                            `json:"forbiddenAges,omitempty"`
+	ForbiddenLocations   []string                                            `json:"forbiddenLocations,omitempty"`
+	Content              *GetAdReview200ResponseReviewRejectionsInnerContent `json:"content,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdReview200ResponseReviewRejectionsInner GetAdReview200ResponseReviewRejectionsInner
 
 // NewGetAdReview200ResponseReviewRejectionsInner instantiates a new GetAdReview200ResponseReviewRejectionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -277,7 +280,38 @@ func (o GetAdReview200ResponseReviewRejectionsInner) ToMap() (map[string]interfa
 	if !IsNil(o.Content) {
 		toSerialize["content"] = o.Content
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdReview200ResponseReviewRejectionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdReview200ResponseReviewRejectionsInner := _GetAdReview200ResponseReviewRejectionsInner{}
+
+	err = json.Unmarshal(data, &varGetAdReview200ResponseReviewRejectionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdReview200ResponseReviewRejectionsInner(varGetAdReview200ResponseReviewRejectionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reasons")
+		delete(additionalProperties, "suggestion")
+		delete(additionalProperties, "forbiddenPlacements")
+		delete(additionalProperties, "forbiddenAges")
+		delete(additionalProperties, "forbiddenLocations")
+		delete(additionalProperties, "content")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdReview200ResponseReviewRejectionsInner struct {

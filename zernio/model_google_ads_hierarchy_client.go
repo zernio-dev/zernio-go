@@ -38,9 +38,12 @@ type GoogleAdsHierarchyClient struct {
 	// Direct manager of this account. Null only when more than 50 managers under the root were skipped.
 	ParentCustomerId NullableString `json:"parentCustomerId,omitempty"`
 	// Id of the link to the parent, used by PATCH /v1/ads/accounts/manager-links.
-	ManagerLinkId NullableString `json:"managerLinkId,omitempty"`
-	LinkStatus    NullableString `json:"linkStatus,omitempty"`
+	ManagerLinkId        NullableString `json:"managerLinkId,omitempty"`
+	LinkStatus           NullableString `json:"linkStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleAdsHierarchyClient GoogleAdsHierarchyClient
 
 // NewGoogleAdsHierarchyClient instantiates a new GoogleAdsHierarchyClient object
 // This constructor will assign default values to properties that have it defined,
@@ -566,7 +569,44 @@ func (o GoogleAdsHierarchyClient) ToMap() (map[string]interface{}, error) {
 	if o.LinkStatus.IsSet() {
 		toSerialize["linkStatus"] = o.LinkStatus.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleAdsHierarchyClient) UnmarshalJSON(data []byte) (err error) {
+	varGoogleAdsHierarchyClient := _GoogleAdsHierarchyClient{}
+
+	err = json.Unmarshal(data, &varGoogleAdsHierarchyClient)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleAdsHierarchyClient(varGoogleAdsHierarchyClient)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "timeZone")
+		delete(additionalProperties, "manager")
+		delete(additionalProperties, "testAccount")
+		delete(additionalProperties, "hidden")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "parentCustomerId")
+		delete(additionalProperties, "managerLinkId")
+		delete(additionalProperties, "linkStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleAdsHierarchyClient struct {

@@ -24,9 +24,12 @@ type SendPrivateReplyToComment200Response struct {
 	// The ID of the sent message
 	MessageId *string `json:"messageId,omitempty"`
 	// The comment ID that was replied to
-	CommentId *string `json:"commentId,omitempty"`
-	Platform  *string `json:"platform,omitempty"`
+	CommentId            *string `json:"commentId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendPrivateReplyToComment200Response SendPrivateReplyToComment200Response
 
 // NewSendPrivateReplyToComment200Response instantiates a new SendPrivateReplyToComment200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o SendPrivateReplyToComment200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendPrivateReplyToComment200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendPrivateReplyToComment200Response := _SendPrivateReplyToComment200Response{}
+
+	err = json.Unmarshal(data, &varSendPrivateReplyToComment200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendPrivateReplyToComment200Response(varSendPrivateReplyToComment200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "commentId")
+		delete(additionalProperties, "platform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendPrivateReplyToComment200Response struct {

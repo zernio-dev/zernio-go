@@ -20,8 +20,11 @@ var _ MappedNullable = &ListInboxReviews200ResponseDataInnerPhotosInner{}
 
 // ListInboxReviews200ResponseDataInnerPhotosInner struct for ListInboxReviews200ResponseDataInnerPhotosInner
 type ListInboxReviews200ResponseDataInnerPhotosInner struct {
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxReviews200ResponseDataInnerPhotosInner ListInboxReviews200ResponseDataInnerPhotosInner
 
 // NewListInboxReviews200ResponseDataInnerPhotosInner instantiates a new ListInboxReviews200ResponseDataInnerPhotosInner object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListInboxReviews200ResponseDataInnerPhotosInner) ToMap() (map[string]int
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxReviews200ResponseDataInnerPhotosInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxReviews200ResponseDataInnerPhotosInner := _ListInboxReviews200ResponseDataInnerPhotosInner{}
+
+	err = json.Unmarshal(data, &varListInboxReviews200ResponseDataInnerPhotosInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxReviews200ResponseDataInnerPhotosInner(varListInboxReviews200ResponseDataInnerPhotosInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxReviews200ResponseDataInnerPhotosInner struct {

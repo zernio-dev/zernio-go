@@ -40,8 +40,11 @@ type ImapDiscovery struct {
 	// With unsupportedReason domain_typo: the address the user most likely meant, such as ana7275@gmail.com for ana@7275gmail.com. Run discovery again with it once the user confirms.
 	SuggestedEmail NullableString `json:"suggestedEmail,omitempty"`
 	// Google only: Gmail over IMAP with an app password, for accounts whose admin blocks Google sign-in for other apps.
-	AppPasswordFallback map[string]interface{} `json:"appPasswordFallback,omitempty"`
+	AppPasswordFallback  map[string]interface{} `json:"appPasswordFallback,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImapDiscovery ImapDiscovery
 
 // NewImapDiscovery instantiates a new ImapDiscovery object
 // This constructor will assign default values to properties that have it defined,
@@ -639,7 +642,47 @@ func (o ImapDiscovery) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AppPasswordFallback) {
 		toSerialize["appPasswordFallback"] = o.AppPasswordFallback
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImapDiscovery) UnmarshalJSON(data []byte) (err error) {
+	varImapDiscovery := _ImapDiscovery{}
+
+	err = json.Unmarshal(data, &varImapDiscovery)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImapDiscovery(varImapDiscovery)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "route")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "imap")
+		delete(additionalProperties, "smtp")
+		delete(additionalProperties, "auth")
+		delete(additionalProperties, "preflight")
+		delete(additionalProperties, "hostReplacements")
+		delete(additionalProperties, "reconnectCause")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "unsupportedReason")
+		delete(additionalProperties, "suggestedEmail")
+		delete(additionalProperties, "appPasswordFallback")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImapDiscovery struct {

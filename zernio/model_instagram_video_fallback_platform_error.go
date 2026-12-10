@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &InstagramVideoFallbackPlatformError{}
 
 // InstagramVideoFallbackPlatformError Meta's original refusal.
 type InstagramVideoFallbackPlatformError struct {
-	Code      *int32  `json:"code,omitempty"`
-	Subcode   *int32  `json:"subcode,omitempty"`
-	Message   string  `json:"message"`
-	FbtraceId *string `json:"fbtraceId,omitempty"`
+	Code                 *int32  `json:"code,omitempty"`
+	Subcode              *int32  `json:"subcode,omitempty"`
+	Message              string  `json:"message"`
+	FbtraceId            *string `json:"fbtraceId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramVideoFallbackPlatformError InstagramVideoFallbackPlatformError
@@ -188,6 +188,11 @@ func (o InstagramVideoFallbackPlatformError) ToMap() (map[string]interface{}, er
 	if !IsNil(o.FbtraceId) {
 		toSerialize["fbtraceId"] = o.FbtraceId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -215,15 +220,23 @@ func (o *InstagramVideoFallbackPlatformError) UnmarshalJSON(data []byte) (err er
 
 	varInstagramVideoFallbackPlatformError := _InstagramVideoFallbackPlatformError{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramVideoFallbackPlatformError)
+	err = json.Unmarshal(data, &varInstagramVideoFallbackPlatformError)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramVideoFallbackPlatformError(varInstagramVideoFallbackPlatformError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "fbtraceId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

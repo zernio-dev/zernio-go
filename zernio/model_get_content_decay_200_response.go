@@ -20,8 +20,11 @@ var _ MappedNullable = &GetContentDecay200Response{}
 
 // GetContentDecay200Response struct for GetContentDecay200Response
 type GetContentDecay200Response struct {
-	Buckets []GetContentDecay200ResponseBucketsInner `json:"buckets,omitempty"`
+	Buckets              []GetContentDecay200ResponseBucketsInner `json:"buckets,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetContentDecay200Response GetContentDecay200Response
 
 // NewGetContentDecay200Response instantiates a new GetContentDecay200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetContentDecay200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Buckets) {
 		toSerialize["buckets"] = o.Buckets
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetContentDecay200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetContentDecay200Response := _GetContentDecay200Response{}
+
+	err = json.Unmarshal(data, &varGetContentDecay200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetContentDecay200Response(varGetContentDecay200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "buckets")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetContentDecay200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,8 +22,9 @@ var _ MappedNullable = &TrackingTagPartner{}
 // TrackingTagPartner Another business a tracking tag is shared with.
 type TrackingTagPartner struct {
 	// Partner business id.
-	Id   string  `json:"id"`
-	Name *string `json:"name,omitempty"`
+	Id                   string  `json:"id"`
+	Name                 *string `json:"name,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingTagPartner TrackingTagPartner
@@ -117,6 +117,11 @@ func (o TrackingTagPartner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *TrackingTagPartner) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingTagPartner := _TrackingTagPartner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingTagPartner)
+	err = json.Unmarshal(data, &varTrackingTagPartner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingTagPartner(varTrackingTagPartner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

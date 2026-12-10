@@ -29,7 +29,10 @@ type ListAdGroupAssets200ResponseCallAssetsInner struct {
 	AdSchedule               []GoogleCallAssetScheduleWindow `json:"adSchedule,omitempty"`
 	AssetResourceName        *string                         `json:"assetResourceName,omitempty"`
 	AdGroupAssetResourceName *string                         `json:"adGroupAssetResourceName,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _ListAdGroupAssets200ResponseCallAssetsInner ListAdGroupAssets200ResponseCallAssetsInner
 
 // NewListAdGroupAssets200ResponseCallAssetsInner instantiates a new ListAdGroupAssets200ResponseCallAssetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o ListAdGroupAssets200ResponseCallAssetsInner) ToMap() (map[string]interfa
 	if !IsNil(o.AdGroupAssetResourceName) {
 		toSerialize["adGroupAssetResourceName"] = o.AdGroupAssetResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdGroupAssets200ResponseCallAssetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAdGroupAssets200ResponseCallAssetsInner := _ListAdGroupAssets200ResponseCallAssetsInner{}
+
+	err = json.Unmarshal(data, &varListAdGroupAssets200ResponseCallAssetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdGroupAssets200ResponseCallAssetsInner(varListAdGroupAssets200ResponseCallAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "conversionReportingState")
+		delete(additionalProperties, "conversionAction")
+		delete(additionalProperties, "adSchedule")
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "adGroupAssetResourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdGroupAssets200ResponseCallAssetsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &LinkedInAdsPlatformDataConversationMessagesInner{}
 
 // LinkedInAdsPlatformDataConversationMessagesInner struct for LinkedInAdsPlatformDataConversationMessagesInner
 type LinkedInAdsPlatformDataConversationMessagesInner struct {
-	Id      string                                                         `json:"id"`
-	Text    string                                                         `json:"text"`
-	Buttons []LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner `json:"buttons,omitempty"`
+	Id                   string                                                         `json:"id"`
+	Text                 string                                                         `json:"text"`
+	Buttons              []LinkedInAdsPlatformDataConversationMessagesInnerButtonsInner `json:"buttons,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataConversationMessagesInner LinkedInAdsPlatformDataConversationMessagesInner
@@ -143,6 +143,11 @@ func (o LinkedInAdsPlatformDataConversationMessagesInner) ToMap() (map[string]in
 	if !IsNil(o.Buttons) {
 		toSerialize["buttons"] = o.Buttons
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *LinkedInAdsPlatformDataConversationMessagesInner) UnmarshalJSON(data []
 
 	varLinkedInAdsPlatformDataConversationMessagesInner := _LinkedInAdsPlatformDataConversationMessagesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataConversationMessagesInner)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataConversationMessagesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataConversationMessagesInner(varLinkedInAdsPlatformDataConversationMessagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "buttons")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

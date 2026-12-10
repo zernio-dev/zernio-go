@@ -32,7 +32,10 @@ type UpdateSalesforceSettingsRequest struct {
 	UseOpportunitiesInResults *bool `json:"useOpportunitiesInResults,omitempty"`
 	// Send each newly closed-won Opportunity once as a Purchase event (source `salesforce`, event id `salesforce_opp_{orgId}_{opportunityId}`) to the profile's event destinations, with the email and phone of its primary contact role, else the first Contact of its Account. Opportunities won before it was turned on are not sent.
 	ReportOpportunitiesToAds *bool `json:"reportOpportunitiesToAds,omitempty"`
+	AdditionalProperties     map[string]interface{}
 }
+
+type _UpdateSalesforceSettingsRequest UpdateSalesforceSettingsRequest
 
 // NewUpdateSalesforceSettingsRequest instantiates a new UpdateSalesforceSettingsRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -271,7 +274,38 @@ func (o UpdateSalesforceSettingsRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.ReportOpportunitiesToAds) {
 		toSerialize["reportOpportunitiesToAds"] = o.ReportOpportunitiesToAds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateSalesforceSettingsRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateSalesforceSettingsRequest := _UpdateSalesforceSettingsRequest{}
+
+	err = json.Unmarshal(data, &varUpdateSalesforceSettingsRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateSalesforceSettingsRequest(varUpdateSalesforceSettingsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "syncContacts")
+		delete(additionalProperties, "logMessages")
+		delete(additionalProperties, "createAs")
+		delete(additionalProperties, "logDeliveryStatus")
+		delete(additionalProperties, "useOpportunitiesInResults")
+		delete(additionalProperties, "reportOpportunitiesToAds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateSalesforceSettingsRequest struct {

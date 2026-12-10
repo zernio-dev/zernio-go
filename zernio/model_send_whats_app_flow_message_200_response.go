@@ -22,8 +22,11 @@ var _ MappedNullable = &SendWhatsAppFlowMessage200Response{}
 type SendWhatsAppFlowMessage200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// WhatsApp message ID (WAMID)
-	MessageId *string `json:"messageId,omitempty"`
+	MessageId            *string `json:"messageId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendWhatsAppFlowMessage200Response SendWhatsAppFlowMessage200Response
 
 // NewSendWhatsAppFlowMessage200Response instantiates a new SendWhatsAppFlowMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o SendWhatsAppFlowMessage200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.MessageId) {
 		toSerialize["messageId"] = o.MessageId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendWhatsAppFlowMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendWhatsAppFlowMessage200Response := _SendWhatsAppFlowMessage200Response{}
+
+	err = json.Unmarshal(data, &varSendWhatsAppFlowMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendWhatsAppFlowMessage200Response(varSendWhatsAppFlowMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "messageId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendWhatsAppFlowMessage200Response struct {

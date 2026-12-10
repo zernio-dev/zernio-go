@@ -21,9 +21,12 @@ var _ MappedNullable = &ManagedAdReview{}
 // ManagedAdReview Only on an ad account by Zernio. The Zernio check of the new ads: they stay paused until they pass it.
 type ManagedAdReview struct {
 	// Always `pending` here: the decision arrives as `ad.review.approved` or `ad.review.rejected` and in GET /v1/ads/managed/reviews.
-	Status *string        `json:"status,omitempty"`
-	Reason NullableString `json:"reason,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Reason               NullableString `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ManagedAdReview ManagedAdReview
 
 // NewManagedAdReview instantiates a new ManagedAdReview object
 // This constructor will assign default values to properties that have it defined,
@@ -133,7 +136,34 @@ func (o ManagedAdReview) ToMap() (map[string]interface{}, error) {
 	if o.Reason.IsSet() {
 		toSerialize["reason"] = o.Reason.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ManagedAdReview) UnmarshalJSON(data []byte) (err error) {
+	varManagedAdReview := _ManagedAdReview{}
+
+	err = json.Unmarshal(data, &varManagedAdReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ManagedAdReview(varManagedAdReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableManagedAdReview struct {

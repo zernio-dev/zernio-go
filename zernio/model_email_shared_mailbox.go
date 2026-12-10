@@ -26,10 +26,13 @@ type EmailSharedMailbox struct {
 	Address     *string        `json:"address,omitempty"`
 	DisplayName NullableString `json:"displayName,omitempty"`
 	// The Outlook account whose access opens this mailbox.
-	ParentAccountId *string    `json:"parentAccountId,omitempty"`
-	IsActive        *bool      `json:"isActive,omitempty"`
-	AddedAt         *time.Time `json:"addedAt,omitempty"`
+	ParentAccountId      *string    `json:"parentAccountId,omitempty"`
+	IsActive             *bool      `json:"isActive,omitempty"`
+	AddedAt              *time.Time `json:"addedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailSharedMailbox EmailSharedMailbox
 
 // NewEmailSharedMailbox instantiates a new EmailSharedMailbox object
 // This constructor will assign default values to properties that have it defined,
@@ -279,7 +282,38 @@ func (o EmailSharedMailbox) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AddedAt) {
 		toSerialize["addedAt"] = o.AddedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailSharedMailbox) UnmarshalJSON(data []byte) (err error) {
+	varEmailSharedMailbox := _EmailSharedMailbox{}
+
+	err = json.Unmarshal(data, &varEmailSharedMailbox)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailSharedMailbox(varEmailSharedMailbox)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "parentAccountId")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "addedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailSharedMailbox struct {

@@ -22,10 +22,13 @@ var _ MappedNullable = &CompleteWhatsAppPhoneSelection200Response{}
 type CompleteWhatsAppPhoneSelection200Response struct {
 	Message *string `json:"message,omitempty"`
 	// Present only if redirect_url was provided in the request
-	RedirectUrl *string                                           `json:"redirect_url,omitempty"`
-	Warning     *WhatsAppConnectWarning                           `json:"warning,omitempty"`
-	Account     *CompleteWhatsAppPhoneSelection200ResponseAccount `json:"account,omitempty"`
+	RedirectUrl          *string                                           `json:"redirect_url,omitempty"`
+	Warning              *WhatsAppConnectWarning                           `json:"warning,omitempty"`
+	Account              *CompleteWhatsAppPhoneSelection200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CompleteWhatsAppPhoneSelection200Response CompleteWhatsAppPhoneSelection200Response
 
 // NewCompleteWhatsAppPhoneSelection200Response instantiates a new CompleteWhatsAppPhoneSelection200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o CompleteWhatsAppPhoneSelection200Response) ToMap() (map[string]interface
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CompleteWhatsAppPhoneSelection200Response) UnmarshalJSON(data []byte) (err error) {
+	varCompleteWhatsAppPhoneSelection200Response := _CompleteWhatsAppPhoneSelection200Response{}
+
+	err = json.Unmarshal(data, &varCompleteWhatsAppPhoneSelection200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CompleteWhatsAppPhoneSelection200Response(varCompleteWhatsAppPhoneSelection200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "redirect_url")
+		delete(additionalProperties, "warning")
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCompleteWhatsAppPhoneSelection200Response struct {

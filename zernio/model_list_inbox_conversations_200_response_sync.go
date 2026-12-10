@@ -22,8 +22,11 @@ var _ MappedNullable = &ListInboxConversations200ResponseSync{}
 // ListInboxConversations200ResponseSync Present only when `updatedSince` was passed.
 type ListInboxConversations200ResponseSync struct {
 	// Pass as `updatedSince` on your next sync. Null while `pagination.hasMore` is true: page with `cursor` first.
-	NextUpdatedSince NullableTime `json:"nextUpdatedSince,omitempty"`
+	NextUpdatedSince     NullableTime `json:"nextUpdatedSince,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200ResponseSync ListInboxConversations200ResponseSync
 
 // NewListInboxConversations200ResponseSync instantiates a new ListInboxConversations200ResponseSync object
 // This constructor will assign default values to properties that have it defined,
@@ -98,7 +101,33 @@ func (o ListInboxConversations200ResponseSync) ToMap() (map[string]interface{}, 
 	if o.NextUpdatedSince.IsSet() {
 		toSerialize["nextUpdatedSince"] = o.NextUpdatedSince.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200ResponseSync) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200ResponseSync := _ListInboxConversations200ResponseSync{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200ResponseSync)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200ResponseSync(varListInboxConversations200ResponseSync)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "nextUpdatedSince")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200ResponseSync struct {

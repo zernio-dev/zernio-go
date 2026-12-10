@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &ListFacebookAlbums200Response{}
 type ListFacebookAlbums200Response struct {
 	Data []FacebookAlbum `json:"data"`
 	// Pass as `cursor` to read the next page. Null when there are no more pages.
-	NextCursor NullableString `json:"nextCursor"`
+	NextCursor           NullableString `json:"nextCursor"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListFacebookAlbums200Response ListFacebookAlbums200Response
@@ -110,6 +110,11 @@ func (o ListFacebookAlbums200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["data"] = o.Data
 	toSerialize["nextCursor"] = o.NextCursor.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *ListFacebookAlbums200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListFacebookAlbums200Response := _ListFacebookAlbums200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListFacebookAlbums200Response)
+	err = json.Unmarshal(data, &varListFacebookAlbums200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListFacebookAlbums200Response(varListFacebookAlbums200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

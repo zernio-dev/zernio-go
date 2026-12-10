@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -41,7 +40,8 @@ type WebhookPayloadCampaignStatusChanged struct {
 	Status      WebhookPayloadCampaignStatusChangedStatus  `json:"status"`
 	Reasons     WebhookPayloadCampaignStatusChangedReasons `json:"reasons"`
 	// UTC time at which Zernio generated this event.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignStatusChanged WebhookPayloadCampaignStatusChanged
@@ -412,6 +412,11 @@ func (o WebhookPayloadCampaignStatusChanged) ToMap() (map[string]interface{}, er
 	toSerialize["status"] = o.Status
 	toSerialize["reasons"] = o.Reasons
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -447,15 +452,31 @@ func (o *WebhookPayloadCampaignStatusChanged) UnmarshalJSON(data []byte) (err er
 
 	varWebhookPayloadCampaignStatusChanged := _WebhookPayloadCampaignStatusChanged{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignStatusChanged)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignStatusChanged)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignStatusChanged(varWebhookPayloadCampaignStatusChanged)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "reasons")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

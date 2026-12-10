@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateConversionAction201Response{}
 
 // CreateConversionAction201Response struct for CreateConversionAction201Response
 type CreateConversionAction201Response struct {
-	Action *ConversionAction `json:"action,omitempty"`
+	Action               *ConversionAction `json:"action,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateConversionAction201Response CreateConversionAction201Response
 
 // NewCreateConversionAction201Response instantiates a new CreateConversionAction201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateConversionAction201Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Action) {
 		toSerialize["action"] = o.Action
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateConversionAction201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateConversionAction201Response := _CreateConversionAction201Response{}
+
+	err = json.Unmarshal(data, &varCreateConversionAction201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateConversionAction201Response(varCreateConversionAction201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "action")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateConversionAction201Response struct {

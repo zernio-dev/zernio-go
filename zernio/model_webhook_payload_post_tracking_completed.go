@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type WebhookPayloadPostTrackingCompleted struct {
 	Window    WebhookPayloadPostTrackingCompletedWindow `json:"window"`
 	Final     WebhookPayloadPostTrackingCompletedFinal  `json:"final"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostTrackingCompleted WebhookPayloadPostTrackingCompleted
@@ -329,6 +329,11 @@ func (o WebhookPayloadPostTrackingCompleted) ToMap() (map[string]interface{}, er
 	toSerialize["window"] = o.Window
 	toSerialize["final"] = o.Final
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -361,15 +366,28 @@ func (o *WebhookPayloadPostTrackingCompleted) UnmarshalJSON(data []byte) (err er
 
 	varWebhookPayloadPostTrackingCompleted := _WebhookPayloadPostTrackingCompleted{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostTrackingCompleted)
+	err = json.Unmarshal(data, &varWebhookPayloadPostTrackingCompleted)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostTrackingCompleted(varWebhookPayloadPostTrackingCompleted)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "final")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

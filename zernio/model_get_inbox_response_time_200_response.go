@@ -20,12 +20,15 @@ var _ MappedNullable = &GetInboxResponseTime200Response{}
 
 // GetInboxResponseTime200Response struct for GetInboxResponseTime200Response
 type GetInboxResponseTime200Response struct {
-	Success   *bool                                           `json:"success,omitempty"`
-	From      *string                                         `json:"from,omitempty"`
-	To        NullableString                                  `json:"to,omitempty"`
-	Summary   *GetInboxResponseTime200ResponseSummary         `json:"summary,omitempty"`
-	Histogram []GetInboxResponseTime200ResponseHistogramInner `json:"histogram,omitempty"`
+	Success              *bool                                           `json:"success,omitempty"`
+	From                 *string                                         `json:"from,omitempty"`
+	To                   NullableString                                  `json:"to,omitempty"`
+	Summary              *GetInboxResponseTime200ResponseSummary         `json:"summary,omitempty"`
+	Histogram            []GetInboxResponseTime200ResponseHistogramInner `json:"histogram,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxResponseTime200Response GetInboxResponseTime200Response
 
 // NewGetInboxResponseTime200Response instantiates a new GetInboxResponseTime200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -240,7 +243,37 @@ func (o GetInboxResponseTime200Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Histogram) {
 		toSerialize["histogram"] = o.Histogram
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxResponseTime200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxResponseTime200Response := _GetInboxResponseTime200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxResponseTime200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxResponseTime200Response(varGetInboxResponseTime200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "histogram")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxResponseTime200Response struct {

@@ -24,8 +24,11 @@ type ConsentDrop struct {
 	EventIndex *int32  `json:"eventIndex,omitempty"`
 	EventId    *string `json:"eventId,omitempty"`
 	// - `consent_denied`: a signal the platform needs is `DENIED`. - `consent_missing`: the visitor is in the EEA, UK or CH and the signal was never given. - `click_expired` (Google): the ad click is older than the conversion action's click-through window. - `braid_one_per_click` (Google): a gbraid or wbraid was the only click id, and the action counts one conversion per click, which takes neither.
-	Reason *string `json:"reason,omitempty"`
+	Reason               *string `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConsentDrop ConsentDrop
 
 // NewConsentDrop instantiates a new ConsentDrop object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o ConsentDrop) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConsentDrop) UnmarshalJSON(data []byte) (err error) {
+	varConsentDrop := _ConsentDrop{}
+
+	err = json.Unmarshal(data, &varConsentDrop)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConsentDrop(varConsentDrop)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventIndex")
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConsentDrop struct {

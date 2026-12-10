@@ -41,10 +41,13 @@ type EnableVoiceOnNumberRequest struct {
 	// Caller ID on the forwarded leg: your number (`business`) or the original caller's (`caller`).
 	ForwardCallerId *string `json:"forwardCallerId,omitempty"`
 	// IVR menu (supersedes the plain forward within business hours).
-	IvrEnabled *bool                                       `json:"ivrEnabled,omitempty"`
-	IvrPrompt  *string                                     `json:"ivrPrompt,omitempty"`
-	IvrOptions []EnableVoiceOnNumberRequestIvrOptionsInner `json:"ivrOptions,omitempty"`
+	IvrEnabled           *bool                                       `json:"ivrEnabled,omitempty"`
+	IvrPrompt            *string                                     `json:"ivrPrompt,omitempty"`
+	IvrOptions           []EnableVoiceOnNumberRequestIvrOptionsInner `json:"ivrOptions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnableVoiceOnNumberRequest EnableVoiceOnNumberRequest
 
 // NewEnableVoiceOnNumberRequest instantiates a new EnableVoiceOnNumberRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -598,7 +601,47 @@ func (o EnableVoiceOnNumberRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.IvrOptions) {
 		toSerialize["ivrOptions"] = o.IvrOptions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableVoiceOnNumberRequest) UnmarshalJSON(data []byte) (err error) {
+	varEnableVoiceOnNumberRequest := _EnableVoiceOnNumberRequest{}
+
+	err = json.Unmarshal(data, &varEnableVoiceOnNumberRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableVoiceOnNumberRequest(varEnableVoiceOnNumberRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "ringInBrowser")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "transcriptionEnabled")
+		delete(additionalProperties, "transcriptionLanguage")
+		delete(additionalProperties, "voicemailEnabled")
+		delete(additionalProperties, "voicemailGreeting")
+		delete(additionalProperties, "businessHoursEnabled")
+		delete(additionalProperties, "businessHoursTimezone")
+		delete(additionalProperties, "businessHours")
+		delete(additionalProperties, "blockedCallers")
+		delete(additionalProperties, "forwardCallerId")
+		delete(additionalProperties, "ivrEnabled")
+		delete(additionalProperties, "ivrPrompt")
+		delete(additionalProperties, "ivrOptions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableVoiceOnNumberRequest struct {

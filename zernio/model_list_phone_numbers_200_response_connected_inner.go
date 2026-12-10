@@ -27,8 +27,11 @@ type ListPhoneNumbers200ResponseConnectedInner struct {
 	ProfileId   NullableString `json:"profileId,omitempty"`
 	ConnectedAt NullableTime   `json:"connectedAt,omitempty"`
 	// Whether WhatsApp Business Calling is enabled on this number.
-	CallingEnabled *bool `json:"callingEnabled,omitempty"`
+	CallingEnabled       *bool `json:"callingEnabled,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPhoneNumbers200ResponseConnectedInner ListPhoneNumbers200ResponseConnectedInner
 
 // NewListPhoneNumbers200ResponseConnectedInner instantiates a new ListPhoneNumbers200ResponseConnectedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -311,7 +314,38 @@ func (o ListPhoneNumbers200ResponseConnectedInner) ToMap() (map[string]interface
 	if !IsNil(o.CallingEnabled) {
 		toSerialize["callingEnabled"] = o.CallingEnabled
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPhoneNumbers200ResponseConnectedInner) UnmarshalJSON(data []byte) (err error) {
+	varListPhoneNumbers200ResponseConnectedInner := _ListPhoneNumbers200ResponseConnectedInner{}
+
+	err = json.Unmarshal(data, &varListPhoneNumbers200ResponseConnectedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPhoneNumbers200ResponseConnectedInner(varListPhoneNumbers200ResponseConnectedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "connectedAt")
+		delete(additionalProperties, "callingEnabled")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPhoneNumbers200ResponseConnectedInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type FacebookVisitorPost struct {
 	CreatedTime NullableString          `json:"createdTime"`
 	From        FacebookVisitorPostFrom `json:"from"`
 	// Public Facebook URL of the post.
-	PermalinkUrl NullableString           `json:"permalinkUrl"`
-	Media        FacebookVisitorPostMedia `json:"media"`
+	PermalinkUrl         NullableString           `json:"permalinkUrl"`
+	Media                FacebookVisitorPostMedia `json:"media"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FacebookVisitorPost FacebookVisitorPost
@@ -225,6 +225,11 @@ func (o FacebookVisitorPost) ToMap() (map[string]interface{}, error) {
 	toSerialize["from"] = o.From
 	toSerialize["permalinkUrl"] = o.PermalinkUrl.Get()
 	toSerialize["media"] = o.Media
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -257,15 +262,25 @@ func (o *FacebookVisitorPost) UnmarshalJSON(data []byte) (err error) {
 
 	varFacebookVisitorPost := _FacebookVisitorPost{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFacebookVisitorPost)
+	err = json.Unmarshal(data, &varFacebookVisitorPost)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FacebookVisitorPost(varFacebookVisitorPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "permalinkUrl")
+		delete(additionalProperties, "media")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

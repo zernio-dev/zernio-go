@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type OAuthTokenResponse struct {
 	// Starts with late_rt_. Lasts 30 days and is replaced by a new one on every refresh.
 	RefreshToken string `json:"refresh_token"`
 	// Space-separated scopes the tokens carry.
-	Scope string `json:"scope"`
+	Scope                string `json:"scope"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OAuthTokenResponse OAuthTokenResponse
@@ -192,6 +192,11 @@ func (o OAuthTokenResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize["expires_in"] = o.ExpiresIn
 	toSerialize["refresh_token"] = o.RefreshToken
 	toSerialize["scope"] = o.Scope
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,24 @@ func (o *OAuthTokenResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthTokenResponse := _OAuthTokenResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthTokenResponse)
+	err = json.Unmarshal(data, &varOAuthTokenResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthTokenResponse(varOAuthTokenResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "access_token")
+		delete(additionalProperties, "token_type")
+		delete(additionalProperties, "expires_in")
+		delete(additionalProperties, "refresh_token")
+		delete(additionalProperties, "scope")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

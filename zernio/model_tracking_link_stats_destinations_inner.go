@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type TrackingLinkStatsDestinationsInner struct {
 	// An https landing page. Each click adds its click id as `zcid`, and fills any parameter set to `{zcid}`, such as `sub1={zcid}` on an affiliate network's offer link.
 	Url string `json:"url"`
 	// This page's share of clicks, relative to the other destinations' weights.
-	Weight int32 `json:"weight"`
-	Clicks int32 `json:"clicks"`
+	Weight               int32 `json:"weight"`
+	Clicks               int32 `json:"clicks"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingLinkStatsDestinationsInner TrackingLinkStatsDestinationsInner
@@ -136,6 +136,11 @@ func (o TrackingLinkStatsDestinationsInner) ToMap() (map[string]interface{}, err
 	toSerialize["url"] = o.Url
 	toSerialize["weight"] = o.Weight
 	toSerialize["clicks"] = o.Clicks
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *TrackingLinkStatsDestinationsInner) UnmarshalJSON(data []byte) (err err
 
 	varTrackingLinkStatsDestinationsInner := _TrackingLinkStatsDestinationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingLinkStatsDestinationsInner)
+	err = json.Unmarshal(data, &varTrackingLinkStatsDestinationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingLinkStatsDestinationsInner(varTrackingLinkStatsDestinationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "weight")
+		delete(additionalProperties, "clicks")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

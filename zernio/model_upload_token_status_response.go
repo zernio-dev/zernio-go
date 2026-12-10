@@ -21,13 +21,16 @@ var _ MappedNullable = &UploadTokenStatusResponse{}
 
 // UploadTokenStatusResponse struct for UploadTokenStatusResponse
 type UploadTokenStatusResponse struct {
-	Token       *string        `json:"token,omitempty"`
-	Status      *string        `json:"status,omitempty"`
-	Files       []UploadedFile `json:"files,omitempty"`
-	CreatedAt   *time.Time     `json:"createdAt,omitempty"`
-	ExpiresAt   *time.Time     `json:"expiresAt,omitempty"`
-	CompletedAt NullableTime   `json:"completedAt,omitempty"`
+	Token                *string        `json:"token,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Files                []UploadedFile `json:"files,omitempty"`
+	CreatedAt            *time.Time     `json:"createdAt,omitempty"`
+	ExpiresAt            *time.Time     `json:"expiresAt,omitempty"`
+	CompletedAt          NullableTime   `json:"completedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadTokenStatusResponse UploadTokenStatusResponse
 
 // NewUploadTokenStatusResponse instantiates a new UploadTokenStatusResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -277,7 +280,38 @@ func (o UploadTokenStatusResponse) ToMap() (map[string]interface{}, error) {
 	if o.CompletedAt.IsSet() {
 		toSerialize["completedAt"] = o.CompletedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadTokenStatusResponse) UnmarshalJSON(data []byte) (err error) {
+	varUploadTokenStatusResponse := _UploadTokenStatusResponse{}
+
+	err = json.Unmarshal(data, &varUploadTokenStatusResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadTokenStatusResponse(varUploadTokenStatusResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "token")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "files")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "completedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadTokenStatusResponse struct {

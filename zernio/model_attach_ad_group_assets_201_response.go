@@ -26,7 +26,10 @@ type AttachAdGroupAssets201Response struct {
 	StructuredSnippetAssetResourceNames []string `json:"structuredSnippetAssetResourceNames,omitempty"`
 	CallAssetResourceNames              []string `json:"callAssetResourceNames,omitempty"`
 	ImageAssetResourceNames             []string `json:"imageAssetResourceNames,omitempty"`
+	AdditionalProperties                map[string]interface{}
 }
+
+type _AttachAdGroupAssets201Response AttachAdGroupAssets201Response
 
 // NewAttachAdGroupAssets201Response instantiates a new AttachAdGroupAssets201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -265,7 +268,38 @@ func (o AttachAdGroupAssets201Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.ImageAssetResourceNames) {
 		toSerialize["imageAssetResourceNames"] = o.ImageAssetResourceNames
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AttachAdGroupAssets201Response) UnmarshalJSON(data []byte) (err error) {
+	varAttachAdGroupAssets201Response := _AttachAdGroupAssets201Response{}
+
+	err = json.Unmarshal(data, &varAttachAdGroupAssets201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AttachAdGroupAssets201Response(varAttachAdGroupAssets201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "sitelinkAssetResourceNames")
+		delete(additionalProperties, "calloutAssetResourceNames")
+		delete(additionalProperties, "structuredSnippetAssetResourceNames")
+		delete(additionalProperties, "callAssetResourceNames")
+		delete(additionalProperties, "imageAssetResourceNames")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAttachAdGroupAssets201Response struct {

@@ -62,8 +62,11 @@ type TikTokPlatformData struct {
 	// Set true to publish the video as an \"Only show in ads\" post: it is kept off the profile and exists to be used as a Spark Ad. Accounts connected through the TikTok for Business app and video posts only, with the same rejections as locationId. Ignored on drafts.
 	IsAdsOnly *bool `json:"isAdsOnly,omitempty"`
 	// Optional long-form caption for photo posts (max 4000 chars). Recommended when content exceeds 90 chars, as photo titles are auto-truncated. Falls back to the post content when omitted.
-	Description *string `json:"description,omitempty"`
+	Description          *string `json:"description,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TikTokPlatformData TikTokPlatformData
 
 // NewTikTokPlatformData instantiates a new TikTokPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -862,7 +865,54 @@ func (o TikTokPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TikTokPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varTikTokPlatformData := _TikTokPlatformData{}
+
+	err = json.Unmarshal(data, &varTikTokPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TikTokPlatformData(varTikTokPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "draft")
+		delete(additionalProperties, "privacyLevel")
+		delete(additionalProperties, "allowComment")
+		delete(additionalProperties, "allowDuet")
+		delete(additionalProperties, "allowStitch")
+		delete(additionalProperties, "commercialContentType")
+		delete(additionalProperties, "brandPartnerPromote")
+		delete(additionalProperties, "isBrandOrganicPost")
+		delete(additionalProperties, "contentPreviewConfirmed")
+		delete(additionalProperties, "expressConsentGiven")
+		delete(additionalProperties, "mediaType")
+		delete(additionalProperties, "videoCoverTimestampMs")
+		delete(additionalProperties, "videoCoverImageUrl")
+		delete(additionalProperties, "photoCoverIndex")
+		delete(additionalProperties, "autoAddMusic")
+		delete(additionalProperties, "musicSoundInfo")
+		delete(additionalProperties, "videoOriginalSoundVolume")
+		delete(additionalProperties, "videoMadeWithAi")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "locationName")
+		delete(additionalProperties, "isAdsOnly")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTikTokPlatformData struct {

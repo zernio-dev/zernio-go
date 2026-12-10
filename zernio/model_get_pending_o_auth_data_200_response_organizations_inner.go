@@ -20,11 +20,14 @@ var _ MappedNullable = &GetPendingOAuthData200ResponseOrganizationsInner{}
 
 // GetPendingOAuthData200ResponseOrganizationsInner struct for GetPendingOAuthData200ResponseOrganizationsInner
 type GetPendingOAuthData200ResponseOrganizationsInner struct {
-	Id         *string `json:"id,omitempty"`
-	Urn        *string `json:"urn,omitempty"`
-	Name       *string `json:"name,omitempty"`
-	VanityName *string `json:"vanityName,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Urn                  *string `json:"urn,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	VanityName           *string `json:"vanityName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPendingOAuthData200ResponseOrganizationsInner GetPendingOAuthData200ResponseOrganizationsInner
 
 // NewGetPendingOAuthData200ResponseOrganizationsInner instantiates a new GetPendingOAuthData200ResponseOrganizationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetPendingOAuthData200ResponseOrganizationsInner) ToMap() (map[string]in
 	if !IsNil(o.VanityName) {
 		toSerialize["vanityName"] = o.VanityName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPendingOAuthData200ResponseOrganizationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPendingOAuthData200ResponseOrganizationsInner := _GetPendingOAuthData200ResponseOrganizationsInner{}
+
+	err = json.Unmarshal(data, &varGetPendingOAuthData200ResponseOrganizationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPendingOAuthData200ResponseOrganizationsInner(varGetPendingOAuthData200ResponseOrganizationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "urn")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "vanityName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPendingOAuthData200ResponseOrganizationsInner struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &CalendarFreeBusy200ResponseDataInnerPeopleInner{}
 
 // CalendarFreeBusy200ResponseDataInnerPeopleInner struct for CalendarFreeBusy200ResponseDataInnerPeopleInner
 type CalendarFreeBusy200ResponseDataInnerPeopleInner struct {
-	Email *string        `json:"email,omitempty"`
-	Busy  []BusyBlock    `json:"busy,omitempty"`
-	Error *FreeBusyError `json:"error,omitempty"`
+	Email                *string        `json:"email,omitempty"`
+	Busy                 []BusyBlock    `json:"busy,omitempty"`
+	Error                *FreeBusyError `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CalendarFreeBusy200ResponseDataInnerPeopleInner CalendarFreeBusy200ResponseDataInnerPeopleInner
 
 // NewCalendarFreeBusy200ResponseDataInnerPeopleInner instantiates a new CalendarFreeBusy200ResponseDataInnerPeopleInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CalendarFreeBusy200ResponseDataInnerPeopleInner) ToMap() (map[string]int
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CalendarFreeBusy200ResponseDataInnerPeopleInner) UnmarshalJSON(data []byte) (err error) {
+	varCalendarFreeBusy200ResponseDataInnerPeopleInner := _CalendarFreeBusy200ResponseDataInnerPeopleInner{}
+
+	err = json.Unmarshal(data, &varCalendarFreeBusy200ResponseDataInnerPeopleInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CalendarFreeBusy200ResponseDataInnerPeopleInner(varCalendarFreeBusy200ResponseDataInnerPeopleInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "busy")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendarFreeBusy200ResponseDataInnerPeopleInner struct {

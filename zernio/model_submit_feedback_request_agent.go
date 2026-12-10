@@ -23,8 +23,11 @@ type SubmitFeedbackRequestAgent struct {
 	// Agent or tool name, e.g. `claude-code`.
 	Name *string `json:"name,omitempty"`
 	// Model powering the agent.
-	Model *string `json:"model,omitempty"`
+	Model                *string `json:"model,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SubmitFeedbackRequestAgent SubmitFeedbackRequestAgent
 
 // NewSubmitFeedbackRequestAgent instantiates a new SubmitFeedbackRequestAgent object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o SubmitFeedbackRequestAgent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Model) {
 		toSerialize["model"] = o.Model
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SubmitFeedbackRequestAgent) UnmarshalJSON(data []byte) (err error) {
+	varSubmitFeedbackRequestAgent := _SubmitFeedbackRequestAgent{}
+
+	err = json.Unmarshal(data, &varSubmitFeedbackRequestAgent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SubmitFeedbackRequestAgent(varSubmitFeedbackRequestAgent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "model")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSubmitFeedbackRequestAgent struct {

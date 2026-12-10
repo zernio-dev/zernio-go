@@ -20,16 +20,19 @@ var _ MappedNullable = &AnalyticsDashboardPostMetrics{}
 
 // AnalyticsDashboardPostMetrics Lifetime metrics of the post on this platform.
 type AnalyticsDashboardPostMetrics struct {
-	Impressions    *int32   `json:"impressions,omitempty"`
-	Reach          *int32   `json:"reach,omitempty"`
-	Likes          *int32   `json:"likes,omitempty"`
-	Comments       *int32   `json:"comments,omitempty"`
-	Shares         *int32   `json:"shares,omitempty"`
-	Saves          *int32   `json:"saves,omitempty"`
-	Clicks         *int32   `json:"clicks,omitempty"`
-	Views          *int32   `json:"views,omitempty"`
-	EngagementRate *float32 `json:"engagementRate,omitempty"`
+	Impressions          *int32   `json:"impressions,omitempty"`
+	Reach                *int32   `json:"reach,omitempty"`
+	Likes                *int32   `json:"likes,omitempty"`
+	Comments             *int32   `json:"comments,omitempty"`
+	Shares               *int32   `json:"shares,omitempty"`
+	Saves                *int32   `json:"saves,omitempty"`
+	Clicks               *int32   `json:"clicks,omitempty"`
+	Views                *int32   `json:"views,omitempty"`
+	EngagementRate       *float32 `json:"engagementRate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsDashboardPostMetrics AnalyticsDashboardPostMetrics
 
 // NewAnalyticsDashboardPostMetrics instantiates a new AnalyticsDashboardPostMetrics object
 // This constructor will assign default values to properties that have it defined,
@@ -373,7 +376,41 @@ func (o AnalyticsDashboardPostMetrics) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EngagementRate) {
 		toSerialize["engagementRate"] = o.EngagementRate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsDashboardPostMetrics) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsDashboardPostMetrics := _AnalyticsDashboardPostMetrics{}
+
+	err = json.Unmarshal(data, &varAnalyticsDashboardPostMetrics)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsDashboardPostMetrics(varAnalyticsDashboardPostMetrics)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "engagementRate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsDashboardPostMetrics struct {

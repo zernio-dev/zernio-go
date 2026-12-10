@@ -20,9 +20,12 @@ var _ MappedNullable = &CallRecordCallErrorsInner{}
 
 // CallRecordCallErrorsInner struct for CallRecordCallErrorsInner
 type CallRecordCallErrorsInner struct {
-	Code    *int32  `json:"code,omitempty"`
-	Message *string `json:"message,omitempty"`
+	Code                 *int32  `json:"code,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CallRecordCallErrorsInner CallRecordCallErrorsInner
 
 // NewCallRecordCallErrorsInner instantiates a new CallRecordCallErrorsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CallRecordCallErrorsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CallRecordCallErrorsInner) UnmarshalJSON(data []byte) (err error) {
+	varCallRecordCallErrorsInner := _CallRecordCallErrorsInner{}
+
+	err = json.Unmarshal(data, &varCallRecordCallErrorsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CallRecordCallErrorsInner(varCallRecordCallErrorsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCallRecordCallErrorsInner struct {

@@ -21,9 +21,12 @@ var _ MappedNullable = &BusinessAgentConnectorConnectionStatus{}
 // BusinessAgentConnectorConnectionStatus struct for BusinessAgentConnectorConnectionStatus
 type BusinessAgentConnectorConnectionStatus struct {
 	// ACTIVE, PENDING_OAUTH, EXPIRED or ERROR.
-	Status       *string `json:"status,omitempty"`
-	ErrorMessage *string `json:"error_message,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	ErrorMessage         *string `json:"error_message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BusinessAgentConnectorConnectionStatus BusinessAgentConnectorConnectionStatus
 
 // NewBusinessAgentConnectorConnectionStatus instantiates a new BusinessAgentConnectorConnectionStatus object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o BusinessAgentConnectorConnectionStatus) ToMap() (map[string]interface{},
 	if !IsNil(o.ErrorMessage) {
 		toSerialize["error_message"] = o.ErrorMessage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BusinessAgentConnectorConnectionStatus) UnmarshalJSON(data []byte) (err error) {
+	varBusinessAgentConnectorConnectionStatus := _BusinessAgentConnectorConnectionStatus{}
+
+	err = json.Unmarshal(data, &varBusinessAgentConnectorConnectionStatus)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BusinessAgentConnectorConnectionStatus(varBusinessAgentConnectorConnectionStatus)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "error_message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBusinessAgentConnectorConnectionStatus struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WhatsAppMessagePricing struct {
 	// Pricing category as Meta sends it, for example `marketing`, `marketing_lite`, `utility`, `authentication`, `authentication-international`, `service`, `referral_conversion`.
 	Category NullableString `json:"category"`
 	// `regular` (billable), `free_customer_service` or `free_entry_point`.
-	Type NullableString `json:"type"`
+	Type                 NullableString `json:"type"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppMessagePricing WhatsAppMessagePricing
@@ -173,6 +173,11 @@ func (o WhatsAppMessagePricing) ToMap() (map[string]interface{}, error) {
 	toSerialize["pricingModel"] = o.PricingModel.Get()
 	toSerialize["category"] = o.Category.Get()
 	toSerialize["type"] = o.Type.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -203,15 +208,23 @@ func (o *WhatsAppMessagePricing) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppMessagePricing := _WhatsAppMessagePricing{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppMessagePricing)
+	err = json.Unmarshal(data, &varWhatsAppMessagePricing)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppMessagePricing(varWhatsAppMessagePricing)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "billable")
+		delete(additionalProperties, "pricingModel")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "type")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

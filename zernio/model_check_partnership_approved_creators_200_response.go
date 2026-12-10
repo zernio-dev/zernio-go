@@ -20,8 +20,11 @@ var _ MappedNullable = &CheckPartnershipApprovedCreators200Response{}
 
 // CheckPartnershipApprovedCreators200Response struct for CheckPartnershipApprovedCreators200Response
 type CheckPartnershipApprovedCreators200Response struct {
-	Creators []CheckPartnershipApprovedCreators200ResponseCreatorsInner `json:"creators,omitempty"`
+	Creators             []CheckPartnershipApprovedCreators200ResponseCreatorsInner `json:"creators,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPartnershipApprovedCreators200Response CheckPartnershipApprovedCreators200Response
 
 // NewCheckPartnershipApprovedCreators200Response instantiates a new CheckPartnershipApprovedCreators200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CheckPartnershipApprovedCreators200Response) ToMap() (map[string]interfa
 	if !IsNil(o.Creators) {
 		toSerialize["creators"] = o.Creators
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPartnershipApprovedCreators200Response) UnmarshalJSON(data []byte) (err error) {
+	varCheckPartnershipApprovedCreators200Response := _CheckPartnershipApprovedCreators200Response{}
+
+	err = json.Unmarshal(data, &varCheckPartnershipApprovedCreators200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPartnershipApprovedCreators200Response(varCheckPartnershipApprovedCreators200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "creators")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPartnershipApprovedCreators200Response struct {

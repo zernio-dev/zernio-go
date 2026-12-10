@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -55,7 +54,8 @@ type CreateAdSetRequest struct {
 	// Reddit only. Defaults to LOWEST_COST_WITHOUT_CAP. Not accepted under campaign budget optimization.
 	BidStrategy *string `json:"bidStrategy,omitempty"`
 	// Reddit only. Bid cap in currency units, sent with bidStrategy.
-	BidAmount *float32 `json:"bidAmount,omitempty"`
+	BidAmount            *float32 `json:"bidAmount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdSetRequest CreateAdSetRequest
@@ -688,6 +688,11 @@ func (o CreateAdSetRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BidAmount) {
 		toSerialize["bidAmount"] = o.BidAmount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -718,15 +723,37 @@ func (o *CreateAdSetRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdSetRequest := _CreateAdSetRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdSetRequest)
+	err = json.Unmarshal(data, &varCreateAdSetRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdSetRequest(varCreateAdSetRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "maxCpc")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "promotedObject")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

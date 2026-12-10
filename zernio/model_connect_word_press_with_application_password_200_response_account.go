@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type ConnectWordPressWithApplicationPassword200ResponseAccount struct {
 	// Hostname of the connected WordPress site.
 	Username string `json:"username"`
 	// WordPress site title.
-	DisplayName string `json:"displayName"`
-	ProfileId   string `json:"profileId"`
+	DisplayName          string `json:"displayName"`
+	ProfileId            string `json:"profileId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectWordPressWithApplicationPassword200ResponseAccount ConnectWordPressWithApplicationPassword200ResponseAccount
@@ -190,6 +190,11 @@ func (o ConnectWordPressWithApplicationPassword200ResponseAccount) ToMap() (map[
 	toSerialize["username"] = o.Username
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["profileId"] = o.ProfileId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -221,15 +226,24 @@ func (o *ConnectWordPressWithApplicationPassword200ResponseAccount) UnmarshalJSO
 
 	varConnectWordPressWithApplicationPassword200ResponseAccount := _ConnectWordPressWithApplicationPassword200ResponseAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectWordPressWithApplicationPassword200ResponseAccount)
+	err = json.Unmarshal(data, &varConnectWordPressWithApplicationPassword200ResponseAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectWordPressWithApplicationPassword200ResponseAccount(varConnectWordPressWithApplicationPassword200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profileId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

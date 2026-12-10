@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &UpdateCampaignTargetingRequest{}
 // UpdateCampaignTargetingRequest struct for UpdateCampaignTargetingRequest
 type UpdateCampaignTargetingRequest struct {
 	// Send true to stage this change instead of applying it. Nothing is written to the ad network; the response is `202` with the staged change and its diff. Apply it with POST /v1/ads/changes/{changeId}/confirm. Cannot be combined with `validateOnly` or `dryRun`.
-	Stage     *bool                                   `json:"stage,omitempty"`
-	Platform  string                                  `json:"platform"`
-	Targeting UpdateCampaignTargetingRequestTargeting `json:"targeting"`
+	Stage                *bool                                   `json:"stage,omitempty"`
+	Platform             string                                  `json:"platform"`
+	Targeting            UpdateCampaignTargetingRequestTargeting `json:"targeting"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCampaignTargetingRequest UpdateCampaignTargetingRequest
@@ -144,6 +144,11 @@ func (o UpdateCampaignTargetingRequest) ToMap() (map[string]interface{}, error) 
 	}
 	toSerialize["platform"] = o.Platform
 	toSerialize["targeting"] = o.Targeting
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *UpdateCampaignTargetingRequest) UnmarshalJSON(data []byte) (err error) 
 
 	varUpdateCampaignTargetingRequest := _UpdateCampaignTargetingRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCampaignTargetingRequest)
+	err = json.Unmarshal(data, &varUpdateCampaignTargetingRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCampaignTargetingRequest(varUpdateCampaignTargetingRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "targeting")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

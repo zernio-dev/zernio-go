@@ -29,10 +29,13 @@ type OnVerificationFailedRequest struct {
 	Id    *string `json:"id,omitempty"`
 	Event *string `json:"event,omitempty"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp    *time.Time                                 `json:"timestamp,omitempty"`
-	Verification *OnVerificationApprovedRequestVerification `json:"verification,omitempty"`
-	Reason       *string                                    `json:"reason,omitempty"`
+	Timestamp            *time.Time                                 `json:"timestamp,omitempty"`
+	Verification         *OnVerificationApprovedRequestVerification `json:"verification,omitempty"`
+	Reason               *string                                    `json:"reason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OnVerificationFailedRequest OnVerificationFailedRequest
 
 // NewOnVerificationFailedRequest instantiates a new OnVerificationFailedRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -306,7 +309,39 @@ func (o OnVerificationFailedRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OnVerificationFailedRequest) UnmarshalJSON(data []byte) (err error) {
+	varOnVerificationFailedRequest := _OnVerificationFailedRequest{}
+
+	err = json.Unmarshal(data, &varOnVerificationFailedRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OnVerificationFailedRequest(varOnVerificationFailedRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "verification")
+		delete(additionalProperties, "reason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOnVerificationFailedRequest struct {

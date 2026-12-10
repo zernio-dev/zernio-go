@@ -31,8 +31,11 @@ type BulkDeletePostsRequestFilters struct {
 	// Scheduled on or before this date (`YYYY-MM-DD` or ISO 8601).
 	DateTo *string `json:"dateTo,omitempty"`
 	// IANA timezone for `dateFrom` and `dateTo`.
-	Timezone *string `json:"timezone,omitempty"`
+	Timezone             *string `json:"timezone,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BulkDeletePostsRequestFilters BulkDeletePostsRequestFilters
 
 // NewBulkDeletePostsRequestFilters instantiates a new BulkDeletePostsRequestFilters object
 // This constructor will assign default values to properties that have it defined,
@@ -306,7 +309,39 @@ func (o BulkDeletePostsRequestFilters) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Timezone) {
 		toSerialize["timezone"] = o.Timezone
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BulkDeletePostsRequestFilters) UnmarshalJSON(data []byte) (err error) {
+	varBulkDeletePostsRequestFilters := _BulkDeletePostsRequestFilters{}
+
+	err = json.Unmarshal(data, &varBulkDeletePostsRequestFilters)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BulkDeletePostsRequestFilters(varBulkDeletePostsRequestFilters)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "dateFrom")
+		delete(additionalProperties, "dateTo")
+		delete(additionalProperties, "timezone")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBulkDeletePostsRequestFilters struct {

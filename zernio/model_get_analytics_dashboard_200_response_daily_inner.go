@@ -27,8 +27,11 @@ type GetAnalyticsDashboard200ResponseDailyInner struct {
 	Engagement *int32 `json:"engagement,omitempty"`
 	Views      *int32 `json:"views,omitempty"`
 	// Net follower change against the previous snapshot. Can be negative.
-	FollowersGained *int32 `json:"followersGained,omitempty"`
+	FollowersGained      *int32 `json:"followersGained,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAnalyticsDashboard200ResponseDailyInner GetAnalyticsDashboard200ResponseDailyInner
 
 // NewGetAnalyticsDashboard200ResponseDailyInner instantiates a new GetAnalyticsDashboard200ResponseDailyInner object
 // This constructor will assign default values to properties that have it defined,
@@ -267,7 +270,38 @@ func (o GetAnalyticsDashboard200ResponseDailyInner) ToMap() (map[string]interfac
 	if !IsNil(o.FollowersGained) {
 		toSerialize["followersGained"] = o.FollowersGained
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAnalyticsDashboard200ResponseDailyInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAnalyticsDashboard200ResponseDailyInner := _GetAnalyticsDashboard200ResponseDailyInner{}
+
+	err = json.Unmarshal(data, &varGetAnalyticsDashboard200ResponseDailyInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAnalyticsDashboard200ResponseDailyInner(varGetAnalyticsDashboard200ResponseDailyInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "engagement")
+		delete(additionalProperties, "views")
+		delete(additionalProperties, "followersGained")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAnalyticsDashboard200ResponseDailyInner struct {

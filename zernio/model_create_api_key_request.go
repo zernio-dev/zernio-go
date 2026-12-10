@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,6 +32,7 @@ type CreateApiKeyRequest struct {
 	Permission *string `json:"permission,omitempty"`
 	// Resource groups to DISABLE on this key (opt-out denylist). Omit for a legacy full-access key.  A key with any group disabled:  - mints with the zrk_ prefix; - gets 403 with code=insufficient_permissions and required_group on operations in disabled groups (each operation's group is published as x-resource-group); - can never manage API keys, invites, or member identity.  With 'messages' disabled, the key cannot read or send direct messages through any API surface, and cannot create or edit a webhook subscription broader than itself. Existing subscriptions are governed by their own `disabledResourceGroups`, not this key's.  OAuth connector tokens resolve against the same registry, but their groups are not settable yet.
 	DisabledResourceGroups []string `json:"disabledResourceGroups,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _CreateApiKeyRequest CreateApiKeyRequest
@@ -273,6 +273,11 @@ func (o CreateApiKeyRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisabledResourceGroups) {
 		toSerialize["disabledResourceGroups"] = o.DisabledResourceGroups
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -300,15 +305,25 @@ func (o *CreateApiKeyRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateApiKeyRequest := _CreateApiKeyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateApiKeyRequest)
+	err = json.Unmarshal(data, &varCreateApiKeyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateApiKeyRequest(varCreateApiKeyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "expiresIn")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "permission")
+		delete(additionalProperties, "disabledResourceGroups")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

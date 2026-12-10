@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type BoostPostRequestSparkPostsInner struct {
 	// TikTok post (item) id.
 	PlatformPostId string `json:"platformPostId"`
 	// That post's Spark code.
-	SparkAuthCode string `json:"sparkAuthCode"`
+	SparkAuthCode        string `json:"sparkAuthCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BoostPostRequestSparkPostsInner BoostPostRequestSparkPostsInner
@@ -109,6 +109,11 @@ func (o BoostPostRequestSparkPostsInner) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["platformPostId"] = o.PlatformPostId
 	toSerialize["sparkAuthCode"] = o.SparkAuthCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *BoostPostRequestSparkPostsInner) UnmarshalJSON(data []byte) (err error)
 
 	varBoostPostRequestSparkPostsInner := _BoostPostRequestSparkPostsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequestSparkPostsInner)
+	err = json.Unmarshal(data, &varBoostPostRequestSparkPostsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequestSparkPostsInner(varBoostPostRequestSparkPostsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "sparkAuthCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

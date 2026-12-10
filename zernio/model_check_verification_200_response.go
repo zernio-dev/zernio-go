@@ -37,9 +37,12 @@ type CheckVerification200Response struct {
 	DeliveryErrorCode *int32     `json:"deliveryErrorCode,omitempty"`
 	CreatedAt         *time.Time `json:"createdAt,omitempty"`
 	// Present on create responses: true when an active verification was resent instead of created.
-	Resend *bool `json:"resend,omitempty"`
-	Valid  *bool `json:"valid,omitempty"`
+	Resend               *bool `json:"resend,omitempty"`
+	Valid                *bool `json:"valid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckVerification200Response CheckVerification200Response
 
 // NewCheckVerification200Response instantiates a new CheckVerification200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -569,7 +572,46 @@ func (o CheckVerification200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Valid) {
 		toSerialize["valid"] = o.Valid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckVerification200Response) UnmarshalJSON(data []byte) (err error) {
+	varCheckVerification200Response := _CheckVerification200Response{}
+
+	err = json.Unmarshal(data, &varCheckVerification200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckVerification200Response(varCheckVerification200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "channel")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "expiresAt")
+		delete(additionalProperties, "attempts")
+		delete(additionalProperties, "maxAttempts")
+		delete(additionalProperties, "sendCount")
+		delete(additionalProperties, "lastSentAt")
+		delete(additionalProperties, "deliveryStatus")
+		delete(additionalProperties, "deliveryErrorCode")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "resend")
+		delete(additionalProperties, "valid")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckVerification200Response struct {

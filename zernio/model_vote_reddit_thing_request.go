@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type VoteRedditThingRequest struct {
 	// Reddit fullname of the target. Prefix \"t3_\" for a post and \"t1_\" for a comment. A bare id with no prefix is treated as a post (\"t3_\").
 	ThingId string `json:"thingId"`
 	// 1 to upvote, -1 to downvote, 0 to clear an existing vote
-	Direction int32 `json:"direction"`
+	Direction            int32 `json:"direction"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _VoteRedditThingRequest VoteRedditThingRequest
@@ -109,6 +109,11 @@ func (o VoteRedditThingRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["thingId"] = o.ThingId
 	toSerialize["direction"] = o.Direction
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *VoteRedditThingRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varVoteRedditThingRequest := _VoteRedditThingRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varVoteRedditThingRequest)
+	err = json.Unmarshal(data, &varVoteRedditThingRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = VoteRedditThingRequest(varVoteRedditThingRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "thingId")
+		delete(additionalProperties, "direction")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

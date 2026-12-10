@@ -20,9 +20,12 @@ var _ MappedNullable = &EmailLabelColor{}
 
 // EmailLabelColor struct for EmailLabelColor
 type EmailLabelColor struct {
-	BackgroundColor *string `json:"backgroundColor,omitempty"`
-	TextColor       *string `json:"textColor,omitempty"`
+	BackgroundColor      *string `json:"backgroundColor,omitempty"`
+	TextColor            *string `json:"textColor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailLabelColor EmailLabelColor
 
 // NewEmailLabelColor instantiates a new EmailLabelColor object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o EmailLabelColor) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TextColor) {
 		toSerialize["textColor"] = o.TextColor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailLabelColor) UnmarshalJSON(data []byte) (err error) {
+	varEmailLabelColor := _EmailLabelColor{}
+
+	err = json.Unmarshal(data, &varEmailLabelColor)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailLabelColor(varEmailLabelColor)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backgroundColor")
+		delete(additionalProperties, "textColor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailLabelColor struct {

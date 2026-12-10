@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UpdateImessageGroupRequest struct {
 	AccountId string  `json:"accountId"`
 	Name      *string `json:"name,omitempty"`
 	// Public HTTPS image URL; empty string removes the photo
-	PhotoUrl *string `json:"photoUrl,omitempty"`
+	PhotoUrl             *string `json:"photoUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateImessageGroupRequest UpdateImessageGroupRequest
@@ -153,6 +153,11 @@ func (o UpdateImessageGroupRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PhotoUrl) {
 		toSerialize["photoUrl"] = o.PhotoUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *UpdateImessageGroupRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateImessageGroupRequest := _UpdateImessageGroupRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateImessageGroupRequest)
+	err = json.Unmarshal(data, &varUpdateImessageGroupRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateImessageGroupRequest(varUpdateImessageGroupRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "photoUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

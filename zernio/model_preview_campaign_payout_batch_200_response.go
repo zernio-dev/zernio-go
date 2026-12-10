@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -35,7 +34,8 @@ type PreviewCampaignPayoutBatch200Response struct {
 	// For example \"VAT 21%\". Null when there is no tax.
 	TaxLabel NullableString `json:"taxLabel"`
 	// The fee is reverse charged: you account for the VAT.
-	ReverseCharge bool `json:"reverseCharge"`
+	ReverseCharge        bool `json:"reverseCharge"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PreviewCampaignPayoutBatch200Response PreviewCampaignPayoutBatch200Response
@@ -251,6 +251,11 @@ func (o PreviewCampaignPayoutBatch200Response) ToMap() (map[string]interface{}, 
 	toSerialize["totalCents"] = o.TotalCents
 	toSerialize["taxLabel"] = o.TaxLabel.Get()
 	toSerialize["reverseCharge"] = o.ReverseCharge
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -284,15 +289,26 @@ func (o *PreviewCampaignPayoutBatch200Response) UnmarshalJSON(data []byte) (err 
 
 	varPreviewCampaignPayoutBatch200Response := _PreviewCampaignPayoutBatch200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPreviewCampaignPayoutBatch200Response)
+	err = json.Unmarshal(data, &varPreviewCampaignPayoutBatch200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PreviewCampaignPayoutBatch200Response(varPreviewCampaignPayoutBatch200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "payoutCount")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "taxCents")
+		delete(additionalProperties, "totalCents")
+		delete(additionalProperties, "taxLabel")
+		delete(additionalProperties, "reverseCharge")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

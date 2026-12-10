@@ -20,9 +20,12 @@ var _ MappedNullable = &SendInboxMessage200ResponseDataAttachmentsInner{}
 
 // SendInboxMessage200ResponseDataAttachmentsInner struct for SendInboxMessage200ResponseDataAttachmentsInner
 type SendInboxMessage200ResponseDataAttachmentsInner struct {
-	Type *string `json:"type,omitempty"`
-	Url  *string `json:"url,omitempty"`
+	Type                 *string `json:"type,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage200ResponseDataAttachmentsInner SendInboxMessage200ResponseDataAttachmentsInner
 
 // NewSendInboxMessage200ResponseDataAttachmentsInner instantiates a new SendInboxMessage200ResponseDataAttachmentsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o SendInboxMessage200ResponseDataAttachmentsInner) ToMap() (map[string]int
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage200ResponseDataAttachmentsInner) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage200ResponseDataAttachmentsInner := _SendInboxMessage200ResponseDataAttachmentsInner{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage200ResponseDataAttachmentsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage200ResponseDataAttachmentsInner(varSendInboxMessage200ResponseDataAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage200ResponseDataAttachmentsInner struct {

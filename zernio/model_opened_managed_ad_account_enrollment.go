@@ -25,8 +25,11 @@ type OpenedManagedAdAccountEnrollment struct {
 	// The application's status, null before applying.
 	Status NullableString `json:"status,omitempty"`
 	// Where to apply: `POST /v1/ads/managed/enrollment`.
-	Apply *string `json:"apply,omitempty"`
+	Apply                *string `json:"apply,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OpenedManagedAdAccountEnrollment OpenedManagedAdAccountEnrollment
 
 // NewOpenedManagedAdAccountEnrollment instantiates a new OpenedManagedAdAccountEnrollment object
 // This constructor will assign default values to properties that have it defined,
@@ -182,7 +185,35 @@ func (o OpenedManagedAdAccountEnrollment) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Apply) {
 		toSerialize["apply"] = o.Apply
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OpenedManagedAdAccountEnrollment) UnmarshalJSON(data []byte) (err error) {
+	varOpenedManagedAdAccountEnrollment := _OpenedManagedAdAccountEnrollment{}
+
+	err = json.Unmarshal(data, &varOpenedManagedAdAccountEnrollment)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OpenedManagedAdAccountEnrollment(varOpenedManagedAdAccountEnrollment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "apply")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOpenedManagedAdAccountEnrollment struct {

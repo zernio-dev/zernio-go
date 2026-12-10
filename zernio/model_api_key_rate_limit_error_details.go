@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type ApiKeyRateLimitErrorDetails struct {
 	// The route limit that was reached, when it is tighter than the key limit.
 	Scope *string `json:"scope,omitempty"`
 	// That route limit's window, for example `1 m`.
-	Window *string `json:"window,omitempty"`
+	Window               *string `json:"window,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiKeyRateLimitErrorDetails ApiKeyRateLimitErrorDetails
@@ -211,6 +211,11 @@ func (o ApiKeyRateLimitErrorDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Window) {
 		toSerialize["window"] = o.Window
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -240,15 +245,24 @@ func (o *ApiKeyRateLimitErrorDetails) UnmarshalJSON(data []byte) (err error) {
 
 	varApiKeyRateLimitErrorDetails := _ApiKeyRateLimitErrorDetails{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varApiKeyRateLimitErrorDetails)
+	err = json.Unmarshal(data, &varApiKeyRateLimitErrorDetails)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ApiKeyRateLimitErrorDetails(varApiKeyRateLimitErrorDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currentCount")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "retryAfterSeconds")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "window")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

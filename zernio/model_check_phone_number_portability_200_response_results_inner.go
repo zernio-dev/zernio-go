@@ -39,8 +39,11 @@ type CheckPhoneNumberPortability200ResponseResultsInner struct {
 	// Keyless calls and claimLinks=true only, on portable results. Resolve it with GET /v1/phone-numbers/port-in/claims/{claimId}. Expires after 7 days.
 	ClaimId *string `json:"claimId,omitempty"`
 	// Keyless calls and claimLinks=true only, on portable results. A signup link that lands on the dashboard's port form with this number filled in.
-	ClaimUrl *string `json:"claimUrl,omitempty"`
+	ClaimUrl             *string `json:"claimUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CheckPhoneNumberPortability200ResponseResultsInner CheckPhoneNumberPortability200ResponseResultsInner
 
 // NewCheckPhoneNumberPortability200ResponseResultsInner instantiates a new CheckPhoneNumberPortability200ResponseResultsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -520,7 +523,43 @@ func (o CheckPhoneNumberPortability200ResponseResultsInner) ToMap() (map[string]
 	if !IsNil(o.ClaimUrl) {
 		toSerialize["claimUrl"] = o.ClaimUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CheckPhoneNumberPortability200ResponseResultsInner) UnmarshalJSON(data []byte) (err error) {
+	varCheckPhoneNumberPortability200ResponseResultsInner := _CheckPhoneNumberPortability200ResponseResultsInner{}
+
+	err = json.Unmarshal(data, &varCheckPhoneNumberPortability200ResponseResultsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CheckPhoneNumberPortability200ResponseResultsInner(varCheckPhoneNumberPortability200ResponseResultsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "portable")
+		delete(additionalProperties, "fastPortable")
+		delete(additionalProperties, "messagingCapable")
+		delete(additionalProperties, "lineType")
+		delete(additionalProperties, "carrierName")
+		delete(additionalProperties, "countryCode")
+		delete(additionalProperties, "phoneNumberType")
+		delete(additionalProperties, "notPortableReason")
+		delete(additionalProperties, "claimId")
+		delete(additionalProperties, "claimUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCheckPhoneNumberPortability200ResponseResultsInner struct {

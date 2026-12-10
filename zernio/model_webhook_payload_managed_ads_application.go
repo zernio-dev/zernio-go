@@ -21,11 +21,14 @@ var _ MappedNullable = &WebhookPayloadManagedAdsApplication{}
 
 // WebhookPayloadManagedAdsApplication managed_ads.application.* only.
 type WebhookPayloadManagedAdsApplication struct {
-	Status    *string      `json:"status,omitempty"`
-	LegalName *string      `json:"legalName,omitempty"`
-	Needs     []string     `json:"needs,omitempty"`
-	DecidedAt NullableTime `json:"decidedAt,omitempty"`
+	Status               *string      `json:"status,omitempty"`
+	LegalName            *string      `json:"legalName,omitempty"`
+	Needs                []string     `json:"needs,omitempty"`
+	DecidedAt            NullableTime `json:"decidedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadManagedAdsApplication WebhookPayloadManagedAdsApplication
 
 // NewWebhookPayloadManagedAdsApplication instantiates a new WebhookPayloadManagedAdsApplication object
 // This constructor will assign default values to properties that have it defined,
@@ -206,7 +209,36 @@ func (o WebhookPayloadManagedAdsApplication) ToMap() (map[string]interface{}, er
 	if o.DecidedAt.IsSet() {
 		toSerialize["decidedAt"] = o.DecidedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadManagedAdsApplication) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadManagedAdsApplication := _WebhookPayloadManagedAdsApplication{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAdsApplication)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadManagedAdsApplication(varWebhookPayloadManagedAdsApplication)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "legalName")
+		delete(additionalProperties, "needs")
+		delete(additionalProperties, "decidedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadManagedAdsApplication struct {

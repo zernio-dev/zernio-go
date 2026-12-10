@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateGoogleOrgConnection201Response{}
 
 // CreateGoogleOrgConnection201Response struct for CreateGoogleOrgConnection201Response
 type CreateGoogleOrgConnection201Response struct {
-	Data *OrgConnection `json:"data,omitempty"`
+	Data                 *OrgConnection `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateGoogleOrgConnection201Response CreateGoogleOrgConnection201Response
 
 // NewCreateGoogleOrgConnection201Response instantiates a new CreateGoogleOrgConnection201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateGoogleOrgConnection201Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateGoogleOrgConnection201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateGoogleOrgConnection201Response := _CreateGoogleOrgConnection201Response{}
+
+	err = json.Unmarshal(data, &varCreateGoogleOrgConnection201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateGoogleOrgConnection201Response(varCreateGoogleOrgConnection201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateGoogleOrgConnection201Response struct {

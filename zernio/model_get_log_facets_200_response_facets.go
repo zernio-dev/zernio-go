@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -45,7 +44,8 @@ type GetLogFacets200ResponseFacets struct {
 	// Most frequent API keys by request count (API key ID to count)
 	ApiKey map[string]int32 `json:"apiKey"`
 	// Distinct API keys in the window
-	ApiKeyTotal int32 `json:"apiKeyTotal"`
+	ApiKeyTotal          int32 `json:"apiKeyTotal"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetLogFacets200ResponseFacets GetLogFacets200ResponseFacets
@@ -389,6 +389,11 @@ func (o GetLogFacets200ResponseFacets) ToMap() (map[string]interface{}, error) {
 	toSerialize["statusCode"] = o.StatusCode
 	toSerialize["apiKey"] = o.ApiKey
 	toSerialize["apiKeyTotal"] = o.ApiKeyTotal
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -427,15 +432,31 @@ func (o *GetLogFacets200ResponseFacets) UnmarshalJSON(data []byte) (err error) {
 
 	varGetLogFacets200ResponseFacets := _GetLogFacets200ResponseFacets{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetLogFacets200ResponseFacets)
+	err = json.Unmarshal(data, &varGetLogFacets200ResponseFacets)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetLogFacets200ResponseFacets(varGetLogFacets200ResponseFacets)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "route")
+		delete(additionalProperties, "routeTotal")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "accountTotal")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "errorTotal")
+		delete(additionalProperties, "statusCode")
+		delete(additionalProperties, "apiKey")
+		delete(additionalProperties, "apiKeyTotal")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,15 +21,18 @@ var _ MappedNullable = &GetLinkedInPostReactions200Response{}
 
 // GetLinkedInPostReactions200Response struct for GetLinkedInPostReactions200Response
 type GetLinkedInPostReactions200Response struct {
-	AccountId   *string                                             `json:"accountId,omitempty"`
-	Platform    *string                                             `json:"platform,omitempty"`
-	AccountType *string                                             `json:"accountType,omitempty"`
-	Username    *string                                             `json:"username,omitempty"`
-	PostUrn     *string                                             `json:"postUrn,omitempty"`
-	Reactions   []GetLinkedInPostReactions200ResponseReactionsInner `json:"reactions,omitempty"`
-	Pagination  *GetLinkedInPostReactions200ResponsePagination      `json:"pagination,omitempty"`
-	LastUpdated *time.Time                                          `json:"lastUpdated,omitempty"`
+	AccountId            *string                                             `json:"accountId,omitempty"`
+	Platform             *string                                             `json:"platform,omitempty"`
+	AccountType          *string                                             `json:"accountType,omitempty"`
+	Username             *string                                             `json:"username,omitempty"`
+	PostUrn              *string                                             `json:"postUrn,omitempty"`
+	Reactions            []GetLinkedInPostReactions200ResponseReactionsInner `json:"reactions,omitempty"`
+	Pagination           *GetLinkedInPostReactions200ResponsePagination      `json:"pagination,omitempty"`
+	LastUpdated          *time.Time                                          `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostReactions200Response GetLinkedInPostReactions200Response
 
 // NewGetLinkedInPostReactions200Response instantiates a new GetLinkedInPostReactions200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -338,7 +341,40 @@ func (o GetLinkedInPostReactions200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostReactions200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostReactions200Response := _GetLinkedInPostReactions200Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostReactions200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostReactions200Response(varGetLinkedInPostReactions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountType")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "postUrn")
+		delete(additionalProperties, "reactions")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostReactions200Response struct {

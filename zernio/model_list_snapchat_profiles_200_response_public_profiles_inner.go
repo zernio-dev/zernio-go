@@ -29,8 +29,11 @@ type ListSnapchatProfiles200ResponsePublicProfilesInner struct {
 	// Profile image URL
 	ProfileImageUrl *string `json:"profile_image_url,omitempty"`
 	// Number of subscribers
-	SubscriberCount *int32 `json:"subscriber_count,omitempty"`
+	SubscriberCount      *int32 `json:"subscriber_count,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSnapchatProfiles200ResponsePublicProfilesInner ListSnapchatProfiles200ResponsePublicProfilesInner
 
 // NewListSnapchatProfiles200ResponsePublicProfilesInner instantiates a new ListSnapchatProfiles200ResponsePublicProfilesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o ListSnapchatProfiles200ResponsePublicProfilesInner) ToMap() (map[string]
 	if !IsNil(o.SubscriberCount) {
 		toSerialize["subscriber_count"] = o.SubscriberCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSnapchatProfiles200ResponsePublicProfilesInner) UnmarshalJSON(data []byte) (err error) {
+	varListSnapchatProfiles200ResponsePublicProfilesInner := _ListSnapchatProfiles200ResponsePublicProfilesInner{}
+
+	err = json.Unmarshal(data, &varListSnapchatProfiles200ResponsePublicProfilesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSnapchatProfiles200ResponsePublicProfilesInner(varListSnapchatProfiles200ResponsePublicProfilesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "display_name")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profile_image_url")
+		delete(additionalProperties, "subscriber_count")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSnapchatProfiles200ResponsePublicProfilesInner struct {

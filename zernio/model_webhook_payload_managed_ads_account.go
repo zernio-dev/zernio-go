@@ -22,9 +22,12 @@ var _ MappedNullable = &WebhookPayloadManagedAdsAccount{}
 type WebhookPayloadManagedAdsAccount struct {
 	Name *string `json:"name,omitempty"`
 	// The ad account's status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`.
-	Status   *string `json:"status,omitempty"`
-	Currency *string `json:"currency,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Currency             *string `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadManagedAdsAccount WebhookPayloadManagedAdsAccount
 
 // NewWebhookPayloadManagedAdsAccount instantiates a new WebhookPayloadManagedAdsAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o WebhookPayloadManagedAdsAccount) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadManagedAdsAccount) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadManagedAdsAccount := _WebhookPayloadManagedAdsAccount{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadManagedAdsAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadManagedAdsAccount(varWebhookPayloadManagedAdsAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadManagedAdsAccount struct {

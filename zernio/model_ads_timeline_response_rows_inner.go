@@ -52,8 +52,11 @@ type AdsTimelineResponseRowsInner struct {
 	// Sum of purchase-type action values on this day, native currency.
 	PurchaseValue *float32 `json:"purchaseValue,omitempty"`
 	// Derived purchaseValue / spend.
-	Roas *float32 `json:"roas,omitempty"`
+	Roas                 *float32 `json:"roas,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdsTimelineResponseRowsInner AdsTimelineResponseRowsInner
 
 // NewAdsTimelineResponseRowsInner instantiates a new AdsTimelineResponseRowsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -769,7 +772,51 @@ func (o AdsTimelineResponseRowsInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Roas) {
 		toSerialize["roas"] = o.Roas
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdsTimelineResponseRowsInner) UnmarshalJSON(data []byte) (err error) {
+	varAdsTimelineResponseRowsInner := _AdsTimelineResponseRowsInner{}
+
+	err = json.Unmarshal(data, &varAdsTimelineResponseRowsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdsTimelineResponseRowsInner(varAdsTimelineResponseRowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "spend")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "engagement")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "cpc")
+		delete(additionalProperties, "cpm")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "allConversions")
+		delete(additionalProperties, "conversionsByType")
+		delete(additionalProperties, "costPerConversion")
+		delete(additionalProperties, "actions")
+		delete(additionalProperties, "actionValues")
+		delete(additionalProperties, "purchaseValue")
+		delete(additionalProperties, "roas")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdsTimelineResponseRowsInner struct {

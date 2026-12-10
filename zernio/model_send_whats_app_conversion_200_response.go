@@ -32,8 +32,11 @@ type SendWhatsAppConversion200Response struct {
 	// Meta's `messages` (warnings about the events it accepted), each distinct one once, at most 20. Absent when Meta sent none.
 	PlatformMessages []string `json:"platformMessages,omitempty"`
 	// The test code sent to Meta, or `null` when the request carried none.
-	TestCode NullableString `json:"testCode,omitempty"`
+	TestCode             NullableString `json:"testCode,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendWhatsAppConversion200Response SendWhatsAppConversion200Response
 
 // NewSendWhatsAppConversion200Response instantiates a new SendWhatsAppConversion200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -318,7 +321,39 @@ func (o SendWhatsAppConversion200Response) ToMap() (map[string]interface{}, erro
 	if o.TestCode.IsSet() {
 		toSerialize["testCode"] = o.TestCode.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendWhatsAppConversion200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendWhatsAppConversion200Response := _SendWhatsAppConversion200Response{}
+
+	err = json.Unmarshal(data, &varSendWhatsAppConversion200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendWhatsAppConversion200Response(varSendWhatsAppConversion200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "eventsReceived")
+		delete(additionalProperties, "eventsFailed")
+		delete(additionalProperties, "failures")
+		delete(additionalProperties, "traceId")
+		delete(additionalProperties, "platformMessages")
+		delete(additionalProperties, "testCode")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendWhatsAppConversion200Response struct {

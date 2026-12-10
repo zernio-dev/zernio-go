@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CalendarEventFieldsRemindersOverridesInner struct {
 	// `popup` shows a notification in the calendar app. `email` mails the calendar owner (Google only).
 	Method *string `json:"method,omitempty"`
 	// Minutes before the start.
-	Minutes int32 `json:"minutes"`
+	Minutes              int32 `json:"minutes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CalendarEventFieldsRemindersOverridesInner CalendarEventFieldsRemindersOverridesInner
@@ -122,6 +122,11 @@ func (o CalendarEventFieldsRemindersOverridesInner) ToMap() (map[string]interfac
 		toSerialize["method"] = o.Method
 	}
 	toSerialize["minutes"] = o.Minutes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -149,15 +154,21 @@ func (o *CalendarEventFieldsRemindersOverridesInner) UnmarshalJSON(data []byte) 
 
 	varCalendarEventFieldsRemindersOverridesInner := _CalendarEventFieldsRemindersOverridesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCalendarEventFieldsRemindersOverridesInner)
+	err = json.Unmarshal(data, &varCalendarEventFieldsRemindersOverridesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CalendarEventFieldsRemindersOverridesInner(varCalendarEventFieldsRemindersOverridesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "minutes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

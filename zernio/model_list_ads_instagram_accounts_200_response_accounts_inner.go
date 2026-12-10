@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type ListAdsInstagramAccounts200ResponseAccountsInner struct {
 	// Whether this is a Page-backed Instagram identity.
 	IsPageBacked bool `json:"isPageBacked"`
 	// Discovery source; Page linkage also uses page_backed. business_partner is a partner asset shared with the ad account's business; promote_pages is linked to a Page the ad account promotes.
-	Source string `json:"source"`
+	Source               string `json:"source"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdsInstagramAccounts200ResponseAccountsInner ListAdsInstagramAccounts200ResponseAccountsInner
@@ -202,6 +202,11 @@ func (o ListAdsInstagramAccounts200ResponseAccountsInner) ToMap() (map[string]in
 	}
 	toSerialize["isPageBacked"] = o.IsPageBacked
 	toSerialize["source"] = o.Source
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -232,15 +237,24 @@ func (o *ListAdsInstagramAccounts200ResponseAccountsInner) UnmarshalJSON(data []
 
 	varListAdsInstagramAccounts200ResponseAccountsInner := _ListAdsInstagramAccounts200ResponseAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramAccounts200ResponseAccountsInner)
+	err = json.Unmarshal(data, &varListAdsInstagramAccounts200ResponseAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramAccounts200ResponseAccountsInner(varListAdsInstagramAccounts200ResponseAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "igUserId")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "profilePictureUrl")
+		delete(additionalProperties, "isPageBacked")
+		delete(additionalProperties, "source")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

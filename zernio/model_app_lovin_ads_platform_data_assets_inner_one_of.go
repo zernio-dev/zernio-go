@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &AppLovinAdsPlatformDataAssetsInnerOneOf{}
 
 // AppLovinAdsPlatformDataAssetsInnerOneOf struct for AppLovinAdsPlatformDataAssetsInnerOneOf
 type AppLovinAdsPlatformDataAssetsInnerOneOf struct {
-	Type string `json:"type"`
-	Url  string `json:"url"`
+	Type                 string `json:"type"`
+	Url                  string `json:"url"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AppLovinAdsPlatformDataAssetsInnerOneOf AppLovinAdsPlatformDataAssetsInnerOneOf
@@ -107,6 +107,11 @@ func (o AppLovinAdsPlatformDataAssetsInnerOneOf) ToMap() (map[string]interface{}
 	toSerialize := map[string]interface{}{}
 	toSerialize["type"] = o.Type
 	toSerialize["url"] = o.Url
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *AppLovinAdsPlatformDataAssetsInnerOneOf) UnmarshalJSON(data []byte) (er
 
 	varAppLovinAdsPlatformDataAssetsInnerOneOf := _AppLovinAdsPlatformDataAssetsInnerOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAppLovinAdsPlatformDataAssetsInnerOneOf)
+	err = json.Unmarshal(data, &varAppLovinAdsPlatformDataAssetsInnerOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AppLovinAdsPlatformDataAssetsInnerOneOf(varAppLovinAdsPlatformDataAssetsInnerOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

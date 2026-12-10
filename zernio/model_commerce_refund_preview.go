@@ -27,8 +27,11 @@ type CommerceRefundPreview struct {
 	Shipping          *CommerceMoney                        `json:"shipping,omitempty"`
 	LineItems         []CommerceRefundPreviewLineItemsInner `json:"lineItems,omitempty"`
 	// The payments the money goes back to.
-	Transactions []CommerceRefundPreviewTransactionsInner `json:"transactions,omitempty"`
+	Transactions         []CommerceRefundPreviewTransactionsInner `json:"transactions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceRefundPreview CommerceRefundPreview
 
 // NewCommerceRefundPreview instantiates a new CommerceRefundPreview object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o CommerceRefundPreview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Transactions) {
 		toSerialize["transactions"] = o.Transactions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceRefundPreview) UnmarshalJSON(data []byte) (err error) {
+	varCommerceRefundPreview := _CommerceRefundPreview{}
+
+	err = json.Unmarshal(data, &varCommerceRefundPreview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceRefundPreview(varCommerceRefundPreview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "amount")
+		delete(additionalProperties, "maximumRefundable")
+		delete(additionalProperties, "subtotal")
+		delete(additionalProperties, "tax")
+		delete(additionalProperties, "shipping")
+		delete(additionalProperties, "lineItems")
+		delete(additionalProperties, "transactions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceRefundPreview struct {

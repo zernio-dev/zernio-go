@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type CreateStandaloneAdRequestSitelinksInner struct {
 	// First description line under the link text (optional). 35-char cap.
 	Description1 *string `json:"description1,omitempty"`
 	// Second description line (optional; usually paired with description1).
-	Description2 *string `json:"description2,omitempty"`
+	Description2         *string `json:"description2,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequestSitelinksInner CreateStandaloneAdRequestSitelinksInner
@@ -183,6 +183,11 @@ func (o CreateStandaloneAdRequestSitelinksInner) ToMap() (map[string]interface{}
 	if !IsNil(o.Description2) {
 		toSerialize["description2"] = o.Description2
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *CreateStandaloneAdRequestSitelinksInner) UnmarshalJSON(data []byte) (er
 
 	varCreateStandaloneAdRequestSitelinksInner := _CreateStandaloneAdRequestSitelinksInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequestSitelinksInner)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequestSitelinksInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequestSitelinksInner(varCreateStandaloneAdRequestSitelinksInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "description1")
+		delete(additionalProperties, "description2")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

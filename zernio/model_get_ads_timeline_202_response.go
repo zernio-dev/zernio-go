@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type GetAdsTimeline202Response struct {
 	// Always true on this response. Part of the requested range is still being backfilled; retry until the request returns 200.
 	BackfillPending bool `json:"backfillPending"`
 	// Only with `compare=previous`. The daily rows of `previousRange`, in the same shape as `rows`.
-	PreviousRows  []map[string]interface{}                   `json:"previousRows,omitempty"`
-	PreviousRange *GetAnalyticsDashboard200ResponseDateRange `json:"previousRange,omitempty"`
-	Rows          []AdsTimelineResponseRowsInner             `json:"rows,omitempty"`
+	PreviousRows         []map[string]interface{}                   `json:"previousRows,omitempty"`
+	PreviousRange        *GetAnalyticsDashboard200ResponseDateRange `json:"previousRange,omitempty"`
+	Rows                 []AdsTimelineResponseRowsInner             `json:"rows,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAdsTimeline202Response GetAdsTimeline202Response
@@ -190,6 +190,11 @@ func (o GetAdsTimeline202Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Rows) {
 		toSerialize["rows"] = o.Rows
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -217,15 +222,23 @@ func (o *GetAdsTimeline202Response) UnmarshalJSON(data []byte) (err error) {
 
 	varGetAdsTimeline202Response := _GetAdsTimeline202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAdsTimeline202Response)
+	err = json.Unmarshal(data, &varGetAdsTimeline202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAdsTimeline202Response(varGetAdsTimeline202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "backfillPending")
+		delete(additionalProperties, "previousRows")
+		delete(additionalProperties, "previousRange")
+		delete(additionalProperties, "rows")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

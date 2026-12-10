@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -50,6 +49,7 @@ type UpdatePostMetadataRequest struct {
 	DefaultLanguage *string `json:"defaultLanguage,omitempty"`
 	// Spoken language of the video (BCP-47, e.g. ko). When a video has no audio language, YouTube may set en-US once its metadata is updated.
 	DefaultAudioLanguage *string `json:"defaultAudioLanguage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdatePostMetadataRequest UpdatePostMetadataRequest
@@ -562,6 +562,11 @@ func (o UpdatePostMetadataRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DefaultAudioLanguage) {
 		toSerialize["defaultAudioLanguage"] = o.DefaultAudioLanguage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -589,15 +594,33 @@ func (o *UpdatePostMetadataRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdatePostMetadataRequest := _UpdatePostMetadataRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdatePostMetadataRequest)
+	err = json.Unmarshal(data, &varUpdatePostMetadataRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdatePostMetadataRequest(varUpdatePostMetadataRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "categoryId")
+		delete(additionalProperties, "privacyStatus")
+		delete(additionalProperties, "thumbnailUrl")
+		delete(additionalProperties, "madeForKids")
+		delete(additionalProperties, "containsSyntheticMedia")
+		delete(additionalProperties, "playlistId")
+		delete(additionalProperties, "defaultLanguage")
+		delete(additionalProperties, "defaultAudioLanguage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

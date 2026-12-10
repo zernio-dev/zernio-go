@@ -21,11 +21,14 @@ var _ MappedNullable = &ListAdConversionGoals200Response{}
 
 // ListAdConversionGoals200Response struct for ListAdConversionGoals200Response
 type ListAdConversionGoals200Response struct {
-	CustomerId *string                        `json:"customerId,omitempty"`
-	Goals      []GoogleCustomerConversionGoal `json:"goals,omitempty"`
-	CachedAt   NullableTime                   `json:"cachedAt,omitempty"`
-	Stale      *bool                          `json:"stale,omitempty"`
+	CustomerId           *string                        `json:"customerId,omitempty"`
+	Goals                []GoogleCustomerConversionGoal `json:"goals,omitempty"`
+	CachedAt             NullableTime                   `json:"cachedAt,omitempty"`
+	Stale                *bool                          `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdConversionGoals200Response ListAdConversionGoals200Response
 
 // NewListAdConversionGoals200Response instantiates a new ListAdConversionGoals200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o ListAdConversionGoals200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdConversionGoals200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdConversionGoals200Response := _ListAdConversionGoals200Response{}
+
+	err = json.Unmarshal(data, &varListAdConversionGoals200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdConversionGoals200Response(varListAdConversionGoals200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "goals")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdConversionGoals200Response struct {

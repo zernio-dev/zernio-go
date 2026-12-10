@@ -21,14 +21,17 @@ var _ MappedNullable = &SelectSnapchatProfile200ResponseAccount{}
 // SelectSnapchatProfile200ResponseAccount struct for SelectSnapchatProfile200ResponseAccount
 type SelectSnapchatProfile200ResponseAccount struct {
 	// ID of the created SocialAccount
-	AccountId         *string `json:"accountId,omitempty"`
-	Platform          *string `json:"platform,omitempty"`
-	Username          *string `json:"username,omitempty"`
-	DisplayName       *string `json:"displayName,omitempty"`
-	ProfilePicture    *string `json:"profilePicture,omitempty"`
-	IsActive          *bool   `json:"isActive,omitempty"`
-	PublicProfileName *string `json:"publicProfileName,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	Username             *string `json:"username,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	ProfilePicture       *string `json:"profilePicture,omitempty"`
+	IsActive             *bool   `json:"isActive,omitempty"`
+	PublicProfileName    *string `json:"publicProfileName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SelectSnapchatProfile200ResponseAccount SelectSnapchatProfile200ResponseAccount
 
 // NewSelectSnapchatProfile200ResponseAccount instantiates a new SelectSnapchatProfile200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o SelectSnapchatProfile200ResponseAccount) ToMap() (map[string]interface{}
 	if !IsNil(o.PublicProfileName) {
 		toSerialize["publicProfileName"] = o.PublicProfileName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SelectSnapchatProfile200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varSelectSnapchatProfile200ResponseAccount := _SelectSnapchatProfile200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varSelectSnapchatProfile200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SelectSnapchatProfile200ResponseAccount(varSelectSnapchatProfile200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "profilePicture")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "publicProfileName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSelectSnapchatProfile200ResponseAccount struct {

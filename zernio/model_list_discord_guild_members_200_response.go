@@ -20,9 +20,12 @@ var _ MappedNullable = &ListDiscordGuildMembers200Response{}
 
 // ListDiscordGuildMembers200Response struct for ListDiscordGuildMembers200Response
 type ListDiscordGuildMembers200Response struct {
-	Data       []DiscordGuildMember                          `json:"data,omitempty"`
-	Pagination *ListDiscordGuildMembers200ResponsePagination `json:"pagination,omitempty"`
+	Data                 []DiscordGuildMember                          `json:"data,omitempty"`
+	Pagination           *ListDiscordGuildMembers200ResponsePagination `json:"pagination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListDiscordGuildMembers200Response ListDiscordGuildMembers200Response
 
 // NewListDiscordGuildMembers200Response instantiates a new ListDiscordGuildMembers200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ListDiscordGuildMembers200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListDiscordGuildMembers200Response) UnmarshalJSON(data []byte) (err error) {
+	varListDiscordGuildMembers200Response := _ListDiscordGuildMembers200Response{}
+
+	err = json.Unmarshal(data, &varListDiscordGuildMembers200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListDiscordGuildMembers200Response(varListDiscordGuildMembers200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		delete(additionalProperties, "pagination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListDiscordGuildMembers200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -38,7 +37,8 @@ type BusinessAgentWebsite struct {
 	// Unix seconds.
 	LastCrawledAt *int32 `json:"last_crawled_at,omitempty"`
 	// Unix seconds.
-	CreatedAt *int32 `json:"created_at,omitempty"`
+	CreatedAt            *int32 `json:"created_at,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentWebsite BusinessAgentWebsite
@@ -472,6 +472,11 @@ func (o BusinessAgentWebsite) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["created_at"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -500,15 +505,31 @@ func (o *BusinessAgentWebsite) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentWebsite := _BusinessAgentWebsite{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentWebsite)
+	err = json.Unmarshal(data, &varBusinessAgentWebsite)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentWebsite(varBusinessAgentWebsite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "included_sub_domains")
+		delete(additionalProperties, "included_url_patterns")
+		delete(additionalProperties, "excluded_sub_domains")
+		delete(additionalProperties, "excluded_url_patterns")
+		delete(additionalProperties, "single_urls")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "crawl_status")
+		delete(additionalProperties, "crawl_error")
+		delete(additionalProperties, "pages_crawled")
+		delete(additionalProperties, "last_crawled_at")
+		delete(additionalProperties, "created_at")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

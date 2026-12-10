@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type AnalyticsShareCardSubjectOneOf1 struct {
 	Name         NullableString `json:"name"`
 	AccountCount int32          `json:"accountCount"`
 	// Up to 6 platforms, ranked by exposure, the best first.
-	Platforms []AnalyticsShareCardSubjectOneOf1PlatformsInner `json:"platforms"`
+	Platforms            []AnalyticsShareCardSubjectOneOf1PlatformsInner `json:"platforms"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AnalyticsShareCardSubjectOneOf1 AnalyticsShareCardSubjectOneOf1
@@ -165,6 +165,11 @@ func (o AnalyticsShareCardSubjectOneOf1) ToMap() (map[string]interface{}, error)
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["accountCount"] = o.AccountCount
 	toSerialize["platforms"] = o.Platforms
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -195,15 +200,23 @@ func (o *AnalyticsShareCardSubjectOneOf1) UnmarshalJSON(data []byte) (err error)
 
 	varAnalyticsShareCardSubjectOneOf1 := _AnalyticsShareCardSubjectOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAnalyticsShareCardSubjectOneOf1)
+	err = json.Unmarshal(data, &varAnalyticsShareCardSubjectOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AnalyticsShareCardSubjectOneOf1(varAnalyticsShareCardSubjectOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "accountCount")
+		delete(additionalProperties, "platforms")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

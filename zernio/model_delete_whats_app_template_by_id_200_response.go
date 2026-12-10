@@ -20,11 +20,14 @@ var _ MappedNullable = &DeleteWhatsAppTemplateById200Response{}
 
 // DeleteWhatsAppTemplateById200Response struct for DeleteWhatsAppTemplateById200Response
 type DeleteWhatsAppTemplateById200Response struct {
-	Success  *bool   `json:"success,omitempty"`
-	Scope    *string `json:"scope,omitempty"`
-	Language *string `json:"language,omitempty"`
-	Message  *string `json:"message,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Scope                *string `json:"scope,omitempty"`
+	Language             *string `json:"language,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteWhatsAppTemplateById200Response DeleteWhatsAppTemplateById200Response
 
 // NewDeleteWhatsAppTemplateById200Response instantiates a new DeleteWhatsAppTemplateById200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o DeleteWhatsAppTemplateById200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteWhatsAppTemplateById200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteWhatsAppTemplateById200Response := _DeleteWhatsAppTemplateById200Response{}
+
+	err = json.Unmarshal(data, &varDeleteWhatsAppTemplateById200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteWhatsAppTemplateById200Response(varDeleteWhatsAppTemplateById200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteWhatsAppTemplateById200Response struct {

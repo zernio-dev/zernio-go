@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CreatorCampaignAutoPayout{}
 type CreatorCampaignAutoPayout struct {
 	Enabled bool `json:"enabled"`
 	// When the payout batch goes out, at 15:00 UTC. `weekly`: every Monday. `daily`: every day. `biweekly`: every other Monday, the Mondays an even number of whole weeks after Monday 1970-01-05 (for example 2026-11-09 and 2026-11-23).
-	Cadence string `json:"cadence"`
+	Cadence              string `json:"cadence"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorCampaignAutoPayout CreatorCampaignAutoPayout
@@ -108,6 +108,11 @@ func (o CreatorCampaignAutoPayout) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["enabled"] = o.Enabled
 	toSerialize["cadence"] = o.Cadence
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *CreatorCampaignAutoPayout) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignAutoPayout := _CreatorCampaignAutoPayout{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignAutoPayout)
+	err = json.Unmarshal(data, &varCreatorCampaignAutoPayout)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignAutoPayout(varCreatorCampaignAutoPayout)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enabled")
+		delete(additionalProperties, "cadence")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

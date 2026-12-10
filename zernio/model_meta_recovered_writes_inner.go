@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type MetaRecoveredWritesInner struct {
 	// Always true when present. Zernio found this object by name under its parent and reused it instead of creating it again.
 	Adopted *bool `json:"adopted,omitempty"`
 	// Zernio sent the create again after Meta answered a 5xx and the read-back found no such object.
-	RepostedAfter *string `json:"repostedAfter,omitempty"`
+	RepostedAfter        *string `json:"repostedAfter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaRecoveredWritesInner MetaRecoveredWritesInner
@@ -182,6 +182,11 @@ func (o MetaRecoveredWritesInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RepostedAfter) {
 		toSerialize["repostedAfter"] = o.RepostedAfter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -210,15 +215,23 @@ func (o *MetaRecoveredWritesInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaRecoveredWritesInner := _MetaRecoveredWritesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaRecoveredWritesInner)
+	err = json.Unmarshal(data, &varMetaRecoveredWritesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaRecoveredWritesInner(varMetaRecoveredWritesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "adopted")
+		delete(additionalProperties, "repostedAfter")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

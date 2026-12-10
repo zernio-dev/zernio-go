@@ -46,8 +46,11 @@ type ListInboxComments200ResponseDataInner struct {
 	// Internal Zernio ad id, only on ad rows.
 	AdId *string `json:"adId,omitempty"`
 	// Which side of the ad this row's comments are on, only on ad rows.
-	Placement *string `json:"placement,omitempty"`
+	Placement            *string `json:"placement,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxComments200ResponseDataInner ListInboxComments200ResponseDataInner
 
 // NewListInboxComments200ResponseDataInner instantiates a new ListInboxComments200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -680,7 +683,48 @@ func (o ListInboxComments200ResponseDataInner) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Placement) {
 		toSerialize["placement"] = o.Placement
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxComments200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxComments200ResponseDataInner := _ListInboxComments200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varListInboxComments200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxComments200ResponseDataInner(varListInboxComments200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "picture")
+		delete(additionalProperties, "contentTruncated")
+		delete(additionalProperties, "permalink")
+		delete(additionalProperties, "createdTime")
+		delete(additionalProperties, "commentCount")
+		delete(additionalProperties, "likeCount")
+		delete(additionalProperties, "cid")
+		delete(additionalProperties, "subreddit")
+		delete(additionalProperties, "isAd")
+		delete(additionalProperties, "adId")
+		delete(additionalProperties, "placement")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxComments200ResponseDataInner struct {

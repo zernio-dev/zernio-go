@@ -20,10 +20,13 @@ var _ MappedNullable = &UpdateGoogleBusinessLocationDetails200Response{}
 
 // UpdateGoogleBusinessLocationDetails200Response struct for UpdateGoogleBusinessLocationDetails200Response
 type UpdateGoogleBusinessLocationDetails200Response struct {
-	Success    *bool   `json:"success,omitempty"`
-	AccountId  *string `json:"accountId,omitempty"`
-	LocationId *string `json:"locationId,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	LocationId           *string `json:"locationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateGoogleBusinessLocationDetails200Response UpdateGoogleBusinessLocationDetails200Response
 
 // NewUpdateGoogleBusinessLocationDetails200Response instantiates a new UpdateGoogleBusinessLocationDetails200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o UpdateGoogleBusinessLocationDetails200Response) ToMap() (map[string]inte
 	if !IsNil(o.LocationId) {
 		toSerialize["locationId"] = o.LocationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateGoogleBusinessLocationDetails200Response) UnmarshalJSON(data []byte) (err error) {
+	varUpdateGoogleBusinessLocationDetails200Response := _UpdateGoogleBusinessLocationDetails200Response{}
+
+	err = json.Unmarshal(data, &varUpdateGoogleBusinessLocationDetails200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateGoogleBusinessLocationDetails200Response(varUpdateGoogleBusinessLocationDetails200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateGoogleBusinessLocationDetails200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type SendCommerceDraftOrderInvoiceRequest struct {
 	// Connected store SocialAccount id.
 	AccountId string `json:"accountId"`
 	// Defaults to the draft's email.
-	To            *string `json:"to,omitempty"`
-	Subject       *string `json:"subject,omitempty"`
-	CustomMessage *string `json:"customMessage,omitempty"`
+	To                   *string `json:"to,omitempty"`
+	Subject              *string `json:"subject,omitempty"`
+	CustomMessage        *string `json:"customMessage,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendCommerceDraftOrderInvoiceRequest SendCommerceDraftOrderInvoiceRequest
@@ -190,6 +190,11 @@ func (o SendCommerceDraftOrderInvoiceRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.CustomMessage) {
 		toSerialize["customMessage"] = o.CustomMessage
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -217,15 +222,23 @@ func (o *SendCommerceDraftOrderInvoiceRequest) UnmarshalJSON(data []byte) (err e
 
 	varSendCommerceDraftOrderInvoiceRequest := _SendCommerceDraftOrderInvoiceRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendCommerceDraftOrderInvoiceRequest)
+	err = json.Unmarshal(data, &varSendCommerceDraftOrderInvoiceRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendCommerceDraftOrderInvoiceRequest(varSendCommerceDraftOrderInvoiceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "customMessage")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

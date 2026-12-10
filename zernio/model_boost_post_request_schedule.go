@@ -26,8 +26,11 @@ type BoostPostRequestSchedule struct {
 	StartDate *time.Time `json:"startDate,omitempty"`
 	// Alias of endDate, kept for existing callers
 	// Deprecated
-	EndDate *time.Time `json:"endDate,omitempty"`
+	EndDate              *time.Time `json:"endDate,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _BoostPostRequestSchedule BoostPostRequestSchedule
 
 // NewBoostPostRequestSchedule instantiates a new BoostPostRequestSchedule object
 // This constructor will assign default values to properties that have it defined,
@@ -132,7 +135,34 @@ func (o BoostPostRequestSchedule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EndDate) {
 		toSerialize["endDate"] = o.EndDate
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *BoostPostRequestSchedule) UnmarshalJSON(data []byte) (err error) {
+	varBoostPostRequestSchedule := _BoostPostRequestSchedule{}
+
+	err = json.Unmarshal(data, &varBoostPostRequestSchedule)
+
+	if err != nil {
+		return err
+	}
+
+	*o = BoostPostRequestSchedule(varBoostPostRequestSchedule)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "endDate")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableBoostPostRequestSchedule struct {

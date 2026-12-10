@@ -28,7 +28,10 @@ type AdKeywordQuality struct {
 	AdRelevance NullableString `json:"adRelevance,omitempty"`
 	// How relevant and useful the landing page is to people who click (`post_click_quality_score`).
 	LandingPageExperience NullableString `json:"landingPageExperience,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _AdKeywordQuality AdKeywordQuality
 
 // NewAdKeywordQuality instantiates a new AdKeywordQuality object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,36 @@ func (o AdKeywordQuality) ToMap() (map[string]interface{}, error) {
 	if o.LandingPageExperience.IsSet() {
 		toSerialize["landingPageExperience"] = o.LandingPageExperience.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdKeywordQuality) UnmarshalJSON(data []byte) (err error) {
+	varAdKeywordQuality := _AdKeywordQuality{}
+
+	err = json.Unmarshal(data, &varAdKeywordQuality)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdKeywordQuality(varAdKeywordQuality)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "expectedCtr")
+		delete(additionalProperties, "adRelevance")
+		delete(additionalProperties, "landingPageExperience")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdKeywordQuality struct {

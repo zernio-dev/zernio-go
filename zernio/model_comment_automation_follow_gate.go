@@ -30,7 +30,10 @@ type CommentAutomationFollowGate struct {
 	NotFollowingMessage *string `json:"notFollowingMessage,omitempty"`
 	// Optional. Labels the confirm button on the not-following messages (the one sent to a known non-follower and every one after a tap that does not unlock the DM), so it can read differently from the first gate DM's `buttonLabel`, e.g. \"I followed\". Omit to use `buttonLabel` on every message.
 	NotFollowingButtonLabel *string `json:"notFollowingButtonLabel,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
+
+type _CommentAutomationFollowGate CommentAutomationFollowGate
 
 // NewCommentAutomationFollowGate instantiates a new CommentAutomationFollowGate object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o CommentAutomationFollowGate) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NotFollowingButtonLabel) {
 		toSerialize["notFollowingButtonLabel"] = o.NotFollowingButtonLabel
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommentAutomationFollowGate) UnmarshalJSON(data []byte) (err error) {
+	varCommentAutomationFollowGate := _CommentAutomationFollowGate{}
+
+	err = json.Unmarshal(data, &varCommentAutomationFollowGate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommentAutomationFollowGate(varCommentAutomationFollowGate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "buttonLabel")
+		delete(additionalProperties, "profileButtonLabel")
+		delete(additionalProperties, "notFollowingMessage")
+		delete(additionalProperties, "notFollowingButtonLabel")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommentAutomationFollowGate struct {

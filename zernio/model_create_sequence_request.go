@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,14 +21,15 @@ var _ MappedNullable = &CreateSequenceRequest{}
 
 // CreateSequenceRequest struct for CreateSequenceRequest
 type CreateSequenceRequest struct {
-	ProfileId         string                            `json:"profileId"`
-	AccountId         string                            `json:"accountId"`
-	Platform          string                            `json:"platform"`
-	Name              string                            `json:"name"`
-	Description       *string                           `json:"description,omitempty"`
-	Steps             []CreateSequenceRequestStepsInner `json:"steps,omitempty"`
-	ExitOnReply       *bool                             `json:"exitOnReply,omitempty"`
-	ExitOnUnsubscribe *bool                             `json:"exitOnUnsubscribe,omitempty"`
+	ProfileId            string                            `json:"profileId"`
+	AccountId            string                            `json:"accountId"`
+	Platform             string                            `json:"platform"`
+	Name                 string                            `json:"name"`
+	Description          *string                           `json:"description,omitempty"`
+	Steps                []CreateSequenceRequestStepsInner `json:"steps,omitempty"`
+	ExitOnReply          *bool                             `json:"exitOnReply,omitempty"`
+	ExitOnUnsubscribe    *bool                             `json:"exitOnUnsubscribe,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateSequenceRequest CreateSequenceRequest
@@ -313,6 +313,11 @@ func (o CreateSequenceRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExitOnUnsubscribe) {
 		toSerialize["exitOnUnsubscribe"] = o.ExitOnUnsubscribe
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -343,15 +348,27 @@ func (o *CreateSequenceRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateSequenceRequest := _CreateSequenceRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateSequenceRequest)
+	err = json.Unmarshal(data, &varCreateSequenceRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateSequenceRequest(varCreateSequenceRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "exitOnReply")
+		delete(additionalProperties, "exitOnUnsubscribe")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

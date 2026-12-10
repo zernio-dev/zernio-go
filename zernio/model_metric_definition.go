@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,10 +27,11 @@ type MetricDefinition struct {
 	Unit     string `json:"unit"`
 	Additive bool   `json:"additive"`
 	// stored: read from what Zernio synced; live: read from the platform on each request.
-	Source        string   `json:"source"`
-	Platforms     []string `json:"platforms"`
-	Freshness     string   `json:"freshness"`
-	Granularities []string `json:"granularities"`
+	Source               string   `json:"source"`
+	Platforms            []string `json:"platforms"`
+	Freshness            string   `json:"freshness"`
+	Granularities        []string `json:"granularities"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetricDefinition MetricDefinition
@@ -271,6 +271,11 @@ func (o MetricDefinition) ToMap() (map[string]interface{}, error) {
 	toSerialize["platforms"] = o.Platforms
 	toSerialize["freshness"] = o.Freshness
 	toSerialize["granularities"] = o.Granularities
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -305,15 +310,27 @@ func (o *MetricDefinition) UnmarshalJSON(data []byte) (err error) {
 
 	varMetricDefinition := _MetricDefinition{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetricDefinition)
+	err = json.Unmarshal(data, &varMetricDefinition)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetricDefinition(varMetricDefinition)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "unit")
+		delete(additionalProperties, "additive")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "freshness")
+		delete(additionalProperties, "granularities")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

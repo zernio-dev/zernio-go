@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,10 +30,11 @@ type RcsLaunchRequestConsent struct {
 	CallToActionMediaUrl *string `json:"callToActionMediaUrl,omitempty"`
 	DoubleOptIn          bool    `json:"doubleOptIn"`
 	// Required when doubleOptIn is true.
-	DoubleOptInMessage *string `json:"doubleOptInMessage,omitempty"`
-	OptInMessage       string  `json:"optInMessage"`
-	HelpResponse       string  `json:"helpResponse"`
-	OptOutResponse     string  `json:"optOutResponse"`
+	DoubleOptInMessage   *string `json:"doubleOptInMessage,omitempty"`
+	OptInMessage         string  `json:"optInMessage"`
+	HelpResponse         string  `json:"helpResponse"`
+	OptOutResponse       string  `json:"optOutResponse"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsLaunchRequestConsent RcsLaunchRequestConsent
@@ -327,6 +327,11 @@ func (o RcsLaunchRequestConsent) ToMap() (map[string]interface{}, error) {
 	toSerialize["optInMessage"] = o.OptInMessage
 	toSerialize["helpResponse"] = o.HelpResponse
 	toSerialize["optOutResponse"] = o.OptOutResponse
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -359,15 +364,28 @@ func (o *RcsLaunchRequestConsent) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsLaunchRequestConsent := _RcsLaunchRequestConsent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsLaunchRequestConsent)
+	err = json.Unmarshal(data, &varRcsLaunchRequestConsent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsLaunchRequestConsent(varRcsLaunchRequestConsent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "optInMethods")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "callToActionUrl")
+		delete(additionalProperties, "callToActionMediaUrl")
+		delete(additionalProperties, "doubleOptIn")
+		delete(additionalProperties, "doubleOptInMessage")
+		delete(additionalProperties, "optInMessage")
+		delete(additionalProperties, "helpResponse")
+		delete(additionalProperties, "optOutResponse")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

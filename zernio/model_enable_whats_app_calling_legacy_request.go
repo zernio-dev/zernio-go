@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type EnableWhatsAppCallingLegacyRequest struct {
 	// Hard cap (seconds) on a forwarded call; the carrier hangs up both legs when it fires. Safety valve against dead-air billing when a destination hangs up but the signal is lost.
 	MaxCallDurationSeconds *int32 `json:"maxCallDurationSeconds,omitempty"`
 	// Caller ID presented to the forward destination. caller = the WhatsApp user's number (sip: destinations only; ignored on tel: forwards). Fixes AI-agent trunks that reject seeing the business number call itself.
-	ForwardCallerId *string `json:"forwardCallerId,omitempty"`
+	ForwardCallerId      *string `json:"forwardCallerId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EnableWhatsAppCallingLegacyRequest EnableWhatsAppCallingLegacyRequest
@@ -335,6 +335,11 @@ func (o EnableWhatsAppCallingLegacyRequest) ToMap() (map[string]interface{}, err
 	if !IsNil(o.ForwardCallerId) {
 		toSerialize["forwardCallerId"] = o.ForwardCallerId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -363,15 +368,27 @@ func (o *EnableWhatsAppCallingLegacyRequest) UnmarshalJSON(data []byte) (err err
 
 	varEnableWhatsAppCallingLegacyRequest := _EnableWhatsAppCallingLegacyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEnableWhatsAppCallingLegacyRequest)
+	err = json.Unmarshal(data, &varEnableWhatsAppCallingLegacyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EnableWhatsAppCallingLegacyRequest(varEnableWhatsAppCallingLegacyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "sipAuthUsername")
+		delete(additionalProperties, "sipAuthPassword")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "callIconCountries")
+		delete(additionalProperties, "maxCallDurationSeconds")
+		delete(additionalProperties, "forwardCallerId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,11 +21,14 @@ var _ MappedNullable = &ListSmsSenderIds200ResponseSenderIdsInner{}
 
 // ListSmsSenderIds200ResponseSenderIdsInner struct for ListSmsSenderIds200ResponseSenderIdsInner
 type ListSmsSenderIds200ResponseSenderIdsInner struct {
-	Id        *string      `json:"id,omitempty"`
-	SenderId  *string      `json:"senderId,omitempty"`
-	IsActive  *bool        `json:"isActive,omitempty"`
-	CreatedAt NullableTime `json:"createdAt,omitempty"`
+	Id                   *string      `json:"id,omitempty"`
+	SenderId             *string      `json:"senderId,omitempty"`
+	IsActive             *bool        `json:"isActive,omitempty"`
+	CreatedAt            NullableTime `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListSmsSenderIds200ResponseSenderIdsInner ListSmsSenderIds200ResponseSenderIdsInner
 
 // NewListSmsSenderIds200ResponseSenderIdsInner instantiates a new ListSmsSenderIds200ResponseSenderIdsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -205,7 +208,36 @@ func (o ListSmsSenderIds200ResponseSenderIdsInner) ToMap() (map[string]interface
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListSmsSenderIds200ResponseSenderIdsInner) UnmarshalJSON(data []byte) (err error) {
+	varListSmsSenderIds200ResponseSenderIdsInner := _ListSmsSenderIds200ResponseSenderIdsInner{}
+
+	err = json.Unmarshal(data, &varListSmsSenderIds200ResponseSenderIdsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListSmsSenderIds200ResponseSenderIdsInner(varListSmsSenderIds200ResponseSenderIdsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "senderId")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListSmsSenderIds200ResponseSenderIdsInner struct {

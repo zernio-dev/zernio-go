@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SendInboxMessage200ResponseWarningsInner struct {
 	Code  string `json:"code"`
 	Param string `json:"param"`
 	// Human-readable explanation of the ignored field.
-	Message string `json:"message"`
+	Message              string `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessage200ResponseWarningsInner SendInboxMessage200ResponseWarningsInner
@@ -135,6 +135,11 @@ func (o SendInboxMessage200ResponseWarningsInner) ToMap() (map[string]interface{
 	toSerialize["code"] = o.Code
 	toSerialize["param"] = o.Param
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *SendInboxMessage200ResponseWarningsInner) UnmarshalJSON(data []byte) (e
 
 	varSendInboxMessage200ResponseWarningsInner := _SendInboxMessage200ResponseWarningsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessage200ResponseWarningsInner)
+	err = json.Unmarshal(data, &varSendInboxMessage200ResponseWarningsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessage200ResponseWarningsInner(varSendInboxMessage200ResponseWarningsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

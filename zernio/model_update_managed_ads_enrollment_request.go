@@ -27,7 +27,10 @@ type UpdateManagedAdsEnrollmentRequest struct {
 	RegistrationDocumentKey *string `json:"registrationDocumentKey,omitempty"`
 	// The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative.
 	RepresentativeIdDocumentKey *string `json:"representativeIdDocumentKey,omitempty"`
+	AdditionalProperties        map[string]interface{}
 }
+
+type _UpdateManagedAdsEnrollmentRequest UpdateManagedAdsEnrollmentRequest
 
 // NewUpdateManagedAdsEnrollmentRequest instantiates a new UpdateManagedAdsEnrollmentRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o UpdateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.RepresentativeIdDocumentKey) {
 		toSerialize["representativeIdDocumentKey"] = o.RepresentativeIdDocumentKey
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateManagedAdsEnrollmentRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateManagedAdsEnrollmentRequest := _UpdateManagedAdsEnrollmentRequest{}
+
+	err = json.Unmarshal(data, &varUpdateManagedAdsEnrollmentRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateManagedAdsEnrollmentRequest(varUpdateManagedAdsEnrollmentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "registeredAddress")
+		delete(additionalProperties, "registrationDocumentKey")
+		delete(additionalProperties, "representativeIdDocumentKey")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateManagedAdsEnrollmentRequest struct {

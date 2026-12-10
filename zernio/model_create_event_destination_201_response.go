@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateEventDestination201Response{}
 
 // CreateEventDestination201Response struct for CreateEventDestination201Response
 type CreateEventDestination201Response struct {
-	Destination *EventDestination `json:"destination,omitempty"`
+	Destination          *EventDestination `json:"destination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateEventDestination201Response CreateEventDestination201Response
 
 // NewCreateEventDestination201Response instantiates a new CreateEventDestination201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateEventDestination201Response) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Destination) {
 		toSerialize["destination"] = o.Destination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateEventDestination201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateEventDestination201Response := _CreateEventDestination201Response{}
+
+	err = json.Unmarshal(data, &varCreateEventDestination201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateEventDestination201Response(varCreateEventDestination201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "destination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateEventDestination201Response struct {

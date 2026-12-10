@@ -20,8 +20,11 @@ var _ MappedNullable = &ListPartnershipCreatorPosts200Response{}
 
 // ListPartnershipCreatorPosts200Response struct for ListPartnershipCreatorPosts200Response
 type ListPartnershipCreatorPosts200Response struct {
-	Posts []ListPartnershipCreatorPosts200ResponsePostsInner `json:"posts,omitempty"`
+	Posts                []ListPartnershipCreatorPosts200ResponsePostsInner `json:"posts,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListPartnershipCreatorPosts200Response ListPartnershipCreatorPosts200Response
 
 // NewListPartnershipCreatorPosts200Response instantiates a new ListPartnershipCreatorPosts200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListPartnershipCreatorPosts200Response) ToMap() (map[string]interface{},
 	if !IsNil(o.Posts) {
 		toSerialize["posts"] = o.Posts
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListPartnershipCreatorPosts200Response) UnmarshalJSON(data []byte) (err error) {
+	varListPartnershipCreatorPosts200Response := _ListPartnershipCreatorPosts200Response{}
+
+	err = json.Unmarshal(data, &varListPartnershipCreatorPosts200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListPartnershipCreatorPosts200Response(varListPartnershipCreatorPosts200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "posts")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListPartnershipCreatorPosts200Response struct {

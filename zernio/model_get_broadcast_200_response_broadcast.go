@@ -41,10 +41,13 @@ type GetBroadcast200ResponseBroadcast struct {
 	// Recipients whose latest status is `read`.
 	ReadCount *int32 `json:"readCount,omitempty"`
 	// Recipients whose send failed.
-	FailedCount *int32     `json:"failedCount,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
+	FailedCount          *int32     `json:"failedCount,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetBroadcast200ResponseBroadcast GetBroadcast200ResponseBroadcast
 
 // NewGetBroadcast200ResponseBroadcast instantiates a new GetBroadcast200ResponseBroadcast object
 // This constructor will assign default values to properties that have it defined,
@@ -738,7 +741,51 @@ func (o GetBroadcast200ResponseBroadcast) ToMap() (map[string]interface{}, error
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetBroadcast200ResponseBroadcast) UnmarshalJSON(data []byte) (err error) {
+	varGetBroadcast200ResponseBroadcast := _GetBroadcast200ResponseBroadcast{}
+
+	err = json.Unmarshal(data, &varGetBroadcast200ResponseBroadcast)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetBroadcast200ResponseBroadcast(varGetBroadcast200ResponseBroadcast)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "template")
+		delete(additionalProperties, "segmentFilters")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "scheduledAt")
+		delete(additionalProperties, "startedAt")
+		delete(additionalProperties, "completedAt")
+		delete(additionalProperties, "recipientCount")
+		delete(additionalProperties, "sentCount")
+		delete(additionalProperties, "deliveredCount")
+		delete(additionalProperties, "readCount")
+		delete(additionalProperties, "failedCount")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetBroadcast200ResponseBroadcast struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ContentRetentionResponse struct {
 	// `standard` stores content. `none` is zero content retention: identifiers and metadata only.
 	Mode string `json:"mode"`
 	// Returned by GET. Profiles that use zero content retention on their own while the team is `standard`. Change one with `contentRetention` on PUT /v1/profiles/{profileId}.
-	ProfileIds []string `json:"profileIds,omitempty"`
+	ProfileIds           []string `json:"profileIds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ContentRetentionResponse ContentRetentionResponse
@@ -118,6 +118,11 @@ func (o ContentRetentionResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileIds) {
 		toSerialize["profileIds"] = o.ProfileIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *ContentRetentionResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varContentRetentionResponse := _ContentRetentionResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varContentRetentionResponse)
+	err = json.Unmarshal(data, &varContentRetentionResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ContentRetentionResponse(varContentRetentionResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mode")
+		delete(additionalProperties, "profileIds")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

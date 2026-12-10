@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,11 +29,12 @@ type WebhookPayloadMention struct {
 	// Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.
 	Test *bool `json:"test,omitempty"`
 	// Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.
-	Truncated *bool                        `json:"truncated,omitempty"`
-	Event     string                       `json:"event"`
-	Mention   WebhookPayloadMentionMention `json:"mention"`
-	Account   WebhookPayloadMentionAccount `json:"account"`
-	Timestamp time.Time                    `json:"timestamp"`
+	Truncated            *bool                        `json:"truncated,omitempty"`
+	Event                string                       `json:"event"`
+	Mention              WebhookPayloadMentionMention `json:"mention"`
+	Account              WebhookPayloadMentionAccount `json:"account"`
+	Timestamp            time.Time                    `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMention WebhookPayloadMention
@@ -301,6 +301,11 @@ func (o WebhookPayloadMention) ToMap() (map[string]interface{}, error) {
 	toSerialize["mention"] = o.Mention
 	toSerialize["account"] = o.Account
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -332,15 +337,27 @@ func (o *WebhookPayloadMention) UnmarshalJSON(data []byte) (err error) {
 
 	varWebhookPayloadMention := _WebhookPayloadMention{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMention)
+	err = json.Unmarshal(data, &varWebhookPayloadMention)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMention(varWebhookPayloadMention)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "mention")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

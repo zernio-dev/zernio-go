@@ -20,17 +20,20 @@ var _ MappedNullable = &GetDailyMetrics200ResponsePlatformBreakdownInner{}
 
 // GetDailyMetrics200ResponsePlatformBreakdownInner struct for GetDailyMetrics200ResponsePlatformBreakdownInner
 type GetDailyMetrics200ResponsePlatformBreakdownInner struct {
-	Platform    *string `json:"platform,omitempty"`
-	PostCount   *int32  `json:"postCount,omitempty"`
-	Impressions *int32  `json:"impressions,omitempty"`
-	Reach       *int32  `json:"reach,omitempty"`
-	Likes       *int32  `json:"likes,omitempty"`
-	Comments    *int32  `json:"comments,omitempty"`
-	Shares      *int32  `json:"shares,omitempty"`
-	Saves       *int32  `json:"saves,omitempty"`
-	Clicks      *int32  `json:"clicks,omitempty"`
-	Views       *int32  `json:"views,omitempty"`
+	Platform             *string `json:"platform,omitempty"`
+	PostCount            *int32  `json:"postCount,omitempty"`
+	Impressions          *int32  `json:"impressions,omitempty"`
+	Reach                *int32  `json:"reach,omitempty"`
+	Likes                *int32  `json:"likes,omitempty"`
+	Comments             *int32  `json:"comments,omitempty"`
+	Shares               *int32  `json:"shares,omitempty"`
+	Saves                *int32  `json:"saves,omitempty"`
+	Clicks               *int32  `json:"clicks,omitempty"`
+	Views                *int32  `json:"views,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDailyMetrics200ResponsePlatformBreakdownInner GetDailyMetrics200ResponsePlatformBreakdownInner
 
 // NewGetDailyMetrics200ResponsePlatformBreakdownInner instantiates a new GetDailyMetrics200ResponsePlatformBreakdownInner object
 // This constructor will assign default values to properties that have it defined,
@@ -409,7 +412,42 @@ func (o GetDailyMetrics200ResponsePlatformBreakdownInner) ToMap() (map[string]in
 	if !IsNil(o.Views) {
 		toSerialize["views"] = o.Views
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDailyMetrics200ResponsePlatformBreakdownInner) UnmarshalJSON(data []byte) (err error) {
+	varGetDailyMetrics200ResponsePlatformBreakdownInner := _GetDailyMetrics200ResponsePlatformBreakdownInner{}
+
+	err = json.Unmarshal(data, &varGetDailyMetrics200ResponsePlatformBreakdownInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDailyMetrics200ResponsePlatformBreakdownInner(varGetDailyMetrics200ResponsePlatformBreakdownInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "postCount")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "reach")
+		delete(additionalProperties, "likes")
+		delete(additionalProperties, "comments")
+		delete(additionalProperties, "shares")
+		delete(additionalProperties, "saves")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "views")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDailyMetrics200ResponsePlatformBreakdownInner struct {

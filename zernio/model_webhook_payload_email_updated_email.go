@@ -28,8 +28,11 @@ type WebhookPayloadEmailUpdatedEmail struct {
 	// Gmail star or Outlook flag.
 	Starred NullableBool `json:"starred,omitempty"`
 	// Gmail user label ids or Outlook category names.
-	Labels []string `json:"labels,omitempty"`
+	Labels               []string `json:"labels,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailUpdatedEmail WebhookPayloadEmailUpdatedEmail
 
 // NewWebhookPayloadEmailUpdatedEmail instantiates a new WebhookPayloadEmailUpdatedEmail object
 // This constructor will assign default values to properties that have it defined,
@@ -313,7 +316,38 @@ func (o WebhookPayloadEmailUpdatedEmail) ToMap() (map[string]interface{}, error)
 	if o.Labels != nil {
 		toSerialize["labels"] = o.Labels
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailUpdatedEmail) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailUpdatedEmail := _WebhookPayloadEmailUpdatedEmail{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailUpdatedEmail)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailUpdatedEmail(varWebhookPayloadEmailUpdatedEmail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "threadId")
+		delete(additionalProperties, "folder")
+		delete(additionalProperties, "unread")
+		delete(additionalProperties, "starred")
+		delete(additionalProperties, "labels")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailUpdatedEmail struct {

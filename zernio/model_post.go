@@ -56,8 +56,11 @@ type Post struct {
 	ProfileId *string    `json:"profileId,omitempty"`
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 	// Last change to the post or to any of its platforms (a publish, a failure, a resolved URL).
-	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Post Post
 
 // NewPost instantiates a new Post object
 // This constructor will assign default values to properties that have it defined,
@@ -913,7 +916,55 @@ func (o Post) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Post) UnmarshalJSON(data []byte) (err error) {
+	varPost := _Post{}
+
+	err = json.Unmarshal(data, &varPost)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Post(varPost)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "userId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "content")
+		delete(additionalProperties, "contentNotRetained")
+		delete(additionalProperties, "mediaItems")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "tags")
+		delete(additionalProperties, "hashtags")
+		delete(additionalProperties, "mentions")
+		delete(additionalProperties, "visibility")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "recycling")
+		delete(additionalProperties, "recycledFromPostId")
+		delete(additionalProperties, "queuedFromProfile")
+		delete(additionalProperties, "queueId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePost struct {

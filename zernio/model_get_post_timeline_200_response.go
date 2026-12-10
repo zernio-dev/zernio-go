@@ -24,8 +24,11 @@ type GetPostTimeline200Response struct {
 	PostId   *string                                   `json:"postId,omitempty"`
 	Timeline []GetPostTimeline200ResponseTimelineInner `json:"timeline,omitempty"`
 	// The X accounts of this post whose analytics sync does not run, so their rows stop at the last read. Absent when there are none.
-	AnalyticsOff []AnalyticsOffAccount `json:"analyticsOff,omitempty"`
+	AnalyticsOff         []AnalyticsOffAccount `json:"analyticsOff,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPostTimeline200Response GetPostTimeline200Response
 
 // NewGetPostTimeline200Response instantiates a new GetPostTimeline200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -159,7 +162,35 @@ func (o GetPostTimeline200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AnalyticsOff) {
 		toSerialize["analyticsOff"] = o.AnalyticsOff
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPostTimeline200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetPostTimeline200Response := _GetPostTimeline200Response{}
+
+	err = json.Unmarshal(data, &varGetPostTimeline200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPostTimeline200Response(varGetPostTimeline200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "timeline")
+		delete(additionalProperties, "analyticsOff")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPostTimeline200Response struct {

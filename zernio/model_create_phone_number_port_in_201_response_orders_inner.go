@@ -25,8 +25,11 @@ type CreatePhoneNumberPortIn201ResponseOrdersInner struct {
 	Status               *string  `json:"status,omitempty"`
 	PhoneNumbers         []string `json:"phoneNumbers,omitempty"`
 	// Present when this split order failed to submit (it stays as a cancellable draft).
-	Error *string `json:"error,omitempty"`
+	Error                *string `json:"error,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePhoneNumberPortIn201ResponseOrdersInner CreatePhoneNumberPortIn201ResponseOrdersInner
 
 // NewCreatePhoneNumberPortIn201ResponseOrdersInner instantiates a new CreatePhoneNumberPortIn201ResponseOrdersInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o CreatePhoneNumberPortIn201ResponseOrdersInner) ToMap() (map[string]inter
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePhoneNumberPortIn201ResponseOrdersInner) UnmarshalJSON(data []byte) (err error) {
+	varCreatePhoneNumberPortIn201ResponseOrdersInner := _CreatePhoneNumberPortIn201ResponseOrdersInner{}
+
+	err = json.Unmarshal(data, &varCreatePhoneNumberPortIn201ResponseOrdersInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePhoneNumberPortIn201ResponseOrdersInner(varCreatePhoneNumberPortIn201ResponseOrdersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "telnyxPortingOrderId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "phoneNumbers")
+		delete(additionalProperties, "error")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePhoneNumberPortIn201ResponseOrdersInner struct {

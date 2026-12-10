@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdAccountHierarchy200ResponseDirectCustomersInnerPend
 
 // GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner struct for GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner
 type GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner struct {
-	ManagerCustomerId *string `json:"managerCustomerId,omitempty"`
-	ManagerLinkId     *string `json:"managerLinkId,omitempty"`
+	ManagerCustomerId    *string `json:"managerCustomerId,omitempty"`
+	ManagerLinkId        *string `json:"managerLinkId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner
 
 // NewGetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner instantiates a new GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsIn
 	if !IsNil(o.ManagerLinkId) {
 		toSerialize["managerLinkId"] = o.ManagerLinkId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner := _GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner{}
+
+	err = json.Unmarshal(data, &varGetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner(varGetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "managerCustomerId")
+		delete(additionalProperties, "managerLinkId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdAccountHierarchy200ResponseDirectCustomersInnerPendingInvitationsInner struct {

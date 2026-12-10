@@ -25,8 +25,11 @@ type GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight struct {
 	// A TrackingTagInstallBlockedReason when an install would be blocked, else null.
 	Reason NullableString `json:"reason,omitempty"`
 	// Active widget areas of the theme.
-	Sidebars []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"sidebars,omitempty"`
+	Sidebars             []ConnectTradeDeskAdsPartner200ResponseAdvertisersInner `json:"sidebars,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight
 
 // NewGetTrackingTagStoreInstall200ResponseInstallAllOfPreflight instantiates a new GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight object
 // This constructor will assign default values to properties that have it defined,
@@ -171,7 +174,35 @@ func (o GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight) ToMap() (map
 	if !IsNil(o.Sidebars) {
 		toSerialize["sidebars"] = o.Sidebars
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight) UnmarshalJSON(data []byte) (err error) {
+	varGetTrackingTagStoreInstall200ResponseInstallAllOfPreflight := _GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight{}
+
+	err = json.Unmarshal(data, &varGetTrackingTagStoreInstall200ResponseInstallAllOfPreflight)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTrackingTagStoreInstall200ResponseInstallAllOfPreflight(varGetTrackingTagStoreInstall200ResponseInstallAllOfPreflight)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ready")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "sidebars")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTrackingTagStoreInstall200ResponseInstallAllOfPreflight struct {

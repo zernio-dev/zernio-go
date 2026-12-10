@@ -20,10 +20,13 @@ var _ MappedNullable = &WhatsAppTemplateLookupErrorPlatformError{}
 
 // WhatsAppTemplateLookupErrorPlatformError Sanitized Meta lookup error fields, present when Meta returned them.
 type WhatsAppTemplateLookupErrorPlatformError struct {
-	Code      *int32                                             `json:"code,omitempty"`
-	Message   *string                                            `json:"message,omitempty"`
-	ErrorData *WhatsAppTemplateLookupErrorPlatformErrorErrorData `json:"error_data,omitempty"`
+	Code                 *int32                                             `json:"code,omitempty"`
+	Message              *string                                            `json:"message,omitempty"`
+	ErrorData            *WhatsAppTemplateLookupErrorPlatformErrorErrorData `json:"error_data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WhatsAppTemplateLookupErrorPlatformError WhatsAppTemplateLookupErrorPlatformError
 
 // NewWhatsAppTemplateLookupErrorPlatformError instantiates a new WhatsAppTemplateLookupErrorPlatformError object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o WhatsAppTemplateLookupErrorPlatformError) ToMap() (map[string]interface{
 	if !IsNil(o.ErrorData) {
 		toSerialize["error_data"] = o.ErrorData
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppTemplateLookupErrorPlatformError) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppTemplateLookupErrorPlatformError := _WhatsAppTemplateLookupErrorPlatformError{}
+
+	err = json.Unmarshal(data, &varWhatsAppTemplateLookupErrorPlatformError)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppTemplateLookupErrorPlatformError(varWhatsAppTemplateLookupErrorPlatformError)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "error_data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppTemplateLookupErrorPlatformError struct {

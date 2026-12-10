@@ -20,8 +20,11 @@ var _ MappedNullable = &ListTikTokCommercialMusic200Response{}
 
 // ListTikTokCommercialMusic200Response struct for ListTikTokCommercialMusic200Response
 type ListTikTokCommercialMusic200Response struct {
-	Tracks []ListTikTokCommercialMusic200ResponseTracksInner `json:"tracks,omitempty"`
+	Tracks               []ListTikTokCommercialMusic200ResponseTracksInner `json:"tracks,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokCommercialMusic200Response ListTikTokCommercialMusic200Response
 
 // NewListTikTokCommercialMusic200Response instantiates a new ListTikTokCommercialMusic200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListTikTokCommercialMusic200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Tracks) {
 		toSerialize["tracks"] = o.Tracks
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokCommercialMusic200Response) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokCommercialMusic200Response := _ListTikTokCommercialMusic200Response{}
+
+	err = json.Unmarshal(data, &varListTikTokCommercialMusic200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokCommercialMusic200Response(varListTikTokCommercialMusic200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "tracks")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokCommercialMusic200Response struct {

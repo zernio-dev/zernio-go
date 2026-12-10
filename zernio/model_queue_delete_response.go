@@ -20,11 +20,14 @@ var _ MappedNullable = &QueueDeleteResponse{}
 
 // QueueDeleteResponse struct for QueueDeleteResponse
 type QueueDeleteResponse struct {
-	Success      *bool   `json:"success,omitempty"`
-	Deleted      *bool   `json:"deleted,omitempty"`
-	DeletedCount *int32  `json:"deletedCount,omitempty"`
-	Message      *string `json:"message,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Deleted              *bool   `json:"deleted,omitempty"`
+	DeletedCount         *int32  `json:"deletedCount,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueueDeleteResponse QueueDeleteResponse
 
 // NewQueueDeleteResponse instantiates a new QueueDeleteResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o QueueDeleteResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueueDeleteResponse) UnmarshalJSON(data []byte) (err error) {
+	varQueueDeleteResponse := _QueueDeleteResponse{}
+
+	err = json.Unmarshal(data, &varQueueDeleteResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueueDeleteResponse(varQueueDeleteResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "deleted")
+		delete(additionalProperties, "deletedCount")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueueDeleteResponse struct {

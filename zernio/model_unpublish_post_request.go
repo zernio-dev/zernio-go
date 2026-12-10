@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type UnpublishPostRequest struct {
 	// The platform to delete the post from
 	Platform string `json:"platform"`
 	// Which account's copy to delete when the post was published to several accounts on this platform. Required in that case.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UnpublishPostRequest UnpublishPostRequest
@@ -118,6 +118,11 @@ func (o UnpublishPostRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *UnpublishPostRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUnpublishPostRequest := _UnpublishPostRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUnpublishPostRequest)
+	err = json.Unmarshal(data, &varUnpublishPostRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UnpublishPostRequest(varUnpublishPostRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

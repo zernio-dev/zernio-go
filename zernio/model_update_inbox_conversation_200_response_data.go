@@ -21,12 +21,15 @@ var _ MappedNullable = &UpdateInboxConversation200ResponseData{}
 
 // UpdateInboxConversation200ResponseData struct for UpdateInboxConversation200ResponseData
 type UpdateInboxConversation200ResponseData struct {
-	Id        *string    `json:"id,omitempty"`
-	AccountId *string    `json:"accountId,omitempty"`
-	Status    *string    `json:"status,omitempty"`
-	Platform  *string    `json:"platform,omitempty"`
-	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	Id                   *string    `json:"id,omitempty"`
+	AccountId            *string    `json:"accountId,omitempty"`
+	Status               *string    `json:"status,omitempty"`
+	Platform             *string    `json:"platform,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateInboxConversation200ResponseData UpdateInboxConversation200ResponseData
 
 // NewUpdateInboxConversation200ResponseData instantiates a new UpdateInboxConversation200ResponseData object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o UpdateInboxConversation200ResponseData) ToMap() (map[string]interface{},
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateInboxConversation200ResponseData) UnmarshalJSON(data []byte) (err error) {
+	varUpdateInboxConversation200ResponseData := _UpdateInboxConversation200ResponseData{}
+
+	err = json.Unmarshal(data, &varUpdateInboxConversation200ResponseData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateInboxConversation200ResponseData(varUpdateInboxConversation200ResponseData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateInboxConversation200ResponseData struct {

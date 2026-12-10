@@ -21,9 +21,12 @@ var _ MappedNullable = &GetWhatsAppGroupChat200ResponseGroupParticipantsInner{}
 // GetWhatsAppGroupChat200ResponseGroupParticipantsInner struct for GetWhatsAppGroupChat200ResponseGroupParticipantsInner
 type GetWhatsAppGroupChat200ResponseGroupParticipantsInner struct {
 	// Phone number
-	User  *string `json:"user,omitempty"`
-	Admin *string `json:"admin,omitempty"`
+	User                 *string `json:"user,omitempty"`
+	Admin                *string `json:"admin,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppGroupChat200ResponseGroupParticipantsInner GetWhatsAppGroupChat200ResponseGroupParticipantsInner
 
 // NewGetWhatsAppGroupChat200ResponseGroupParticipantsInner instantiates a new GetWhatsAppGroupChat200ResponseGroupParticipantsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o GetWhatsAppGroupChat200ResponseGroupParticipantsInner) ToMap() (map[stri
 	if !IsNil(o.Admin) {
 		toSerialize["admin"] = o.Admin
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppGroupChat200ResponseGroupParticipantsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppGroupChat200ResponseGroupParticipantsInner := _GetWhatsAppGroupChat200ResponseGroupParticipantsInner{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppGroupChat200ResponseGroupParticipantsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppGroupChat200ResponseGroupParticipantsInner(varGetWhatsAppGroupChat200ResponseGroupParticipantsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "user")
+		delete(additionalProperties, "admin")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppGroupChat200ResponseGroupParticipantsInner struct {

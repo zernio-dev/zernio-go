@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type CreateWorkflowRequest struct {
 	Nodes       []WorkflowNode `json:"nodes,omitempty"`
 	Edges       []WorkflowEdge `json:"edges,omitempty"`
 	// The trigger node id; derived from the single trigger node if omitted
-	EntryNodeId *string `json:"entryNodeId,omitempty"`
+	EntryNodeId          *string `json:"entryNodeId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateWorkflowRequest CreateWorkflowRequest
@@ -319,6 +319,11 @@ func (o CreateWorkflowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EntryNodeId) {
 		toSerialize["entryNodeId"] = o.EntryNodeId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -348,15 +353,27 @@ func (o *CreateWorkflowRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateWorkflowRequest := _CreateWorkflowRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateWorkflowRequest)
+	err = json.Unmarshal(data, &varCreateWorkflowRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateWorkflowRequest(varCreateWorkflowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "nodes")
+		delete(additionalProperties, "edges")
+		delete(additionalProperties, "entryNodeId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

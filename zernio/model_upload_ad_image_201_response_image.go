@@ -23,8 +23,11 @@ type UploadAdImage201ResponseImage struct {
 	// Meta image hash, reusable wherever image_hash is accepted.
 	Hash *string `json:"hash,omitempty"`
 	// Meta-hosted image URL; usable as imageUrl on the create endpoints.
-	Url *string `json:"url,omitempty"`
+	Url                  *string `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UploadAdImage201ResponseImage UploadAdImage201ResponseImage
 
 // NewUploadAdImage201ResponseImage instantiates a new UploadAdImage201ResponseImage object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o UploadAdImage201ResponseImage) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Url) {
 		toSerialize["url"] = o.Url
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UploadAdImage201ResponseImage) UnmarshalJSON(data []byte) (err error) {
+	varUploadAdImage201ResponseImage := _UploadAdImage201ResponseImage{}
+
+	err = json.Unmarshal(data, &varUploadAdImage201ResponseImage)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UploadAdImage201ResponseImage(varUploadAdImage201ResponseImage)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hash")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUploadAdImage201ResponseImage struct {

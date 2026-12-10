@@ -20,8 +20,11 @@ var _ MappedNullable = &EmailCapabilitiesLabels{}
 
 // EmailCapabilitiesLabels struct for EmailCapabilitiesLabels
 type EmailCapabilitiesLabels struct {
-	Model *string `json:"model,omitempty"`
+	Model                *string `json:"model,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EmailCapabilitiesLabels EmailCapabilitiesLabels
 
 // NewEmailCapabilitiesLabels instantiates a new EmailCapabilitiesLabels object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o EmailCapabilitiesLabels) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Model) {
 		toSerialize["model"] = o.Model
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EmailCapabilitiesLabels) UnmarshalJSON(data []byte) (err error) {
+	varEmailCapabilitiesLabels := _EmailCapabilitiesLabels{}
+
+	err = json.Unmarshal(data, &varEmailCapabilitiesLabels)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EmailCapabilitiesLabels(varEmailCapabilitiesLabels)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "model")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEmailCapabilitiesLabels struct {

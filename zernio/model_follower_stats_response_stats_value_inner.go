@@ -20,9 +20,12 @@ var _ MappedNullable = &FollowerStatsResponseStatsValueInner{}
 
 // FollowerStatsResponseStatsValueInner struct for FollowerStatsResponseStatsValueInner
 type FollowerStatsResponseStatsValueInner struct {
-	Date      *string  `json:"date,omitempty"`
-	Followers *float32 `json:"followers,omitempty"`
+	Date                 *string  `json:"date,omitempty"`
+	Followers            *float32 `json:"followers,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _FollowerStatsResponseStatsValueInner FollowerStatsResponseStatsValueInner
 
 // NewFollowerStatsResponseStatsValueInner instantiates a new FollowerStatsResponseStatsValueInner object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o FollowerStatsResponseStatsValueInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Followers) {
 		toSerialize["followers"] = o.Followers
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *FollowerStatsResponseStatsValueInner) UnmarshalJSON(data []byte) (err error) {
+	varFollowerStatsResponseStatsValueInner := _FollowerStatsResponseStatsValueInner{}
+
+	err = json.Unmarshal(data, &varFollowerStatsResponseStatsValueInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = FollowerStatsResponseStatsValueInner(varFollowerStatsResponseStatsValueInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "followers")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableFollowerStatsResponseStatsValueInner struct {

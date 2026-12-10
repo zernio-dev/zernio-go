@@ -22,9 +22,12 @@ var _ MappedNullable = &GetWhatsAppSdkConfig200ResponseBranding{}
 type GetWhatsAppSdkConfig200ResponseBranding struct {
 	BrandName NullableString `json:"brandName,omitempty"`
 	// Hex colour, #RRGGBB
-	PrimaryColor NullableString `json:"primaryColor,omitempty"`
-	Language     NullableString `json:"language,omitempty"`
+	PrimaryColor         NullableString `json:"primaryColor,omitempty"`
+	Language             NullableString `json:"language,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppSdkConfig200ResponseBranding GetWhatsAppSdkConfig200ResponseBranding
 
 // NewGetWhatsAppSdkConfig200ResponseBranding instantiates a new GetWhatsAppSdkConfig200ResponseBranding object
 // This constructor will assign default values to properties that have it defined,
@@ -191,7 +194,35 @@ func (o GetWhatsAppSdkConfig200ResponseBranding) ToMap() (map[string]interface{}
 	if o.Language.IsSet() {
 		toSerialize["language"] = o.Language.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppSdkConfig200ResponseBranding) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppSdkConfig200ResponseBranding := _GetWhatsAppSdkConfig200ResponseBranding{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppSdkConfig200ResponseBranding)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppSdkConfig200ResponseBranding(varGetWhatsAppSdkConfig200ResponseBranding)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "primaryColor")
+		delete(additionalProperties, "language")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppSdkConfig200ResponseBranding struct {

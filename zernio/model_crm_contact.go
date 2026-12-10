@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -42,7 +41,8 @@ type CrmContact struct {
 	// The native fields asked for with `properties`, by name.
 	Properties map[string]interface{} `json:"properties"`
 	// The CRM's own record, only with `includeRaw=true`.
-	Raw map[string]interface{} `json:"raw,omitempty"`
+	Raw                  map[string]interface{} `json:"raw,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CrmContact CrmContact
@@ -437,6 +437,11 @@ func (o CrmContact) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Raw) {
 		toSerialize["raw"] = o.Raw
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -475,15 +480,32 @@ func (o *CrmContact) UnmarshalJSON(data []byte) (err error) {
 
 	varCrmContact := _CrmContact{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCrmContact)
+	err = json.Unmarshal(data, &varCrmContact)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CrmContact(varCrmContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "objectType")
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "ownerId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "properties")
+		delete(additionalProperties, "raw")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

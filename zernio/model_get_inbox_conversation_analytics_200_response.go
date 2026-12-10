@@ -22,15 +22,18 @@ var _ MappedNullable = &GetInboxConversationAnalytics200Response{}
 type GetInboxConversationAnalytics200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// The platformConversationId
-	ConversationId *string                                                 `json:"conversationId,omitempty"`
-	MongoId        *string                                                 `json:"mongoId,omitempty"`
-	Platform       NullableString                                          `json:"platform,omitempty"`
-	From           *string                                                 `json:"from,omitempty"`
-	To             NullableString                                          `json:"to,omitempty"`
-	Summary        *GetInboxConversationAnalytics200ResponseSummary        `json:"summary,omitempty"`
-	Timeseries     []GetInboxVolume200ResponseTimeseriesInner              `json:"timeseries,omitempty"`
-	BySource       []GetInboxConversationAnalytics200ResponseBySourceInner `json:"bySource,omitempty"`
+	ConversationId       *string                                                 `json:"conversationId,omitempty"`
+	MongoId              *string                                                 `json:"mongoId,omitempty"`
+	Platform             NullableString                                          `json:"platform,omitempty"`
+	From                 *string                                                 `json:"from,omitempty"`
+	To                   NullableString                                          `json:"to,omitempty"`
+	Summary              *GetInboxConversationAnalytics200ResponseSummary        `json:"summary,omitempty"`
+	Timeseries           []GetInboxVolume200ResponseTimeseriesInner              `json:"timeseries,omitempty"`
+	BySource             []GetInboxConversationAnalytics200ResponseBySourceInner `json:"bySource,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxConversationAnalytics200Response GetInboxConversationAnalytics200Response
 
 // NewGetInboxConversationAnalytics200Response instantiates a new GetInboxConversationAnalytics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -396,7 +399,41 @@ func (o GetInboxConversationAnalytics200Response) ToMap() (map[string]interface{
 	if !IsNil(o.BySource) {
 		toSerialize["bySource"] = o.BySource
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxConversationAnalytics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxConversationAnalytics200Response := _GetInboxConversationAnalytics200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxConversationAnalytics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxConversationAnalytics200Response(varGetInboxConversationAnalytics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "conversationId")
+		delete(additionalProperties, "mongoId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "timeseries")
+		delete(additionalProperties, "bySource")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxConversationAnalytics200Response struct {

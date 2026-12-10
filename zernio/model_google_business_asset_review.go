@@ -27,8 +27,11 @@ type GoogleBusinessAssetReview struct {
 	// Policy approval of the asset (`asset.policy_summary.approval_status`): APPROVED, APPROVED_LIMITED, AREA_OF_INTEREST_ONLY, DISAPPROVED or UNKNOWN.
 	ApprovalStatus NullableString `json:"approvalStatus,omitempty"`
 	// Policy review progress (`asset.policy_summary.review_status`): REVIEW_IN_PROGRESS, REVIEWED, UNDER_APPEAL, ELIGIBLE_MAY_SERVE or UNKNOWN.
-	ReviewStatus NullableString `json:"reviewStatus,omitempty"`
+	ReviewStatus         NullableString `json:"reviewStatus,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleBusinessAssetReview GoogleBusinessAssetReview
 
 // NewGoogleBusinessAssetReview instantiates a new GoogleBusinessAssetReview object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,36 @@ func (o GoogleBusinessAssetReview) ToMap() (map[string]interface{}, error) {
 	if o.ReviewStatus.IsSet() {
 		toSerialize["reviewStatus"] = o.ReviewStatus.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleBusinessAssetReview) UnmarshalJSON(data []byte) (err error) {
+	varGoogleBusinessAssetReview := _GoogleBusinessAssetReview{}
+
+	err = json.Unmarshal(data, &varGoogleBusinessAssetReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleBusinessAssetReview(varGoogleBusinessAssetReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "primaryStatus")
+		delete(additionalProperties, "primaryStatusReasons")
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "reviewStatus")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleBusinessAssetReview struct {

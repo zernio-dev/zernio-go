@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &MetaDatasetAuditEventsInnerDedupInner{}
 
 // MetaDatasetAuditEventsInnerDedupInner struct for MetaDatasetAuditEventsInnerDedupInner
 type MetaDatasetAuditEventsInnerDedupInner struct {
-	Key               string  `json:"key"`
-	BrowserWithKeyPct float32 `json:"browserWithKeyPct"`
-	ServerWithKeyPct  float32 `json:"serverWithKeyPct"`
-	BrowserDedupedPct float32 `json:"browserDedupedPct"`
+	Key                  string  `json:"key"`
+	BrowserWithKeyPct    float32 `json:"browserWithKeyPct"`
+	ServerWithKeyPct     float32 `json:"serverWithKeyPct"`
+	BrowserDedupedPct    float32 `json:"browserDedupedPct"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaDatasetAuditEventsInnerDedupInner MetaDatasetAuditEventsInnerDedupInner
@@ -161,6 +161,11 @@ func (o MetaDatasetAuditEventsInnerDedupInner) ToMap() (map[string]interface{}, 
 	toSerialize["browserWithKeyPct"] = o.BrowserWithKeyPct
 	toSerialize["serverWithKeyPct"] = o.ServerWithKeyPct
 	toSerialize["browserDedupedPct"] = o.BrowserDedupedPct
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -191,15 +196,23 @@ func (o *MetaDatasetAuditEventsInnerDedupInner) UnmarshalJSON(data []byte) (err 
 
 	varMetaDatasetAuditEventsInnerDedupInner := _MetaDatasetAuditEventsInnerDedupInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaDatasetAuditEventsInnerDedupInner)
+	err = json.Unmarshal(data, &varMetaDatasetAuditEventsInnerDedupInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaDatasetAuditEventsInnerDedupInner(varMetaDatasetAuditEventsInnerDedupInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "browserWithKeyPct")
+		delete(additionalProperties, "serverWithKeyPct")
+		delete(additionalProperties, "browserDedupedPct")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

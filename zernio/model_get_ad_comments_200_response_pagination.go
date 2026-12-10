@@ -20,9 +20,12 @@ var _ MappedNullable = &GetAdComments200ResponsePagination{}
 
 // GetAdComments200ResponsePagination struct for GetAdComments200ResponsePagination
 type GetAdComments200ResponsePagination struct {
-	HasMore *bool   `json:"hasMore,omitempty"`
-	Cursor  *string `json:"cursor,omitempty"`
+	HasMore              *bool   `json:"hasMore,omitempty"`
+	Cursor               *string `json:"cursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdComments200ResponsePagination GetAdComments200ResponsePagination
 
 // NewGetAdComments200ResponsePagination instantiates a new GetAdComments200ResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetAdComments200ResponsePagination) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Cursor) {
 		toSerialize["cursor"] = o.Cursor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdComments200ResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varGetAdComments200ResponsePagination := _GetAdComments200ResponsePagination{}
+
+	err = json.Unmarshal(data, &varGetAdComments200ResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdComments200ResponsePagination(varGetAdComments200ResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hasMore")
+		delete(additionalProperties, "cursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdComments200ResponsePagination struct {

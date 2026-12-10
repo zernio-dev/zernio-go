@@ -20,8 +20,11 @@ var _ MappedNullable = &DeactivateSmsRegistration200Response{}
 
 // DeactivateSmsRegistration200Response struct for DeactivateSmsRegistration200Response
 type DeactivateSmsRegistration200Response struct {
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeactivateSmsRegistration200Response DeactivateSmsRegistration200Response
 
 // NewDeactivateSmsRegistration200Response instantiates a new DeactivateSmsRegistration200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o DeactivateSmsRegistration200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeactivateSmsRegistration200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeactivateSmsRegistration200Response := _DeactivateSmsRegistration200Response{}
+
+	err = json.Unmarshal(data, &varDeactivateSmsRegistration200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeactivateSmsRegistration200Response(varDeactivateSmsRegistration200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeactivateSmsRegistration200Response struct {

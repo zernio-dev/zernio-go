@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,12 +21,13 @@ var _ MappedNullable = &PostMetricGroup{}
 
 // PostMetricGroup struct for PostMetricGroup
 type PostMetricGroup struct {
-	PostId         NullableString     `json:"postId"`
-	ExternalPostId NullableString     `json:"externalPostId"`
-	Platforms      []string           `json:"platforms"`
-	AccountIds     []string           `json:"accountIds"`
-	Publications   int32              `json:"publications"`
-	Metrics        map[string]float32 `json:"metrics"`
+	PostId               NullableString     `json:"postId"`
+	ExternalPostId       NullableString     `json:"externalPostId"`
+	Platforms            []string           `json:"platforms"`
+	AccountIds           []string           `json:"accountIds"`
+	Publications         int32              `json:"publications"`
+	Metrics              map[string]float32 `json:"metrics"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricGroup PostMetricGroup
@@ -219,6 +219,11 @@ func (o PostMetricGroup) ToMap() (map[string]interface{}, error) {
 	toSerialize["accountIds"] = o.AccountIds
 	toSerialize["publications"] = o.Publications
 	toSerialize["metrics"] = o.Metrics
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,25 @@ func (o *PostMetricGroup) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricGroup := _PostMetricGroup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricGroup)
+	err = json.Unmarshal(data, &varPostMetricGroup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricGroup(varPostMetricGroup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "externalPostId")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "accountIds")
+		delete(additionalProperties, "publications")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

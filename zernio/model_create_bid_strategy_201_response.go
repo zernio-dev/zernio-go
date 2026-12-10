@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateBidStrategy201Response{}
 
 // CreateBidStrategy201Response struct for CreateBidStrategy201Response
 type CreateBidStrategy201Response struct {
-	Strategy *CreateBidStrategy201ResponseStrategy `json:"strategy,omitempty"`
+	Strategy             *CreateBidStrategy201ResponseStrategy `json:"strategy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateBidStrategy201Response CreateBidStrategy201Response
 
 // NewCreateBidStrategy201Response instantiates a new CreateBidStrategy201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateBidStrategy201Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Strategy) {
 		toSerialize["strategy"] = o.Strategy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateBidStrategy201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateBidStrategy201Response := _CreateBidStrategy201Response{}
+
+	err = json.Unmarshal(data, &varCreateBidStrategy201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateBidStrategy201Response(varCreateBidStrategy201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "strategy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateBidStrategy201Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -25,8 +24,9 @@ var _ MappedNullable = &GetBalance200ResponseRecentCreditRechargesInner{}
 type GetBalance200ResponseRecentCreditRechargesInner struct {
 	Id string `json:"id"`
 	// Credit added to promoCents.
-	AmountCents int32     `json:"amountCents"`
-	CreatedAt   time.Time `json:"createdAt"`
+	AmountCents          int32     `json:"amountCents"`
+	CreatedAt            time.Time `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetBalance200ResponseRecentCreditRechargesInner GetBalance200ResponseRecentCreditRechargesInner
@@ -136,6 +136,11 @@ func (o GetBalance200ResponseRecentCreditRechargesInner) ToMap() (map[string]int
 	toSerialize["id"] = o.Id
 	toSerialize["amountCents"] = o.AmountCents
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -165,15 +170,22 @@ func (o *GetBalance200ResponseRecentCreditRechargesInner) UnmarshalJSON(data []b
 
 	varGetBalance200ResponseRecentCreditRechargesInner := _GetBalance200ResponseRecentCreditRechargesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetBalance200ResponseRecentCreditRechargesInner)
+	err = json.Unmarshal(data, &varGetBalance200ResponseRecentCreditRechargesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetBalance200ResponseRecentCreditRechargesInner(varGetBalance200ResponseRecentCreditRechargesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "amountCents")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

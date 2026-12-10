@@ -20,11 +20,14 @@ var _ MappedNullable = &GetPhoneNumberClaim200ResponseCountry{}
 
 // GetPhoneNumberClaim200ResponseCountry struct for GetPhoneNumberClaim200ResponseCountry
 type GetPhoneNumberClaim200ResponseCountry struct {
-	Code         *string                  `json:"code,omitempty"`
-	NeedsKyc     *bool                    `json:"needsKyc,omitempty"`
-	MonthlyCents *int32                   `json:"monthlyCents,omitempty"`
-	Types        []map[string]interface{} `json:"types,omitempty"`
+	Code                 *string                  `json:"code,omitempty"`
+	NeedsKyc             *bool                    `json:"needsKyc,omitempty"`
+	MonthlyCents         *int32                   `json:"monthlyCents,omitempty"`
+	Types                []map[string]interface{} `json:"types,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberClaim200ResponseCountry GetPhoneNumberClaim200ResponseCountry
 
 // NewGetPhoneNumberClaim200ResponseCountry instantiates a new GetPhoneNumberClaim200ResponseCountry object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetPhoneNumberClaim200ResponseCountry) ToMap() (map[string]interface{}, 
 	if !IsNil(o.Types) {
 		toSerialize["types"] = o.Types
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberClaim200ResponseCountry) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberClaim200ResponseCountry := _GetPhoneNumberClaim200ResponseCountry{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberClaim200ResponseCountry)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberClaim200ResponseCountry(varGetPhoneNumberClaim200ResponseCountry)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "needsKyc")
+		delete(additionalProperties, "monthlyCents")
+		delete(additionalProperties, "types")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberClaim200ResponseCountry struct {

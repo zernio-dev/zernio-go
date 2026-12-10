@@ -21,13 +21,16 @@ var _ MappedNullable = &RcsCarrierApproval{}
 
 // RcsCarrierApproval struct for RcsCarrierApproval
 type RcsCarrierApproval struct {
-	ApprovalId     *string        `json:"approvalId,omitempty"`
-	Scope          *string        `json:"scope,omitempty"`
-	Status         *string        `json:"status,omitempty"`
-	Carrier        NullableString `json:"carrier,omitempty"`
-	ApprovedAt     NullableTime   `json:"approvedAt,omitempty"`
-	RejectedReason NullableString `json:"rejectedReason,omitempty"`
+	ApprovalId           *string        `json:"approvalId,omitempty"`
+	Scope                *string        `json:"scope,omitempty"`
+	Status               *string        `json:"status,omitempty"`
+	Carrier              NullableString `json:"carrier,omitempty"`
+	ApprovedAt           NullableTime   `json:"approvedAt,omitempty"`
+	RejectedReason       NullableString `json:"rejectedReason,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RcsCarrierApproval RcsCarrierApproval
 
 // NewRcsCarrierApproval instantiates a new RcsCarrierApproval object
 // This constructor will assign default values to properties that have it defined,
@@ -299,7 +302,38 @@ func (o RcsCarrierApproval) ToMap() (map[string]interface{}, error) {
 	if o.RejectedReason.IsSet() {
 		toSerialize["rejectedReason"] = o.RejectedReason.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RcsCarrierApproval) UnmarshalJSON(data []byte) (err error) {
+	varRcsCarrierApproval := _RcsCarrierApproval{}
+
+	err = json.Unmarshal(data, &varRcsCarrierApproval)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RcsCarrierApproval(varRcsCarrierApproval)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "approvalId")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "carrier")
+		delete(additionalProperties, "approvedAt")
+		delete(additionalProperties, "rejectedReason")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRcsCarrierApproval struct {

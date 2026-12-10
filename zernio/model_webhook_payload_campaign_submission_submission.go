@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,8 +32,9 @@ type WebhookPayloadCampaignSubmissionSubmission struct {
 	// The campaign engagement types summed at the latest read. An engagements campaign earns on this count.
 	EngagementsLatest NullableInt32 `json:"engagementsLatest"`
 	// Views from ads, on YouTube and X. Null elsewhere or before the first read.
-	ViewsPaid NullableInt32                                          `json:"viewsPaid"`
-	Flags     []WebhookPayloadCampaignSubmissionSubmissionFlagsInner `json:"flags"`
+	ViewsPaid            NullableInt32                                          `json:"viewsPaid"`
+	Flags                []WebhookPayloadCampaignSubmissionSubmissionFlagsInner `json:"flags"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignSubmissionSubmission WebhookPayloadCampaignSubmissionSubmission
@@ -336,6 +336,11 @@ func (o WebhookPayloadCampaignSubmissionSubmission) ToMap() (map[string]interfac
 	toSerialize["engagementsLatest"] = o.EngagementsLatest.Get()
 	toSerialize["viewsPaid"] = o.ViewsPaid.Get()
 	toSerialize["flags"] = o.Flags
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -372,15 +377,29 @@ func (o *WebhookPayloadCampaignSubmissionSubmission) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadCampaignSubmissionSubmission := _WebhookPayloadCampaignSubmissionSubmission{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignSubmissionSubmission)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignSubmissionSubmission)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignSubmissionSubmission(varWebhookPayloadCampaignSubmissionSubmission)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "viewsAtSubmission")
+		delete(additionalProperties, "viewsEligible")
+		delete(additionalProperties, "engagementsLatest")
+		delete(additionalProperties, "viewsPaid")
+		delete(additionalProperties, "flags")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

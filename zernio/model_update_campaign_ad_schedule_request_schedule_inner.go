@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type UpdateCampaignAdScheduleRequestScheduleInner struct {
 	// Quarter-hours only. Must be 0 when endHour is 24.
 	EndMinute *int32 `json:"endMinute,omitempty"`
 	// Bid adjustment for this window. Null runs it at the campaign bid.
-	BidModifier NullableFloat32 `json:"bidModifier,omitempty"`
+	BidModifier          NullableFloat32 `json:"bidModifier,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateCampaignAdScheduleRequestScheduleInner UpdateCampaignAdScheduleRequestScheduleInner
@@ -265,6 +265,11 @@ func (o UpdateCampaignAdScheduleRequestScheduleInner) ToMap() (map[string]interf
 	if o.BidModifier.IsSet() {
 		toSerialize["bidModifier"] = o.BidModifier.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -294,15 +299,25 @@ func (o *UpdateCampaignAdScheduleRequestScheduleInner) UnmarshalJSON(data []byte
 
 	varUpdateCampaignAdScheduleRequestScheduleInner := _UpdateCampaignAdScheduleRequestScheduleInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateCampaignAdScheduleRequestScheduleInner)
+	err = json.Unmarshal(data, &varUpdateCampaignAdScheduleRequestScheduleInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateCampaignAdScheduleRequestScheduleInner(varUpdateCampaignAdScheduleRequestScheduleInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "startHour")
+		delete(additionalProperties, "startMinute")
+		delete(additionalProperties, "endHour")
+		delete(additionalProperties, "endMinute")
+		delete(additionalProperties, "bidModifier")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

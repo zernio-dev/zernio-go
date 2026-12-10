@@ -20,11 +20,14 @@ var _ MappedNullable = &GetLinkedInOrganizations200ResponseOrganizationsInner{}
 
 // GetLinkedInOrganizations200ResponseOrganizationsInner struct for GetLinkedInOrganizations200ResponseOrganizationsInner
 type GetLinkedInOrganizations200ResponseOrganizationsInner struct {
-	Id            *string `json:"id,omitempty"`
-	Name          *string `json:"name,omitempty"`
-	VanityName    *string `json:"vanityName,omitempty"`
-	LocalizedName *string `json:"localizedName,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	VanityName           *string `json:"vanityName,omitempty"`
+	LocalizedName        *string `json:"localizedName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInOrganizations200ResponseOrganizationsInner GetLinkedInOrganizations200ResponseOrganizationsInner
 
 // NewGetLinkedInOrganizations200ResponseOrganizationsInner instantiates a new GetLinkedInOrganizations200ResponseOrganizationsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetLinkedInOrganizations200ResponseOrganizationsInner) ToMap() (map[stri
 	if !IsNil(o.LocalizedName) {
 		toSerialize["localizedName"] = o.LocalizedName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInOrganizations200ResponseOrganizationsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInOrganizations200ResponseOrganizationsInner := _GetLinkedInOrganizations200ResponseOrganizationsInner{}
+
+	err = json.Unmarshal(data, &varGetLinkedInOrganizations200ResponseOrganizationsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInOrganizations200ResponseOrganizationsInner(varGetLinkedInOrganizations200ResponseOrganizationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "vanityName")
+		delete(additionalProperties, "localizedName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInOrganizations200ResponseOrganizationsInner struct {

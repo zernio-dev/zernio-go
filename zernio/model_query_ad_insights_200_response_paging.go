@@ -31,8 +31,11 @@ type QueryAdInsights200ResponsePaging struct {
 	// TikTok only.
 	TotalRows *int32 `json:"totalRows,omitempty"`
 	// TikTok only.
-	TotalPages *int32 `json:"totalPages,omitempty"`
+	TotalPages           *int32 `json:"totalPages,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryAdInsights200ResponsePaging QueryAdInsights200ResponsePaging
 
 // NewQueryAdInsights200ResponsePaging instantiates a new QueryAdInsights200ResponsePaging object
 // This constructor will assign default values to properties that have it defined,
@@ -293,7 +296,38 @@ func (o QueryAdInsights200ResponsePaging) ToMap() (map[string]interface{}, error
 	if !IsNil(o.TotalPages) {
 		toSerialize["totalPages"] = o.TotalPages
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryAdInsights200ResponsePaging) UnmarshalJSON(data []byte) (err error) {
+	varQueryAdInsights200ResponsePaging := _QueryAdInsights200ResponsePaging{}
+
+	err = json.Unmarshal(data, &varQueryAdInsights200ResponsePaging)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryAdInsights200ResponsePaging(varQueryAdInsights200ResponsePaging)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "after")
+		delete(additionalProperties, "nextPageToken")
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "pageSize")
+		delete(additionalProperties, "totalRows")
+		delete(additionalProperties, "totalPages")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryAdInsights200ResponsePaging struct {

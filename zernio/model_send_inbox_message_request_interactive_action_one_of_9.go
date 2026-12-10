@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf9{}
 
 // SendInboxMessageRequestInteractiveActionOneOf9 Carousel action. `type` on the parent must be `carousel`. Carries 2-10 cards, either:  - all product cards (`type: \"product\"`, all referencing the same `catalog_id`); or - media cards (any other `type`, e.g. `cta_url`), each with a required image/video `header`.  `card_index` (0-9, non-repeating) is auto-filled sequentially when omitted.  Product carousels require a Meta catalog connected to the WhatsApp Business Account in Commerce Manager; media carousels do not.
 type SendInboxMessageRequestInteractiveActionOneOf9 struct {
-	Cards []SendInboxMessageRequestInteractiveActionOneOf9CardsInner `json:"cards"`
+	Cards                []SendInboxMessageRequestInteractiveActionOneOf9CardsInner `json:"cards"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf9 SendInboxMessageRequestInteractiveActionOneOf9
@@ -80,6 +80,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf9) MarshalJSON() ([]byte, e
 func (o SendInboxMessageRequestInteractiveActionOneOf9) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["cards"] = o.Cards
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf9) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf9 := _SendInboxMessageRequestInteractiveActionOneOf9{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf9)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf9)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf9(varSendInboxMessageRequestInteractiveActionOneOf9)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cards")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

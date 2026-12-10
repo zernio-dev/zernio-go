@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &RcsContentOneOf{}
 
 // RcsContentOneOf struct for RcsContentOneOf
 type RcsContentOneOf struct {
-	Type        string          `json:"type"`
-	Text        string          `json:"text"`
-	Suggestions []RcsSuggestion `json:"suggestions,omitempty"`
+	Type                 string          `json:"type"`
+	Text                 string          `json:"text"`
+	Suggestions          []RcsSuggestion `json:"suggestions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RcsContentOneOf RcsContentOneOf
@@ -143,6 +143,11 @@ func (o RcsContentOneOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Suggestions) {
 		toSerialize["suggestions"] = o.Suggestions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *RcsContentOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	varRcsContentOneOf := _RcsContentOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRcsContentOneOf)
+	err = json.Unmarshal(data, &varRcsContentOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RcsContentOneOf(varRcsContentOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "suggestions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

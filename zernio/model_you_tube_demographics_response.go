@@ -35,9 +35,12 @@ type YouTubeDemographicsResponse struct {
 	Demographics map[string][]GetTikTokDemographics200ResponseDemographicsValueInner `json:"demographics,omitempty"`
 	DateRange    *YouTubeDemographicsResponseDateRange                               `json:"dateRange,omitempty"`
 	// Present only when the range reaches into YouTube's ~3-day processing window: the first date whose numbers are provisional and may still be revised by YouTube.
-	ProvisionalSince *string `json:"provisionalSince,omitempty"`
-	Note             *string `json:"note,omitempty"`
+	ProvisionalSince     *string `json:"provisionalSince,omitempty"`
+	Note                 *string `json:"note,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _YouTubeDemographicsResponse YouTubeDemographicsResponse
 
 // NewYouTubeDemographicsResponse instantiates a new YouTubeDemographicsResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -438,7 +441,42 @@ func (o YouTubeDemographicsResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Note) {
 		toSerialize["note"] = o.Note
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *YouTubeDemographicsResponse) UnmarshalJSON(data []byte) (err error) {
+	varYouTubeDemographicsResponse := _YouTubeDemographicsResponse{}
+
+	err = json.Unmarshal(data, &varYouTubeDemographicsResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = YouTubeDemographicsResponse(varYouTubeDemographicsResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "videoId")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "demographics")
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "provisionalSince")
+		delete(additionalProperties, "note")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableYouTubeDemographicsResponse struct {

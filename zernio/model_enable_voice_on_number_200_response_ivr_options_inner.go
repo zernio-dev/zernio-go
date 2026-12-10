@@ -20,10 +20,13 @@ var _ MappedNullable = &EnableVoiceOnNumber200ResponseIvrOptionsInner{}
 
 // EnableVoiceOnNumber200ResponseIvrOptionsInner struct for EnableVoiceOnNumber200ResponseIvrOptionsInner
 type EnableVoiceOnNumber200ResponseIvrOptionsInner struct {
-	Digit     *string `json:"digit,omitempty"`
-	ForwardTo *string `json:"forwardTo,omitempty"`
-	Label     *string `json:"label,omitempty"`
+	Digit                *string `json:"digit,omitempty"`
+	ForwardTo            *string `json:"forwardTo,omitempty"`
+	Label                *string `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _EnableVoiceOnNumber200ResponseIvrOptionsInner EnableVoiceOnNumber200ResponseIvrOptionsInner
 
 // NewEnableVoiceOnNumber200ResponseIvrOptionsInner instantiates a new EnableVoiceOnNumber200ResponseIvrOptionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o EnableVoiceOnNumber200ResponseIvrOptionsInner) ToMap() (map[string]inter
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *EnableVoiceOnNumber200ResponseIvrOptionsInner) UnmarshalJSON(data []byte) (err error) {
+	varEnableVoiceOnNumber200ResponseIvrOptionsInner := _EnableVoiceOnNumber200ResponseIvrOptionsInner{}
+
+	err = json.Unmarshal(data, &varEnableVoiceOnNumber200ResponseIvrOptionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = EnableVoiceOnNumber200ResponseIvrOptionsInner(varEnableVoiceOnNumber200ResponseIvrOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "digit")
+		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableEnableVoiceOnNumber200ResponseIvrOptionsInner struct {

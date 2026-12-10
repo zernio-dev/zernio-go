@@ -23,8 +23,11 @@ type DeleteSmsOptOut200Response struct {
 	AccountId   *string `json:"accountId,omitempty"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	// Always false.
-	OptedOut *bool `json:"optedOut,omitempty"`
+	OptedOut             *bool `json:"optedOut,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteSmsOptOut200Response DeleteSmsOptOut200Response
 
 // NewDeleteSmsOptOut200Response instantiates a new DeleteSmsOptOut200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o DeleteSmsOptOut200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OptedOut) {
 		toSerialize["optedOut"] = o.OptedOut
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteSmsOptOut200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteSmsOptOut200Response := _DeleteSmsOptOut200Response{}
+
+	err = json.Unmarshal(data, &varDeleteSmsOptOut200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteSmsOptOut200Response(varDeleteSmsOptOut200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "optedOut")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteSmsOptOut200Response struct {

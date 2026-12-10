@@ -27,8 +27,11 @@ type ListInboxConversations200ResponseMetaFailedAccountsInner struct {
 	// Error code if available
 	Code NullableString `json:"code,omitempty"`
 	// Seconds to wait before retry (rate limits)
-	RetryAfter NullableInt32 `json:"retryAfter,omitempty"`
+	RetryAfter           NullableInt32 `json:"retryAfter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200ResponseMetaFailedAccountsInner ListInboxConversations200ResponseMetaFailedAccountsInner
 
 // NewListInboxConversations200ResponseMetaFailedAccountsInner instantiates a new ListInboxConversations200ResponseMetaFailedAccountsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -300,7 +303,38 @@ func (o ListInboxConversations200ResponseMetaFailedAccountsInner) ToMap() (map[s
 	if o.RetryAfter.IsSet() {
 		toSerialize["retryAfter"] = o.RetryAfter.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200ResponseMetaFailedAccountsInner) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200ResponseMetaFailedAccountsInner := _ListInboxConversations200ResponseMetaFailedAccountsInner{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200ResponseMetaFailedAccountsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200ResponseMetaFailedAccountsInner(varListInboxConversations200ResponseMetaFailedAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountUsername")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "retryAfter")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200ResponseMetaFailedAccountsInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type ListAds202Response struct {
 	Ads        []AdWithIssues `json:"ads,omitempty"`
 	Pagination *Pagination    `json:"pagination,omitempty"`
 	// Always true on this response. Part of the requested range is still being backfilled; retry until the request returns 200.
-	BackfillPending bool `json:"backfillPending"`
+	BackfillPending      bool `json:"backfillPending"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAds202Response ListAds202Response
@@ -153,6 +153,11 @@ func (o ListAds202Response) ToMap() (map[string]interface{}, error) {
 		toSerialize["pagination"] = o.Pagination
 	}
 	toSerialize["backfillPending"] = o.BackfillPending
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *ListAds202Response) UnmarshalJSON(data []byte) (err error) {
 
 	varListAds202Response := _ListAds202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAds202Response)
+	err = json.Unmarshal(data, &varListAds202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAds202Response(varListAds202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "ads")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "backfillPending")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

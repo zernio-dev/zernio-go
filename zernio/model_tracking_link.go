@@ -34,10 +34,13 @@ type TrackingLink struct {
 	// The link to put in ads, such as `https://t.brand.com/r/aB3dE5fG`. It uses the site's custom subdomain once that is active.
 	Url *string `json:"url,omitempty"`
 	// The server-to-server postback URL for the network, with its own macros in place of `{clickid}`, `{payout}` and `{txid}`. A `status` of `rejected`, `declined`, `refunded`, `reversed` or `chargeback` retracts the conversion; `pending` is ignored. It holds a secret: rotate it with `POST /v1/tracking-links/{linkId}/rotate-postback-token` if it leaks.
-	PostbackUrl *string    `json:"postbackUrl,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
+	PostbackUrl          *string    `json:"postbackUrl,omitempty"`
+	CreatedAt            *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TrackingLink TrackingLink
 
 // NewTrackingLink instantiates a new TrackingLink object
 // This constructor will assign default values to properties that have it defined,
@@ -497,7 +500,44 @@ func (o TrackingLink) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TrackingLink) UnmarshalJSON(data []byte) (err error) {
+	varTrackingLink := _TrackingLink{}
+
+	err = json.Unmarshal(data, &varTrackingLink)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TrackingLink(varTrackingLink)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "siteId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "postbackUrl")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTrackingLink struct {

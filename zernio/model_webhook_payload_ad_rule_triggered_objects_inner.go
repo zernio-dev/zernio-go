@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -31,7 +30,8 @@ type WebhookPayloadAdRuleTriggeredObjectsInner struct {
 	// Every condition of the rule, with the value the object reached.
 	Conditions []WebhookPayloadAdRuleTriggeredObjectsInnerConditionsInner `json:"conditions"`
 	// What the rule did to the object. Empty on a rule that only notifies.
-	Actions []WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner `json:"actions"`
+	Actions              []WebhookPayloadAdRuleTriggeredObjectsInnerActionsInner `json:"actions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAdRuleTriggeredObjectsInner WebhookPayloadAdRuleTriggeredObjectsInner
@@ -195,6 +195,11 @@ func (o WebhookPayloadAdRuleTriggeredObjectsInner) ToMap() (map[string]interface
 	toSerialize["platformCampaignId"] = o.PlatformCampaignId.Get()
 	toSerialize["conditions"] = o.Conditions
 	toSerialize["actions"] = o.Actions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -226,15 +231,24 @@ func (o *WebhookPayloadAdRuleTriggeredObjectsInner) UnmarshalJSON(data []byte) (
 
 	varWebhookPayloadAdRuleTriggeredObjectsInner := _WebhookPayloadAdRuleTriggeredObjectsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAdRuleTriggeredObjectsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadAdRuleTriggeredObjectsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAdRuleTriggeredObjectsInner(varWebhookPayloadAdRuleTriggeredObjectsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platformId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "platformCampaignId")
+		delete(additionalProperties, "conditions")
+		delete(additionalProperties, "actions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

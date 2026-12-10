@@ -20,9 +20,12 @@ var _ MappedNullable = &ProfileUpdateResponse{}
 
 // ProfileUpdateResponse struct for ProfileUpdateResponse
 type ProfileUpdateResponse struct {
-	Message *string  `json:"message,omitempty"`
-	Profile *Profile `json:"profile,omitempty"`
+	Message              *string  `json:"message,omitempty"`
+	Profile              *Profile `json:"profile,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ProfileUpdateResponse ProfileUpdateResponse
 
 // NewProfileUpdateResponse instantiates a new ProfileUpdateResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o ProfileUpdateResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Profile) {
 		toSerialize["profile"] = o.Profile
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ProfileUpdateResponse) UnmarshalJSON(data []byte) (err error) {
+	varProfileUpdateResponse := _ProfileUpdateResponse{}
+
+	err = json.Unmarshal(data, &varProfileUpdateResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ProfileUpdateResponse(varProfileUpdateResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "profile")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableProfileUpdateResponse struct {

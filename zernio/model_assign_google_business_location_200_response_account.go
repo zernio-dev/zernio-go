@@ -28,8 +28,11 @@ type AssignGoogleBusinessLocation200ResponseAccount struct {
 	// Human-readable location display name (e.g. \"Snap Fitness Dianella\"), NOT a resource name. Do not use it to build API paths.
 	SelectedLocationName *string `json:"selectedLocationName,omitempty"`
 	// Bare Google Business Profile location id (digits only). Combine with the Google Business Profile account id as accounts/{gbpAccountId}/locations/{selectedLocationId} to form the location resource names that gmb-reviews/batch expects in locationNames.
-	SelectedLocationId *string `json:"selectedLocationId,omitempty"`
+	SelectedLocationId   *string `json:"selectedLocationId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AssignGoogleBusinessLocation200ResponseAccount AssignGoogleBusinessLocation200ResponseAccount
 
 // NewAssignGoogleBusinessLocation200ResponseAccount instantiates a new AssignGoogleBusinessLocation200ResponseAccount object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o AssignGoogleBusinessLocation200ResponseAccount) ToMap() (map[string]inte
 	if !IsNil(o.SelectedLocationId) {
 		toSerialize["selectedLocationId"] = o.SelectedLocationId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AssignGoogleBusinessLocation200ResponseAccount) UnmarshalJSON(data []byte) (err error) {
+	varAssignGoogleBusinessLocation200ResponseAccount := _AssignGoogleBusinessLocation200ResponseAccount{}
+
+	err = json.Unmarshal(data, &varAssignGoogleBusinessLocation200ResponseAccount)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AssignGoogleBusinessLocation200ResponseAccount(varAssignGoogleBusinessLocation200ResponseAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "selectedLocationName")
+		delete(additionalProperties, "selectedLocationId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAssignGoogleBusinessLocation200ResponseAccount struct {

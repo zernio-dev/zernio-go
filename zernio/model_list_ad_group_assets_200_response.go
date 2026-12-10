@@ -32,8 +32,11 @@ type ListAdGroupAssets200Response struct {
 	// Time of the cached Google read. Null when no cache was used.
 	CachedAt NullableTime `json:"cachedAt,omitempty"`
 	// True when exhausted quota required returning the last successful read.
-	Stale *bool `json:"stale,omitempty"`
+	Stale                *bool `json:"stale,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAdGroupAssets200Response ListAdGroupAssets200Response
 
 // NewListAdGroupAssets200Response instantiates a new ListAdGroupAssets200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -388,7 +391,41 @@ func (o ListAdGroupAssets200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Stale) {
 		toSerialize["stale"] = o.Stale
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAdGroupAssets200Response) UnmarshalJSON(data []byte) (err error) {
+	varListAdGroupAssets200Response := _ListAdGroupAssets200Response{}
+
+	err = json.Unmarshal(data, &varListAdGroupAssets200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAdGroupAssets200Response(varListAdGroupAssets200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "sitelinks")
+		delete(additionalProperties, "callouts")
+		delete(additionalProperties, "structuredSnippets")
+		delete(additionalProperties, "callAssets")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "otherAssets")
+		delete(additionalProperties, "cachedAt")
+		delete(additionalProperties, "stale")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAdGroupAssets200Response struct {

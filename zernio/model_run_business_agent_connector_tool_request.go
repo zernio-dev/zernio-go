@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &RunBusinessAgentConnectorToolRequest{}
 // RunBusinessAgentConnectorToolRequest struct for RunBusinessAgentConnectorToolRequest
 type RunBusinessAgentConnectorToolRequest struct {
 	// JSON string with the tool arguments.
-	Input string `json:"input"`
+	Input                string `json:"input"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RunBusinessAgentConnectorToolRequest RunBusinessAgentConnectorToolRequest
@@ -81,6 +81,11 @@ func (o RunBusinessAgentConnectorToolRequest) MarshalJSON() ([]byte, error) {
 func (o RunBusinessAgentConnectorToolRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["input"] = o.Input
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *RunBusinessAgentConnectorToolRequest) UnmarshalJSON(data []byte) (err e
 
 	varRunBusinessAgentConnectorToolRequest := _RunBusinessAgentConnectorToolRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRunBusinessAgentConnectorToolRequest)
+	err = json.Unmarshal(data, &varRunBusinessAgentConnectorToolRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RunBusinessAgentConnectorToolRequest(varRunBusinessAgentConnectorToolRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "input")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

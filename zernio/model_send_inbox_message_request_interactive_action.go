@@ -109,217 +109,80 @@ func SendInboxMessageRequestInteractiveActionOneOf9AsSendInboxMessageRequestInte
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *SendInboxMessageRequestInteractiveAction) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf1, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf10, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf2, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf3, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf4, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf5, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf6, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf7, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf8, validator.Validate),
+		fitVariant(data, &dst.SendInboxMessageRequestInteractiveActionOneOf9, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf1
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf1)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf1, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf1)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf1) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf1 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf1); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf1 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf1 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf10
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf10)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf10, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf10)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf10) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf10 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf10); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf10 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf10 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf2
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf2)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf2, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf2)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf2) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf2 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf2); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf2 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf2 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf3
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf3)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf3, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf3)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf3) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf3 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf3); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf3 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf3 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf4
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf4)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf4, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf4)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf4) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf4 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf4); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf4 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf4 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf5
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf5)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf5, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf5)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf5) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf5 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf5); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf5 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf5 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf6
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf6)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf6, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf6)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf6) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf6 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf6); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf6 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf6 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf7
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf7)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf7, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf7)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf7) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf7 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf7); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf7 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf7 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf8
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf8)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf8, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf8)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf8) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf8 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf8); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf8 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf8 = nil
 	}
-
-	// try to unmarshal data into SendInboxMessageRequestInteractiveActionOneOf9
-	err = newStrictDecoder(data).Decode(&dst.SendInboxMessageRequestInteractiveActionOneOf9)
-	if err == nil {
-		jsonSendInboxMessageRequestInteractiveActionOneOf9, _ := json.Marshal(dst.SendInboxMessageRequestInteractiveActionOneOf9)
-		if string(jsonSendInboxMessageRequestInteractiveActionOneOf9) == "{}" { // empty struct
-			dst.SendInboxMessageRequestInteractiveActionOneOf9 = nil
-		} else {
-			if err = validator.Validate(dst.SendInboxMessageRequestInteractiveActionOneOf9); err != nil {
-				dst.SendInboxMessageRequestInteractiveActionOneOf9 = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.SendInboxMessageRequestInteractiveActionOneOf9 = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf1 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf10 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf2 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf3 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf4 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf5 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf6 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf7 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf8 = nil
-		dst.SendInboxMessageRequestInteractiveActionOneOf9 = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(SendInboxMessageRequestInteractiveAction)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(SendInboxMessageRequestInteractiveAction)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

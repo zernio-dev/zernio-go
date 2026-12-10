@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &CreateCampaignPayoutBatch201ResponsePayment{}
 type CreateCampaignPayoutBatch201ResponsePayment struct {
 	Status string `json:"status"`
 	// PaymentIntent client secret for Stripe.js handleNextAction; set only when status is requires_action
-	ClientSecret NullableString `json:"clientSecret"`
+	ClientSecret         NullableString `json:"clientSecret"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCampaignPayoutBatch201ResponsePayment CreateCampaignPayoutBatch201ResponsePayment
@@ -110,6 +110,11 @@ func (o CreateCampaignPayoutBatch201ResponsePayment) ToMap() (map[string]interfa
 	toSerialize := map[string]interface{}{}
 	toSerialize["status"] = o.Status
 	toSerialize["clientSecret"] = o.ClientSecret.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -138,15 +143,21 @@ func (o *CreateCampaignPayoutBatch201ResponsePayment) UnmarshalJSON(data []byte)
 
 	varCreateCampaignPayoutBatch201ResponsePayment := _CreateCampaignPayoutBatch201ResponsePayment{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCampaignPayoutBatch201ResponsePayment)
+	err = json.Unmarshal(data, &varCreateCampaignPayoutBatch201ResponsePayment)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCampaignPayoutBatch201ResponsePayment(varCreateCampaignPayoutBatch201ResponsePayment)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "clientSecret")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

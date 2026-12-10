@@ -37,55 +37,35 @@ func AdRuleConditionsAsAdRuleConditionItem(v *AdRuleConditions) AdRuleConditionI
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AdRuleConditionItem) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into AdRuleCondition
-	err = newStrictDecoder(data).Decode(&dst.AdRuleCondition)
-	if err == nil {
-		jsonAdRuleCondition, _ := json.Marshal(dst.AdRuleCondition)
-		if string(jsonAdRuleCondition) == "{}" { // empty struct
-			dst.AdRuleCondition = nil
-		} else {
-			if err = validator.Validate(dst.AdRuleCondition); err != nil {
-				dst.AdRuleCondition = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.AdRuleCondition, validator.Validate),
+		fitVariant(data, &dst.AdRuleConditions, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.AdRuleCondition = nil
 	}
-
-	// try to unmarshal data into AdRuleConditions
-	err = newStrictDecoder(data).Decode(&dst.AdRuleConditions)
-	if err == nil {
-		jsonAdRuleConditions, _ := json.Marshal(dst.AdRuleConditions)
-		if string(jsonAdRuleConditions) == "{}" { // empty struct
-			dst.AdRuleConditions = nil
-		} else {
-			if err = validator.Validate(dst.AdRuleConditions); err != nil {
-				dst.AdRuleConditions = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.AdRuleConditions = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.AdRuleCondition = nil
-		dst.AdRuleConditions = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AdRuleConditionItem)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AdRuleConditionItem)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,8 +22,9 @@ var _ MappedNullable = &WebhookPayloadBillingPublishingBlockedBilling{}
 
 // WebhookPayloadBillingPublishingBlockedBilling struct for WebhookPayloadBillingPublishingBlockedBilling
 type WebhookPayloadBillingPublishingBlockedBilling struct {
-	Reason    string    `json:"reason"`
-	BlockedAt time.Time `json:"blockedAt"`
+	Reason               string    `json:"reason"`
+	BlockedAt            time.Time `json:"blockedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadBillingPublishingBlockedBilling WebhookPayloadBillingPublishingBlockedBilling
@@ -108,6 +108,11 @@ func (o WebhookPayloadBillingPublishingBlockedBilling) ToMap() (map[string]inter
 	toSerialize := map[string]interface{}{}
 	toSerialize["reason"] = o.Reason
 	toSerialize["blockedAt"] = o.BlockedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *WebhookPayloadBillingPublishingBlockedBilling) UnmarshalJSON(data []byt
 
 	varWebhookPayloadBillingPublishingBlockedBilling := _WebhookPayloadBillingPublishingBlockedBilling{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadBillingPublishingBlockedBilling)
+	err = json.Unmarshal(data, &varWebhookPayloadBillingPublishingBlockedBilling)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadBillingPublishingBlockedBilling(varWebhookPayloadBillingPublishingBlockedBilling)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "blockedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -30,8 +29,9 @@ type WebhookPayloadPostAuthenticityChangedAuthenticity struct {
 	Confidence float32                              `json:"confidence"`
 	Reasons    []PostMetricAuthenticityReasonsInner `json:"reasons"`
 	// Scoring model version
-	Version    string    `json:"version"`
-	ComputedAt time.Time `json:"computedAt"`
+	Version              string    `json:"version"`
+	ComputedAt           time.Time `json:"computedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadPostAuthenticityChangedAuthenticity WebhookPayloadPostAuthenticityChangedAuthenticity
@@ -219,6 +219,11 @@ func (o WebhookPayloadPostAuthenticityChangedAuthenticity) ToMap() (map[string]i
 	toSerialize["reasons"] = o.Reasons
 	toSerialize["version"] = o.Version
 	toSerialize["computedAt"] = o.ComputedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,25 @@ func (o *WebhookPayloadPostAuthenticityChangedAuthenticity) UnmarshalJSON(data [
 
 	varWebhookPayloadPostAuthenticityChangedAuthenticity := _WebhookPayloadPostAuthenticityChangedAuthenticity{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadPostAuthenticityChangedAuthenticity)
+	err = json.Unmarshal(data, &varWebhookPayloadPostAuthenticityChangedAuthenticity)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadPostAuthenticityChangedAuthenticity(varWebhookPayloadPostAuthenticityChangedAuthenticity)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "score")
+		delete(additionalProperties, "previousScore")
+		delete(additionalProperties, "confidence")
+		delete(additionalProperties, "reasons")
+		delete(additionalProperties, "version")
+		delete(additionalProperties, "computedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

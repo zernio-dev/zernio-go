@@ -24,8 +24,11 @@ type GetRedditPostComments200Response struct {
 	Post  NullableRedditPost `json:"post,omitempty"`
 	Items []RedditComment    `json:"items,omitempty"`
 	// Ids of comments Reddit left out of this page, at any depth.
-	More []string `json:"more,omitempty"`
+	More                 []string `json:"more,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetRedditPostComments200Response GetRedditPostComments200Response
 
 // NewGetRedditPostComments200Response instantiates a new GetRedditPostComments200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -170,7 +173,35 @@ func (o GetRedditPostComments200Response) ToMap() (map[string]interface{}, error
 	if !IsNil(o.More) {
 		toSerialize["more"] = o.More
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetRedditPostComments200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetRedditPostComments200Response := _GetRedditPostComments200Response{}
+
+	err = json.Unmarshal(data, &varGetRedditPostComments200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetRedditPostComments200Response(varGetRedditPostComments200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "items")
+		delete(additionalProperties, "more")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetRedditPostComments200Response struct {

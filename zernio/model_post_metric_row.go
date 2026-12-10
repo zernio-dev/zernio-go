@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -46,7 +45,8 @@ type PostMetricRow struct {
 	// With include=authenticity; null until the post has been scored.
 	Authenticity NullablePostMetricAuthenticity `json:"authenticity,omitempty"`
 	// With include=samples: the readings of the publication, oldest first.
-	Samples []PostMetricSample `json:"samples,omitempty"`
+	Samples              []PostMetricSample `json:"samples,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _PostMetricRow PostMetricRow
@@ -659,6 +659,11 @@ func (o PostMetricRow) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Samples) {
 		toSerialize["samples"] = o.Samples
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -699,15 +704,38 @@ func (o *PostMetricRow) UnmarshalJSON(data []byte) (err error) {
 
 	varPostMetricRow := _PostMetricRow{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varPostMetricRow)
+	err = json.Unmarshal(data, &varPostMetricRow)
 
 	if err != nil {
 		return err
 	}
 
 	*o = PostMetricRow(varPostMetricRow)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "date")
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "externalPostId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "publishedAt")
+		delete(additionalProperties, "lastSyncedAt")
+		delete(additionalProperties, "syncStatus")
+		delete(additionalProperties, "syncError")
+		delete(additionalProperties, "isOwner")
+		delete(additionalProperties, "isAd")
+		delete(additionalProperties, "metrics")
+		delete(additionalProperties, "breakdowns")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "authenticity")
+		delete(additionalProperties, "samples")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

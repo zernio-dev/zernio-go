@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,9 +36,10 @@ type OpenedManagedAdAccountAccount struct {
 	Currency    string                 `json:"currency"`
 	TimeZone    string                 `json:"timeZone"`
 	// The Zernio fee on media spend, in basis points (500 = 5%).
-	FeeBps         int32                 `json:"feeBps"`
-	CreatedAt      time.Time             `json:"createdAt"`
-	PageConnection ManagedPageConnection `json:"pageConnection"`
+	FeeBps               int32                 `json:"feeBps"`
+	CreatedAt            time.Time             `json:"createdAt"`
+	PageConnection       ManagedPageConnection `json:"pageConnection"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OpenedManagedAdAccountAccount OpenedManagedAdAccountAccount
@@ -407,6 +407,11 @@ func (o OpenedManagedAdAccountAccount) ToMap() (map[string]interface{}, error) {
 	toSerialize["feeBps"] = o.FeeBps
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["pageConnection"] = o.PageConnection
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -444,15 +449,31 @@ func (o *OpenedManagedAdAccountAccount) UnmarshalJSON(data []byte) (err error) {
 
 	varOpenedManagedAdAccountAccount := _OpenedManagedAdAccountAccount{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOpenedManagedAdAccountAccount)
+	err = json.Unmarshal(data, &varOpenedManagedAdAccountAccount)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OpenedManagedAdAccountAccount(varOpenedManagedAdAccountAccount)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "enrollmentId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "timeZone")
+		delete(additionalProperties, "feeBps")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "pageConnection")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

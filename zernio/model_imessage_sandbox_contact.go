@@ -31,9 +31,12 @@ type ImessageSandboxContact struct {
 	JoinLink    *string      `json:"joinLink,omitempty"`
 	ActivatedAt NullableTime `json:"activatedAt,omitempty"`
 	// Replies are allowed for 24 hours after this
-	LastInboundAt NullableTime `json:"lastInboundAt,omitempty"`
-	CreatedAt     *time.Time   `json:"createdAt,omitempty"`
+	LastInboundAt        NullableTime `json:"lastInboundAt,omitempty"`
+	CreatedAt            *time.Time   `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ImessageSandboxContact ImessageSandboxContact
 
 // NewImessageSandboxContact instantiates a new ImessageSandboxContact object
 // This constructor will assign default values to properties that have it defined,
@@ -364,7 +367,40 @@ func (o ImessageSandboxContact) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ImessageSandboxContact) UnmarshalJSON(data []byte) (err error) {
+	varImessageSandboxContact := _ImessageSandboxContact{}
+
+	err = json.Unmarshal(data, &varImessageSandboxContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ImessageSandboxContact(varImessageSandboxContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "handle")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "joinText")
+		delete(additionalProperties, "joinLink")
+		delete(additionalProperties, "activatedAt")
+		delete(additionalProperties, "lastInboundAt")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableImessageSandboxContact struct {

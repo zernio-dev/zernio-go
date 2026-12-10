@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -28,7 +27,8 @@ type WebhookPayloadNotificationSentNotificationRefsApiKey struct {
 	// The key prefix and suffix, never the secret.
 	KeyPreview NullableString `json:"keyPreview"`
 	// When the handed-over key stops working.
-	ExpiresAt NullableTime `json:"expiresAt"`
+	ExpiresAt            NullableTime `json:"expiresAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadNotificationSentNotificationRefsApiKey WebhookPayloadNotificationSentNotificationRefsApiKey
@@ -142,6 +142,11 @@ func (o WebhookPayloadNotificationSentNotificationRefsApiKey) ToMap() (map[strin
 	toSerialize["id"] = o.Id
 	toSerialize["keyPreview"] = o.KeyPreview.Get()
 	toSerialize["expiresAt"] = o.ExpiresAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *WebhookPayloadNotificationSentNotificationRefsApiKey) UnmarshalJSON(dat
 
 	varWebhookPayloadNotificationSentNotificationRefsApiKey := _WebhookPayloadNotificationSentNotificationRefsApiKey{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadNotificationSentNotificationRefsApiKey)
+	err = json.Unmarshal(data, &varWebhookPayloadNotificationSentNotificationRefsApiKey)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadNotificationSentNotificationRefsApiKey(varWebhookPayloadNotificationSentNotificationRefsApiKey)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "keyPreview")
+		delete(additionalProperties, "expiresAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,10 +28,11 @@ type CalendarAvailabilityRequest struct {
 	DurationMinutes int32                                          `json:"durationMinutes"`
 	IntervalMinutes *int32                                         `json:"intervalMinutes,omitempty"`
 	// Rounds the first candidate slot up to this many minutes.
-	RoundTo          *int32                             `json:"roundTo,omitempty"`
-	Buffer           *CalendarAvailabilityRequestBuffer `json:"buffer,omitempty"`
-	DefaultOpenHours []OpenHoursInner                   `json:"defaultOpenHours,omitempty"`
-	Method           *string                            `json:"method,omitempty"`
+	RoundTo              *int32                             `json:"roundTo,omitempty"`
+	Buffer               *CalendarAvailabilityRequestBuffer `json:"buffer,omitempty"`
+	DefaultOpenHours     []OpenHoursInner                   `json:"defaultOpenHours,omitempty"`
+	Method               *string                            `json:"method,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CalendarAvailabilityRequest CalendarAvailabilityRequest
@@ -351,6 +351,11 @@ func (o CalendarAvailabilityRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Method) {
 		toSerialize["method"] = o.Method
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -381,15 +386,28 @@ func (o *CalendarAvailabilityRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCalendarAvailabilityRequest := _CalendarAvailabilityRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCalendarAvailabilityRequest)
+	err = json.Unmarshal(data, &varCalendarAvailabilityRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CalendarAvailabilityRequest(varCalendarAvailabilityRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "participants")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "durationMinutes")
+		delete(additionalProperties, "intervalMinutes")
+		delete(additionalProperties, "roundTo")
+		delete(additionalProperties, "buffer")
+		delete(additionalProperties, "defaultOpenHours")
+		delete(additionalProperties, "method")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

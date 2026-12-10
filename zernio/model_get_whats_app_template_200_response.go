@@ -20,9 +20,12 @@ var _ MappedNullable = &GetWhatsAppTemplate200Response{}
 
 // GetWhatsAppTemplate200Response struct for GetWhatsAppTemplate200Response
 type GetWhatsAppTemplate200Response struct {
-	Success  *bool                                   `json:"success,omitempty"`
-	Template *GetWhatsAppTemplate200ResponseTemplate `json:"template,omitempty"`
+	Success              *bool                                   `json:"success,omitempty"`
+	Template             *GetWhatsAppTemplate200ResponseTemplate `json:"template,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppTemplate200Response GetWhatsAppTemplate200Response
 
 // NewGetWhatsAppTemplate200Response instantiates a new GetWhatsAppTemplate200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetWhatsAppTemplate200Response) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.Template) {
 		toSerialize["template"] = o.Template
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppTemplate200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppTemplate200Response := _GetWhatsAppTemplate200Response{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppTemplate200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppTemplate200Response(varGetWhatsAppTemplate200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "template")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppTemplate200Response struct {

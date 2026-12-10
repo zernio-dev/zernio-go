@@ -20,15 +20,18 @@ var _ MappedNullable = &Calendar{}
 
 // Calendar struct for Calendar
 type Calendar struct {
-	Id        *string        `json:"id,omitempty"`
-	AccountId *string        `json:"accountId,omitempty"`
-	Provider  *string        `json:"provider,omitempty"`
-	Name      *string        `json:"name,omitempty"`
-	Primary   *bool          `json:"primary,omitempty"`
-	Timezone  NullableString `json:"timezone,omitempty"`
-	Color     NullableString `json:"color,omitempty"`
-	ReadOnly  *bool          `json:"readOnly,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	AccountId            *string        `json:"accountId,omitempty"`
+	Provider             *string        `json:"provider,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	Primary              *bool          `json:"primary,omitempty"`
+	Timezone             NullableString `json:"timezone,omitempty"`
+	Color                NullableString `json:"color,omitempty"`
+	ReadOnly             *bool          `json:"readOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _Calendar Calendar
 
 // NewCalendar instantiates a new Calendar object
 // This constructor will assign default values to properties that have it defined,
@@ -359,7 +362,40 @@ func (o Calendar) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReadOnly) {
 		toSerialize["readOnly"] = o.ReadOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *Calendar) UnmarshalJSON(data []byte) (err error) {
+	varCalendar := _Calendar{}
+
+	err = json.Unmarshal(data, &varCalendar)
+
+	if err != nil {
+		return err
+	}
+
+	*o = Calendar(varCalendar)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "provider")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "primary")
+		delete(additionalProperties, "timezone")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "readOnly")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCalendar struct {

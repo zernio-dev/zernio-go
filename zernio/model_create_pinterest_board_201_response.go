@@ -20,8 +20,11 @@ var _ MappedNullable = &CreatePinterestBoard201Response{}
 
 // CreatePinterestBoard201Response struct for CreatePinterestBoard201Response
 type CreatePinterestBoard201Response struct {
-	Board *CreatePinterestBoard201ResponseBoard `json:"board,omitempty"`
+	Board                *CreatePinterestBoard201ResponseBoard `json:"board,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreatePinterestBoard201Response CreatePinterestBoard201Response
 
 // NewCreatePinterestBoard201Response instantiates a new CreatePinterestBoard201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreatePinterestBoard201Response) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Board) {
 		toSerialize["board"] = o.Board
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreatePinterestBoard201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreatePinterestBoard201Response := _CreatePinterestBoard201Response{}
+
+	err = json.Unmarshal(data, &varCreatePinterestBoard201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreatePinterestBoard201Response(varCreatePinterestBoard201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "board")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreatePinterestBoard201Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -46,8 +45,9 @@ type StagedAdChangeSummary struct {
 	// True when the change creates a new object.
 	Creates bool `json:"creates"`
 	// The user who staged the change.
-	CreatedBy string    `json:"createdBy"`
-	CreatedAt time.Time `json:"createdAt"`
+	CreatedBy            string    `json:"createdBy"`
+	CreatedAt            time.Time `json:"createdAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StagedAdChangeSummary StagedAdChangeSummary
@@ -474,6 +474,11 @@ func (o StagedAdChangeSummary) ToMap() (map[string]interface{}, error) {
 	toSerialize["creates"] = o.Creates
 	toSerialize["createdBy"] = o.CreatedBy
 	toSerialize["createdAt"] = o.CreatedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -511,15 +516,33 @@ func (o *StagedAdChangeSummary) UnmarshalJSON(data []byte) (err error) {
 
 	varStagedAdChangeSummary := _StagedAdChangeSummary{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStagedAdChangeSummary)
+	err = json.Unmarshal(data, &varStagedAdChangeSummary)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StagedAdChangeSummary(varStagedAdChangeSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "request")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "stale")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "targetId")
+		delete(additionalProperties, "targetName")
+		delete(additionalProperties, "creates")
+		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

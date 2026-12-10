@@ -28,8 +28,11 @@ type GetConversionPaths200ResponsePathsInner struct {
 	// The value of the purchases, as sent.
 	Revenue *float32 `json:"revenue,omitempty"`
 	// Average days from the first touch to the conversion.
-	AvgDays *float32 `json:"avgDays,omitempty"`
+	AvgDays              *float32 `json:"avgDays,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetConversionPaths200ResponsePathsInner GetConversionPaths200ResponsePathsInner
 
 // NewGetConversionPaths200ResponsePathsInner instantiates a new GetConversionPaths200ResponsePathsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -233,7 +236,37 @@ func (o GetConversionPaths200ResponsePathsInner) ToMap() (map[string]interface{}
 	if !IsNil(o.AvgDays) {
 		toSerialize["avgDays"] = o.AvgDays
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetConversionPaths200ResponsePathsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetConversionPaths200ResponsePathsInner := _GetConversionPaths200ResponsePathsInner{}
+
+	err = json.Unmarshal(data, &varGetConversionPaths200ResponsePathsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetConversionPaths200ResponsePathsInner(varGetConversionPaths200ResponsePathsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "sales")
+		delete(additionalProperties, "revenue")
+		delete(additionalProperties, "avgDays")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetConversionPaths200ResponsePathsInner struct {

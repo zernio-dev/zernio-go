@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type WebhookPayloadMessageSentMetadataTemplateButtonsInner struct {
 	// URL buttons only. The button URL, with its variable filled in when the send gave a value.
 	Url *string `json:"url,omitempty"`
 	// Phone number buttons only. The number the button dials.
-	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	PhoneNumber          *string `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageSentMetadataTemplateButtonsInner WebhookPayloadMessageSentMetadataTemplateButtonsInner
@@ -192,6 +192,11 @@ func (o WebhookPayloadMessageSentMetadataTemplateButtonsInner) ToMap() (map[stri
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,23 @@ func (o *WebhookPayloadMessageSentMetadataTemplateButtonsInner) UnmarshalJSON(da
 
 	varWebhookPayloadMessageSentMetadataTemplateButtonsInner := _WebhookPayloadMessageSentMetadataTemplateButtonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageSentMetadataTemplateButtonsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageSentMetadataTemplateButtonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageSentMetadataTemplateButtonsInner(varWebhookPayloadMessageSentMetadataTemplateButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

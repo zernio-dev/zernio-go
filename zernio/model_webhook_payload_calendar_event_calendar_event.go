@@ -25,8 +25,11 @@ type WebhookPayloadCalendarEventCalendarEvent struct {
 	// The calendar holding the event, to pass as `calendarId` when reading it: `primary` for the user's main calendar, else the Google calendar id. Null when it is not known, as for a deleted Outlook event.
 	CalendarId NullableString `json:"calendarId,omitempty"`
 	// The series this event belongs to, when it is an occurrence or exception.
-	MasterEventId NullableString `json:"masterEventId,omitempty"`
+	MasterEventId        NullableString `json:"masterEventId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadCalendarEventCalendarEvent WebhookPayloadCalendarEventCalendarEvent
 
 // NewWebhookPayloadCalendarEventCalendarEvent instantiates a new WebhookPayloadCalendarEventCalendarEvent object
 // This constructor will assign default values to properties that have it defined,
@@ -217,7 +220,36 @@ func (o WebhookPayloadCalendarEventCalendarEvent) ToMap() (map[string]interface{
 	if o.MasterEventId.IsSet() {
 		toSerialize["masterEventId"] = o.MasterEventId.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadCalendarEventCalendarEvent) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadCalendarEventCalendarEvent := _WebhookPayloadCalendarEventCalendarEvent{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadCalendarEventCalendarEvent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadCalendarEventCalendarEvent(varWebhookPayloadCalendarEventCalendarEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "changeType")
+		delete(additionalProperties, "calendarId")
+		delete(additionalProperties, "masterEventId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadCalendarEventCalendarEvent struct {

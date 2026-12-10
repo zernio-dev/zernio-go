@@ -25,9 +25,12 @@ type GetPhoneNumberKycForm200ResponseReusableOptionsInner struct {
 	// Display only. The number this verification was submitted for. Not a selection key.
 	FromPhoneNumber *string `json:"fromPhoneNumber,omitempty"`
 	// true = group-approved, a new order activates in minutes; false = documents are reused but the order still queues for carrier review (1-3 days). Always false in IL and CL, where the carrier reviews every order even on an approved verification.
-	Instant *bool                                                              `json:"instant,omitempty"`
-	Details []GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner `json:"details,omitempty"`
+	Instant              *bool                                                              `json:"instant,omitempty"`
+	Details              []GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberKycForm200ResponseReusableOptionsInner GetPhoneNumberKycForm200ResponseReusableOptionsInner
 
 // NewGetPhoneNumberKycForm200ResponseReusableOptionsInner instantiates a new GetPhoneNumberKycForm200ResponseReusableOptionsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -196,7 +199,36 @@ func (o GetPhoneNumberKycForm200ResponseReusableOptionsInner) ToMap() (map[strin
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberKycForm200ResponseReusableOptionsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberKycForm200ResponseReusableOptionsInner := _GetPhoneNumberKycForm200ResponseReusableOptionsInner{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberKycForm200ResponseReusableOptionsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberKycForm200ResponseReusableOptionsInner(varGetPhoneNumberKycForm200ResponseReusableOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "fromPhoneNumber")
+		delete(additionalProperties, "instant")
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberKycForm200ResponseReusableOptionsInner struct {

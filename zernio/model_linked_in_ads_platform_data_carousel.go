@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &LinkedInAdsPlatformDataCarousel{}
 
 // LinkedInAdsPlatformDataCarousel POST /v1/ads/create only. Carousel ad with 2-10 image cards. Mutually exclusive with the other creative sources.
 type LinkedInAdsPlatformDataCarousel struct {
-	Cards []LinkedInAdsPlatformDataCarouselCardsInner `json:"cards"`
+	Cards                []LinkedInAdsPlatformDataCarouselCardsInner `json:"cards"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInAdsPlatformDataCarousel LinkedInAdsPlatformDataCarousel
@@ -80,6 +80,11 @@ func (o LinkedInAdsPlatformDataCarousel) MarshalJSON() ([]byte, error) {
 func (o LinkedInAdsPlatformDataCarousel) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["cards"] = o.Cards
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *LinkedInAdsPlatformDataCarousel) UnmarshalJSON(data []byte) (err error)
 
 	varLinkedInAdsPlatformDataCarousel := _LinkedInAdsPlatformDataCarousel{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInAdsPlatformDataCarousel)
+	err = json.Unmarshal(data, &varLinkedInAdsPlatformDataCarousel)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInAdsPlatformDataCarousel(varLinkedInAdsPlatformDataCarousel)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "cards")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

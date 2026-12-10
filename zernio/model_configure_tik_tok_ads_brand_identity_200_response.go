@@ -22,9 +22,12 @@ var _ MappedNullable = &ConfigureTikTokAdsBrandIdentity200Response{}
 type ConfigureTikTokAdsBrandIdentity200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// The TikTok-assigned identity_id, cached on the account.
-	IdentityId  *string `json:"identityId,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
+	IdentityId           *string `json:"identityId,omitempty"`
+	DisplayName          *string `json:"displayName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConfigureTikTokAdsBrandIdentity200Response ConfigureTikTokAdsBrandIdentity200Response
 
 // NewConfigureTikTokAdsBrandIdentity200Response instantiates a new ConfigureTikTokAdsBrandIdentity200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o ConfigureTikTokAdsBrandIdentity200Response) ToMap() (map[string]interfac
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConfigureTikTokAdsBrandIdentity200Response) UnmarshalJSON(data []byte) (err error) {
+	varConfigureTikTokAdsBrandIdentity200Response := _ConfigureTikTokAdsBrandIdentity200Response{}
+
+	err = json.Unmarshal(data, &varConfigureTikTokAdsBrandIdentity200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConfigureTikTokAdsBrandIdentity200Response(varConfigureTikTokAdsBrandIdentity200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "identityId")
+		delete(additionalProperties, "displayName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConfigureTikTokAdsBrandIdentity200Response struct {

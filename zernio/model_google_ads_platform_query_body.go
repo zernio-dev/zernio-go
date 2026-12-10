@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type GoogleAdsPlatformQueryBody struct {
 	// A GAQL SELECT statement, up to 10,000 characters. Read only.
 	Query string `json:"query"`
 	// The pagination.nextCursor of the previous page, unchanged.
-	Cursor *string `json:"cursor,omitempty"`
+	Cursor               *string `json:"cursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GoogleAdsPlatformQueryBody GoogleAdsPlatformQueryBody
@@ -183,6 +183,11 @@ func (o GoogleAdsPlatformQueryBody) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Cursor) {
 		toSerialize["cursor"] = o.Cursor
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -211,15 +216,23 @@ func (o *GoogleAdsPlatformQueryBody) UnmarshalJSON(data []byte) (err error) {
 
 	varGoogleAdsPlatformQueryBody := _GoogleAdsPlatformQueryBody{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGoogleAdsPlatformQueryBody)
+	err = json.Unmarshal(data, &varGoogleAdsPlatformQueryBody)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GoogleAdsPlatformQueryBody(varGoogleAdsPlatformQueryBody)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "query")
+		delete(additionalProperties, "cursor")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

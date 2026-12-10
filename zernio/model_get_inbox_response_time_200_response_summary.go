@@ -20,14 +20,17 @@ var _ MappedNullable = &GetInboxResponseTime200ResponseSummary{}
 
 // GetInboxResponseTime200ResponseSummary struct for GetInboxResponseTime200ResponseSummary
 type GetInboxResponseTime200ResponseSummary struct {
-	SampleSize     *int32 `json:"sampleSize,omitempty"`
-	MedianSeconds  *int32 `json:"medianSeconds,omitempty"`
-	P90Seconds     *int32 `json:"p90Seconds,omitempty"`
-	P99Seconds     *int32 `json:"p99Seconds,omitempty"`
-	MeanSeconds    *int32 `json:"meanSeconds,omitempty"`
-	FastestSeconds *int32 `json:"fastestSeconds,omitempty"`
-	SlowestSeconds *int32 `json:"slowestSeconds,omitempty"`
+	SampleSize           *int32 `json:"sampleSize,omitempty"`
+	MedianSeconds        *int32 `json:"medianSeconds,omitempty"`
+	P90Seconds           *int32 `json:"p90Seconds,omitempty"`
+	P99Seconds           *int32 `json:"p99Seconds,omitempty"`
+	MeanSeconds          *int32 `json:"meanSeconds,omitempty"`
+	FastestSeconds       *int32 `json:"fastestSeconds,omitempty"`
+	SlowestSeconds       *int32 `json:"slowestSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxResponseTime200ResponseSummary GetInboxResponseTime200ResponseSummary
 
 // NewGetInboxResponseTime200ResponseSummary instantiates a new GetInboxResponseTime200ResponseSummary object
 // This constructor will assign default values to properties that have it defined,
@@ -301,7 +304,39 @@ func (o GetInboxResponseTime200ResponseSummary) ToMap() (map[string]interface{},
 	if !IsNil(o.SlowestSeconds) {
 		toSerialize["slowestSeconds"] = o.SlowestSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxResponseTime200ResponseSummary) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxResponseTime200ResponseSummary := _GetInboxResponseTime200ResponseSummary{}
+
+	err = json.Unmarshal(data, &varGetInboxResponseTime200ResponseSummary)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxResponseTime200ResponseSummary(varGetInboxResponseTime200ResponseSummary)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "sampleSize")
+		delete(additionalProperties, "medianSeconds")
+		delete(additionalProperties, "p90Seconds")
+		delete(additionalProperties, "p99Seconds")
+		delete(additionalProperties, "meanSeconds")
+		delete(additionalProperties, "fastestSeconds")
+		delete(additionalProperties, "slowestSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxResponseTime200ResponseSummary struct {

@@ -20,8 +20,11 @@ var _ MappedNullable = &WhatsAppTemplateLookupErrorPlatformErrorErrorData{}
 
 // WhatsAppTemplateLookupErrorPlatformErrorErrorData struct for WhatsAppTemplateLookupErrorPlatformErrorErrorData
 type WhatsAppTemplateLookupErrorPlatformErrorErrorData struct {
-	Details *string `json:"details,omitempty"`
+	Details              *string `json:"details,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WhatsAppTemplateLookupErrorPlatformErrorErrorData WhatsAppTemplateLookupErrorPlatformErrorErrorData
 
 // NewWhatsAppTemplateLookupErrorPlatformErrorErrorData instantiates a new WhatsAppTemplateLookupErrorPlatformErrorErrorData object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o WhatsAppTemplateLookupErrorPlatformErrorErrorData) ToMap() (map[string]i
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WhatsAppTemplateLookupErrorPlatformErrorErrorData) UnmarshalJSON(data []byte) (err error) {
+	varWhatsAppTemplateLookupErrorPlatformErrorErrorData := _WhatsAppTemplateLookupErrorPlatformErrorErrorData{}
+
+	err = json.Unmarshal(data, &varWhatsAppTemplateLookupErrorPlatformErrorErrorData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WhatsAppTemplateLookupErrorPlatformErrorErrorData(varWhatsAppTemplateLookupErrorPlatformErrorErrorData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "details")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWhatsAppTemplateLookupErrorPlatformErrorErrorData struct {

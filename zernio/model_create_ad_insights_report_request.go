@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -42,10 +41,11 @@ type CreateAdInsightsReportRequest struct {
 	// Meta filter objects, applied server-side.
 	Filtering []CreateAdInsightsReportRequestFilteringInner `json:"filtering,omitempty"`
 	// Mutually exclusive with fromDate/toDate.
-	DatePreset    *string                                     `json:"datePreset,omitempty"`
-	FromDate      *string                                     `json:"fromDate,omitempty"`
-	ToDate        *string                                     `json:"toDate,omitempty"`
-	TimeIncrement *CreateAdInsightsReportRequestTimeIncrement `json:"timeIncrement,omitempty"`
+	DatePreset           *string                                     `json:"datePreset,omitempty"`
+	FromDate             *string                                     `json:"fromDate,omitempty"`
+	ToDate               *string                                     `json:"toDate,omitempty"`
+	TimeIncrement        *CreateAdInsightsReportRequestTimeIncrement `json:"timeIncrement,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAdInsightsReportRequest CreateAdInsightsReportRequest
@@ -549,6 +549,11 @@ func (o CreateAdInsightsReportRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TimeIncrement) {
 		toSerialize["timeIncrement"] = o.TimeIncrement
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -577,15 +582,33 @@ func (o *CreateAdInsightsReportRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateAdInsightsReportRequest := _CreateAdInsightsReportRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAdInsightsReportRequest)
+	err = json.Unmarshal(data, &varCreateAdInsightsReportRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAdInsightsReportRequest(varCreateAdInsightsReportRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "objectId")
+		delete(additionalProperties, "level")
+		delete(additionalProperties, "fields")
+		delete(additionalProperties, "breakdowns")
+		delete(additionalProperties, "actionBreakdowns")
+		delete(additionalProperties, "actionAttributionWindows")
+		delete(additionalProperties, "actionReportTime")
+		delete(additionalProperties, "useUnifiedAttributionSetting")
+		delete(additionalProperties, "filtering")
+		delete(additionalProperties, "datePreset")
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "timeIncrement")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

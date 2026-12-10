@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -32,6 +31,7 @@ type CreatorCampaignCaps struct {
 	MaxXReadSpendCents *int32 `json:"maxXReadSpendCents,omitempty"`
 	// A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create, whether `caps` is left out or sent without it.
 	AuthenticityThreshold float32 `json:"authenticityThreshold"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _CreatorCampaignCaps CreatorCampaignCaps
@@ -229,6 +229,11 @@ func (o CreatorCampaignCaps) ToMap() (map[string]interface{}, error) {
 		toSerialize["maxXReadSpendCents"] = o.MaxXReadSpendCents
 	}
 	toSerialize["authenticityThreshold"] = o.AuthenticityThreshold
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -256,15 +261,24 @@ func (o *CreatorCampaignCaps) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorCampaignCaps := _CreatorCampaignCaps{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorCampaignCaps)
+	err = json.Unmarshal(data, &varCreatorCampaignCaps)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorCampaignCaps(varCreatorCampaignCaps)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "maxParticipants")
+		delete(additionalProperties, "maxSubmissionsPerParticipantPerDay")
+		delete(additionalProperties, "maxAccountsPerParticipant")
+		delete(additionalProperties, "maxXReadSpendCents")
+		delete(additionalProperties, "authenticityThreshold")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

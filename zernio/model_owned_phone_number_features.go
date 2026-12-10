@@ -20,10 +20,13 @@ var _ MappedNullable = &OwnedPhoneNumberFeatures{}
 
 // OwnedPhoneNumberFeatures struct for OwnedPhoneNumberFeatures
 type OwnedPhoneNumberFeatures struct {
-	Calls      *bool `json:"calls,omitempty"`
-	Whatsapp   *bool `json:"whatsapp,omitempty"`
-	SmsPending *bool `json:"smsPending,omitempty"`
+	Calls                *bool `json:"calls,omitempty"`
+	Whatsapp             *bool `json:"whatsapp,omitempty"`
+	SmsPending           *bool `json:"smsPending,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OwnedPhoneNumberFeatures OwnedPhoneNumberFeatures
 
 // NewOwnedPhoneNumberFeatures instantiates a new OwnedPhoneNumberFeatures object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o OwnedPhoneNumberFeatures) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SmsPending) {
 		toSerialize["smsPending"] = o.SmsPending
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OwnedPhoneNumberFeatures) UnmarshalJSON(data []byte) (err error) {
+	varOwnedPhoneNumberFeatures := _OwnedPhoneNumberFeatures{}
+
+	err = json.Unmarshal(data, &varOwnedPhoneNumberFeatures)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OwnedPhoneNumberFeatures(varOwnedPhoneNumberFeatures)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "whatsapp")
+		delete(additionalProperties, "smsPending")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOwnedPhoneNumberFeatures struct {

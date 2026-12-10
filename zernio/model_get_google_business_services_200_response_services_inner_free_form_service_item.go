@@ -20,9 +20,12 @@ var _ MappedNullable = &GetGoogleBusinessServices200ResponseServicesInnerFreeFor
 
 // GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem struct for GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem
 type GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem struct {
-	Category *string                                                                    `json:"category,omitempty"`
-	Label    *GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel `json:"label,omitempty"`
+	Category             *string                                                                    `json:"category,omitempty"`
+	Label                *GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItemLabel `json:"label,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem
 
 // NewGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem instantiates a new GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem) To
 	if !IsNil(o.Label) {
 		toSerialize["label"] = o.Label
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem := _GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem(varGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "label")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessServices200ResponseServicesInnerFreeFormServiceItem struct {

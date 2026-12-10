@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -52,8 +51,9 @@ type GetAutomationCatalog200ResponseTriggersInner struct {
 	// The step types allowed after the trigger. For an event, only those its subject can reach.
 	Steps []string `json:"steps"`
 	// Scheduled trigger only: the platforms, goals, most days and most boosts a day of `ads.boost_post`.
-	Boost  map[string]interface{} `json:"boost,omitempty"`
-	Limits []string               `json:"limits,omitempty"`
+	Boost                map[string]interface{} `json:"boost,omitempty"`
+	Limits               []string               `json:"limits,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAutomationCatalog200ResponseTriggersInner GetAutomationCatalog200ResponseTriggersInner
@@ -654,6 +654,11 @@ func (o GetAutomationCatalog200ResponseTriggersInner) ToMap() (map[string]interf
 	if !IsNil(o.Limits) {
 		toSerialize["limits"] = o.Limits
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -687,15 +692,37 @@ func (o *GetAutomationCatalog200ResponseTriggersInner) UnmarshalJSON(data []byte
 
 	varGetAutomationCatalog200ResponseTriggersInner := _GetAutomationCatalog200ResponseTriggersInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAutomationCatalog200ResponseTriggersInner)
+	err = json.Unmarshal(data, &varGetAutomationCatalog200ResponseTriggersInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAutomationCatalog200ResponseTriggersInner(varGetAutomationCatalog200ResponseTriggersInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "kind")
+		delete(additionalProperties, "group")
+		delete(additionalProperties, "resourceGroup")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "orTriggers")
+		delete(additionalProperties, "facts")
+		delete(additionalProperties, "subjects")
+		delete(additionalProperties, "every")
+		delete(additionalProperties, "times")
+		delete(additionalProperties, "filterOperators")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "boost")
+		delete(additionalProperties, "limits")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

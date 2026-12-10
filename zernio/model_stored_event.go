@@ -48,8 +48,11 @@ type StoredEvent struct {
 	Ad            *StoredEventAd       `json:"ad,omitempty"`
 	Campaign      *StoredEventCampaign `json:"campaign,omitempty"`
 	// `false` for a website (`web`) copy of an event name a server source also reported that day: the server copy counts in the overview and campaign results, and this one is kept but not counted.
-	Counted *bool `json:"counted,omitempty"`
+	Counted              *bool `json:"counted,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _StoredEvent StoredEvent
 
 // NewStoredEvent instantiates a new StoredEvent object
 // This constructor will assign default values to properties that have it defined,
@@ -879,7 +882,53 @@ func (o StoredEvent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Counted) {
 		toSerialize["counted"] = o.Counted
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *StoredEvent) UnmarshalJSON(data []byte) (err error) {
+	varStoredEvent := _StoredEvent{}
+
+	err = json.Unmarshal(data, &varStoredEvent)
+
+	if err != nil {
+		return err
+	}
+
+	*o = StoredEvent(varStoredEvent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "eventId")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "eventName")
+		delete(additionalProperties, "eventTime")
+		delete(additionalProperties, "receivedAt")
+		delete(additionalProperties, "actionSource")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "sourceUrl")
+		delete(additionalProperties, "utm")
+		delete(additionalProperties, "zrn")
+		delete(additionalProperties, "clickIds")
+		delete(additionalProperties, "destinationsSent")
+		delete(additionalProperties, "hasEmail")
+		delete(additionalProperties, "hasPhone")
+		delete(additionalProperties, "hasExternalId")
+		delete(additionalProperties, "pairedEventId")
+		delete(additionalProperties, "ad")
+		delete(additionalProperties, "campaign")
+		delete(additionalProperties, "counted")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableStoredEvent struct {

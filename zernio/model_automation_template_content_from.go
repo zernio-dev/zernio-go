@@ -45,73 +45,40 @@ func FromYourAutomationsAsAutomationTemplateContentFrom(v *FromYourAutomations) 
 	}
 }
 
-// Unmarshal JSON data into one of the pointers in the struct
+// Unmarshal JSON data into one of the pointers in the struct.
+//
+// zernio-go: every schema without a discriminator lookup is matched by fit
+// rather than by strict decoding. Each variant counts the top-level keys it
+// does not know (kept in its AdditionalProperties); the variant with the
+// fewest unknown keys wins, so a field the API adds later neither breaks the
+// decode nor changes which variant is picked. See zz_unknown_fields.go.
 func (dst *AutomationTemplateContentFrom) UnmarshalJSON(data []byte) error {
-	var err error
-	match := 0
-	// try to unmarshal data into FromASharedTemplate
-	err = newStrictDecoder(data).Decode(&dst.FromASharedTemplate)
-	if err == nil {
-		jsonFromASharedTemplate, _ := json.Marshal(dst.FromASharedTemplate)
-		if string(jsonFromASharedTemplate) == "{}" { // empty struct
-			dst.FromASharedTemplate = nil
-		} else {
-			if err = validator.Validate(dst.FromASharedTemplate); err != nil {
-				dst.FromASharedTemplate = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	scores := []int{
+		fitVariant(data, &dst.FromASharedTemplate, validator.Validate),
+		fitVariant(data, &dst.FromAZernioTemplate, validator.Validate),
+		fitVariant(data, &dst.FromYourAutomations, validator.Validate),
+	}
+	winner, ambiguous := bestFit(scores, false)
+	index := 0
+	if ambiguous || index != winner {
 		dst.FromASharedTemplate = nil
 	}
-
-	// try to unmarshal data into FromAZernioTemplate
-	err = newStrictDecoder(data).Decode(&dst.FromAZernioTemplate)
-	if err == nil {
-		jsonFromAZernioTemplate, _ := json.Marshal(dst.FromAZernioTemplate)
-		if string(jsonFromAZernioTemplate) == "{}" { // empty struct
-			dst.FromAZernioTemplate = nil
-		} else {
-			if err = validator.Validate(dst.FromAZernioTemplate); err != nil {
-				dst.FromAZernioTemplate = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.FromAZernioTemplate = nil
 	}
-
-	// try to unmarshal data into FromYourAutomations
-	err = newStrictDecoder(data).Decode(&dst.FromYourAutomations)
-	if err == nil {
-		jsonFromYourAutomations, _ := json.Marshal(dst.FromYourAutomations)
-		if string(jsonFromYourAutomations) == "{}" { // empty struct
-			dst.FromYourAutomations = nil
-		} else {
-			if err = validator.Validate(dst.FromYourAutomations); err != nil {
-				dst.FromYourAutomations = nil
-			} else {
-				match++
-			}
-		}
-	} else {
+	index++
+	if ambiguous || index != winner {
 		dst.FromYourAutomations = nil
 	}
+	index++
 
-	if match > 1 { // more than 1 match
-		// reset to nil
-		dst.FromASharedTemplate = nil
-		dst.FromAZernioTemplate = nil
-		dst.FromYourAutomations = nil
-
+	if ambiguous {
 		return fmt.Errorf("data matches more than one schema in oneOf(AutomationTemplateContentFrom)")
-	} else if match == 1 {
-		return nil // exactly one match
-	} else { // no match
+	} else if winner < 0 {
 		return fmt.Errorf("data failed to match schemas in oneOf(AutomationTemplateContentFrom)")
 	}
+	return nil // exactly one best match
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON

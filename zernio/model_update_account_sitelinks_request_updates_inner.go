@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &UpdateAccountSitelinksRequestUpdatesInner{}
 // UpdateAccountSitelinksRequestUpdatesInner Provide at least one field belonging to this asset type.
 type UpdateAccountSitelinksRequestUpdatesInner struct {
 	// Asset resource name returned by a list operation. Must belong to the selected customer.
-	AssetResourceName string                                                  `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
-	SitelinkAsset     *UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset `json:"sitelinkAsset,omitempty"`
-	FinalUrls         []string                                                `json:"finalUrls,omitempty"`
+	AssetResourceName    string                                                  `json:"assetResourceName" validate:"regexp=^customers\\/\\\\d+\\/assets\\/\\\\d+$"`
+	SitelinkAsset        *UpdateAccountSitelinksRequestUpdatesInnerSitelinkAsset `json:"sitelinkAsset,omitempty"`
+	FinalUrls            []string                                                `json:"finalUrls,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAccountSitelinksRequestUpdatesInner UpdateAccountSitelinksRequestUpdatesInner
@@ -153,6 +153,11 @@ func (o UpdateAccountSitelinksRequestUpdatesInner) ToMap() (map[string]interface
 	if !IsNil(o.FinalUrls) {
 		toSerialize["finalUrls"] = o.FinalUrls
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -180,15 +185,22 @@ func (o *UpdateAccountSitelinksRequestUpdatesInner) UnmarshalJSON(data []byte) (
 
 	varUpdateAccountSitelinksRequestUpdatesInner := _UpdateAccountSitelinksRequestUpdatesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAccountSitelinksRequestUpdatesInner)
+	err = json.Unmarshal(data, &varUpdateAccountSitelinksRequestUpdatesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAccountSitelinksRequestUpdatesInner(varUpdateAccountSitelinksRequestUpdatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "sitelinkAsset")
+		delete(additionalProperties, "finalUrls")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

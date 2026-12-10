@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateInboxConversationRequestTemplateCardsInnerButtonsInner struct {
 	// The button kind, which decides how the value is sent.
 	SubType string `json:"subType"`
 	// The value to send (quick_reply payload, or the URL dynamic suffix).
-	Value string `json:"value"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateInboxConversationRequestTemplateCardsInnerButtonsInner CreateInboxConversationRequestTemplateCardsInnerButtonsInner
@@ -137,6 +137,11 @@ func (o CreateInboxConversationRequestTemplateCardsInnerButtonsInner) ToMap() (m
 	toSerialize["index"] = o.Index
 	toSerialize["subType"] = o.SubType
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -166,15 +171,22 @@ func (o *CreateInboxConversationRequestTemplateCardsInnerButtonsInner) Unmarshal
 
 	varCreateInboxConversationRequestTemplateCardsInnerButtonsInner := _CreateInboxConversationRequestTemplateCardsInnerButtonsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateInboxConversationRequestTemplateCardsInnerButtonsInner)
+	err = json.Unmarshal(data, &varCreateInboxConversationRequestTemplateCardsInnerButtonsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateInboxConversationRequestTemplateCardsInnerButtonsInner(varCreateInboxConversationRequestTemplateCardsInnerButtonsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "index")
+		delete(additionalProperties, "subType")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

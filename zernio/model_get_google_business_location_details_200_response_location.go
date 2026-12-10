@@ -29,8 +29,11 @@ type GetGoogleBusinessLocationDetails200ResponseLocation struct {
 	// Public Google Maps URL for this location
 	MapsUri NullableString `json:"mapsUri,omitempty"`
 	// True when the location has Voice of Merchant (verified + live on Google)
-	IsVerified *bool `json:"isVerified,omitempty"`
+	IsVerified           *bool `json:"isVerified,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseLocation GetGoogleBusinessLocationDetails200ResponseLocation
 
 // NewGetGoogleBusinessLocationDetails200ResponseLocation instantiates a new GetGoogleBusinessLocationDetails200ResponseLocation object
 // This constructor will assign default values to properties that have it defined,
@@ -278,7 +281,37 @@ func (o GetGoogleBusinessLocationDetails200ResponseLocation) ToMap() (map[string
 	if !IsNil(o.IsVerified) {
 		toSerialize["isVerified"] = o.IsVerified
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseLocation) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseLocation := _GetGoogleBusinessLocationDetails200ResponseLocation{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseLocation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseLocation(varGetGoogleBusinessLocationDetails200ResponseLocation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "placeId")
+		delete(additionalProperties, "reviewUrl")
+		delete(additionalProperties, "mapsUri")
+		delete(additionalProperties, "isVerified")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseLocation struct {

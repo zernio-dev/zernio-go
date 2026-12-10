@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type UpdateLeadRequest struct {
 	// ISO 4217 code.
 	Currency *string `json:"currency,omitempty"`
 	// Required when `{id}` is a Meta leadgenId: the facebook or metaads account that received the lead.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateLeadRequest UpdateLeadRequest
@@ -191,6 +191,11 @@ func (o UpdateLeadRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -218,15 +223,23 @@ func (o *UpdateLeadRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateLeadRequest := _UpdateLeadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateLeadRequest)
+	err = json.Unmarshal(data, &varUpdateLeadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateLeadRequest(varUpdateLeadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

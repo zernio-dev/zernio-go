@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &TrackingWindowResponse{}
 
 // TrackingWindowResponse struct for TrackingWindowResponse
 type TrackingWindowResponse struct {
-	Window TrackingWindow `json:"window"`
+	Window               TrackingWindow `json:"window"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TrackingWindowResponse TrackingWindowResponse
@@ -80,6 +80,11 @@ func (o TrackingWindowResponse) MarshalJSON() ([]byte, error) {
 func (o TrackingWindowResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["window"] = o.Window
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *TrackingWindowResponse) UnmarshalJSON(data []byte) (err error) {
 
 	varTrackingWindowResponse := _TrackingWindowResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varTrackingWindowResponse)
+	err = json.Unmarshal(data, &varTrackingWindowResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = TrackingWindowResponse(varTrackingWindowResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "window")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

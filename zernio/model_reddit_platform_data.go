@@ -43,8 +43,11 @@ type RedditPlatformData struct {
 	// When true (and nativeVideo is active), submits the video as a silent videogif (kind=videogif). Use for short looping clips without audio.
 	Videogif *bool `json:"videogif,omitempty"`
 	// Optional poster/thumbnail image URL for native video posts. If omitted, the first frame of the video is extracted and used automatically.
-	VideoPosterUrl *string `json:"videoPosterUrl,omitempty"`
+	VideoPosterUrl       *string `json:"videoPosterUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RedditPlatformData RedditPlatformData
 
 // NewRedditPlatformData instantiates a new RedditPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -509,7 +512,44 @@ func (o RedditPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.VideoPosterUrl) {
 		toSerialize["videoPosterUrl"] = o.VideoPosterUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RedditPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varRedditPlatformData := _RedditPlatformData{}
+
+	err = json.Unmarshal(data, &varRedditPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RedditPlatformData(varRedditPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subreddit")
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "forceSelf")
+		delete(additionalProperties, "flairId")
+		delete(additionalProperties, "flairText")
+		delete(additionalProperties, "nsfw")
+		delete(additionalProperties, "spoiler")
+		delete(additionalProperties, "sendreplies")
+		delete(additionalProperties, "nativeVideo")
+		delete(additionalProperties, "videogif")
+		delete(additionalProperties, "videoPosterUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRedditPlatformData struct {

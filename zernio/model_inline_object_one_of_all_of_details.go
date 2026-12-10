@@ -20,11 +20,14 @@ var _ MappedNullable = &InlineObjectOneOfAllOfDetails{}
 
 // InlineObjectOneOfAllOfDetails struct for InlineObjectOneOfAllOfDetails
 type InlineObjectOneOfAllOfDetails struct {
-	Scope             *string  `json:"scope,omitempty"`
-	Limit             *float32 `json:"limit,omitempty"`
-	Window            *string  `json:"window,omitempty"`
-	RetryAfterSeconds *int32   `json:"retryAfterSeconds,omitempty"`
+	Scope                *string  `json:"scope,omitempty"`
+	Limit                *float32 `json:"limit,omitempty"`
+	Window               *string  `json:"window,omitempty"`
+	RetryAfterSeconds    *int32   `json:"retryAfterSeconds,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _InlineObjectOneOfAllOfDetails InlineObjectOneOfAllOfDetails
 
 // NewInlineObjectOneOfAllOfDetails instantiates a new InlineObjectOneOfAllOfDetails object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o InlineObjectOneOfAllOfDetails) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RetryAfterSeconds) {
 		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *InlineObjectOneOfAllOfDetails) UnmarshalJSON(data []byte) (err error) {
+	varInlineObjectOneOfAllOfDetails := _InlineObjectOneOfAllOfDetails{}
+
+	err = json.Unmarshal(data, &varInlineObjectOneOfAllOfDetails)
+
+	if err != nil {
+		return err
+	}
+
+	*o = InlineObjectOneOfAllOfDetails(varInlineObjectOneOfAllOfDetails)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "scope")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "retryAfterSeconds")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableInlineObjectOneOfAllOfDetails struct {

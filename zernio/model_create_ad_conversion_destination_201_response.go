@@ -20,9 +20,12 @@ var _ MappedNullable = &CreateAdConversionDestination201Response{}
 
 // CreateAdConversionDestination201Response struct for CreateAdConversionDestination201Response
 type CreateAdConversionDestination201Response struct {
-	Platform    *string                `json:"platform,omitempty"`
-	Destination *ConversionDestination `json:"destination,omitempty"`
+	Platform             *string                `json:"platform,omitempty"`
+	Destination          *ConversionDestination `json:"destination,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateAdConversionDestination201Response CreateAdConversionDestination201Response
 
 // NewCreateAdConversionDestination201Response instantiates a new CreateAdConversionDestination201Response object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o CreateAdConversionDestination201Response) ToMap() (map[string]interface{
 	if !IsNil(o.Destination) {
 		toSerialize["destination"] = o.Destination
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateAdConversionDestination201Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateAdConversionDestination201Response := _CreateAdConversionDestination201Response{}
+
+	err = json.Unmarshal(data, &varCreateAdConversionDestination201Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateAdConversionDestination201Response(varCreateAdConversionDestination201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "destination")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateAdConversionDestination201Response struct {

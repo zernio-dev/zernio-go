@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &InsightMetricsResponseMetaUnitsValue{}
 
 // InsightMetricsResponseMetaUnitsValue struct for InsightMetricsResponseMetaUnitsValue
 type InsightMetricsResponseMetaUnitsValue struct {
-	Unit     string         `json:"unit"`
-	Currency NullableString `json:"currency"`
+	Unit                 string         `json:"unit"`
+	Currency             NullableString `json:"currency"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InsightMetricsResponseMetaUnitsValue InsightMetricsResponseMetaUnitsValue
@@ -109,6 +109,11 @@ func (o InsightMetricsResponseMetaUnitsValue) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	toSerialize["unit"] = o.Unit
 	toSerialize["currency"] = o.Currency.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *InsightMetricsResponseMetaUnitsValue) UnmarshalJSON(data []byte) (err e
 
 	varInsightMetricsResponseMetaUnitsValue := _InsightMetricsResponseMetaUnitsValue{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInsightMetricsResponseMetaUnitsValue)
+	err = json.Unmarshal(data, &varInsightMetricsResponseMetaUnitsValue)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InsightMetricsResponseMetaUnitsValue(varInsightMetricsResponseMetaUnitsValue)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "unit")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

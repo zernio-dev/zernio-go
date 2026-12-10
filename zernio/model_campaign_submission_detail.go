@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -82,7 +81,8 @@ type CampaignSubmissionDetail struct {
 	Window       CampaignSubmissionWindow `json:"window"`
 	Post         CampaignSubmissionPost   `json:"post"`
 	// Counters per sync, newest first, up to 500.
-	Samples []CampaignSubmissionDetailAllOfSamples `json:"samples"`
+	Samples              []CampaignSubmissionDetailAllOfSamples `json:"samples"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionDetail CampaignSubmissionDetail
@@ -1241,6 +1241,11 @@ func (o CampaignSubmissionDetail) ToMap() (map[string]interface{}, error) {
 	toSerialize["window"] = o.Window
 	toSerialize["post"] = o.Post
 	toSerialize["samples"] = o.Samples
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -1309,15 +1314,62 @@ func (o *CampaignSubmissionDetail) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSubmissionDetail := _CampaignSubmissionDetail{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionDetail)
+	err = json.Unmarshal(data, &varCampaignSubmissionDetail)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionDetail(varCampaignSubmissionDetail)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "participantId")
+		delete(additionalProperties, "creatorId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "hasSparkCode")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "platformPostUrl")
+		delete(additionalProperties, "externalPostId")
+		delete(additionalProperties, "trackingWindowId")
+		delete(additionalProperties, "mediaHash")
+		delete(additionalProperties, "submittedAt")
+		delete(additionalProperties, "postPublishedAt")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "rejectReason")
+		delete(additionalProperties, "reviewRound")
+		delete(additionalProperties, "reviewedBy")
+		delete(additionalProperties, "reviewedAt")
+		delete(additionalProperties, "viewsAtSubmission")
+		delete(additionalProperties, "viewsLatest")
+		delete(additionalProperties, "viewsEligible")
+		delete(additionalProperties, "engagementsLatest")
+		delete(additionalProperties, "viewsPaid")
+		delete(additionalProperties, "paidViewsReadAt")
+		delete(additionalProperties, "lastAccruedViews")
+		delete(additionalProperties, "accruedCents")
+		delete(additionalProperties, "approvedCents")
+		delete(additionalProperties, "viewBonusCents")
+		delete(additionalProperties, "authenticityScore")
+		delete(additionalProperties, "authenticityConfidence")
+		delete(additionalProperties, "flags")
+		delete(additionalProperties, "draftId")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "creator")
+		delete(additionalProperties, "authenticity")
+		delete(additionalProperties, "earnedCents")
+		delete(additionalProperties, "releasedCents")
+		delete(additionalProperties, "paidOutCents")
+		delete(additionalProperties, "window")
+		delete(additionalProperties, "post")
+		delete(additionalProperties, "samples")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

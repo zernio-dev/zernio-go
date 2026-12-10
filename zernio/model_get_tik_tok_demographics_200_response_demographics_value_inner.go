@@ -23,8 +23,11 @@ type GetTikTokDemographics200ResponseDemographicsValueInner struct {
 	// Age group (18-24, 25-34, 35-44, 45-54, 55+), gender (Female, Male, Other), ISO 3166-1 alpha-2 country code, or city name. `other` collects the countries TikTok does not list individually.
 	Dimension *string `json:"dimension,omitempty"`
 	// Share of followers, from 0 to 1
-	Value *float32 `json:"value,omitempty"`
+	Value                *float32 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokDemographics200ResponseDemographicsValueInner GetTikTokDemographics200ResponseDemographicsValueInner
 
 // NewGetTikTokDemographics200ResponseDemographicsValueInner instantiates a new GetTikTokDemographics200ResponseDemographicsValueInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o GetTikTokDemographics200ResponseDemographicsValueInner) ToMap() (map[str
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokDemographics200ResponseDemographicsValueInner) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokDemographics200ResponseDemographicsValueInner := _GetTikTokDemographics200ResponseDemographicsValueInner{}
+
+	err = json.Unmarshal(data, &varGetTikTokDemographics200ResponseDemographicsValueInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokDemographics200ResponseDemographicsValueInner(varGetTikTokDemographics200ResponseDemographicsValueInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dimension")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokDemographics200ResponseDemographicsValueInner struct {

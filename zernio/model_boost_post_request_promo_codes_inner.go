@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -34,6 +33,7 @@ type BoostPostRequestPromoCodesInner struct {
 	MinimumPurchaseValue *float32 `json:"minimumPurchaseValue,omitempty"`
 	// ISO 4217; required for SUBTOTAL.
 	MinimumPurchaseCurrency *string `json:"minimumPurchaseCurrency,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _BoostPostRequestPromoCodesInner BoostPostRequestPromoCodesInner
@@ -292,6 +292,11 @@ func (o BoostPostRequestPromoCodesInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.MinimumPurchaseCurrency) {
 		toSerialize["minimumPurchaseCurrency"] = o.MinimumPurchaseCurrency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -320,15 +325,26 @@ func (o *BoostPostRequestPromoCodesInner) UnmarshalJSON(data []byte) (err error)
 
 	varBoostPostRequestPromoCodesInner := _BoostPostRequestPromoCodesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBoostPostRequestPromoCodesInner)
+	err = json.Unmarshal(data, &varBoostPostRequestPromoCodesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BoostPostRequestPromoCodesInner(varBoostPostRequestPromoCodesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "discountType")
+		delete(additionalProperties, "discountValue")
+		delete(additionalProperties, "discountCurrency")
+		delete(additionalProperties, "promoCode")
+		delete(additionalProperties, "minimumPurchaseType")
+		delete(additionalProperties, "minimumPurchaseValue")
+		delete(additionalProperties, "minimumPurchaseCurrency")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

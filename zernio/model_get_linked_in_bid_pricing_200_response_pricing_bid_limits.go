@@ -20,9 +20,12 @@ var _ MappedNullable = &GetLinkedInBidPricing200ResponsePricingBidLimits{}
 
 // GetLinkedInBidPricing200ResponsePricingBidLimits struct for GetLinkedInBidPricing200ResponsePricingBidLimits
 type GetLinkedInBidPricing200ResponsePricingBidLimits struct {
-	Min *MoneyAmount `json:"min,omitempty"`
-	Max *MoneyAmount `json:"max,omitempty"`
+	Min                  *MoneyAmount `json:"min,omitempty"`
+	Max                  *MoneyAmount `json:"max,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInBidPricing200ResponsePricingBidLimits GetLinkedInBidPricing200ResponsePricingBidLimits
 
 // NewGetLinkedInBidPricing200ResponsePricingBidLimits instantiates a new GetLinkedInBidPricing200ResponsePricingBidLimits object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetLinkedInBidPricing200ResponsePricingBidLimits) ToMap() (map[string]in
 	if !IsNil(o.Max) {
 		toSerialize["max"] = o.Max
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInBidPricing200ResponsePricingBidLimits) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInBidPricing200ResponsePricingBidLimits := _GetLinkedInBidPricing200ResponsePricingBidLimits{}
+
+	err = json.Unmarshal(data, &varGetLinkedInBidPricing200ResponsePricingBidLimits)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInBidPricing200ResponsePricingBidLimits(varGetLinkedInBidPricing200ResponsePricingBidLimits)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "min")
+		delete(additionalProperties, "max")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInBidPricing200ResponsePricingBidLimits struct {

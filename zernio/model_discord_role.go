@@ -33,8 +33,11 @@ type DiscordRole struct {
 	Managed     *bool `json:"managed,omitempty"`
 	Mentionable *bool `json:"mentionable,omitempty"`
 	// True if role is displayed separately in member list
-	Hoist *bool `json:"hoist,omitempty"`
+	Hoist                *bool `json:"hoist,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordRole DiscordRole
 
 // NewDiscordRole instantiates a new DiscordRole object
 // This constructor will assign default values to properties that have it defined,
@@ -343,7 +346,40 @@ func (o DiscordRole) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Hoist) {
 		toSerialize["hoist"] = o.Hoist
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordRole) UnmarshalJSON(data []byte) (err error) {
+	varDiscordRole := _DiscordRole{}
+
+	err = json.Unmarshal(data, &varDiscordRole)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordRole(varDiscordRole)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "color")
+		delete(additionalProperties, "position")
+		delete(additionalProperties, "permissions")
+		delete(additionalProperties, "managed")
+		delete(additionalProperties, "mentionable")
+		delete(additionalProperties, "hoist")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordRole struct {

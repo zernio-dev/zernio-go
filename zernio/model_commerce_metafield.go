@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CommerceMetafield struct {
 	// Platform value type, e.g. single_line_text_field, number_integer, json.
 	Type string `json:"type"`
 	// The value serialized as a string, JSON for structured types.
-	Value string `json:"value"`
+	Value                string `json:"value"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommerceMetafield CommerceMetafield
@@ -163,6 +163,11 @@ func (o CommerceMetafield) ToMap() (map[string]interface{}, error) {
 	toSerialize["key"] = o.Key
 	toSerialize["type"] = o.Type
 	toSerialize["value"] = o.Value
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -193,15 +198,23 @@ func (o *CommerceMetafield) UnmarshalJSON(data []byte) (err error) {
 
 	varCommerceMetafield := _CommerceMetafield{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommerceMetafield)
+	err = json.Unmarshal(data, &varCommerceMetafield)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommerceMetafield(varCommerceMetafield)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "namespace")
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -24,8 +24,11 @@ type GetEventsOverviewDaily200ResponsePixelMissedInner struct {
 	Conversions *int32  `json:"conversions,omitempty"`
 	Missed      *int32  `json:"missed,omitempty"`
 	// Every day of the period, oldest first.
-	Days []GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner `json:"days,omitempty"`
+	Days                 []GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner `json:"days,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponsePixelMissedInner GetEventsOverviewDaily200ResponsePixelMissedInner
 
 // NewGetEventsOverviewDaily200ResponsePixelMissedInner instantiates a new GetEventsOverviewDaily200ResponsePixelMissedInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o GetEventsOverviewDaily200ResponsePixelMissedInner) ToMap() (map[string]i
 	if !IsNil(o.Days) {
 		toSerialize["days"] = o.Days
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponsePixelMissedInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponsePixelMissedInner := _GetEventsOverviewDaily200ResponsePixelMissedInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponsePixelMissedInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponsePixelMissedInner(varGetEventsOverviewDaily200ResponsePixelMissedInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "missed")
+		delete(additionalProperties, "days")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponsePixelMissedInner struct {

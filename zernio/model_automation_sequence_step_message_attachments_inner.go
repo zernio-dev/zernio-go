@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AutomationSequenceStepMessageAttachmentsInner{}
 
 // AutomationSequenceStepMessageAttachmentsInner struct for AutomationSequenceStepMessageAttachmentsInner
 type AutomationSequenceStepMessageAttachmentsInner struct {
-	Type     string  `json:"type"`
-	Url      string  `json:"url"`
-	Filename *string `json:"filename,omitempty"`
+	Type                 string  `json:"type"`
+	Url                  string  `json:"url"`
+	Filename             *string `json:"filename,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationSequenceStepMessageAttachmentsInner AutomationSequenceStepMessageAttachmentsInner
@@ -143,6 +143,11 @@ func (o AutomationSequenceStepMessageAttachmentsInner) ToMap() (map[string]inter
 	if !IsNil(o.Filename) {
 		toSerialize["filename"] = o.Filename
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -171,15 +176,22 @@ func (o *AutomationSequenceStepMessageAttachmentsInner) UnmarshalJSON(data []byt
 
 	varAutomationSequenceStepMessageAttachmentsInner := _AutomationSequenceStepMessageAttachmentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationSequenceStepMessageAttachmentsInner)
+	err = json.Unmarshal(data, &varAutomationSequenceStepMessageAttachmentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationSequenceStepMessageAttachmentsInner(varAutomationSequenceStepMessageAttachmentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "filename")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,8 +26,9 @@ type ReviewPhoneNumberKycPacketRequest struct {
 	// requirementId to declared textual value.
 	Values map[string]string `json:"values,omitempty"`
 	// Declared address (street_address, locality, ...), so a mismatched proof-of-address can be flagged.
-	Address map[string]string                                 `json:"address,omitempty"`
-	Docs    []SubmitPhoneNumberKycRequestDocumentsInnerOneOf1 `json:"docs"`
+	Address              map[string]string                                 `json:"address,omitempty"`
+	Docs                 []SubmitPhoneNumberKycRequestDocumentsInnerOneOf1 `json:"docs"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ReviewPhoneNumberKycPacketRequest ReviewPhoneNumberKycPacketRequest
@@ -208,6 +208,11 @@ func (o ReviewPhoneNumberKycPacketRequest) ToMap() (map[string]interface{}, erro
 		toSerialize["address"] = o.Address
 	}
 	toSerialize["docs"] = o.Docs
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -237,15 +242,24 @@ func (o *ReviewPhoneNumberKycPacketRequest) UnmarshalJSON(data []byte) (err erro
 
 	varReviewPhoneNumberKycPacketRequest := _ReviewPhoneNumberKycPacketRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varReviewPhoneNumberKycPacketRequest)
+	err = json.Unmarshal(data, &varReviewPhoneNumberKycPacketRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ReviewPhoneNumberKycPacketRequest(varReviewPhoneNumberKycPacketRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "country")
+		delete(additionalProperties, "numberType")
+		delete(additionalProperties, "values")
+		delete(additionalProperties, "address")
+		delete(additionalProperties, "docs")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

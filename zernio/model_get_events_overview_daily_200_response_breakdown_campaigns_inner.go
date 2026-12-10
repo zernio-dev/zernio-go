@@ -27,8 +27,11 @@ type GetEventsOverviewDaily200ResponseBreakdownCampaignsInner struct {
 	Reason      NullableString `json:"reason,omitempty"`
 	Conversions *int32         `json:"conversions,omitempty"`
 	// The value of those conversions in the currency of `totals`.
-	Value *float32 `json:"value,omitempty"`
+	Value                *float32 `json:"value,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponseBreakdownCampaignsInner GetEventsOverviewDaily200ResponseBreakdownCampaignsInner
 
 // NewGetEventsOverviewDaily200ResponseBreakdownCampaignsInner instantiates a new GetEventsOverviewDaily200ResponseBreakdownCampaignsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -311,7 +314,38 @@ func (o GetEventsOverviewDaily200ResponseBreakdownCampaignsInner) ToMap() (map[s
 	if !IsNil(o.Value) {
 		toSerialize["value"] = o.Value
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponseBreakdownCampaignsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponseBreakdownCampaignsInner := _GetEventsOverviewDaily200ResponseBreakdownCampaignsInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponseBreakdownCampaignsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponseBreakdownCampaignsInner(varGetEventsOverviewDaily200ResponseBreakdownCampaignsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "value")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponseBreakdownCampaignsInner struct {

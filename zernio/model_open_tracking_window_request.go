@@ -29,8 +29,11 @@ type OpenTrackingWindowRequest struct {
 	// How many days the window stays open.
 	TrackingDays *int32 `json:"trackingDays,omitempty"`
 	// Free-form label for who asked for the window. It is stored and returned as given.
-	RequestedBy *string `json:"requestedBy,omitempty"`
+	RequestedBy          *string `json:"requestedBy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _OpenTrackingWindowRequest OpenTrackingWindowRequest
 
 // NewOpenTrackingWindowRequest instantiates a new OpenTrackingWindowRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -242,7 +245,37 @@ func (o OpenTrackingWindowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.RequestedBy) {
 		toSerialize["requestedBy"] = o.RequestedBy
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *OpenTrackingWindowRequest) UnmarshalJSON(data []byte) (err error) {
+	varOpenTrackingWindowRequest := _OpenTrackingWindowRequest{}
+
+	err = json.Unmarshal(data, &varOpenTrackingWindowRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = OpenTrackingWindowRequest(varOpenTrackingWindowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "postId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "trackingDays")
+		delete(additionalProperties, "requestedBy")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableOpenTrackingWindowRequest struct {

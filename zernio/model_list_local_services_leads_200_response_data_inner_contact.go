@@ -22,9 +22,12 @@ var _ MappedNullable = &ListLocalServicesLeads200ResponseDataInnerContact{}
 type ListLocalServicesLeads200ResponseDataInnerContact struct {
 	ConsumerName NullableString `json:"consumerName,omitempty"`
 	// Always null: Google Ads API v25 stopped returning the consumer email on Local Services leads.
-	Email       NullableString `json:"email,omitempty"`
-	PhoneNumber NullableString `json:"phoneNumber,omitempty"`
+	Email                NullableString `json:"email,omitempty"`
+	PhoneNumber          NullableString `json:"phoneNumber,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListLocalServicesLeads200ResponseDataInnerContact ListLocalServicesLeads200ResponseDataInnerContact
 
 // NewListLocalServicesLeads200ResponseDataInnerContact instantiates a new ListLocalServicesLeads200ResponseDataInnerContact object
 // This constructor will assign default values to properties that have it defined,
@@ -191,7 +194,35 @@ func (o ListLocalServicesLeads200ResponseDataInnerContact) ToMap() (map[string]i
 	if o.PhoneNumber.IsSet() {
 		toSerialize["phoneNumber"] = o.PhoneNumber.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListLocalServicesLeads200ResponseDataInnerContact) UnmarshalJSON(data []byte) (err error) {
+	varListLocalServicesLeads200ResponseDataInnerContact := _ListLocalServicesLeads200ResponseDataInnerContact{}
+
+	err = json.Unmarshal(data, &varListLocalServicesLeads200ResponseDataInnerContact)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListLocalServicesLeads200ResponseDataInnerContact(varListLocalServicesLeads200ResponseDataInnerContact)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "consumerName")
+		delete(additionalProperties, "email")
+		delete(additionalProperties, "phoneNumber")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListLocalServicesLeads200ResponseDataInnerContact struct {

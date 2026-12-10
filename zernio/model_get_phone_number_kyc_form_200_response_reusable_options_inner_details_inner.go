@@ -23,8 +23,11 @@ type GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner struct {
 	Label *string `json:"label,omitempty"`
 	Value *string `json:"value,omitempty"`
 	// Present on document rows: the Telnyx document id. GET /v1/whatsapp/phone-numbers/kyc/document/{documentId} streams it (auth-scoped, inline PDF).
-	DocumentId *string `json:"documentId,omitempty"`
+	DocumentId           *string `json:"documentId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner
 
 // NewGetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner instantiates a new GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner) ToMap(
 	if !IsNil(o.DocumentId) {
 		toSerialize["documentId"] = o.DocumentId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner := _GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner(varGetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "label")
+		delete(additionalProperties, "value")
+		delete(additionalProperties, "documentId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberKycForm200ResponseReusableOptionsInnerDetailsInner struct {

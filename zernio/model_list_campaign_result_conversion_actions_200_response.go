@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListCampaignResultConversionActions200Response{}
 
 // ListCampaignResultConversionActions200Response struct for ListCampaignResultConversionActions200Response
 type ListCampaignResultConversionActions200Response struct {
-	ConversionActions []ListCampaignResultConversionActions200ResponseConversionActionsInner `json:"conversionActions"`
+	ConversionActions    []ListCampaignResultConversionActions200ResponseConversionActionsInner `json:"conversionActions"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListCampaignResultConversionActions200Response ListCampaignResultConversionActions200Response
@@ -80,6 +80,11 @@ func (o ListCampaignResultConversionActions200Response) MarshalJSON() ([]byte, e
 func (o ListCampaignResultConversionActions200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["conversionActions"] = o.ConversionActions
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListCampaignResultConversionActions200Response) UnmarshalJSON(data []by
 
 	varListCampaignResultConversionActions200Response := _ListCampaignResultConversionActions200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListCampaignResultConversionActions200Response)
+	err = json.Unmarshal(data, &varListCampaignResultConversionActions200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListCampaignResultConversionActions200Response(varListCampaignResultConversionActions200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "conversionActions")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

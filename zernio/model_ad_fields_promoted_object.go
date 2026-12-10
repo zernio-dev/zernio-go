@@ -29,8 +29,11 @@ type AdFieldsPromotedObject struct {
 	// Facebook app ID
 	ApplicationId *string `json:"application_id,omitempty"`
 	// Product catalog set ID
-	ProductSetId *string `json:"product_set_id,omitempty"`
+	ProductSetId         *string `json:"product_set_id,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsPromotedObject AdFieldsPromotedObject
 
 // NewAdFieldsPromotedObject instantiates a new AdFieldsPromotedObject object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o AdFieldsPromotedObject) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProductSetId) {
 		toSerialize["product_set_id"] = o.ProductSetId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsPromotedObject) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsPromotedObject := _AdFieldsPromotedObject{}
+
+	err = json.Unmarshal(data, &varAdFieldsPromotedObject)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsPromotedObject(varAdFieldsPromotedObject)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "custom_event_type")
+		delete(additionalProperties, "pixel_id")
+		delete(additionalProperties, "page_id")
+		delete(additionalProperties, "application_id")
+		delete(additionalProperties, "product_set_id")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsPromotedObject struct {

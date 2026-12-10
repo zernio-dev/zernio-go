@@ -20,11 +20,14 @@ var _ MappedNullable = &GetGoogleBusinessServices200Response{}
 
 // GetGoogleBusinessServices200Response struct for GetGoogleBusinessServices200Response
 type GetGoogleBusinessServices200Response struct {
-	Success    *bool                                               `json:"success,omitempty"`
-	AccountId  *string                                             `json:"accountId,omitempty"`
-	LocationId *string                                             `json:"locationId,omitempty"`
-	Services   []GetGoogleBusinessServices200ResponseServicesInner `json:"services,omitempty"`
+	Success              *bool                                               `json:"success,omitempty"`
+	AccountId            *string                                             `json:"accountId,omitempty"`
+	LocationId           *string                                             `json:"locationId,omitempty"`
+	Services             []GetGoogleBusinessServices200ResponseServicesInner `json:"services,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessServices200Response GetGoogleBusinessServices200Response
 
 // NewGetGoogleBusinessServices200Response instantiates a new GetGoogleBusinessServices200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GetGoogleBusinessServices200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Services) {
 		toSerialize["services"] = o.Services
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessServices200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessServices200Response := _GetGoogleBusinessServices200Response{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessServices200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessServices200Response(varGetGoogleBusinessServices200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "services")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessServices200Response struct {

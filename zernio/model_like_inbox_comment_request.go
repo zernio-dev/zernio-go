@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type LikeInboxCommentRequest struct {
 	// (LinkedIn only) Reaction to create. Defaults to LIKE; ignored on other platforms.
 	ReactionType *string `json:"reactionType,omitempty"`
 	// (Bluesky only) Content identifier for the comment
-	Cid *string `json:"cid,omitempty"`
+	Cid                  *string `json:"cid,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LikeInboxCommentRequest LikeInboxCommentRequest
@@ -155,6 +155,11 @@ func (o LikeInboxCommentRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Cid) {
 		toSerialize["cid"] = o.Cid
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *LikeInboxCommentRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varLikeInboxCommentRequest := _LikeInboxCommentRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLikeInboxCommentRequest)
+	err = json.Unmarshal(data, &varLikeInboxCommentRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LikeInboxCommentRequest(varLikeInboxCommentRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "reactionType")
+		delete(additionalProperties, "cid")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

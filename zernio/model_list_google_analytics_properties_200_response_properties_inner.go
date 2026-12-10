@@ -24,9 +24,12 @@ type ListGoogleAnalyticsProperties200ResponsePropertiesInner struct {
 	PropertyId  *string `json:"propertyId,omitempty"`
 	DisplayName *string `json:"displayName,omitempty"`
 	// Google Analytics account ID.
-	AccountId   *string `json:"accountId,omitempty"`
-	AccountName *string `json:"accountName,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleAnalyticsProperties200ResponsePropertiesInner ListGoogleAnalyticsProperties200ResponsePropertiesInner
 
 // NewListGoogleAnalyticsProperties200ResponsePropertiesInner instantiates a new ListGoogleAnalyticsProperties200ResponsePropertiesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o ListGoogleAnalyticsProperties200ResponsePropertiesInner) ToMap() (map[st
 	if !IsNil(o.AccountName) {
 		toSerialize["accountName"] = o.AccountName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleAnalyticsProperties200ResponsePropertiesInner) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleAnalyticsProperties200ResponsePropertiesInner := _ListGoogleAnalyticsProperties200ResponsePropertiesInner{}
+
+	err = json.Unmarshal(data, &varListGoogleAnalyticsProperties200ResponsePropertiesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleAnalyticsProperties200ResponsePropertiesInner(varListGoogleAnalyticsProperties200ResponsePropertiesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "propertyId")
+		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleAnalyticsProperties200ResponsePropertiesInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &SelectGoogleBusinessLocationRequestLocationsInner{}
 type SelectGoogleBusinessLocationRequestLocationsInner struct {
 	LocationId string `json:"locationId"`
 	// The location's Google Business Profile Account resource name, as for the top-level accountId.
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SelectGoogleBusinessLocationRequestLocationsInner SelectGoogleBusinessLocationRequestLocationsInner
@@ -117,6 +117,11 @@ func (o SelectGoogleBusinessLocationRequestLocationsInner) ToMap() (map[string]i
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -144,15 +149,21 @@ func (o *SelectGoogleBusinessLocationRequestLocationsInner) UnmarshalJSON(data [
 
 	varSelectGoogleBusinessLocationRequestLocationsInner := _SelectGoogleBusinessLocationRequestLocationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSelectGoogleBusinessLocationRequestLocationsInner)
+	err = json.Unmarshal(data, &varSelectGoogleBusinessLocationRequestLocationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SelectGoogleBusinessLocationRequestLocationsInner(varSelectGoogleBusinessLocationRequestLocationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

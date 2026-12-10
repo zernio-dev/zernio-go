@@ -20,11 +20,14 @@ var _ MappedNullable = &CreateGoogleBusinessMedia200Response{}
 
 // CreateGoogleBusinessMedia200Response struct for CreateGoogleBusinessMedia200Response
 type CreateGoogleBusinessMedia200Response struct {
-	Success     *bool   `json:"success,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	MediaFormat *string `json:"mediaFormat,omitempty"`
-	GoogleUrl   *string `json:"googleUrl,omitempty"`
+	Success              *bool   `json:"success,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	MediaFormat          *string `json:"mediaFormat,omitempty"`
+	GoogleUrl            *string `json:"googleUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateGoogleBusinessMedia200Response CreateGoogleBusinessMedia200Response
 
 // NewCreateGoogleBusinessMedia200Response instantiates a new CreateGoogleBusinessMedia200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o CreateGoogleBusinessMedia200Response) ToMap() (map[string]interface{}, e
 	if !IsNil(o.GoogleUrl) {
 		toSerialize["googleUrl"] = o.GoogleUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateGoogleBusinessMedia200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateGoogleBusinessMedia200Response := _CreateGoogleBusinessMedia200Response{}
+
+	err = json.Unmarshal(data, &varCreateGoogleBusinessMedia200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateGoogleBusinessMedia200Response(varCreateGoogleBusinessMedia200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "mediaFormat")
+		delete(additionalProperties, "googleUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateGoogleBusinessMedia200Response struct {

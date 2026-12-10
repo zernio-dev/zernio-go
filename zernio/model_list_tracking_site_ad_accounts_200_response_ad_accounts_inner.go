@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type ListTrackingSiteAdAccounts200ResponseAdAccountsInner struct {
 	// Why the profile's own events (website, stores, CRM) cannot reach this connection: it was connected by someone outside the profile's team. Its rules that take those events fail, and new ones are refused, until it is reconnected from an account in the team.
 	DeliveryProblem *string `json:"deliveryProblem,omitempty"`
 	// The forwarding rules sending this account conversions, one per destination linked.
-	Rules []ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner `json:"rules"`
+	Rules                []ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner `json:"rules"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingSiteAdAccounts200ResponseAdAccountsInner ListTrackingSiteAdAccounts200ResponseAdAccountsInner
@@ -353,6 +353,11 @@ func (o ListTrackingSiteAdAccounts200ResponseAdAccountsInner) ToMap() (map[strin
 		toSerialize["deliveryProblem"] = o.DeliveryProblem
 	}
 	toSerialize["rules"] = o.Rules
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -387,15 +392,29 @@ func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInner) UnmarshalJSON(dat
 
 	varListTrackingSiteAdAccounts200ResponseAdAccountsInner := _ListTrackingSiteAdAccounts200ResponseAdAccountsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingSiteAdAccounts200ResponseAdAccountsInner)
+	err = json.Unmarshal(data, &varListTrackingSiteAdAccounts200ResponseAdAccountsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingSiteAdAccounts200ResponseAdAccountsInner(varListTrackingSiteAdAccounts200ResponseAdAccountsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "canCreate")
+		delete(additionalProperties, "picked")
+		delete(additionalProperties, "error")
+		delete(additionalProperties, "deliveryProblem")
+		delete(additionalProperties, "rules")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

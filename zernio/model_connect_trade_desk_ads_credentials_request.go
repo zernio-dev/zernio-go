@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type ConnectTradeDeskAdsCredentialsRequest struct {
 	// Optional state passthrough for the connect flow.
 	State *string `json:"state,omitempty"`
 	// Optional URL to redirect to after a successful connection, echoed back as redirectUrl.
-	RedirectUrl *string `json:"redirect_url,omitempty"`
+	RedirectUrl          *string `json:"redirect_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ConnectTradeDeskAdsCredentialsRequest ConnectTradeDeskAdsCredentialsRequest
@@ -248,6 +248,11 @@ func (o ConnectTradeDeskAdsCredentialsRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.RedirectUrl) {
 		toSerialize["redirect_url"] = o.RedirectUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -277,15 +282,25 @@ func (o *ConnectTradeDeskAdsCredentialsRequest) UnmarshalJSON(data []byte) (err 
 
 	varConnectTradeDeskAdsCredentialsRequest := _ConnectTradeDeskAdsCredentialsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varConnectTradeDeskAdsCredentialsRequest)
+	err = json.Unmarshal(data, &varConnectTradeDeskAdsCredentialsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ConnectTradeDeskAdsCredentialsRequest(varConnectTradeDeskAdsCredentialsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "advertiserId")
+		delete(additionalProperties, "trackerId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "redirect_url")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

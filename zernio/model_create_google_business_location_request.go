@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -41,7 +40,8 @@ type CreateGoogleBusinessLocationRequest struct {
 	// Google `regularHours` object (periods with openDay, openTime, closeDay, closeTime).
 	RegularHours map[string]interface{} `json:"regularHours,omitempty"`
 	// Validate with Google without creating the listing or attaching anything.
-	ValidateOnly *bool `json:"validateOnly,omitempty"`
+	ValidateOnly         *bool `json:"validateOnly,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateGoogleBusinessLocationRequest CreateGoogleBusinessLocationRequest
@@ -431,6 +431,11 @@ func (o CreateGoogleBusinessLocationRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.ValidateOnly) {
 		toSerialize["validateOnly"] = o.ValidateOnly
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -460,15 +465,30 @@ func (o *CreateGoogleBusinessLocationRequest) UnmarshalJSON(data []byte) (err er
 
 	varCreateGoogleBusinessLocationRequest := _CreateGoogleBusinessLocationRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateGoogleBusinessLocationRequest)
+	err = json.Unmarshal(data, &varCreateGoogleBusinessLocationRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateGoogleBusinessLocationRequest(varCreateGoogleBusinessLocationRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "primaryCategory")
+		delete(additionalProperties, "additionalCategories")
+		delete(additionalProperties, "storefrontAddress")
+		delete(additionalProperties, "serviceArea")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "websiteUri")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "regularHours")
+		delete(additionalProperties, "validateOnly")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

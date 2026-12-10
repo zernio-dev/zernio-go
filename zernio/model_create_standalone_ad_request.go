@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -264,8 +263,9 @@ type CreateStandaloneAdRequest struct {
 	// Meta app promotion only. Immutable campaign flag. Set true for iOS 14+ SKAdNetwork campaigns and supply promotedObject.applicationId plus promotedObject.objectStoreUrl. The campaign receives promotedObject only when this flag is true. Cannot be changed on an existing campaign.
 	IsSkadnetworkAttribution *bool `json:"isSkadnetworkAttribution,omitempty"`
 	// Meta ad-set attribution. SKADNETWORK for a SKAdNetwork campaign, AEM for an iOS 14+ AEM campaign without isSkadnetworkAttribution. With existingCampaignId, omit it to follow the campaign; a value that conflicts with the campaign is rejected. Requires AUCTION buying. Use this field on /v1/ads/create.
-	CampaignAttribution *string           `json:"campaignAttribution,omitempty"`
-	PromotedObject      *AdPromotedObject `json:"promotedObject,omitempty"`
+	CampaignAttribution  *string           `json:"campaignAttribution,omitempty"`
+	PromotedObject       *AdPromotedObject `json:"promotedObject,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateStandaloneAdRequest CreateStandaloneAdRequest
@@ -4823,6 +4823,11 @@ func (o CreateStandaloneAdRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PromotedObject) {
 		toSerialize["promotedObject"] = o.PromotedObject
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -4851,15 +4856,148 @@ func (o *CreateStandaloneAdRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateStandaloneAdRequest := _CreateStandaloneAdRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateStandaloneAdRequest)
+	err = json.Unmarshal(data, &varCreateStandaloneAdRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateStandaloneAdRequest(varCreateStandaloneAdRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "campaignName")
+		delete(additionalProperties, "adSetName")
+		delete(additionalProperties, "adName")
+		delete(additionalProperties, "tracking")
+		delete(additionalProperties, "goal")
+		delete(additionalProperties, "smartTargeting")
+		delete(additionalProperties, "optimizationGoal")
+		delete(additionalProperties, "billingEvent")
+		delete(additionalProperties, "buyingType")
+		delete(additionalProperties, "rfPredictionId")
+		delete(additionalProperties, "promotion")
+		delete(additionalProperties, "creativeFeatures")
+		delete(additionalProperties, "catalogFormat")
+		delete(additionalProperties, "catalogIntroCards")
+		delete(additionalProperties, "messageExtensions")
+		delete(additionalProperties, "multiAdvertiser")
+		delete(additionalProperties, "aiDisclosure")
+		delete(additionalProperties, "websiteOnly")
+		delete(additionalProperties, "allowComments")
+		delete(additionalProperties, "retryOnServerError")
+		delete(additionalProperties, "validateOnly")
+		delete(additionalProperties, "budgetAmount")
+		delete(additionalProperties, "budgetType")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "campaignStatus")
+		delete(additionalProperties, "adSetStatus")
+		delete(additionalProperties, "adStatus")
+		delete(additionalProperties, "budgetLevel")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "headline")
+		delete(additionalProperties, "longHeadline")
+		delete(additionalProperties, "body")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "bodies")
+		delete(additionalProperties, "headlines")
+		delete(additionalProperties, "descriptions")
+		delete(additionalProperties, "callToAction")
+		delete(additionalProperties, "linkUrl")
+		delete(additionalProperties, "callToActionLink")
+		delete(additionalProperties, "leadGenFormId")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "images")
+		delete(additionalProperties, "video")
+		delete(additionalProperties, "creatives")
+		delete(additionalProperties, "adSetId")
+		delete(additionalProperties, "existingCampaignId")
+		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "existingCreativeId")
+		delete(additionalProperties, "businessName")
+		delete(additionalProperties, "boardId")
+		delete(additionalProperties, "organizationId")
+		delete(additionalProperties, "targeting")
+		delete(additionalProperties, "countries")
+		delete(additionalProperties, "countryGroups")
+		delete(additionalProperties, "cities")
+		delete(additionalProperties, "regions")
+		delete(additionalProperties, "ageMin")
+		delete(additionalProperties, "ageMax")
+		delete(additionalProperties, "interests")
+		delete(additionalProperties, "zips")
+		delete(additionalProperties, "metros")
+		delete(additionalProperties, "customLocations")
+		delete(additionalProperties, "behaviors")
+		delete(additionalProperties, "workPositions")
+		delete(additionalProperties, "workEmployers")
+		delete(additionalProperties, "workIndustries")
+		delete(additionalProperties, "incomeTier")
+		delete(additionalProperties, "languages")
+		delete(additionalProperties, "placements")
+		delete(additionalProperties, "savedTargetingId")
+		delete(additionalProperties, "metaSavedAudienceId")
+		delete(additionalProperties, "rawTargeting")
+		delete(additionalProperties, "specialAdCategories")
+		delete(additionalProperties, "specialAdCategoryCountry")
+		delete(additionalProperties, "regionalRegulatedCategories")
+		delete(additionalProperties, "regionalRegulationIdentities")
+		delete(additionalProperties, "endDate")
+		delete(additionalProperties, "startDate")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "instagramAccountId")
+		delete(additionalProperties, "dynamicCreative")
+		delete(additionalProperties, "carouselCards")
+		delete(additionalProperties, "optimizeCardOrder")
+		delete(additionalProperties, "defaultLocale")
+		delete(additionalProperties, "translations")
+		delete(additionalProperties, "placementAssets")
+		delete(additionalProperties, "audienceId")
+		delete(additionalProperties, "campaignType")
+		delete(additionalProperties, "locationTargetingType")
+		delete(additionalProperties, "assetGroup")
+		delete(additionalProperties, "merchantCenter")
+		delete(additionalProperties, "demandGen")
+		delete(additionalProperties, "keywords")
+		delete(additionalProperties, "negativeKeywords")
+		delete(additionalProperties, "campaignNegativeKeywords")
+		delete(additionalProperties, "additionalHeadlines")
+		delete(additionalProperties, "additionalDescriptions")
+		delete(additionalProperties, "sitelinks")
+		delete(additionalProperties, "callouts")
+		delete(additionalProperties, "structuredSnippets")
+		delete(additionalProperties, "callAssets")
+		delete(additionalProperties, "advantageAudience")
+		delete(additionalProperties, "attributionSpec")
+		delete(additionalProperties, "gender")
+		delete(additionalProperties, "bidStrategy")
+		delete(additionalProperties, "bidAmount")
+		delete(additionalProperties, "roasAverageFloor")
+		delete(additionalProperties, "portfolioBidStrategyId")
+		delete(additionalProperties, "targetImpressionShare")
+		delete(additionalProperties, "manualCpc")
+		delete(additionalProperties, "networkSettings")
+		delete(additionalProperties, "valueRuleSetId")
+		delete(additionalProperties, "valueRulesApplied")
+		delete(additionalProperties, "platformSpecificData")
+		delete(additionalProperties, "dsaBeneficiary")
+		delete(additionalProperties, "dsaPayor")
+		delete(additionalProperties, "brandIdentity")
+		delete(additionalProperties, "identityId")
+		delete(additionalProperties, "identityType")
+		delete(additionalProperties, "smartPlus")
+		delete(additionalProperties, "userOs")
+		delete(additionalProperties, "userDevice")
+		delete(additionalProperties, "isSkadnetworkAttribution")
+		delete(additionalProperties, "campaignAttribution")
+		delete(additionalProperties, "promotedObject")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

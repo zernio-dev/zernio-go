@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &StagedAdChangeSummaryRequest{}
 // StagedAdChangeSummaryRequest Only with type `operation`: the staged write.
 type StagedAdChangeSummaryRequest struct {
 	// The operationId of the staged write.
-	Operation string `json:"operation"`
-	Method    string `json:"method"`
-	Path      string `json:"path"`
+	Operation            string `json:"operation"`
+	Method               string `json:"method"`
+	Path                 string `json:"path"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StagedAdChangeSummaryRequest StagedAdChangeSummaryRequest
@@ -135,6 +135,11 @@ func (o StagedAdChangeSummaryRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["operation"] = o.Operation
 	toSerialize["method"] = o.Method
 	toSerialize["path"] = o.Path
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *StagedAdChangeSummaryRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varStagedAdChangeSummaryRequest := _StagedAdChangeSummaryRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStagedAdChangeSummaryRequest)
+	err = json.Unmarshal(data, &varStagedAdChangeSummaryRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StagedAdChangeSummaryRequest(varStagedAdChangeSummaryRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "operation")
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "path")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

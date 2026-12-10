@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &AppLovinAdsPlatformDataTracking{}
 
 // AppLovinAdsPlatformDataTracking APP campaigns. Required.
 type AppLovinAdsPlatformDataTracking struct {
-	Method        string `json:"method"`
-	ImpressionUrl string `json:"impressionUrl"`
-	ClickUrl      string `json:"clickUrl"`
+	Method               string `json:"method"`
+	ImpressionUrl        string `json:"impressionUrl"`
+	ClickUrl             string `json:"clickUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AppLovinAdsPlatformDataTracking AppLovinAdsPlatformDataTracking
@@ -134,6 +134,11 @@ func (o AppLovinAdsPlatformDataTracking) ToMap() (map[string]interface{}, error)
 	toSerialize["method"] = o.Method
 	toSerialize["impressionUrl"] = o.ImpressionUrl
 	toSerialize["clickUrl"] = o.ClickUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *AppLovinAdsPlatformDataTracking) UnmarshalJSON(data []byte) (err error)
 
 	varAppLovinAdsPlatformDataTracking := _AppLovinAdsPlatformDataTracking{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAppLovinAdsPlatformDataTracking)
+	err = json.Unmarshal(data, &varAppLovinAdsPlatformDataTracking)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AppLovinAdsPlatformDataTracking(varAppLovinAdsPlatformDataTracking)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "impressionUrl")
+		delete(additionalProperties, "clickUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

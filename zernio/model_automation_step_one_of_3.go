@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,9 +24,10 @@ type AutomationStepOneOf3 struct {
 	Id   *string `json:"id,omitempty"`
 	Type string  `json:"type"`
 	// Up to +100% or down to -90%.
-	By  string   `json:"by" validate:"regexp=^[+-][0-9]{1,3}%$"`
-	Max *float32 `json:"max,omitempty"`
-	Min *float32 `json:"min,omitempty"`
+	By                   string   `json:"by" validate:"regexp=^[+-][0-9]{1,3}%$"`
+	Max                  *float32 `json:"max,omitempty"`
+	Min                  *float32 `json:"min,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationStepOneOf3 AutomationStepOneOf3
@@ -216,6 +216,11 @@ func (o AutomationStepOneOf3) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Min) {
 		toSerialize["min"] = o.Min
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -244,15 +249,24 @@ func (o *AutomationStepOneOf3) UnmarshalJSON(data []byte) (err error) {
 
 	varAutomationStepOneOf3 := _AutomationStepOneOf3{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationStepOneOf3)
+	err = json.Unmarshal(data, &varAutomationStepOneOf3)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationStepOneOf3(varAutomationStepOneOf3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "by")
+		delete(additionalProperties, "max")
+		delete(additionalProperties, "min")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

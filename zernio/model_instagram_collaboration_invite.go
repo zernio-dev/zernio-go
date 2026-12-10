@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type InstagramCollaborationInvite struct {
 	// Caption of the post.
 	Caption NullableString `json:"caption"`
 	// URL of the media. Meta omits it for some videos, for example with copyrighted audio.
-	MediaUrl NullableString `json:"mediaUrl"`
+	MediaUrl             NullableString `json:"mediaUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _InstagramCollaborationInvite InstagramCollaborationInvite
@@ -171,6 +171,11 @@ func (o InstagramCollaborationInvite) ToMap() (map[string]interface{}, error) {
 	toSerialize["mediaOwnerUsername"] = o.MediaOwnerUsername.Get()
 	toSerialize["caption"] = o.Caption.Get()
 	toSerialize["mediaUrl"] = o.MediaUrl.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -201,15 +206,23 @@ func (o *InstagramCollaborationInvite) UnmarshalJSON(data []byte) (err error) {
 
 	varInstagramCollaborationInvite := _InstagramCollaborationInvite{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varInstagramCollaborationInvite)
+	err = json.Unmarshal(data, &varInstagramCollaborationInvite)
 
 	if err != nil {
 		return err
 	}
 
 	*o = InstagramCollaborationInvite(varInstagramCollaborationInvite)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mediaId")
+		delete(additionalProperties, "mediaOwnerUsername")
+		delete(additionalProperties, "caption")
+		delete(additionalProperties, "mediaUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

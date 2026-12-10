@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,7 +32,8 @@ type GetAnalyticsDashboard200Response struct {
 	TopPosts    []AnalyticsDashboardPost                     `json:"topPosts"`
 	RecentPosts []AnalyticsDashboardPost                     `json:"recentPosts"`
 	// When the most recently synced account in scope was last synced. Null if none has synced yet.
-	DataAsOf NullableTime `json:"dataAsOf"`
+	DataAsOf             NullableTime `json:"dataAsOf"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetAnalyticsDashboard200Response GetAnalyticsDashboard200Response
@@ -319,6 +319,11 @@ func (o GetAnalyticsDashboard200Response) ToMap() (map[string]interface{}, error
 	toSerialize["topPosts"] = o.TopPosts
 	toSerialize["recentPosts"] = o.RecentPosts
 	toSerialize["dataAsOf"] = o.DataAsOf.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -352,15 +357,28 @@ func (o *GetAnalyticsDashboard200Response) UnmarshalJSON(data []byte) (err error
 
 	varGetAnalyticsDashboard200Response := _GetAnalyticsDashboard200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetAnalyticsDashboard200Response)
+	err = json.Unmarshal(data, &varGetAnalyticsDashboard200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetAnalyticsDashboard200Response(varGetAnalyticsDashboard200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dateRange")
+		delete(additionalProperties, "totals")
+		delete(additionalProperties, "previousTotals")
+		delete(additionalProperties, "followers")
+		delete(additionalProperties, "previousFollowers")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "topPosts")
+		delete(additionalProperties, "recentPosts")
+		delete(additionalProperties, "dataAsOf")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -36,7 +35,8 @@ type CreatorPortalSample struct {
 	DeclineReason NullableString `json:"declineReason"`
 	RequestedAt   time.Time      `json:"requestedAt"`
 	// When a post is due for the sample; null until approved.
-	ContentDueAt NullableTime `json:"contentDueAt"`
+	ContentDueAt         NullableTime `json:"contentDueAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalSample CreatorPortalSample
@@ -392,6 +392,11 @@ func (o CreatorPortalSample) ToMap() (map[string]interface{}, error) {
 	toSerialize["declineReason"] = o.DeclineReason.Get()
 	toSerialize["requestedAt"] = o.RequestedAt
 	toSerialize["contentDueAt"] = o.ContentDueAt.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -430,15 +435,31 @@ func (o *CreatorPortalSample) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalSample := _CreatorPortalSample{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalSample)
+	err = json.Unmarshal(data, &varCreatorPortalSample)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalSample(varCreatorPortalSample)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "productId")
+		delete(additionalProperties, "productTitle")
+		delete(additionalProperties, "variantTitle")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "shippingAddress")
+		delete(additionalProperties, "note")
+		delete(additionalProperties, "discountCode")
+		delete(additionalProperties, "trackingUrl")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "requestedAt")
+		delete(additionalProperties, "contentDueAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

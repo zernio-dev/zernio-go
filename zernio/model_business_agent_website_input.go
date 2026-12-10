@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,7 +28,8 @@ type BusinessAgentWebsiteInput struct {
 	ExcludedSubDomains  []string `json:"excluded_sub_domains,omitempty"`
 	ExcludedUrlPatterns []string `json:"excluded_url_patterns,omitempty"`
 	// Crawl only these exact pages instead of the whole site.
-	SingleUrls []string `json:"single_urls,omitempty"`
+	SingleUrls           []string `json:"single_urls,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentWebsiteInput BusinessAgentWebsiteInput
@@ -262,6 +262,11 @@ func (o BusinessAgentWebsiteInput) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SingleUrls) {
 		toSerialize["single_urls"] = o.SingleUrls
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -289,15 +294,25 @@ func (o *BusinessAgentWebsiteInput) UnmarshalJSON(data []byte) (err error) {
 
 	varBusinessAgentWebsiteInput := _BusinessAgentWebsiteInput{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentWebsiteInput)
+	err = json.Unmarshal(data, &varBusinessAgentWebsiteInput)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentWebsiteInput(varBusinessAgentWebsiteInput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "included_sub_domains")
+		delete(additionalProperties, "included_url_patterns")
+		delete(additionalProperties, "excluded_sub_domains")
+		delete(additionalProperties, "excluded_url_patterns")
+		delete(additionalProperties, "single_urls")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

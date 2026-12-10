@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &LinkedInLeadFormPlatformDataConsentsInner{}
 type LinkedInLeadFormPlatformDataConsentsInner struct {
 	Description string `json:"description"`
 	// Whether the viewer must tick this consent to submit. Defaults to false.
-	Required *bool `json:"required,omitempty"`
+	Required             *bool `json:"required,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _LinkedInLeadFormPlatformDataConsentsInner LinkedInLeadFormPlatformDataConsentsInner
@@ -121,6 +121,11 @@ func (o LinkedInLeadFormPlatformDataConsentsInner) ToMap() (map[string]interface
 	if !IsNil(o.Required) {
 		toSerialize["required"] = o.Required
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -148,15 +153,21 @@ func (o *LinkedInLeadFormPlatformDataConsentsInner) UnmarshalJSON(data []byte) (
 
 	varLinkedInLeadFormPlatformDataConsentsInner := _LinkedInLeadFormPlatformDataConsentsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varLinkedInLeadFormPlatformDataConsentsInner)
+	err = json.Unmarshal(data, &varLinkedInLeadFormPlatformDataConsentsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = LinkedInLeadFormPlatformDataConsentsInner(varLinkedInLeadFormPlatformDataConsentsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "required")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

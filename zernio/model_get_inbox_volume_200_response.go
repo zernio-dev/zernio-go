@@ -20,13 +20,16 @@ var _ MappedNullable = &GetInboxVolume200Response{}
 
 // GetInboxVolume200Response struct for GetInboxVolume200Response
 type GetInboxVolume200Response struct {
-	Success    *bool                                      `json:"success,omitempty"`
-	From       *string                                    `json:"from,omitempty"`
-	To         NullableString                             `json:"to,omitempty"`
-	Summary    *GetInboxVolume200ResponseSummary          `json:"summary,omitempty"`
-	Timeseries []GetInboxVolume200ResponseTimeseriesInner `json:"timeseries,omitempty"`
-	ByPlatform []GetInboxVolume200ResponseByPlatformInner `json:"byPlatform,omitempty"`
+	Success              *bool                                      `json:"success,omitempty"`
+	From                 *string                                    `json:"from,omitempty"`
+	To                   NullableString                             `json:"to,omitempty"`
+	Summary              *GetInboxVolume200ResponseSummary          `json:"summary,omitempty"`
+	Timeseries           []GetInboxVolume200ResponseTimeseriesInner `json:"timeseries,omitempty"`
+	ByPlatform           []GetInboxVolume200ResponseByPlatformInner `json:"byPlatform,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetInboxVolume200Response GetInboxVolume200Response
 
 // NewGetInboxVolume200Response instantiates a new GetInboxVolume200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -276,7 +279,38 @@ func (o GetInboxVolume200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ByPlatform) {
 		toSerialize["byPlatform"] = o.ByPlatform
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetInboxVolume200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetInboxVolume200Response := _GetInboxVolume200Response{}
+
+	err = json.Unmarshal(data, &varGetInboxVolume200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetInboxVolume200Response(varGetInboxVolume200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "from")
+		delete(additionalProperties, "to")
+		delete(additionalProperties, "summary")
+		delete(additionalProperties, "timeseries")
+		delete(additionalProperties, "byPlatform")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetInboxVolume200Response struct {

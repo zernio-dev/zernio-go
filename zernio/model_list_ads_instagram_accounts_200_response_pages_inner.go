@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,6 +27,7 @@ type ListAdsInstagramAccounts200ResponsePagesInner struct {
 	Name                      string                    `json:"name"`
 	InstagramBusinessAccount  *MetaInstagramIdentityRef `json:"instagramBusinessAccount,omitempty"`
 	ConnectedInstagramAccount *MetaInstagramIdentityRef `json:"connectedInstagramAccount,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
 
 type _ListAdsInstagramAccounts200ResponsePagesInner ListAdsInstagramAccounts200ResponsePagesInner
@@ -181,6 +181,11 @@ func (o ListAdsInstagramAccounts200ResponsePagesInner) ToMap() (map[string]inter
 	if !IsNil(o.ConnectedInstagramAccount) {
 		toSerialize["connectedInstagramAccount"] = o.ConnectedInstagramAccount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -209,15 +214,23 @@ func (o *ListAdsInstagramAccounts200ResponsePagesInner) UnmarshalJSON(data []byt
 
 	varListAdsInstagramAccounts200ResponsePagesInner := _ListAdsInstagramAccounts200ResponsePagesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdsInstagramAccounts200ResponsePagesInner)
+	err = json.Unmarshal(data, &varListAdsInstagramAccounts200ResponsePagesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdsInstagramAccounts200ResponsePagesInner(varListAdsInstagramAccounts200ResponsePagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "instagramBusinessAccount")
+		delete(additionalProperties, "connectedInstagramAccount")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

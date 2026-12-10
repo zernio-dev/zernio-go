@@ -25,15 +25,18 @@ type GetCallsUsage200ResponseGroupsInner struct {
 	// With `groupBy=profile` only: the profile id (same as `key`).
 	ProfileId *string `json:"profileId,omitempty"`
 	// With `groupBy=profile` only: the externalId set on the profile, null when it has none.
-	ExternalId     NullableString `json:"externalId,omitempty"`
-	Calls          *int32         `json:"calls,omitempty"`
-	Answered       *int32         `json:"answered,omitempty"`
-	Minutes        *float32       `json:"minutes,omitempty"`
-	BillableUSD    *float32       `json:"billableUSD,omitempty"`
-	MetaUSD        *float32       `json:"metaUSD,omitempty"`
-	BrandedCalls   *int32         `json:"brandedCalls,omitempty"`
-	BrandedCallUSD *float32       `json:"brandedCallUSD,omitempty"`
+	ExternalId           NullableString `json:"externalId,omitempty"`
+	Calls                *int32         `json:"calls,omitempty"`
+	Answered             *int32         `json:"answered,omitempty"`
+	Minutes              *float32       `json:"minutes,omitempty"`
+	BillableUSD          *float32       `json:"billableUSD,omitempty"`
+	MetaUSD              *float32       `json:"metaUSD,omitempty"`
+	BrandedCalls         *int32         `json:"brandedCalls,omitempty"`
+	BrandedCallUSD       *float32       `json:"brandedCallUSD,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCallsUsage200ResponseGroupsInner GetCallsUsage200ResponseGroupsInner
 
 // NewGetCallsUsage200ResponseGroupsInner instantiates a new GetCallsUsage200ResponseGroupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -423,7 +426,42 @@ func (o GetCallsUsage200ResponseGroupsInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.BrandedCallUSD) {
 		toSerialize["brandedCallUSD"] = o.BrandedCallUSD
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCallsUsage200ResponseGroupsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCallsUsage200ResponseGroupsInner := _GetCallsUsage200ResponseGroupsInner{}
+
+	err = json.Unmarshal(data, &varGetCallsUsage200ResponseGroupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCallsUsage200ResponseGroupsInner(varGetCallsUsage200ResponseGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "key")
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "externalId")
+		delete(additionalProperties, "calls")
+		delete(additionalProperties, "answered")
+		delete(additionalProperties, "minutes")
+		delete(additionalProperties, "billableUSD")
+		delete(additionalProperties, "metaUSD")
+		delete(additionalProperties, "brandedCalls")
+		delete(additionalProperties, "brandedCallUSD")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCallsUsage200ResponseGroupsInner struct {

@@ -32,7 +32,10 @@ type ListCampaignAssets200ResponseOtherAssetsInner struct {
 	// Google-hosted copy of an image asset. Null for other asset types.
 	ImageUrl                  *string `json:"imageUrl,omitempty"`
 	CampaignAssetResourceName *string `json:"campaignAssetResourceName,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
+
+type _ListCampaignAssets200ResponseOtherAssetsInner ListCampaignAssets200ResponseOtherAssetsInner
 
 // NewListCampaignAssets200ResponseOtherAssetsInner instantiates a new ListCampaignAssets200ResponseOtherAssetsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -341,7 +344,40 @@ func (o ListCampaignAssets200ResponseOtherAssetsInner) ToMap() (map[string]inter
 	if !IsNil(o.CampaignAssetResourceName) {
 		toSerialize["campaignAssetResourceName"] = o.CampaignAssetResourceName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignAssets200ResponseOtherAssetsInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignAssets200ResponseOtherAssetsInner := _ListCampaignAssets200ResponseOtherAssetsInner{}
+
+	err = json.Unmarshal(data, &varListCampaignAssets200ResponseOtherAssetsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignAssets200ResponseOtherAssetsInner(varListCampaignAssets200ResponseOtherAssetsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetResourceName")
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "fieldType")
+		delete(additionalProperties, "assetType")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "imageUrl")
+		delete(additionalProperties, "campaignAssetResourceName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignAssets200ResponseOtherAssetsInner struct {

@@ -23,8 +23,11 @@ type ListEmailSendAs200ResponseMeta struct {
 	// `provider`: the provider lists every address (Gmail), nothing can be declared. `partial`: declare the addresses the provider cannot list (Outlook).
 	List *string `json:"list,omitempty"`
 	// Whether the provider's own signatures appear here (Gmail).
-	ProviderSignatures *bool `json:"providerSignatures,omitempty"`
+	ProviderSignatures   *bool `json:"providerSignatures,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListEmailSendAs200ResponseMeta ListEmailSendAs200ResponseMeta
 
 // NewListEmailSendAs200ResponseMeta instantiates a new ListEmailSendAs200ResponseMeta object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o ListEmailSendAs200ResponseMeta) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.ProviderSignatures) {
 		toSerialize["providerSignatures"] = o.ProviderSignatures
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListEmailSendAs200ResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	varListEmailSendAs200ResponseMeta := _ListEmailSendAs200ResponseMeta{}
+
+	err = json.Unmarshal(data, &varListEmailSendAs200ResponseMeta)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListEmailSendAs200ResponseMeta(varListEmailSendAs200ResponseMeta)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "list")
+		delete(additionalProperties, "providerSignatures")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListEmailSendAs200ResponseMeta struct {

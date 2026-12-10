@@ -20,8 +20,11 @@ var _ MappedNullable = &DeleteAccountGroup200Response{}
 
 // DeleteAccountGroup200Response struct for DeleteAccountGroup200Response
 type DeleteAccountGroup200Response struct {
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DeleteAccountGroup200Response DeleteAccountGroup200Response
 
 // NewDeleteAccountGroup200Response instantiates a new DeleteAccountGroup200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o DeleteAccountGroup200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DeleteAccountGroup200Response) UnmarshalJSON(data []byte) (err error) {
+	varDeleteAccountGroup200Response := _DeleteAccountGroup200Response{}
+
+	err = json.Unmarshal(data, &varDeleteAccountGroup200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DeleteAccountGroup200Response(varDeleteAccountGroup200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDeleteAccountGroup200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -41,7 +40,8 @@ type DuplicateAdCampaignRequest struct {
 	// Text appended to each renamed object's name. On LinkedIn and Google an omitted suffix defaults to ` (Copy)` when no prefix is sent.
 	RenameSuffix *string `json:"renameSuffix,omitempty"`
 	// Trigger ads discovery on the owning account after the copy succeeds
-	SyncAfter *bool `json:"syncAfter,omitempty"`
+	SyncAfter            *bool `json:"syncAfter,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DuplicateAdCampaignRequest DuplicateAdCampaignRequest
@@ -426,6 +426,11 @@ func (o DuplicateAdCampaignRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.SyncAfter) {
 		toSerialize["syncAfter"] = o.SyncAfter
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -453,15 +458,29 @@ func (o *DuplicateAdCampaignRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varDuplicateAdCampaignRequest := _DuplicateAdCampaignRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDuplicateAdCampaignRequest)
+	err = json.Unmarshal(data, &varDuplicateAdCampaignRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DuplicateAdCampaignRequest(varDuplicateAdCampaignRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "deepCopy")
+		delete(additionalProperties, "statusOption")
+		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "endTime")
+		delete(additionalProperties, "renameStrategy")
+		delete(additionalProperties, "renamePrefix")
+		delete(additionalProperties, "renameSuffix")
+		delete(additionalProperties, "syncAfter")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

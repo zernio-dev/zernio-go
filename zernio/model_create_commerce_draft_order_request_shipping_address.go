@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -33,7 +32,8 @@ type CreateCommerceDraftOrderRequestShippingAddress struct {
 	Region     *string `json:"region,omitempty"`
 	PostalCode *string `json:"postalCode,omitempty"`
 	// ISO 3166 code, e.g. US.
-	CountryCode string `json:"countryCode"`
+	CountryCode          string `json:"countryCode"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateCommerceDraftOrderRequestShippingAddress CreateCommerceDraftOrderRequestShippingAddress
@@ -406,6 +406,11 @@ func (o CreateCommerceDraftOrderRequestShippingAddress) ToMap() (map[string]inte
 		toSerialize["postalCode"] = o.PostalCode
 	}
 	toSerialize["countryCode"] = o.CountryCode
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -433,15 +438,29 @@ func (o *CreateCommerceDraftOrderRequestShippingAddress) UnmarshalJSON(data []by
 
 	varCreateCommerceDraftOrderRequestShippingAddress := _CreateCommerceDraftOrderRequestShippingAddress{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateCommerceDraftOrderRequestShippingAddress)
+	err = json.Unmarshal(data, &varCreateCommerceDraftOrderRequestShippingAddress)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateCommerceDraftOrderRequestShippingAddress(varCreateCommerceDraftOrderRequestShippingAddress)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "firstName")
+		delete(additionalProperties, "lastName")
+		delete(additionalProperties, "company")
+		delete(additionalProperties, "phone")
+		delete(additionalProperties, "line1")
+		delete(additionalProperties, "line2")
+		delete(additionalProperties, "city")
+		delete(additionalProperties, "region")
+		delete(additionalProperties, "postalCode")
+		delete(additionalProperties, "countryCode")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

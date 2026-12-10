@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,11 +21,12 @@ var _ MappedNullable = &AppLovinAdsPlatformDataBrandInfo{}
 
 // AppLovinAdsPlatformDataBrandInfo WEB creative sets. Omitted means the account-level brand info.
 type AppLovinAdsPlatformDataBrandInfo struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	ButtonLabel string `json:"buttonLabel"`
-	ButtonColor string `json:"buttonColor" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
-	IconUrl     string `json:"iconUrl"`
+	Title                string `json:"title"`
+	Description          string `json:"description"`
+	ButtonLabel          string `json:"buttonLabel"`
+	ButtonColor          string `json:"buttonColor" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
+	IconUrl              string `json:"iconUrl"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AppLovinAdsPlatformDataBrandInfo AppLovinAdsPlatformDataBrandInfo
@@ -188,6 +188,11 @@ func (o AppLovinAdsPlatformDataBrandInfo) ToMap() (map[string]interface{}, error
 	toSerialize["buttonLabel"] = o.ButtonLabel
 	toSerialize["buttonColor"] = o.ButtonColor
 	toSerialize["iconUrl"] = o.IconUrl
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -219,15 +224,24 @@ func (o *AppLovinAdsPlatformDataBrandInfo) UnmarshalJSON(data []byte) (err error
 
 	varAppLovinAdsPlatformDataBrandInfo := _AppLovinAdsPlatformDataBrandInfo{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAppLovinAdsPlatformDataBrandInfo)
+	err = json.Unmarshal(data, &varAppLovinAdsPlatformDataBrandInfo)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AppLovinAdsPlatformDataBrandInfo(varAppLovinAdsPlatformDataBrandInfo)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "buttonLabel")
+		delete(additionalProperties, "buttonColor")
+		delete(additionalProperties, "iconUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

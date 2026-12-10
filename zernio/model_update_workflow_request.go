@@ -26,8 +26,11 @@ type UpdateWorkflowRequest struct {
 	Edges       []WorkflowEdge `json:"edges,omitempty"`
 	EntryNodeId NullableString `json:"entryNodeId,omitempty"`
 	// Reassign the workflow to a different `SocialAccount`. Changing this triggers a graph revalidation against the new platform.  `platform` and `profileId` are derived server-side from the new account (the client never sends them directly). The account must belong to the caller's team and be on a workflow-supported platform (whatsapp, instagram, facebook, telegram, twitter, bluesky, reddit, tiktok).
-	AccountId *string `json:"accountId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _UpdateWorkflowRequest UpdateWorkflowRequest
 
 // NewUpdateWorkflowRequest instantiates a new UpdateWorkflowRequest object
 // This constructor will assign default values to properties that have it defined,
@@ -277,7 +280,38 @@ func (o UpdateWorkflowRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AccountId) {
 		toSerialize["accountId"] = o.AccountId
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *UpdateWorkflowRequest) UnmarshalJSON(data []byte) (err error) {
+	varUpdateWorkflowRequest := _UpdateWorkflowRequest{}
+
+	err = json.Unmarshal(data, &varUpdateWorkflowRequest)
+
+	if err != nil {
+		return err
+	}
+
+	*o = UpdateWorkflowRequest(varUpdateWorkflowRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "nodes")
+		delete(additionalProperties, "edges")
+		delete(additionalProperties, "entryNodeId")
+		delete(additionalProperties, "accountId")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableUpdateWorkflowRequest struct {

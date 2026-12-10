@@ -23,8 +23,11 @@ type RevokeAdAccountUserInvitation200Response struct {
 	CustomerId   *string `json:"customerId,omitempty"`
 	InvitationId *string `json:"invitationId,omitempty"`
 	// Always true.
-	Revoked *bool `json:"revoked,omitempty"`
+	Revoked              *bool `json:"revoked,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _RevokeAdAccountUserInvitation200Response RevokeAdAccountUserInvitation200Response
 
 // NewRevokeAdAccountUserInvitation200Response instantiates a new RevokeAdAccountUserInvitation200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o RevokeAdAccountUserInvitation200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Revoked) {
 		toSerialize["revoked"] = o.Revoked
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *RevokeAdAccountUserInvitation200Response) UnmarshalJSON(data []byte) (err error) {
+	varRevokeAdAccountUserInvitation200Response := _RevokeAdAccountUserInvitation200Response{}
+
+	err = json.Unmarshal(data, &varRevokeAdAccountUserInvitation200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = RevokeAdAccountUserInvitation200Response(varRevokeAdAccountUserInvitation200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "invitationId")
+		delete(additionalProperties, "revoked")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableRevokeAdAccountUserInvitation200Response struct {

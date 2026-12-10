@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type OAuthAppSetup struct {
 	// Requested on every connect, whatever areas the app enables.
 	CoreScopes []string `json:"coreScopes"`
 	// The areas an app on this platform can enable, each with the scopes it requests.
-	ScopeAreas []OAuthAppSetupScopeAreasInner `json:"scopeAreas"`
+	ScopeAreas           []OAuthAppSetupScopeAreasInner `json:"scopeAreas"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _OAuthAppSetup OAuthAppSetup
@@ -164,6 +164,11 @@ func (o OAuthAppSetup) ToMap() (map[string]interface{}, error) {
 	toSerialize["redirectUri"] = o.RedirectUri
 	toSerialize["coreScopes"] = o.CoreScopes
 	toSerialize["scopeAreas"] = o.ScopeAreas
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -194,15 +199,23 @@ func (o *OAuthAppSetup) UnmarshalJSON(data []byte) (err error) {
 
 	varOAuthAppSetup := _OAuthAppSetup{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varOAuthAppSetup)
+	err = json.Unmarshal(data, &varOAuthAppSetup)
 
 	if err != nil {
 		return err
 	}
 
 	*o = OAuthAppSetup(varOAuthAppSetup)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "redirectUri")
+		delete(additionalProperties, "coreScopes")
+		delete(additionalProperties, "scopeAreas")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

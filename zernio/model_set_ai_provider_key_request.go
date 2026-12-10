@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &SetAiProviderKeyRequest{}
 // SetAiProviderKeyRequest struct for SetAiProviderKeyRequest
 type SetAiProviderKeyRequest struct {
 	// The provider's API key, such as `sk-ant-...` for Anthropic.
-	ApiKey string `json:"apiKey"`
+	ApiKey               string `json:"apiKey"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetAiProviderKeyRequest SetAiProviderKeyRequest
@@ -81,6 +81,11 @@ func (o SetAiProviderKeyRequest) MarshalJSON() ([]byte, error) {
 func (o SetAiProviderKeyRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["apiKey"] = o.ApiKey
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *SetAiProviderKeyRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSetAiProviderKeyRequest := _SetAiProviderKeyRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetAiProviderKeyRequest)
+	err = json.Unmarshal(data, &varSetAiProviderKeyRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetAiProviderKeyRequest(varSetAiProviderKeyRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "apiKey")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

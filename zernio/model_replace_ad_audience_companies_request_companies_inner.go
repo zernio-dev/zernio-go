@@ -20,11 +20,14 @@ var _ MappedNullable = &ReplaceAdAudienceCompaniesRequestCompaniesInner{}
 
 // ReplaceAdAudienceCompaniesRequestCompaniesInner struct for ReplaceAdAudienceCompaniesRequestCompaniesInner
 type ReplaceAdAudienceCompaniesRequestCompaniesInner struct {
-	Name            *string `json:"name,omitempty"`
-	Domain          *string `json:"domain,omitempty"`
-	Website         *string `json:"website,omitempty"`
-	LinkedinPageUrl *string `json:"linkedinPageUrl,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Domain               *string `json:"domain,omitempty"`
+	Website              *string `json:"website,omitempty"`
+	LinkedinPageUrl      *string `json:"linkedinPageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReplaceAdAudienceCompaniesRequestCompaniesInner ReplaceAdAudienceCompaniesRequestCompaniesInner
 
 // NewReplaceAdAudienceCompaniesRequestCompaniesInner instantiates a new ReplaceAdAudienceCompaniesRequestCompaniesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o ReplaceAdAudienceCompaniesRequestCompaniesInner) ToMap() (map[string]int
 	if !IsNil(o.LinkedinPageUrl) {
 		toSerialize["linkedinPageUrl"] = o.LinkedinPageUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReplaceAdAudienceCompaniesRequestCompaniesInner) UnmarshalJSON(data []byte) (err error) {
+	varReplaceAdAudienceCompaniesRequestCompaniesInner := _ReplaceAdAudienceCompaniesRequestCompaniesInner{}
+
+	err = json.Unmarshal(data, &varReplaceAdAudienceCompaniesRequestCompaniesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReplaceAdAudienceCompaniesRequestCompaniesInner(varReplaceAdAudienceCompaniesRequestCompaniesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "domain")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "linkedinPageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReplaceAdAudienceCompaniesRequestCompaniesInner struct {

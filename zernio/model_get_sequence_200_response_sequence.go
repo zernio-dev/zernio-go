@@ -21,21 +21,24 @@ var _ MappedNullable = &GetSequence200ResponseSequence{}
 
 // GetSequence200ResponseSequence struct for GetSequence200ResponseSequence
 type GetSequence200ResponseSequence struct {
-	Id                *string                                    `json:"id,omitempty"`
-	Name              *string                                    `json:"name,omitempty"`
-	Description       NullableString                             `json:"description,omitempty"`
-	Platform          *string                                    `json:"platform,omitempty"`
-	AccountId         *string                                    `json:"accountId,omitempty"`
-	Status            *string                                    `json:"status,omitempty"`
-	Steps             []GetSequence200ResponseSequenceStepsInner `json:"steps,omitempty"`
-	ExitOnReply       *bool                                      `json:"exitOnReply,omitempty"`
-	ExitOnUnsubscribe *bool                                      `json:"exitOnUnsubscribe,omitempty"`
-	TotalEnrolled     *int32                                     `json:"totalEnrolled,omitempty"`
-	TotalCompleted    *int32                                     `json:"totalCompleted,omitempty"`
-	TotalExited       *int32                                     `json:"totalExited,omitempty"`
-	CreatedAt         *time.Time                                 `json:"createdAt,omitempty"`
-	UpdatedAt         *time.Time                                 `json:"updatedAt,omitempty"`
+	Id                   *string                                    `json:"id,omitempty"`
+	Name                 *string                                    `json:"name,omitempty"`
+	Description          NullableString                             `json:"description,omitempty"`
+	Platform             *string                                    `json:"platform,omitempty"`
+	AccountId            *string                                    `json:"accountId,omitempty"`
+	Status               *string                                    `json:"status,omitempty"`
+	Steps                []GetSequence200ResponseSequenceStepsInner `json:"steps,omitempty"`
+	ExitOnReply          *bool                                      `json:"exitOnReply,omitempty"`
+	ExitOnUnsubscribe    *bool                                      `json:"exitOnUnsubscribe,omitempty"`
+	TotalEnrolled        *int32                                     `json:"totalEnrolled,omitempty"`
+	TotalCompleted       *int32                                     `json:"totalCompleted,omitempty"`
+	TotalExited          *int32                                     `json:"totalExited,omitempty"`
+	CreatedAt            *time.Time                                 `json:"createdAt,omitempty"`
+	UpdatedAt            *time.Time                                 `json:"updatedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSequence200ResponseSequence GetSequence200ResponseSequence
 
 // NewGetSequence200ResponseSequence instantiates a new GetSequence200ResponseSequence object
 // This constructor will assign default values to properties that have it defined,
@@ -565,7 +568,46 @@ func (o GetSequence200ResponseSequence) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updatedAt"] = o.UpdatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSequence200ResponseSequence) UnmarshalJSON(data []byte) (err error) {
+	varGetSequence200ResponseSequence := _GetSequence200ResponseSequence{}
+
+	err = json.Unmarshal(data, &varGetSequence200ResponseSequence)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSequence200ResponseSequence(varGetSequence200ResponseSequence)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "steps")
+		delete(additionalProperties, "exitOnReply")
+		delete(additionalProperties, "exitOnUnsubscribe")
+		delete(additionalProperties, "totalEnrolled")
+		delete(additionalProperties, "totalCompleted")
+		delete(additionalProperties, "totalExited")
+		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "updatedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSequence200ResponseSequence struct {

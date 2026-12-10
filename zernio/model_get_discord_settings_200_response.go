@@ -20,8 +20,11 @@ var _ MappedNullable = &GetDiscordSettings200Response{}
 
 // GetDiscordSettings200Response struct for GetDiscordSettings200Response
 type GetDiscordSettings200Response struct {
-	Account *GetDiscordSettings200ResponseAccount `json:"account,omitempty"`
+	Account              *GetDiscordSettings200ResponseAccount `json:"account,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetDiscordSettings200Response GetDiscordSettings200Response
 
 // NewGetDiscordSettings200Response instantiates a new GetDiscordSettings200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o GetDiscordSettings200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetDiscordSettings200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetDiscordSettings200Response := _GetDiscordSettings200Response{}
+
+	err = json.Unmarshal(data, &varGetDiscordSettings200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetDiscordSettings200Response(varGetDiscordSettings200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetDiscordSettings200Response struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type ManagedPageConnection struct {
 	ApprovedAt    NullableTime                    `json:"approvedAt"`
 	CheckedAt     NullableTime                    `json:"checkedAt"`
 	// Zernio chose the Page (the only one connected, or the one the account posts as most) rather than you naming it.
-	PickedAutomatically bool `json:"pickedAutomatically"`
+	PickedAutomatically  bool `json:"pickedAutomatically"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ManagedPageConnection ManagedPageConnection
@@ -313,6 +313,11 @@ func (o ManagedPageConnection) ToMap() (map[string]interface{}, error) {
 	toSerialize["approvedAt"] = o.ApprovedAt.Get()
 	toSerialize["checkedAt"] = o.CheckedAt.Get()
 	toSerialize["pickedAutomatically"] = o.PickedAutomatically
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -348,15 +353,28 @@ func (o *ManagedPageConnection) UnmarshalJSON(data []byte) (err error) {
 
 	varManagedPageConnection := _ManagedPageConnection{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varManagedPageConnection)
+	err = json.Unmarshal(data, &varManagedPageConnection)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ManagedPageConnection(varManagedPageConnection)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "pageId")
+		delete(additionalProperties, "instagramAccountId")
+		delete(additionalProperties, "waitingFor")
+		delete(additionalProperties, "nextAction")
+		delete(additionalProperties, "failureReason")
+		delete(additionalProperties, "approvedAt")
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "pickedAutomatically")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

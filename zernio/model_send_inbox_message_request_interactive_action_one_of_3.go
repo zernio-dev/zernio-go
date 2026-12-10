@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SendInboxMessageRequestInteractiveActionOneOf3{}
 
 // SendInboxMessageRequestInteractiveActionOneOf3 Flow action. `type` on the parent must be `flow`.
 type SendInboxMessageRequestInteractiveActionOneOf3 struct {
-	Name       string                                                   `json:"name"`
-	Parameters SendInboxMessageRequestInteractiveActionOneOf3Parameters `json:"parameters"`
+	Name                 string                                                   `json:"name"`
+	Parameters           SendInboxMessageRequestInteractiveActionOneOf3Parameters `json:"parameters"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestInteractiveActionOneOf3 SendInboxMessageRequestInteractiveActionOneOf3
@@ -107,6 +107,11 @@ func (o SendInboxMessageRequestInteractiveActionOneOf3) ToMap() (map[string]inte
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["parameters"] = o.Parameters
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SendInboxMessageRequestInteractiveActionOneOf3) UnmarshalJSON(data []by
 
 	varSendInboxMessageRequestInteractiveActionOneOf3 := _SendInboxMessageRequestInteractiveActionOneOf3{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestInteractiveActionOneOf3)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestInteractiveActionOneOf3)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestInteractiveActionOneOf3(varSendInboxMessageRequestInteractiveActionOneOf3)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "parameters")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -21,8 +21,11 @@ var _ MappedNullable = &TikTokAdsPlatformData{}
 // TikTokAdsPlatformData TikTok options for platformSpecificData on POST /v1/ads/boost and /v1/ads/create. Unknown keys are rejected, not dropped.
 type TikTokAdsPlatformData struct {
 	// The apps the new ad group delivers on (TikTok `placement_type: PLACEMENT_TYPE_NORMAL` with these `placements`). Omit it for automatic placements, the default.  - `PLACEMENT_TIKTOK`: TikTok. - `PLACEMENT_PANGLE`: TikTok Ad Network (formerly Pangle). Leave it out to keep ads off third-party apps. - `PLACEMENT_GLOBAL_APP_BUNDLE`: News Feed App Series (CapCut, Fizzo).  Rules:  - A 400 with `smartPlus: true` (Smart+ picks its own placements) and with `adSetId` (change an existing ad group with PUT /v1/ads/ad-sets/{adSetId}). - `targeting.behaviors` works only with TikTok as the sole placement, so it takes only `[\"PLACEMENT_TIKTOK\"]` (400 otherwise). Without this field, behaviors still pin the ad group to TikTok. - TikTok may refuse a placement for an objective (Product Sales runs on TikTok only); its error is returned as is.
-	Placements []string `json:"placements,omitempty"`
+	Placements           []string `json:"placements,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TikTokAdsPlatformData TikTokAdsPlatformData
 
 // NewTikTokAdsPlatformData instantiates a new TikTokAdsPlatformData object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o TikTokAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Placements) {
 		toSerialize["placements"] = o.Placements
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TikTokAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
+	varTikTokAdsPlatformData := _TikTokAdsPlatformData{}
+
+	err = json.Unmarshal(data, &varTikTokAdsPlatformData)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TikTokAdsPlatformData(varTikTokAdsPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "placements")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTikTokAdsPlatformData struct {

@@ -20,10 +20,13 @@ var _ MappedNullable = &CommercePriceList{}
 
 // CommercePriceList struct for CommercePriceList
 type CommercePriceList struct {
-	Id       *string `json:"id,omitempty"`
-	Name     *string `json:"name,omitempty"`
-	Currency *string `json:"currency,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	Currency             *string `json:"currency,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommercePriceList CommercePriceList
 
 // NewCommercePriceList instantiates a new CommercePriceList object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o CommercePriceList) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommercePriceList) UnmarshalJSON(data []byte) (err error) {
+	varCommercePriceList := _CommercePriceList{}
+
+	err = json.Unmarshal(data, &varCommercePriceList)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommercePriceList(varCommercePriceList)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommercePriceList struct {

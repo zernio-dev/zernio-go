@@ -20,8 +20,11 @@ var _ MappedNullable = &PostDeleteResponse{}
 
 // PostDeleteResponse struct for PostDeleteResponse
 type PostDeleteResponse struct {
-	Message *string `json:"message,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostDeleteResponse PostDeleteResponse
 
 // NewPostDeleteResponse instantiates a new PostDeleteResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o PostDeleteResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostDeleteResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostDeleteResponse := _PostDeleteResponse{}
+
+	err = json.Unmarshal(data, &varPostDeleteResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostDeleteResponse(varPostDeleteResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostDeleteResponse struct {

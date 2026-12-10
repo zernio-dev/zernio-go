@@ -40,8 +40,11 @@ type GetAdReview200ResponseReview struct {
 	// Meta only. The Ad's `issues_info` objects (`error_code`, `error_message`, `error_summary`, `error_type`, `level`), verbatim.
 	Issues []map[string]interface{} `json:"issues,omitempty"`
 	// When the verdict was read from the platform.
-	ReadAt *time.Time `json:"readAt,omitempty"`
+	ReadAt               *time.Time `json:"readAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetAdReview200ResponseReview GetAdReview200ResponseReview
 
 // NewGetAdReview200ResponseReview instantiates a new GetAdReview200ResponseReview object
 // This constructor will assign default values to properties that have it defined,
@@ -558,7 +561,45 @@ func (o GetAdReview200ResponseReview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReadAt) {
 		toSerialize["readAt"] = o.ReadAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetAdReview200ResponseReview) UnmarshalJSON(data []byte) (err error) {
+	varGetAdReview200ResponseReview := _GetAdReview200ResponseReview{}
+
+	err = json.Unmarshal(data, &varGetAdReview200ResponseReview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetAdReview200ResponseReview(varGetAdReview200ResponseReview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "approved")
+		delete(additionalProperties, "reviewStatus")
+		delete(additionalProperties, "forbiddenPlacements")
+		delete(additionalProperties, "forbiddenAges")
+		delete(additionalProperties, "forbiddenLocations")
+		delete(additionalProperties, "forbiddenOperatingSystems")
+		delete(additionalProperties, "rejections")
+		delete(additionalProperties, "approvalStatus")
+		delete(additionalProperties, "policyTopics")
+		delete(additionalProperties, "assetGroup")
+		delete(additionalProperties, "reviewFeedback")
+		delete(additionalProperties, "issues")
+		delete(additionalProperties, "readAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetAdReview200ResponseReview struct {

@@ -30,8 +30,11 @@ type ListInboxConversations200ResponseDataInnerInstagramProfile struct {
 	// Whether the participant is a verified Instagram user
 	IsVerified NullableBool `json:"isVerified,omitempty"`
 	// When this profile data was last fetched from Instagram
-	FetchedAt NullableTime `json:"fetchedAt,omitempty"`
+	FetchedAt            NullableTime `json:"fetchedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListInboxConversations200ResponseDataInnerInstagramProfile ListInboxConversations200ResponseDataInnerInstagramProfile
 
 // NewListInboxConversations200ResponseDataInnerInstagramProfile instantiates a new ListInboxConversations200ResponseDataInnerInstagramProfile object
 // This constructor will assign default values to properties that have it defined,
@@ -290,7 +293,37 @@ func (o ListInboxConversations200ResponseDataInnerInstagramProfile) ToMap() (map
 	if o.FetchedAt.IsSet() {
 		toSerialize["fetchedAt"] = o.FetchedAt.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListInboxConversations200ResponseDataInnerInstagramProfile) UnmarshalJSON(data []byte) (err error) {
+	varListInboxConversations200ResponseDataInnerInstagramProfile := _ListInboxConversations200ResponseDataInnerInstagramProfile{}
+
+	err = json.Unmarshal(data, &varListInboxConversations200ResponseDataInnerInstagramProfile)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListInboxConversations200ResponseDataInnerInstagramProfile(varListInboxConversations200ResponseDataInnerInstagramProfile)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "isFollower")
+		delete(additionalProperties, "isFollowing")
+		delete(additionalProperties, "followerCount")
+		delete(additionalProperties, "isVerified")
+		delete(additionalProperties, "fetchedAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListInboxConversations200ResponseDataInnerInstagramProfile struct {

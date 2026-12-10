@@ -21,12 +21,15 @@ var _ MappedNullable = &AnalyticsOverview{}
 
 // AnalyticsOverview struct for AnalyticsOverview
 type AnalyticsOverview struct {
-	TotalPosts     *int32                          `json:"totalPosts,omitempty"`
-	PublishedPosts *int32                          `json:"publishedPosts,omitempty"`
-	ScheduledPosts *int32                          `json:"scheduledPosts,omitempty"`
-	LastSync       NullableTime                    `json:"lastSync,omitempty"`
-	DataStaleness  *AnalyticsOverviewDataStaleness `json:"dataStaleness,omitempty"`
+	TotalPosts           *int32                          `json:"totalPosts,omitempty"`
+	PublishedPosts       *int32                          `json:"publishedPosts,omitempty"`
+	ScheduledPosts       *int32                          `json:"scheduledPosts,omitempty"`
+	LastSync             NullableTime                    `json:"lastSync,omitempty"`
+	DataStaleness        *AnalyticsOverviewDataStaleness `json:"dataStaleness,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AnalyticsOverview AnalyticsOverview
 
 // NewAnalyticsOverview instantiates a new AnalyticsOverview object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o AnalyticsOverview) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DataStaleness) {
 		toSerialize["dataStaleness"] = o.DataStaleness
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AnalyticsOverview) UnmarshalJSON(data []byte) (err error) {
+	varAnalyticsOverview := _AnalyticsOverview{}
+
+	err = json.Unmarshal(data, &varAnalyticsOverview)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AnalyticsOverview(varAnalyticsOverview)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "totalPosts")
+		delete(additionalProperties, "publishedPosts")
+		delete(additionalProperties, "scheduledPosts")
+		delete(additionalProperties, "lastSync")
+		delete(additionalProperties, "dataStaleness")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAnalyticsOverview struct {

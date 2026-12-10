@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &SendInboxMessageRequestContactsInner{}
 
 // SendInboxMessageRequestContactsInner struct for SendInboxMessageRequestContactsInner
 type SendInboxMessageRequestContactsInner struct {
-	Name   SendInboxMessageRequestContactsInnerName          `json:"name"`
-	Phones []SendInboxMessageRequestContactsInnerPhonesInner `json:"phones,omitempty"`
-	Emails []SendInboxMessageRequestContactsInnerEmailsInner `json:"emails,omitempty"`
+	Name                 SendInboxMessageRequestContactsInnerName          `json:"name"`
+	Phones               []SendInboxMessageRequestContactsInnerPhonesInner `json:"phones,omitempty"`
+	Emails               []SendInboxMessageRequestContactsInnerEmailsInner `json:"emails,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SendInboxMessageRequestContactsInner SendInboxMessageRequestContactsInner
@@ -152,6 +152,11 @@ func (o SendInboxMessageRequestContactsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Emails) {
 		toSerialize["emails"] = o.Emails
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -179,15 +184,22 @@ func (o *SendInboxMessageRequestContactsInner) UnmarshalJSON(data []byte) (err e
 
 	varSendInboxMessageRequestContactsInner := _SendInboxMessageRequestContactsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSendInboxMessageRequestContactsInner)
+	err = json.Unmarshal(data, &varSendInboxMessageRequestContactsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SendInboxMessageRequestContactsInner(varSendInboxMessageRequestContactsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "phones")
+		delete(additionalProperties, "emails")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

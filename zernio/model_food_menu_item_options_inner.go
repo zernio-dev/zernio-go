@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &FoodMenuItemOptionsInner{}
 
 // FoodMenuItemOptionsInner struct for FoodMenuItemOptionsInner
 type FoodMenuItemOptionsInner struct {
-	Labels     []FoodMenuLabel        `json:"labels"`
-	Attributes FoodMenuItemAttributes `json:"attributes"`
+	Labels               []FoodMenuLabel        `json:"labels"`
+	Attributes           FoodMenuItemAttributes `json:"attributes"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _FoodMenuItemOptionsInner FoodMenuItemOptionsInner
@@ -107,6 +107,11 @@ func (o FoodMenuItemOptionsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["labels"] = o.Labels
 	toSerialize["attributes"] = o.Attributes
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *FoodMenuItemOptionsInner) UnmarshalJSON(data []byte) (err error) {
 
 	varFoodMenuItemOptionsInner := _FoodMenuItemOptionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varFoodMenuItemOptionsInner)
+	err = json.Unmarshal(data, &varFoodMenuItemOptionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = FoodMenuItemOptionsInner(varFoodMenuItemOptionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "attributes")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

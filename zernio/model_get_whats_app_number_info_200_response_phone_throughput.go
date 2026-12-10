@@ -21,8 +21,11 @@ var _ MappedNullable = &GetWhatsAppNumberInfo200ResponsePhoneThroughput{}
 // GetWhatsAppNumberInfo200ResponsePhoneThroughput struct for GetWhatsAppNumberInfo200ResponsePhoneThroughput
 type GetWhatsAppNumberInfo200ResponsePhoneThroughput struct {
 	// STANDARD or HIGH
-	Level *string `json:"level,omitempty"`
+	Level                *string `json:"level,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetWhatsAppNumberInfo200ResponsePhoneThroughput GetWhatsAppNumberInfo200ResponsePhoneThroughput
 
 // NewGetWhatsAppNumberInfo200ResponsePhoneThroughput instantiates a new GetWhatsAppNumberInfo200ResponsePhoneThroughput object
 // This constructor will assign default values to properties that have it defined,
@@ -86,7 +89,33 @@ func (o GetWhatsAppNumberInfo200ResponsePhoneThroughput) ToMap() (map[string]int
 	if !IsNil(o.Level) {
 		toSerialize["level"] = o.Level
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppNumberInfo200ResponsePhoneThroughput) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppNumberInfo200ResponsePhoneThroughput := _GetWhatsAppNumberInfo200ResponsePhoneThroughput{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppNumberInfo200ResponsePhoneThroughput)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppNumberInfo200ResponsePhoneThroughput(varGetWhatsAppNumberInfo200ResponsePhoneThroughput)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "level")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppNumberInfo200ResponsePhoneThroughput struct {

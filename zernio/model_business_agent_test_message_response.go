@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,11 +26,12 @@ type BusinessAgentTestMessageResponse struct {
 	// Pass it back as conversationId to continue the thread.
 	ConversationId string `json:"conversation_id"`
 	// Unix seconds.
-	Timestamp         *int32   `json:"timestamp,omitempty"`
-	HandoffReason     *string  `json:"handoff_reason,omitempty"`
-	NoResponseReason  *string  `json:"no_response_reason,omitempty"`
-	QuickReplies      []string `json:"quick_replies,omitempty"`
-	ProductVariantIds []string `json:"product_variant_ids,omitempty"`
+	Timestamp            *int32   `json:"timestamp,omitempty"`
+	HandoffReason        *string  `json:"handoff_reason,omitempty"`
+	NoResponseReason     *string  `json:"no_response_reason,omitempty"`
+	QuickReplies         []string `json:"quick_replies,omitempty"`
+	ProductVariantIds    []string `json:"product_variant_ids,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentTestMessageResponse BusinessAgentTestMessageResponse
@@ -316,6 +316,11 @@ func (o BusinessAgentTestMessageResponse) ToMap() (map[string]interface{}, error
 	if !IsNil(o.ProductVariantIds) {
 		toSerialize["product_variant_ids"] = o.ProductVariantIds
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -345,15 +350,27 @@ func (o *BusinessAgentTestMessageResponse) UnmarshalJSON(data []byte) (err error
 
 	varBusinessAgentTestMessageResponse := _BusinessAgentTestMessageResponse{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentTestMessageResponse)
+	err = json.Unmarshal(data, &varBusinessAgentTestMessageResponse)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentTestMessageResponse(varBusinessAgentTestMessageResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message_id")
+		delete(additionalProperties, "agent_response")
+		delete(additionalProperties, "conversation_id")
+		delete(additionalProperties, "timestamp")
+		delete(additionalProperties, "handoff_reason")
+		delete(additionalProperties, "no_response_reason")
+		delete(additionalProperties, "quick_replies")
+		delete(additionalProperties, "product_variant_ids")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

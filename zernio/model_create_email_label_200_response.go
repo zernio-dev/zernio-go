@@ -20,8 +20,11 @@ var _ MappedNullable = &CreateEmailLabel200Response{}
 
 // CreateEmailLabel200Response struct for CreateEmailLabel200Response
 type CreateEmailLabel200Response struct {
-	Data *EmailLabel `json:"data,omitempty"`
+	Data                 *EmailLabel `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CreateEmailLabel200Response CreateEmailLabel200Response
 
 // NewCreateEmailLabel200Response instantiates a new CreateEmailLabel200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o CreateEmailLabel200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CreateEmailLabel200Response) UnmarshalJSON(data []byte) (err error) {
+	varCreateEmailLabel200Response := _CreateEmailLabel200Response{}
+
+	err = json.Unmarshal(data, &varCreateEmailLabel200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CreateEmailLabel200Response(varCreateEmailLabel200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCreateEmailLabel200Response struct {

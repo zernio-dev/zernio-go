@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type MetaAdScheduleInner struct {
 	// Must be after startHour. 24 is midnight at the end of the day.
 	EndHour int32 `json:"endHour"`
 	// Meta `timezone_type`: USER runs the hours in each viewer's time zone, ADVERTISER in the ad account time zone.
-	TimezoneType *string `json:"timezoneType,omitempty"`
+	TimezoneType         *string `json:"timezoneType,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _MetaAdScheduleInner MetaAdScheduleInner
@@ -176,6 +176,11 @@ func (o MetaAdScheduleInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TimezoneType) {
 		toSerialize["timezoneType"] = o.TimezoneType
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -205,15 +210,23 @@ func (o *MetaAdScheduleInner) UnmarshalJSON(data []byte) (err error) {
 
 	varMetaAdScheduleInner := _MetaAdScheduleInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varMetaAdScheduleInner)
+	err = json.Unmarshal(data, &varMetaAdScheduleInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = MetaAdScheduleInner(varMetaAdScheduleInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "dayOfWeek")
+		delete(additionalProperties, "startHour")
+		delete(additionalProperties, "endHour")
+		delete(additionalProperties, "timezoneType")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

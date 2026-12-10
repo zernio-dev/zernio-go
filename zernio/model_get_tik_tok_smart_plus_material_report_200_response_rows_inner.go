@@ -31,9 +31,12 @@ type GetTikTokSmartPlusMaterialReport200ResponseRowsInner struct {
 	// Set when level=ad
 	SmartPlusAdId NullableString `json:"smartPlusAdId,omitempty"`
 	// Set when level=adGroup
-	AdGroupId NullableString                                               `json:"adGroupId,omitempty"`
-	Metrics   *GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics `json:"metrics,omitempty"`
+	AdGroupId            NullableString                                               `json:"adGroupId,omitempty"`
+	Metrics              *GetTikTokSmartPlusMaterialReport200ResponseRowsInnerMetrics `json:"metrics,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetTikTokSmartPlusMaterialReport200ResponseRowsInner GetTikTokSmartPlusMaterialReport200ResponseRowsInner
 
 // NewGetTikTokSmartPlusMaterialReport200ResponseRowsInner instantiates a new GetTikTokSmartPlusMaterialReport200ResponseRowsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -362,7 +365,39 @@ func (o GetTikTokSmartPlusMaterialReport200ResponseRowsInner) ToMap() (map[strin
 	if !IsNil(o.Metrics) {
 		toSerialize["metrics"] = o.Metrics
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetTikTokSmartPlusMaterialReport200ResponseRowsInner) UnmarshalJSON(data []byte) (err error) {
+	varGetTikTokSmartPlusMaterialReport200ResponseRowsInner := _GetTikTokSmartPlusMaterialReport200ResponseRowsInner{}
+
+	err = json.Unmarshal(data, &varGetTikTokSmartPlusMaterialReport200ResponseRowsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetTikTokSmartPlusMaterialReport200ResponseRowsInner(varGetTikTokSmartPlusMaterialReport200ResponseRowsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "materialId")
+		delete(additionalProperties, "materialType")
+		delete(additionalProperties, "tiktokItemId")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "smartPlusAdId")
+		delete(additionalProperties, "adGroupId")
+		delete(additionalProperties, "metrics")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetTikTokSmartPlusMaterialReport200ResponseRowsInner struct {

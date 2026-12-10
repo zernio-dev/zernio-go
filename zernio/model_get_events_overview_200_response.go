@@ -29,8 +29,11 @@ type GetEventsOverview200Response struct {
 	// Each tracking site of the profiles covered, with its activity. Hit counts are approximate distinct counts without bots.
 	Sites []GetEventsOverview200ResponseSitesInner `json:"sites,omitempty"`
 	// Each event name stored in the 30 days before today and where it comes from. When a name comes from both the website tag and a server source, only the server copies count (in this overview, the daily overview and campaign results).
-	EventNames []GetEventsOverview200ResponseEventNamesInner `json:"eventNames,omitempty"`
+	EventNames           []GetEventsOverview200ResponseEventNamesInner `json:"eventNames,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverview200Response GetEventsOverview200Response
 
 // NewGetEventsOverview200Response instantiates a new GetEventsOverview200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -269,7 +272,38 @@ func (o GetEventsOverview200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EventNames) {
 		toSerialize["eventNames"] = o.EventNames
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverview200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverview200Response := _GetEventsOverview200Response{}
+
+	err = json.Unmarshal(data, &varGetEventsOverview200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverview200Response(varGetEventsOverview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "today")
+		delete(additionalProperties, "platforms")
+		delete(additionalProperties, "sources")
+		delete(additionalProperties, "website")
+		delete(additionalProperties, "sites")
+		delete(additionalProperties, "eventNames")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverview200Response struct {

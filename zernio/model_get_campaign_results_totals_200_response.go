@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type GetCampaignResultsTotals200Response struct {
 	FromDate string `json:"fromDate"`
 	ToDate   string `json:"toDate"`
 	// The attribution model the results are counted under.
-	Model  string             `json:"model"`
-	Totals map[string]float32 `json:"totals"`
+	Model                string             `json:"model"`
+	Totals               map[string]float32 `json:"totals"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetCampaignResultsTotals200Response GetCampaignResultsTotals200Response
@@ -162,6 +162,11 @@ func (o GetCampaignResultsTotals200Response) ToMap() (map[string]interface{}, er
 	toSerialize["toDate"] = o.ToDate
 	toSerialize["model"] = o.Model
 	toSerialize["totals"] = o.Totals
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -192,15 +197,23 @@ func (o *GetCampaignResultsTotals200Response) UnmarshalJSON(data []byte) (err er
 
 	varGetCampaignResultsTotals200Response := _GetCampaignResultsTotals200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetCampaignResultsTotals200Response)
+	err = json.Unmarshal(data, &varGetCampaignResultsTotals200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetCampaignResultsTotals200Response(varGetCampaignResultsTotals200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "fromDate")
+		delete(additionalProperties, "toDate")
+		delete(additionalProperties, "model")
+		delete(additionalProperties, "totals")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

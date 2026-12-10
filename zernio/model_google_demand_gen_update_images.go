@@ -20,11 +20,14 @@ var _ MappedNullable = &GoogleDemandGenUpdateImages{}
 
 // GoogleDemandGenUpdateImages struct for GoogleDemandGenUpdateImages
 type GoogleDemandGenUpdateImages struct {
-	Landscape []string `json:"landscape,omitempty"`
-	Square    []string `json:"square,omitempty"`
-	Portrait  []string `json:"portrait,omitempty"`
-	Logo      []string `json:"logo,omitempty"`
+	Landscape            []string `json:"landscape,omitempty"`
+	Square               []string `json:"square,omitempty"`
+	Portrait             []string `json:"portrait,omitempty"`
+	Logo                 []string `json:"logo,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GoogleDemandGenUpdateImages GoogleDemandGenUpdateImages
 
 // NewGoogleDemandGenUpdateImages instantiates a new GoogleDemandGenUpdateImages object
 // This constructor will assign default values to properties that have it defined,
@@ -193,7 +196,36 @@ func (o GoogleDemandGenUpdateImages) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Logo) {
 		toSerialize["logo"] = o.Logo
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleDemandGenUpdateImages) UnmarshalJSON(data []byte) (err error) {
+	varGoogleDemandGenUpdateImages := _GoogleDemandGenUpdateImages{}
+
+	err = json.Unmarshal(data, &varGoogleDemandGenUpdateImages)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleDemandGenUpdateImages(varGoogleDemandGenUpdateImages)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "landscape")
+		delete(additionalProperties, "square")
+		delete(additionalProperties, "portrait")
+		delete(additionalProperties, "logo")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleDemandGenUpdateImages struct {

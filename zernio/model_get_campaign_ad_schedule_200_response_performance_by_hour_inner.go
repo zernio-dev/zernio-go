@@ -24,9 +24,12 @@ type GetCampaignAdSchedule200ResponsePerformanceByHourInner struct {
 	Impressions *int32 `json:"impressions,omitempty"`
 	Clicks      *int32 `json:"clicks,omitempty"`
 	// Account currency, not USD-normalized.
-	Cost        *float32 `json:"cost,omitempty"`
-	Conversions *float32 `json:"conversions,omitempty"`
+	Cost                 *float32 `json:"cost,omitempty"`
+	Conversions          *float32 `json:"conversions,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetCampaignAdSchedule200ResponsePerformanceByHourInner GetCampaignAdSchedule200ResponsePerformanceByHourInner
 
 // NewGetCampaignAdSchedule200ResponsePerformanceByHourInner instantiates a new GetCampaignAdSchedule200ResponsePerformanceByHourInner object
 // This constructor will assign default values to properties that have it defined,
@@ -230,7 +233,37 @@ func (o GetCampaignAdSchedule200ResponsePerformanceByHourInner) ToMap() (map[str
 	if !IsNil(o.Conversions) {
 		toSerialize["conversions"] = o.Conversions
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetCampaignAdSchedule200ResponsePerformanceByHourInner) UnmarshalJSON(data []byte) (err error) {
+	varGetCampaignAdSchedule200ResponsePerformanceByHourInner := _GetCampaignAdSchedule200ResponsePerformanceByHourInner{}
+
+	err = json.Unmarshal(data, &varGetCampaignAdSchedule200ResponsePerformanceByHourInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetCampaignAdSchedule200ResponsePerformanceByHourInner(varGetCampaignAdSchedule200ResponsePerformanceByHourInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hour")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "cost")
+		delete(additionalProperties, "conversions")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetCampaignAdSchedule200ResponsePerformanceByHourInner struct {

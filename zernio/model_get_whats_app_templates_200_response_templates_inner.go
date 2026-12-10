@@ -29,7 +29,10 @@ type GetWhatsAppTemplates200ResponseTemplatesInner struct {
 	// Only when a custom TTL is set; absent while the category default applies.
 	MessageSendTtlSeconds *int32                   `json:"message_send_ttl_seconds,omitempty"`
 	Components            []map[string]interface{} `json:"components,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
+
+type _GetWhatsAppTemplates200ResponseTemplatesInner GetWhatsAppTemplates200ResponseTemplatesInner
 
 // NewGetWhatsAppTemplates200ResponseTemplatesInner instantiates a new GetWhatsAppTemplates200ResponseTemplatesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -303,7 +306,39 @@ func (o GetWhatsAppTemplates200ResponseTemplatesInner) ToMap() (map[string]inter
 	if !IsNil(o.Components) {
 		toSerialize["components"] = o.Components
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetWhatsAppTemplates200ResponseTemplatesInner) UnmarshalJSON(data []byte) (err error) {
+	varGetWhatsAppTemplates200ResponseTemplatesInner := _GetWhatsAppTemplates200ResponseTemplatesInner{}
+
+	err = json.Unmarshal(data, &varGetWhatsAppTemplates200ResponseTemplatesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetWhatsAppTemplates200ResponseTemplatesInner(varGetWhatsAppTemplates200ResponseTemplatesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "category")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "message_send_ttl_seconds")
+		delete(additionalProperties, "components")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetWhatsAppTemplates200ResponseTemplatesInner struct {

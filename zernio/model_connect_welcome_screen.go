@@ -24,8 +24,11 @@ type ConnectWelcomeScreen struct {
 	BrandName     NullableString `json:"brandName,omitempty"`
 	LogoUrl       NullableString `json:"logoUrl,omitempty"`
 	// Same keys as the `welcomeTheme` parameter of `GET /v1/connect/{platform}`.
-	Theme map[string]interface{} `json:"theme,omitempty"`
+	Theme                map[string]interface{} `json:"theme,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ConnectWelcomeScreen ConnectWelcomeScreen
 
 // NewConnectWelcomeScreen instantiates a new ConnectWelcomeScreen object
 // This constructor will assign default values to properties that have it defined,
@@ -217,7 +220,36 @@ func (o ConnectWelcomeScreen) ToMap() (map[string]interface{}, error) {
 	if o.Theme != nil {
 		toSerialize["theme"] = o.Theme
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ConnectWelcomeScreen) UnmarshalJSON(data []byte) (err error) {
+	varConnectWelcomeScreen := _ConnectWelcomeScreen{}
+
+	err = json.Unmarshal(data, &varConnectWelcomeScreen)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ConnectWelcomeScreen(varConnectWelcomeScreen)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "showByDefault")
+		delete(additionalProperties, "brandName")
+		delete(additionalProperties, "logoUrl")
+		delete(additionalProperties, "theme")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableConnectWelcomeScreen struct {

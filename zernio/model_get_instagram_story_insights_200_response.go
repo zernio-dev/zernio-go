@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &GetInstagramStoryInsights200Response{}
 
 // GetInstagramStoryInsights200Response struct for GetInstagramStoryInsights200Response
 type GetInstagramStoryInsights200Response struct {
-	Data GetInstagramStoryInsights200ResponseData `json:"data"`
+	Data                 GetInstagramStoryInsights200ResponseData `json:"data"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _GetInstagramStoryInsights200Response GetInstagramStoryInsights200Response
@@ -80,6 +80,11 @@ func (o GetInstagramStoryInsights200Response) MarshalJSON() ([]byte, error) {
 func (o GetInstagramStoryInsights200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["data"] = o.Data
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *GetInstagramStoryInsights200Response) UnmarshalJSON(data []byte) (err e
 
 	varGetInstagramStoryInsights200Response := _GetInstagramStoryInsights200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varGetInstagramStoryInsights200Response)
+	err = json.Unmarshal(data, &varGetInstagramStoryInsights200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = GetInstagramStoryInsights200Response(varGetInstagramStoryInsights200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

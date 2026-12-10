@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -37,7 +36,8 @@ type EstimateAdReach200Response struct {
 	// Meta only. False when Meta is still computing the estimate (the audience is too new); retry shortly.
 	EstimateReady NullableBool `json:"estimateReady,omitempty"`
 	// Meta only. False when Meta returned a row but will never estimate this targeting, for example a geo_locations that lists a country together with a city or region inside it: stop polling and fix the targeting. Absent or true when the targeting can be estimated.
-	Estimable *bool `json:"estimable,omitempty"`
+	Estimable            *bool `json:"estimable,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _EstimateAdReach200Response EstimateAdReach200Response
@@ -406,6 +406,11 @@ func (o EstimateAdReach200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Estimable) {
 		toSerialize["estimable"] = o.Estimable
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -433,15 +438,27 @@ func (o *EstimateAdReach200Response) UnmarshalJSON(data []byte) (err error) {
 
 	varEstimateAdReach200Response := _EstimateAdReach200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varEstimateAdReach200Response)
+	err = json.Unmarshal(data, &varEstimateAdReach200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = EstimateAdReach200Response(varEstimateAdReach200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "lower")
+		delete(additionalProperties, "upper")
+		delete(additionalProperties, "daily")
+		delete(additionalProperties, "active")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "estimateReady")
+		delete(additionalProperties, "estimable")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

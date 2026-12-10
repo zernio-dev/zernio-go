@@ -20,8 +20,11 @@ var _ MappedNullable = &ListGoogleBusinessMedia200ResponseMediaItemsInnerLocatio
 
 // ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation struct for ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation
 type ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation struct {
-	Category *string `json:"category,omitempty"`
+	Category             *string `json:"category,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation
 
 // NewListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation instantiates a new ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation) To
 	if !IsNil(o.Category) {
 		toSerialize["category"] = o.Category
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation) UnmarshalJSON(data []byte) (err error) {
+	varListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation := _ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation{}
+
+	err = json.Unmarshal(data, &varListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation(varListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "category")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListGoogleBusinessMedia200ResponseMediaItemsInnerLocationAssociation struct {

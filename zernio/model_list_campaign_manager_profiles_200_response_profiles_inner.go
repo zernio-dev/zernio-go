@@ -21,11 +21,14 @@ var _ MappedNullable = &ListCampaignManagerProfiles200ResponseProfilesInner{}
 // ListCampaignManagerProfiles200ResponseProfilesInner struct for ListCampaignManagerProfiles200ResponseProfilesInner
 type ListCampaignManagerProfiles200ResponseProfilesInner struct {
 	// CM360 user profile id, sent as `cmProfileId` to select it.
-	ProfileId   *string `json:"profileId,omitempty"`
-	AccountId   *string `json:"accountId,omitempty"`
-	AccountName *string `json:"accountName,omitempty"`
-	UserName    *string `json:"userName,omitempty"`
+	ProfileId            *string `json:"profileId,omitempty"`
+	AccountId            *string `json:"accountId,omitempty"`
+	AccountName          *string `json:"accountName,omitempty"`
+	UserName             *string `json:"userName,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListCampaignManagerProfiles200ResponseProfilesInner ListCampaignManagerProfiles200ResponseProfilesInner
 
 // NewListCampaignManagerProfiles200ResponseProfilesInner instantiates a new ListCampaignManagerProfiles200ResponseProfilesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -194,7 +197,36 @@ func (o ListCampaignManagerProfiles200ResponseProfilesInner) ToMap() (map[string
 	if !IsNil(o.UserName) {
 		toSerialize["userName"] = o.UserName
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListCampaignManagerProfiles200ResponseProfilesInner) UnmarshalJSON(data []byte) (err error) {
+	varListCampaignManagerProfiles200ResponseProfilesInner := _ListCampaignManagerProfiles200ResponseProfilesInner{}
+
+	err = json.Unmarshal(data, &varListCampaignManagerProfiles200ResponseProfilesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListCampaignManagerProfiles200ResponseProfilesInner(varListCampaignManagerProfiles200ResponseProfilesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "profileId")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "accountName")
+		delete(additionalProperties, "userName")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListCampaignManagerProfiles200ResponseProfilesInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,10 +21,11 @@ var _ MappedNullable = &ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDest
 
 // ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner struct for ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner
 type ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner struct {
-	Id     string  `json:"id"`
-	Name   string  `json:"name"`
-	Type   *string `json:"type,omitempty"`
-	Status *string `json:"status,omitempty"`
+	Id                   string  `json:"id"`
+	Name                 string  `json:"name"`
+	Type                 *string `json:"type,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner
@@ -179,6 +179,11 @@ func (o ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner) T
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -207,15 +212,23 @@ func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner) 
 
 	varListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner := _ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner)
+	err = json.Unmarshal(data, &varListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner(varListTrackingSiteAdAccounts200ResponseAdAccountsInnerDestinationsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

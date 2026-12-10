@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &CreateAutomationTemplate201Response{}
 
 // CreateAutomationTemplate201Response struct for CreateAutomationTemplate201Response
 type CreateAutomationTemplate201Response struct {
-	Template AutomationTemplate `json:"template"`
+	Template             AutomationTemplate `json:"template"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateAutomationTemplate201Response CreateAutomationTemplate201Response
@@ -80,6 +80,11 @@ func (o CreateAutomationTemplate201Response) MarshalJSON() ([]byte, error) {
 func (o CreateAutomationTemplate201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["template"] = o.Template
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *CreateAutomationTemplate201Response) UnmarshalJSON(data []byte) (err er
 
 	varCreateAutomationTemplate201Response := _CreateAutomationTemplate201Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateAutomationTemplate201Response)
+	err = json.Unmarshal(data, &varCreateAutomationTemplate201Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateAutomationTemplate201Response(varCreateAutomationTemplate201Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "template")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

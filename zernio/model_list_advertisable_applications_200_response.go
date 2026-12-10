@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &ListAdvertisableApplications200Response{}
 
 // ListAdvertisableApplications200Response struct for ListAdvertisableApplications200Response
 type ListAdvertisableApplications200Response struct {
-	Applications []ListAdvertisableApplications200ResponseApplicationsInner `json:"applications"`
+	Applications         []ListAdvertisableApplications200ResponseApplicationsInner `json:"applications"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListAdvertisableApplications200Response ListAdvertisableApplications200Response
@@ -80,6 +80,11 @@ func (o ListAdvertisableApplications200Response) MarshalJSON() ([]byte, error) {
 func (o ListAdvertisableApplications200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["applications"] = o.Applications
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *ListAdvertisableApplications200Response) UnmarshalJSON(data []byte) (er
 
 	varListAdvertisableApplications200Response := _ListAdvertisableApplications200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListAdvertisableApplications200Response)
+	err = json.Unmarshal(data, &varListAdvertisableApplications200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListAdvertisableApplications200Response(varListAdvertisableApplications200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "applications")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

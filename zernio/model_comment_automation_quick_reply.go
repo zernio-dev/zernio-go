@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,8 +23,9 @@ var _ MappedNullable = &CommentAutomationQuickReply{}
 type CommentAutomationQuickReply struct {
 	Title string `json:"title"`
 	// Delivered back via the messaging webhook when tapped.
-	Payload  string  `json:"payload"`
-	ImageUrl *string `json:"imageUrl,omitempty"`
+	Payload              string  `json:"payload"`
+	ImageUrl             *string `json:"imageUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CommentAutomationQuickReply CommentAutomationQuickReply
@@ -144,6 +144,11 @@ func (o CommentAutomationQuickReply) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ImageUrl) {
 		toSerialize["imageUrl"] = o.ImageUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -172,15 +177,22 @@ func (o *CommentAutomationQuickReply) UnmarshalJSON(data []byte) (err error) {
 
 	varCommentAutomationQuickReply := _CommentAutomationQuickReply{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCommentAutomationQuickReply)
+	err = json.Unmarshal(data, &varCommentAutomationQuickReply)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CommentAutomationQuickReply(varCommentAutomationQuickReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "title")
+		delete(additionalProperties, "payload")
+		delete(additionalProperties, "imageUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

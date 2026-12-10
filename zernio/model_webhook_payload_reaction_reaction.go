@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,9 +28,10 @@ type WebhookPayloadReactionReaction struct {
 	// Internal Zernio message ID of the reacted-to message, when resolvable from the platform ID.
 	MessageId *string `json:"messageId,omitempty"`
 	// Platform-native ID of the reacted-to message (e.g. WhatsApp wamid).
-	PlatformMessageId string                               `json:"platformMessageId"`
-	Sender            WebhookPayloadReactionReactionSender `json:"sender"`
-	ReactedAt         time.Time                            `json:"reactedAt"`
+	PlatformMessageId    string                               `json:"platformMessageId"`
+	Sender               WebhookPayloadReactionReactionSender `json:"sender"`
+	ReactedAt            time.Time                            `json:"reactedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadReactionReaction WebhookPayloadReactionReaction
@@ -228,6 +228,11 @@ func (o WebhookPayloadReactionReaction) ToMap() (map[string]interface{}, error) 
 	toSerialize["platformMessageId"] = o.PlatformMessageId
 	toSerialize["sender"] = o.Sender
 	toSerialize["reactedAt"] = o.ReactedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -259,15 +264,25 @@ func (o *WebhookPayloadReactionReaction) UnmarshalJSON(data []byte) (err error) 
 
 	varWebhookPayloadReactionReaction := _WebhookPayloadReactionReaction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadReactionReaction)
+	err = json.Unmarshal(data, &varWebhookPayloadReactionReaction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadReactionReaction(varWebhookPayloadReactionReaction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "emoji")
+		delete(additionalProperties, "action")
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "platformMessageId")
+		delete(additionalProperties, "sender")
+		delete(additionalProperties, "reactedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

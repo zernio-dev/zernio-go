@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -24,7 +23,8 @@ var _ MappedNullable = &RecheckManagedAdReview200Response{}
 type RecheckManagedAdReview200Response struct {
 	Review ManagedAdReviewState `json:"review"`
 	// Whether the check passed. The ad stays paused until Zernio switches it back on.
-	Passed bool `json:"passed"`
+	Passed               bool `json:"passed"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _RecheckManagedAdReview200Response RecheckManagedAdReview200Response
@@ -108,6 +108,11 @@ func (o RecheckManagedAdReview200Response) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["review"] = o.Review
 	toSerialize["passed"] = o.Passed
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -136,15 +141,21 @@ func (o *RecheckManagedAdReview200Response) UnmarshalJSON(data []byte) (err erro
 
 	varRecheckManagedAdReview200Response := _RecheckManagedAdReview200Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varRecheckManagedAdReview200Response)
+	err = json.Unmarshal(data, &varRecheckManagedAdReview200Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = RecheckManagedAdReview200Response(varRecheckManagedAdReview200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "review")
+		delete(additionalProperties, "passed")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

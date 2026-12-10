@@ -22,9 +22,12 @@ var _ MappedNullable = &SendInboxMessage200Response{}
 type SendInboxMessage200Response struct {
 	Success *bool `json:"success,omitempty"`
 	// Present when a successful send ignored replyTo on Instagram or Facebook Messenger. The message was sent without a quote; do not retry it to apply the reply.
-	Warnings []SendInboxMessage200ResponseWarningsInner `json:"warnings,omitempty"`
-	Data     *SendInboxMessage200ResponseData           `json:"data,omitempty"`
+	Warnings             []SendInboxMessage200ResponseWarningsInner `json:"warnings,omitempty"`
+	Data                 *SendInboxMessage200ResponseData           `json:"data,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SendInboxMessage200Response SendInboxMessage200Response
 
 // NewSendInboxMessage200Response instantiates a new SendInboxMessage200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -158,7 +161,35 @@ func (o SendInboxMessage200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Data) {
 		toSerialize["data"] = o.Data
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SendInboxMessage200Response) UnmarshalJSON(data []byte) (err error) {
+	varSendInboxMessage200Response := _SendInboxMessage200Response{}
+
+	err = json.Unmarshal(data, &varSendInboxMessage200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SendInboxMessage200Response(varSendInboxMessage200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "success")
+		delete(additionalProperties, "warnings")
+		delete(additionalProperties, "data")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSendInboxMessage200Response struct {

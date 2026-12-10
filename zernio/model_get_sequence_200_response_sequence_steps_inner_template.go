@@ -20,10 +20,13 @@ var _ MappedNullable = &GetSequence200ResponseSequenceStepsInnerTemplate{}
 
 // GetSequence200ResponseSequenceStepsInnerTemplate struct for GetSequence200ResponseSequenceStepsInnerTemplate
 type GetSequence200ResponseSequenceStepsInnerTemplate struct {
-	Name            *string                `json:"name,omitempty"`
-	Language        *string                `json:"language,omitempty"`
-	VariableMapping map[string]interface{} `json:"variableMapping,omitempty"`
+	Name                 *string                `json:"name,omitempty"`
+	Language             *string                `json:"language,omitempty"`
+	VariableMapping      map[string]interface{} `json:"variableMapping,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetSequence200ResponseSequenceStepsInnerTemplate GetSequence200ResponseSequenceStepsInnerTemplate
 
 // NewGetSequence200ResponseSequenceStepsInnerTemplate instantiates a new GetSequence200ResponseSequenceStepsInnerTemplate object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetSequence200ResponseSequenceStepsInnerTemplate) ToMap() (map[string]in
 	if !IsNil(o.VariableMapping) {
 		toSerialize["variableMapping"] = o.VariableMapping
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetSequence200ResponseSequenceStepsInnerTemplate) UnmarshalJSON(data []byte) (err error) {
+	varGetSequence200ResponseSequenceStepsInnerTemplate := _GetSequence200ResponseSequenceStepsInnerTemplate{}
+
+	err = json.Unmarshal(data, &varGetSequence200ResponseSequenceStepsInnerTemplate)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetSequence200ResponseSequenceStepsInnerTemplate(varGetSequence200ResponseSequenceStepsInnerTemplate)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "language")
+		delete(additionalProperties, "variableMapping")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetSequence200ResponseSequenceStepsInnerTemplate struct {

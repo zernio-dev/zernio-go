@@ -25,8 +25,11 @@ type ListWhatsAppGroupChats200ResponseGroupsInner struct {
 	// Group name
 	Subject *string `json:"subject,omitempty"`
 	// Group creation timestamp
-	CreatedAt *string `json:"createdAt,omitempty"`
+	CreatedAt            *string `json:"createdAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListWhatsAppGroupChats200ResponseGroupsInner ListWhatsAppGroupChats200ResponseGroupsInner
 
 // NewListWhatsAppGroupChats200ResponseGroupsInner instantiates a new ListWhatsAppGroupChats200ResponseGroupsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o ListWhatsAppGroupChats200ResponseGroupsInner) ToMap() (map[string]interf
 	if !IsNil(o.CreatedAt) {
 		toSerialize["createdAt"] = o.CreatedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListWhatsAppGroupChats200ResponseGroupsInner) UnmarshalJSON(data []byte) (err error) {
+	varListWhatsAppGroupChats200ResponseGroupsInner := _ListWhatsAppGroupChats200ResponseGroupsInner{}
+
+	err = json.Unmarshal(data, &varListWhatsAppGroupChats200ResponseGroupsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListWhatsAppGroupChats200ResponseGroupsInner(varListWhatsAppGroupChats200ResponseGroupsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "createdAt")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListWhatsAppGroupChats200ResponseGroupsInner struct {

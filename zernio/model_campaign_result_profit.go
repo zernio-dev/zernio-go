@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type CampaignResultProfit struct {
 	// Share of revenue kept as gross profit, 0 to 100. Null: no profit metrics.
 	MarginPercent NullableFloat32 `json:"marginPercent"`
 	// Subtracted from profit per sale, in each ad account's currency.
-	CostPerOrder NullableFloat32 `json:"costPerOrder"`
+	CostPerOrder         NullableFloat32 `json:"costPerOrder"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignResultProfit CampaignResultProfit
@@ -113,6 +113,11 @@ func (o CampaignResultProfit) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["marginPercent"] = o.MarginPercent.Get()
 	toSerialize["costPerOrder"] = o.CostPerOrder.Get()
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -141,15 +146,21 @@ func (o *CampaignResultProfit) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignResultProfit := _CampaignResultProfit{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignResultProfit)
+	err = json.Unmarshal(data, &varCampaignResultProfit)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignResultProfit(varCampaignResultProfit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "marginPercent")
+		delete(additionalProperties, "costPerOrder")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

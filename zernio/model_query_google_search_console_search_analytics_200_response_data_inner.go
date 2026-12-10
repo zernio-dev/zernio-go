@@ -27,8 +27,11 @@ type QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner struct {
 	// Clicks divided by impressions, from 0 to 1.
 	Ctr *float32 `json:"ctr,omitempty"`
 	// Average position in results (1 is the top).
-	Position *float32 `json:"position,omitempty"`
+	Position             *float32 `json:"position,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner
 
 // NewQueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner instantiates a new QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner object
 // This constructor will assign default values to properties that have it defined,
@@ -232,7 +235,37 @@ func (o QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner) ToMap() (ma
 	if !IsNil(o.Position) {
 		toSerialize["position"] = o.Position
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner) UnmarshalJSON(data []byte) (err error) {
+	varQueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner := _QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner{}
+
+	err = json.Unmarshal(data, &varQueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = QueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner(varQueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "keys")
+		delete(additionalProperties, "clicks")
+		delete(additionalProperties, "impressions")
+		delete(additionalProperties, "ctr")
+		delete(additionalProperties, "position")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableQueryGoogleSearchConsoleSearchAnalytics200ResponseDataInner struct {

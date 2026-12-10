@@ -20,10 +20,13 @@ var _ MappedNullable = &GetGoogleBusinessLocationDetails200ResponseServiceItemsI
 
 // GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice struct for GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice
 type GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice struct {
-	CurrencyCode *string `json:"currencyCode,omitempty"`
-	Units        *string `json:"units,omitempty"`
-	Nanos        *int32  `json:"nanos,omitempty"`
+	CurrencyCode         *string `json:"currencyCode,omitempty"`
+	Units                *string `json:"units,omitempty"`
+	Nanos                *int32  `json:"nanos,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice
 
 // NewGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice instantiates a new GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice) ToMap
 	if !IsNil(o.Nanos) {
 		toSerialize["nanos"] = o.Nanos
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice) UnmarshalJSON(data []byte) (err error) {
+	varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice := _GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice{}
+
+	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice(varGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "currencyCode")
+		delete(additionalProperties, "units")
+		delete(additionalProperties, "nanos")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetGoogleBusinessLocationDetails200ResponseServiceItemsInnerPrice struct {

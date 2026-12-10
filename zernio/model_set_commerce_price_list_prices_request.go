@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &SetCommercePriceListPricesRequest{}
 
 // SetCommercePriceListPricesRequest struct for SetCommercePriceListPricesRequest
 type SetCommercePriceListPricesRequest struct {
-	AccountId string                                         `json:"accountId"`
-	Prices    []SetCommercePriceListPricesRequestPricesInner `json:"prices"`
+	AccountId            string                                         `json:"accountId"`
+	Prices               []SetCommercePriceListPricesRequestPricesInner `json:"prices"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SetCommercePriceListPricesRequest SetCommercePriceListPricesRequest
@@ -107,6 +107,11 @@ func (o SetCommercePriceListPricesRequest) ToMap() (map[string]interface{}, erro
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["prices"] = o.Prices
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *SetCommercePriceListPricesRequest) UnmarshalJSON(data []byte) (err erro
 
 	varSetCommercePriceListPricesRequest := _SetCommercePriceListPricesRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSetCommercePriceListPricesRequest)
+	err = json.Unmarshal(data, &varSetCommercePriceListPricesRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SetCommercePriceListPricesRequest(varSetCommercePriceListPricesRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "prices")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

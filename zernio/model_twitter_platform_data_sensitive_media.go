@@ -25,8 +25,11 @@ type TwitterPlatformDataSensitiveMedia struct {
 	// Content depicts graphic violence.
 	GraphicViolence *bool `json:"graphicViolence,omitempty"`
 	// Content has other sensitive characteristics.
-	Other *bool `json:"other,omitempty"`
+	Other                *bool `json:"other,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _TwitterPlatformDataSensitiveMedia TwitterPlatformDataSensitiveMedia
 
 // NewTwitterPlatformDataSensitiveMedia instantiates a new TwitterPlatformDataSensitiveMedia object
 // This constructor will assign default values to properties that have it defined,
@@ -160,7 +163,35 @@ func (o TwitterPlatformDataSensitiveMedia) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Other) {
 		toSerialize["other"] = o.Other
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *TwitterPlatformDataSensitiveMedia) UnmarshalJSON(data []byte) (err error) {
+	varTwitterPlatformDataSensitiveMedia := _TwitterPlatformDataSensitiveMedia{}
+
+	err = json.Unmarshal(data, &varTwitterPlatformDataSensitiveMedia)
+
+	if err != nil {
+		return err
+	}
+
+	*o = TwitterPlatformDataSensitiveMedia(varTwitterPlatformDataSensitiveMedia)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "adultContent")
+		delete(additionalProperties, "graphicViolence")
+		delete(additionalProperties, "other")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableTwitterPlatformDataSensitiveMedia struct {

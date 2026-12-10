@@ -20,10 +20,13 @@ var _ MappedNullable = &SubmitPhoneNumberKyc200ResponsePhoneNumber{}
 
 // SubmitPhoneNumberKyc200ResponsePhoneNumber The first/primary number, kept at the top level for backward compatibility. See `numbers` for the full set when `quantity` > 1.
 type SubmitPhoneNumberKyc200ResponsePhoneNumber struct {
-	Id      *string `json:"id,omitempty"`
-	Status  *string `json:"status,omitempty"`
-	Country *string `json:"country,omitempty"`
+	Id                   *string `json:"id,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Country              *string `json:"country,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _SubmitPhoneNumberKyc200ResponsePhoneNumber SubmitPhoneNumberKyc200ResponsePhoneNumber
 
 // NewSubmitPhoneNumberKyc200ResponsePhoneNumber instantiates a new SubmitPhoneNumberKyc200ResponsePhoneNumber object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o SubmitPhoneNumberKyc200ResponsePhoneNumber) ToMap() (map[string]interfac
 	if !IsNil(o.Country) {
 		toSerialize["country"] = o.Country
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *SubmitPhoneNumberKyc200ResponsePhoneNumber) UnmarshalJSON(data []byte) (err error) {
+	varSubmitPhoneNumberKyc200ResponsePhoneNumber := _SubmitPhoneNumberKyc200ResponsePhoneNumber{}
+
+	err = json.Unmarshal(data, &varSubmitPhoneNumberKyc200ResponsePhoneNumber)
+
+	if err != nil {
+		return err
+	}
+
+	*o = SubmitPhoneNumberKyc200ResponsePhoneNumber(varSubmitPhoneNumberKyc200ResponsePhoneNumber)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "country")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableSubmitPhoneNumberKyc200ResponsePhoneNumber struct {

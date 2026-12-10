@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,7 +22,8 @@ var _ MappedNullable = &AppleAdsCampaignPlatformData{}
 // AppleAdsCampaignPlatformData Apple Ads options in platformSpecificData on POST /v1/ads/campaigns: the app the campaign promotes. The ad group fields (`defaultBid`, `searchMatch`, `devices`) belong to POST /v1/ads/create.
 type AppleAdsCampaignPlatformData struct {
 	// The App Store id of the app: the digits after `id` in its App Store URL.
-	AppId string `json:"appId" validate:"regexp=^[0-9]+$"`
+	AppId                string `json:"appId" validate:"regexp=^[0-9]+$"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AppleAdsCampaignPlatformData AppleAdsCampaignPlatformData
@@ -81,6 +81,11 @@ func (o AppleAdsCampaignPlatformData) MarshalJSON() ([]byte, error) {
 func (o AppleAdsCampaignPlatformData) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["appId"] = o.AppId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -108,15 +113,20 @@ func (o *AppleAdsCampaignPlatformData) UnmarshalJSON(data []byte) (err error) {
 
 	varAppleAdsCampaignPlatformData := _AppleAdsCampaignPlatformData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAppleAdsCampaignPlatformData)
+	err = json.Unmarshal(data, &varAppleAdsCampaignPlatformData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AppleAdsCampaignPlatformData(varAppleAdsCampaignPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "appId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

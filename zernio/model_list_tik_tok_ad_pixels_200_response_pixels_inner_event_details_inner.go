@@ -20,10 +20,13 @@ var _ MappedNullable = &ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInne
 
 // ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner struct for ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner
 type ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner struct {
-	Name              *string        `json:"name,omitempty"`
-	OptimizationEvent NullableString `json:"optimizationEvent,omitempty"`
-	Custom            *bool          `json:"custom,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	OptimizationEvent    NullableString `json:"optimizationEvent,omitempty"`
+	Custom               *bool          `json:"custom,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner
 
 // NewListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner instantiates a new ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -168,7 +171,35 @@ func (o ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner) ToMap() (map[
 	if !IsNil(o.Custom) {
 		toSerialize["custom"] = o.Custom
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner) UnmarshalJSON(data []byte) (err error) {
+	varListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner := _ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner{}
+
+	err = json.Unmarshal(data, &varListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner(varListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "optimizationEvent")
+		delete(additionalProperties, "custom")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListTikTokAdPixels200ResponsePixelsInnerEventDetailsInner struct {

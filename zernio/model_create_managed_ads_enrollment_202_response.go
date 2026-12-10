@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -23,9 +22,10 @@ var _ MappedNullable = &CreateManagedAdsEnrollment202Response{}
 // CreateManagedAdsEnrollment202Response struct for CreateManagedAdsEnrollment202Response
 type CreateManagedAdsEnrollment202Response struct {
 	// Always null: the application was not stored.
-	Enrollment    map[string]interface{}                             `json:"enrollment"`
-	BillingSwitch CreateManagedAdsEnrollment202ResponseBillingSwitch `json:"billingSwitch"`
-	Message       string                                             `json:"message"`
+	Enrollment           map[string]interface{}                             `json:"enrollment"`
+	BillingSwitch        CreateManagedAdsEnrollment202ResponseBillingSwitch `json:"billingSwitch"`
+	Message              string                                             `json:"message"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateManagedAdsEnrollment202Response CreateManagedAdsEnrollment202Response
@@ -139,6 +139,11 @@ func (o CreateManagedAdsEnrollment202Response) ToMap() (map[string]interface{}, 
 	}
 	toSerialize["billingSwitch"] = o.BillingSwitch
 	toSerialize["message"] = o.Message
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -168,15 +173,22 @@ func (o *CreateManagedAdsEnrollment202Response) UnmarshalJSON(data []byte) (err 
 
 	varCreateManagedAdsEnrollment202Response := _CreateManagedAdsEnrollment202Response{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateManagedAdsEnrollment202Response)
+	err = json.Unmarshal(data, &varCreateManagedAdsEnrollment202Response)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateManagedAdsEnrollment202Response(varCreateManagedAdsEnrollment202Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "enrollment")
+		delete(additionalProperties, "billingSwitch")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

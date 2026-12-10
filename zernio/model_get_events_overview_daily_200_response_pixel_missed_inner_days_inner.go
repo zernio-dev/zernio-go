@@ -20,10 +20,13 @@ var _ MappedNullable = &GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInn
 
 // GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner struct for GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner
 type GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner struct {
-	Day         *string `json:"day,omitempty"`
-	Conversions *int32  `json:"conversions,omitempty"`
-	Missed      *int32  `json:"missed,omitempty"`
+	Day                  *string `json:"day,omitempty"`
+	Conversions          *int32  `json:"conversions,omitempty"`
+	Missed               *int32  `json:"missed,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner
 
 // NewGetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner instantiates a new GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner) ToMap() (map
 	if !IsNil(o.Missed) {
 		toSerialize["missed"] = o.Missed
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner) UnmarshalJSON(data []byte) (err error) {
+	varGetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner := _GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner{}
+
+	err = json.Unmarshal(data, &varGetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner(varGetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "day")
+		delete(additionalProperties, "conversions")
+		delete(additionalProperties, "missed")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetEventsOverviewDaily200ResponsePixelMissedInnerDaysInner struct {

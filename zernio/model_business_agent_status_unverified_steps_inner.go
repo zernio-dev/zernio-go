@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &BusinessAgentStatusUnverifiedStepsInner{}
 
 // BusinessAgentStatusUnverifiedStepsInner struct for BusinessAgentStatusUnverifiedStepsInner
 type BusinessAgentStatusUnverifiedStepsInner struct {
-	Step        string `json:"step"`
-	Url         string `json:"url"`
-	Description string `json:"description"`
+	Step                 string `json:"step"`
+	Url                  string `json:"url"`
+	Description          string `json:"description"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _BusinessAgentStatusUnverifiedStepsInner BusinessAgentStatusUnverifiedStepsInner
@@ -134,6 +134,11 @@ func (o BusinessAgentStatusUnverifiedStepsInner) ToMap() (map[string]interface{}
 	toSerialize["step"] = o.Step
 	toSerialize["url"] = o.Url
 	toSerialize["description"] = o.Description
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *BusinessAgentStatusUnverifiedStepsInner) UnmarshalJSON(data []byte) (er
 
 	varBusinessAgentStatusUnverifiedStepsInner := _BusinessAgentStatusUnverifiedStepsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varBusinessAgentStatusUnverifiedStepsInner)
+	err = json.Unmarshal(data, &varBusinessAgentStatusUnverifiedStepsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = BusinessAgentStatusUnverifiedStepsInner(varBusinessAgentStatusUnverifiedStepsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "step")
+		delete(additionalProperties, "url")
+		delete(additionalProperties, "description")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

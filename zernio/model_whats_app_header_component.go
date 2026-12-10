@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,8 +24,9 @@ type WhatsAppHeaderComponent struct {
 	Type   string `json:"type"`
 	Format string `json:"format"`
 	// Header text (may include {{1}} variable). Used when format is TEXT.
-	Text    *string                         `json:"text,omitempty"`
-	Example *WhatsAppHeaderComponentExample `json:"example,omitempty"`
+	Text                 *string                         `json:"text,omitempty"`
+	Example              *WhatsAppHeaderComponentExample `json:"example,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WhatsAppHeaderComponent WhatsAppHeaderComponent
@@ -180,6 +180,11 @@ func (o WhatsAppHeaderComponent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Example) {
 		toSerialize["example"] = o.Example
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -208,15 +213,23 @@ func (o *WhatsAppHeaderComponent) UnmarshalJSON(data []byte) (err error) {
 
 	varWhatsAppHeaderComponent := _WhatsAppHeaderComponent{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWhatsAppHeaderComponent)
+	err = json.Unmarshal(data, &varWhatsAppHeaderComponent)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WhatsAppHeaderComponent(varWhatsAppHeaderComponent)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "format")
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "example")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

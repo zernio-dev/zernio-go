@@ -29,9 +29,12 @@ type CommerceOrderVisit struct {
 	// Where the visit came from, as the platform names it.
 	Source NullableString `json:"source,omitempty"`
 	// Shopify marketing tactic (e.g. SOCIAL, AD, SEARCH) or WooCommerce source type (utm, organic, referral, typein, admin).
-	SourceType NullableString         `json:"sourceType,omitempty"`
-	Utm        *CommerceOrderVisitUtm `json:"utm,omitempty"`
+	SourceType           NullableString         `json:"sourceType,omitempty"`
+	Utm                  *CommerceOrderVisitUtm `json:"utm,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _CommerceOrderVisit CommerceOrderVisit
 
 // NewCommerceOrderVisit instantiates a new CommerceOrderVisit object
 // This constructor will assign default values to properties that have it defined,
@@ -325,7 +328,38 @@ func (o CommerceOrderVisit) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Utm) {
 		toSerialize["utm"] = o.Utm
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *CommerceOrderVisit) UnmarshalJSON(data []byte) (err error) {
+	varCommerceOrderVisit := _CommerceOrderVisit{}
+
+	err = json.Unmarshal(data, &varCommerceOrderVisit)
+
+	if err != nil {
+		return err
+	}
+
+	*o = CommerceOrderVisit(varCommerceOrderVisit)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "occurredAt")
+		delete(additionalProperties, "landingUrl")
+		delete(additionalProperties, "referrerUrl")
+		delete(additionalProperties, "source")
+		delete(additionalProperties, "sourceType")
+		delete(additionalProperties, "utm")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableCommerceOrderVisit struct {

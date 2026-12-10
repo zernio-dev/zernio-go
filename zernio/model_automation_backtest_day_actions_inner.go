@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -28,7 +27,8 @@ type AutomationBacktestDayActionsInner struct {
 	Type   string                                   `json:"type"`
 	Budget *AutomationBacktestDayActionsInnerBudget `json:"budget,omitempty"`
 	// Why it would have been skipped. Absent when it would have acted.
-	Skipped *string `json:"skipped,omitempty"`
+	Skipped              *string `json:"skipped,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AutomationBacktestDayActionsInner AutomationBacktestDayActionsInner
@@ -217,6 +217,11 @@ func (o AutomationBacktestDayActionsInner) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Skipped) {
 		toSerialize["skipped"] = o.Skipped
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -245,15 +250,24 @@ func (o *AutomationBacktestDayActionsInner) UnmarshalJSON(data []byte) (err erro
 
 	varAutomationBacktestDayActionsInner := _AutomationBacktestDayActionsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAutomationBacktestDayActionsInner)
+	err = json.Unmarshal(data, &varAutomationBacktestDayActionsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AutomationBacktestDayActionsInner(varAutomationBacktestDayActionsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "subject")
+		delete(additionalProperties, "group")
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "budget")
+		delete(additionalProperties, "skipped")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

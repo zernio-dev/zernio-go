@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -32,7 +31,8 @@ type WebhookPayloadAccountRestrictedRestriction struct {
 	ConsecutiveFailures int32     `json:"consecutiveFailures"`
 	Since               time.Time `json:"since"`
 	// The post whose failure restricted the account.
-	PostId string `json:"postId"`
+	PostId               string `json:"postId"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadAccountRestrictedRestriction WebhookPayloadAccountRestrictedRestriction
@@ -220,6 +220,11 @@ func (o WebhookPayloadAccountRestrictedRestriction) ToMap() (map[string]interfac
 	toSerialize["consecutiveFailures"] = o.ConsecutiveFailures
 	toSerialize["since"] = o.Since
 	toSerialize["postId"] = o.PostId
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -252,15 +257,25 @@ func (o *WebhookPayloadAccountRestrictedRestriction) UnmarshalJSON(data []byte) 
 
 	varWebhookPayloadAccountRestrictedRestriction := _WebhookPayloadAccountRestrictedRestriction{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadAccountRestrictedRestriction)
+	err = json.Unmarshal(data, &varWebhookPayloadAccountRestrictedRestriction)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadAccountRestrictedRestriction(varWebhookPayloadAccountRestrictedRestriction)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "platformError")
+		delete(additionalProperties, "consecutiveFailures")
+		delete(additionalProperties, "since")
+		delete(additionalProperties, "postId")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

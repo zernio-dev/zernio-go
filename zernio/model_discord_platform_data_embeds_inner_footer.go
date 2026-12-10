@@ -21,9 +21,12 @@ var _ MappedNullable = &DiscordPlatformDataEmbedsInnerFooter{}
 // DiscordPlatformDataEmbedsInnerFooter struct for DiscordPlatformDataEmbedsInnerFooter
 type DiscordPlatformDataEmbedsInnerFooter struct {
 	// Footer text (max 2,048 chars)
-	Text    *string `json:"text,omitempty"`
-	IconUrl *string `json:"icon_url,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	IconUrl              *string `json:"icon_url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _DiscordPlatformDataEmbedsInnerFooter DiscordPlatformDataEmbedsInnerFooter
 
 // NewDiscordPlatformDataEmbedsInnerFooter instantiates a new DiscordPlatformDataEmbedsInnerFooter object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o DiscordPlatformDataEmbedsInnerFooter) ToMap() (map[string]interface{}, e
 	if !IsNil(o.IconUrl) {
 		toSerialize["icon_url"] = o.IconUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *DiscordPlatformDataEmbedsInnerFooter) UnmarshalJSON(data []byte) (err error) {
+	varDiscordPlatformDataEmbedsInnerFooter := _DiscordPlatformDataEmbedsInnerFooter{}
+
+	err = json.Unmarshal(data, &varDiscordPlatformDataEmbedsInnerFooter)
+
+	if err != nil {
+		return err
+	}
+
+	*o = DiscordPlatformDataEmbedsInnerFooter(varDiscordPlatformDataEmbedsInnerFooter)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "icon_url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableDiscordPlatformDataEmbedsInnerFooter struct {

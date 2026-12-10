@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type WebhookPayloadMessageMetadataStoryReply struct {
 	// The Instagram story ID the user replied to.
 	StoryId string `json:"storyId"`
 	// Meta CDN URL for the story media. Expires approximately 24 hours after the story posted; consumers must fetch promptly or treat 404s as expected.
-	StoryUrl *string `json:"storyUrl,omitempty"`
+	StoryUrl             *string `json:"storyUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadMessageMetadataStoryReply WebhookPayloadMessageMetadataStoryReply
@@ -118,6 +118,11 @@ func (o WebhookPayloadMessageMetadataStoryReply) ToMap() (map[string]interface{}
 	if !IsNil(o.StoryUrl) {
 		toSerialize["storyUrl"] = o.StoryUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *WebhookPayloadMessageMetadataStoryReply) UnmarshalJSON(data []byte) (er
 
 	varWebhookPayloadMessageMetadataStoryReply := _WebhookPayloadMessageMetadataStoryReply{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadMessageMetadataStoryReply)
+	err = json.Unmarshal(data, &varWebhookPayloadMessageMetadataStoryReply)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadMessageMetadataStoryReply(varWebhookPayloadMessageMetadataStoryReply)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "storyId")
+		delete(additionalProperties, "storyUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -25,8 +25,11 @@ type PostsListResponsePagination struct {
 	Total *int32 `json:"total,omitempty"`
 	Pages *int32 `json:"pages,omitempty"`
 	// Cursor for the next page in the same sortBy order. Send it back as `cursor`. Null on the last page, and always null for `sortBy=status` or `sortBy=platform`. Absent for `source=external`.
-	NextCursor NullableString `json:"nextCursor,omitempty"`
+	NextCursor           NullableString `json:"nextCursor,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostsListResponsePagination PostsListResponsePagination
 
 // NewPostsListResponsePagination instantiates a new PostsListResponsePagination object
 // This constructor will assign default values to properties that have it defined,
@@ -241,7 +244,37 @@ func (o PostsListResponsePagination) ToMap() (map[string]interface{}, error) {
 	if o.NextCursor.IsSet() {
 		toSerialize["nextCursor"] = o.NextCursor.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostsListResponsePagination) UnmarshalJSON(data []byte) (err error) {
+	varPostsListResponsePagination := _PostsListResponsePagination{}
+
+	err = json.Unmarshal(data, &varPostsListResponsePagination)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostsListResponsePagination(varPostsListResponsePagination)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "page")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "total")
+		delete(additionalProperties, "pages")
+		delete(additionalProperties, "nextCursor")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostsListResponsePagination struct {

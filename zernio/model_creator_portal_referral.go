@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -29,8 +28,9 @@ type CreatorPortalReferral struct {
 	// The landing page with the UTM parameters that credit the creator. Null on a code-only campaign.
 	TrackingUrl NullableString `json:"trackingUrl"`
 	// The latest 50 credited orders.
-	Orders []CreatorPortalReferralOrdersInner `json:"orders"`
-	Totals CreatorPortalReferralTotals        `json:"totals"`
+	Orders               []CreatorPortalReferralOrdersInner `json:"orders"`
+	Totals               CreatorPortalReferralTotals        `json:"totals"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreatorPortalReferral CreatorPortalReferral
@@ -198,6 +198,11 @@ func (o CreatorPortalReferral) ToMap() (map[string]interface{}, error) {
 	toSerialize["trackingUrl"] = o.TrackingUrl.Get()
 	toSerialize["orders"] = o.Orders
 	toSerialize["totals"] = o.Totals
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -229,15 +234,24 @@ func (o *CreatorPortalReferral) UnmarshalJSON(data []byte) (err error) {
 
 	varCreatorPortalReferral := _CreatorPortalReferral{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreatorPortalReferral)
+	err = json.Unmarshal(data, &varCreatorPortalReferral)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreatorPortalReferral(varCreatorPortalReferral)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "discountPercent")
+		delete(additionalProperties, "trackingUrl")
+		delete(additionalProperties, "orders")
+		delete(additionalProperties, "totals")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

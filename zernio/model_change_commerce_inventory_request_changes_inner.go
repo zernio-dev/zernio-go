@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,9 +21,10 @@ var _ MappedNullable = &ChangeCommerceInventoryRequestChangesInner{}
 
 // ChangeCommerceInventoryRequestChangesInner struct for ChangeCommerceInventoryRequestChangesInner
 type ChangeCommerceInventoryRequestChangesInner struct {
-	VariantId  string `json:"variantId"`
-	LocationId string `json:"locationId"`
-	Quantity   int32  `json:"quantity"`
+	VariantId            string `json:"variantId"`
+	LocationId           string `json:"locationId"`
+	Quantity             int32  `json:"quantity"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ChangeCommerceInventoryRequestChangesInner ChangeCommerceInventoryRequestChangesInner
@@ -134,6 +134,11 @@ func (o ChangeCommerceInventoryRequestChangesInner) ToMap() (map[string]interfac
 	toSerialize["variantId"] = o.VariantId
 	toSerialize["locationId"] = o.LocationId
 	toSerialize["quantity"] = o.Quantity
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -163,15 +168,22 @@ func (o *ChangeCommerceInventoryRequestChangesInner) UnmarshalJSON(data []byte) 
 
 	varChangeCommerceInventoryRequestChangesInner := _ChangeCommerceInventoryRequestChangesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varChangeCommerceInventoryRequestChangesInner)
+	err = json.Unmarshal(data, &varChangeCommerceInventoryRequestChangesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ChangeCommerceInventoryRequestChangesInner(varChangeCommerceInventoryRequestChangesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "variantId")
+		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "quantity")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

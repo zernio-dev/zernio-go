@@ -25,8 +25,11 @@ type GetPhoneNumberKycForm200ResponseReusable struct {
 	// Human-readable summary of the verification on file (field labels + values, plus the address as one line). Best-effort. May be empty if the provider lookup fails.
 	Details []GetPhoneNumberKycForm200ResponseReusableDetailsInner `json:"details,omitempty"`
 	// One entry per distinct approved verification, newest first.
-	Options []GetPhoneNumberKycForm200ResponseReusableOptionsInner `json:"options,omitempty"`
+	Options              []GetPhoneNumberKycForm200ResponseReusableOptionsInner `json:"options,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetPhoneNumberKycForm200ResponseReusable GetPhoneNumberKycForm200ResponseReusable
 
 // NewGetPhoneNumberKycForm200ResponseReusable instantiates a new GetPhoneNumberKycForm200ResponseReusable object
 // This constructor will assign default values to properties that have it defined,
@@ -195,7 +198,36 @@ func (o GetPhoneNumberKycForm200ResponseReusable) ToMap() (map[string]interface{
 	if !IsNil(o.Options) {
 		toSerialize["options"] = o.Options
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetPhoneNumberKycForm200ResponseReusable) UnmarshalJSON(data []byte) (err error) {
+	varGetPhoneNumberKycForm200ResponseReusable := _GetPhoneNumberKycForm200ResponseReusable{}
+
+	err = json.Unmarshal(data, &varGetPhoneNumberKycForm200ResponseReusable)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetPhoneNumberKycForm200ResponseReusable(varGetPhoneNumberKycForm200ResponseReusable)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "fromPhoneNumber")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "options")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetPhoneNumberKycForm200ResponseReusable struct {

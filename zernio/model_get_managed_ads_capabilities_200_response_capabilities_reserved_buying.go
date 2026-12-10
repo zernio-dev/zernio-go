@@ -20,9 +20,12 @@ var _ MappedNullable = &GetManagedAdsCapabilities200ResponseCapabilitiesReserved
 
 // GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying struct for GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying
 type GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying struct {
-	Available *bool   `json:"available,omitempty"`
-	Message   *string `json:"message,omitempty"`
+	Available            *bool   `json:"available,omitempty"`
+	Message              *string `json:"message,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying
 
 // NewGetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying instantiates a new GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying) ToMap() 
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying) UnmarshalJSON(data []byte) (err error) {
+	varGetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying := _GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying{}
+
+	err = json.Unmarshal(data, &varGetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying(varGetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "available")
+		delete(additionalProperties, "message")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetManagedAdsCapabilities200ResponseCapabilitiesReservedBuying struct {

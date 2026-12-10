@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -23,9 +22,10 @@ var _ MappedNullable = &CampaignSubmissionFlag{}
 
 // CampaignSubmissionFlag struct for CampaignSubmissionFlag
 type CampaignSubmissionFlag struct {
-	Code     string    `json:"code"`
-	Detail   string    `json:"detail"`
-	RaisedAt time.Time `json:"raisedAt"`
+	Code                 string    `json:"code"`
+	Detail               string    `json:"detail"`
+	RaisedAt             time.Time `json:"raisedAt"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CampaignSubmissionFlag CampaignSubmissionFlag
@@ -135,6 +135,11 @@ func (o CampaignSubmissionFlag) ToMap() (map[string]interface{}, error) {
 	toSerialize["code"] = o.Code
 	toSerialize["detail"] = o.Detail
 	toSerialize["raisedAt"] = o.RaisedAt
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -164,15 +169,22 @@ func (o *CampaignSubmissionFlag) UnmarshalJSON(data []byte) (err error) {
 
 	varCampaignSubmissionFlag := _CampaignSubmissionFlag{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCampaignSubmissionFlag)
+	err = json.Unmarshal(data, &varCampaignSubmissionFlag)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CampaignSubmissionFlag(varCampaignSubmissionFlag)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "detail")
+		delete(additionalProperties, "raisedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

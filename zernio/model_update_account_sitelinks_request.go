@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,8 +29,9 @@ type UpdateAccountSitelinksRequest struct {
 	AdAccountId *string `json:"adAccountId,omitempty" validate:"regexp=^\\\\d+$"`
 	// Alias of adAccountId, kept for existing callers
 	// Deprecated
-	CustomerId *string                                     `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
-	Updates    []UpdateAccountSitelinksRequestUpdatesInner `json:"updates"`
+	CustomerId           *string                                     `json:"customerId,omitempty" validate:"regexp=^\\\\d+$"`
+	Updates              []UpdateAccountSitelinksRequestUpdatesInner `json:"updates"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateAccountSitelinksRequest UpdateAccountSitelinksRequest
@@ -223,6 +223,11 @@ func (o UpdateAccountSitelinksRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["customerId"] = o.CustomerId
 	}
 	toSerialize["updates"] = o.Updates
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -251,15 +256,24 @@ func (o *UpdateAccountSitelinksRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateAccountSitelinksRequest := _UpdateAccountSitelinksRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateAccountSitelinksRequest)
+	err = json.Unmarshal(data, &varUpdateAccountSitelinksRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateAccountSitelinksRequest(varUpdateAccountSitelinksRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "stage")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "adAccountId")
+		delete(additionalProperties, "customerId")
+		delete(additionalProperties, "updates")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

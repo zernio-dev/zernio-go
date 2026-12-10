@@ -20,11 +20,14 @@ var _ MappedNullable = &WebhookPayloadFilePickedPickerFilesInner{}
 
 // WebhookPayloadFilePickedPickerFilesInner struct for WebhookPayloadFilePickedPickerFilesInner
 type WebhookPayloadFilePickedPickerFilesInner struct {
-	Id       *string        `json:"id,omitempty"`
-	Name     *string        `json:"name,omitempty"`
-	MimeType NullableString `json:"mimeType,omitempty"`
-	Kind     *string        `json:"kind,omitempty"`
+	Id                   *string        `json:"id,omitempty"`
+	Name                 *string        `json:"name,omitempty"`
+	MimeType             NullableString `json:"mimeType,omitempty"`
+	Kind                 *string        `json:"kind,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadFilePickedPickerFilesInner WebhookPayloadFilePickedPickerFilesInner
 
 // NewWebhookPayloadFilePickedPickerFilesInner instantiates a new WebhookPayloadFilePickedPickerFilesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o WebhookPayloadFilePickedPickerFilesInner) ToMap() (map[string]interface{
 	if !IsNil(o.Kind) {
 		toSerialize["kind"] = o.Kind
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadFilePickedPickerFilesInner) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadFilePickedPickerFilesInner := _WebhookPayloadFilePickedPickerFilesInner{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadFilePickedPickerFilesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadFilePickedPickerFilesInner(varWebhookPayloadFilePickedPickerFilesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "mimeType")
+		delete(additionalProperties, "kind")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadFilePickedPickerFilesInner struct {

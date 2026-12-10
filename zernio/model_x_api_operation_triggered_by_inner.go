@@ -23,8 +23,11 @@ type XApiOperationTriggeredByInner struct {
 	// Zernio platform method name.
 	Method *string `json:"method,omitempty"`
 	// When the method actually bills the user:   * `always`: every call is metered   * `analytics_optin`: only when the X account has analytics enabled   * `inbox_optin`: only when the X account has inbox sync enabled   * `absorbed`: Zernio eats the cost, never billed
-	Metering *string `json:"metering,omitempty"`
+	Metering             *string `json:"metering,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _XApiOperationTriggeredByInner XApiOperationTriggeredByInner
 
 // NewXApiOperationTriggeredByInner instantiates a new XApiOperationTriggeredByInner object
 // This constructor will assign default values to properties that have it defined,
@@ -123,7 +126,34 @@ func (o XApiOperationTriggeredByInner) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Metering) {
 		toSerialize["metering"] = o.Metering
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *XApiOperationTriggeredByInner) UnmarshalJSON(data []byte) (err error) {
+	varXApiOperationTriggeredByInner := _XApiOperationTriggeredByInner{}
+
+	err = json.Unmarshal(data, &varXApiOperationTriggeredByInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = XApiOperationTriggeredByInner(varXApiOperationTriggeredByInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "method")
+		delete(additionalProperties, "metering")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableXApiOperationTriggeredByInner struct {

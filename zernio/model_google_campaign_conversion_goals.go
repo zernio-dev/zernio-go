@@ -24,7 +24,10 @@ type GoogleCampaignConversionGoals struct {
 	GoalConfigLevel        *string                                   `json:"goalConfigLevel,omitempty"`
 	CustomConversionGoalId NullableString                            `json:"customConversionGoalId,omitempty"`
 	Goals                  []GoogleCampaignConversionGoalsGoalsInner `json:"goals,omitempty"`
+	AdditionalProperties   map[string]interface{}
 }
+
+type _GoogleCampaignConversionGoals GoogleCampaignConversionGoals
 
 // NewGoogleCampaignConversionGoals instantiates a new GoogleCampaignConversionGoals object
 // This constructor will assign default values to properties that have it defined,
@@ -204,7 +207,36 @@ func (o GoogleCampaignConversionGoals) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Goals) {
 		toSerialize["goals"] = o.Goals
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GoogleCampaignConversionGoals) UnmarshalJSON(data []byte) (err error) {
+	varGoogleCampaignConversionGoals := _GoogleCampaignConversionGoals{}
+
+	err = json.Unmarshal(data, &varGoogleCampaignConversionGoals)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GoogleCampaignConversionGoals(varGoogleCampaignConversionGoals)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "campaignId")
+		delete(additionalProperties, "goalConfigLevel")
+		delete(additionalProperties, "customConversionGoalId")
+		delete(additionalProperties, "goals")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGoogleCampaignConversionGoals struct {

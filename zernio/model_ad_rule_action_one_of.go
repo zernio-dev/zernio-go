@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type AdRuleActionOneOf struct {
 	// Send the `ad_rule.triggered` webhook, and the alert to every `send` destination.
 	Type string `json:"type"`
 	// Also send a short alert through accounts you connected: what matched, the values and what the rule did. Up to 5 destinations, checked when the rule is saved.  A destination that fails is reported in the run's `notification`; it never undoes a change.
-	Send []AdRuleActionOneOfSendInner `json:"send,omitempty"`
+	Send                 []AdRuleActionOneOfSendInner `json:"send,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _AdRuleActionOneOf AdRuleActionOneOf
@@ -118,6 +118,11 @@ func (o AdRuleActionOneOf) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Send) {
 		toSerialize["send"] = o.Send
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -145,15 +150,21 @@ func (o *AdRuleActionOneOf) UnmarshalJSON(data []byte) (err error) {
 
 	varAdRuleActionOneOf := _AdRuleActionOneOf{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varAdRuleActionOneOf)
+	err = json.Unmarshal(data, &varAdRuleActionOneOf)
 
 	if err != nil {
 		return err
 	}
 
 	*o = AdRuleActionOneOf(varAdRuleActionOneOf)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "type")
+		delete(additionalProperties, "send")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

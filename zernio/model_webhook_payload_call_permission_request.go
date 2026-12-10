@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -35,7 +34,8 @@ type WebhookPayloadCallPermissionRequest struct {
 	Permission WebhookPayloadCallPermissionRequestPermission `json:"permission"`
 	Account    InboxWebhookAccount                           `json:"account"`
 	// UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.
-	Timestamp time.Time `json:"timestamp"`
+	Timestamp            time.Time `json:"timestamp"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCallPermissionRequest WebhookPayloadCallPermissionRequest
@@ -302,6 +302,11 @@ func (o WebhookPayloadCallPermissionRequest) ToMap() (map[string]interface{}, er
 	toSerialize["permission"] = o.Permission
 	toSerialize["account"] = o.Account
 	toSerialize["timestamp"] = o.Timestamp
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -333,15 +338,27 @@ func (o *WebhookPayloadCallPermissionRequest) UnmarshalJSON(data []byte) (err er
 
 	varWebhookPayloadCallPermissionRequest := _WebhookPayloadCallPermissionRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCallPermissionRequest)
+	err = json.Unmarshal(data, &varWebhookPayloadCallPermissionRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCallPermissionRequest(varWebhookPayloadCallPermissionRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "truncated")
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "profiles")
+		delete(additionalProperties, "event")
+		delete(additionalProperties, "permission")
+		delete(additionalProperties, "account")
+		delete(additionalProperties, "timestamp")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

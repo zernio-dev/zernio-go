@@ -20,8 +20,11 @@ var _ MappedNullable = &ListRcsAgents200Response{}
 
 // ListRcsAgents200Response struct for ListRcsAgents200Response
 type ListRcsAgents200Response struct {
-	Agents []RcsAgent `json:"agents,omitempty"`
+	Agents               []RcsAgent `json:"agents,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListRcsAgents200Response ListRcsAgents200Response
 
 // NewListRcsAgents200Response instantiates a new ListRcsAgents200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o ListRcsAgents200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Agents) {
 		toSerialize["agents"] = o.Agents
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListRcsAgents200Response) UnmarshalJSON(data []byte) (err error) {
+	varListRcsAgents200Response := _ListRcsAgents200Response{}
+
+	err = json.Unmarshal(data, &varListRcsAgents200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListRcsAgents200Response(varListRcsAgents200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "agents")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListRcsAgents200Response struct {

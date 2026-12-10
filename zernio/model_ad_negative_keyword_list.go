@@ -29,8 +29,11 @@ type AdNegativeKeywordList struct {
 	// Number of keywords in the list.
 	MemberCount *int32 `json:"memberCount,omitempty"`
 	// Number of resources referencing the list.
-	ReferenceCount *int32 `json:"referenceCount,omitempty"`
+	ReferenceCount       *int32 `json:"referenceCount,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdNegativeKeywordList AdNegativeKeywordList
 
 // NewAdNegativeKeywordList instantiates a new AdNegativeKeywordList object
 // This constructor will assign default values to properties that have it defined,
@@ -234,7 +237,37 @@ func (o AdNegativeKeywordList) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ReferenceCount) {
 		toSerialize["referenceCount"] = o.ReferenceCount
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdNegativeKeywordList) UnmarshalJSON(data []byte) (err error) {
+	varAdNegativeKeywordList := _AdNegativeKeywordList{}
+
+	err = json.Unmarshal(data, &varAdNegativeKeywordList)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdNegativeKeywordList(varAdNegativeKeywordList)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "resourceName")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "memberCount")
+		delete(additionalProperties, "referenceCount")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdNegativeKeywordList struct {

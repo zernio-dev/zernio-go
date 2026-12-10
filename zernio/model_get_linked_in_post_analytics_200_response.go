@@ -21,14 +21,17 @@ var _ MappedNullable = &GetLinkedInPostAnalytics200Response{}
 
 // GetLinkedInPostAnalytics200Response struct for GetLinkedInPostAnalytics200Response
 type GetLinkedInPostAnalytics200Response struct {
-	AccountId   *string                                       `json:"accountId,omitempty"`
-	Platform    *string                                       `json:"platform,omitempty"`
-	AccountType *string                                       `json:"accountType,omitempty"`
-	Username    *string                                       `json:"username,omitempty"`
-	PostUrn     *string                                       `json:"postUrn,omitempty"`
-	Analytics   *GetLinkedInPostAnalytics200ResponseAnalytics `json:"analytics,omitempty"`
-	LastUpdated *time.Time                                    `json:"lastUpdated,omitempty"`
+	AccountId            *string                                       `json:"accountId,omitempty"`
+	Platform             *string                                       `json:"platform,omitempty"`
+	AccountType          *string                                       `json:"accountType,omitempty"`
+	Username             *string                                       `json:"username,omitempty"`
+	PostUrn              *string                                       `json:"postUrn,omitempty"`
+	Analytics            *GetLinkedInPostAnalytics200ResponseAnalytics `json:"analytics,omitempty"`
+	LastUpdated          *time.Time                                    `json:"lastUpdated,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _GetLinkedInPostAnalytics200Response GetLinkedInPostAnalytics200Response
 
 // NewGetLinkedInPostAnalytics200Response instantiates a new GetLinkedInPostAnalytics200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -302,7 +305,39 @@ func (o GetLinkedInPostAnalytics200Response) ToMap() (map[string]interface{}, er
 	if !IsNil(o.LastUpdated) {
 		toSerialize["lastUpdated"] = o.LastUpdated
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *GetLinkedInPostAnalytics200Response) UnmarshalJSON(data []byte) (err error) {
+	varGetLinkedInPostAnalytics200Response := _GetLinkedInPostAnalytics200Response{}
+
+	err = json.Unmarshal(data, &varGetLinkedInPostAnalytics200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = GetLinkedInPostAnalytics200Response(varGetLinkedInPostAnalytics200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "accountType")
+		delete(additionalProperties, "username")
+		delete(additionalProperties, "postUrn")
+		delete(additionalProperties, "analytics")
+		delete(additionalProperties, "lastUpdated")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableGetLinkedInPostAnalytics200Response struct {

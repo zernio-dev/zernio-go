@@ -20,9 +20,12 @@ var _ MappedNullable = &WebhookPayloadEmailThreadRepliedReplyClean{}
 
 // WebhookPayloadEmailThreadRepliedReplyClean The reply without the quoted history, as `clean=true` returns it on a message read. `status: fallback` means nothing could be stripped safely and `text` is the whole body.
 type WebhookPayloadEmailThreadRepliedReplyClean struct {
-	Text   *string `json:"text,omitempty"`
-	Status *string `json:"status,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _WebhookPayloadEmailThreadRepliedReplyClean WebhookPayloadEmailThreadRepliedReplyClean
 
 // NewWebhookPayloadEmailThreadRepliedReplyClean instantiates a new WebhookPayloadEmailThreadRepliedReplyClean object
 // This constructor will assign default values to properties that have it defined,
@@ -121,7 +124,34 @@ func (o WebhookPayloadEmailThreadRepliedReplyClean) ToMap() (map[string]interfac
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *WebhookPayloadEmailThreadRepliedReplyClean) UnmarshalJSON(data []byte) (err error) {
+	varWebhookPayloadEmailThreadRepliedReplyClean := _WebhookPayloadEmailThreadRepliedReplyClean{}
+
+	err = json.Unmarshal(data, &varWebhookPayloadEmailThreadRepliedReplyClean)
+
+	if err != nil {
+		return err
+	}
+
+	*o = WebhookPayloadEmailThreadRepliedReplyClean(varWebhookPayloadEmailThreadRepliedReplyClean)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "text")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableWebhookPayloadEmailThreadRepliedReplyClean struct {

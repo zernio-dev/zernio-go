@@ -20,8 +20,11 @@ var _ MappedNullable = &PostGetResponse{}
 
 // PostGetResponse struct for PostGetResponse
 type PostGetResponse struct {
-	Post *Post `json:"post,omitempty"`
+	Post                 *Post `json:"post,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _PostGetResponse PostGetResponse
 
 // NewPostGetResponse instantiates a new PostGetResponse object
 // This constructor will assign default values to properties that have it defined,
@@ -85,7 +88,33 @@ func (o PostGetResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Post) {
 		toSerialize["post"] = o.Post
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *PostGetResponse) UnmarshalJSON(data []byte) (err error) {
+	varPostGetResponse := _PostGetResponse{}
+
+	err = json.Unmarshal(data, &varPostGetResponse)
+
+	if err != nil {
+		return err
+	}
+
+	*o = PostGetResponse(varPostGetResponse)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "post")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullablePostGetResponse struct {

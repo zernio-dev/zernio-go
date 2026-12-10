@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,8 +21,9 @@ var _ MappedNullable = &WebhookPayloadCampaignSubmissionSubmissionFlagsInner{}
 
 // WebhookPayloadCampaignSubmissionSubmissionFlagsInner struct for WebhookPayloadCampaignSubmissionSubmissionFlagsInner
 type WebhookPayloadCampaignSubmissionSubmissionFlagsInner struct {
-	Code   string `json:"code"`
-	Detail string `json:"detail"`
+	Code                 string `json:"code"`
+	Detail               string `json:"detail"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _WebhookPayloadCampaignSubmissionSubmissionFlagsInner WebhookPayloadCampaignSubmissionSubmissionFlagsInner
@@ -107,6 +107,11 @@ func (o WebhookPayloadCampaignSubmissionSubmissionFlagsInner) ToMap() (map[strin
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
 	toSerialize["detail"] = o.Detail
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -135,15 +140,21 @@ func (o *WebhookPayloadCampaignSubmissionSubmissionFlagsInner) UnmarshalJSON(dat
 
 	varWebhookPayloadCampaignSubmissionSubmissionFlagsInner := _WebhookPayloadCampaignSubmissionSubmissionFlagsInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varWebhookPayloadCampaignSubmissionSubmissionFlagsInner)
+	err = json.Unmarshal(data, &varWebhookPayloadCampaignSubmissionSubmissionFlagsInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = WebhookPayloadCampaignSubmissionSubmissionFlagsInner(varWebhookPayloadCampaignSubmissionSubmissionFlagsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
+		delete(additionalProperties, "detail")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -22,7 +21,8 @@ var _ MappedNullable = &UpdateRedditSubredditsRequest{}
 
 // UpdateRedditSubredditsRequest struct for UpdateRedditSubredditsRequest
 type UpdateRedditSubredditsRequest struct {
-	DefaultSubreddit string `json:"defaultSubreddit"`
+	DefaultSubreddit     string `json:"defaultSubreddit"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _UpdateRedditSubredditsRequest UpdateRedditSubredditsRequest
@@ -80,6 +80,11 @@ func (o UpdateRedditSubredditsRequest) MarshalJSON() ([]byte, error) {
 func (o UpdateRedditSubredditsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["defaultSubreddit"] = o.DefaultSubreddit
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -107,15 +112,20 @@ func (o *UpdateRedditSubredditsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varUpdateRedditSubredditsRequest := _UpdateRedditSubredditsRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varUpdateRedditSubredditsRequest)
+	err = json.Unmarshal(data, &varUpdateRedditSubredditsRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = UpdateRedditSubredditsRequest(varUpdateRedditSubredditsRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "defaultSubreddit")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

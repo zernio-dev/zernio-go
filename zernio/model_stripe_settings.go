@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -30,7 +29,8 @@ type StripeSettings struct {
 	// Whether the connection counts live payments (`true`) or test payments (`false`).
 	Livemode bool `json:"livemode"`
 	// Whether new customers' first payments go to the profile's forwarding rules.
-	ForwardSales bool `json:"forwardSales"`
+	ForwardSales         bool `json:"forwardSales"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _StripeSettings StripeSettings
@@ -192,6 +192,11 @@ func (o StripeSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize["stripeAccountId"] = o.StripeAccountId
 	toSerialize["livemode"] = o.Livemode
 	toSerialize["forwardSales"] = o.ForwardSales
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -223,15 +228,24 @@ func (o *StripeSettings) UnmarshalJSON(data []byte) (err error) {
 
 	varStripeSettings := _StripeSettings{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varStripeSettings)
+	err = json.Unmarshal(data, &varStripeSettings)
 
 	if err != nil {
 		return err
 	}
 
 	*o = StripeSettings(varStripeSettings)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "_id")
+		delete(additionalProperties, "platform")
+		delete(additionalProperties, "stripeAccountId")
+		delete(additionalProperties, "livemode")
+		delete(additionalProperties, "forwardSales")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

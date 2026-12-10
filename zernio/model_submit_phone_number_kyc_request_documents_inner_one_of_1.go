@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -26,7 +25,8 @@ type SubmitPhoneNumberKycRequestDocumentsInnerOneOf1 struct {
 	// Id from POST /v1/phone-numbers/kyc/upload-document.
 	DocumentId string `json:"documentId"`
 	// Date printed on the document (YYYY-MM-DD), for slots the regulator windows such as proof of address. The pre-submit review trusts it over its own read of the PDF.
-	IssuedAt *string `json:"issuedAt,omitempty"`
+	IssuedAt             *string `json:"issuedAt,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SubmitPhoneNumberKycRequestDocumentsInnerOneOf1 SubmitPhoneNumberKycRequestDocumentsInnerOneOf1
@@ -145,6 +145,11 @@ func (o SubmitPhoneNumberKycRequestDocumentsInnerOneOf1) ToMap() (map[string]int
 	if !IsNil(o.IssuedAt) {
 		toSerialize["issuedAt"] = o.IssuedAt
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -173,15 +178,22 @@ func (o *SubmitPhoneNumberKycRequestDocumentsInnerOneOf1) UnmarshalJSON(data []b
 
 	varSubmitPhoneNumberKycRequestDocumentsInnerOneOf1 := _SubmitPhoneNumberKycRequestDocumentsInnerOneOf1{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSubmitPhoneNumberKycRequestDocumentsInnerOneOf1)
+	err = json.Unmarshal(data, &varSubmitPhoneNumberKycRequestDocumentsInnerOneOf1)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SubmitPhoneNumberKycRequestDocumentsInnerOneOf1(varSubmitPhoneNumberKycRequestDocumentsInnerOneOf1)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "requirementId")
+		delete(additionalProperties, "documentId")
+		delete(additionalProperties, "issuedAt")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

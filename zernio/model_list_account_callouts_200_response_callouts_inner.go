@@ -20,10 +20,13 @@ var _ MappedNullable = &ListAccountCallouts200ResponseCalloutsInner{}
 
 // ListAccountCallouts200ResponseCalloutsInner struct for ListAccountCallouts200ResponseCalloutsInner
 type ListAccountCallouts200ResponseCalloutsInner struct {
-	AssetId *string `json:"assetId,omitempty"`
-	Status  *string `json:"status,omitempty"`
-	Text    *string `json:"text,omitempty"`
+	AssetId              *string `json:"assetId,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	Text                 *string `json:"text,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ListAccountCallouts200ResponseCalloutsInner ListAccountCallouts200ResponseCalloutsInner
 
 // NewListAccountCallouts200ResponseCalloutsInner instantiates a new ListAccountCallouts200ResponseCalloutsInner object
 // This constructor will assign default values to properties that have it defined,
@@ -157,7 +160,35 @@ func (o ListAccountCallouts200ResponseCalloutsInner) ToMap() (map[string]interfa
 	if !IsNil(o.Text) {
 		toSerialize["text"] = o.Text
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ListAccountCallouts200ResponseCalloutsInner) UnmarshalJSON(data []byte) (err error) {
+	varListAccountCallouts200ResponseCalloutsInner := _ListAccountCallouts200ResponseCalloutsInner{}
+
+	err = json.Unmarshal(data, &varListAccountCallouts200ResponseCalloutsInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ListAccountCallouts200ResponseCalloutsInner(varListAccountCallouts200ResponseCalloutsInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "assetId")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "text")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableListAccountCallouts200ResponseCalloutsInner struct {

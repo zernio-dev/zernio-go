@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -27,7 +26,8 @@ type CreateDiscordThreadRequest struct {
 	// Optional message snowflake to start the thread from. Omit for a standalone thread.
 	MessageId *string `json:"messageId,omitempty"`
 	// Minutes of inactivity before the thread auto-archives. Discord accepts only these four values.
-	AutoArchiveDuration *int32 `json:"autoArchiveDuration,omitempty"`
+	AutoArchiveDuration  *int32 `json:"autoArchiveDuration,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _CreateDiscordThreadRequest CreateDiscordThreadRequest
@@ -155,6 +155,11 @@ func (o CreateDiscordThreadRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutoArchiveDuration) {
 		toSerialize["autoArchiveDuration"] = o.AutoArchiveDuration
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -182,15 +187,22 @@ func (o *CreateDiscordThreadRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varCreateDiscordThreadRequest := _CreateDiscordThreadRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varCreateDiscordThreadRequest)
+	err = json.Unmarshal(data, &varCreateDiscordThreadRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = CreateDiscordThreadRequest(varCreateDiscordThreadRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "messageId")
+		delete(additionalProperties, "autoArchiveDuration")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -23,8 +23,11 @@ type AdFieldsCreativeAssetFeedImagesInner struct {
 	// Meta ad image hash.
 	Hash *string `json:"hash,omitempty"`
 	// Image URL, the stable permalink when Meta returns one.
-	Url NullableString `json:"url,omitempty"`
+	Url                  NullableString `json:"url,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _AdFieldsCreativeAssetFeedImagesInner AdFieldsCreativeAssetFeedImagesInner
 
 // NewAdFieldsCreativeAssetFeedImagesInner instantiates a new AdFieldsCreativeAssetFeedImagesInner object
 // This constructor will assign default values to properties that have it defined,
@@ -134,7 +137,34 @@ func (o AdFieldsCreativeAssetFeedImagesInner) ToMap() (map[string]interface{}, e
 	if o.Url.IsSet() {
 		toSerialize["url"] = o.Url.Get()
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *AdFieldsCreativeAssetFeedImagesInner) UnmarshalJSON(data []byte) (err error) {
+	varAdFieldsCreativeAssetFeedImagesInner := _AdFieldsCreativeAssetFeedImagesInner{}
+
+	err = json.Unmarshal(data, &varAdFieldsCreativeAssetFeedImagesInner)
+
+	if err != nil {
+		return err
+	}
+
+	*o = AdFieldsCreativeAssetFeedImagesInner(varAdFieldsCreativeAssetFeedImagesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "hash")
+		delete(additionalProperties, "url")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableAdFieldsCreativeAssetFeedImagesInner struct {

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -25,7 +24,8 @@ type SmsOptOutRequest struct {
 	// ID of the SMS number account the opt-out applies to (from `GET /v1/accounts`).
 	AccountId string `json:"accountId"`
 	// Recipient phone number in E.164 format, e.g. +13105559999.
-	Phone string `json:"phone"`
+	Phone                string `json:"phone"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _SmsOptOutRequest SmsOptOutRequest
@@ -109,6 +109,11 @@ func (o SmsOptOutRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["accountId"] = o.AccountId
 	toSerialize["phone"] = o.Phone
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -137,15 +142,21 @@ func (o *SmsOptOutRequest) UnmarshalJSON(data []byte) (err error) {
 
 	varSmsOptOutRequest := _SmsOptOutRequest{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varSmsOptOutRequest)
+	err = json.Unmarshal(data, &varSmsOptOutRequest)
 
 	if err != nil {
 		return err
 	}
 
 	*o = SmsOptOutRequest(varSmsOptOutRequest)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "phone")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -36,8 +35,9 @@ type ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner struct {
 	// Renames: the event name as received, mapped to the name the destination gets. Null renames nothing.
 	EventNameMap map[string]string `json:"eventNameMap,omitempty"`
 	// Only events whose value as received meets it are sent; the others are not sent and get no delivery record. Null sends every value.
-	ValueCondition NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
-	ValueOverride  *ForwardingRuleValueOverride         `json:"valueOverride,omitempty"`
+	ValueCondition       NullableForwardingRuleValueCondition `json:"valueCondition,omitempty"`
+	ValueOverride        *ForwardingRuleValueOverride         `json:"valueOverride,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner
@@ -357,6 +357,11 @@ func (o ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) ToMap() 
 	if !IsNil(o.ValueOverride) {
 		toSerialize["valueOverride"] = o.ValueOverride
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -389,15 +394,28 @@ func (o *ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner) Unmarsh
 
 	varListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner := _ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner)
+	err = json.Unmarshal(data, &varListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner)
 
 	if err != nil {
 		return err
 	}
 
 	*o = ListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner(varListTrackingSiteAdAccounts200ResponseAdAccountsInnerRulesInner)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
+		delete(additionalProperties, "destinationId")
+		delete(additionalProperties, "eventNames")
+		delete(additionalProperties, "sources")
+		delete(additionalProperties, "siteIds")
+		delete(additionalProperties, "eventValues")
+		delete(additionalProperties, "eventNameMap")
+		delete(additionalProperties, "valueCondition")
+		delete(additionalProperties, "valueOverride")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }

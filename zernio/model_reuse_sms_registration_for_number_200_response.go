@@ -22,8 +22,11 @@ var _ MappedNullable = &ReuseSmsRegistrationForNumber200Response{}
 type ReuseSmsRegistrationForNumber200Response struct {
 	RegistrationId *string `json:"registrationId,omitempty"`
 	// requested/changes_requested = pre-submission review states; customers see them as pending / needs changes.
-	Status *string `json:"status,omitempty"`
+	Status               *string `json:"status,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
+
+type _ReuseSmsRegistrationForNumber200Response ReuseSmsRegistrationForNumber200Response
 
 // NewReuseSmsRegistrationForNumber200Response instantiates a new ReuseSmsRegistrationForNumber200Response object
 // This constructor will assign default values to properties that have it defined,
@@ -122,7 +125,34 @@ func (o ReuseSmsRegistrationForNumber200Response) ToMap() (map[string]interface{
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
+}
+
+func (o *ReuseSmsRegistrationForNumber200Response) UnmarshalJSON(data []byte) (err error) {
+	varReuseSmsRegistrationForNumber200Response := _ReuseSmsRegistrationForNumber200Response{}
+
+	err = json.Unmarshal(data, &varReuseSmsRegistrationForNumber200Response)
+
+	if err != nil {
+		return err
+	}
+
+	*o = ReuseSmsRegistrationForNumber200Response(varReuseSmsRegistrationForNumber200Response)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "registrationId")
+		delete(additionalProperties, "status")
+		o.AdditionalProperties = additionalProperties
+	}
+
+	return err
 }
 
 type NullableReuseSmsRegistrationForNumber200Response struct {

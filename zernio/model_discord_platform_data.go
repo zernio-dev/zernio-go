@@ -12,7 +12,6 @@ Contact: support@zernio.com
 package zernio
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 )
@@ -39,7 +38,8 @@ type DiscordPlatformData struct {
 	// Override the webhook display name for this post only (1-80 chars). Falls back to the account-level default set via PATCH /v1/connect/discord.
 	WebhookUsername *string `json:"webhookUsername,omitempty"`
 	// Override the webhook avatar URL for this post only. Falls back to the account-level default.
-	WebhookAvatarUrl *string `json:"webhookAvatarUrl,omitempty"`
+	WebhookAvatarUrl     *string `json:"webhookAvatarUrl,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _DiscordPlatformData DiscordPlatformData
@@ -412,6 +412,11 @@ func (o DiscordPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.WebhookAvatarUrl) {
 		toSerialize["webhookAvatarUrl"] = o.WebhookAvatarUrl
 	}
+
+	for key, value := range o.AdditionalProperties {
+		toSerialize[key] = value
+	}
+
 	return toSerialize, nil
 }
 
@@ -439,15 +444,29 @@ func (o *DiscordPlatformData) UnmarshalJSON(data []byte) (err error) {
 
 	varDiscordPlatformData := _DiscordPlatformData{}
 
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&varDiscordPlatformData)
+	err = json.Unmarshal(data, &varDiscordPlatformData)
 
 	if err != nil {
 		return err
 	}
 
 	*o = DiscordPlatformData(varDiscordPlatformData)
+
+	additionalProperties := make(map[string]interface{})
+
+	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "channelId")
+		delete(additionalProperties, "embeds")
+		delete(additionalProperties, "poll")
+		delete(additionalProperties, "crosspost")
+		delete(additionalProperties, "forumThreadName")
+		delete(additionalProperties, "forumAppliedTags")
+		delete(additionalProperties, "threadFromMessage")
+		delete(additionalProperties, "tts")
+		delete(additionalProperties, "webhookUsername")
+		delete(additionalProperties, "webhookAvatarUrl")
+		o.AdditionalProperties = additionalProperties
+	}
 
 	return err
 }
