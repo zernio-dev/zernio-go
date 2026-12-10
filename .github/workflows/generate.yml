@@ -26,7 +26,9 @@ jobs:
           # Explicit ref: for repository_dispatch, the default github.sha is
           # resolved at dispatch time, so a run queued behind another run
           # checks out a tip that misses the earlier push and then conflicts.
-          ref: main
+          # A workflow_dispatch on a branch is a smoke test of that branch, so
+          # it checks out the branch (it never commits, see below).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
