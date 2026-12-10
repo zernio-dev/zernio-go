@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261209.225327
+API version: 1.20261210.11541
 Contact: support@zernio.com
 */
 
@@ -1384,9 +1384,17 @@ On an accepted reconnect the scope is rebuilt from the new grant:
 
 #### Page selection
 
-Pass `pageId` to select a granted Page for creatives and lead forms. API integrations otherwise reuse the previous Page or the sole granted Page.
+Pass `pageId` to select a granted Page for creatives and lead forms. Without it, API integrations reuse the previous Page on a reconnect, or bind the first granted Page on a new connection, even when several Pages were granted.
 
-Multiple Pages without a selection return 400 with available Page IDs for API integrations; restart with pageId. Dashboard session logins use the sole current grant automatically, or open the existing Facebook Page picker for several grants, including reconnects. Selection completes the Meta Ads connection.
+Every granted Page is listed in metadata.availablePages; change the bound Page with PUT /v1/accounts/{accountId}/facebook-page.
+
+Only a Page outside the grant fails (a pageId you passed, or the previous Page on a reconnect without pageId), with `error_reason=page_not_granted` and the granted Page IDs in `error_message`.
+
+Dashboard session logins use the sole current grant automatically, or open the existing Facebook Page picker for several grants, including reconnects. Selection completes the Meta Ads connection.
+
+Meta requires a business portfolio for business login. A grant with no ad accounts (or without the requested ones) fails with `ad_accounts_not_granted`; create a portfolio (https://www.facebook.com/business/help/1710077379203657) and connect again.
+
+Do not send `force` with loginMode=business: it is ignored, since every business login runs the reconnect checks.
 
 #### Result redirects
 
@@ -1397,7 +1405,7 @@ Every failure after Meta's dialog redirects to redirect_url (or the dashboard) w
 - `invalid_field_value`, with `error_reason`:
   - `no_pages_granted`: no Page ticked
   - `page_not_granted`: pageId not in the grant
-  - `ad_accounts_not_granted`
+  - `ad_accounts_not_granted`: no ad account granted, or not the requested ones (often no business portfolio)
   - `reconnect_mismatch`: the grant shares no ad account with the existing connection
 
 - `reconnect_required`, `ads_addon_required`, `payment_required` and the profile gates of GET /v1/connect/{platform}
@@ -1409,7 +1417,7 @@ Only a state that cannot be decrypted at all still answers 400 JSON, since it na
 
 #### Tokens
 
-Business login reports metadata.tokenType=system-user in GET /v1/accounts. An absent Meta expires_in leaves tokenExpiresAt absent; no personal-token re-exchange occurs.
+Business login reports metadata.tokenType=system-user in GET /v1/accounts. Meta sends no expiry, so tokenExpiresAt is absent, and the token is never refreshed. Meta can still revoke it (code 190, subcode 460, 464 or 465, rarely): listen for account.disconnected.
 
 Subsequent classic requests can change the ad-account scope using the business token. force=true (or disconnecting the business connection first) switches the profile to the standard Facebook login; the ads account is then held by the user token.
 
