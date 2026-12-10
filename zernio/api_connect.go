@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261210.13831
+API version: 1.20261210.21025
 Contact: support@zernio.com
 */
 
@@ -1087,7 +1087,7 @@ The account then receives the conversion events you forward to it (`POST /v1/eve
 - `PageView`, `Search`, `AddToCart` and `Purchase` map to AdRoll's events; AdRoll's own event names pass through.
 - AdRoll has no dedup: send each event once, from the server or the AdRoll Pixel.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectAdRollAdsCredentialsRequest
@@ -1439,7 +1439,7 @@ When no such parent exists, or the scopes are missing, the endpoint returns an a
 Errors:
 
 - 400 RECONNECT_REQUIRED: a parent exists but carries no token usable for ad accounts
-- 403 ADS_ADDON_REQUIRED: no ads add-on (independently of the branch)
+- 403 ADS_ADDON_REQUIRED: no ads access (independently of the branch)
 - 402 PAYMENT_REQUIRED: the billing gate is closed (independently of the branch)
 
 #### Meta Ads needs a Facebook Page
@@ -1778,7 +1778,7 @@ Add the optional Report Key to sync AppLovin spend. Every few hours Zernio reads
 
 Connecting again without a key keeps the one already saved.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectAppLovinAdsCredentialsRequest
@@ -1926,7 +1926,7 @@ Connect Attentive with the API key of a custom app (Integrations, Custom apps) t
 
 Zernio reads the key's company from Attentive once to check it, then sends the events you forward to it to Attentive. Connecting the same company again replaces its key.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectAttentiveCredentialsRequest
@@ -2074,7 +2074,7 @@ Connect Awin with your advertiser id and an API key (Settings, User settings, AP
 
 Zernio checks the key with one test order (`isTest`, not tracked by Awin) before saving it. Events sent with `testCode` reach Awin the same way.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectAwinCredentialsRequest
@@ -2519,7 +2519,7 @@ The account then receives the conversion events you forward to it (`POST /v1/eve
 
 Criteo does not dedupe a server event against the same event from the browser OneTag, so send each event one way only. Your Criteo representative may need to turn on server-to-server events for the partner.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectCriteoAdsCredentialsRequest
@@ -2687,7 +2687,7 @@ Every request is a JSON batch of up to 100 events:
 
 One connection per URL in a profile: connecting the same URL again replaces its headers and keeps its signing secret, which the response returns again.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectCustomEndpointCredentialsRequest
@@ -2976,7 +2976,7 @@ Connect impact.com with an access token (Settings, API) that can read Campaigns 
 
 Zernio lists the account's programs once to check the token, then sends the conversions you forward to it to `<programId>:<eventTypeId>`. Another event type of the same account is another forwarding rule with that `destinationId`.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectImpactCredentialsRequest
@@ -3124,7 +3124,7 @@ Connect Klaviyo with a private API key (Settings, API keys) that has the Events 
 
 Zernio reads the key's account once to check it, then sends the events you forward to it (`POST /v1/events`, forwarding rules) to Klaviyo's Events API. Connecting the same account again replaces its key.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectKlaviyoCredentialsRequest
@@ -3450,7 +3450,7 @@ Zernio reads the key's account once to check it. Connecting the same account aga
 
 Each event you forward to one of its audiences (`POST /v1/events`, forwarding rules) adds the email as a transactional contact when it is new (an existing member keeps its status), tags it with the event name and records the event on it.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectMailchimpCredentialsRequest
@@ -3606,7 +3606,7 @@ The pixel then receives the conversion events you forward to it (`POST /v1/event
 - `eventId` is sent as Nextdoor's `event_id` and the pixel ID as its `data_source_id`, so the same event from the Nextdoor pixel and from Zernio counts once.
 - `Purchase`, `Lead`, `CompleteRegistration` (`sign_up`), `AddToCart`, `InitiateCheckout`, `PageView`, `Search`, `ViewContent`, `AddToWishlist` and `Subscribe` map to Nextdoor's names; `custom_conversion_1` to `custom_conversion_10` pass through.
 
-Requires the Ads add-on.
+Needs ads access: included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectNextdoorAdsCredentialsRequest
@@ -3918,7 +3918,7 @@ The account then receives the conversion events you forward to it (`POST /v1/eve
 
 Outbrain counts an event only when its name equals the name of an Event-Based Conversion in Amplify, case included. Rename events in the forwarding rule when they differ.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectOutbrainAdsCredentialsRequest
@@ -4230,7 +4230,7 @@ The account then receives the conversion events you forward to it (`POST /v1/eve
 - `eventId` is sent as Quora's `event_id`, so the same event from the Quora pixel and from Zernio counts once.
 - `Lead` maps to `GenerateLead`; `Purchase`, `CompleteRegistration`, `ViewContent`, `Search`, `AddToCart`, `AddToWishlist`, `InitiateCheckout` and `AddPaymentInfo` keep their names; `Generic` and `AppInstall` pass through.
 
-Requires the Ads add-on.
+Needs ads access: included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectQuoraAdsCredentialsRequest
@@ -4703,7 +4703,7 @@ Connect a Snap Pixel with its Pixel ID and a Conversions API token generated in 
 
 Zernio checks the token against the pixel on Snap's validate endpoint before saving it. The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules). Connecting the same pixel again replaces its token.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectSnapchatAdsCredentialsRequest
@@ -4858,7 +4858,7 @@ The account then receives the conversion events you forward to it (`POST /v1/eve
 - `eventId` is sent as Spotify's `event_id`, so the same event from the Spotify Pixel and from Zernio counts once.
 - `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`, `Lead` and `CompleteRegistration` map to Spotify's events; `CUSTOM_EVENT_1` to `CUSTOM_EVENT_5` pass through.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectSpotifyAdsCredentialsRequest
@@ -5024,7 +5024,7 @@ The first read covers the last 90 days. Later reads, every 6 hours, re-read the 
 
 Taboola counts an event only when its name equals the Event Name of a conversion rule in Realize. Rename events in the forwarding rule when they differ.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectTaboolaAdsCredentialsRequest
@@ -5183,7 +5183,7 @@ Connect a Trade Desk advertiser and the tracking tag your conversions count agai
 
 The Trade Desk does not check either id when it receives events, so a wrong id loses conversions silently: check the tag's conversions in The Trade Desk after the first sends. Connecting the same tag again replaces its advertiser.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectTradeDeskAdsCredentialsRequest
@@ -5343,7 +5343,7 @@ Connects a Trade Desk partner with an API token. The Trade Desk has no OAuth: yo
 
 Zernio lists the partner's advertisers with the token before saving anything. Each advertiser becomes an ad account of the connection (`GET /v1/ads/accounts`), and `adAccountIds` keeps only some of them. The token is stored encrypted and never returned.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIConnectTradeDeskAdsPartnerRequest

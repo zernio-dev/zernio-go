@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261210.13831
+API version: 1.20261210.21025
 Contact: support@zernio.com
 */
 
@@ -8034,7 +8034,7 @@ Lists the comments on an ad's post, including dark posts that never ran organica
 
 Useful for moderating or analyzing engagement on dark posts (ad creatives that never went live organically). The regular GET /v1/inbox/comments/{postId} endpoint cannot serve these because dark posts are not in Zernio's post database.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on. Response shape matches GET /v1/inbox/comments/{postId}.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing. Response shape matches GET /v1/inbox/comments/{postId}.
 
 ### Ad identifiers
 
@@ -10198,7 +10198,7 @@ When `ready` is false, `steps` and `settingsUrl` say how to add it: only an admi
 - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio. Your own ad accounts are authorized in your app as usual.
 - 503 `temporarily_unavailable`: Meta did not answer. Try again in a minute.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIGetManagedAppAuthorizationRequest
@@ -11464,7 +11464,7 @@ KeepManagedAdAccount Keep an unused ad account by Zernio
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.
@@ -16842,7 +16842,7 @@ Works on an account that is running or paused for its budget (`canPause`); an ac
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.
@@ -19768,7 +19768,7 @@ Ends your pause of an ad account by Zernio (`canResume`): the campaigns that wer
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.
@@ -20844,7 +20844,7 @@ StopManagedAdAccountSpend Stop all ad spend on an ad account by Zernio
 
 Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ads account id of the ad account by Zernio.

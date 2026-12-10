@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261210.13831
+API version: 1.20261210.21025
 Contact: support@zernio.com
 */
 
@@ -429,7 +429,7 @@ Retracts, restates the value of, or enhances conversions you already sent to Goo
 
 It adjusts conversions previously uploaded via `POST /v1/ads/conversions`: retract them, restate their value, or enhance them with first-party data.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 ### Google Ads, Impact and Microsoft Ads only
 
@@ -1637,7 +1637,7 @@ The category defaults to `DEFAULT`. A name already used by another action return
 Clears the cached list that `GET` on this resource would otherwise keep serving.
 Google-only; other platforms return `501`.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPICreateConversionActionRequest
@@ -2415,7 +2415,7 @@ conversion events count only on this dataset: send them with `POST /v1/ads/conve
 `accountId`, this `datasetId` as `destinationId`, `actionSource` `business_messaging` and `messaging.channel`
 `messenger`.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 The Page must be connected, or reconnected, so it grants the `page_events` permission. Without it the endpoint
 returns 422 asking the user to reconnect the Page.
@@ -4772,7 +4772,7 @@ The most frequent sequences of touches people made before a conversion (sale, le
 
 Only conversions with more than one touch have a path. Without `profileId` it covers every profile you can access.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetConversionPathsRequest
@@ -4975,7 +4975,7 @@ Reads Meta Event Match Quality (EMQ) and pixel↔CAPI event coverage for a
 pixel/dataset, live from Meta's Dataset Quality API. Web events only (a
 Meta limitation). Other platforms return 405, except Pinterest.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 Pinterest (`pinterestads`): `destinationId` is the numeric ad account id. Rows come from
 Pinterest's Event Quality Score for Conversions API web events over the last 14 days,
@@ -5185,7 +5185,7 @@ GetEvent Get one stored event and its deliveries
 
 Returns one stored event of a profile (the latest copy of it) and, for each destination it was forwarded to, the newest send: `sent`, `retrying` (failed for now and queued again), `failed` (final) or `dropped` (left out on purpose, `errorCode` says why).
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param eventId The `eventId` the event was sent with.
@@ -5377,7 +5377,7 @@ For each forwarding rule of a profile: what its destination received over a peri
 
 Without `profileId` it covers every profile you can access.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetEventsAccuracyRequest
@@ -5564,7 +5564,7 @@ each forwarding rule's destination, each event source and, when the profile has 
 
 Without `profileId` it covers every profile you can access, summed across them.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetEventsOverviewRequest
@@ -5771,7 +5771,7 @@ The tracking figures of a period, day by day (UTC): events stored per event name
 
 An event sent to a destination counts once, on the day of its first send, by its latest outcome. Without `profileId` it covers every profile you can access. `eventName`, `sources` and `platform` narrow every figure.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetEventsOverviewDailyRequest
@@ -5978,7 +5978,7 @@ Buyers grouped by the month of their first purchase and the platform that first 
 
 A buyer is a hashed email, else external id, else phone. The first channel is the first touch's platform, else the first purchase's own campaign, else `none`. Values stay in each purchase's currency, one row per currency.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetLtvCohortsRequest
@@ -6188,7 +6188,7 @@ Every answer comes back by default. With `limit`, the most given answers up to `
 
 Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIGetSurveyAnswersRequest
@@ -8009,7 +8009,7 @@ default. Each action's `tagSnippets` (global site tag + event snippet) is
 included when Google has them for that action's type, e.g. `WEBPAGE`.
 Google-only; other platforms return `501`.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 `adAccountId` (alias `customerId`) is optional: when omitted, it is resolved from the connection's
 accessible Google Ads customers, and the call fails with `400` when more than
@@ -8989,7 +8989,7 @@ It includes custom names, such as a site's own events, so you can filter `GET /v
 
 Without `profileId` it covers every profile you can access. Retracted events are left out.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConversionsAPIListEventNamesRequest
@@ -12123,7 +12123,7 @@ Sends conversion events, such as purchases or leads, from your server to one ad 
 
 Relays one or more events to the target ad platform's native Conversions API. The platform is inferred from the provided `accountId`.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 ### Supported platforms
 
@@ -12525,7 +12525,7 @@ SendEvents Send events to every destination
 
 The recommended way to send conversions. Sends conversion events once and forwards them to every destination saved for the profile, ad platforms, CRMs and email, affiliate or custom endpoints alike (see `POST /v1/events/forwarding-rules`), or to the `destinations` given in the request.
 
-Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
 ### Forwarding
 
