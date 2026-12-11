@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261211.60428
+API version: 1.20261211.105017
 Contact: support@zernio.com
 */
 
@@ -1676,7 +1676,7 @@ func (r MetricsAPIGetInsightMetricsRequest) Include(include string) MetricsAPIGe
 	return r
 }
 
-// First day, inclusive (YYYY-MM-DD, UTC). Defaults to 30 days before toDate. The window is at most 541 days.
+// First day, inclusive (YYYY-MM-DD, UTC). Defaults to 30 days before toDate. The window is at most 551 days.
 func (r MetricsAPIGetInsightMetricsRequest) FromDate(fromDate string) MetricsAPIGetInsightMetricsRequest {
 	r.fromDate = &fromDate
 	return r
@@ -1711,7 +1711,7 @@ Google Search Console answers clicks, impressions, ctr (0 to 1) and position (1 
 - Pages with `limit` (up to 25,000, 1,000 by default) and `cursor`.
 - `include=retentionCurve` with a YouTube `platformPostId`: the audience retention curve.
 
-Without `fromDate` and `toDate` it reads the last 30 days; the window is at most 541 days. `GET /v1/metrics/catalog?entity=insights&platform=...` lists each platform's metrics. Metrics the platform cannot answer for this account are listed in `meta.unavailableMetrics` instead of failing the request.
+Without `fromDate` and `toDate` it reads the last 30 days; the window is at most 551 days. `GET /v1/metrics/catalog?entity=insights&platform=...` lists each platform's metrics. Metrics the platform cannot answer for this account are listed in `meta.unavailableMetrics` instead of failing the request.
 
 Each request calls the platform: read each account every few minutes at most. These reads share the `account-insights` cap and the 120 reads per hour of one account.
 
