@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261211.161804
+API version: 1.20261211.171628
 Contact: support@zernio.com
 */
 
@@ -2421,7 +2421,7 @@ It is a trigger: no metrics and no cursor. On receipt, call `GET /v1/analytics/d
 
 ### When it fires
 
-Per account, per successful sync cycle, roughly hourly. It does not fire for a failed or skipped cycle, an inactive or disconnected account, or a platform without analytics sync.
+Per account, per successful sync cycle, about every 90 minutes. It does not fire for a failed or skipped cycle, an inactive or disconnected account, or a platform without analytics sync.
 
 ### Empty page
 
@@ -14128,7 +14128,7 @@ A post authored natively on the platform, outside Zernio, was detected for the f
 
 ### When it fires
 
-Detected by a background sync roughly hourly, not in real time. Example: a Google Business Profile post created in the Google interface.
+Detected by a background sync that runs about every 90 minutes per account, not in real time. Example: a Google Business Profile post created in the Google interface.
 
 ### Payload notes
 
@@ -14780,7 +14780,7 @@ A published platform target was deleted on the platform.
 
 ### When it fires
 
-Detected by a background sync roughly hourly, once per platform target. Platforms push no deletion notice, so it can trail the rollup by days.
+Detected by a background sync that runs about every 90 minutes per account, once per platform target. Platforms push no deletion notice, so it can trail the rollup by days.
 
 ### Payload notes
 
