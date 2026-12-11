@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261211.184003
+API version: 1.20261211.234059
 Contact: support@zernio.com
 */
 
@@ -21,13 +21,15 @@ var _ MappedNullable = &UpdateCommentAutomation200ResponseAutomation{}
 
 // UpdateCommentAutomation200ResponseAutomation struct for UpdateCommentAutomation200ResponseAutomation
 type UpdateCommentAutomation200ResponseAutomation struct {
-	Id             *string  `json:"id,omitempty"`
-	Name           *string  `json:"name,omitempty"`
-	Platform       *string  `json:"platform,omitempty"`
-	Trigger        *string  `json:"trigger,omitempty"`
-	AccountId      *string  `json:"accountId,omitempty"`
-	PlatformPostId *string  `json:"platformPostId,omitempty"`
-	Keywords       []string `json:"keywords,omitempty"`
+	Id             *string `json:"id,omitempty"`
+	Name           *string `json:"name,omitempty"`
+	Platform       *string `json:"platform,omitempty"`
+	Trigger        *string `json:"trigger,omitempty"`
+	AccountId      *string `json:"accountId,omitempty"`
+	PlatformPostId *string `json:"platformPostId,omitempty"`
+	// ad: platformPostId is the Meta ad id the automation answers every post of.
+	TargetType *string  `json:"targetType,omitempty"`
+	Keywords   []string `json:"keywords,omitempty"`
 	// How a keyword is compared with the comment. 'contains' (default) matches anywhere, even inside another word (keyword 'app' fires on 'happy'). 'word' matches the keyword only as a standalone word. 'exact' requires the whole comment to be exactly the keyword.
 	MatchMode *string `json:"matchMode,omitempty"`
 	// Comments containing one of these never trigger the automation, even when a trigger keyword also matches. Compared using the same matchMode.
@@ -273,6 +275,38 @@ func (o *UpdateCommentAutomation200ResponseAutomation) HasPlatformPostId() bool 
 // SetPlatformPostId gets a reference to the given string and assigns it to the PlatformPostId field.
 func (o *UpdateCommentAutomation200ResponseAutomation) SetPlatformPostId(v string) {
 	o.PlatformPostId = &v
+}
+
+// GetTargetType returns the TargetType field value if set, zero value otherwise.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetTargetType() string {
+	if o == nil || IsNil(o.TargetType) {
+		var ret string
+		return ret
+	}
+	return *o.TargetType
+}
+
+// GetTargetTypeOk returns a tuple with the TargetType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) GetTargetTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.TargetType) {
+		return nil, false
+	}
+	return o.TargetType, true
+}
+
+// HasTargetType returns a boolean if a field has been set.
+func (o *UpdateCommentAutomation200ResponseAutomation) HasTargetType() bool {
+	if o != nil && !IsNil(o.TargetType) {
+		return true
+	}
+
+	return false
+}
+
+// SetTargetType gets a reference to the given string and assigns it to the TargetType field.
+func (o *UpdateCommentAutomation200ResponseAutomation) SetTargetType(v string) {
+	o.TargetType = &v
 }
 
 // GetKeywords returns the Keywords field value if set, zero value otherwise.
@@ -1093,6 +1127,9 @@ func (o UpdateCommentAutomation200ResponseAutomation) ToMap() (map[string]interf
 	if !IsNil(o.PlatformPostId) {
 		toSerialize["platformPostId"] = o.PlatformPostId
 	}
+	if !IsNil(o.TargetType) {
+		toSerialize["targetType"] = o.TargetType
+	}
 	if !IsNil(o.Keywords) {
 		toSerialize["keywords"] = o.Keywords
 	}
@@ -1193,6 +1230,7 @@ func (o *UpdateCommentAutomation200ResponseAutomation) UnmarshalJSON(data []byte
 		delete(additionalProperties, "trigger")
 		delete(additionalProperties, "accountId")
 		delete(additionalProperties, "platformPostId")
+		delete(additionalProperties, "targetType")
 		delete(additionalProperties, "keywords")
 		delete(additionalProperties, "matchMode")
 		delete(additionalProperties, "excludeKeywords")
