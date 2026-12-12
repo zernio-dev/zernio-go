@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261212.10919
+API version: 1.20261212.63233
 Contact: support@zernio.com
 */
 
@@ -22,6 +22,10 @@ var _ MappedNullable = &EnableVoiceOnNumberRequest{}
 type EnableVoiceOnNumberRequest struct {
 	// tel:+E164, sip:..., or wss://... destination for inbound calls. Empty string clears the forward (outbound-only); omitted preserves the current one.
 	ForwardTo *string `json:"forwardTo,omitempty"`
+	// Optional SIP digest auth username for a sip: forward destination. Send null or an empty string to clear; omit to preserve the stored value.
+	SipAuthUsername NullableString `json:"sipAuthUsername,omitempty"`
+	// Optional SIP digest auth password for a sip: forward destination. Stored encrypted and never returned by any endpoint. Send null or an empty string to clear; omit to preserve the stored value.
+	SipAuthPassword NullableString `json:"sipAuthPassword,omitempty"`
 	// Ring the browsers registered via POST /v1/voice/calls/web/inbound first: the number's own (registered with its phoneNumberId) and the owner's open Zernio dashboard tabs. Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR.
 	RingInBrowser         *bool   `json:"ringInBrowser,omitempty"`
 	RecordingEnabled      *bool   `json:"recordingEnabled,omitempty"`
@@ -96,6 +100,92 @@ func (o *EnableVoiceOnNumberRequest) HasForwardTo() bool {
 // SetForwardTo gets a reference to the given string and assigns it to the ForwardTo field.
 func (o *EnableVoiceOnNumberRequest) SetForwardTo(v string) {
 	o.ForwardTo = &v
+}
+
+// GetSipAuthUsername returns the SipAuthUsername field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *EnableVoiceOnNumberRequest) GetSipAuthUsername() string {
+	if o == nil || IsNil(o.SipAuthUsername.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SipAuthUsername.Get()
+}
+
+// GetSipAuthUsernameOk returns a tuple with the SipAuthUsername field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *EnableVoiceOnNumberRequest) GetSipAuthUsernameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SipAuthUsername.Get(), o.SipAuthUsername.IsSet()
+}
+
+// HasSipAuthUsername returns a boolean if a field has been set.
+func (o *EnableVoiceOnNumberRequest) HasSipAuthUsername() bool {
+	if o != nil && o.SipAuthUsername.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSipAuthUsername gets a reference to the given NullableString and assigns it to the SipAuthUsername field.
+func (o *EnableVoiceOnNumberRequest) SetSipAuthUsername(v string) {
+	o.SipAuthUsername.Set(&v)
+}
+
+// SetSipAuthUsernameNil sets the value for SipAuthUsername to be an explicit nil
+func (o *EnableVoiceOnNumberRequest) SetSipAuthUsernameNil() {
+	o.SipAuthUsername.Set(nil)
+}
+
+// UnsetSipAuthUsername ensures that no value is present for SipAuthUsername, not even an explicit nil
+func (o *EnableVoiceOnNumberRequest) UnsetSipAuthUsername() {
+	o.SipAuthUsername.Unset()
+}
+
+// GetSipAuthPassword returns the SipAuthPassword field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *EnableVoiceOnNumberRequest) GetSipAuthPassword() string {
+	if o == nil || IsNil(o.SipAuthPassword.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SipAuthPassword.Get()
+}
+
+// GetSipAuthPasswordOk returns a tuple with the SipAuthPassword field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *EnableVoiceOnNumberRequest) GetSipAuthPasswordOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SipAuthPassword.Get(), o.SipAuthPassword.IsSet()
+}
+
+// HasSipAuthPassword returns a boolean if a field has been set.
+func (o *EnableVoiceOnNumberRequest) HasSipAuthPassword() bool {
+	if o != nil && o.SipAuthPassword.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSipAuthPassword gets a reference to the given NullableString and assigns it to the SipAuthPassword field.
+func (o *EnableVoiceOnNumberRequest) SetSipAuthPassword(v string) {
+	o.SipAuthPassword.Set(&v)
+}
+
+// SetSipAuthPasswordNil sets the value for SipAuthPassword to be an explicit nil
+func (o *EnableVoiceOnNumberRequest) SetSipAuthPasswordNil() {
+	o.SipAuthPassword.Set(nil)
+}
+
+// UnsetSipAuthPassword ensures that no value is present for SipAuthPassword, not even an explicit nil
+func (o *EnableVoiceOnNumberRequest) UnsetSipAuthPassword() {
+	o.SipAuthPassword.Unset()
 }
 
 // GetRingInBrowser returns the RingInBrowser field value if set, zero value otherwise.
@@ -559,6 +649,12 @@ func (o EnableVoiceOnNumberRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ForwardTo) {
 		toSerialize["forwardTo"] = o.ForwardTo
 	}
+	if o.SipAuthUsername.IsSet() {
+		toSerialize["sipAuthUsername"] = o.SipAuthUsername.Get()
+	}
+	if o.SipAuthPassword.IsSet() {
+		toSerialize["sipAuthPassword"] = o.SipAuthPassword.Get()
+	}
 	if !IsNil(o.RingInBrowser) {
 		toSerialize["ringInBrowser"] = o.RingInBrowser
 	}
@@ -624,6 +720,8 @@ func (o *EnableVoiceOnNumberRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "forwardTo")
+		delete(additionalProperties, "sipAuthUsername")
+		delete(additionalProperties, "sipAuthPassword")
 		delete(additionalProperties, "ringInBrowser")
 		delete(additionalProperties, "recordingEnabled")
 		delete(additionalProperties, "transcriptionEnabled")

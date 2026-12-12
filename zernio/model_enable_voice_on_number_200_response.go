@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261212.10919
+API version: 1.20261212.63233
 Contact: support@zernio.com
 */
 
@@ -20,24 +20,28 @@ var _ MappedNullable = &EnableVoiceOnNumber200Response{}
 
 // EnableVoiceOnNumber200Response struct for EnableVoiceOnNumber200Response
 type EnableVoiceOnNumber200Response struct {
-	Enabled               *bool                                              `json:"enabled,omitempty"`
-	PhoneNumber           *string                                            `json:"phoneNumber,omitempty"`
-	PstnForwardTo         NullableString                                     `json:"pstnForwardTo,omitempty"`
-	RingInBrowser         *bool                                              `json:"ringInBrowser,omitempty"`
-	RecordingEnabled      *bool                                              `json:"recordingEnabled,omitempty"`
-	TranscriptionEnabled  *bool                                              `json:"transcriptionEnabled,omitempty"`
-	TranscriptionLanguage *string                                            `json:"transcriptionLanguage,omitempty"`
-	VoicemailEnabled      *bool                                              `json:"voicemailEnabled,omitempty"`
-	VoicemailGreeting     NullableString                                     `json:"voicemailGreeting,omitempty"`
-	BusinessHoursEnabled  *bool                                              `json:"businessHoursEnabled,omitempty"`
-	BusinessHoursTimezone NullableString                                     `json:"businessHoursTimezone,omitempty"`
-	BusinessHours         []EnableVoiceOnNumber200ResponseBusinessHoursInner `json:"businessHours,omitempty"`
-	BlockedCallers        []string                                           `json:"blockedCallers,omitempty"`
-	ForwardCallerId       *string                                            `json:"forwardCallerId,omitempty"`
-	IvrEnabled            *bool                                              `json:"ivrEnabled,omitempty"`
-	IvrPrompt             NullableString                                     `json:"ivrPrompt,omitempty"`
-	IvrOptions            []EnableVoiceOnNumber200ResponseIvrOptionsInner    `json:"ivrOptions,omitempty"`
-	AdditionalProperties  map[string]interface{}
+	Enabled       *bool          `json:"enabled,omitempty"`
+	PhoneNumber   *string        `json:"phoneNumber,omitempty"`
+	PstnForwardTo NullableString `json:"pstnForwardTo,omitempty"`
+	// SIP digest auth username for a sip: forward destination, or null if not set.
+	SipAuthUsername NullableString `json:"sipAuthUsername,omitempty"`
+	// True when a SIP digest password is stored. The password itself is never returned.
+	SipAuthPasswordConfigured *bool                                              `json:"sipAuthPasswordConfigured,omitempty"`
+	RingInBrowser             *bool                                              `json:"ringInBrowser,omitempty"`
+	RecordingEnabled          *bool                                              `json:"recordingEnabled,omitempty"`
+	TranscriptionEnabled      *bool                                              `json:"transcriptionEnabled,omitempty"`
+	TranscriptionLanguage     *string                                            `json:"transcriptionLanguage,omitempty"`
+	VoicemailEnabled          *bool                                              `json:"voicemailEnabled,omitempty"`
+	VoicemailGreeting         NullableString                                     `json:"voicemailGreeting,omitempty"`
+	BusinessHoursEnabled      *bool                                              `json:"businessHoursEnabled,omitempty"`
+	BusinessHoursTimezone     NullableString                                     `json:"businessHoursTimezone,omitempty"`
+	BusinessHours             []EnableVoiceOnNumber200ResponseBusinessHoursInner `json:"businessHours,omitempty"`
+	BlockedCallers            []string                                           `json:"blockedCallers,omitempty"`
+	ForwardCallerId           *string                                            `json:"forwardCallerId,omitempty"`
+	IvrEnabled                *bool                                              `json:"ivrEnabled,omitempty"`
+	IvrPrompt                 NullableString                                     `json:"ivrPrompt,omitempty"`
+	IvrOptions                []EnableVoiceOnNumber200ResponseIvrOptionsInner    `json:"ivrOptions,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
 
 type _EnableVoiceOnNumber200Response EnableVoiceOnNumber200Response
@@ -164,6 +168,81 @@ func (o *EnableVoiceOnNumber200Response) SetPstnForwardToNil() {
 // UnsetPstnForwardTo ensures that no value is present for PstnForwardTo, not even an explicit nil
 func (o *EnableVoiceOnNumber200Response) UnsetPstnForwardTo() {
 	o.PstnForwardTo.Unset()
+}
+
+// GetSipAuthUsername returns the SipAuthUsername field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *EnableVoiceOnNumber200Response) GetSipAuthUsername() string {
+	if o == nil || IsNil(o.SipAuthUsername.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SipAuthUsername.Get()
+}
+
+// GetSipAuthUsernameOk returns a tuple with the SipAuthUsername field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *EnableVoiceOnNumber200Response) GetSipAuthUsernameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SipAuthUsername.Get(), o.SipAuthUsername.IsSet()
+}
+
+// HasSipAuthUsername returns a boolean if a field has been set.
+func (o *EnableVoiceOnNumber200Response) HasSipAuthUsername() bool {
+	if o != nil && o.SipAuthUsername.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSipAuthUsername gets a reference to the given NullableString and assigns it to the SipAuthUsername field.
+func (o *EnableVoiceOnNumber200Response) SetSipAuthUsername(v string) {
+	o.SipAuthUsername.Set(&v)
+}
+
+// SetSipAuthUsernameNil sets the value for SipAuthUsername to be an explicit nil
+func (o *EnableVoiceOnNumber200Response) SetSipAuthUsernameNil() {
+	o.SipAuthUsername.Set(nil)
+}
+
+// UnsetSipAuthUsername ensures that no value is present for SipAuthUsername, not even an explicit nil
+func (o *EnableVoiceOnNumber200Response) UnsetSipAuthUsername() {
+	o.SipAuthUsername.Unset()
+}
+
+// GetSipAuthPasswordConfigured returns the SipAuthPasswordConfigured field value if set, zero value otherwise.
+func (o *EnableVoiceOnNumber200Response) GetSipAuthPasswordConfigured() bool {
+	if o == nil || IsNil(o.SipAuthPasswordConfigured) {
+		var ret bool
+		return ret
+	}
+	return *o.SipAuthPasswordConfigured
+}
+
+// GetSipAuthPasswordConfiguredOk returns a tuple with the SipAuthPasswordConfigured field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EnableVoiceOnNumber200Response) GetSipAuthPasswordConfiguredOk() (*bool, bool) {
+	if o == nil || IsNil(o.SipAuthPasswordConfigured) {
+		return nil, false
+	}
+	return o.SipAuthPasswordConfigured, true
+}
+
+// HasSipAuthPasswordConfigured returns a boolean if a field has been set.
+func (o *EnableVoiceOnNumber200Response) HasSipAuthPasswordConfigured() bool {
+	if o != nil && !IsNil(o.SipAuthPasswordConfigured) {
+		return true
+	}
+
+	return false
+}
+
+// SetSipAuthPasswordConfigured gets a reference to the given bool and assigns it to the SipAuthPasswordConfigured field.
+func (o *EnableVoiceOnNumber200Response) SetSipAuthPasswordConfigured(v bool) {
+	o.SipAuthPasswordConfigured = &v
 }
 
 // GetRingInBrowser returns the RingInBrowser field value if set, zero value otherwise.
@@ -666,6 +745,12 @@ func (o EnableVoiceOnNumber200Response) ToMap() (map[string]interface{}, error) 
 	if o.PstnForwardTo.IsSet() {
 		toSerialize["pstnForwardTo"] = o.PstnForwardTo.Get()
 	}
+	if o.SipAuthUsername.IsSet() {
+		toSerialize["sipAuthUsername"] = o.SipAuthUsername.Get()
+	}
+	if !IsNil(o.SipAuthPasswordConfigured) {
+		toSerialize["sipAuthPasswordConfigured"] = o.SipAuthPasswordConfigured
+	}
 	if !IsNil(o.RingInBrowser) {
 		toSerialize["ringInBrowser"] = o.RingInBrowser
 	}
@@ -733,6 +818,8 @@ func (o *EnableVoiceOnNumber200Response) UnmarshalJSON(data []byte) (err error) 
 		delete(additionalProperties, "enabled")
 		delete(additionalProperties, "phoneNumber")
 		delete(additionalProperties, "pstnForwardTo")
+		delete(additionalProperties, "sipAuthUsername")
+		delete(additionalProperties, "sipAuthPasswordConfigured")
 		delete(additionalProperties, "ringInBrowser")
 		delete(additionalProperties, "recordingEnabled")
 		delete(additionalProperties, "transcriptionEnabled")
