@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261212.225925
+API version: 1.20261213.930
 Contact: support@zernio.com
 */
 
@@ -26,7 +26,9 @@ type CampaignParticipant struct {
 	CampaignId string                     `json:"campaignId"`
 	Creator    CampaignParticipantCreator `json:"creator"`
 	Status     string                     `json:"status"`
-	JoinedAt   NullableTime               `json:"joinedAt"`
+	// True when the brand pays this creator directly outside Zernio on a treasury campaign.
+	PaidOutside bool         `json:"paidOutside"`
+	JoinedAt    NullableTime `json:"joinedAt"`
 	// Social accounts the creator connected, verified once Zernio confirmed the creator owns them.
 	Accounts             []CampaignParticipantAccountsInner `json:"accounts"`
 	Balances             CampaignParticipantBalances        `json:"balances"`
@@ -42,12 +44,13 @@ type _CampaignParticipant CampaignParticipant
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCampaignParticipant(id string, campaignId string, creator CampaignParticipantCreator, status string, joinedAt NullableTime, accounts []CampaignParticipantAccountsInner, balances CampaignParticipantBalances, flags []CampaignParticipantFlagsInner, submissionCounts CampaignSubmissionCounts, payout CampaignParticipantPayout) *CampaignParticipant {
+func NewCampaignParticipant(id string, campaignId string, creator CampaignParticipantCreator, status string, paidOutside bool, joinedAt NullableTime, accounts []CampaignParticipantAccountsInner, balances CampaignParticipantBalances, flags []CampaignParticipantFlagsInner, submissionCounts CampaignSubmissionCounts, payout CampaignParticipantPayout) *CampaignParticipant {
 	this := CampaignParticipant{}
 	this.Id = id
 	this.CampaignId = campaignId
 	this.Creator = creator
 	this.Status = status
+	this.PaidOutside = paidOutside
 	this.JoinedAt = joinedAt
 	this.Accounts = accounts
 	this.Balances = balances
@@ -159,6 +162,30 @@ func (o *CampaignParticipant) GetStatusOk() (*string, bool) {
 // SetStatus sets field value
 func (o *CampaignParticipant) SetStatus(v string) {
 	o.Status = v
+}
+
+// GetPaidOutside returns the PaidOutside field value
+func (o *CampaignParticipant) GetPaidOutside() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.PaidOutside
+}
+
+// GetPaidOutsideOk returns a tuple with the PaidOutside field value
+// and a boolean to check if the value has been set.
+func (o *CampaignParticipant) GetPaidOutsideOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.PaidOutside, true
+}
+
+// SetPaidOutside sets field value
+func (o *CampaignParticipant) SetPaidOutside(v bool) {
+	o.PaidOutside = v
 }
 
 // GetJoinedAt returns the JoinedAt field value
@@ -321,6 +348,7 @@ func (o CampaignParticipant) ToMap() (map[string]interface{}, error) {
 	toSerialize["campaignId"] = o.CampaignId
 	toSerialize["creator"] = o.Creator
 	toSerialize["status"] = o.Status
+	toSerialize["paidOutside"] = o.PaidOutside
 	toSerialize["joinedAt"] = o.JoinedAt.Get()
 	toSerialize["accounts"] = o.Accounts
 	toSerialize["balances"] = o.Balances
@@ -344,6 +372,7 @@ func (o *CampaignParticipant) UnmarshalJSON(data []byte) (err error) {
 		"campaignId",
 		"creator",
 		"status",
+		"paidOutside",
 		"joinedAt",
 		"accounts",
 		"balances",
@@ -383,6 +412,7 @@ func (o *CampaignParticipant) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "campaignId")
 		delete(additionalProperties, "creator")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "paidOutside")
 		delete(additionalProperties, "joinedAt")
 		delete(additionalProperties, "accounts")
 		delete(additionalProperties, "balances")
