@@ -146,6 +146,8 @@ model_ad_funnel_counts.go
 model_ad_issues.go
 model_ad_issues_issues_info_inner.go
 model_ad_keyword.go
+model_ad_keyword_list_item.go
+model_ad_keyword_list_item_all_of_metrics.go
 model_ad_keyword_metrics.go
 model_ad_keyword_quality.go
 model_ad_lead.go
