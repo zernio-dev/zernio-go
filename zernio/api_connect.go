@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261214.132846
+API version: 1.20261214.140409
 Contact: support@zernio.com
 */
 
@@ -1237,6 +1237,7 @@ type ConnectAPIConnectAdsRequest struct {
 	redirectUrl      *string
 	headless         *bool
 	force            *bool
+	rebind           *bool
 	adAccountId      *string
 	adAccountIds     *[]string
 	welcome          *bool
@@ -1276,7 +1277,7 @@ func (r ConnectAPIConnectAdsRequest) Scopes(scopes string) ConnectAPIConnectAdsR
 	return r
 }
 
-// Business login only. Facebook Page ID to select from the token grants for ad creatives and lead forms.
+// Business login only. Facebook Page ID to select from the token grants for ad creatives and lead forms. A business login must grant at least one Page: a grant without one redirects with error&#x3D;invalid_field_value and error_reason&#x3D;no_pages_granted.
 func (r ConnectAPIConnectAdsRequest) PageId(pageId string) ConnectAPIConnectAdsRequest {
 	r.pageId = &pageId
 	return r
@@ -1303,6 +1304,12 @@ func (r ConnectAPIConnectAdsRequest) Headless(headless bool) ConnectAPIConnectAd
 // Force a fresh OAuth even when an account already exists.  Normally the endpoint returns &#x60;alreadyConnected: true&#x60; whenever a connected account is found, keyed off its active state rather than token liveness. Set &#x60;force&#x3D;true&#x60; to bypass that and always receive an &#x60;authUrl&#x60;. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.  An &#x60;alreadyConnected&#x60; response re-runs ad discovery and webhook subscriptions in the background at most once every 15 minutes per ads account (always when the call changes the ad-account scope), so it is not a sync trigger.  To check the connection&#39;s health, read GET /v1/ads/accounts?accountId&#x3D;&lt;ads account ID&gt;.
 func (r ConnectAPIConnectAdsRequest) Force(force bool) ConnectAPIConnectAdsRequest {
 	r.force = &force
+	return r
+}
+
+// Moves an existing Meta connection to the Facebook user who completes this login, keeping its accountId and history. Only the workspace owner or an admin with access to every profile can rebind, through a dashboard session or a full-scope API key with write access; any other caller gets 403 &#x60;insufficient_permissions&#x60;.  &#x60;accountId&#x60; is required (400 &#x60;missing_required_field&#x60;), and other platforms answer 400 &#x60;invalid_field_value&#x60;.  With &#x60;loginMode&#x3D;business&#x60; (facebook or instagram), &#x60;accountId&#x60; is the Meta Ads connection to move (404 &#x60;account_not_found&#x60; when it is not one on this profile). On the classic login (facebook only), it is the profile&#39;s Facebook account to move (400 &#x60;invalid_field_value&#x60; otherwise).  Nothing changes unless the new login reaches what the connection stores. With business login, that is the connection&#39;s own ad account on a connection per ad account, else its business or one of its known ad accounts, and its Page only when it stores none of those.  Otherwise business login redirects with &#x60;error&#x3D;reconnect_account_mismatch&#x60;. On the classic login the same Page must be picked, else POST /v1/connect/facebook/select-page answers 409 &#x60;reconnect_account_mismatch&#x60;.
+func (r ConnectAPIConnectAdsRequest) Rebind(rebind bool) ConnectAPIConnectAdsRequest {
+	r.rebind = &rebind
 	return r
 }
 
@@ -1408,6 +1415,7 @@ Every failure after Meta's dialog redirects to redirect_url (or the dashboard) w
   - `ad_accounts_not_granted`: no ad account granted, or not the requested ones (often no business portfolio)
   - `reconnect_mismatch`: the grant shares no ad account with the existing connection
 
+- `reconnect_account_mismatch`: a `rebind=true` login does not reach the connection's ad account, business or (when it stores neither) Page
 - `reconnect_required`, `ads_addon_required`, `payment_required` and the profile gates of GET /v1/connect/{platform}
 - `invalid_state` with `error_reason=state_expired`: after the 30-minute window
 - `connection_failed`: Meta refuses the code (e.g. a replayed callback)
@@ -1618,6 +1626,13 @@ func (a *ConnectAPIService) ConnectAdsExecute(r ConnectAPIConnectAdsRequest) (*C
 		var defaultValue bool = false
 		parameterAddToHeaderOrQuery(localVarQueryParams, "force", defaultValue, "form", "")
 		r.force = &defaultValue
+	}
+	if r.rebind != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "rebind", r.rebind, "form", "")
+	} else {
+		var defaultValue bool = false
+		parameterAddToHeaderOrQuery(localVarQueryParams, "rebind", defaultValue, "form", "")
+		r.rebind = &defaultValue
 	}
 	if r.adAccountId != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "adAccountId", r.adAccountId, "form", "")
