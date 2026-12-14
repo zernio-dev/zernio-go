@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261214.120800
+API version: 1.20261214.130658
 Contact: support@zernio.com
 */
 
@@ -53,7 +53,10 @@ type InstagramPlatformData struct {
 	// When false, comments are turned off on the post right after it is published (Meta's comment_enabled on the media object).  - Applies to feed posts, Reels and carousels; ignored for Stories, which have no comments. - Works with both Instagram connection methods. - Best-effort: if the toggle fails after a successful publish, the post still succeeds and stays live with comments on.
 	CommentsEnabled *bool `json:"commentsEnabled,omitempty"`
 	// Tags the post with a location: the ID of a Facebook Page that has location data (digits only), sent to Instagram as location_id.  - Applies to feed posts, Reels, and the carousel as a whole. - Stories and individual carousel slides are unsupported (a Story with locationId is rejected with a 400). - A Page without location data, or that does not exist, fails the post with a user error at publish time.
-	LocationId           *string `json:"locationId,omitempty" validate:"regexp=^[0-9]+$"`
+	LocationId *string                    `json:"locationId,omitempty" validate:"regexp=^[0-9]+$"`
+	Poll       *InstagramPlatformDataPoll `json:"poll,omitempty"`
+	// Output only. Set to true by Zernio when Instagram published the post without the poll it was sent.
+	PollNotAttached      *bool `json:"pollNotAttached,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -672,6 +675,70 @@ func (o *InstagramPlatformData) SetLocationId(v string) {
 	o.LocationId = &v
 }
 
+// GetPoll returns the Poll field value if set, zero value otherwise.
+func (o *InstagramPlatformData) GetPoll() InstagramPlatformDataPoll {
+	if o == nil || IsNil(o.Poll) {
+		var ret InstagramPlatformDataPoll
+		return ret
+	}
+	return *o.Poll
+}
+
+// GetPollOk returns a tuple with the Poll field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InstagramPlatformData) GetPollOk() (*InstagramPlatformDataPoll, bool) {
+	if o == nil || IsNil(o.Poll) {
+		return nil, false
+	}
+	return o.Poll, true
+}
+
+// HasPoll returns a boolean if a field has been set.
+func (o *InstagramPlatformData) HasPoll() bool {
+	if o != nil && !IsNil(o.Poll) {
+		return true
+	}
+
+	return false
+}
+
+// SetPoll gets a reference to the given InstagramPlatformDataPoll and assigns it to the Poll field.
+func (o *InstagramPlatformData) SetPoll(v InstagramPlatformDataPoll) {
+	o.Poll = &v
+}
+
+// GetPollNotAttached returns the PollNotAttached field value if set, zero value otherwise.
+func (o *InstagramPlatformData) GetPollNotAttached() bool {
+	if o == nil || IsNil(o.PollNotAttached) {
+		var ret bool
+		return ret
+	}
+	return *o.PollNotAttached
+}
+
+// GetPollNotAttachedOk returns a tuple with the PollNotAttached field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InstagramPlatformData) GetPollNotAttachedOk() (*bool, bool) {
+	if o == nil || IsNil(o.PollNotAttached) {
+		return nil, false
+	}
+	return o.PollNotAttached, true
+}
+
+// HasPollNotAttached returns a boolean if a field has been set.
+func (o *InstagramPlatformData) HasPollNotAttached() bool {
+	if o != nil && !IsNil(o.PollNotAttached) {
+		return true
+	}
+
+	return false
+}
+
+// SetPollNotAttached gets a reference to the given bool and assigns it to the PollNotAttached field.
+func (o *InstagramPlatformData) SetPollNotAttached(v bool) {
+	o.PollNotAttached = &v
+}
+
 func (o InstagramPlatformData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -736,6 +803,12 @@ func (o InstagramPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LocationId) {
 		toSerialize["locationId"] = o.LocationId
 	}
+	if !IsNil(o.Poll) {
+		toSerialize["poll"] = o.Poll
+	}
+	if !IsNil(o.PollNotAttached) {
+		toSerialize["pollNotAttached"] = o.PollNotAttached
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -776,6 +849,8 @@ func (o *InstagramPlatformData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "brandedContentSponsors")
 		delete(additionalProperties, "commentsEnabled")
 		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "poll")
+		delete(additionalProperties, "pollNotAttached")
 		o.AdditionalProperties = additionalProperties
 	}
 
