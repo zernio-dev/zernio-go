@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.172704
+API version: 1.20261215.174652
 Contact: support@zernio.com
 */
 
@@ -1625,6 +1625,7 @@ func (r PostsAPIListPostsRequest) Source(source string) PostsAPIListPostsRequest
 	return r
 }
 
+// Filter posts to those in one of these statuses. Send one status or a comma-separated list of &#x60;draft&#x60;, &#x60;pending_approval&#x60;, &#x60;scheduled&#x60;, &#x60;publishing&#x60;, &#x60;published&#x60;, &#x60;partial&#x60;, &#x60;failed&#x60; and &#x60;cancelled&#x60;.
 func (r PostsAPIListPostsRequest) Status(status string) PostsAPIListPostsRequest {
 	r.status = &status
 	return r
@@ -1636,7 +1637,7 @@ func (r PostsAPIListPostsRequest) Platform(platform string) PostsAPIListPostsReq
 	return r
 }
 
-// Filter posts to a specific profile (24-char hex ObjectId), including drafts filed under it without platforms. Omit it, or send &#x60;all&#x60; or an empty value, to list posts across every profile.
+// Filter posts to these profiles, drafts filed under them included. Send one profile id (24-char hex ObjectId) or up to 100 comma-separated. A profile you cannot access returns 403. Omit it, or send &#x60;all&#x60; or an empty value, for every profile.
 func (r PostsAPIListPostsRequest) ProfileId(profileId string) PostsAPIListPostsRequest {
 	r.profileId = &profileId
 	return r
