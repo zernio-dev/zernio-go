@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.12451
+API version: 1.20261215.14100
 Contact: support@zernio.com
 */
 
@@ -1916,7 +1916,9 @@ This endpoint is read-only and does NOT mark messages as read or send read recei
 
 ### Staying in sync
 
-Do not poll every conversation on a timer. Subscribe to the `message.received` webhook, and reconcile with `GET /v1/inbox/conversations?updatedSince=...`, which returns only the conversations that changed. Then fetch the newest messages of those conversations here with `sortOrder=desc&limit=N`.
+Do not poll every conversation on a timer. Subscribe to the `message.received` webhook, and reconcile with `GET /v2/conversations?updatedSince=...`, which returns only the conversations that changed. Then fetch the newest messages of those conversations here with `sortOrder=desc&limit=N`.
+
+On `GET /v1/inbox/conversations`, `updatedSince` does not filter the list, and it still answers 400 with `unread=true` or `folder=requests`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param conversationId Opaque conversation identifier, accepted verbatim from the list endpoint or from the conversationId on inbox webhooks. Format not to be assumed.
@@ -2868,7 +2870,7 @@ func (r MessagesAPIListInboxConversationsRequest) Platform(platform string) Mess
 	return r
 }
 
-// ISO 8601 date-time with a timezone (e.g. &#x60;2026-11-19T10:00:00Z&#x60;). Turns the list into a change feed: only conversations written at or after this instant, ordered by &#x60;updatedAt&#x60; ascending. Feed &#x60;sync.nextUpdatedSince&#x60; from the last page back here. See Incremental sync above.
+// ISO 8601 date-time with a timezone (e.g. &#x60;2026-11-19T10:00:00Z&#x60;). Does not filter the list on this operation, and &#x60;sync&#x60; is not returned, but it cannot be combined with &#x60;unread&#x3D;true&#x60; or &#x60;folder&#x3D;requests&#x60; (400). &#x60;GET /v2/conversations&#x60; filters by it. See Staying in sync above.
 func (r MessagesAPIListInboxConversationsRequest) UpdatedSince(updatedSince time.Time) MessagesAPIListInboxConversationsRequest {
 	r.updatedSince = &updatedSince
 	return r
@@ -2950,17 +2952,11 @@ When one of these accounts is connected, Zernio replays the DM history the accou
 - Threads that Meta refuses to serve are skipped.
 - An account whose Instagram "connected tools" message access is turned off is not replayed at all.
 
-### Incremental sync (recommended over polling the full list)
+### Staying in sync
 
-Subscribe to the `message.received` webhook for real-time delivery, and use `updatedSince` to reconcile instead of re-reading every conversation:
+Subscribe to the `message.received` webhook for real-time delivery.
 
-1. Call with `updatedSince` set to the last time you synced. Only conversations written at or after it are returned (a new message, a status change, participant details), oldest change first, each with its `updatedAt`.
-2. While `pagination.hasMore` is true, call again with the same `updatedSince` plus `cursor` set to `pagination.nextCursor`.
-3. On the last page, store `sync.nextUpdatedSince` and pass it as `updatedSince` next time.
-
-`sync.nextUpdatedSince` trails the read by one minute, so a conversation can be returned again on the next call. Upsert by `id` and refresh the latest messages of every returned conversation (`GET /v1/inbox/conversations/{conversationId}/messages?sortOrder=desc&limit=N`). Nothing is missed at page or call boundaries, including conversations written at the same instant.
-
-With `updatedSince`, `sortOrder` is ignored. Conversations are read only from Zernio's store, never live from a platform, and `folder=requests` cannot be combined with it. When `meta.accountsFailed` is above zero, re-run the same window for each failed account with `accountId`.
+On this operation `updatedSince` does not filter the list, and `sync` is not returned. It is still checked: an invalid date, or `updatedSince` with `unread=true` or `folder=requests`, answers 400. To read only the conversations that changed, call `GET /v2/conversations` with `updatedSince`, which answers `sync.nextUpdatedSince` for the next call.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return MessagesAPIListInboxConversationsRequest
