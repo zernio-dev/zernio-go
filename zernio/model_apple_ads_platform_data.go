@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.114450
+API version: 1.20261215.155804
 Contact: support@zernio.com
 */
 
@@ -19,7 +19,7 @@ import (
 // checks if the AppleAdsPlatformData type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AppleAdsPlatformData{}
 
-// AppleAdsPlatformData Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId` names the app of a new campaign and is refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group.
+// AppleAdsPlatformData Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId`, `frenchBusiness` and `invoiceDetail` belong to a new campaign and are refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group.
 type AppleAdsPlatformData struct {
 	// The App Store id of the app: the digits after `id` in its App Store URL. Required for a new campaign.
 	AppId *string `json:"appId,omitempty" validate:"regexp=^[0-9]+$"`
@@ -30,7 +30,10 @@ type AppleAdsPlatformData struct {
 	// The devices the ad group shows on.
 	Devices []string `json:"devices,omitempty"`
 	// Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did).
-	CustomerType         *string `json:"customerType,omitempty"`
+	CustomerType *string `json:"customerType,omitempty"`
+	// The new campaign's Sapin Law answer: `true` when the advertiser is a French business, `false` when not, unanswered when omitted. Apple may limit or pause delivery in France while it is unanswered, and takes it only at creation (change it later in Apple Ads).
+	FrenchBusiness       *bool                  `json:"frenchBusiness,omitempty"`
+	InvoiceDetail        *AppleAdsInvoiceDetail `json:"invoiceDetail,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -206,6 +209,70 @@ func (o *AppleAdsPlatformData) SetCustomerType(v string) {
 	o.CustomerType = &v
 }
 
+// GetFrenchBusiness returns the FrenchBusiness field value if set, zero value otherwise.
+func (o *AppleAdsPlatformData) GetFrenchBusiness() bool {
+	if o == nil || IsNil(o.FrenchBusiness) {
+		var ret bool
+		return ret
+	}
+	return *o.FrenchBusiness
+}
+
+// GetFrenchBusinessOk returns a tuple with the FrenchBusiness field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppleAdsPlatformData) GetFrenchBusinessOk() (*bool, bool) {
+	if o == nil || IsNil(o.FrenchBusiness) {
+		return nil, false
+	}
+	return o.FrenchBusiness, true
+}
+
+// HasFrenchBusiness returns a boolean if a field has been set.
+func (o *AppleAdsPlatformData) HasFrenchBusiness() bool {
+	if o != nil && !IsNil(o.FrenchBusiness) {
+		return true
+	}
+
+	return false
+}
+
+// SetFrenchBusiness gets a reference to the given bool and assigns it to the FrenchBusiness field.
+func (o *AppleAdsPlatformData) SetFrenchBusiness(v bool) {
+	o.FrenchBusiness = &v
+}
+
+// GetInvoiceDetail returns the InvoiceDetail field value if set, zero value otherwise.
+func (o *AppleAdsPlatformData) GetInvoiceDetail() AppleAdsInvoiceDetail {
+	if o == nil || IsNil(o.InvoiceDetail) {
+		var ret AppleAdsInvoiceDetail
+		return ret
+	}
+	return *o.InvoiceDetail
+}
+
+// GetInvoiceDetailOk returns a tuple with the InvoiceDetail field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppleAdsPlatformData) GetInvoiceDetailOk() (*AppleAdsInvoiceDetail, bool) {
+	if o == nil || IsNil(o.InvoiceDetail) {
+		return nil, false
+	}
+	return o.InvoiceDetail, true
+}
+
+// HasInvoiceDetail returns a boolean if a field has been set.
+func (o *AppleAdsPlatformData) HasInvoiceDetail() bool {
+	if o != nil && !IsNil(o.InvoiceDetail) {
+		return true
+	}
+
+	return false
+}
+
+// SetInvoiceDetail gets a reference to the given AppleAdsInvoiceDetail and assigns it to the InvoiceDetail field.
+func (o *AppleAdsPlatformData) SetInvoiceDetail(v AppleAdsInvoiceDetail) {
+	o.InvoiceDetail = &v
+}
+
 func (o AppleAdsPlatformData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -228,6 +295,12 @@ func (o AppleAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CustomerType) {
 		toSerialize["customerType"] = o.CustomerType
+	}
+	if !IsNil(o.FrenchBusiness) {
+		toSerialize["frenchBusiness"] = o.FrenchBusiness
+	}
+	if !IsNil(o.InvoiceDetail) {
+		toSerialize["invoiceDetail"] = o.InvoiceDetail
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -277,6 +350,8 @@ func (o *AppleAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "searchMatch")
 		delete(additionalProperties, "devices")
 		delete(additionalProperties, "customerType")
+		delete(additionalProperties, "frenchBusiness")
+		delete(additionalProperties, "invoiceDetail")
 		o.AdditionalProperties = additionalProperties
 	}
 
