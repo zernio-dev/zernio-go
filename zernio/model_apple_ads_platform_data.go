@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.94018
+API version: 1.20261215.102553
 Contact: support@zernio.com
 */
 
@@ -28,7 +28,9 @@ type AppleAdsPlatformData struct {
 	// Lets Apple match the ad group to searches from the app's metadata. Off when omitted.
 	SearchMatch *bool `json:"searchMatch,omitempty"`
 	// The devices the ad group shows on.
-	Devices              []string `json:"devices,omitempty"`
+	Devices []string `json:"devices,omitempty"`
+	// Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did).
+	CustomerType         *string `json:"customerType,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -172,6 +174,38 @@ func (o *AppleAdsPlatformData) SetDevices(v []string) {
 	o.Devices = v
 }
 
+// GetCustomerType returns the CustomerType field value if set, zero value otherwise.
+func (o *AppleAdsPlatformData) GetCustomerType() string {
+	if o == nil || IsNil(o.CustomerType) {
+		var ret string
+		return ret
+	}
+	return *o.CustomerType
+}
+
+// GetCustomerTypeOk returns a tuple with the CustomerType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppleAdsPlatformData) GetCustomerTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.CustomerType) {
+		return nil, false
+	}
+	return o.CustomerType, true
+}
+
+// HasCustomerType returns a boolean if a field has been set.
+func (o *AppleAdsPlatformData) HasCustomerType() bool {
+	if o != nil && !IsNil(o.CustomerType) {
+		return true
+	}
+
+	return false
+}
+
+// SetCustomerType gets a reference to the given string and assigns it to the CustomerType field.
+func (o *AppleAdsPlatformData) SetCustomerType(v string) {
+	o.CustomerType = &v
+}
+
 func (o AppleAdsPlatformData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -191,6 +225,9 @@ func (o AppleAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Devices) {
 		toSerialize["devices"] = o.Devices
+	}
+	if !IsNil(o.CustomerType) {
+		toSerialize["customerType"] = o.CustomerType
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -239,6 +276,7 @@ func (o *AppleAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "defaultBid")
 		delete(additionalProperties, "searchMatch")
 		delete(additionalProperties, "devices")
+		delete(additionalProperties, "customerType")
 		o.AdditionalProperties = additionalProperties
 	}
 
