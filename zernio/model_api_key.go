@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.174652
+API version: 1.20261215.234515
 Contact: support@zernio.com
 */
 
@@ -32,6 +32,8 @@ type ApiKey struct {
 	Scope *string `json:"scope,omitempty"`
 	// Profiles this key can access (populated with name and color). Only present when scope is 'profiles'.
 	ProfileIds []ApiKeyProfileIdsInner `json:"profileIds,omitempty"`
+	// Additional creation permission for keys limited to selected profiles. Full-access keys do not need this permission.
+	CanCreateProfiles *bool `json:"canCreateProfiles,omitempty"`
 	// Listed keys only. How many of the profiles this key is limited to were deleted: they are left out of profileIds but still limit the key, so a key with scope 'profiles' and an empty profileIds reaches no profile.
 	DeletedProfileCount *int32 `json:"deletedProfileCount,omitempty"`
 	// 'read-write' allows all operations, 'read' restricts to GET requests only
@@ -325,6 +327,38 @@ func (o *ApiKey) SetProfileIds(v []ApiKeyProfileIdsInner) {
 	o.ProfileIds = v
 }
 
+// GetCanCreateProfiles returns the CanCreateProfiles field value if set, zero value otherwise.
+func (o *ApiKey) GetCanCreateProfiles() bool {
+	if o == nil || IsNil(o.CanCreateProfiles) {
+		var ret bool
+		return ret
+	}
+	return *o.CanCreateProfiles
+}
+
+// GetCanCreateProfilesOk returns a tuple with the CanCreateProfiles field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiKey) GetCanCreateProfilesOk() (*bool, bool) {
+	if o == nil || IsNil(o.CanCreateProfiles) {
+		return nil, false
+	}
+	return o.CanCreateProfiles, true
+}
+
+// HasCanCreateProfiles returns a boolean if a field has been set.
+func (o *ApiKey) HasCanCreateProfiles() bool {
+	if o != nil && !IsNil(o.CanCreateProfiles) {
+		return true
+	}
+
+	return false
+}
+
+// SetCanCreateProfiles gets a reference to the given bool and assigns it to the CanCreateProfiles field.
+func (o *ApiKey) SetCanCreateProfiles(v bool) {
+	o.CanCreateProfiles = &v
+}
+
 // GetDeletedProfileCount returns the DeletedProfileCount field value if set, zero value otherwise.
 func (o *ApiKey) GetDeletedProfileCount() int32 {
 	if o == nil || IsNil(o.DeletedProfileCount) {
@@ -487,6 +521,9 @@ func (o ApiKey) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileIds) {
 		toSerialize["profileIds"] = o.ProfileIds
 	}
+	if !IsNil(o.CanCreateProfiles) {
+		toSerialize["canCreateProfiles"] = o.CanCreateProfiles
+	}
 	if !IsNil(o.DeletedProfileCount) {
 		toSerialize["deletedProfileCount"] = o.DeletedProfileCount
 	}
@@ -529,6 +566,7 @@ func (o *ApiKey) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "key")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "canCreateProfiles")
 		delete(additionalProperties, "deletedProfileCount")
 		delete(additionalProperties, "permission")
 		delete(additionalProperties, "disabledResourceGroups")

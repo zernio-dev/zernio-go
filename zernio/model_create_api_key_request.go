@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.174652
+API version: 1.20261215.234515
 Contact: support@zernio.com
 */
 
@@ -28,6 +28,8 @@ type CreateApiKeyRequest struct {
 	Scope *string `json:"scope,omitempty"`
 	// Profile IDs this key can access. Required when scope is 'profiles'.
 	ProfileIds []string `json:"profileIds,omitempty"`
+	// Allow a profile-scoped write key with the accounts group to create profiles and access the profiles it creates.
+	CanCreateProfiles *bool `json:"canCreateProfiles,omitempty"`
 	// 'read-write' allows all operations (default), 'read' restricts to GET requests only
 	Permission *string `json:"permission,omitempty"`
 	// Resource groups to DISABLE on this key (opt-out denylist). Omit for a legacy full-access key.  A key with any group disabled:  - mints with the zrk_ prefix; - gets 403 with code=insufficient_permissions and required_group on operations in disabled groups (each operation's group is published as x-resource-group); - can never manage API keys, invites, or member identity.  With 'messages' disabled, the key cannot read or send direct messages through any API surface, and cannot create or edit a webhook subscription broader than itself. Existing subscriptions are governed by their own `disabledResourceGroups`, not this key's.  OAuth connector tokens resolve against the same registry, but their groups are not settable yet.
@@ -46,6 +48,8 @@ func NewCreateApiKeyRequest(name string) *CreateApiKeyRequest {
 	this.Name = name
 	var scope string = "full"
 	this.Scope = &scope
+	var canCreateProfiles bool = false
+	this.CanCreateProfiles = &canCreateProfiles
 	var permission string = "read-write"
 	this.Permission = &permission
 	return &this
@@ -58,6 +62,8 @@ func NewCreateApiKeyRequestWithDefaults() *CreateApiKeyRequest {
 	this := CreateApiKeyRequest{}
 	var scope string = "full"
 	this.Scope = &scope
+	var canCreateProfiles bool = false
+	this.CanCreateProfiles = &canCreateProfiles
 	var permission string = "read-write"
 	this.Permission = &permission
 	return &this
@@ -183,6 +189,38 @@ func (o *CreateApiKeyRequest) SetProfileIds(v []string) {
 	o.ProfileIds = v
 }
 
+// GetCanCreateProfiles returns the CanCreateProfiles field value if set, zero value otherwise.
+func (o *CreateApiKeyRequest) GetCanCreateProfiles() bool {
+	if o == nil || IsNil(o.CanCreateProfiles) {
+		var ret bool
+		return ret
+	}
+	return *o.CanCreateProfiles
+}
+
+// GetCanCreateProfilesOk returns a tuple with the CanCreateProfiles field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateApiKeyRequest) GetCanCreateProfilesOk() (*bool, bool) {
+	if o == nil || IsNil(o.CanCreateProfiles) {
+		return nil, false
+	}
+	return o.CanCreateProfiles, true
+}
+
+// HasCanCreateProfiles returns a boolean if a field has been set.
+func (o *CreateApiKeyRequest) HasCanCreateProfiles() bool {
+	if o != nil && !IsNil(o.CanCreateProfiles) {
+		return true
+	}
+
+	return false
+}
+
+// SetCanCreateProfiles gets a reference to the given bool and assigns it to the CanCreateProfiles field.
+func (o *CreateApiKeyRequest) SetCanCreateProfiles(v bool) {
+	o.CanCreateProfiles = &v
+}
+
 // GetPermission returns the Permission field value if set, zero value otherwise.
 func (o *CreateApiKeyRequest) GetPermission() string {
 	if o == nil || IsNil(o.Permission) {
@@ -267,6 +305,9 @@ func (o CreateApiKeyRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ProfileIds) {
 		toSerialize["profileIds"] = o.ProfileIds
 	}
+	if !IsNil(o.CanCreateProfiles) {
+		toSerialize["canCreateProfiles"] = o.CanCreateProfiles
+	}
 	if !IsNil(o.Permission) {
 		toSerialize["permission"] = o.Permission
 	}
@@ -320,6 +361,7 @@ func (o *CreateApiKeyRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "expiresIn")
 		delete(additionalProperties, "scope")
 		delete(additionalProperties, "profileIds")
+		delete(additionalProperties, "canCreateProfiles")
 		delete(additionalProperties, "permission")
 		delete(additionalProperties, "disabledResourceGroups")
 		o.AdditionalProperties = additionalProperties
