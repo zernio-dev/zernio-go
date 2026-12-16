@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261215.234515
+API version: 1.20261216.72527
 Contact: support@zernio.com
 */
 
@@ -732,7 +732,7 @@ CreateHostedTopup Add funds on a hosted payment page
 
 Opens a Stripe hosted invoice page for a top-up of your balance (which also funds ad accounts by Zernio), for a workspace with no saved card or when the bank asks for 3D Secure. A person pays on `pageUrl`. Charges nothing itself.
 
-Send one `fundingKey` per payment attempt: a new key ends any hosted page of the workspace still open, so reuse the key to retry.
+Use one `fundingKey` per payment attempt. Keep the same key and body to resume the original checkout. With funding protection off, a new attempt ends the billing owner's other open Stripe checkout. When enabled, protection keeps the original checkout open and rejects competing attempts.
 
 Resend the same body with the same key to read where it stands, until `status` is `credited`. Get `expectedTotalCents` from `POST /v1/balance/top-ups/preview` first: tax is added on top of `amountCents`, as with `POST /v1/balance/top-ups`.
 
@@ -744,6 +744,8 @@ Resend the same body with the same key to read where it stands, until `status` i
 
 - 400 `billing_address_required`: the total is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. Set `name` and `address` with `PATCH /v1/billing/details` (or in Billing > Billing details), then retry.
 - 402: the page ended unpaid. Start again with a new `fundingKey`.
+- 409 `funding_attempt_superseded` (only when funding protection is enabled). Another payment takes precedence or funding is paused. No new page was opened. Resume the original payment with its original key. Check your balance before starting another payment with a fresh key.
+
 - 409 `funding_total_changed`: the total is no longer `expectedTotalCents` (`details.totalCents` has the new one). Nothing was charged and the key is used up: preview again and start with a new `fundingKey`.
 
 - 409 `balance_billing_required`: the workspace is not on the prepaid balance.
