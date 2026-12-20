@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261220.175437
+API version: 1.20261220.191351
 Contact: support@zernio.com
 */
 
@@ -41,7 +41,14 @@ type ApiKey struct {
 	// Resource groups this key can NOT access (opt-out denylist). Absent or empty means legacy full access. Each operation's group is published as x-resource-group.  A key with any group disabled is a restricted key (zrk_ prefix) and can never manage API keys, invites, or member identity.  With 'messages' disabled, the key cannot read or send direct messages through any API surface. It also cannot create or edit a webhook subscription broader than itself: no subscribing to, test-firing, redelivering, or reading delivery logs for message events.  Subscriptions created earlier, from the dashboard, or with a full-access key keep delivering whatever their own `disabledResourceGroups` allows. To restrict an existing integration end to end, restrict the subscription too.  OAuth connector tokens (AI assistants and MCP clients) resolve against the same registry, but their groups are not settable yet: treat an authorized connector as full access.
 	DisabledResourceGroups []string         `json:"disabledResourceGroups,omitempty"`
 	CreatedBy              *ApiKeyCreatedBy `json:"createdBy,omitempty"`
-	AdditionalProperties   map[string]interface{}
+	// Whether the key can currently authenticate requests.
+	IsActive *bool `json:"isActive,omitempty"`
+	// Why the key was revoked, or null if not revoked.
+	RevokedReason NullableString `json:"revokedReason,omitempty"`
+	// Timestamp when the key was revoked, or null if not revoked.
+	RevokedAt            NullableTime     `json:"revokedAt,omitempty"`
+	RevokedBy            *ApiKeyRevokedBy `json:"revokedBy,omitempty"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _ApiKey ApiKey
@@ -487,6 +494,156 @@ func (o *ApiKey) SetCreatedBy(v ApiKeyCreatedBy) {
 	o.CreatedBy = &v
 }
 
+// GetIsActive returns the IsActive field value if set, zero value otherwise.
+func (o *ApiKey) GetIsActive() bool {
+	if o == nil || IsNil(o.IsActive) {
+		var ret bool
+		return ret
+	}
+	return *o.IsActive
+}
+
+// GetIsActiveOk returns a tuple with the IsActive field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiKey) GetIsActiveOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsActive) {
+		return nil, false
+	}
+	return o.IsActive, true
+}
+
+// HasIsActive returns a boolean if a field has been set.
+func (o *ApiKey) HasIsActive() bool {
+	if o != nil && !IsNil(o.IsActive) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsActive gets a reference to the given bool and assigns it to the IsActive field.
+func (o *ApiKey) SetIsActive(v bool) {
+	o.IsActive = &v
+}
+
+// GetRevokedReason returns the RevokedReason field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApiKey) GetRevokedReason() string {
+	if o == nil || IsNil(o.RevokedReason.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.RevokedReason.Get()
+}
+
+// GetRevokedReasonOk returns a tuple with the RevokedReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApiKey) GetRevokedReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RevokedReason.Get(), o.RevokedReason.IsSet()
+}
+
+// HasRevokedReason returns a boolean if a field has been set.
+func (o *ApiKey) HasRevokedReason() bool {
+	if o != nil && o.RevokedReason.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRevokedReason gets a reference to the given NullableString and assigns it to the RevokedReason field.
+func (o *ApiKey) SetRevokedReason(v string) {
+	o.RevokedReason.Set(&v)
+}
+
+// SetRevokedReasonNil sets the value for RevokedReason to be an explicit nil
+func (o *ApiKey) SetRevokedReasonNil() {
+	o.RevokedReason.Set(nil)
+}
+
+// UnsetRevokedReason ensures that no value is present for RevokedReason, not even an explicit nil
+func (o *ApiKey) UnsetRevokedReason() {
+	o.RevokedReason.Unset()
+}
+
+// GetRevokedAt returns the RevokedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ApiKey) GetRevokedAt() time.Time {
+	if o == nil || IsNil(o.RevokedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.RevokedAt.Get()
+}
+
+// GetRevokedAtOk returns a tuple with the RevokedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ApiKey) GetRevokedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RevokedAt.Get(), o.RevokedAt.IsSet()
+}
+
+// HasRevokedAt returns a boolean if a field has been set.
+func (o *ApiKey) HasRevokedAt() bool {
+	if o != nil && o.RevokedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRevokedAt gets a reference to the given NullableTime and assigns it to the RevokedAt field.
+func (o *ApiKey) SetRevokedAt(v time.Time) {
+	o.RevokedAt.Set(&v)
+}
+
+// SetRevokedAtNil sets the value for RevokedAt to be an explicit nil
+func (o *ApiKey) SetRevokedAtNil() {
+	o.RevokedAt.Set(nil)
+}
+
+// UnsetRevokedAt ensures that no value is present for RevokedAt, not even an explicit nil
+func (o *ApiKey) UnsetRevokedAt() {
+	o.RevokedAt.Unset()
+}
+
+// GetRevokedBy returns the RevokedBy field value if set, zero value otherwise.
+func (o *ApiKey) GetRevokedBy() ApiKeyRevokedBy {
+	if o == nil || IsNil(o.RevokedBy) {
+		var ret ApiKeyRevokedBy
+		return ret
+	}
+	return *o.RevokedBy
+}
+
+// GetRevokedByOk returns a tuple with the RevokedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiKey) GetRevokedByOk() (*ApiKeyRevokedBy, bool) {
+	if o == nil || IsNil(o.RevokedBy) {
+		return nil, false
+	}
+	return o.RevokedBy, true
+}
+
+// HasRevokedBy returns a boolean if a field has been set.
+func (o *ApiKey) HasRevokedBy() bool {
+	if o != nil && !IsNil(o.RevokedBy) {
+		return true
+	}
+
+	return false
+}
+
+// SetRevokedBy gets a reference to the given ApiKeyRevokedBy and assigns it to the RevokedBy field.
+func (o *ApiKey) SetRevokedBy(v ApiKeyRevokedBy) {
+	o.RevokedBy = &v
+}
+
 func (o ApiKey) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -536,6 +693,18 @@ func (o ApiKey) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CreatedBy) {
 		toSerialize["createdBy"] = o.CreatedBy
 	}
+	if !IsNil(o.IsActive) {
+		toSerialize["isActive"] = o.IsActive
+	}
+	if o.RevokedReason.IsSet() {
+		toSerialize["revokedReason"] = o.RevokedReason.Get()
+	}
+	if o.RevokedAt.IsSet() {
+		toSerialize["revokedAt"] = o.RevokedAt.Get()
+	}
+	if !IsNil(o.RevokedBy) {
+		toSerialize["revokedBy"] = o.RevokedBy
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -571,6 +740,10 @@ func (o *ApiKey) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "permission")
 		delete(additionalProperties, "disabledResourceGroups")
 		delete(additionalProperties, "createdBy")
+		delete(additionalProperties, "isActive")
+		delete(additionalProperties, "revokedReason")
+		delete(additionalProperties, "revokedAt")
+		delete(additionalProperties, "revokedBy")
 		o.AdditionalProperties = additionalProperties
 	}
 
