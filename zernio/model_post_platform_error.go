@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261220.191351
+API version: 1.20261220.193101
 Contact: support@zernio.com
 */
 
@@ -19,12 +19,18 @@ import (
 // checks if the PostPlatformError type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PostPlatformError{}
 
-// PostPlatformError The platform's own error for this target, so you can see what the platform said (access tokens are redacted). errorMessage stays the human-readable summary; this block is for diagnostics and support tickets.  **Lifecycle**: set when the last attempt failed with an error the platform described (currently Instagram and Facebook). Kept while an automatic retry of that failure is pending or running; cleared when the target publishes or is retried manually.  **Instagram**:  - Media processing failures carry no code or subcode, only Meta's status text in message. - On a publish whose outcome is uncertain (for example errorMessage starting \"Instagram did not confirm\"), carries the last media_publish error Meta returned, when it returned one. errorMessage stays the verdict, so do not read this block as a confirmed failure.
+// PostPlatformError The platform's own error for this target, so you can see what the platform said (access tokens are redacted). errorMessage stays the human-readable summary; this block is for diagnostics and support tickets.  **Lifecycle**: set when the last attempt failed with an error the platform described (currently Instagram, Facebook and TikTok). Kept while an automatic retry of that failure is pending or running; cleared when the target publishes or is retried manually.  **Instagram**:  - Media processing failures carry no code or subcode, only Meta's status text in message. - On a publish whose outcome is uncertain (for example errorMessage starting \"Instagram did not confirm\"), carries the last media_publish error Meta returned, when it returned one. errorMessage stays the verdict, so do not read this block as a confirmed failure.  **TikTok**:  - Both developer and Business lanes populate `reason` with TikTok's raw `fail_reason` (such as `spam_risk`, `spam_risk_text`, `file_format_check_failed`, `duration_check_failed`, `auth_removed`, `internal`) or developer API error code, `code` with a Business API numeric code when returned, `publishId` with the TikTok `publish_id` / `share_id`, and `requestId` with TikTok's `request_id` / `X-Tt-Logid` when available.
 type PostPlatformError struct {
-	// Meta error code, when Meta sent one.
+	// Numeric platform error code, when the platform sent one (Meta error code or TikTok Business API code).
 	Code *int32 `json:"code,omitempty"`
 	// Meta error_subcode, when Meta sent one.
 	Subcode *int32 `json:"subcode,omitempty"`
+	// Machine-readable failure reason returned by the platform (for example TikTok fail_reason such as spam_risk or file_format_check_failed).
+	Reason *string `json:"reason,omitempty"`
+	// Platform publish or upload id for the failed attempt (TikTok publish_id / share_id), when available.
+	PublishId *string `json:"publishId,omitempty"`
+	// Platform request or log id (TikTok request_id / X-Tt-Logid) to quote in platform support tickets, when available.
+	RequestId *string `json:"requestId,omitempty"`
 	// The platform's raw error message or media processing status text.
 	Message              string `json:"message"`
 	AdditionalProperties map[string]interface{}
@@ -114,6 +120,102 @@ func (o *PostPlatformError) SetSubcode(v int32) {
 	o.Subcode = &v
 }
 
+// GetReason returns the Reason field value if set, zero value otherwise.
+func (o *PostPlatformError) GetReason() string {
+	if o == nil || IsNil(o.Reason) {
+		var ret string
+		return ret
+	}
+	return *o.Reason
+}
+
+// GetReasonOk returns a tuple with the Reason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostPlatformError) GetReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.Reason) {
+		return nil, false
+	}
+	return o.Reason, true
+}
+
+// HasReason returns a boolean if a field has been set.
+func (o *PostPlatformError) HasReason() bool {
+	if o != nil && !IsNil(o.Reason) {
+		return true
+	}
+
+	return false
+}
+
+// SetReason gets a reference to the given string and assigns it to the Reason field.
+func (o *PostPlatformError) SetReason(v string) {
+	o.Reason = &v
+}
+
+// GetPublishId returns the PublishId field value if set, zero value otherwise.
+func (o *PostPlatformError) GetPublishId() string {
+	if o == nil || IsNil(o.PublishId) {
+		var ret string
+		return ret
+	}
+	return *o.PublishId
+}
+
+// GetPublishIdOk returns a tuple with the PublishId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostPlatformError) GetPublishIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PublishId) {
+		return nil, false
+	}
+	return o.PublishId, true
+}
+
+// HasPublishId returns a boolean if a field has been set.
+func (o *PostPlatformError) HasPublishId() bool {
+	if o != nil && !IsNil(o.PublishId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublishId gets a reference to the given string and assigns it to the PublishId field.
+func (o *PostPlatformError) SetPublishId(v string) {
+	o.PublishId = &v
+}
+
+// GetRequestId returns the RequestId field value if set, zero value otherwise.
+func (o *PostPlatformError) GetRequestId() string {
+	if o == nil || IsNil(o.RequestId) {
+		var ret string
+		return ret
+	}
+	return *o.RequestId
+}
+
+// GetRequestIdOk returns a tuple with the RequestId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostPlatformError) GetRequestIdOk() (*string, bool) {
+	if o == nil || IsNil(o.RequestId) {
+		return nil, false
+	}
+	return o.RequestId, true
+}
+
+// HasRequestId returns a boolean if a field has been set.
+func (o *PostPlatformError) HasRequestId() bool {
+	if o != nil && !IsNil(o.RequestId) {
+		return true
+	}
+
+	return false
+}
+
+// SetRequestId gets a reference to the given string and assigns it to the RequestId field.
+func (o *PostPlatformError) SetRequestId(v string) {
+	o.RequestId = &v
+}
+
 // GetMessage returns the Message field value
 func (o *PostPlatformError) GetMessage() string {
 	if o == nil {
@@ -153,6 +255,15 @@ func (o PostPlatformError) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Subcode) {
 		toSerialize["subcode"] = o.Subcode
+	}
+	if !IsNil(o.Reason) {
+		toSerialize["reason"] = o.Reason
+	}
+	if !IsNil(o.PublishId) {
+		toSerialize["publishId"] = o.PublishId
+	}
+	if !IsNil(o.RequestId) {
+		toSerialize["requestId"] = o.RequestId
 	}
 	toSerialize["message"] = o.Message
 
@@ -200,6 +311,9 @@ func (o *PostPlatformError) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "code")
 		delete(additionalProperties, "subcode")
+		delete(additionalProperties, "reason")
+		delete(additionalProperties, "publishId")
+		delete(additionalProperties, "requestId")
 		delete(additionalProperties, "message")
 		o.AdditionalProperties = additionalProperties
 	}
