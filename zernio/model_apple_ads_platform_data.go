@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261221.194410
+API version: 1.20261221.194819
 Contact: support@zernio.com
 */
 
@@ -13,18 +13,19 @@ package zernio
 
 import (
 	"encoding/json"
-	"fmt"
 )
 
 // checks if the AppleAdsPlatformData type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AppleAdsPlatformData{}
 
-// AppleAdsPlatformData Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId`, `frenchBusiness` and `invoiceDetail` belong to a new campaign and are refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group.
+// AppleAdsPlatformData Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId`, `targetCostPerInstall`, `frenchBusiness` and `invoiceDetail` belong to a new campaign and are refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group.
 type AppleAdsPlatformData struct {
 	// The App Store id of the app: the digits after `id` in its App Store URL. Required for a new campaign.
 	AppId *string `json:"appId,omitempty" validate:"regexp=^[0-9]+$"`
-	// The ad group's max cost per tap (CPT), in the ad account currency.
-	DefaultBid float32 `json:"defaultBid"`
+	// The ad group's max cost per tap (CPT), in the ad account currency. Required, except in a campaign that bids automatically, which refuses it.
+	DefaultBid *float32 `json:"defaultBid,omitempty"`
+	// Makes a new campaign bid automatically (Apple's Maximize Conversions): the average cost per install Apple aims for, in the ad account currency. A goal, not a cap.  The campaign starts with one ad group whose searches Apple picks, so `defaultBid`, `searchMatch`, `devices`, `customerType`, `keywords` and targeting are refused with it; add your own keywords in another ad group with `existingCampaignId`.
+	TargetCostPerInstall *float32 `json:"targetCostPerInstall,omitempty"`
 	// Lets Apple match the ad group to searches from the app's metadata. Off when omitted.
 	SearchMatch *bool `json:"searchMatch,omitempty"`
 	// The devices the ad group shows on.
@@ -43,9 +44,8 @@ type _AppleAdsPlatformData AppleAdsPlatformData
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAppleAdsPlatformData(defaultBid float32) *AppleAdsPlatformData {
+func NewAppleAdsPlatformData() *AppleAdsPlatformData {
 	this := AppleAdsPlatformData{}
-	this.DefaultBid = defaultBid
 	return &this
 }
 
@@ -89,28 +89,68 @@ func (o *AppleAdsPlatformData) SetAppId(v string) {
 	o.AppId = &v
 }
 
-// GetDefaultBid returns the DefaultBid field value
+// GetDefaultBid returns the DefaultBid field value if set, zero value otherwise.
 func (o *AppleAdsPlatformData) GetDefaultBid() float32 {
-	if o == nil {
+	if o == nil || IsNil(o.DefaultBid) {
 		var ret float32
 		return ret
 	}
-
-	return o.DefaultBid
+	return *o.DefaultBid
 }
 
-// GetDefaultBidOk returns a tuple with the DefaultBid field value
+// GetDefaultBidOk returns a tuple with the DefaultBid field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *AppleAdsPlatformData) GetDefaultBidOk() (*float32, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.DefaultBid) {
 		return nil, false
 	}
-	return &o.DefaultBid, true
+	return o.DefaultBid, true
 }
 
-// SetDefaultBid sets field value
+// HasDefaultBid returns a boolean if a field has been set.
+func (o *AppleAdsPlatformData) HasDefaultBid() bool {
+	if o != nil && !IsNil(o.DefaultBid) {
+		return true
+	}
+
+	return false
+}
+
+// SetDefaultBid gets a reference to the given float32 and assigns it to the DefaultBid field.
 func (o *AppleAdsPlatformData) SetDefaultBid(v float32) {
-	o.DefaultBid = v
+	o.DefaultBid = &v
+}
+
+// GetTargetCostPerInstall returns the TargetCostPerInstall field value if set, zero value otherwise.
+func (o *AppleAdsPlatformData) GetTargetCostPerInstall() float32 {
+	if o == nil || IsNil(o.TargetCostPerInstall) {
+		var ret float32
+		return ret
+	}
+	return *o.TargetCostPerInstall
+}
+
+// GetTargetCostPerInstallOk returns a tuple with the TargetCostPerInstall field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppleAdsPlatformData) GetTargetCostPerInstallOk() (*float32, bool) {
+	if o == nil || IsNil(o.TargetCostPerInstall) {
+		return nil, false
+	}
+	return o.TargetCostPerInstall, true
+}
+
+// HasTargetCostPerInstall returns a boolean if a field has been set.
+func (o *AppleAdsPlatformData) HasTargetCostPerInstall() bool {
+	if o != nil && !IsNil(o.TargetCostPerInstall) {
+		return true
+	}
+
+	return false
+}
+
+// SetTargetCostPerInstall gets a reference to the given float32 and assigns it to the TargetCostPerInstall field.
+func (o *AppleAdsPlatformData) SetTargetCostPerInstall(v float32) {
+	o.TargetCostPerInstall = &v
 }
 
 // GetSearchMatch returns the SearchMatch field value if set, zero value otherwise.
@@ -286,7 +326,12 @@ func (o AppleAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AppId) {
 		toSerialize["appId"] = o.AppId
 	}
-	toSerialize["defaultBid"] = o.DefaultBid
+	if !IsNil(o.DefaultBid) {
+		toSerialize["defaultBid"] = o.DefaultBid
+	}
+	if !IsNil(o.TargetCostPerInstall) {
+		toSerialize["targetCostPerInstall"] = o.TargetCostPerInstall
+	}
 	if !IsNil(o.SearchMatch) {
 		toSerialize["searchMatch"] = o.SearchMatch
 	}
@@ -311,27 +356,6 @@ func (o AppleAdsPlatformData) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *AppleAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"defaultBid",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err
-	}
-
-	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varAppleAdsPlatformData := _AppleAdsPlatformData{}
 
 	err = json.Unmarshal(data, &varAppleAdsPlatformData)
@@ -347,6 +371,7 @@ func (o *AppleAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "appId")
 		delete(additionalProperties, "defaultBid")
+		delete(additionalProperties, "targetCostPerInstall")
 		delete(additionalProperties, "searchMatch")
 		delete(additionalProperties, "devices")
 		delete(additionalProperties, "customerType")
