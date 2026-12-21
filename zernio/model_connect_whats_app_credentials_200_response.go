@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261221.180222
+API version: 1.20261221.192314
 Contact: support@zernio.com
 */
 
@@ -24,7 +24,9 @@ type ConnectWhatsAppCredentials200Response struct {
 	// Present when the account was created but Meta rejected the Cloud API registration. The number cannot send messages until this is resolved.
 	RegistrationWarning *string `json:"registrationWarning,omitempty"`
 	// Present when the WABA webhook subscription (with the Zernio override callback) succeeded. Explains the delivery cutover and warns against unsubscribing the app from the WABA afterward.
-	WebhookNotice        *string                                       `json:"webhookNotice,omitempty"`
+	WebhookNotice *string `json:"webhookNotice,omitempty"`
+	// Present when subscribing its WABA to Zernio webhooks failed, or when a network interruption left the result unconfirmed. The warning includes the next step; it does not claim delivery failed when the result is unknown.
+	WebhookWarning       *string                                       `json:"webhookWarning,omitempty"`
 	Account              *ConnectWhatsAppCredentials200ResponseAccount `json:"account,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -144,6 +146,38 @@ func (o *ConnectWhatsAppCredentials200Response) SetWebhookNotice(v string) {
 	o.WebhookNotice = &v
 }
 
+// GetWebhookWarning returns the WebhookWarning field value if set, zero value otherwise.
+func (o *ConnectWhatsAppCredentials200Response) GetWebhookWarning() string {
+	if o == nil || IsNil(o.WebhookWarning) {
+		var ret string
+		return ret
+	}
+	return *o.WebhookWarning
+}
+
+// GetWebhookWarningOk returns a tuple with the WebhookWarning field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectWhatsAppCredentials200Response) GetWebhookWarningOk() (*string, bool) {
+	if o == nil || IsNil(o.WebhookWarning) {
+		return nil, false
+	}
+	return o.WebhookWarning, true
+}
+
+// HasWebhookWarning returns a boolean if a field has been set.
+func (o *ConnectWhatsAppCredentials200Response) HasWebhookWarning() bool {
+	if o != nil && !IsNil(o.WebhookWarning) {
+		return true
+	}
+
+	return false
+}
+
+// SetWebhookWarning gets a reference to the given string and assigns it to the WebhookWarning field.
+func (o *ConnectWhatsAppCredentials200Response) SetWebhookWarning(v string) {
+	o.WebhookWarning = &v
+}
+
 // GetAccount returns the Account field value if set, zero value otherwise.
 func (o *ConnectWhatsAppCredentials200Response) GetAccount() ConnectWhatsAppCredentials200ResponseAccount {
 	if o == nil || IsNil(o.Account) {
@@ -195,6 +229,9 @@ func (o ConnectWhatsAppCredentials200Response) ToMap() (map[string]interface{}, 
 	if !IsNil(o.WebhookNotice) {
 		toSerialize["webhookNotice"] = o.WebhookNotice
 	}
+	if !IsNil(o.WebhookWarning) {
+		toSerialize["webhookWarning"] = o.WebhookWarning
+	}
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
@@ -223,6 +260,7 @@ func (o *ConnectWhatsAppCredentials200Response) UnmarshalJSON(data []byte) (err 
 		delete(additionalProperties, "message")
 		delete(additionalProperties, "registrationWarning")
 		delete(additionalProperties, "webhookNotice")
+		delete(additionalProperties, "webhookWarning")
 		delete(additionalProperties, "account")
 		o.AdditionalProperties = additionalProperties
 	}
