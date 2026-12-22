@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.214412
+API version: 1.20261222.220111
 Contact: support@zernio.com
 */
 
@@ -11630,8 +11630,10 @@ OnManagedAdsAccountPaused Ad account paused event
 An ad account by Zernio stopped delivering. `pauseReason` says why:
 
 - `balance`: the ads balance reached the run line
-- `cap`: the monthly spend cap
-- `guard`: another Zernio spend limit
+- `cap`: the account reached its own monthly spend cap
+- `instant_ramp`: a newly approved account reached its daily spend ramp limit for today
+- `fleet_limit`: Zernio's monthly platform spend limit was reached
+- `guard`: another Zernio spend guard stop, such as spend Zernio could not charge
 - `policy`: Zernio paused it over a policy review
 - `customer`: the business paused it
 - `suspended`: the network disabled it
