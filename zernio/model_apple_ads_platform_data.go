@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.163006
+API version: 1.20261222.164546
 Contact: support@zernio.com
 */
 
@@ -32,6 +32,8 @@ type AppleAdsPlatformData struct {
 	Devices []string `json:"devices,omitempty"`
 	// Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did).
 	CustomerType *string `json:"customerType,omitempty"`
+	// A custom product page of the campaign's app, by its App Store Connect id: the ad opens it instead of the default App Store page. The page must be visible. Refused in a new campaign with `targetCostPerInstall`. Required with `adSetId`, which adds this ad to an existing ad group.
+	ProductPageId *string `json:"productPageId,omitempty" validate:"regexp=^[A-Za-z0-9-]{1,64}$"`
 	// The new campaign's Sapin Law answer: `true` when the advertiser is a French business, `false` when not, unanswered when omitted. Apple may limit or pause delivery in France while it is unanswered, and takes it only at creation (change it later in Apple Ads).
 	FrenchBusiness       *bool                  `json:"frenchBusiness,omitempty"`
 	InvoiceDetail        *AppleAdsInvoiceDetail `json:"invoiceDetail,omitempty"`
@@ -249,6 +251,38 @@ func (o *AppleAdsPlatformData) SetCustomerType(v string) {
 	o.CustomerType = &v
 }
 
+// GetProductPageId returns the ProductPageId field value if set, zero value otherwise.
+func (o *AppleAdsPlatformData) GetProductPageId() string {
+	if o == nil || IsNil(o.ProductPageId) {
+		var ret string
+		return ret
+	}
+	return *o.ProductPageId
+}
+
+// GetProductPageIdOk returns a tuple with the ProductPageId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AppleAdsPlatformData) GetProductPageIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ProductPageId) {
+		return nil, false
+	}
+	return o.ProductPageId, true
+}
+
+// HasProductPageId returns a boolean if a field has been set.
+func (o *AppleAdsPlatformData) HasProductPageId() bool {
+	if o != nil && !IsNil(o.ProductPageId) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductPageId gets a reference to the given string and assigns it to the ProductPageId field.
+func (o *AppleAdsPlatformData) SetProductPageId(v string) {
+	o.ProductPageId = &v
+}
+
 // GetFrenchBusiness returns the FrenchBusiness field value if set, zero value otherwise.
 func (o *AppleAdsPlatformData) GetFrenchBusiness() bool {
 	if o == nil || IsNil(o.FrenchBusiness) {
@@ -341,6 +375,9 @@ func (o AppleAdsPlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CustomerType) {
 		toSerialize["customerType"] = o.CustomerType
 	}
+	if !IsNil(o.ProductPageId) {
+		toSerialize["productPageId"] = o.ProductPageId
+	}
 	if !IsNil(o.FrenchBusiness) {
 		toSerialize["frenchBusiness"] = o.FrenchBusiness
 	}
@@ -375,6 +412,7 @@ func (o *AppleAdsPlatformData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "searchMatch")
 		delete(additionalProperties, "devices")
 		delete(additionalProperties, "customerType")
+		delete(additionalProperties, "productPageId")
 		delete(additionalProperties, "frenchBusiness")
 		delete(additionalProperties, "invoiceDetail")
 		o.AdditionalProperties = additionalProperties
