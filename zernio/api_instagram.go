@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.14413
+API version: 1.20261222.102855
 Contact: support@zernio.com
 */
 
@@ -253,8 +253,10 @@ Requires an Instagram account connected via **Facebook Login**. Meta
 serves business discovery on graph.facebook.com only, so accounts
 connected with classic Instagram Login receive a 400
 (`instagram_business_discovery_requires_facebook_login`) and must be
-reconnected choosing the Facebook option. Any one such account can look
+reconnected through Facebook Login. Any one such account can look
 up any public Business or Creator handle.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 `likeCount` is null when the owner hides like counts.
 
@@ -461,7 +463,9 @@ Meta sends the comment ID in its mention notification and offers no list of ment
 
 The Instagram account must be connected via **Facebook Login**. Meta serves mentions on graph.facebook.com only.
 
-Accounts connected with classic Instagram Login receive a 400 (`instagram_mentions_require_facebook_login`) and must be reconnected choosing the Facebook option.
+Accounts connected with classic Instagram Login receive a 400 (`instagram_mentions_require_facebook_login`) and must be reconnected through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ID of a connected Instagram account (Facebook Login).
@@ -657,7 +661,9 @@ Requires an Instagram account connected via **Facebook Login**. Meta
 serves mentions on graph.facebook.com only, so accounts connected with
 classic Instagram Login receive a 400
 (`instagram_mentions_require_facebook_login`) and must be reconnected
-choosing the Facebook option.
+through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ID of a connected Instagram account (Facebook Login).
@@ -1427,7 +1433,9 @@ Pair the returned `id` with comments flagged as live (the live_comments webhook 
 
 The Instagram account must be connected via **Facebook Login**. Meta documents the live_media edge on graph.facebook.com only.
 
-Accounts connected with classic Instagram Login receive a 400 (`instagram_live_media_requires_facebook_login`) and must be reconnected choosing the Facebook option.
+Accounts connected with classic Instagram Login receive a 400 (`instagram_live_media_requires_facebook_login`) and must be reconnected through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ID of a connected Instagram account (Facebook Login).
@@ -1617,7 +1625,9 @@ Requires an Instagram account connected via **Facebook Login**. Meta
 serves this edge on graph.facebook.com only, so accounts connected with
 classic Instagram Login receive a 400
 (`instagram_collaborators_require_facebook_login`) and must be
-reconnected choosing the Facebook option.
+reconnected through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 Meta returns at most 5 collaborators and only those who allow
 collaborator tagging. A post without collaborators returns an empty list.
@@ -2053,7 +2063,9 @@ Requires an Instagram account connected via **Facebook Login**. Meta
 does not give Instagram Login access to tagging, so accounts connected
 with classic Instagram Login receive a 400
 (`instagram_tagged_media_requires_facebook_login`) and must be
-reconnected choosing the Facebook option.
+reconnected through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ID of a connected Instagram account (Facebook Login).
@@ -2486,7 +2498,9 @@ Requires an Instagram account connected via **Facebook Login**. Meta
 hosts this catalog on graph.facebook.com only, so accounts connected
 with classic Instagram Login receive a 400
 (`instagram_audio_requires_facebook_login`) and must be reconnected
-choosing the Facebook option.
+through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param accountId The ID of the Instagram account
@@ -2697,7 +2711,9 @@ Requires an Instagram account connected via **Facebook Login**. Meta
 serves hashtag search on graph.facebook.com only, so accounts
 connected with classic Instagram Login receive a 400
 (`instagram_hashtag_search_requires_facebook_login`) and must be
-reconnected choosing the Facebook option.
+reconnected through Facebook Login.
+
+To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use "Switch to Facebook Login" in the account's menu on the dashboard's Connections.
 
 **Weekly limit:** Meta lets one Instagram account search at most 30
 unique hashtags in a rolling 7 days.
