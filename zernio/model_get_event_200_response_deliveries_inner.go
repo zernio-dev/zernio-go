@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.140401
+API version: 1.20261222.140920
 Contact: support@zernio.com
 */
 
@@ -36,7 +36,11 @@ type GetEvent200ResponseDeliveriesInner struct {
 	// The currency sent with `valueSent`.
 	CurrencySent NullableString `json:"currencySent,omitempty"`
 	// The event name this destination got when its forwarding rule's `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.
-	EventNameSent        NullableString `json:"eventNameSent,omitempty"`
+	EventNameSent NullableString `json:"eventNameSent,omitempty"`
+	// What this destination got for the event, without personal data: identifiers show as present, hashes and click ids as their first 8 characters, and fields Zernio does not know to be safe as `[redacted]`. Long lists and texts are shortened. Null when not sent, and on older sends.
+	SentPayload *map[string]interface{} `json:"sentPayload,omitempty"`
+	// What the platform answered to that send, when it says more than accepted or refused (Meta, Google Ads, Campaign Manager 360, TikTok, Pinterest, Snapchat): counts, codes, statuses and trace ids, with its messages as `[redacted]`. Null otherwise.
+	PlatformReply        *map[string]interface{} `json:"platformReply,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -477,6 +481,70 @@ func (o *GetEvent200ResponseDeliveriesInner) UnsetEventNameSent() {
 	o.EventNameSent.Unset()
 }
 
+// GetSentPayload returns the SentPayload field value if set, zero value otherwise.
+func (o *GetEvent200ResponseDeliveriesInner) GetSentPayload() map[string]interface{} {
+	if o == nil || IsNil(o.SentPayload) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return *o.SentPayload
+}
+
+// GetSentPayloadOk returns a tuple with the SentPayload field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEvent200ResponseDeliveriesInner) GetSentPayloadOk() (*map[string]interface{}, bool) {
+	if o == nil || IsNil(o.SentPayload) {
+		return nil, false
+	}
+	return o.SentPayload, true
+}
+
+// HasSentPayload returns a boolean if a field has been set.
+func (o *GetEvent200ResponseDeliveriesInner) HasSentPayload() bool {
+	if o != nil && !IsNil(o.SentPayload) {
+		return true
+	}
+
+	return false
+}
+
+// SetSentPayload gets a reference to the given map[string]interface{} and assigns it to the SentPayload field.
+func (o *GetEvent200ResponseDeliveriesInner) SetSentPayload(v map[string]interface{}) {
+	o.SentPayload = &v
+}
+
+// GetPlatformReply returns the PlatformReply field value if set, zero value otherwise.
+func (o *GetEvent200ResponseDeliveriesInner) GetPlatformReply() map[string]interface{} {
+	if o == nil || IsNil(o.PlatformReply) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return *o.PlatformReply
+}
+
+// GetPlatformReplyOk returns a tuple with the PlatformReply field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetEvent200ResponseDeliveriesInner) GetPlatformReplyOk() (*map[string]interface{}, bool) {
+	if o == nil || IsNil(o.PlatformReply) {
+		return nil, false
+	}
+	return o.PlatformReply, true
+}
+
+// HasPlatformReply returns a boolean if a field has been set.
+func (o *GetEvent200ResponseDeliveriesInner) HasPlatformReply() bool {
+	if o != nil && !IsNil(o.PlatformReply) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlatformReply gets a reference to the given map[string]interface{} and assigns it to the PlatformReply field.
+func (o *GetEvent200ResponseDeliveriesInner) SetPlatformReply(v map[string]interface{}) {
+	o.PlatformReply = &v
+}
+
 func (o GetEvent200ResponseDeliveriesInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -520,6 +588,12 @@ func (o GetEvent200ResponseDeliveriesInner) ToMap() (map[string]interface{}, err
 	if o.EventNameSent.IsSet() {
 		toSerialize["eventNameSent"] = o.EventNameSent.Get()
 	}
+	if !IsNil(o.SentPayload) {
+		toSerialize["sentPayload"] = o.SentPayload
+	}
+	if !IsNil(o.PlatformReply) {
+		toSerialize["platformReply"] = o.PlatformReply
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -553,6 +627,8 @@ func (o *GetEvent200ResponseDeliveriesInner) UnmarshalJSON(data []byte) (err err
 		delete(additionalProperties, "valueSent")
 		delete(additionalProperties, "currencySent")
 		delete(additionalProperties, "eventNameSent")
+		delete(additionalProperties, "sentPayload")
+		delete(additionalProperties, "platformReply")
 		o.AdditionalProperties = additionalProperties
 	}
 
