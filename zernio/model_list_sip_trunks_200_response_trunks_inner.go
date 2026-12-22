@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.104436
+API version: 1.20261222.121731
 Contact: support@zernio.com
 */
 
@@ -21,14 +21,16 @@ var _ MappedNullable = &ListSipTrunks200ResponseTrunksInner{}
 
 // ListSipTrunks200ResponseTrunksInner struct for ListSipTrunks200ResponseTrunksInner
 type ListSipTrunks200ResponseTrunksInner struct {
-	Id                   *string                                         `json:"id,omitempty"`
-	Label                *string                                         `json:"label,omitempty"`
-	SipHost              *string                                         `json:"sipHost,omitempty"`
-	SipPort              *int32                                          `json:"sipPort,omitempty"`
-	Transport            *string                                         `json:"transport,omitempty"`
-	Termination          *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
-	NumbersAttached      *int32                                          `json:"numbersAttached,omitempty"`
-	CreatedAt            NullableTime                                    `json:"createdAt,omitempty"`
+	Id              *string                                         `json:"id,omitempty"`
+	Label           *string                                         `json:"label,omitempty"`
+	SipHost         *string                                         `json:"sipHost,omitempty"`
+	SipPort         *int32                                          `json:"sipPort,omitempty"`
+	Transport       *string                                         `json:"transport,omitempty"`
+	Termination     *ListSipTrunks200ResponseTrunksInnerTermination `json:"termination,omitempty"`
+	NumbersAttached *int32                                          `json:"numbersAttached,omitempty"`
+	// Whether the trunk can place outbound calls. paused_billing: billing is stopped on the paying account (empty balance, overdue payment or account hold); outbound resumes once that is cleared. disabled: switched off by Zernio support. Null when it could not be read. Inbound calls ring in every state.
+	OutboundStatus       NullableString `json:"outboundStatus,omitempty"`
+	CreatedAt            NullableTime   `json:"createdAt,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -275,6 +277,49 @@ func (o *ListSipTrunks200ResponseTrunksInner) SetNumbersAttached(v int32) {
 	o.NumbersAttached = &v
 }
 
+// GetOutboundStatus returns the OutboundStatus field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListSipTrunks200ResponseTrunksInner) GetOutboundStatus() string {
+	if o == nil || IsNil(o.OutboundStatus.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.OutboundStatus.Get()
+}
+
+// GetOutboundStatusOk returns a tuple with the OutboundStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListSipTrunks200ResponseTrunksInner) GetOutboundStatusOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OutboundStatus.Get(), o.OutboundStatus.IsSet()
+}
+
+// HasOutboundStatus returns a boolean if a field has been set.
+func (o *ListSipTrunks200ResponseTrunksInner) HasOutboundStatus() bool {
+	if o != nil && o.OutboundStatus.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOutboundStatus gets a reference to the given NullableString and assigns it to the OutboundStatus field.
+func (o *ListSipTrunks200ResponseTrunksInner) SetOutboundStatus(v string) {
+	o.OutboundStatus.Set(&v)
+}
+
+// SetOutboundStatusNil sets the value for OutboundStatus to be an explicit nil
+func (o *ListSipTrunks200ResponseTrunksInner) SetOutboundStatusNil() {
+	o.OutboundStatus.Set(nil)
+}
+
+// UnsetOutboundStatus ensures that no value is present for OutboundStatus, not even an explicit nil
+func (o *ListSipTrunks200ResponseTrunksInner) UnsetOutboundStatus() {
+	o.OutboundStatus.Unset()
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *ListSipTrunks200ResponseTrunksInner) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt.Get()) {
@@ -349,6 +394,9 @@ func (o ListSipTrunks200ResponseTrunksInner) ToMap() (map[string]interface{}, er
 	if !IsNil(o.NumbersAttached) {
 		toSerialize["numbersAttached"] = o.NumbersAttached
 	}
+	if o.OutboundStatus.IsSet() {
+		toSerialize["outboundStatus"] = o.OutboundStatus.Get()
+	}
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
@@ -381,6 +429,7 @@ func (o *ListSipTrunks200ResponseTrunksInner) UnmarshalJSON(data []byte) (err er
 		delete(additionalProperties, "transport")
 		delete(additionalProperties, "termination")
 		delete(additionalProperties, "numbersAttached")
+		delete(additionalProperties, "outboundStatus")
 		delete(additionalProperties, "createdAt")
 		o.AdditionalProperties = additionalProperties
 	}
