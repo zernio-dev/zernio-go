@@ -1,6 +1,6 @@
 # Zernio Go SDK
 
-Official Go client library for the [Zernio API](https://docs.zernio.com). Zernio is marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
+Official Go client library for the [Zernio API](https://docs.zernio.com). We provide marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP. See [Add creator campaigns to your product](https://docs.zernio.com/guides/creator-campaigns-in-your-product) for embedding creator campaigns per end user.
 
 ## Installation
 
@@ -10,7 +10,7 @@ go get github.com/zernio-dev/zernio-go
 
 > **Upgrading from `v0.0.x`?** `v0.1.0` switches to a new code generator and is
 > a breaking change. The import path is unchanged, but client construction and
-> method calls differ — see [MIGRATION.md](./MIGRATION.md).
+> method calls differ, see [MIGRATION.md](./MIGRATION.md).
 
 > **Using enum constants?** They are now prefixed with their type
 > (`zernio.ADSTATUS_REJECTED`, not `zernio.REJECTED`), see
