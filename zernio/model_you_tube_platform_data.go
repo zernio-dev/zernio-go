@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.175915
+API version: 1.20261222.181351
 Contact: support@zernio.com
 */
 
@@ -36,6 +36,8 @@ type YouTubePlatformData struct {
 	CategoryId *string `json:"categoryId,omitempty"`
 	// Optional YouTube playlist ID to add the video to after upload (e.g. 'PLxxxxxxxxxxxxx'). Use GET /v1/accounts/{id}/youtube-playlists to list available playlists. Works for both immediate and scheduled uploads. Quota cost: 50 YouTube API units per call.
 	PlaylistId *string `json:"playlistId,omitempty"`
+	// Set when the video published but the playlist add failed: while Zernio retries, then with the final reason if it gives up. Cleared once the video is added.
+	PlaylistWarning *string `json:"playlistWarning,omitempty"`
 	// Language of the title and description (BCP-47, e.g. ko).
 	DefaultLanguage *string `json:"defaultLanguage,omitempty"`
 	// Spoken language of the video (BCP-47, e.g. ko). When a video has no audio language, YouTube may set en-US once its metadata is updated.
@@ -338,6 +340,38 @@ func (o *YouTubePlatformData) SetPlaylistId(v string) {
 	o.PlaylistId = &v
 }
 
+// GetPlaylistWarning returns the PlaylistWarning field value if set, zero value otherwise.
+func (o *YouTubePlatformData) GetPlaylistWarning() string {
+	if o == nil || IsNil(o.PlaylistWarning) {
+		var ret string
+		return ret
+	}
+	return *o.PlaylistWarning
+}
+
+// GetPlaylistWarningOk returns a tuple with the PlaylistWarning field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *YouTubePlatformData) GetPlaylistWarningOk() (*string, bool) {
+	if o == nil || IsNil(o.PlaylistWarning) {
+		return nil, false
+	}
+	return o.PlaylistWarning, true
+}
+
+// HasPlaylistWarning returns a boolean if a field has been set.
+func (o *YouTubePlatformData) HasPlaylistWarning() bool {
+	if o != nil && !IsNil(o.PlaylistWarning) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlaylistWarning gets a reference to the given string and assigns it to the PlaylistWarning field.
+func (o *YouTubePlatformData) SetPlaylistWarning(v string) {
+	o.PlaylistWarning = &v
+}
+
 // GetDefaultLanguage returns the DefaultLanguage field value if set, zero value otherwise.
 func (o *YouTubePlatformData) GetDefaultLanguage() string {
 	if o == nil || IsNil(o.DefaultLanguage) {
@@ -436,6 +470,9 @@ func (o YouTubePlatformData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlaylistId) {
 		toSerialize["playlistId"] = o.PlaylistId
 	}
+	if !IsNil(o.PlaylistWarning) {
+		toSerialize["playlistWarning"] = o.PlaylistWarning
+	}
 	if !IsNil(o.DefaultLanguage) {
 		toSerialize["defaultLanguage"] = o.DefaultLanguage
 	}
@@ -472,6 +509,7 @@ func (o *YouTubePlatformData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "notifySubscribers")
 		delete(additionalProperties, "categoryId")
 		delete(additionalProperties, "playlistId")
+		delete(additionalProperties, "playlistWarning")
 		delete(additionalProperties, "defaultLanguage")
 		delete(additionalProperties, "defaultAudioLanguage")
 		o.AdditionalProperties = additionalProperties
