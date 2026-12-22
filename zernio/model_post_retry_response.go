@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.174816
+API version: 1.20261222.175915
 Contact: support@zernio.com
 */
 
@@ -24,8 +24,10 @@ type PostRetryResponse struct {
 	// Present on a 207 only: summary of why the retry did not fully succeed.
 	Error *string `json:"error,omitempty"`
 	// One entry per platform of the post, in `post.platforms[]` order.
-	PlatformResults      []PostRetryPlatformResult `json:"platformResults,omitempty"`
-	Post                 *Post                     `json:"post,omitempty"`
+	PlatformResults []PostRetryPlatformResult `json:"platformResults,omitempty"`
+	// What a retried platform leaves out, such as every video after the first on Facebook. Absent when there is nothing to say.
+	Warnings             []string `json:"warnings,omitempty"`
+	Post                 *Post    `json:"post,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -144,6 +146,38 @@ func (o *PostRetryResponse) SetPlatformResults(v []PostRetryPlatformResult) {
 	o.PlatformResults = v
 }
 
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *PostRetryResponse) GetWarnings() []string {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []string
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostRetryResponse) GetWarningsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *PostRetryResponse) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []string and assigns it to the Warnings field.
+func (o *PostRetryResponse) SetWarnings(v []string) {
+	o.Warnings = v
+}
+
 // GetPost returns the Post field value if set, zero value otherwise.
 func (o *PostRetryResponse) GetPost() Post {
 	if o == nil || IsNil(o.Post) {
@@ -195,6 +229,9 @@ func (o PostRetryResponse) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PlatformResults) {
 		toSerialize["platformResults"] = o.PlatformResults
 	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 	if !IsNil(o.Post) {
 		toSerialize["post"] = o.Post
 	}
@@ -223,6 +260,7 @@ func (o *PostRetryResponse) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "message")
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "platformResults")
+		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "post")
 		o.AdditionalProperties = additionalProperties
 	}
