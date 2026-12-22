@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.221113
+API version: 1.20261222.233613
 Contact: support@zernio.com
 */
 
@@ -3314,6 +3314,119 @@ func (a *WebhookEventsAPIService) OnAutomationCheckCompletedExecute(r WebhookEve
 	}
 	// body params
 	localVarPostBody = r.webhookPayloadAutomationCheckCompleted
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnBalanceAutoRechargeFailedRequest struct {
+	ctx                                     context.Context
+	ApiService                              *WebhookEventsAPIService
+	webhookPayloadBalanceAutoRechargeFailed *WebhookPayloadBalanceAutoRechargeFailed
+}
+
+func (r WebhookEventsAPIOnBalanceAutoRechargeFailedRequest) WebhookPayloadBalanceAutoRechargeFailed(webhookPayloadBalanceAutoRechargeFailed WebhookPayloadBalanceAutoRechargeFailed) WebhookEventsAPIOnBalanceAutoRechargeFailedRequest {
+	r.webhookPayloadBalanceAutoRechargeFailed = &webhookPayloadBalanceAutoRechargeFailed
+	return r
+}
+
+func (r WebhookEventsAPIOnBalanceAutoRechargeFailedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnBalanceAutoRechargeFailedExecute(r)
+}
+
+/*
+OnBalanceAutoRechargeFailed Auto top-up failed event
+
+Balance billing only. An automatic top-up card charge failed.
+
+### When it fires
+
+Once per failed auto top-up attempt. For soft declines (insufficient funds, velocity limits, `do_not_honor`, generic declines, transient issuer errors), Zernio retries with backoff (1 hour, 6 hours, 24 hours) and sends this event with `autoRecharge.disabled: false` and `autoRecharge.nextRetryAt` set.
+
+When retries are exhausted, or on a hard decline, 3D Secure challenge, or missing card, it fires with `autoRecharge.disabled: true` and `autoRecharge.nextRetryAt: null`.
+
+### Who receives it
+
+The billing owner's endpoints, like `balance.low`. Restricted keys need the `money` resource group.
+
+### How to act
+
+Update the saved payment method or add funds at `fundingUrl` before auto top-up disables or the balance runs out.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnBalanceAutoRechargeFailedRequest
+*/
+func (a *WebhookEventsAPIService) OnBalanceAutoRechargeFailed(ctx context.Context) WebhookEventsAPIOnBalanceAutoRechargeFailedRequest {
+	return WebhookEventsAPIOnBalanceAutoRechargeFailedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnBalanceAutoRechargeFailedExecute(r WebhookEventsAPIOnBalanceAutoRechargeFailedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnBalanceAutoRechargeFailed")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/balance.auto_recharge.failed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadBalanceAutoRechargeFailed == nil {
+		return nil, reportError("webhookPayloadBalanceAutoRechargeFailed is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadBalanceAutoRechargeFailed
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err
