@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.41818
+API version: 1.20261223.44634
 Contact: support@zernio.com
 */
 
@@ -24,6 +24,8 @@ type CreateZernioManagedAdAccountRequest struct {
 	ProfileId *string `json:"profileId,omitempty"`
 	// Optional: IANA time zone of the account, for example `Europe/Madrid`. Derived from the business's country and registered address when omitted.
 	TimeZone *string `json:"timeZone,omitempty"`
+	// ISO 4217 account currency (`USD`, `EUR`, or `GBP`). Immutable after creation. `EUR` and `GBP` require multi-currency enablement on the workspace and settle against your USD balance at 0% pass-through daily ECB reference rates.
+	Currency *string `json:"currency,omitempty"`
 	// The business the account is for: the `id` of one of the workspace's applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when it can be resolved from the workspace, `profileId`, `website` or `customerLegalName`.
 	EnrollmentId *string `json:"enrollmentId,omitempty"`
 	// Optional: resolves the business by website domain when `enrollmentId` is omitted.
@@ -49,6 +51,8 @@ type _CreateZernioManagedAdAccountRequest CreateZernioManagedAdAccountRequest
 // will change when the set of required properties is changed
 func NewCreateZernioManagedAdAccountRequest() *CreateZernioManagedAdAccountRequest {
 	this := CreateZernioManagedAdAccountRequest{}
+	var currency string = "USD"
+	this.Currency = &currency
 	return &this
 }
 
@@ -57,6 +61,8 @@ func NewCreateZernioManagedAdAccountRequest() *CreateZernioManagedAdAccountReque
 // but it doesn't guarantee that properties required by API are set
 func NewCreateZernioManagedAdAccountRequestWithDefaults() *CreateZernioManagedAdAccountRequest {
 	this := CreateZernioManagedAdAccountRequest{}
+	var currency string = "USD"
+	this.Currency = &currency
 	return &this
 }
 
@@ -122,6 +128,38 @@ func (o *CreateZernioManagedAdAccountRequest) HasTimeZone() bool {
 // SetTimeZone gets a reference to the given string and assigns it to the TimeZone field.
 func (o *CreateZernioManagedAdAccountRequest) SetTimeZone(v string) {
 	o.TimeZone = &v
+}
+
+// GetCurrency returns the Currency field value if set, zero value otherwise.
+func (o *CreateZernioManagedAdAccountRequest) GetCurrency() string {
+	if o == nil || IsNil(o.Currency) {
+		var ret string
+		return ret
+	}
+	return *o.Currency
+}
+
+// GetCurrencyOk returns a tuple with the Currency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateZernioManagedAdAccountRequest) GetCurrencyOk() (*string, bool) {
+	if o == nil || IsNil(o.Currency) {
+		return nil, false
+	}
+	return o.Currency, true
+}
+
+// HasCurrency returns a boolean if a field has been set.
+func (o *CreateZernioManagedAdAccountRequest) HasCurrency() bool {
+	if o != nil && !IsNil(o.Currency) {
+		return true
+	}
+
+	return false
+}
+
+// SetCurrency gets a reference to the given string and assigns it to the Currency field.
+func (o *CreateZernioManagedAdAccountRequest) SetCurrency(v string) {
+	o.Currency = &v
 }
 
 // GetEnrollmentId returns the EnrollmentId field value if set, zero value otherwise.
@@ -364,6 +402,9 @@ func (o CreateZernioManagedAdAccountRequest) ToMap() (map[string]interface{}, er
 	if !IsNil(o.TimeZone) {
 		toSerialize["timeZone"] = o.TimeZone
 	}
+	if !IsNil(o.Currency) {
+		toSerialize["currency"] = o.Currency
+	}
 	if !IsNil(o.EnrollmentId) {
 		toSerialize["enrollmentId"] = o.EnrollmentId
 	}
@@ -409,6 +450,7 @@ func (o *CreateZernioManagedAdAccountRequest) UnmarshalJSON(data []byte) (err er
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "profileId")
 		delete(additionalProperties, "timeZone")
+		delete(additionalProperties, "currency")
 		delete(additionalProperties, "enrollmentId")
 		delete(additionalProperties, "website")
 		delete(additionalProperties, "customerLegalName")
