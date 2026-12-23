@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.201133
+API version: 1.20261223.202326
 Contact: support@zernio.com
 */
 
@@ -60,6 +60,8 @@ type ManagedAdsEnrollment struct {
 	BrandName NullableString `json:"brandName,omitempty"`
 	// `own`: the applicant's own business; `client`: an agency or freelancer applying for a client's business. Null on applications made before it was asked.
 	ApplyingFor NullableString `json:"applyingFor,omitempty"`
+	// Whether a Meta or Google account closed for inactivity should be replaced automatically.
+	ReplaceOnSuspension bool `json:"replaceOnSuspension"`
 	// With `applyingFor: client`: how the applicant works with that client.
 	ClientNote  NullableString                   `json:"clientNote,omitempty"`
 	InfoRequest *ManagedAdsEnrollmentInfoRequest `json:"infoRequest,omitempty"`
@@ -81,7 +83,7 @@ type _ManagedAdsEnrollment ManagedAdsEnrollment
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewManagedAdsEnrollment(id string, status string, entityType string, legalName string, website string, industry string, vatId string, country string, currency string, contactName string, contactEmail NullableString, contactEmailVerified bool, contactEmailVerificationSentAt NullableString, contactEmailVerificationExpiresAt NullableString, contactPhone NullableString, registeredAddress NullableString, registrationDocumentUploaded bool, representativeIdUploaded bool, feeBps int32, feeAcceptedAt time.Time, decisionReason NullableString, decidedAt NullableTime, createdAt time.Time) *ManagedAdsEnrollment {
+func NewManagedAdsEnrollment(id string, status string, entityType string, legalName string, website string, industry string, vatId string, country string, currency string, contactName string, contactEmail NullableString, contactEmailVerified bool, contactEmailVerificationSentAt NullableString, contactEmailVerificationExpiresAt NullableString, contactPhone NullableString, registeredAddress NullableString, registrationDocumentUploaded bool, representativeIdUploaded bool, replaceOnSuspension bool, feeBps int32, feeAcceptedAt time.Time, decisionReason NullableString, decidedAt NullableTime, createdAt time.Time) *ManagedAdsEnrollment {
 	this := ManagedAdsEnrollment{}
 	this.Id = id
 	this.Status = status
@@ -101,6 +103,7 @@ func NewManagedAdsEnrollment(id string, status string, entityType string, legalN
 	this.RegisteredAddress = registeredAddress
 	this.RegistrationDocumentUploaded = registrationDocumentUploaded
 	this.RepresentativeIdUploaded = representativeIdUploaded
+	this.ReplaceOnSuspension = replaceOnSuspension
 	this.FeeBps = feeBps
 	this.FeeAcceptedAt = feeAcceptedAt
 	this.DecisionReason = decisionReason
@@ -720,6 +723,30 @@ func (o *ManagedAdsEnrollment) UnsetApplyingFor() {
 	o.ApplyingFor.Unset()
 }
 
+// GetReplaceOnSuspension returns the ReplaceOnSuspension field value
+func (o *ManagedAdsEnrollment) GetReplaceOnSuspension() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.ReplaceOnSuspension
+}
+
+// GetReplaceOnSuspensionOk returns a tuple with the ReplaceOnSuspension field value
+// and a boolean to check if the value has been set.
+func (o *ManagedAdsEnrollment) GetReplaceOnSuspensionOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.ReplaceOnSuspension, true
+}
+
+// SetReplaceOnSuspension sets field value
+func (o *ManagedAdsEnrollment) SetReplaceOnSuspension(v bool) {
+	o.ReplaceOnSuspension = v
+}
+
 // GetClientNote returns the ClientNote field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *ManagedAdsEnrollment) GetClientNote() string {
 	if o == nil || IsNil(o.ClientNote.Get()) {
@@ -1002,6 +1029,7 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	if o.ApplyingFor.IsSet() {
 		toSerialize["applyingFor"] = o.ApplyingFor.Get()
 	}
+	toSerialize["replaceOnSuspension"] = o.ReplaceOnSuspension
 	if o.ClientNote.IsSet() {
 		toSerialize["clientNote"] = o.ClientNote.Get()
 	}
@@ -1047,6 +1075,7 @@ func (o *ManagedAdsEnrollment) UnmarshalJSON(data []byte) (err error) {
 		"registeredAddress",
 		"registrationDocumentUploaded",
 		"representativeIdUploaded",
+		"replaceOnSuspension",
 		"feeBps",
 		"feeAcceptedAt",
 		"decisionReason",
@@ -1103,6 +1132,7 @@ func (o *ManagedAdsEnrollment) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "representativeIdUploaded")
 		delete(additionalProperties, "brandName")
 		delete(additionalProperties, "applyingFor")
+		delete(additionalProperties, "replaceOnSuspension")
 		delete(additionalProperties, "clientNote")
 		delete(additionalProperties, "infoRequest")
 		delete(additionalProperties, "feeBps")

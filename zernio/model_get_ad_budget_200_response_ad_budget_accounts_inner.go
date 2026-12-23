@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.201133
+API version: 1.20261223.202326
 Contact: support@zernio.com
 */
 
@@ -54,10 +54,12 @@ type GetAdBudget200ResponseAdBudgetAccountsInner struct {
 	Platform  string         `json:"platform"`
 	Name      string         `json:"name"`
 	// Account billing currency (`USD`, `EUR`, or `GBP`).
-	Currency            string                                                `json:"currency"`
-	PlatformAdAccountId NullableString                                        `json:"platformAdAccountId"`
-	Status              ManagedAdAccountStatus                                `json:"status"`
-	Pause               GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause `json:"pause"`
+	Currency            string                 `json:"currency"`
+	PlatformAdAccountId NullableString         `json:"platformAdAccountId"`
+	Status              ManagedAdAccountStatus `json:"status"`
+	// Progress of an automatic replacement for this account, when one was started.
+	ReplacementStatus NullableString                                        `json:"replacementStatus,omitempty"`
+	Pause             GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause `json:"pause"`
 	// Your own monthly cap on the account, in USD cents. Null when none.
 	MonthlyCapCents NullableInt32 `json:"monthlyCapCents"`
 	// The account's media spend charged this calendar month (UTC), in USD cents.
@@ -628,6 +630,49 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetStatus(v ManagedAdAccou
 	o.Status = v
 }
 
+// GetReplacementStatus returns the ReplacementStatus field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetReplacementStatus() string {
+	if o == nil || IsNil(o.ReplacementStatus.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ReplacementStatus.Get()
+}
+
+// GetReplacementStatusOk returns a tuple with the ReplacementStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetReplacementStatusOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ReplacementStatus.Get(), o.ReplacementStatus.IsSet()
+}
+
+// HasReplacementStatus returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) HasReplacementStatus() bool {
+	if o != nil && o.ReplacementStatus.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetReplacementStatus gets a reference to the given NullableString and assigns it to the ReplacementStatus field.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetReplacementStatus(v string) {
+	o.ReplacementStatus.Set(&v)
+}
+
+// SetReplacementStatusNil sets the value for ReplacementStatus to be an explicit nil
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetReplacementStatusNil() {
+	o.ReplacementStatus.Set(nil)
+}
+
+// UnsetReplacementStatus ensures that no value is present for ReplacementStatus, not even an explicit nil
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnsetReplacementStatus() {
+	o.ReplacementStatus.Unset()
+}
+
 // GetPause returns the Pause field value
 func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetPause() GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause {
 	if o == nil {
@@ -900,6 +945,9 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInner) ToMap() (map[string]interfa
 	toSerialize["currency"] = o.Currency
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId.Get()
 	toSerialize["status"] = o.Status
+	if o.ReplacementStatus.IsSet() {
+		toSerialize["replacementStatus"] = o.ReplacementStatus.Get()
+	}
 	toSerialize["pause"] = o.Pause
 	toSerialize["monthlyCapCents"] = o.MonthlyCapCents.Get()
 	toSerialize["spendMonthCents"] = o.SpendMonthCents
@@ -1001,6 +1049,7 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "currency")
 		delete(additionalProperties, "platformAdAccountId")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "replacementStatus")
 		delete(additionalProperties, "pause")
 		delete(additionalProperties, "monthlyCapCents")
 		delete(additionalProperties, "spendMonthCents")
