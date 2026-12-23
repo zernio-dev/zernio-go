@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.51541
+API version: 1.20261223.54314
 Contact: support@zernio.com
 */
 
@@ -20,9 +20,9 @@ var _ MappedNullable = &MetaLeadFormLegalContent{}
 
 // MetaLeadFormLegalContent Privacy policy and custom disclaimer as Meta stores them.
 type MetaLeadFormLegalContent struct {
-	Id            *string                                `json:"id,omitempty"`
-	PrivacyPolicy *MetaLeadFormLegalContentPrivacyPolicy `json:"privacy_policy,omitempty"`
-	// Set in Meta form builder only; there is no create parameter for it.
+	Id            *string                    `json:"id,omitempty"`
+	PrivacyPolicy *MetaLeadFormPrivacyPolicy `json:"privacy_policy,omitempty"`
+	// The disclaimer set on create with `platformSpecificData.customDisclaimer`, or in the Meta form builder.
 	CustomDisclaimer     map[string]interface{} `json:"custom_disclaimer,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -79,9 +79,9 @@ func (o *MetaLeadFormLegalContent) SetId(v string) {
 }
 
 // GetPrivacyPolicy returns the PrivacyPolicy field value if set, zero value otherwise.
-func (o *MetaLeadFormLegalContent) GetPrivacyPolicy() MetaLeadFormLegalContentPrivacyPolicy {
+func (o *MetaLeadFormLegalContent) GetPrivacyPolicy() MetaLeadFormPrivacyPolicy {
 	if o == nil || IsNil(o.PrivacyPolicy) {
-		var ret MetaLeadFormLegalContentPrivacyPolicy
+		var ret MetaLeadFormPrivacyPolicy
 		return ret
 	}
 	return *o.PrivacyPolicy
@@ -89,7 +89,7 @@ func (o *MetaLeadFormLegalContent) GetPrivacyPolicy() MetaLeadFormLegalContentPr
 
 // GetPrivacyPolicyOk returns a tuple with the PrivacyPolicy field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *MetaLeadFormLegalContent) GetPrivacyPolicyOk() (*MetaLeadFormLegalContentPrivacyPolicy, bool) {
+func (o *MetaLeadFormLegalContent) GetPrivacyPolicyOk() (*MetaLeadFormPrivacyPolicy, bool) {
 	if o == nil || IsNil(o.PrivacyPolicy) {
 		return nil, false
 	}
@@ -105,8 +105,8 @@ func (o *MetaLeadFormLegalContent) HasPrivacyPolicy() bool {
 	return false
 }
 
-// SetPrivacyPolicy gets a reference to the given MetaLeadFormLegalContentPrivacyPolicy and assigns it to the PrivacyPolicy field.
-func (o *MetaLeadFormLegalContent) SetPrivacyPolicy(v MetaLeadFormLegalContentPrivacyPolicy) {
+// SetPrivacyPolicy gets a reference to the given MetaLeadFormPrivacyPolicy and assigns it to the PrivacyPolicy field.
+func (o *MetaLeadFormLegalContent) SetPrivacyPolicy(v MetaLeadFormPrivacyPolicy) {
 	o.PrivacyPolicy = &v
 }
 

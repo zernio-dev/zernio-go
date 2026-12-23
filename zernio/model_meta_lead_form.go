@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.51541
+API version: 1.20261223.54314
 Contact: support@zernio.com
 */
 
@@ -20,7 +20,7 @@ import (
 // checks if the MetaLeadForm type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MetaLeadForm{}
 
-// MetaLeadForm A Meta Lead Gen form as Graph returns it, in Meta's own snake_case. Read through GET /v1/ads/lead-forms/{formId}.  Every setting POST /v1/ads/lead-forms writes is present here, so you can diff a form against what was created and detect drift from edits made in Meta's form builder.  A compound field is omitted entirely when the form has no value for it, and `fields` narrows the selection.
+// MetaLeadForm A Meta Lead Gen form as Graph returns it, in Meta's own snake_case. Read through GET /v1/ads/lead-forms/{formId}.  You can diff a form against what was created and detect drift from edits made in Meta's form builder. Meta does not return two create settings: SMS phone verification and the work email requirement.  A compound field is omitted entirely when the form has no value for it, and `fields` narrows the selection.
 type MetaLeadForm struct {
 	Id   string  `json:"id"`
 	Name *string `json:"name,omitempty"`
@@ -33,13 +33,16 @@ type MetaLeadForm struct {
 	LeadsCount        *int32  `json:"leads_count,omitempty"`
 	OrganicLeadsCount *int32  `json:"organic_leads_count,omitempty"`
 	// Leads Meta has aged out of the retention window.
-	ExpiredLeadsCount                *int32  `json:"expired_leads_count,omitempty"`
-	PrivacyPolicyUrl                 *string `json:"privacy_policy_url,omitempty"`
-	FollowUpActionUrl                *string `json:"follow_up_action_url,omitempty"`
-	FollowUpActionText               *string `json:"follow_up_action_text,omitempty"`
-	QuestionPageCustomHeadline       *string `json:"question_page_custom_headline,omitempty"`
-	IsOptimizedForQuality            *bool   `json:"is_optimized_for_quality,omitempty"`
-	BlockDisplayForNonTargetedViewer *bool   `json:"block_display_for_non_targeted_viewer,omitempty"`
+	ExpiredLeadsCount *int32                     `json:"expired_leads_count,omitempty"`
+	PrivacyPolicy     *MetaLeadFormPrivacyPolicy `json:"privacy_policy,omitempty"`
+	// Only when `fields` asks for it by this name. The default answer has it inside `legal_content`.
+	CustomDisclaimer                 map[string]interface{} `json:"custom_disclaimer,omitempty"`
+	PrivacyPolicyUrl                 *string                `json:"privacy_policy_url,omitempty"`
+	FollowUpActionUrl                *string                `json:"follow_up_action_url,omitempty"`
+	FollowUpActionText               *string                `json:"follow_up_action_text,omitempty"`
+	QuestionPageCustomHeadline       *string                `json:"question_page_custom_headline,omitempty"`
+	IsOptimizedForQuality            *bool                  `json:"is_optimized_for_quality,omitempty"`
+	BlockDisplayForNonTargetedViewer *bool                  `json:"block_display_for_non_targeted_viewer,omitempty"`
 	// Whether the form can also be submitted from an organic Page post.
 	AllowOrganicLead *bool `json:"allow_organic_lead,omitempty"`
 	// Custom key/value pairs attached to every lead of this form.
@@ -349,6 +352,70 @@ func (o *MetaLeadForm) HasExpiredLeadsCount() bool {
 // SetExpiredLeadsCount gets a reference to the given int32 and assigns it to the ExpiredLeadsCount field.
 func (o *MetaLeadForm) SetExpiredLeadsCount(v int32) {
 	o.ExpiredLeadsCount = &v
+}
+
+// GetPrivacyPolicy returns the PrivacyPolicy field value if set, zero value otherwise.
+func (o *MetaLeadForm) GetPrivacyPolicy() MetaLeadFormPrivacyPolicy {
+	if o == nil || IsNil(o.PrivacyPolicy) {
+		var ret MetaLeadFormPrivacyPolicy
+		return ret
+	}
+	return *o.PrivacyPolicy
+}
+
+// GetPrivacyPolicyOk returns a tuple with the PrivacyPolicy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MetaLeadForm) GetPrivacyPolicyOk() (*MetaLeadFormPrivacyPolicy, bool) {
+	if o == nil || IsNil(o.PrivacyPolicy) {
+		return nil, false
+	}
+	return o.PrivacyPolicy, true
+}
+
+// HasPrivacyPolicy returns a boolean if a field has been set.
+func (o *MetaLeadForm) HasPrivacyPolicy() bool {
+	if o != nil && !IsNil(o.PrivacyPolicy) {
+		return true
+	}
+
+	return false
+}
+
+// SetPrivacyPolicy gets a reference to the given MetaLeadFormPrivacyPolicy and assigns it to the PrivacyPolicy field.
+func (o *MetaLeadForm) SetPrivacyPolicy(v MetaLeadFormPrivacyPolicy) {
+	o.PrivacyPolicy = &v
+}
+
+// GetCustomDisclaimer returns the CustomDisclaimer field value if set, zero value otherwise.
+func (o *MetaLeadForm) GetCustomDisclaimer() map[string]interface{} {
+	if o == nil || IsNil(o.CustomDisclaimer) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.CustomDisclaimer
+}
+
+// GetCustomDisclaimerOk returns a tuple with the CustomDisclaimer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MetaLeadForm) GetCustomDisclaimerOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.CustomDisclaimer) {
+		return map[string]interface{}{}, false
+	}
+	return o.CustomDisclaimer, true
+}
+
+// HasCustomDisclaimer returns a boolean if a field has been set.
+func (o *MetaLeadForm) HasCustomDisclaimer() bool {
+	if o != nil && !IsNil(o.CustomDisclaimer) {
+		return true
+	}
+
+	return false
+}
+
+// SetCustomDisclaimer gets a reference to the given map[string]interface{} and assigns it to the CustomDisclaimer field.
+func (o *MetaLeadForm) SetCustomDisclaimer(v map[string]interface{}) {
+	o.CustomDisclaimer = v
 }
 
 // GetPrivacyPolicyUrl returns the PrivacyPolicyUrl field value if set, zero value otherwise.
@@ -770,6 +837,12 @@ func (o MetaLeadForm) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ExpiredLeadsCount) {
 		toSerialize["expired_leads_count"] = o.ExpiredLeadsCount
 	}
+	if !IsNil(o.PrivacyPolicy) {
+		toSerialize["privacy_policy"] = o.PrivacyPolicy
+	}
+	if !IsNil(o.CustomDisclaimer) {
+		toSerialize["custom_disclaimer"] = o.CustomDisclaimer
+	}
 	if !IsNil(o.PrivacyPolicyUrl) {
 		toSerialize["privacy_policy_url"] = o.PrivacyPolicyUrl
 	}
@@ -858,6 +931,8 @@ func (o *MetaLeadForm) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "leads_count")
 		delete(additionalProperties, "organic_leads_count")
 		delete(additionalProperties, "expired_leads_count")
+		delete(additionalProperties, "privacy_policy")
+		delete(additionalProperties, "custom_disclaimer")
 		delete(additionalProperties, "privacy_policy_url")
 		delete(additionalProperties, "follow_up_action_url")
 		delete(additionalProperties, "follow_up_action_text")

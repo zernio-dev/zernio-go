@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.51541
+API version: 1.20261223.54314
 Contact: support@zernio.com
 */
 
@@ -1411,7 +1411,7 @@ func (r LeadGenAPIGetLeadFormRequest) PageId(pageId string) LeadGenAPIGetLeadFor
 	return r
 }
 
-// Meta only. A Graph field selection passed through verbatim to GET /{form-id}, replacing the default projection, so fields Meta adds later are reachable without an API change.  - Field names, commas and {} expansion only. Anything else (Graph field modifiers such as .limit(), or characters that could open another query parameter) is a 400. - Unknown field names are rejected by Meta as a 400. - Ownership of the form is verified before the selection runs, so this cannot reach any Page but the one accountId manages.
+// Meta only. A Graph field selection for GET /{form-id}, replacing the default projection, so fields Meta adds later are reachable without an API change.  - Field names, commas and {} expansion only. Anything else (Graph field modifiers such as .limit(), or characters that could open another query parameter) is a 400. - &#x60;privacy_policy&#x60; and &#x60;custom_disclaimer&#x60; work as you named them on create: they are read from &#x60;legal_content&#x60; and returned under that name, unless &#x60;fields&#x60; also names &#x60;legal_content&#x60;. - A name Meta cannot read is a 400 &#x60;invalid_field_value&#x60; on &#x60;fields&#x60;, saying what to use instead when there is a known name. &#x60;is_phone_sms_verify_enabled&#x60; and &#x60;should_enforce_work_email&#x60; can be set on create but never read. - Ownership of the form is verified before the selection runs, so this cannot reach any Page but the one accountId manages.
 func (r LeadGenAPIGetLeadFormRequest) Fields(fields string) LeadGenAPIGetLeadFormRequest {
 	r.fields = &fields
 	return r
