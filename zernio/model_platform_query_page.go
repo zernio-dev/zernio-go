@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.233613
+API version: 1.20261223.1359
 Contact: support@zernio.com
 */
 
@@ -22,9 +22,9 @@ var _ MappedNullable = &PlatformQueryPage{}
 // PlatformQueryPage struct for PlatformQueryPage
 type PlatformQueryPage struct {
 	// The rows as the platform returned them, with its own field names.
-	Data                 []interface{}               `json:"data"`
-	Meta                 PlatformQueryPageMeta       `json:"meta"`
-	Pagination           PlatformQueryPagePagination `json:"pagination"`
+	Data                 []interface{}                                `json:"data"`
+	Meta                 PlatformQueryPageMeta                        `json:"meta"`
+	Pagination           GetManagedAdsEnrollment200ResponsePagination `json:"pagination"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -34,7 +34,7 @@ type _PlatformQueryPage PlatformQueryPage
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPlatformQueryPage(data []interface{}, meta PlatformQueryPageMeta, pagination PlatformQueryPagePagination) *PlatformQueryPage {
+func NewPlatformQueryPage(data []interface{}, meta PlatformQueryPageMeta, pagination GetManagedAdsEnrollment200ResponsePagination) *PlatformQueryPage {
 	this := PlatformQueryPage{}
 	this.Data = data
 	this.Meta = meta
@@ -99,9 +99,9 @@ func (o *PlatformQueryPage) SetMeta(v PlatformQueryPageMeta) {
 }
 
 // GetPagination returns the Pagination field value
-func (o *PlatformQueryPage) GetPagination() PlatformQueryPagePagination {
+func (o *PlatformQueryPage) GetPagination() GetManagedAdsEnrollment200ResponsePagination {
 	if o == nil {
-		var ret PlatformQueryPagePagination
+		var ret GetManagedAdsEnrollment200ResponsePagination
 		return ret
 	}
 
@@ -110,7 +110,7 @@ func (o *PlatformQueryPage) GetPagination() PlatformQueryPagePagination {
 
 // GetPaginationOk returns a tuple with the Pagination field value
 // and a boolean to check if the value has been set.
-func (o *PlatformQueryPage) GetPaginationOk() (*PlatformQueryPagePagination, bool) {
+func (o *PlatformQueryPage) GetPaginationOk() (*GetManagedAdsEnrollment200ResponsePagination, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -118,7 +118,7 @@ func (o *PlatformQueryPage) GetPaginationOk() (*PlatformQueryPagePagination, boo
 }
 
 // SetPagination sets field value
-func (o *PlatformQueryPage) SetPagination(v PlatformQueryPagePagination) {
+func (o *PlatformQueryPage) SetPagination(v GetManagedAdsEnrollment200ResponsePagination) {
 	o.Pagination = v
 }
 

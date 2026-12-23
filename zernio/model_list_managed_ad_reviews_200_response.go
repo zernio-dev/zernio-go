@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.233613
+API version: 1.20261223.1359
 Contact: support@zernio.com
 */
 
@@ -22,6 +22,7 @@ var _ MappedNullable = &ListManagedAdReviews200Response{}
 // ListManagedAdReviews200Response struct for ListManagedAdReviews200Response
 type ListManagedAdReviews200Response struct {
 	Reviews              []ListManagedAdReviews200ResponseReviewsInner `json:"reviews"`
+	Pagination           *GetManagedAdsEnrollment200ResponsePagination `json:"pagination,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -69,6 +70,38 @@ func (o *ListManagedAdReviews200Response) SetReviews(v []ListManagedAdReviews200
 	o.Reviews = v
 }
 
+// GetPagination returns the Pagination field value if set, zero value otherwise.
+func (o *ListManagedAdReviews200Response) GetPagination() GetManagedAdsEnrollment200ResponsePagination {
+	if o == nil || IsNil(o.Pagination) {
+		var ret GetManagedAdsEnrollment200ResponsePagination
+		return ret
+	}
+	return *o.Pagination
+}
+
+// GetPaginationOk returns a tuple with the Pagination field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListManagedAdReviews200Response) GetPaginationOk() (*GetManagedAdsEnrollment200ResponsePagination, bool) {
+	if o == nil || IsNil(o.Pagination) {
+		return nil, false
+	}
+	return o.Pagination, true
+}
+
+// HasPagination returns a boolean if a field has been set.
+func (o *ListManagedAdReviews200Response) HasPagination() bool {
+	if o != nil && !IsNil(o.Pagination) {
+		return true
+	}
+
+	return false
+}
+
+// SetPagination gets a reference to the given GetManagedAdsEnrollment200ResponsePagination and assigns it to the Pagination field.
+func (o *ListManagedAdReviews200Response) SetPagination(v GetManagedAdsEnrollment200ResponsePagination) {
+	o.Pagination = &v
+}
+
 func (o ListManagedAdReviews200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -80,6 +113,9 @@ func (o ListManagedAdReviews200Response) MarshalJSON() ([]byte, error) {
 func (o ListManagedAdReviews200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["reviews"] = o.Reviews
+	if !IsNil(o.Pagination) {
+		toSerialize["pagination"] = o.Pagination
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -124,6 +160,7 @@ func (o *ListManagedAdReviews200Response) UnmarshalJSON(data []byte) (err error)
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "reviews")
+		delete(additionalProperties, "pagination")
 		o.AdditionalProperties = additionalProperties
 	}
 

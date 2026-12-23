@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261222.233613
+API version: 1.20261223.1359
 Contact: support@zernio.com
 */
 
@@ -2373,7 +2373,7 @@ func (r AdAccountsAPICloseManagedAdAccountRequest) Execute() (*SetManagedAdAccou
 /*
 CloseManagedAdAccount Close an ad account by Zernio
 
-Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes (`state: closed`) and leaves your profile. Works on a running, paused or suspended account.
+Closes an ad account by Zernio and stops ads immediately. Late network spend is charged during about 72 hours of settling; then the account closes and leaves your profile. An account that never spent and never held a campaign closes right away. Works on running, paused or suspended accounts.
 
 Unspent money stays in your balance. Repeating it answers the account as it stands; it cannot be undone.
 
@@ -7846,8 +7846,49 @@ func (a *AdAccountsAPIService) GetAdAccountLiveEntitiesExecute(r AdAccountsAPIGe
 }
 
 type AdAccountsAPIGetAdBudgetRequest struct {
-	ctx        context.Context
-	ApiService *AdAccountsAPIService
+	ctx          context.Context
+	ApiService   *AdAccountsAPIService
+	enrollmentId *string
+	accountId    *string
+	profileId    *string
+	status       *ManagedAdAccountStatus
+	limit        *int32
+	cursor       *string
+}
+
+// Only accounts belonging to this business (enrollmentId).
+func (r AdAccountsAPIGetAdBudgetRequest) EnrollmentId(enrollmentId string) AdAccountsAPIGetAdBudgetRequest {
+	r.enrollmentId = &enrollmentId
+	return r
+}
+
+// Only this account (matches managedAdAccountId or the connected ads accountId).
+func (r AdAccountsAPIGetAdBudgetRequest) AccountId(accountId string) AdAccountsAPIGetAdBudgetRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// Only accounts in this profile.
+func (r AdAccountsAPIGetAdBudgetRequest) ProfileId(profileId string) AdAccountsAPIGetAdBudgetRequest {
+	r.profileId = &profileId
+	return r
+}
+
+// Only accounts with this lifecycle status.
+func (r AdAccountsAPIGetAdBudgetRequest) Status(status ManagedAdAccountStatus) AdAccountsAPIGetAdBudgetRequest {
+	r.status = &status
+	return r
+}
+
+func (r AdAccountsAPIGetAdBudgetRequest) Limit(limit int32) AdAccountsAPIGetAdBudgetRequest {
+	r.limit = &limit
+	return r
+}
+
+// Opaque cursor from the previous response&#39;s pagination.nextCursor.
+func (r AdAccountsAPIGetAdBudgetRequest) Cursor(cursor string) AdAccountsAPIGetAdBudgetRequest {
+	r.cursor = &cursor
+	return r
 }
 
 func (r AdAccountsAPIGetAdBudgetRequest) Execute() (*GetAdBudget200Response, *http.Response, error) {
@@ -7897,6 +7938,28 @@ func (a *AdAccountsAPIService) GetAdBudgetExecute(r AdAccountsAPIGetAdBudgetRequ
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.enrollmentId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "enrollmentId", r.enrollmentId, "form", "")
+	}
+	if r.accountId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	}
+	if r.profileId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "profileId", r.profileId, "form", "")
+	}
+	if r.status != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	} else {
+		var defaultValue int32 = 50
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
+		r.limit = &defaultValue
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -7935,6 +7998,17 @@ func (a *AdAccountsAPIService) GetAdBudgetExecute(r AdAccountsAPIGetAdBudgetRequ
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v ErrorResponse
@@ -8564,11 +8638,15 @@ func (a *AdAccountsAPIService) GetAdNegativeKeywordListExecute(r AdAccountsAPIGe
 }
 
 type AdAccountsAPIGetAdSpendStatementRequest struct {
-	ctx        context.Context
-	ApiService *AdAccountsAPIService
-	from       *time.Time
-	to         *time.Time
-	currency   *string
+	ctx          context.Context
+	ApiService   *AdAccountsAPIService
+	from         *time.Time
+	to           *time.Time
+	currency     *string
+	enrollmentId *string
+	accountId    *string
+	limit        *int32
+	cursor       *string
 }
 
 // Start, included (ISO 8601).
@@ -8585,6 +8663,29 @@ func (r AdAccountsAPIGetAdSpendStatementRequest) To(to time.Time) AdAccountsAPIG
 
 func (r AdAccountsAPIGetAdSpendStatementRequest) Currency(currency string) AdAccountsAPIGetAdSpendStatementRequest {
 	r.currency = &currency
+	return r
+}
+
+// Only charges for accounts belonging to this business (enrollmentId).
+func (r AdAccountsAPIGetAdSpendStatementRequest) EnrollmentId(enrollmentId string) AdAccountsAPIGetAdSpendStatementRequest {
+	r.enrollmentId = &enrollmentId
+	return r
+}
+
+// Only charges for this account (matches managedAdAccountId or the connected ads accountId).
+func (r AdAccountsAPIGetAdSpendStatementRequest) AccountId(accountId string) AdAccountsAPIGetAdSpendStatementRequest {
+	r.accountId = &accountId
+	return r
+}
+
+func (r AdAccountsAPIGetAdSpendStatementRequest) Limit(limit int32) AdAccountsAPIGetAdSpendStatementRequest {
+	r.limit = &limit
+	return r
+}
+
+// Opaque cursor from the previous response&#39;s pagination.nextCursor.
+func (r AdAccountsAPIGetAdSpendStatementRequest) Cursor(cursor string) AdAccountsAPIGetAdSpendStatementRequest {
+	r.cursor = &cursor
 	return r
 }
 
@@ -8649,6 +8750,22 @@ func (a *AdAccountsAPIService) GetAdSpendStatementExecute(r AdAccountsAPIGetAdSp
 		var defaultValue string = "usd"
 		parameterAddToHeaderOrQuery(localVarQueryParams, "currency", defaultValue, "form", "")
 		r.currency = &defaultValue
+	}
+	if r.enrollmentId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "enrollmentId", r.enrollmentId, "form", "")
+	}
+	if r.accountId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	} else {
+		var defaultValue int32 = 50
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
+		r.limit = &defaultValue
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -10026,8 +10143,49 @@ func (a *AdAccountsAPIService) GetManagedAdsCapabilitiesExecute(r AdAccountsAPIG
 }
 
 type AdAccountsAPIGetManagedAdsEnrollmentRequest struct {
-	ctx        context.Context
-	ApiService *AdAccountsAPIService
+	ctx          context.Context
+	ApiService   *AdAccountsAPIService
+	enrollmentId *string
+	accountId    *string
+	profileId    *string
+	status       *string
+	limit        *int32
+	cursor       *string
+}
+
+// Only this business (enrollmentId).
+func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) EnrollmentId(enrollmentId string) AdAccountsAPIGetManagedAdsEnrollmentRequest {
+	r.enrollmentId = &enrollmentId
+	return r
+}
+
+// Only the business owning this account (matches managedAdAccountId or the connected ads accountId).
+func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) AccountId(accountId string) AdAccountsAPIGetManagedAdsEnrollmentRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// Only businesses linked to this profile.
+func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) ProfileId(profileId string) AdAccountsAPIGetManagedAdsEnrollmentRequest {
+	r.profileId = &profileId
+	return r
+}
+
+// Only businesses with this application status.
+func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) Status(status string) AdAccountsAPIGetManagedAdsEnrollmentRequest {
+	r.status = &status
+	return r
+}
+
+func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) Limit(limit int32) AdAccountsAPIGetManagedAdsEnrollmentRequest {
+	r.limit = &limit
+	return r
+}
+
+// Opaque cursor from the previous response&#39;s pagination.nextCursor.
+func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) Cursor(cursor string) AdAccountsAPIGetManagedAdsEnrollmentRequest {
+	r.cursor = &cursor
+	return r
 }
 
 func (r AdAccountsAPIGetManagedAdsEnrollmentRequest) Execute() (*GetManagedAdsEnrollment200Response, *http.Response, error) {
@@ -10077,6 +10235,28 @@ func (a *AdAccountsAPIService) GetManagedAdsEnrollmentExecute(r AdAccountsAPIGet
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.enrollmentId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "enrollmentId", r.enrollmentId, "form", "")
+	}
+	if r.accountId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	}
+	if r.profileId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "profileId", r.profileId, "form", "")
+	}
+	if r.status != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	} else {
+		var defaultValue int32 = 50
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
+		r.limit = &defaultValue
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -10115,6 +10295,17 @@ func (a *AdAccountsAPIService) GetManagedAdsEnrollmentExecute(r AdAccountsAPIGet
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v ErrorResponse
@@ -15527,13 +15718,41 @@ func (a *AdAccountsAPIService) ListHighDemandPeriodsExecute(r AdAccountsAPIListH
 }
 
 type AdAccountsAPIListManagedAdReviewsRequest struct {
-	ctx        context.Context
-	ApiService *AdAccountsAPIService
-	limit      *int32
+	ctx          context.Context
+	ApiService   *AdAccountsAPIService
+	accountId    *string
+	enrollmentId *string
+	status       *string
+	limit        *int32
+	cursor       *string
+}
+
+// Only reviews for this account (matches managedAdAccountId or the connected ads accountId).
+func (r AdAccountsAPIListManagedAdReviewsRequest) AccountId(accountId string) AdAccountsAPIListManagedAdReviewsRequest {
+	r.accountId = &accountId
+	return r
+}
+
+// Only reviews for accounts belonging to this business (enrollmentId).
+func (r AdAccountsAPIListManagedAdReviewsRequest) EnrollmentId(enrollmentId string) AdAccountsAPIListManagedAdReviewsRequest {
+	r.enrollmentId = &enrollmentId
+	return r
+}
+
+// Only reviews with this status.
+func (r AdAccountsAPIListManagedAdReviewsRequest) Status(status string) AdAccountsAPIListManagedAdReviewsRequest {
+	r.status = &status
+	return r
 }
 
 func (r AdAccountsAPIListManagedAdReviewsRequest) Limit(limit int32) AdAccountsAPIListManagedAdReviewsRequest {
 	r.limit = &limit
+	return r
+}
+
+// Opaque cursor from the previous response&#39;s pagination.nextCursor.
+func (r AdAccountsAPIListManagedAdReviewsRequest) Cursor(cursor string) AdAccountsAPIListManagedAdReviewsRequest {
+	r.cursor = &cursor
 	return r
 }
 
@@ -15582,12 +15801,24 @@ func (a *AdAccountsAPIService) ListManagedAdReviewsExecute(r AdAccountsAPIListMa
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.accountId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "accountId", r.accountId, "form", "")
+	}
+	if r.enrollmentId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "enrollmentId", r.enrollmentId, "form", "")
+	}
+	if r.status != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
+	}
 	if r.limit != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
 	} else {
 		var defaultValue int32 = 50
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", defaultValue, "form", "")
 		r.limit = &defaultValue
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
