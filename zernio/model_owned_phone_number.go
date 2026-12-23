@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.94340
+API version: 1.20261223.102242
 Contact: support@zernio.com
 */
 
@@ -23,6 +23,8 @@ var _ MappedNullable = &OwnedPhoneNumber{}
 type OwnedPhoneNumber struct {
 	Id          *string `json:"_id,omitempty"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	// Optional label set by the user to organize numbers (up to 64 characters). Absent when unset.
+	Label NullableString `json:"label,omitempty"`
 	// The specific number you asked for at purchase (`phoneNumber` in the purchase body). Absent when you did not pick one. When it differs from `phoneNumber`, WhatsApp refused the picked number (it was likely registered on WhatsApp before), so a different number was issued.
 	RequestedPhoneNumber *string `json:"requestedPhoneNumber,omitempty"`
 	// The purchaseIntentId the number was bought or KYC-submitted with. Absent when none was sent.
@@ -207,6 +209,49 @@ func (o *OwnedPhoneNumber) HasPhoneNumber() bool {
 // SetPhoneNumber gets a reference to the given string and assigns it to the PhoneNumber field.
 func (o *OwnedPhoneNumber) SetPhoneNumber(v string) {
 	o.PhoneNumber = &v
+}
+
+// GetLabel returns the Label field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *OwnedPhoneNumber) GetLabel() string {
+	if o == nil || IsNil(o.Label.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Label.Get()
+}
+
+// GetLabelOk returns a tuple with the Label field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *OwnedPhoneNumber) GetLabelOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Label.Get(), o.Label.IsSet()
+}
+
+// HasLabel returns a boolean if a field has been set.
+func (o *OwnedPhoneNumber) HasLabel() bool {
+	if o != nil && o.Label.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLabel gets a reference to the given NullableString and assigns it to the Label field.
+func (o *OwnedPhoneNumber) SetLabel(v string) {
+	o.Label.Set(&v)
+}
+
+// SetLabelNil sets the value for Label to be an explicit nil
+func (o *OwnedPhoneNumber) SetLabelNil() {
+	o.Label.Set(nil)
+}
+
+// UnsetLabel ensures that no value is present for Label, not even an explicit nil
+func (o *OwnedPhoneNumber) UnsetLabel() {
+	o.Label.Unset()
 }
 
 // GetRequestedPhoneNumber returns the RequestedPhoneNumber field value if set, zero value otherwise.
@@ -2554,6 +2599,9 @@ func (o OwnedPhoneNumber) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.PhoneNumber) {
 		toSerialize["phoneNumber"] = o.PhoneNumber
 	}
+	if o.Label.IsSet() {
+		toSerialize["label"] = o.Label.Get()
+	}
 	if !IsNil(o.RequestedPhoneNumber) {
 		toSerialize["requestedPhoneNumber"] = o.RequestedPhoneNumber
 	}
@@ -2785,6 +2833,7 @@ func (o *OwnedPhoneNumber) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "_id")
 		delete(additionalProperties, "phoneNumber")
+		delete(additionalProperties, "label")
 		delete(additionalProperties, "requestedPhoneNumber")
 		delete(additionalProperties, "purchaseIntentId")
 		delete(additionalProperties, "country")
