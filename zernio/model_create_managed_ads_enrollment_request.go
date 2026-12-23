@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.33222
+API version: 1.20261223.34442
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,7 @@ var _ MappedNullable = &CreateManagedAdsEnrollmentRequest{}
 
 // CreateManagedAdsEnrollmentRequest struct for CreateManagedAdsEnrollmentRequest
 type CreateManagedAdsEnrollmentRequest struct {
-	// Who applies: a `business`, or an `individual` (a sole trader, for example).
+	// Optional: inferred from `legalName` and `contactName` when omitted (`business` by default).
 	EntityType *string `json:"entityType,omitempty"`
 	// A profile of the workspace to link the business to (404 when it is not one).
 	ProfileId *string `json:"profileId,omitempty"`
@@ -29,30 +29,35 @@ type CreateManagedAdsEnrollmentRequest struct {
 	LegalName string `json:"legalName"`
 	// The business's website (http or https).
 	Website string `json:"website"`
-	// The business's industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them.
-	Industry string `json:"industry"`
-	// An EU VAT number (checked with VIES), or the business's tax id elsewhere. Required of a business; optional with `entityType: individual`, where an application without it waits for review.
-	VatId *string `json:"vatId,omitempty"`
-	// Two-letter country code of the business.
-	Country string `json:"country"`
+	// Optional: inferred from the website when omitted. Network-certified verticals (`crypto`, `gambling`, `finance`, `health`) require Meta or Google advertiser certification before ad launch.
+	Industry *string `json:"industry,omitempty"`
+	// Required: the business's VAT ID, EIN, or national tax ID.
+	VatId string `json:"vatId"`
+	// Optional: two-letter country code of the business. Derived from `vatId` prefix, address, website ccTLD or workspace billing when omitted.
+	Country *string `json:"country,omitempty"`
 	// Only USD for now (the default).
-	Currency    *string `json:"currency,omitempty"`
-	ContactName string  `json:"contactName"`
-	// An address on the website's domain. A code to confirm it is emailed to it.
-	ContactEmail string  `json:"contactEmail"`
+	Currency *string `json:"currency,omitempty"`
+	// Optional: defaults to the workspace owner's name when omitted.
+	ContactName *string `json:"contactName,omitempty"`
+	// Optional: defaults to the platform workspace's own email when omitted.
+	ContactEmail *string `json:"contactEmail,omitempty"`
+	// Deprecated: optional and ignored. Phone numbers are not collected for enrollment.
+	// Deprecated
 	ContactPhone *string `json:"contactPhone,omitempty"`
-	// The registered address. Defaults to the workspace's billing address.
+	// Optional: registered address. Defaults to the workspace's billing address.
 	RegisteredAddress *string `json:"registeredAddress,omitempty"`
-	// A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`. A document of another kind, or issued in another country than `country`, is refused (400) unless it could not be read clearly.
+	// Deprecated: optional. Documents are requested later via PATCH only if Google advertiser verification asks.
+	// Deprecated
 	RegistrationDocumentKey *string `json:"registrationDocumentKey,omitempty"`
 	// The brand or trading name the ads and the website show, when it differs from the legal name.
 	BrandName *string `json:"brandName,omitempty"`
-	// `own` for your own business, `client` when you apply for a client's business (an agency or freelancer).
+	// `own` for your own business, `client` when you apply for a client's business (an agency or platform).
 	ApplyingFor *string `json:"applyingFor,omitempty"`
-	// Required with `applyingFor: client`: how you work with that client, in a sentence.
+	// Optional: note on how an agency or platform works with the client (never required).
 	ClientNote *string `json:"clientNote,omitempty"`
-	// Must be true to confirm that ad spend is charged to your balance at the amount the ad platforms bill.
-	AcceptFee bool `json:"acceptFee"`
+	// Deprecated: optional and ignored. Consent to pass-through ad spend billing is implied under the Terms of Service.
+	// Deprecated
+	AcceptFee *bool `json:"acceptFee,omitempty"`
 	// True to switch a per-seat workspace to usage-based billing in the same request.
 	SwitchBilling        *bool `json:"switchBilling,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -64,17 +69,11 @@ type _CreateManagedAdsEnrollmentRequest CreateManagedAdsEnrollmentRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, industry string, country string, contactName string, contactEmail string, acceptFee bool) *CreateManagedAdsEnrollmentRequest {
+func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, vatId string) *CreateManagedAdsEnrollmentRequest {
 	this := CreateManagedAdsEnrollmentRequest{}
-	var entityType string = "business"
-	this.EntityType = &entityType
 	this.LegalName = legalName
 	this.Website = website
-	this.Industry = industry
-	this.Country = country
-	this.ContactName = contactName
-	this.ContactEmail = contactEmail
-	this.AcceptFee = acceptFee
+	this.VatId = vatId
 	return &this
 }
 
@@ -83,8 +82,6 @@ func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, indu
 // but it doesn't guarantee that properties required by API are set
 func NewCreateManagedAdsEnrollmentRequestWithDefaults() *CreateManagedAdsEnrollmentRequest {
 	this := CreateManagedAdsEnrollmentRequest{}
-	var entityType string = "business"
-	this.EntityType = &entityType
 	return &this
 }
 
@@ -200,84 +197,92 @@ func (o *CreateManagedAdsEnrollmentRequest) SetWebsite(v string) {
 	o.Website = v
 }
 
-// GetIndustry returns the Industry field value
+// GetIndustry returns the Industry field value if set, zero value otherwise.
 func (o *CreateManagedAdsEnrollmentRequest) GetIndustry() string {
-	if o == nil {
+	if o == nil || IsNil(o.Industry) {
 		var ret string
 		return ret
 	}
-
-	return o.Industry
+	return *o.Industry
 }
 
-// GetIndustryOk returns a tuple with the Industry field value
+// GetIndustryOk returns a tuple with the Industry field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateManagedAdsEnrollmentRequest) GetIndustryOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Industry) {
 		return nil, false
 	}
-	return &o.Industry, true
+	return o.Industry, true
 }
 
-// SetIndustry sets field value
-func (o *CreateManagedAdsEnrollmentRequest) SetIndustry(v string) {
-	o.Industry = v
-}
-
-// GetVatId returns the VatId field value if set, zero value otherwise.
-func (o *CreateManagedAdsEnrollmentRequest) GetVatId() string {
-	if o == nil || IsNil(o.VatId) {
-		var ret string
-		return ret
-	}
-	return *o.VatId
-}
-
-// GetVatIdOk returns a tuple with the VatId field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *CreateManagedAdsEnrollmentRequest) GetVatIdOk() (*string, bool) {
-	if o == nil || IsNil(o.VatId) {
-		return nil, false
-	}
-	return o.VatId, true
-}
-
-// HasVatId returns a boolean if a field has been set.
-func (o *CreateManagedAdsEnrollmentRequest) HasVatId() bool {
-	if o != nil && !IsNil(o.VatId) {
+// HasIndustry returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasIndustry() bool {
+	if o != nil && !IsNil(o.Industry) {
 		return true
 	}
 
 	return false
 }
 
-// SetVatId gets a reference to the given string and assigns it to the VatId field.
-func (o *CreateManagedAdsEnrollmentRequest) SetVatId(v string) {
-	o.VatId = &v
+// SetIndustry gets a reference to the given string and assigns it to the Industry field.
+func (o *CreateManagedAdsEnrollmentRequest) SetIndustry(v string) {
+	o.Industry = &v
 }
 
-// GetCountry returns the Country field value
-func (o *CreateManagedAdsEnrollmentRequest) GetCountry() string {
+// GetVatId returns the VatId field value
+func (o *CreateManagedAdsEnrollmentRequest) GetVatId() string {
 	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Country
+	return o.VatId
 }
 
-// GetCountryOk returns a tuple with the Country field value
+// GetVatIdOk returns a tuple with the VatId field value
 // and a boolean to check if the value has been set.
-func (o *CreateManagedAdsEnrollmentRequest) GetCountryOk() (*string, bool) {
+func (o *CreateManagedAdsEnrollmentRequest) GetVatIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Country, true
+	return &o.VatId, true
 }
 
-// SetCountry sets field value
+// SetVatId sets field value
+func (o *CreateManagedAdsEnrollmentRequest) SetVatId(v string) {
+	o.VatId = v
+}
+
+// GetCountry returns the Country field value if set, zero value otherwise.
+func (o *CreateManagedAdsEnrollmentRequest) GetCountry() string {
+	if o == nil || IsNil(o.Country) {
+		var ret string
+		return ret
+	}
+	return *o.Country
+}
+
+// GetCountryOk returns a tuple with the Country field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateManagedAdsEnrollmentRequest) GetCountryOk() (*string, bool) {
+	if o == nil || IsNil(o.Country) {
+		return nil, false
+	}
+	return o.Country, true
+}
+
+// HasCountry returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasCountry() bool {
+	if o != nil && !IsNil(o.Country) {
+		return true
+	}
+
+	return false
+}
+
+// SetCountry gets a reference to the given string and assigns it to the Country field.
 func (o *CreateManagedAdsEnrollmentRequest) SetCountry(v string) {
-	o.Country = v
+	o.Country = &v
 }
 
 // GetCurrency returns the Currency field value if set, zero value otherwise.
@@ -312,55 +317,72 @@ func (o *CreateManagedAdsEnrollmentRequest) SetCurrency(v string) {
 	o.Currency = &v
 }
 
-// GetContactName returns the ContactName field value
+// GetContactName returns the ContactName field value if set, zero value otherwise.
 func (o *CreateManagedAdsEnrollmentRequest) GetContactName() string {
-	if o == nil {
+	if o == nil || IsNil(o.ContactName) {
 		var ret string
 		return ret
 	}
-
-	return o.ContactName
+	return *o.ContactName
 }
 
-// GetContactNameOk returns a tuple with the ContactName field value
+// GetContactNameOk returns a tuple with the ContactName field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateManagedAdsEnrollmentRequest) GetContactNameOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.ContactName) {
 		return nil, false
 	}
-	return &o.ContactName, true
+	return o.ContactName, true
 }
 
-// SetContactName sets field value
+// HasContactName returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasContactName() bool {
+	if o != nil && !IsNil(o.ContactName) {
+		return true
+	}
+
+	return false
+}
+
+// SetContactName gets a reference to the given string and assigns it to the ContactName field.
 func (o *CreateManagedAdsEnrollmentRequest) SetContactName(v string) {
-	o.ContactName = v
+	o.ContactName = &v
 }
 
-// GetContactEmail returns the ContactEmail field value
+// GetContactEmail returns the ContactEmail field value if set, zero value otherwise.
 func (o *CreateManagedAdsEnrollmentRequest) GetContactEmail() string {
-	if o == nil {
+	if o == nil || IsNil(o.ContactEmail) {
 		var ret string
 		return ret
 	}
-
-	return o.ContactEmail
+	return *o.ContactEmail
 }
 
-// GetContactEmailOk returns a tuple with the ContactEmail field value
+// GetContactEmailOk returns a tuple with the ContactEmail field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateManagedAdsEnrollmentRequest) GetContactEmailOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.ContactEmail) {
 		return nil, false
 	}
-	return &o.ContactEmail, true
+	return o.ContactEmail, true
 }
 
-// SetContactEmail sets field value
+// HasContactEmail returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasContactEmail() bool {
+	if o != nil && !IsNil(o.ContactEmail) {
+		return true
+	}
+
+	return false
+}
+
+// SetContactEmail gets a reference to the given string and assigns it to the ContactEmail field.
 func (o *CreateManagedAdsEnrollmentRequest) SetContactEmail(v string) {
-	o.ContactEmail = v
+	o.ContactEmail = &v
 }
 
 // GetContactPhone returns the ContactPhone field value if set, zero value otherwise.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) GetContactPhone() string {
 	if o == nil || IsNil(o.ContactPhone) {
 		var ret string
@@ -371,6 +393,7 @@ func (o *CreateManagedAdsEnrollmentRequest) GetContactPhone() string {
 
 // GetContactPhoneOk returns a tuple with the ContactPhone field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) GetContactPhoneOk() (*string, bool) {
 	if o == nil || IsNil(o.ContactPhone) {
 		return nil, false
@@ -388,6 +411,7 @@ func (o *CreateManagedAdsEnrollmentRequest) HasContactPhone() bool {
 }
 
 // SetContactPhone gets a reference to the given string and assigns it to the ContactPhone field.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) SetContactPhone(v string) {
 	o.ContactPhone = &v
 }
@@ -425,6 +449,7 @@ func (o *CreateManagedAdsEnrollmentRequest) SetRegisteredAddress(v string) {
 }
 
 // GetRegistrationDocumentKey returns the RegistrationDocumentKey field value if set, zero value otherwise.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) GetRegistrationDocumentKey() string {
 	if o == nil || IsNil(o.RegistrationDocumentKey) {
 		var ret string
@@ -435,6 +460,7 @@ func (o *CreateManagedAdsEnrollmentRequest) GetRegistrationDocumentKey() string 
 
 // GetRegistrationDocumentKeyOk returns a tuple with the RegistrationDocumentKey field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) GetRegistrationDocumentKeyOk() (*string, bool) {
 	if o == nil || IsNil(o.RegistrationDocumentKey) {
 		return nil, false
@@ -452,6 +478,7 @@ func (o *CreateManagedAdsEnrollmentRequest) HasRegistrationDocumentKey() bool {
 }
 
 // SetRegistrationDocumentKey gets a reference to the given string and assigns it to the RegistrationDocumentKey field.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) SetRegistrationDocumentKey(v string) {
 	o.RegistrationDocumentKey = &v
 }
@@ -552,28 +579,39 @@ func (o *CreateManagedAdsEnrollmentRequest) SetClientNote(v string) {
 	o.ClientNote = &v
 }
 
-// GetAcceptFee returns the AcceptFee field value
+// GetAcceptFee returns the AcceptFee field value if set, zero value otherwise.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) GetAcceptFee() bool {
-	if o == nil {
+	if o == nil || IsNil(o.AcceptFee) {
 		var ret bool
 		return ret
 	}
-
-	return o.AcceptFee
+	return *o.AcceptFee
 }
 
-// GetAcceptFeeOk returns a tuple with the AcceptFee field value
+// GetAcceptFeeOk returns a tuple with the AcceptFee field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) GetAcceptFeeOk() (*bool, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.AcceptFee) {
 		return nil, false
 	}
-	return &o.AcceptFee, true
+	return o.AcceptFee, true
 }
 
-// SetAcceptFee sets field value
+// HasAcceptFee returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasAcceptFee() bool {
+	if o != nil && !IsNil(o.AcceptFee) {
+		return true
+	}
+
+	return false
+}
+
+// SetAcceptFee gets a reference to the given bool and assigns it to the AcceptFee field.
+// Deprecated
 func (o *CreateManagedAdsEnrollmentRequest) SetAcceptFee(v bool) {
-	o.AcceptFee = v
+	o.AcceptFee = &v
 }
 
 // GetSwitchBilling returns the SwitchBilling field value if set, zero value otherwise.
@@ -626,16 +664,22 @@ func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	}
 	toSerialize["legalName"] = o.LegalName
 	toSerialize["website"] = o.Website
-	toSerialize["industry"] = o.Industry
-	if !IsNil(o.VatId) {
-		toSerialize["vatId"] = o.VatId
+	if !IsNil(o.Industry) {
+		toSerialize["industry"] = o.Industry
 	}
-	toSerialize["country"] = o.Country
+	toSerialize["vatId"] = o.VatId
+	if !IsNil(o.Country) {
+		toSerialize["country"] = o.Country
+	}
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
 	}
-	toSerialize["contactName"] = o.ContactName
-	toSerialize["contactEmail"] = o.ContactEmail
+	if !IsNil(o.ContactName) {
+		toSerialize["contactName"] = o.ContactName
+	}
+	if !IsNil(o.ContactEmail) {
+		toSerialize["contactEmail"] = o.ContactEmail
+	}
 	if !IsNil(o.ContactPhone) {
 		toSerialize["contactPhone"] = o.ContactPhone
 	}
@@ -654,7 +698,9 @@ func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ClientNote) {
 		toSerialize["clientNote"] = o.ClientNote
 	}
-	toSerialize["acceptFee"] = o.AcceptFee
+	if !IsNil(o.AcceptFee) {
+		toSerialize["acceptFee"] = o.AcceptFee
+	}
 	if !IsNil(o.SwitchBilling) {
 		toSerialize["switchBilling"] = o.SwitchBilling
 	}
@@ -673,11 +719,7 @@ func (o *CreateManagedAdsEnrollmentRequest) UnmarshalJSON(data []byte) (err erro
 	requiredProperties := []string{
 		"legalName",
 		"website",
-		"industry",
-		"country",
-		"contactName",
-		"contactEmail",
-		"acceptFee",
+		"vatId",
 	}
 
 	allProperties := make(map[string]interface{})

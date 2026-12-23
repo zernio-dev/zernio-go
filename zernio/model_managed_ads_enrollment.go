@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.33222
+API version: 1.20261223.34442
 Contact: support@zernio.com
 */
 
@@ -23,7 +23,7 @@ var _ MappedNullable = &ManagedAdsEnrollment{}
 // ManagedAdsEnrollment One business's application for ad accounts by Zernio (Zernio-managed ad accounts), as the applicant sees it. A workspace (an agency, or a platform for its customers) holds one per business.
 type ManagedAdsEnrollment struct {
 	Id string `json:"id"`
-	// `awaiting_email_verification` until the code emailed to `contactEmail` is confirmed (`POST /v1/ads/managed/enrollment/verify-email`). Then `approved` when the checks passed, or `pending` while Zernio reviews it. `rejected` gives `decisionReason`.
+	// `approved` when the checks passed, `pending` while Zernio reviews it, or `rejected` with `decisionReason`. `awaiting_email_verification` is a legacy status only.
 	Status string `json:"status"`
 	// While pending: `automatic` (the automatic check, usually a few minutes) or `person` (a person at Zernio, usually within a business day: for example a contact email at a public provider). Null once decided.
 	Review NullableString `json:"review,omitempty"`
@@ -40,10 +40,11 @@ type ManagedAdsEnrollment struct {
 	// Two-letter country code.
 	Country string `json:"country"`
 	// Always `USD` for now.
-	Currency             string `json:"currency"`
-	ContactName          string `json:"contactName"`
-	ContactEmail         string `json:"contactEmail"`
-	ContactEmailVerified bool   `json:"contactEmailVerified"`
+	Currency    string `json:"currency"`
+	ContactName string `json:"contactName"`
+	// Contact email for the application, defaulting to the workspace email when omitted; null when neither is available.
+	ContactEmail         NullableString `json:"contactEmail"`
+	ContactEmailVerified bool           `json:"contactEmailVerified"`
 	// When the latest confirmation code was sent (ISO 8601). Null once the email is confirmed.
 	ContactEmailVerificationSentAt NullableString `json:"contactEmailVerificationSentAt"`
 	// When the latest confirmation code expires (ISO 8601). Null once the email is confirmed.
@@ -80,7 +81,7 @@ type _ManagedAdsEnrollment ManagedAdsEnrollment
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewManagedAdsEnrollment(id string, status string, entityType string, legalName string, website string, industry string, vatId string, country string, currency string, contactName string, contactEmail string, contactEmailVerified bool, contactEmailVerificationSentAt NullableString, contactEmailVerificationExpiresAt NullableString, contactPhone NullableString, registeredAddress NullableString, registrationDocumentUploaded bool, representativeIdUploaded bool, feeBps int32, feeAcceptedAt time.Time, decisionReason NullableString, decidedAt NullableTime, createdAt time.Time) *ManagedAdsEnrollment {
+func NewManagedAdsEnrollment(id string, status string, entityType string, legalName string, website string, industry string, vatId string, country string, currency string, contactName string, contactEmail NullableString, contactEmailVerified bool, contactEmailVerificationSentAt NullableString, contactEmailVerificationExpiresAt NullableString, contactPhone NullableString, registeredAddress NullableString, registrationDocumentUploaded bool, representativeIdUploaded bool, feeBps int32, feeAcceptedAt time.Time, decisionReason NullableString, decidedAt NullableTime, createdAt time.Time) *ManagedAdsEnrollment {
 	this := ManagedAdsEnrollment{}
 	this.Id = id
 	this.Status = status
@@ -432,27 +433,29 @@ func (o *ManagedAdsEnrollment) SetContactName(v string) {
 }
 
 // GetContactEmail returns the ContactEmail field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ManagedAdsEnrollment) GetContactEmail() string {
-	if o == nil {
+	if o == nil || o.ContactEmail.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.ContactEmail
+	return *o.ContactEmail.Get()
 }
 
 // GetContactEmailOk returns a tuple with the ContactEmail field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ManagedAdsEnrollment) GetContactEmailOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.ContactEmail, true
+	return o.ContactEmail.Get(), o.ContactEmail.IsSet()
 }
 
 // SetContactEmail sets field value
 func (o *ManagedAdsEnrollment) SetContactEmail(v string) {
-	o.ContactEmail = v
+	o.ContactEmail.Set(&v)
 }
 
 // GetContactEmailVerified returns the ContactEmailVerified field value
@@ -985,7 +988,7 @@ func (o ManagedAdsEnrollment) ToMap() (map[string]interface{}, error) {
 	toSerialize["country"] = o.Country
 	toSerialize["currency"] = o.Currency
 	toSerialize["contactName"] = o.ContactName
-	toSerialize["contactEmail"] = o.ContactEmail
+	toSerialize["contactEmail"] = o.ContactEmail.Get()
 	toSerialize["contactEmailVerified"] = o.ContactEmailVerified
 	toSerialize["contactEmailVerificationSentAt"] = o.ContactEmailVerificationSentAt.Get()
 	toSerialize["contactEmailVerificationExpiresAt"] = o.ContactEmailVerificationExpiresAt.Get()

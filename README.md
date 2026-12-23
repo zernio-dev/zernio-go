@@ -587,7 +587,7 @@ A request that never got an answer has `Status` 0, `Type` `connection_error` and
 | `client.AdAccountsAPI.AssignAdAccountUser(ctx)` | Assign a user to an ad account |
 | `client.AdAccountsAPI.AssignPageUser(ctx)` | Assign a user to a Page |
 | `client.AdAccountsAPI.AttachAdLabel(ctx)` | Attach a Google Ads label |
-| `client.AdAccountsAPI.ChangeManagedAdsContactEmail(ctx)` | Change the application's contact email |
+| `client.AdAccountsAPI.ChangeManagedAdsContactEmail(ctx)` | Deprecated; update a pending application's contact email without sending a code |
 | `client.AdAccountsAPI.CheckManagedAdAccountPage(ctx)` | Re-check the Page step now |
 | `client.AdAccountsAPI.CheckManagedMerchantCenter(ctx)` | Check the Merchant Center website now |
 | `client.AdAccountsAPI.CloseManagedAdAccount(ctx)` | Close an ad account by Zernio |
@@ -612,14 +612,14 @@ A request that never got an answer has `Status` 0, `Type` `connection_error` and
 | `client.AdAccountsAPI.RemovePageUser(ctx)` | Remove a user from a Page |
 | `client.AdAccountsAPI.ReplaceAdNegativeKeywordListKeywords(ctx)` | Replace negative list keywords |
 | `client.AdAccountsAPI.ReplyToAdComment(ctx)` | Reply to an ad comment |
-| `client.AdAccountsAPI.ResendManagedAdsVerification(ctx)` | Resend the contact email code |
+| `client.AdAccountsAPI.ResendManagedAdsVerification(ctx)` | Deprecated no-op; email verification codes are no longer sent |
 | `client.AdAccountsAPI.ResumeManagedAdAccount(ctx)` | Resume an ad account by Zernio |
 | `client.AdAccountsAPI.RevokeAdAccountUserInvitation(ctx)` | Revoke a user access invitation |
 | `client.AdAccountsAPI.SetManagedAdAccountMonthlyCap(ctx)` | Set the monthly cap of an ad account by Zernio |
 | `client.AdAccountsAPI.SetUpAdAccountBilling(ctx)` | Set up ad account billing (monthly invoicing) |
 | `client.AdAccountsAPI.StartManagedMerchantCenter(ctx)` | Set up Merchant Center for a Google ad account by Zernio |
 | `client.AdAccountsAPI.StopManagedAdAccountSpend(ctx)` | Stop all ad spend on an ad account by Zernio |
-| `client.AdAccountsAPI.VerifyManagedAdsContactEmail(ctx)` | Confirm the application's contact email |
+| `client.AdAccountsAPI.VerifyManagedAdsContactEmail(ctx)` | Deprecated no-op; email verification codes are no longer required |
 | `client.AdAccountsAPI.WithdrawAdAccountUserInvitationApproval(ctx)` | Withdraw an invitation awaiting multi-party approval |
 
 ### Ad Audiences

@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.33222
+API version: 1.20261223.34442
 Contact: support@zernio.com
 */
 
@@ -1819,28 +1819,26 @@ func (r AdAccountsAPIChangeManagedAdsContactEmailRequest) ChangeManagedAdsContac
 	return r
 }
 
-func (r AdAccountsAPIChangeManagedAdsContactEmailRequest) Execute() (*UpdateManagedAdsEnrollment200Response, *http.Response, error) {
+func (r AdAccountsAPIChangeManagedAdsContactEmailRequest) Execute() (*ChangeManagedAdsContactEmail200Response, *http.Response, error) {
 	return r.ApiService.ChangeManagedAdsContactEmailExecute(r)
 }
 
 /*
-ChangeManagedAdsContactEmail Change the application's contact email
+ChangeManagedAdsContactEmail Deprecated; update a pending application's contact email without sending a code
 
-Changes the contact email of an application still waiting for its email to be confirmed, and sends a new code to it.
-
-The new email must be on the website's domain, or be your own verified login (which confirms it at once). Shares the resend limit: once a minute, 5 emails per application.
+Deprecated. Updates the contact email on a pending application without sending any verification code or changing approval status.
 
 ### Errors
 
-- 400 `invalid_field_value` on `contactEmail`: not on the website's domain, or already the contact email (ask for a new code instead).
 - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-- 409 `invalid_resource_state`: the application is not waiting for its email to be confirmed.
-- 429 `rate_limited`: wait a minute, or the 5 emails are used up.
+- 409 `invalid_resource_state`: the application is no longer pending.
 
 Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIChangeManagedAdsContactEmailRequest
+
+Deprecated
 */
 func (a *AdAccountsAPIService) ChangeManagedAdsContactEmail(ctx context.Context) AdAccountsAPIChangeManagedAdsContactEmailRequest {
 	return AdAccountsAPIChangeManagedAdsContactEmailRequest{
@@ -1851,13 +1849,15 @@ func (a *AdAccountsAPIService) ChangeManagedAdsContactEmail(ctx context.Context)
 
 // Execute executes the request
 //
-//	@return UpdateManagedAdsEnrollment200Response
-func (a *AdAccountsAPIService) ChangeManagedAdsContactEmailExecute(r AdAccountsAPIChangeManagedAdsContactEmailRequest) (*UpdateManagedAdsEnrollment200Response, *http.Response, error) {
+//	@return ChangeManagedAdsContactEmail200Response
+//
+// Deprecated
+func (a *AdAccountsAPIService) ChangeManagedAdsContactEmailExecute(r AdAccountsAPIChangeManagedAdsContactEmailRequest) (*ChangeManagedAdsContactEmail200Response, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
 		localVarPostBody    interface{}
 		formFiles           []formFile
-		localVarReturnValue *UpdateManagedAdsEnrollment200Response
+		localVarReturnValue *ChangeManagedAdsContactEmail200Response
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdAccountsAPIService.ChangeManagedAdsContactEmail")
@@ -4465,21 +4465,19 @@ Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and 
 
 One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
-Unless the contact email is your own verified login, a 6-digit code is emailed to `contactEmail` and the application waits (`status: awaiting_email_verification`) until you send it to `POST /v1/ads/managed/enrollment/verify-email`.
-
-The contact email must be on the website's domain to approve automatically. A clean application (tax id confirmed, contact email proven, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
+No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
 Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
-- A business (`entityType: business`, the default) sends its tax id (`vatId`). It can attach its registration document (`registrationDocumentKey`, uploaded with `POST /v1/ads/managed/enrollment/document`) for Google's advertiser verification.
-- A person (`entityType: individual`, a sole trader for example) sends their full legal name as `legalName` and may leave `vatId` out (the application then waits for review). They send no document: Google verifies the person through a link Zernio shares later (`googleVerifications`).
+- Only `legalName`, `website`, and `vatId` (tax ID) are required.
+- When omitted, `entityType`, `country`, `industry`, `contactName`, and `contactEmail` are derived automatically from the VAT ID, website, and workspace.
+- Consent is implied under the Terms of Service; documents are requested later via PATCH only if Google advertiser verification asks.
 
 ### Errors
 
-- 400 `missing_required_field` on `vatId`: a business sends its VAT ID or EIN.
-- 400 `missing_required_field` on `clientNote`: `applyingFor: client` needs a sentence on how you work with that client.
-- 400 `invalid_field_value` on `industry`: a restricted industry (crypto, gambling, finance, health, weight loss, political, dating, adult, weapons, tobacco). Connect your own ad account instead.
-- 400 `invalid_field_value` on `registrationDocumentKey`: sent with `entityType: individual`, or not an upload of this workspace that is in place (a PDF, JPEG or PNG of at most 10 MB).
+- 400 `missing_required_field` on `vatId`: a tax ID (VAT ID or EIN) is required.
+- 400 `missing_required_field` on `country`: `country` was omitted and could not be inferred from `vatId`, address, website ccTLD or workspace billing.
+- 400 `invalid_field_value` on `country`: sanctioned/blocked country (Cuba, Iran, North Korea, Russia).
 - 402 `payment_method_required`: `switchBilling` needs a card first. Nothing changed; `details.switch` and `details.pricing` say so.
 - 409 `invalid_resource_state` (`details.reason: enrollment_exists`, with `details.enrollmentId`): the same business (same tax id, else same legal name and country) already applied or is approved.
 - 409 `invalid_resource_state` (`details.reason: application_not_approved`, with `details.enrollmentId`): rejected before. In a workspace with an approved business, only re-applying for a rejected business fails here; other businesses apply independently. Re-applications go through support.
@@ -19819,35 +19817,31 @@ func (a *AdAccountsAPIService) ReplyToAdCommentExecute(r AdAccountsAPIReplyToAdC
 }
 
 type AdAccountsAPIResendManagedAdsVerificationRequest struct {
-	ctx                                 context.Context
-	ApiService                          *AdAccountsAPIService
-	resendManagedAdsVerificationRequest *ResendManagedAdsVerificationRequest
+	ctx         context.Context
+	ApiService  *AdAccountsAPIService
+	requestBody *map[string]interface{}
 }
 
-func (r AdAccountsAPIResendManagedAdsVerificationRequest) ResendManagedAdsVerificationRequest(resendManagedAdsVerificationRequest ResendManagedAdsVerificationRequest) AdAccountsAPIResendManagedAdsVerificationRequest {
-	r.resendManagedAdsVerificationRequest = &resendManagedAdsVerificationRequest
+func (r AdAccountsAPIResendManagedAdsVerificationRequest) RequestBody(requestBody map[string]interface{}) AdAccountsAPIResendManagedAdsVerificationRequest {
+	r.requestBody = &requestBody
 	return r
 }
 
-func (r AdAccountsAPIResendManagedAdsVerificationRequest) Execute() (*UpdateManagedAdsEnrollment200Response, *http.Response, error) {
+func (r AdAccountsAPIResendManagedAdsVerificationRequest) Execute() (*VerifyManagedAdsContactEmail200Response, *http.Response, error) {
 	return r.ApiService.ResendManagedAdsVerificationExecute(r)
 }
 
 /*
-ResendManagedAdsVerification Resend the contact email code
+ResendManagedAdsVerification Deprecated no-op; email verification codes are no longer sent
 
-Sends a new confirmation code to the application's contact email. The previous code stops working.
-
-### Errors
-
-- 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-- 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
-- 429 `rate_limited`: once a minute, and at most 5 emails per application (then contact support).
+Deprecated compatibility no-op. Email verification codes are no longer required or sent; accepts and ignores any body, mutates nothing, and returns `{ deprecated: true, sent: false, message }`.
 
 Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIResendManagedAdsVerificationRequest
+
+Deprecated
 */
 func (a *AdAccountsAPIService) ResendManagedAdsVerification(ctx context.Context) AdAccountsAPIResendManagedAdsVerificationRequest {
 	return AdAccountsAPIResendManagedAdsVerificationRequest{
@@ -19858,13 +19852,15 @@ func (a *AdAccountsAPIService) ResendManagedAdsVerification(ctx context.Context)
 
 // Execute executes the request
 //
-//	@return UpdateManagedAdsEnrollment200Response
-func (a *AdAccountsAPIService) ResendManagedAdsVerificationExecute(r AdAccountsAPIResendManagedAdsVerificationRequest) (*UpdateManagedAdsEnrollment200Response, *http.Response, error) {
+//	@return VerifyManagedAdsContactEmail200Response
+//
+// Deprecated
+func (a *AdAccountsAPIService) ResendManagedAdsVerificationExecute(r AdAccountsAPIResendManagedAdsVerificationRequest) (*VerifyManagedAdsContactEmail200Response, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
 		localVarPostBody    interface{}
 		formFiles           []formFile
-		localVarReturnValue *UpdateManagedAdsEnrollment200Response
+		localVarReturnValue *VerifyManagedAdsContactEmail200Response
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdAccountsAPIService.ResendManagedAdsVerification")
@@ -19896,7 +19892,7 @@ func (a *AdAccountsAPIService) ResendManagedAdsVerificationExecute(r AdAccountsA
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.resendManagedAdsVerificationRequest
+	localVarPostBody = r.requestBody
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -23348,36 +23344,31 @@ func (a *AdAccountsAPIService) UpdateValueRuleSetExecute(r AdAccountsAPIUpdateVa
 }
 
 type AdAccountsAPIVerifyManagedAdsContactEmailRequest struct {
-	ctx                                 context.Context
-	ApiService                          *AdAccountsAPIService
-	verifyManagedAdsContactEmailRequest *VerifyManagedAdsContactEmailRequest
+	ctx         context.Context
+	ApiService  *AdAccountsAPIService
+	requestBody *map[string]interface{}
 }
 
-func (r AdAccountsAPIVerifyManagedAdsContactEmailRequest) VerifyManagedAdsContactEmailRequest(verifyManagedAdsContactEmailRequest VerifyManagedAdsContactEmailRequest) AdAccountsAPIVerifyManagedAdsContactEmailRequest {
-	r.verifyManagedAdsContactEmailRequest = &verifyManagedAdsContactEmailRequest
+func (r AdAccountsAPIVerifyManagedAdsContactEmailRequest) RequestBody(requestBody map[string]interface{}) AdAccountsAPIVerifyManagedAdsContactEmailRequest {
+	r.requestBody = &requestBody
 	return r
 }
 
-func (r AdAccountsAPIVerifyManagedAdsContactEmailRequest) Execute() (*UpdateManagedAdsEnrollment200Response, *http.Response, error) {
+func (r AdAccountsAPIVerifyManagedAdsContactEmailRequest) Execute() (*VerifyManagedAdsContactEmail200Response, *http.Response, error) {
 	return r.ApiService.VerifyManagedAdsContactEmailExecute(r)
 }
 
 /*
-VerifyManagedAdsContactEmail Confirm the application's contact email
+VerifyManagedAdsContactEmail Deprecated no-op; email verification codes are no longer required
 
-Confirms the application's contact email with the 6-digit code emailed to it. A clean application is approved in the same call; otherwise it waits for Zernio's review (`pending`).
-
-### Errors
-
-- 400 `invalid_field_value` on `code`: the code is wrong or expired. Ask for a new one with `POST /v1/ads/managed/enrollment/resend-verification`.
-- 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-- 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
-- 429 `too_many_attempts`: too many wrong codes. Ask for a new one.
+Deprecated compatibility no-op. Email verification codes are no longer required or verified; accepts and ignores any body, mutates nothing, and returns `{ deprecated: true, sent: false, message }`.
 
 Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return AdAccountsAPIVerifyManagedAdsContactEmailRequest
+
+Deprecated
 */
 func (a *AdAccountsAPIService) VerifyManagedAdsContactEmail(ctx context.Context) AdAccountsAPIVerifyManagedAdsContactEmailRequest {
 	return AdAccountsAPIVerifyManagedAdsContactEmailRequest{
@@ -23388,13 +23379,15 @@ func (a *AdAccountsAPIService) VerifyManagedAdsContactEmail(ctx context.Context)
 
 // Execute executes the request
 //
-//	@return UpdateManagedAdsEnrollment200Response
-func (a *AdAccountsAPIService) VerifyManagedAdsContactEmailExecute(r AdAccountsAPIVerifyManagedAdsContactEmailRequest) (*UpdateManagedAdsEnrollment200Response, *http.Response, error) {
+//	@return VerifyManagedAdsContactEmail200Response
+//
+// Deprecated
+func (a *AdAccountsAPIService) VerifyManagedAdsContactEmailExecute(r AdAccountsAPIVerifyManagedAdsContactEmailRequest) (*VerifyManagedAdsContactEmail200Response, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
 		localVarPostBody    interface{}
 		formFiles           []formFile
-		localVarReturnValue *UpdateManagedAdsEnrollment200Response
+		localVarReturnValue *VerifyManagedAdsContactEmail200Response
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdAccountsAPIService.VerifyManagedAdsContactEmail")
@@ -23407,9 +23400,6 @@ func (a *AdAccountsAPIService) VerifyManagedAdsContactEmailExecute(r AdAccountsA
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.verifyManagedAdsContactEmailRequest == nil {
-		return localVarReturnValue, nil, reportError("verifyManagedAdsContactEmailRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -23429,7 +23419,7 @@ func (a *AdAccountsAPIService) VerifyManagedAdsContactEmailExecute(r AdAccountsA
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.verifyManagedAdsContactEmailRequest
+	localVarPostBody = r.requestBody
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
