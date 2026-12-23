@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.72802
+API version: 1.20261223.75704
 Contact: support@zernio.com
 */
 
@@ -28,7 +28,15 @@ type GetAdSpendStatement200ResponseAccountsInnerDaysInner struct {
 	// True once the charge will not move; false while a true-up may still adjust it.
 	Final bool `json:"final"`
 	// Google: spend Google served above what can be billed so far. Cost above 2x the daily budget is never charged; other excess may be charged later in the month.
-	HeldSpendCents       *int32 `json:"heldSpendCents,omitempty"`
+	HeldSpendCents *int32 `json:"heldSpendCents,omitempty"`
+	// Non-USD accounts only: ISO 4217 currency of the ad account (`EUR` or `GBP`).
+	AccountCurrency *string `json:"accountCurrency,omitempty"`
+	// Non-USD accounts only: cumulative day spend in the account's native currency cents.
+	NativeSpendCents *int32 `json:"nativeSpendCents,omitempty"`
+	// Non-USD accounts only: locked daily ECB reference rate (USD per 1 unit of `accountCurrency`, 0% pass-through).
+	FxRate *float32 `json:"fxRate,omitempty"`
+	// Non-USD accounts only: ECB publication date in force on the day.
+	FxRateDate           *string `json:"fxRateDate,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -183,6 +191,134 @@ func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) SetHeldSpendCents
 	o.HeldSpendCents = &v
 }
 
+// GetAccountCurrency returns the AccountCurrency field value if set, zero value otherwise.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetAccountCurrency() string {
+	if o == nil || IsNil(o.AccountCurrency) {
+		var ret string
+		return ret
+	}
+	return *o.AccountCurrency
+}
+
+// GetAccountCurrencyOk returns a tuple with the AccountCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetAccountCurrencyOk() (*string, bool) {
+	if o == nil || IsNil(o.AccountCurrency) {
+		return nil, false
+	}
+	return o.AccountCurrency, true
+}
+
+// HasAccountCurrency returns a boolean if a field has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) HasAccountCurrency() bool {
+	if o != nil && !IsNil(o.AccountCurrency) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountCurrency gets a reference to the given string and assigns it to the AccountCurrency field.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) SetAccountCurrency(v string) {
+	o.AccountCurrency = &v
+}
+
+// GetNativeSpendCents returns the NativeSpendCents field value if set, zero value otherwise.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetNativeSpendCents() int32 {
+	if o == nil || IsNil(o.NativeSpendCents) {
+		var ret int32
+		return ret
+	}
+	return *o.NativeSpendCents
+}
+
+// GetNativeSpendCentsOk returns a tuple with the NativeSpendCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetNativeSpendCentsOk() (*int32, bool) {
+	if o == nil || IsNil(o.NativeSpendCents) {
+		return nil, false
+	}
+	return o.NativeSpendCents, true
+}
+
+// HasNativeSpendCents returns a boolean if a field has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) HasNativeSpendCents() bool {
+	if o != nil && !IsNil(o.NativeSpendCents) {
+		return true
+	}
+
+	return false
+}
+
+// SetNativeSpendCents gets a reference to the given int32 and assigns it to the NativeSpendCents field.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) SetNativeSpendCents(v int32) {
+	o.NativeSpendCents = &v
+}
+
+// GetFxRate returns the FxRate field value if set, zero value otherwise.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetFxRate() float32 {
+	if o == nil || IsNil(o.FxRate) {
+		var ret float32
+		return ret
+	}
+	return *o.FxRate
+}
+
+// GetFxRateOk returns a tuple with the FxRate field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetFxRateOk() (*float32, bool) {
+	if o == nil || IsNil(o.FxRate) {
+		return nil, false
+	}
+	return o.FxRate, true
+}
+
+// HasFxRate returns a boolean if a field has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) HasFxRate() bool {
+	if o != nil && !IsNil(o.FxRate) {
+		return true
+	}
+
+	return false
+}
+
+// SetFxRate gets a reference to the given float32 and assigns it to the FxRate field.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) SetFxRate(v float32) {
+	o.FxRate = &v
+}
+
+// GetFxRateDate returns the FxRateDate field value if set, zero value otherwise.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetFxRateDate() string {
+	if o == nil || IsNil(o.FxRateDate) {
+		var ret string
+		return ret
+	}
+	return *o.FxRateDate
+}
+
+// GetFxRateDateOk returns a tuple with the FxRateDate field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) GetFxRateDateOk() (*string, bool) {
+	if o == nil || IsNil(o.FxRateDate) {
+		return nil, false
+	}
+	return o.FxRateDate, true
+}
+
+// HasFxRateDate returns a boolean if a field has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) HasFxRateDate() bool {
+	if o != nil && !IsNil(o.FxRateDate) {
+		return true
+	}
+
+	return false
+}
+
+// SetFxRateDate gets a reference to the given string and assigns it to the FxRateDate field.
+func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) SetFxRateDate(v string) {
+	o.FxRateDate = &v
+}
+
 func (o GetAdSpendStatement200ResponseAccountsInnerDaysInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -199,6 +335,18 @@ func (o GetAdSpendStatement200ResponseAccountsInnerDaysInner) ToMap() (map[strin
 	toSerialize["final"] = o.Final
 	if !IsNil(o.HeldSpendCents) {
 		toSerialize["heldSpendCents"] = o.HeldSpendCents
+	}
+	if !IsNil(o.AccountCurrency) {
+		toSerialize["accountCurrency"] = o.AccountCurrency
+	}
+	if !IsNil(o.NativeSpendCents) {
+		toSerialize["nativeSpendCents"] = o.NativeSpendCents
+	}
+	if !IsNil(o.FxRate) {
+		toSerialize["fxRate"] = o.FxRate
+	}
+	if !IsNil(o.FxRateDate) {
+		toSerialize["fxRateDate"] = o.FxRateDate
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -251,6 +399,10 @@ func (o *GetAdSpendStatement200ResponseAccountsInnerDaysInner) UnmarshalJSON(dat
 		delete(additionalProperties, "feeCents")
 		delete(additionalProperties, "final")
 		delete(additionalProperties, "heldSpendCents")
+		delete(additionalProperties, "accountCurrency")
+		delete(additionalProperties, "nativeSpendCents")
+		delete(additionalProperties, "fxRate")
+		delete(additionalProperties, "fxRateDate")
 		o.AdditionalProperties = additionalProperties
 	}
 

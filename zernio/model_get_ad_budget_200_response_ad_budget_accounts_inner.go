@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.72802
+API version: 1.20261223.75704
 Contact: support@zernio.com
 */
 
@@ -49,17 +49,21 @@ type GetAdBudget200ResponseAdBudgetAccountsInner struct {
 	// The business (application) the account was opened for.
 	EnrollmentId NullableString `json:"enrollmentId,omitempty"`
 	// The ads account id to use with the other ads endpoints. Null until the account is open, and once it is closed.
-	AccountId           NullableString                                        `json:"accountId"`
-	ProfileId           NullableString                                        `json:"profileId"`
-	Platform            string                                                `json:"platform"`
-	Name                string                                                `json:"name"`
+	AccountId NullableString `json:"accountId"`
+	ProfileId NullableString `json:"profileId"`
+	Platform  string         `json:"platform"`
+	Name      string         `json:"name"`
+	// Account billing currency (`USD`, `EUR`, or `GBP`).
+	Currency            string                                                `json:"currency"`
 	PlatformAdAccountId NullableString                                        `json:"platformAdAccountId"`
 	Status              ManagedAdAccountStatus                                `json:"status"`
 	Pause               GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause `json:"pause"`
-	// Your own monthly cap on the account, in cents. Null when none.
+	// Your own monthly cap on the account, in USD cents. Null when none.
 	MonthlyCapCents NullableInt32 `json:"monthlyCapCents"`
-	// The account's media spend charged this calendar month (UTC), in cents.
+	// The account's media spend charged this calendar month (UTC), in USD cents.
 	SpendMonthCents int32 `json:"spendMonthCents"`
+	// Non-USD accounts only: media spend charged this calendar month in the account's native currency cents.
+	NativeSpendMonthCents *int32 `json:"nativeSpendMonthCents,omitempty"`
 	// When Zernio last switched the account's campaigns back on after a pause.
 	ResumedAt        NullableTime                                                      `json:"resumedAt"`
 	DailyBudgetLimit *GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit `json:"dailyBudgetLimit,omitempty"`
@@ -78,7 +82,7 @@ type _GetAdBudget200ResponseAdBudgetAccountsInner GetAdBudget200ResponseAdBudget
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetAdBudget200ResponseAdBudgetAccountsInner(state string, waitingFor NullableString, reason string, message string, takingLonger bool, platformStatus string, settlesAt time.Time, closesUnusedAt time.Time, canKeep bool, canPause bool, canResume bool, id string, accountId NullableString, profileId NullableString, platform string, name string, platformAdAccountId NullableString, status ManagedAdAccountStatus, pause GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause, monthlyCapCents NullableInt32, spendMonthCents int32, resumedAt NullableTime, createdAt time.Time, conversions NullableManagedConversions, transition NullableString) *GetAdBudget200ResponseAdBudgetAccountsInner {
+func NewGetAdBudget200ResponseAdBudgetAccountsInner(state string, waitingFor NullableString, reason string, message string, takingLonger bool, platformStatus string, settlesAt time.Time, closesUnusedAt time.Time, canKeep bool, canPause bool, canResume bool, id string, accountId NullableString, profileId NullableString, platform string, name string, currency string, platformAdAccountId NullableString, status ManagedAdAccountStatus, pause GetAdBudget200ResponseAdBudgetAccountsInnerAllOfPause, monthlyCapCents NullableInt32, spendMonthCents int32, resumedAt NullableTime, createdAt time.Time, conversions NullableManagedConversions, transition NullableString) *GetAdBudget200ResponseAdBudgetAccountsInner {
 	this := GetAdBudget200ResponseAdBudgetAccountsInner{}
 	this.State = state
 	this.WaitingFor = waitingFor
@@ -96,6 +100,7 @@ func NewGetAdBudget200ResponseAdBudgetAccountsInner(state string, waitingFor Nul
 	this.ProfileId = profileId
 	this.Platform = platform
 	this.Name = name
+	this.Currency = currency
 	this.PlatformAdAccountId = platformAdAccountId
 	this.Status = status
 	this.Pause = pause
@@ -549,6 +554,30 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetName(v string) {
 	o.Name = v
 }
 
+// GetCurrency returns the Currency field value
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetCurrency() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Currency
+}
+
+// GetCurrencyOk returns a tuple with the Currency field value
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetCurrencyOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Currency, true
+}
+
+// SetCurrency sets field value
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetCurrency(v string) {
+	o.Currency = v
+}
+
 // GetPlatformAdAccountId returns the PlatformAdAccountId field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetPlatformAdAccountId() string {
@@ -671,6 +700,38 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetSpendMonthCentsOk() (*i
 // SetSpendMonthCents sets field value
 func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetSpendMonthCents(v int32) {
 	o.SpendMonthCents = v
+}
+
+// GetNativeSpendMonthCents returns the NativeSpendMonthCents field value if set, zero value otherwise.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetNativeSpendMonthCents() int32 {
+	if o == nil || IsNil(o.NativeSpendMonthCents) {
+		var ret int32
+		return ret
+	}
+	return *o.NativeSpendMonthCents
+}
+
+// GetNativeSpendMonthCentsOk returns a tuple with the NativeSpendMonthCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetNativeSpendMonthCentsOk() (*int32, bool) {
+	if o == nil || IsNil(o.NativeSpendMonthCents) {
+		return nil, false
+	}
+	return o.NativeSpendMonthCents, true
+}
+
+// HasNativeSpendMonthCents returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) HasNativeSpendMonthCents() bool {
+	if o != nil && !IsNil(o.NativeSpendMonthCents) {
+		return true
+	}
+
+	return false
+}
+
+// SetNativeSpendMonthCents gets a reference to the given int32 and assigns it to the NativeSpendMonthCents field.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetNativeSpendMonthCents(v int32) {
+	o.NativeSpendMonthCents = &v
 }
 
 // GetResumedAt returns the ResumedAt field value
@@ -836,11 +897,15 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInner) ToMap() (map[string]interfa
 	toSerialize["profileId"] = o.ProfileId.Get()
 	toSerialize["platform"] = o.Platform
 	toSerialize["name"] = o.Name
+	toSerialize["currency"] = o.Currency
 	toSerialize["platformAdAccountId"] = o.PlatformAdAccountId.Get()
 	toSerialize["status"] = o.Status
 	toSerialize["pause"] = o.Pause
 	toSerialize["monthlyCapCents"] = o.MonthlyCapCents.Get()
 	toSerialize["spendMonthCents"] = o.SpendMonthCents
+	if !IsNil(o.NativeSpendMonthCents) {
+		toSerialize["nativeSpendMonthCents"] = o.NativeSpendMonthCents
+	}
 	toSerialize["resumedAt"] = o.ResumedAt.Get()
 	if !IsNil(o.DailyBudgetLimit) {
 		toSerialize["dailyBudgetLimit"] = o.DailyBudgetLimit
@@ -877,6 +942,7 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnmarshalJSON(data []byte)
 		"profileId",
 		"platform",
 		"name",
+		"currency",
 		"platformAdAccountId",
 		"status",
 		"pause",
@@ -932,11 +998,13 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "profileId")
 		delete(additionalProperties, "platform")
 		delete(additionalProperties, "name")
+		delete(additionalProperties, "currency")
 		delete(additionalProperties, "platformAdAccountId")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "pause")
 		delete(additionalProperties, "monthlyCapCents")
 		delete(additionalProperties, "spendMonthCents")
+		delete(additionalProperties, "nativeSpendMonthCents")
 		delete(additionalProperties, "resumedAt")
 		delete(additionalProperties, "dailyBudgetLimit")
 		delete(additionalProperties, "createdAt")

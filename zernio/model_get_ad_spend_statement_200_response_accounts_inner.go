@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.72802
+API version: 1.20261223.75704
 Contact: support@zernio.com
 */
 
@@ -23,9 +23,13 @@ var _ MappedNullable = &GetAdSpendStatement200ResponseAccountsInner{}
 type GetAdSpendStatement200ResponseAccountsInner struct {
 	ManagedAdAccountId string `json:"managedAdAccountId"`
 	// The business the account was opened for.
-	EnrollmentId         NullableString                                         `json:"enrollmentId"`
-	SpendCents           int32                                                  `json:"spendCents"`
-	FeeCents             int32                                                  `json:"feeCents"`
+	EnrollmentId NullableString `json:"enrollmentId"`
+	SpendCents   int32          `json:"spendCents"`
+	FeeCents     int32          `json:"feeCents"`
+	// Non-USD accounts only: ISO 4217 currency of the ad account (`EUR` or `GBP`).
+	AccountCurrency *string `json:"accountCurrency,omitempty"`
+	// Non-USD accounts only: total media spend in the period in the account's native currency cents.
+	NativeSpendCents     *int32                                                 `json:"nativeSpendCents,omitempty"`
 	Days                 []GetAdSpendStatement200ResponseAccountsInnerDaysInner `json:"days"`
 	AdditionalProperties map[string]interface{}
 }
@@ -152,6 +156,70 @@ func (o *GetAdSpendStatement200ResponseAccountsInner) SetFeeCents(v int32) {
 	o.FeeCents = v
 }
 
+// GetAccountCurrency returns the AccountCurrency field value if set, zero value otherwise.
+func (o *GetAdSpendStatement200ResponseAccountsInner) GetAccountCurrency() string {
+	if o == nil || IsNil(o.AccountCurrency) {
+		var ret string
+		return ret
+	}
+	return *o.AccountCurrency
+}
+
+// GetAccountCurrencyOk returns a tuple with the AccountCurrency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInner) GetAccountCurrencyOk() (*string, bool) {
+	if o == nil || IsNil(o.AccountCurrency) {
+		return nil, false
+	}
+	return o.AccountCurrency, true
+}
+
+// HasAccountCurrency returns a boolean if a field has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInner) HasAccountCurrency() bool {
+	if o != nil && !IsNil(o.AccountCurrency) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountCurrency gets a reference to the given string and assigns it to the AccountCurrency field.
+func (o *GetAdSpendStatement200ResponseAccountsInner) SetAccountCurrency(v string) {
+	o.AccountCurrency = &v
+}
+
+// GetNativeSpendCents returns the NativeSpendCents field value if set, zero value otherwise.
+func (o *GetAdSpendStatement200ResponseAccountsInner) GetNativeSpendCents() int32 {
+	if o == nil || IsNil(o.NativeSpendCents) {
+		var ret int32
+		return ret
+	}
+	return *o.NativeSpendCents
+}
+
+// GetNativeSpendCentsOk returns a tuple with the NativeSpendCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInner) GetNativeSpendCentsOk() (*int32, bool) {
+	if o == nil || IsNil(o.NativeSpendCents) {
+		return nil, false
+	}
+	return o.NativeSpendCents, true
+}
+
+// HasNativeSpendCents returns a boolean if a field has been set.
+func (o *GetAdSpendStatement200ResponseAccountsInner) HasNativeSpendCents() bool {
+	if o != nil && !IsNil(o.NativeSpendCents) {
+		return true
+	}
+
+	return false
+}
+
+// SetNativeSpendCents gets a reference to the given int32 and assigns it to the NativeSpendCents field.
+func (o *GetAdSpendStatement200ResponseAccountsInner) SetNativeSpendCents(v int32) {
+	o.NativeSpendCents = &v
+}
+
 // GetDays returns the Days field value
 func (o *GetAdSpendStatement200ResponseAccountsInner) GetDays() []GetAdSpendStatement200ResponseAccountsInnerDaysInner {
 	if o == nil {
@@ -190,6 +258,12 @@ func (o GetAdSpendStatement200ResponseAccountsInner) ToMap() (map[string]interfa
 	toSerialize["enrollmentId"] = o.EnrollmentId.Get()
 	toSerialize["spendCents"] = o.SpendCents
 	toSerialize["feeCents"] = o.FeeCents
+	if !IsNil(o.AccountCurrency) {
+		toSerialize["accountCurrency"] = o.AccountCurrency
+	}
+	if !IsNil(o.NativeSpendCents) {
+		toSerialize["nativeSpendCents"] = o.NativeSpendCents
+	}
 	toSerialize["days"] = o.Days
 
 	for key, value := range o.AdditionalProperties {
@@ -242,6 +316,8 @@ func (o *GetAdSpendStatement200ResponseAccountsInner) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "enrollmentId")
 		delete(additionalProperties, "spendCents")
 		delete(additionalProperties, "feeCents")
+		delete(additionalProperties, "accountCurrency")
+		delete(additionalProperties, "nativeSpendCents")
 		delete(additionalProperties, "days")
 		o.AdditionalProperties = additionalProperties
 	}
