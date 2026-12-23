@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.125556
+API version: 1.20261223.145038
 Contact: support@zernio.com
 */
 
@@ -67,6 +67,7 @@ type SendInboxMessageRequest struct {
 	Location *CreateInboxConversationRequestHeaderLocation `json:"location,omitempty"`
 	// WhatsApp-only. Send one or more contact cards.
 	Contacts             []SendInboxMessageRequestContactsInner `json:"contacts,omitempty"`
+	Commerce             *CommerceMessageRef                    `json:"commerce,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -886,6 +887,38 @@ func (o *SendInboxMessageRequest) SetContacts(v []SendInboxMessageRequestContact
 	o.Contacts = v
 }
 
+// GetCommerce returns the Commerce field value if set, zero value otherwise.
+func (o *SendInboxMessageRequest) GetCommerce() CommerceMessageRef {
+	if o == nil || IsNil(o.Commerce) {
+		var ret CommerceMessageRef
+		return ret
+	}
+	return *o.Commerce
+}
+
+// GetCommerceOk returns a tuple with the Commerce field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendInboxMessageRequest) GetCommerceOk() (*CommerceMessageRef, bool) {
+	if o == nil || IsNil(o.Commerce) {
+		return nil, false
+	}
+	return o.Commerce, true
+}
+
+// HasCommerce returns a boolean if a field has been set.
+func (o *SendInboxMessageRequest) HasCommerce() bool {
+	if o != nil && !IsNil(o.Commerce) {
+		return true
+	}
+
+	return false
+}
+
+// SetCommerce gets a reference to the given CommerceMessageRef and assigns it to the Commerce field.
+func (o *SendInboxMessageRequest) SetCommerce(v CommerceMessageRef) {
+	o.Commerce = &v
+}
+
 func (o SendInboxMessageRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -969,6 +1002,9 @@ func (o SendInboxMessageRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Contacts) {
 		toSerialize["contacts"] = o.Contacts
 	}
+	if !IsNil(o.Commerce) {
+		toSerialize["commerce"] = o.Commerce
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -1037,6 +1073,7 @@ func (o *SendInboxMessageRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "replyTo")
 		delete(additionalProperties, "location")
 		delete(additionalProperties, "contacts")
+		delete(additionalProperties, "commerce")
 		o.AdditionalProperties = additionalProperties
 	}
 

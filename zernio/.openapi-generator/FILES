@@ -774,6 +774,7 @@ model_comment_automation_log.go
 model_comment_automation_log_platform_error.go
 model_comment_automation_quick_reply.go
 model_comment_automation_repeat_policy.go
+model_comment_automation_send_checkout_action.go
 model_comment_automation_stats.go
 model_comment_automation_template.go
 model_comment_automation_template_element.go
@@ -801,6 +802,10 @@ model_commerce_market.go
 model_commerce_menu.go
 model_commerce_menu_item.go
 model_commerce_menu_item_input.go
+model_commerce_message_ref.go
+model_commerce_message_ref_one_of.go
+model_commerce_message_ref_one_of_1.go
+model_commerce_message_ref_one_of_2.go
 model_commerce_metafield.go
 model_commerce_metaobject.go
 model_commerce_metaobject_definition.go

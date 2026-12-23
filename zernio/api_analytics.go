@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.125556
+API version: 1.20261223.145038
 Contact: support@zernio.com
 */
 
@@ -633,7 +633,9 @@ All dates are UTC days.
 
 ### Daily and total metrics
 
-Daily and total metrics use received attribution: each day holds the engagement that arrived that day, on any post. So `totals` is always the sum of `daily`.
+Daily and total metrics use received attribution: each day holds the engagement that arrived that day, on any post, and a post's first reading counts on its publish day. So `totals` is always the sum of `daily`.
+
+Days computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish day.
 
 ### Post lists
 
@@ -2776,7 +2778,7 @@ func (r AnalyticsAPIGetDailyMetricsRequest) Source(source string) AnalyticsAPIGe
 	return r
 }
 
-// How each post&#39;s engagement is attributed to a day.  - \&quot;publish\&quot; (default): sums each post&#39;s lifetime total on its publish date. - \&quot;received\&quot;: buckets the per-day increase in engagement by the day it actually arrived (engagement-over-time), so engagement on older posts appears on the day it was gained rather than the post&#39;s publish date.
+// How each post&#39;s engagement is attributed to a day.  - \&quot;publish\&quot; (default): sums each post&#39;s lifetime total on its publish date. - \&quot;received\&quot;: buckets the per-day increase in engagement by the day it actually arrived (engagement-over-time), so engagement on older posts appears on the day it was gained rather than the post&#39;s publish date.  With \&quot;received\&quot;, a post&#39;s first reading is the exception: everything it had gained by then counts on its publish date, along with the post in &#x60;postCount&#x60;. Days before tracking started therefore show only that credit, for the posts published on them.  Days computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish date.
 func (r AnalyticsAPIGetDailyMetricsRequest) Attribution(attribution string) AnalyticsAPIGetDailyMetricsRequest {
 	r.attribution = &attribution
 	return r
@@ -2794,6 +2796,8 @@ Each day includes post count, platform distribution, and summed metrics (impress
 Defaults to the last 180 days.
 
 `totals` sums the whole range for the applied filters (pass `accountId` for one account). With attribution "publish" they are the lifetime metrics of posts published in the range, with "received" the engagement that arrived in the range.
+
+With "received", a post's first reading is the exception: it counts in `totals` only when the range holds the post's publish date.
 
 The newer way to read this is `GET /v1/metrics/accounts` with `granularity=day`, grouped by `account`, `platform` or `none`.
 

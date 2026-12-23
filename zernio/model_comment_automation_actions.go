@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.125556
+API version: 1.20261223.145038
 Contact: support@zernio.com
 */
 
@@ -18,12 +18,14 @@ import (
 // checks if the CommentAutomationActions type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CommentAutomationActions{}
 
-// CommentAutomationActions Actions taken on the matched comment itself (comment trigger only; ignored on the story-reply and DM doors). They never block or fail the DM: when one cannot run, the log row says why (`likeSkipped`, `hideSkipped`).
+// CommentAutomationActions Actions taken when a comment automation fires. `likeComment` and `hideComment` act on the matched comment (comment trigger only); `sendCheckout` builds a live checkout from a connected store and DMs the untouched checkout link card.
 type CommentAutomationActions struct {
 	// Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews the permission. Otherwise the like is skipped and logged.
 	LikeComment *bool `json:"likeComment,omitempty"`
 	// Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.
-	HideComment          *bool `json:"hideComment,omitempty"`
+	HideComment *bool `json:"hideComment,omitempty"`
+	// Build a live product checkout from a connected store and DM the untouched checkout link card. Pass null on PATCH to clear.
+	SendCheckout         NullableCommentAutomationSendCheckoutAction `json:"sendCheckout,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -110,6 +112,49 @@ func (o *CommentAutomationActions) SetHideComment(v bool) {
 	o.HideComment = &v
 }
 
+// GetSendCheckout returns the SendCheckout field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CommentAutomationActions) GetSendCheckout() CommentAutomationSendCheckoutAction {
+	if o == nil || IsNil(o.SendCheckout.Get()) {
+		var ret CommentAutomationSendCheckoutAction
+		return ret
+	}
+	return *o.SendCheckout.Get()
+}
+
+// GetSendCheckoutOk returns a tuple with the SendCheckout field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CommentAutomationActions) GetSendCheckoutOk() (*CommentAutomationSendCheckoutAction, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SendCheckout.Get(), o.SendCheckout.IsSet()
+}
+
+// HasSendCheckout returns a boolean if a field has been set.
+func (o *CommentAutomationActions) HasSendCheckout() bool {
+	if o != nil && o.SendCheckout.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSendCheckout gets a reference to the given NullableCommentAutomationSendCheckoutAction and assigns it to the SendCheckout field.
+func (o *CommentAutomationActions) SetSendCheckout(v CommentAutomationSendCheckoutAction) {
+	o.SendCheckout.Set(&v)
+}
+
+// SetSendCheckoutNil sets the value for SendCheckout to be an explicit nil
+func (o *CommentAutomationActions) SetSendCheckoutNil() {
+	o.SendCheckout.Set(nil)
+}
+
+// UnsetSendCheckout ensures that no value is present for SendCheckout, not even an explicit nil
+func (o *CommentAutomationActions) UnsetSendCheckout() {
+	o.SendCheckout.Unset()
+}
+
 func (o CommentAutomationActions) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -125,6 +170,9 @@ func (o CommentAutomationActions) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.HideComment) {
 		toSerialize["hideComment"] = o.HideComment
+	}
+	if o.SendCheckout.IsSet() {
+		toSerialize["sendCheckout"] = o.SendCheckout.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -150,6 +198,7 @@ func (o *CommentAutomationActions) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "likeComment")
 		delete(additionalProperties, "hideComment")
+		delete(additionalProperties, "sendCheckout")
 		o.AdditionalProperties = additionalProperties
 	}
 
