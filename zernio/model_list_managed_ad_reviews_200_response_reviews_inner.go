@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.180647
+API version: 1.20261223.181018
 Contact: support@zernio.com
 */
 
@@ -36,8 +36,12 @@ type ListManagedAdReviews200ResponseReviewsInner struct {
 	Name               NullableString `json:"name"`
 	Platform           string         `json:"platform"`
 	ManagedAdAccountId string         `json:"managedAdAccountId"`
-	CreatedAt          time.Time      `json:"createdAt"`
-	DecidedAt          NullableTime   `json:"decidedAt"`
+	// Whether customer edits to reviewed fields are allowed on this ad.
+	CanEdit   *bool        `json:"canEdit,omitempty"`
+	CreatedAt time.Time    `json:"createdAt"`
+	DecidedAt NullableTime `json:"decidedAt"`
+	// When the customer asked a person to review a rejection. Null otherwise.
+	DisputedAt NullableTime `json:"disputedAt,omitempty"`
 	// What the create asked for: `active` switches the ad on when the Zernio check passes; `paused` (\"Create as paused\") leaves it off. Null on older reviews.
 	RequestedStatus      NullableString                                                `json:"requestedStatus,omitempty"`
 	PendingChange        ListManagedAdReviews200ResponseReviewsInnerAllOfPendingChange `json:"pendingChange"`
@@ -293,6 +297,38 @@ func (o *ListManagedAdReviews200ResponseReviewsInner) SetManagedAdAccountId(v st
 	o.ManagedAdAccountId = v
 }
 
+// GetCanEdit returns the CanEdit field value if set, zero value otherwise.
+func (o *ListManagedAdReviews200ResponseReviewsInner) GetCanEdit() bool {
+	if o == nil || IsNil(o.CanEdit) {
+		var ret bool
+		return ret
+	}
+	return *o.CanEdit
+}
+
+// GetCanEditOk returns a tuple with the CanEdit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListManagedAdReviews200ResponseReviewsInner) GetCanEditOk() (*bool, bool) {
+	if o == nil || IsNil(o.CanEdit) {
+		return nil, false
+	}
+	return o.CanEdit, true
+}
+
+// HasCanEdit returns a boolean if a field has been set.
+func (o *ListManagedAdReviews200ResponseReviewsInner) HasCanEdit() bool {
+	if o != nil && !IsNil(o.CanEdit) {
+		return true
+	}
+
+	return false
+}
+
+// SetCanEdit gets a reference to the given bool and assigns it to the CanEdit field.
+func (o *ListManagedAdReviews200ResponseReviewsInner) SetCanEdit(v bool) {
+	o.CanEdit = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *ListManagedAdReviews200ResponseReviewsInner) GetCreatedAt() time.Time {
 	if o == nil {
@@ -341,6 +377,49 @@ func (o *ListManagedAdReviews200ResponseReviewsInner) GetDecidedAtOk() (*time.Ti
 // SetDecidedAt sets field value
 func (o *ListManagedAdReviews200ResponseReviewsInner) SetDecidedAt(v time.Time) {
 	o.DecidedAt.Set(&v)
+}
+
+// GetDisputedAt returns the DisputedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ListManagedAdReviews200ResponseReviewsInner) GetDisputedAt() time.Time {
+	if o == nil || IsNil(o.DisputedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.DisputedAt.Get()
+}
+
+// GetDisputedAtOk returns a tuple with the DisputedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ListManagedAdReviews200ResponseReviewsInner) GetDisputedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DisputedAt.Get(), o.DisputedAt.IsSet()
+}
+
+// HasDisputedAt returns a boolean if a field has been set.
+func (o *ListManagedAdReviews200ResponseReviewsInner) HasDisputedAt() bool {
+	if o != nil && o.DisputedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDisputedAt gets a reference to the given NullableTime and assigns it to the DisputedAt field.
+func (o *ListManagedAdReviews200ResponseReviewsInner) SetDisputedAt(v time.Time) {
+	o.DisputedAt.Set(&v)
+}
+
+// SetDisputedAtNil sets the value for DisputedAt to be an explicit nil
+func (o *ListManagedAdReviews200ResponseReviewsInner) SetDisputedAtNil() {
+	o.DisputedAt.Set(nil)
+}
+
+// UnsetDisputedAt ensures that no value is present for DisputedAt, not even an explicit nil
+func (o *ListManagedAdReviews200ResponseReviewsInner) UnsetDisputedAt() {
+	o.DisputedAt.Unset()
 }
 
 // GetRequestedStatus returns the RequestedStatus field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -429,8 +508,14 @@ func (o ListManagedAdReviews200ResponseReviewsInner) ToMap() (map[string]interfa
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["platform"] = o.Platform
 	toSerialize["managedAdAccountId"] = o.ManagedAdAccountId
+	if !IsNil(o.CanEdit) {
+		toSerialize["canEdit"] = o.CanEdit
+	}
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["decidedAt"] = o.DecidedAt.Get()
+	if o.DisputedAt.IsSet() {
+		toSerialize["disputedAt"] = o.DisputedAt.Get()
+	}
 	if o.RequestedStatus.IsSet() {
 		toSerialize["requestedStatus"] = o.RequestedStatus.Get()
 	}
@@ -498,8 +583,10 @@ func (o *ListManagedAdReviews200ResponseReviewsInner) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "platform")
 		delete(additionalProperties, "managedAdAccountId")
+		delete(additionalProperties, "canEdit")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "decidedAt")
+		delete(additionalProperties, "disputedAt")
 		delete(additionalProperties, "requestedStatus")
 		delete(additionalProperties, "pendingChange")
 		o.AdditionalProperties = additionalProperties
