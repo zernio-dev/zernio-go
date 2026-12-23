@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.202326
+API version: 1.20261223.203954
 Contact: support@zernio.com
 */
 
@@ -24,7 +24,9 @@ type GetImessageSender200Response struct {
 	Sender  *ImessageSenderLifecycle            `json:"sender,omitempty"`
 	Health  *GetImessageSender200ResponseHealth `json:"health,omitempty"`
 	// Provider-hosted opt-in page for this sender (opens Messages on any Apple device); null until the sender is active or when the provider cannot report it.
-	ImessageLink         NullableString `json:"imessageLink,omitempty"`
+	ImessageLink NullableString `json:"imessageLink,omitempty"`
+	// What a contact sees as soon as their message arrives: off (nothing), read, or typing, which also marks the conversation read.
+	AutoPresence         *string `json:"autoPresence,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -186,6 +188,38 @@ func (o *GetImessageSender200Response) UnsetImessageLink() {
 	o.ImessageLink.Unset()
 }
 
+// GetAutoPresence returns the AutoPresence field value if set, zero value otherwise.
+func (o *GetImessageSender200Response) GetAutoPresence() string {
+	if o == nil || IsNil(o.AutoPresence) {
+		var ret string
+		return ret
+	}
+	return *o.AutoPresence
+}
+
+// GetAutoPresenceOk returns a tuple with the AutoPresence field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetImessageSender200Response) GetAutoPresenceOk() (*string, bool) {
+	if o == nil || IsNil(o.AutoPresence) {
+		return nil, false
+	}
+	return o.AutoPresence, true
+}
+
+// HasAutoPresence returns a boolean if a field has been set.
+func (o *GetImessageSender200Response) HasAutoPresence() bool {
+	if o != nil && !IsNil(o.AutoPresence) {
+		return true
+	}
+
+	return false
+}
+
+// SetAutoPresence gets a reference to the given string and assigns it to the AutoPresence field.
+func (o *GetImessageSender200Response) SetAutoPresence(v string) {
+	o.AutoPresence = &v
+}
+
 func (o GetImessageSender200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -207,6 +241,9 @@ func (o GetImessageSender200Response) ToMap() (map[string]interface{}, error) {
 	}
 	if o.ImessageLink.IsSet() {
 		toSerialize["imessageLink"] = o.ImessageLink.Get()
+	}
+	if !IsNil(o.AutoPresence) {
+		toSerialize["autoPresence"] = o.AutoPresence
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -234,6 +271,7 @@ func (o *GetImessageSender200Response) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "sender")
 		delete(additionalProperties, "health")
 		delete(additionalProperties, "imessageLink")
+		delete(additionalProperties, "autoPresence")
 		o.AdditionalProperties = additionalProperties
 	}
 
