@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.120629
+API version: 1.20261223.122609
 Contact: support@zernio.com
 */
 
@@ -11615,6 +11615,327 @@ func (a *WebhookEventsAPIService) OnLeadReceivedExecute(r WebhookEventsAPIOnLead
 	return localVarHTTPResponse, nil
 }
 
+type WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsAccountBudgetDownsizedExecute(r)
+}
+
+/*
+OnManagedAdsAccountBudgetDownsized Ad account Google daily budget downsized event
+
+Zernio lowered one or more live Google campaign daily budgets on the ad account so combined exposure fits the workspace ads balance. `dailyBudgetLimit.appliedCents` is the combined daily amount now active on Google against `dailyBudgetLimit.requestedCents`.
+
+### When it fires
+
+When spend sync lowers a Google campaign budget on the account below its requested daily amount.
+
+### Deduplication
+
+The event `id` follows the ad account and downsize episode (stable across retries within an episode; a new episode after budgets return to the requested amounts gets a fresh `id`). Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsAccountBudgetDownsized(ctx context.Context) WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest {
+	return WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsAccountBudgetDownsizedExecute(r WebhookEventsAPIOnManagedAdsAccountBudgetDownsizedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsAccountBudgetDownsized")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.account.budget_downsized"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnManagedAdsAccountClosedRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountClosedRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsAccountClosedRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountClosedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsAccountClosedExecute(r)
+}
+
+/*
+OnManagedAdsAccountClosed Ad account closed event
+
+An ad account by Zernio closed (`status: closed`). For accounts that opened at the network, `settled` is `true` and `finalSpendCents` and `finalFeeCents` carry the final settled totals in US cents. For unopened requests closed directly, `settled` is `false` and totals are `0`.
+
+### When it fires
+
+Once per ad account when it transitions to `closed`.
+
+### Deduplication
+
+The event `id` follows the ad account. Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsAccountClosedRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsAccountClosed(ctx context.Context) WebhookEventsAPIOnManagedAdsAccountClosedRequest {
+	return WebhookEventsAPIOnManagedAdsAccountClosedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsAccountClosedExecute(r WebhookEventsAPIOnManagedAdsAccountClosedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsAccountClosed")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.account.closed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnManagedAdsAccountFailedRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountFailedRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsAccountFailedRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountFailedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsAccountFailedExecute(r)
+}
+
+/*
+OnManagedAdsAccountFailed Ad account failed event
+
+An ad account by Zernio could not be created at the network (`status: failed`). `failureReason` carries the customer-safe reason code (`provisioning_failed`).
+
+### When it fires
+
+Once per ad account, when provisioning marks the account failed.
+
+### Deduplication
+
+The event `id` follows the ad account. Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsAccountFailedRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsAccountFailed(ctx context.Context) WebhookEventsAPIOnManagedAdsAccountFailedRequest {
+	return WebhookEventsAPIOnManagedAdsAccountFailedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsAccountFailedExecute(r WebhookEventsAPIOnManagedAdsAccountFailedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsAccountFailed")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.account.failed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
 type WebhookEventsAPIOnManagedAdsAccountOpenedRequest struct {
 	ctx                      context.Context
 	ApiService               *WebhookEventsAPIService
@@ -11999,6 +12320,220 @@ func (a *WebhookEventsAPIService) OnManagedAdsAccountResumedExecute(r WebhookEve
 	}
 
 	localVarPath := localBasePath + "/managed_ads.account.resumed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnManagedAdsAccountSettlingRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountSettlingRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsAccountSettlingRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountSettlingRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsAccountSettlingExecute(r)
+}
+
+/*
+OnManagedAdsAccountSettling Ad account settling event
+
+An ad account by Zernio began closing (`status: settling`). Running campaigns are paused while late-reported spend settles before final close.
+
+### When it fires
+
+Once per ad account when it enters `settling` (customer close or unused close).
+
+### Deduplication
+
+The event `id` follows the ad account. Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsAccountSettlingRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsAccountSettling(ctx context.Context) WebhookEventsAPIOnManagedAdsAccountSettlingRequest {
+	return WebhookEventsAPIOnManagedAdsAccountSettlingRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsAccountSettlingExecute(r WebhookEventsAPIOnManagedAdsAccountSettlingRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsAccountSettling")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.account.settling"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsAccountUnusedWarnedExecute(r)
+}
+
+/*
+OnManagedAdsAccountUnusedWarned Ad account unused warning event
+
+An ad account by Zernio has had no campaigns and no spend for 60 days and is scheduled to close on `closesUnusedAt` (7 days later) unless a campaign launches or `POST /v1/ads/accounts/{accountId}/keep` is called.
+
+### When it fires
+
+Once when the 60-day idle warning is recorded on the account.
+
+### Deduplication
+
+The event `id` follows the ad account and warning timestamp. Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsAccountUnusedWarned(ctx context.Context) WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest {
+	return WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsAccountUnusedWarnedExecute(r WebhookEventsAPIOnManagedAdsAccountUnusedWarnedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsAccountUnusedWarned")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.account.unused_warned"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -12748,6 +13283,220 @@ func (a *WebhookEventsAPIService) OnManagedAdsVerificationActionNeededExecute(r 
 	}
 
 	localVarPath := localBasePath + "/managed_ads.verification.action_needed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnManagedAdsVerificationFailedRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsVerificationFailedRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsVerificationFailedRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsVerificationFailedRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsVerificationFailedExecute(r)
+}
+
+/*
+OnManagedAdsVerificationFailed Verification failed event
+
+Google did not accept the advertiser verification submission for an ad account by Zernio (`verification.state: failed`).
+
+### When it fires
+
+When Zernio observes Google's verification state move to `failed`.
+
+### Deduplication
+
+The event `id` follows the ad account and the read timestamp. Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsVerificationFailedRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsVerificationFailed(ctx context.Context) WebhookEventsAPIOnManagedAdsVerificationFailedRequest {
+	return WebhookEventsAPIOnManagedAdsVerificationFailedRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsVerificationFailedExecute(r WebhookEventsAPIOnManagedAdsVerificationFailedRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsVerificationFailed")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.verification.failed"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.webhookPayloadManagedAds == nil {
+		return nil, reportError("webhookPayloadManagedAds is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.webhookPayloadManagedAds
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type WebhookEventsAPIOnManagedAdsVerificationInReviewRequest struct {
+	ctx                      context.Context
+	ApiService               *WebhookEventsAPIService
+	webhookPayloadManagedAds *WebhookPayloadManagedAds
+}
+
+func (r WebhookEventsAPIOnManagedAdsVerificationInReviewRequest) WebhookPayloadManagedAds(webhookPayloadManagedAds WebhookPayloadManagedAds) WebhookEventsAPIOnManagedAdsVerificationInReviewRequest {
+	r.webhookPayloadManagedAds = &webhookPayloadManagedAds
+	return r
+}
+
+func (r WebhookEventsAPIOnManagedAdsVerificationInReviewRequest) Execute() (*http.Response, error) {
+	return r.ApiService.OnManagedAdsVerificationInReviewExecute(r)
+}
+
+/*
+OnManagedAdsVerificationInReview Verification in review event
+
+Google received the advertiser verification submission for an ad account by Zernio and is reviewing it.
+
+### When it fires
+
+When Zernio observes Google's verification state move to `in_review`.
+
+### Deduplication
+
+The event `id` follows the ad account and the read timestamp. Deduplicate on it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return WebhookEventsAPIOnManagedAdsVerificationInReviewRequest
+*/
+func (a *WebhookEventsAPIService) OnManagedAdsVerificationInReview(ctx context.Context) WebhookEventsAPIOnManagedAdsVerificationInReviewRequest {
+	return WebhookEventsAPIOnManagedAdsVerificationInReviewRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *WebhookEventsAPIService) OnManagedAdsVerificationInReviewExecute(r WebhookEventsAPIOnManagedAdsVerificationInReviewRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "WebhookEventsAPIService.OnManagedAdsVerificationInReview")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/managed_ads.verification.in_review"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

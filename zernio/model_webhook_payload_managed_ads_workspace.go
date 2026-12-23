@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.120629
+API version: 1.20261223.122609
 Contact: support@zernio.com
 */
 
@@ -42,6 +42,21 @@ type WebhookPayloadManagedAdsWorkspace struct {
 	Reason      string                               `json:"reason"`
 	Application *WebhookPayloadManagedAdsApplication `json:"application,omitempty"`
 	Account     *WebhookPayloadManagedAdsAccount     `json:"account,omitempty"`
+	// managed_ads.account.failed only: customer-safe reason code for why the account could not be opened.
+	FailureReason *string `json:"failureReason,omitempty"`
+	// managed_ads.account.unused_warned only: when Zernio closes the account if no campaign starts and Keep is not used.
+	ClosesUnusedAt *time.Time `json:"closesUnusedAt,omitempty"`
+	// managed_ads.account.settling and managed_ads.account.closed only.
+	CloseReason NullableString `json:"closeReason,omitempty"`
+	// managed_ads.account.settling only: when settling started.
+	SettlingSince NullableTime `json:"settlingSince,omitempty"`
+	// managed_ads.account.closed only: true once final settlement ran; false when an unopened request closed directly.
+	Settled *bool `json:"settled,omitempty"`
+	// managed_ads.account.closed only: final media spend charged on the account in US cents.
+	FinalSpendCents NullableInt32 `json:"finalSpendCents,omitempty"`
+	// managed_ads.account.closed only: final Zernio fee charged on the account in US cents.
+	FinalFeeCents    NullableInt32                             `json:"finalFeeCents,omitempty"`
+	DailyBudgetLimit *WebhookPayloadManagedAdsDailyBudgetLimit `json:"dailyBudgetLimit,omitempty"`
 	// managed_ads.account.paused only.
 	PauseReason *string `json:"pauseReason,omitempty"`
 	// managed_ads.account.paused only: every reason that applied.
@@ -437,6 +452,306 @@ func (o *WebhookPayloadManagedAdsWorkspace) SetAccount(v WebhookPayloadManagedAd
 	o.Account = &v
 }
 
+// GetFailureReason returns the FailureReason field value if set, zero value otherwise.
+func (o *WebhookPayloadManagedAdsWorkspace) GetFailureReason() string {
+	if o == nil || IsNil(o.FailureReason) {
+		var ret string
+		return ret
+	}
+	return *o.FailureReason
+}
+
+// GetFailureReasonOk returns a tuple with the FailureReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) GetFailureReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.FailureReason) {
+		return nil, false
+	}
+	return o.FailureReason, true
+}
+
+// HasFailureReason returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasFailureReason() bool {
+	if o != nil && !IsNil(o.FailureReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetFailureReason gets a reference to the given string and assigns it to the FailureReason field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetFailureReason(v string) {
+	o.FailureReason = &v
+}
+
+// GetClosesUnusedAt returns the ClosesUnusedAt field value if set, zero value otherwise.
+func (o *WebhookPayloadManagedAdsWorkspace) GetClosesUnusedAt() time.Time {
+	if o == nil || IsNil(o.ClosesUnusedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.ClosesUnusedAt
+}
+
+// GetClosesUnusedAtOk returns a tuple with the ClosesUnusedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) GetClosesUnusedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.ClosesUnusedAt) {
+		return nil, false
+	}
+	return o.ClosesUnusedAt, true
+}
+
+// HasClosesUnusedAt returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasClosesUnusedAt() bool {
+	if o != nil && !IsNil(o.ClosesUnusedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetClosesUnusedAt gets a reference to the given time.Time and assigns it to the ClosesUnusedAt field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetClosesUnusedAt(v time.Time) {
+	o.ClosesUnusedAt = &v
+}
+
+// GetCloseReason returns the CloseReason field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPayloadManagedAdsWorkspace) GetCloseReason() string {
+	if o == nil || IsNil(o.CloseReason.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CloseReason.Get()
+}
+
+// GetCloseReasonOk returns a tuple with the CloseReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPayloadManagedAdsWorkspace) GetCloseReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CloseReason.Get(), o.CloseReason.IsSet()
+}
+
+// HasCloseReason returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasCloseReason() bool {
+	if o != nil && o.CloseReason.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCloseReason gets a reference to the given NullableString and assigns it to the CloseReason field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetCloseReason(v string) {
+	o.CloseReason.Set(&v)
+}
+
+// SetCloseReasonNil sets the value for CloseReason to be an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) SetCloseReasonNil() {
+	o.CloseReason.Set(nil)
+}
+
+// UnsetCloseReason ensures that no value is present for CloseReason, not even an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) UnsetCloseReason() {
+	o.CloseReason.Unset()
+}
+
+// GetSettlingSince returns the SettlingSince field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPayloadManagedAdsWorkspace) GetSettlingSince() time.Time {
+	if o == nil || IsNil(o.SettlingSince.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.SettlingSince.Get()
+}
+
+// GetSettlingSinceOk returns a tuple with the SettlingSince field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPayloadManagedAdsWorkspace) GetSettlingSinceOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SettlingSince.Get(), o.SettlingSince.IsSet()
+}
+
+// HasSettlingSince returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasSettlingSince() bool {
+	if o != nil && o.SettlingSince.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSettlingSince gets a reference to the given NullableTime and assigns it to the SettlingSince field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetSettlingSince(v time.Time) {
+	o.SettlingSince.Set(&v)
+}
+
+// SetSettlingSinceNil sets the value for SettlingSince to be an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) SetSettlingSinceNil() {
+	o.SettlingSince.Set(nil)
+}
+
+// UnsetSettlingSince ensures that no value is present for SettlingSince, not even an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) UnsetSettlingSince() {
+	o.SettlingSince.Unset()
+}
+
+// GetSettled returns the Settled field value if set, zero value otherwise.
+func (o *WebhookPayloadManagedAdsWorkspace) GetSettled() bool {
+	if o == nil || IsNil(o.Settled) {
+		var ret bool
+		return ret
+	}
+	return *o.Settled
+}
+
+// GetSettledOk returns a tuple with the Settled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) GetSettledOk() (*bool, bool) {
+	if o == nil || IsNil(o.Settled) {
+		return nil, false
+	}
+	return o.Settled, true
+}
+
+// HasSettled returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasSettled() bool {
+	if o != nil && !IsNil(o.Settled) {
+		return true
+	}
+
+	return false
+}
+
+// SetSettled gets a reference to the given bool and assigns it to the Settled field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetSettled(v bool) {
+	o.Settled = &v
+}
+
+// GetFinalSpendCents returns the FinalSpendCents field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPayloadManagedAdsWorkspace) GetFinalSpendCents() int32 {
+	if o == nil || IsNil(o.FinalSpendCents.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.FinalSpendCents.Get()
+}
+
+// GetFinalSpendCentsOk returns a tuple with the FinalSpendCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPayloadManagedAdsWorkspace) GetFinalSpendCentsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FinalSpendCents.Get(), o.FinalSpendCents.IsSet()
+}
+
+// HasFinalSpendCents returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasFinalSpendCents() bool {
+	if o != nil && o.FinalSpendCents.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetFinalSpendCents gets a reference to the given NullableInt32 and assigns it to the FinalSpendCents field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetFinalSpendCents(v int32) {
+	o.FinalSpendCents.Set(&v)
+}
+
+// SetFinalSpendCentsNil sets the value for FinalSpendCents to be an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) SetFinalSpendCentsNil() {
+	o.FinalSpendCents.Set(nil)
+}
+
+// UnsetFinalSpendCents ensures that no value is present for FinalSpendCents, not even an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) UnsetFinalSpendCents() {
+	o.FinalSpendCents.Unset()
+}
+
+// GetFinalFeeCents returns the FinalFeeCents field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPayloadManagedAdsWorkspace) GetFinalFeeCents() int32 {
+	if o == nil || IsNil(o.FinalFeeCents.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.FinalFeeCents.Get()
+}
+
+// GetFinalFeeCentsOk returns a tuple with the FinalFeeCents field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPayloadManagedAdsWorkspace) GetFinalFeeCentsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FinalFeeCents.Get(), o.FinalFeeCents.IsSet()
+}
+
+// HasFinalFeeCents returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasFinalFeeCents() bool {
+	if o != nil && o.FinalFeeCents.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetFinalFeeCents gets a reference to the given NullableInt32 and assigns it to the FinalFeeCents field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetFinalFeeCents(v int32) {
+	o.FinalFeeCents.Set(&v)
+}
+
+// SetFinalFeeCentsNil sets the value for FinalFeeCents to be an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) SetFinalFeeCentsNil() {
+	o.FinalFeeCents.Set(nil)
+}
+
+// UnsetFinalFeeCents ensures that no value is present for FinalFeeCents, not even an explicit nil
+func (o *WebhookPayloadManagedAdsWorkspace) UnsetFinalFeeCents() {
+	o.FinalFeeCents.Unset()
+}
+
+// GetDailyBudgetLimit returns the DailyBudgetLimit field value if set, zero value otherwise.
+func (o *WebhookPayloadManagedAdsWorkspace) GetDailyBudgetLimit() WebhookPayloadManagedAdsDailyBudgetLimit {
+	if o == nil || IsNil(o.DailyBudgetLimit) {
+		var ret WebhookPayloadManagedAdsDailyBudgetLimit
+		return ret
+	}
+	return *o.DailyBudgetLimit
+}
+
+// GetDailyBudgetLimitOk returns a tuple with the DailyBudgetLimit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) GetDailyBudgetLimitOk() (*WebhookPayloadManagedAdsDailyBudgetLimit, bool) {
+	if o == nil || IsNil(o.DailyBudgetLimit) {
+		return nil, false
+	}
+	return o.DailyBudgetLimit, true
+}
+
+// HasDailyBudgetLimit returns a boolean if a field has been set.
+func (o *WebhookPayloadManagedAdsWorkspace) HasDailyBudgetLimit() bool {
+	if o != nil && !IsNil(o.DailyBudgetLimit) {
+		return true
+	}
+
+	return false
+}
+
+// SetDailyBudgetLimit gets a reference to the given WebhookPayloadManagedAdsDailyBudgetLimit and assigns it to the DailyBudgetLimit field.
+func (o *WebhookPayloadManagedAdsWorkspace) SetDailyBudgetLimit(v WebhookPayloadManagedAdsDailyBudgetLimit) {
+	o.DailyBudgetLimit = &v
+}
+
 // GetPauseReason returns the PauseReason field value if set, zero value otherwise.
 func (o *WebhookPayloadManagedAdsWorkspace) GetPauseReason() string {
 	if o == nil || IsNil(o.PauseReason) {
@@ -746,6 +1061,30 @@ func (o WebhookPayloadManagedAdsWorkspace) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Account) {
 		toSerialize["account"] = o.Account
 	}
+	if !IsNil(o.FailureReason) {
+		toSerialize["failureReason"] = o.FailureReason
+	}
+	if !IsNil(o.ClosesUnusedAt) {
+		toSerialize["closesUnusedAt"] = o.ClosesUnusedAt
+	}
+	if o.CloseReason.IsSet() {
+		toSerialize["closeReason"] = o.CloseReason.Get()
+	}
+	if o.SettlingSince.IsSet() {
+		toSerialize["settlingSince"] = o.SettlingSince.Get()
+	}
+	if !IsNil(o.Settled) {
+		toSerialize["settled"] = o.Settled
+	}
+	if o.FinalSpendCents.IsSet() {
+		toSerialize["finalSpendCents"] = o.FinalSpendCents.Get()
+	}
+	if o.FinalFeeCents.IsSet() {
+		toSerialize["finalFeeCents"] = o.FinalFeeCents.Get()
+	}
+	if !IsNil(o.DailyBudgetLimit) {
+		toSerialize["dailyBudgetLimit"] = o.DailyBudgetLimit
+	}
 	if !IsNil(o.PauseReason) {
 		toSerialize["pauseReason"] = o.PauseReason
 	}
@@ -837,6 +1176,14 @@ func (o *WebhookPayloadManagedAdsWorkspace) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "reason")
 		delete(additionalProperties, "application")
 		delete(additionalProperties, "account")
+		delete(additionalProperties, "failureReason")
+		delete(additionalProperties, "closesUnusedAt")
+		delete(additionalProperties, "closeReason")
+		delete(additionalProperties, "settlingSince")
+		delete(additionalProperties, "settled")
+		delete(additionalProperties, "finalSpendCents")
+		delete(additionalProperties, "finalFeeCents")
+		delete(additionalProperties, "dailyBudgetLimit")
 		delete(additionalProperties, "pauseReason")
 		delete(additionalProperties, "pauseReasons")
 		delete(additionalProperties, "resumedFrom")
