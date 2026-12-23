@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.14338
+API version: 1.20261223.15734
 Contact: support@zernio.com
 */
 
@@ -23,6 +23,8 @@ type OpenedManagedAdAccountConversions struct {
 	State        *string                                              `json:"state,omitempty"`
 	Automatic    *bool                                                `json:"automatic,omitempty"`
 	Destinations []OpenedManagedAdAccountConversionsDestinationsInner `json:"destinations,omitempty"`
+	// Meta only: the Pixel created or reused for this account on open. Matches destinations[0].destinationId when connected; also returned with needs_tag while CAPI forwarding waits for an active, tag-confirmed site.
+	PixelId *string `json:"pixelId,omitempty"`
 	// With `connected`: events the network refused while the others connected. Set them up from Conversions.
 	MissedEvents []OpenedManagedAdAccountConversionsMissedEventsInner `json:"missedEvents,omitempty"`
 	// With `not_connected`: why.
@@ -145,6 +147,38 @@ func (o *OpenedManagedAdAccountConversions) SetDestinations(v []OpenedManagedAdA
 	o.Destinations = v
 }
 
+// GetPixelId returns the PixelId field value if set, zero value otherwise.
+func (o *OpenedManagedAdAccountConversions) GetPixelId() string {
+	if o == nil || IsNil(o.PixelId) {
+		var ret string
+		return ret
+	}
+	return *o.PixelId
+}
+
+// GetPixelIdOk returns a tuple with the PixelId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *OpenedManagedAdAccountConversions) GetPixelIdOk() (*string, bool) {
+	if o == nil || IsNil(o.PixelId) {
+		return nil, false
+	}
+	return o.PixelId, true
+}
+
+// HasPixelId returns a boolean if a field has been set.
+func (o *OpenedManagedAdAccountConversions) HasPixelId() bool {
+	if o != nil && !IsNil(o.PixelId) {
+		return true
+	}
+
+	return false
+}
+
+// SetPixelId gets a reference to the given string and assigns it to the PixelId field.
+func (o *OpenedManagedAdAccountConversions) SetPixelId(v string) {
+	o.PixelId = &v
+}
+
 // GetMissedEvents returns the MissedEvents field value if set, zero value otherwise.
 func (o *OpenedManagedAdAccountConversions) GetMissedEvents() []OpenedManagedAdAccountConversionsMissedEventsInner {
 	if o == nil || IsNil(o.MissedEvents) {
@@ -228,6 +262,9 @@ func (o OpenedManagedAdAccountConversions) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Destinations) {
 		toSerialize["destinations"] = o.Destinations
 	}
+	if !IsNil(o.PixelId) {
+		toSerialize["pixelId"] = o.PixelId
+	}
 	if !IsNil(o.MissedEvents) {
 		toSerialize["missedEvents"] = o.MissedEvents
 	}
@@ -259,6 +296,7 @@ func (o *OpenedManagedAdAccountConversions) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "state")
 		delete(additionalProperties, "automatic")
 		delete(additionalProperties, "destinations")
+		delete(additionalProperties, "pixelId")
 		delete(additionalProperties, "missedEvents")
 		delete(additionalProperties, "reason")
 		o.AdditionalProperties = additionalProperties
