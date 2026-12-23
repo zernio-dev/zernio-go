@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.160751
+API version: 1.20261223.172013
 Contact: support@zernio.com
 */
 
@@ -12760,9 +12760,9 @@ The account is the store the merchant approved, which can differ from `shop`, so
 
 ### Scopes
 
-Requested scopes are `read_content`, `write_content`, `read_products` and `write_products` (content and products only; no customer or order data).
+Every install requests `read_content`, `write_content`, `read_products`, `write_products`, `write_pixels` and `read_customer_events`. The last two are only used by tracking pixels: connecting a store installs none, and an installed pixel receives storefront and checkout events. Reading customers and orders through the API needs separate optional scopes that the merchant approves later.
 
-Connecting the same profile to a store again refreshes the stored token in place. This is how a store connected under the older content-only grant picks up product access.
+Connecting the same profile to a store again refreshes the stored token in place. This is how a store connected under an older grant picks up the product scopes (added 16 September 2026) or the pixel scopes (added 28 September 2026).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ConnectAPIGetShopifyConnectUrlRequest
