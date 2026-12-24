@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.213319
+API version: 1.20261224.24614
 Contact: support@zernio.com
 */
 
@@ -13,17 +13,18 @@ package zernio
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the GetGoogleBusinessLocationDetails200Response type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetGoogleBusinessLocationDetails200Response{}
 
-// GetGoogleBusinessLocationDetails200Response struct for GetGoogleBusinessLocationDetails200Response
+// GetGoogleBusinessLocationDetails200Response `success`, `accountId`, `locationId` and `location` are always present. Every other field is Google's own location data, limited to `readMask`. Google omits a field that has no value, so treat those as optional.
 type GetGoogleBusinessLocationDetails200Response struct {
-	Success    *bool                                                `json:"success,omitempty"`
-	AccountId  *string                                              `json:"accountId,omitempty"`
-	LocationId *string                                              `json:"locationId,omitempty"`
-	Location   *GetGoogleBusinessLocationDetails200ResponseLocation `json:"location,omitempty"`
+	Success    bool                                                `json:"success"`
+	AccountId  string                                              `json:"accountId"`
+	LocationId string                                              `json:"locationId"`
+	Location   GetGoogleBusinessLocationDetails200ResponseLocation `json:"location"`
 	// Business name
 	Title        *string                                                  `json:"title,omitempty"`
 	RegularHours *GetGoogleBusinessLocationDetails200ResponseRegularHours `json:"regularHours,omitempty"`
@@ -33,8 +34,25 @@ type GetGoogleBusinessLocationDetails200Response struct {
 	PhoneNumbers *GetGoogleBusinessLocationDetails200ResponsePhoneNumbers `json:"phoneNumbers,omitempty"`
 	Categories   *GetGoogleBusinessLocationDetails200ResponseCategories   `json:"categories,omitempty"`
 	// Services offered (returned when readMask includes 'serviceItems')
-	ServiceItems         []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner `json:"serviceItems,omitempty"`
-	AdditionalProperties map[string]interface{}
+	ServiceItems []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner `json:"serviceItems,omitempty"`
+	// Google resource name, `locations/{locationId}`
+	Name              *string                                                       `json:"name,omitempty"`
+	Latlng            *GetGoogleBusinessLocationDetails200ResponseLatlng            `json:"latlng,omitempty"`
+	StorefrontAddress *GetGoogleBusinessLocationDetails200ResponseStorefrontAddress `json:"storefrontAddress,omitempty"`
+	ServiceArea       *GetGoogleBusinessLocationDetails200ResponseServiceArea       `json:"serviceArea,omitempty"`
+	OpenInfo          *GetGoogleBusinessLocationDetails200ResponseOpenInfo          `json:"openInfo,omitempty"`
+	Metadata          *GetGoogleBusinessLocationDetails200ResponseMetadata          `json:"metadata,omitempty"`
+	// Extra hours for a department or a type of customer
+	MoreHours []GetGoogleBusinessLocationDetails200ResponseMoreHoursInner `json:"moreHours,omitempty"`
+	// Your own identifier for the location (returned when readMask includes 'storeCode')
+	StoreCode *string `json:"storeCode,omitempty"`
+	// Language of the location (returned when readMask includes 'languageCode')
+	LanguageCode *string `json:"languageCode,omitempty"`
+	// Your private tags (returned when readMask includes 'labels')
+	Labels                    []string                                                              `json:"labels,omitempty"`
+	RelationshipData          *GetGoogleBusinessLocationDetails200ResponseRelationshipData          `json:"relationshipData,omitempty"`
+	AdWordsLocationExtensions *GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions `json:"adWordsLocationExtensions,omitempty"`
+	AdditionalProperties      map[string]interface{}
 }
 
 type _GetGoogleBusinessLocationDetails200Response GetGoogleBusinessLocationDetails200Response
@@ -43,8 +61,12 @@ type _GetGoogleBusinessLocationDetails200Response GetGoogleBusinessLocationDetai
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetGoogleBusinessLocationDetails200Response() *GetGoogleBusinessLocationDetails200Response {
+func NewGetGoogleBusinessLocationDetails200Response(success bool, accountId string, locationId string, location GetGoogleBusinessLocationDetails200ResponseLocation) *GetGoogleBusinessLocationDetails200Response {
 	this := GetGoogleBusinessLocationDetails200Response{}
+	this.Success = success
+	this.AccountId = accountId
+	this.LocationId = locationId
+	this.Location = location
 	return &this
 }
 
@@ -56,132 +78,100 @@ func NewGetGoogleBusinessLocationDetails200ResponseWithDefaults() *GetGoogleBusi
 	return &this
 }
 
-// GetSuccess returns the Success field value if set, zero value otherwise.
+// GetSuccess returns the Success field value
 func (o *GetGoogleBusinessLocationDetails200Response) GetSuccess() bool {
-	if o == nil || IsNil(o.Success) {
+	if o == nil {
 		var ret bool
 		return ret
 	}
-	return *o.Success
+
+	return o.Success
 }
 
-// GetSuccessOk returns a tuple with the Success field value if set, nil otherwise
+// GetSuccessOk returns a tuple with the Success field value
 // and a boolean to check if the value has been set.
 func (o *GetGoogleBusinessLocationDetails200Response) GetSuccessOk() (*bool, bool) {
-	if o == nil || IsNil(o.Success) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Success, true
+	return &o.Success, true
 }
 
-// HasSuccess returns a boolean if a field has been set.
-func (o *GetGoogleBusinessLocationDetails200Response) HasSuccess() bool {
-	if o != nil && !IsNil(o.Success) {
-		return true
-	}
-
-	return false
-}
-
-// SetSuccess gets a reference to the given bool and assigns it to the Success field.
+// SetSuccess sets field value
 func (o *GetGoogleBusinessLocationDetails200Response) SetSuccess(v bool) {
-	o.Success = &v
+	o.Success = v
 }
 
-// GetAccountId returns the AccountId field value if set, zero value otherwise.
+// GetAccountId returns the AccountId field value
 func (o *GetGoogleBusinessLocationDetails200Response) GetAccountId() string {
-	if o == nil || IsNil(o.AccountId) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.AccountId
+
+	return o.AccountId
 }
 
-// GetAccountIdOk returns a tuple with the AccountId field value if set, nil otherwise
+// GetAccountIdOk returns a tuple with the AccountId field value
 // and a boolean to check if the value has been set.
 func (o *GetGoogleBusinessLocationDetails200Response) GetAccountIdOk() (*string, bool) {
-	if o == nil || IsNil(o.AccountId) {
+	if o == nil {
 		return nil, false
 	}
-	return o.AccountId, true
+	return &o.AccountId, true
 }
 
-// HasAccountId returns a boolean if a field has been set.
-func (o *GetGoogleBusinessLocationDetails200Response) HasAccountId() bool {
-	if o != nil && !IsNil(o.AccountId) {
-		return true
-	}
-
-	return false
-}
-
-// SetAccountId gets a reference to the given string and assigns it to the AccountId field.
+// SetAccountId sets field value
 func (o *GetGoogleBusinessLocationDetails200Response) SetAccountId(v string) {
-	o.AccountId = &v
+	o.AccountId = v
 }
 
-// GetLocationId returns the LocationId field value if set, zero value otherwise.
+// GetLocationId returns the LocationId field value
 func (o *GetGoogleBusinessLocationDetails200Response) GetLocationId() string {
-	if o == nil || IsNil(o.LocationId) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.LocationId
+
+	return o.LocationId
 }
 
-// GetLocationIdOk returns a tuple with the LocationId field value if set, nil otherwise
+// GetLocationIdOk returns a tuple with the LocationId field value
 // and a boolean to check if the value has been set.
 func (o *GetGoogleBusinessLocationDetails200Response) GetLocationIdOk() (*string, bool) {
-	if o == nil || IsNil(o.LocationId) {
+	if o == nil {
 		return nil, false
 	}
-	return o.LocationId, true
+	return &o.LocationId, true
 }
 
-// HasLocationId returns a boolean if a field has been set.
-func (o *GetGoogleBusinessLocationDetails200Response) HasLocationId() bool {
-	if o != nil && !IsNil(o.LocationId) {
-		return true
-	}
-
-	return false
-}
-
-// SetLocationId gets a reference to the given string and assigns it to the LocationId field.
+// SetLocationId sets field value
 func (o *GetGoogleBusinessLocationDetails200Response) SetLocationId(v string) {
-	o.LocationId = &v
+	o.LocationId = v
 }
 
-// GetLocation returns the Location field value if set, zero value otherwise.
+// GetLocation returns the Location field value
 func (o *GetGoogleBusinessLocationDetails200Response) GetLocation() GetGoogleBusinessLocationDetails200ResponseLocation {
-	if o == nil || IsNil(o.Location) {
+	if o == nil {
 		var ret GetGoogleBusinessLocationDetails200ResponseLocation
 		return ret
 	}
-	return *o.Location
+
+	return o.Location
 }
 
-// GetLocationOk returns a tuple with the Location field value if set, nil otherwise
+// GetLocationOk returns a tuple with the Location field value
 // and a boolean to check if the value has been set.
 func (o *GetGoogleBusinessLocationDetails200Response) GetLocationOk() (*GetGoogleBusinessLocationDetails200ResponseLocation, bool) {
-	if o == nil || IsNil(o.Location) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Location, true
+	return &o.Location, true
 }
 
-// HasLocation returns a boolean if a field has been set.
-func (o *GetGoogleBusinessLocationDetails200Response) HasLocation() bool {
-	if o != nil && !IsNil(o.Location) {
-		return true
-	}
-
-	return false
-}
-
-// SetLocation gets a reference to the given GetGoogleBusinessLocationDetails200ResponseLocation and assigns it to the Location field.
+// SetLocation sets field value
 func (o *GetGoogleBusinessLocationDetails200Response) SetLocation(v GetGoogleBusinessLocationDetails200ResponseLocation) {
-	o.Location = &v
+	o.Location = v
 }
 
 // GetTitle returns the Title field value if set, zero value otherwise.
@@ -440,6 +430,390 @@ func (o *GetGoogleBusinessLocationDetails200Response) SetServiceItems(v []GetGoo
 	o.ServiceItems = v
 }
 
+// GetName returns the Name field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetName() string {
+	if o == nil || IsNil(o.Name) {
+		var ret string
+		return ret
+	}
+	return *o.Name
+}
+
+// GetNameOk returns a tuple with the Name field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetNameOk() (*string, bool) {
+	if o == nil || IsNil(o.Name) {
+		return nil, false
+	}
+	return o.Name, true
+}
+
+// HasName returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasName() bool {
+	if o != nil && !IsNil(o.Name) {
+		return true
+	}
+
+	return false
+}
+
+// SetName gets a reference to the given string and assigns it to the Name field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetName(v string) {
+	o.Name = &v
+}
+
+// GetLatlng returns the Latlng field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetLatlng() GetGoogleBusinessLocationDetails200ResponseLatlng {
+	if o == nil || IsNil(o.Latlng) {
+		var ret GetGoogleBusinessLocationDetails200ResponseLatlng
+		return ret
+	}
+	return *o.Latlng
+}
+
+// GetLatlngOk returns a tuple with the Latlng field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetLatlngOk() (*GetGoogleBusinessLocationDetails200ResponseLatlng, bool) {
+	if o == nil || IsNil(o.Latlng) {
+		return nil, false
+	}
+	return o.Latlng, true
+}
+
+// HasLatlng returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasLatlng() bool {
+	if o != nil && !IsNil(o.Latlng) {
+		return true
+	}
+
+	return false
+}
+
+// SetLatlng gets a reference to the given GetGoogleBusinessLocationDetails200ResponseLatlng and assigns it to the Latlng field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetLatlng(v GetGoogleBusinessLocationDetails200ResponseLatlng) {
+	o.Latlng = &v
+}
+
+// GetStorefrontAddress returns the StorefrontAddress field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetStorefrontAddress() GetGoogleBusinessLocationDetails200ResponseStorefrontAddress {
+	if o == nil || IsNil(o.StorefrontAddress) {
+		var ret GetGoogleBusinessLocationDetails200ResponseStorefrontAddress
+		return ret
+	}
+	return *o.StorefrontAddress
+}
+
+// GetStorefrontAddressOk returns a tuple with the StorefrontAddress field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetStorefrontAddressOk() (*GetGoogleBusinessLocationDetails200ResponseStorefrontAddress, bool) {
+	if o == nil || IsNil(o.StorefrontAddress) {
+		return nil, false
+	}
+	return o.StorefrontAddress, true
+}
+
+// HasStorefrontAddress returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasStorefrontAddress() bool {
+	if o != nil && !IsNil(o.StorefrontAddress) {
+		return true
+	}
+
+	return false
+}
+
+// SetStorefrontAddress gets a reference to the given GetGoogleBusinessLocationDetails200ResponseStorefrontAddress and assigns it to the StorefrontAddress field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetStorefrontAddress(v GetGoogleBusinessLocationDetails200ResponseStorefrontAddress) {
+	o.StorefrontAddress = &v
+}
+
+// GetServiceArea returns the ServiceArea field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetServiceArea() GetGoogleBusinessLocationDetails200ResponseServiceArea {
+	if o == nil || IsNil(o.ServiceArea) {
+		var ret GetGoogleBusinessLocationDetails200ResponseServiceArea
+		return ret
+	}
+	return *o.ServiceArea
+}
+
+// GetServiceAreaOk returns a tuple with the ServiceArea field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetServiceAreaOk() (*GetGoogleBusinessLocationDetails200ResponseServiceArea, bool) {
+	if o == nil || IsNil(o.ServiceArea) {
+		return nil, false
+	}
+	return o.ServiceArea, true
+}
+
+// HasServiceArea returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasServiceArea() bool {
+	if o != nil && !IsNil(o.ServiceArea) {
+		return true
+	}
+
+	return false
+}
+
+// SetServiceArea gets a reference to the given GetGoogleBusinessLocationDetails200ResponseServiceArea and assigns it to the ServiceArea field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetServiceArea(v GetGoogleBusinessLocationDetails200ResponseServiceArea) {
+	o.ServiceArea = &v
+}
+
+// GetOpenInfo returns the OpenInfo field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetOpenInfo() GetGoogleBusinessLocationDetails200ResponseOpenInfo {
+	if o == nil || IsNil(o.OpenInfo) {
+		var ret GetGoogleBusinessLocationDetails200ResponseOpenInfo
+		return ret
+	}
+	return *o.OpenInfo
+}
+
+// GetOpenInfoOk returns a tuple with the OpenInfo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetOpenInfoOk() (*GetGoogleBusinessLocationDetails200ResponseOpenInfo, bool) {
+	if o == nil || IsNil(o.OpenInfo) {
+		return nil, false
+	}
+	return o.OpenInfo, true
+}
+
+// HasOpenInfo returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasOpenInfo() bool {
+	if o != nil && !IsNil(o.OpenInfo) {
+		return true
+	}
+
+	return false
+}
+
+// SetOpenInfo gets a reference to the given GetGoogleBusinessLocationDetails200ResponseOpenInfo and assigns it to the OpenInfo field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetOpenInfo(v GetGoogleBusinessLocationDetails200ResponseOpenInfo) {
+	o.OpenInfo = &v
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetMetadata() GetGoogleBusinessLocationDetails200ResponseMetadata {
+	if o == nil || IsNil(o.Metadata) {
+		var ret GetGoogleBusinessLocationDetails200ResponseMetadata
+		return ret
+	}
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetMetadataOk() (*GetGoogleBusinessLocationDetails200ResponseMetadata, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return nil, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given GetGoogleBusinessLocationDetails200ResponseMetadata and assigns it to the Metadata field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetMetadata(v GetGoogleBusinessLocationDetails200ResponseMetadata) {
+	o.Metadata = &v
+}
+
+// GetMoreHours returns the MoreHours field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetMoreHours() []GetGoogleBusinessLocationDetails200ResponseMoreHoursInner {
+	if o == nil || IsNil(o.MoreHours) {
+		var ret []GetGoogleBusinessLocationDetails200ResponseMoreHoursInner
+		return ret
+	}
+	return o.MoreHours
+}
+
+// GetMoreHoursOk returns a tuple with the MoreHours field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetMoreHoursOk() ([]GetGoogleBusinessLocationDetails200ResponseMoreHoursInner, bool) {
+	if o == nil || IsNil(o.MoreHours) {
+		return nil, false
+	}
+	return o.MoreHours, true
+}
+
+// HasMoreHours returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasMoreHours() bool {
+	if o != nil && !IsNil(o.MoreHours) {
+		return true
+	}
+
+	return false
+}
+
+// SetMoreHours gets a reference to the given []GetGoogleBusinessLocationDetails200ResponseMoreHoursInner and assigns it to the MoreHours field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetMoreHours(v []GetGoogleBusinessLocationDetails200ResponseMoreHoursInner) {
+	o.MoreHours = v
+}
+
+// GetStoreCode returns the StoreCode field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetStoreCode() string {
+	if o == nil || IsNil(o.StoreCode) {
+		var ret string
+		return ret
+	}
+	return *o.StoreCode
+}
+
+// GetStoreCodeOk returns a tuple with the StoreCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetStoreCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.StoreCode) {
+		return nil, false
+	}
+	return o.StoreCode, true
+}
+
+// HasStoreCode returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasStoreCode() bool {
+	if o != nil && !IsNil(o.StoreCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetStoreCode gets a reference to the given string and assigns it to the StoreCode field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetStoreCode(v string) {
+	o.StoreCode = &v
+}
+
+// GetLanguageCode returns the LanguageCode field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetLanguageCode() string {
+	if o == nil || IsNil(o.LanguageCode) {
+		var ret string
+		return ret
+	}
+	return *o.LanguageCode
+}
+
+// GetLanguageCodeOk returns a tuple with the LanguageCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetLanguageCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.LanguageCode) {
+		return nil, false
+	}
+	return o.LanguageCode, true
+}
+
+// HasLanguageCode returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasLanguageCode() bool {
+	if o != nil && !IsNil(o.LanguageCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetLanguageCode gets a reference to the given string and assigns it to the LanguageCode field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetLanguageCode(v string) {
+	o.LanguageCode = &v
+}
+
+// GetLabels returns the Labels field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetLabels() []string {
+	if o == nil || IsNil(o.Labels) {
+		var ret []string
+		return ret
+	}
+	return o.Labels
+}
+
+// GetLabelsOk returns a tuple with the Labels field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetLabelsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Labels) {
+		return nil, false
+	}
+	return o.Labels, true
+}
+
+// HasLabels returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasLabels() bool {
+	if o != nil && !IsNil(o.Labels) {
+		return true
+	}
+
+	return false
+}
+
+// SetLabels gets a reference to the given []string and assigns it to the Labels field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetLabels(v []string) {
+	o.Labels = v
+}
+
+// GetRelationshipData returns the RelationshipData field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetRelationshipData() GetGoogleBusinessLocationDetails200ResponseRelationshipData {
+	if o == nil || IsNil(o.RelationshipData) {
+		var ret GetGoogleBusinessLocationDetails200ResponseRelationshipData
+		return ret
+	}
+	return *o.RelationshipData
+}
+
+// GetRelationshipDataOk returns a tuple with the RelationshipData field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetRelationshipDataOk() (*GetGoogleBusinessLocationDetails200ResponseRelationshipData, bool) {
+	if o == nil || IsNil(o.RelationshipData) {
+		return nil, false
+	}
+	return o.RelationshipData, true
+}
+
+// HasRelationshipData returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasRelationshipData() bool {
+	if o != nil && !IsNil(o.RelationshipData) {
+		return true
+	}
+
+	return false
+}
+
+// SetRelationshipData gets a reference to the given GetGoogleBusinessLocationDetails200ResponseRelationshipData and assigns it to the RelationshipData field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetRelationshipData(v GetGoogleBusinessLocationDetails200ResponseRelationshipData) {
+	o.RelationshipData = &v
+}
+
+// GetAdWordsLocationExtensions returns the AdWordsLocationExtensions field value if set, zero value otherwise.
+func (o *GetGoogleBusinessLocationDetails200Response) GetAdWordsLocationExtensions() GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions {
+	if o == nil || IsNil(o.AdWordsLocationExtensions) {
+		var ret GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions
+		return ret
+	}
+	return *o.AdWordsLocationExtensions
+}
+
+// GetAdWordsLocationExtensionsOk returns a tuple with the AdWordsLocationExtensions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) GetAdWordsLocationExtensionsOk() (*GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions, bool) {
+	if o == nil || IsNil(o.AdWordsLocationExtensions) {
+		return nil, false
+	}
+	return o.AdWordsLocationExtensions, true
+}
+
+// HasAdWordsLocationExtensions returns a boolean if a field has been set.
+func (o *GetGoogleBusinessLocationDetails200Response) HasAdWordsLocationExtensions() bool {
+	if o != nil && !IsNil(o.AdWordsLocationExtensions) {
+		return true
+	}
+
+	return false
+}
+
+// SetAdWordsLocationExtensions gets a reference to the given GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions and assigns it to the AdWordsLocationExtensions field.
+func (o *GetGoogleBusinessLocationDetails200Response) SetAdWordsLocationExtensions(v GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions) {
+	o.AdWordsLocationExtensions = &v
+}
+
 func (o GetGoogleBusinessLocationDetails200Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -450,18 +824,10 @@ func (o GetGoogleBusinessLocationDetails200Response) MarshalJSON() ([]byte, erro
 
 func (o GetGoogleBusinessLocationDetails200Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Success) {
-		toSerialize["success"] = o.Success
-	}
-	if !IsNil(o.AccountId) {
-		toSerialize["accountId"] = o.AccountId
-	}
-	if !IsNil(o.LocationId) {
-		toSerialize["locationId"] = o.LocationId
-	}
-	if !IsNil(o.Location) {
-		toSerialize["location"] = o.Location
-	}
+	toSerialize["success"] = o.Success
+	toSerialize["accountId"] = o.AccountId
+	toSerialize["locationId"] = o.LocationId
+	toSerialize["location"] = o.Location
 	if !IsNil(o.Title) {
 		toSerialize["title"] = o.Title
 	}
@@ -486,6 +852,42 @@ func (o GetGoogleBusinessLocationDetails200Response) ToMap() (map[string]interfa
 	if !IsNil(o.ServiceItems) {
 		toSerialize["serviceItems"] = o.ServiceItems
 	}
+	if !IsNil(o.Name) {
+		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.Latlng) {
+		toSerialize["latlng"] = o.Latlng
+	}
+	if !IsNil(o.StorefrontAddress) {
+		toSerialize["storefrontAddress"] = o.StorefrontAddress
+	}
+	if !IsNil(o.ServiceArea) {
+		toSerialize["serviceArea"] = o.ServiceArea
+	}
+	if !IsNil(o.OpenInfo) {
+		toSerialize["openInfo"] = o.OpenInfo
+	}
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
+	if !IsNil(o.MoreHours) {
+		toSerialize["moreHours"] = o.MoreHours
+	}
+	if !IsNil(o.StoreCode) {
+		toSerialize["storeCode"] = o.StoreCode
+	}
+	if !IsNil(o.LanguageCode) {
+		toSerialize["languageCode"] = o.LanguageCode
+	}
+	if !IsNil(o.Labels) {
+		toSerialize["labels"] = o.Labels
+	}
+	if !IsNil(o.RelationshipData) {
+		toSerialize["relationshipData"] = o.RelationshipData
+	}
+	if !IsNil(o.AdWordsLocationExtensions) {
+		toSerialize["adWordsLocationExtensions"] = o.AdWordsLocationExtensions
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -495,6 +897,30 @@ func (o GetGoogleBusinessLocationDetails200Response) ToMap() (map[string]interfa
 }
 
 func (o *GetGoogleBusinessLocationDetails200Response) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"success",
+		"accountId",
+		"locationId",
+		"location",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varGetGoogleBusinessLocationDetails200Response := _GetGoogleBusinessLocationDetails200Response{}
 
 	err = json.Unmarshal(data, &varGetGoogleBusinessLocationDetails200Response)
@@ -520,6 +946,18 @@ func (o *GetGoogleBusinessLocationDetails200Response) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "phoneNumbers")
 		delete(additionalProperties, "categories")
 		delete(additionalProperties, "serviceItems")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "latlng")
+		delete(additionalProperties, "storefrontAddress")
+		delete(additionalProperties, "serviceArea")
+		delete(additionalProperties, "openInfo")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "moreHours")
+		delete(additionalProperties, "storeCode")
+		delete(additionalProperties, "languageCode")
+		delete(additionalProperties, "labels")
+		delete(additionalProperties, "relationshipData")
+		delete(additionalProperties, "adWordsLocationExtensions")
 		o.AdditionalProperties = additionalProperties
 	}
 

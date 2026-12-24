@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261223.213319
+API version: 1.20261224.24614
 Contact: support@zernio.com
 */
 
@@ -30,7 +30,7 @@ type UpdateGoogleBusinessLocationDetailsRequest struct {
 	PhoneNumbers *GetGoogleBusinessLocationDetails200ResponsePhoneNumbers `json:"phoneNumbers,omitempty"`
 	Categories   *UpdateGoogleBusinessLocationDetailsRequestCategories    `json:"categories,omitempty"`
 	// Services offered by the business. Use updateMask='serviceItems' to update.
-	ServiceItems []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner `json:"serviceItems,omitempty"`
+	ServiceItems []UpdateGoogleBusinessLocationDetailsRequestServiceItemsInner `json:"serviceItems,omitempty"`
 	// Business name. Use updateMask='title'.
 	Title *string `json:"title,omitempty"`
 	// External store identifier, unique within the account. Use updateMask='storeCode'.
@@ -41,9 +41,9 @@ type UpdateGoogleBusinessLocationDetailsRequest struct {
 	ServiceArea       *UpdateGoogleBusinessLocationDetailsRequestServiceArea       `json:"serviceArea,omitempty"`
 	OpenInfo          *UpdateGoogleBusinessLocationDetailsRequestOpenInfo          `json:"openInfo,omitempty"`
 	// Additional hours for specific services (delivery, drive-through, etc.). Use updateMask='moreHours'.
-	MoreHours                 []UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner           `json:"moreHours,omitempty"`
-	Latlng                    *UpdateGoogleBusinessLocationDetailsRequestLatlng                    `json:"latlng,omitempty"`
-	AdWordsLocationExtensions *UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions `json:"adWordsLocationExtensions,omitempty"`
+	MoreHours                 []UpdateGoogleBusinessLocationDetailsRequestMoreHoursInner            `json:"moreHours,omitempty"`
+	Latlng                    *GetGoogleBusinessLocationDetails200ResponseLatlng                    `json:"latlng,omitempty"`
+	AdWordsLocationExtensions *GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions `json:"adWordsLocationExtensions,omitempty"`
 	AdditionalProperties      map[string]interface{}
 }
 
@@ -284,9 +284,9 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) SetCategories(v UpdateGoogl
 }
 
 // GetServiceItems returns the ServiceItems field value if set, zero value otherwise.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) GetServiceItems() []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner {
+func (o *UpdateGoogleBusinessLocationDetailsRequest) GetServiceItems() []UpdateGoogleBusinessLocationDetailsRequestServiceItemsInner {
 	if o == nil || IsNil(o.ServiceItems) {
-		var ret []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner
+		var ret []UpdateGoogleBusinessLocationDetailsRequestServiceItemsInner
 		return ret
 	}
 	return o.ServiceItems
@@ -294,7 +294,7 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) GetServiceItems() []GetGoog
 
 // GetServiceItemsOk returns a tuple with the ServiceItems field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) GetServiceItemsOk() ([]GetGoogleBusinessLocationDetails200ResponseServiceItemsInner, bool) {
+func (o *UpdateGoogleBusinessLocationDetailsRequest) GetServiceItemsOk() ([]UpdateGoogleBusinessLocationDetailsRequestServiceItemsInner, bool) {
 	if o == nil || IsNil(o.ServiceItems) {
 		return nil, false
 	}
@@ -310,8 +310,8 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) HasServiceItems() bool {
 	return false
 }
 
-// SetServiceItems gets a reference to the given []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner and assigns it to the ServiceItems field.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) SetServiceItems(v []GetGoogleBusinessLocationDetails200ResponseServiceItemsInner) {
+// SetServiceItems gets a reference to the given []UpdateGoogleBusinessLocationDetailsRequestServiceItemsInner and assigns it to the ServiceItems field.
+func (o *UpdateGoogleBusinessLocationDetailsRequest) SetServiceItems(v []UpdateGoogleBusinessLocationDetailsRequestServiceItemsInner) {
 	o.ServiceItems = v
 }
 
@@ -540,9 +540,9 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) SetMoreHours(v []UpdateGoog
 }
 
 // GetLatlng returns the Latlng field value if set, zero value otherwise.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) GetLatlng() UpdateGoogleBusinessLocationDetailsRequestLatlng {
+func (o *UpdateGoogleBusinessLocationDetailsRequest) GetLatlng() GetGoogleBusinessLocationDetails200ResponseLatlng {
 	if o == nil || IsNil(o.Latlng) {
-		var ret UpdateGoogleBusinessLocationDetailsRequestLatlng
+		var ret GetGoogleBusinessLocationDetails200ResponseLatlng
 		return ret
 	}
 	return *o.Latlng
@@ -550,7 +550,7 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) GetLatlng() UpdateGoogleBus
 
 // GetLatlngOk returns a tuple with the Latlng field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) GetLatlngOk() (*UpdateGoogleBusinessLocationDetailsRequestLatlng, bool) {
+func (o *UpdateGoogleBusinessLocationDetailsRequest) GetLatlngOk() (*GetGoogleBusinessLocationDetails200ResponseLatlng, bool) {
 	if o == nil || IsNil(o.Latlng) {
 		return nil, false
 	}
@@ -566,15 +566,15 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) HasLatlng() bool {
 	return false
 }
 
-// SetLatlng gets a reference to the given UpdateGoogleBusinessLocationDetailsRequestLatlng and assigns it to the Latlng field.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) SetLatlng(v UpdateGoogleBusinessLocationDetailsRequestLatlng) {
+// SetLatlng gets a reference to the given GetGoogleBusinessLocationDetails200ResponseLatlng and assigns it to the Latlng field.
+func (o *UpdateGoogleBusinessLocationDetailsRequest) SetLatlng(v GetGoogleBusinessLocationDetails200ResponseLatlng) {
 	o.Latlng = &v
 }
 
 // GetAdWordsLocationExtensions returns the AdWordsLocationExtensions field value if set, zero value otherwise.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) GetAdWordsLocationExtensions() UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions {
+func (o *UpdateGoogleBusinessLocationDetailsRequest) GetAdWordsLocationExtensions() GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions {
 	if o == nil || IsNil(o.AdWordsLocationExtensions) {
-		var ret UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions
+		var ret GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions
 		return ret
 	}
 	return *o.AdWordsLocationExtensions
@@ -582,7 +582,7 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) GetAdWordsLocationExtension
 
 // GetAdWordsLocationExtensionsOk returns a tuple with the AdWordsLocationExtensions field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) GetAdWordsLocationExtensionsOk() (*UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions, bool) {
+func (o *UpdateGoogleBusinessLocationDetailsRequest) GetAdWordsLocationExtensionsOk() (*GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions, bool) {
 	if o == nil || IsNil(o.AdWordsLocationExtensions) {
 		return nil, false
 	}
@@ -598,8 +598,8 @@ func (o *UpdateGoogleBusinessLocationDetailsRequest) HasAdWordsLocationExtension
 	return false
 }
 
-// SetAdWordsLocationExtensions gets a reference to the given UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions and assigns it to the AdWordsLocationExtensions field.
-func (o *UpdateGoogleBusinessLocationDetailsRequest) SetAdWordsLocationExtensions(v UpdateGoogleBusinessLocationDetailsRequestAdWordsLocationExtensions) {
+// SetAdWordsLocationExtensions gets a reference to the given GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions and assigns it to the AdWordsLocationExtensions field.
+func (o *UpdateGoogleBusinessLocationDetailsRequest) SetAdWordsLocationExtensions(v GetGoogleBusinessLocationDetails200ResponseAdWordsLocationExtensions) {
 	o.AdWordsLocationExtensions = &v
 }
 
