@@ -2942,6 +2942,7 @@ model_managed_ad_account_status.go
 model_managed_ad_review.go
 model_managed_ad_review_state.go
 model_managed_ads_enrollment.go
+model_managed_ads_enrollment_dns_proof.go
 model_managed_ads_enrollment_info_request.go
 model_managed_conversions.go
 model_managed_conversions_destinations_inner.go
