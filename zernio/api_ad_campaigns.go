@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261225.80845
+API version: 1.20261225.161651
 Contact: support@zernio.com
 */
 
@@ -8752,6 +8752,7 @@ func (r AdCampaignsAPIListAdCampaignsRequest) Page(page int32) AdCampaignsAPILis
 	return r
 }
 
+// Campaigns per page, at most 100. With &#x60;live&#x3D;true&#x60; at most 20: a higher value answers 400, so use &#x60;page&#x60; for more.
 func (r AdCampaignsAPIListAdCampaignsRequest) Limit(limit int32) AdCampaignsAPIListAdCampaignsRequest {
 	r.limit = &limit
 	return r
@@ -9651,7 +9652,7 @@ func (r AdCampaignsAPIListAdSetsRequest) CampaignId(campaignId string) AdCampaig
 	return r
 }
 
-// Platform ad set ID, or up to 100 comma-separated (&#x60;?adSetId&#x3D;123,456&#x60;).
+// Platform ad set ID, or up to 100 comma-separated (&#x60;?adSetId&#x3D;123,456&#x60;). With &#x60;live&#x3D;true&#x60; at most 20: more answer 400.
 func (r AdCampaignsAPIListAdSetsRequest) AdSetId(adSetId string) AdCampaignsAPIListAdSetsRequest {
 	r.adSetId = &adSetId
 	return r
@@ -9674,6 +9675,7 @@ func (r AdCampaignsAPIListAdSetsRequest) Page(page int32) AdCampaignsAPIListAdSe
 	return r
 }
 
+// Ad sets per page, at most 500. With &#x60;live&#x3D;true&#x60; only the first 20 of each page are read live: use &#x60;limit&#x3D;20&#x60; and &#x60;page&#x60; to reach the rest.
 func (r AdCampaignsAPIListAdSetsRequest) Limit(limit int32) AdCampaignsAPIListAdSetsRequest {
 	r.limit = &limit
 	return r
