@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261225.184448
+API version: 1.20261225.191104
 Contact: support@zernio.com
 */
 
@@ -4465,7 +4465,11 @@ Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and 
 
 One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
-No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
+No email verification code is sent. Businesses can omit `vatId` and go through the same automatic checks. A clean application can be approved and a requested account can open with $5 in the balance.
+
+To add the number later, send `vatId` to `PATCH /v2/ads/managed-businesses/{enrollmentId}` with the same API key. Use `enrollment.id` from this response. This works after approval without reopening review or pausing the account.
+
+If Google requests business verification and we cannot retrieve the registration document without the number, `managed_ads.verification.action_needed` includes the action `upload_documents` and the deadline when Google provides one (usually about 30 days). Provide the tax ID or upload a registration document by then.
 
 In the dashboard, unfunded workspaces add a first top-up or save a card for auto-recharge on the final step (skipped for already-funded owners and internal-billing workspaces).
 
@@ -4473,14 +4477,13 @@ Unfunded workspaces can still create an enrollment through the API. Its `201` re
 
 Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
-- Only `legalName`, `website`, and `vatId` (tax ID) are required.
+- Only `legalName` and `website` are required.
 - A tax ID with a known country format that is malformed is rejected with HTTP 400, `invalid_field_value`, and `param: vatId`. VIES validity is different: a VIES-invalid or temporarily unverifiable number is returned as an enrollment warning.
 - When omitted, `entityType`, `country`, `industry`, `contactName`, and `contactEmail` are derived automatically from the VAT ID, website, and workspace.
 - Consent is implied under the Terms of Service; documents are requested later via PATCH only if Google advertiser verification asks.
 
 ### Errors
 
-- 400 `missing_required_field` on `vatId`: a tax ID (VAT ID or EIN) is required.
 - 400 `missing_required_field` on `country`: `country` was omitted and could not be inferred from `vatId`, address, website ccTLD or workspace billing.
 - 400 `invalid_field_value` on `country`: sanctioned/blocked country (Cuba, Iran, North Korea, Russia).
 - 400 `invalid_field_value` on `vatId`: malformed tax ID for the resolved country. Fix the format before applying.

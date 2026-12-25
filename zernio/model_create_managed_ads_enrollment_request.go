@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261225.184448
+API version: 1.20261225.191104
 Contact: support@zernio.com
 */
 
@@ -31,8 +31,8 @@ type CreateManagedAdsEnrollmentRequest struct {
 	Website string `json:"website"`
 	// Optional: inferred from the website when omitted. Network-certified verticals (`crypto`, `gambling`, `finance`, `health`) require Meta or Google advertiser certification before ad launch.
 	Industry *string `json:"industry,omitempty"`
-	// Required: the business's VAT ID, EIN, or national tax ID.
-	VatId string `json:"vatId"`
+	// Optional VAT ID, EIN or national tax ID. Add it later with `PATCH /v2/ads/managed-businesses/{enrollmentId}`, even after approval. If Google asks and we cannot retrieve the document without it, send the number or a registration document by the deadline when Google provides one (usually about 30 days).
+	VatId *string `json:"vatId,omitempty"`
 	// Optional: two-letter country code of the business. Derived from `vatId` prefix, address, website ccTLD or workspace billing when omitted.
 	Country *string `json:"country,omitempty"`
 	// Only USD for now (the default).
@@ -69,11 +69,10 @@ type _CreateManagedAdsEnrollmentRequest CreateManagedAdsEnrollmentRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateManagedAdsEnrollmentRequest(legalName string, website string, vatId string) *CreateManagedAdsEnrollmentRequest {
+func NewCreateManagedAdsEnrollmentRequest(legalName string, website string) *CreateManagedAdsEnrollmentRequest {
 	this := CreateManagedAdsEnrollmentRequest{}
 	this.LegalName = legalName
 	this.Website = website
-	this.VatId = vatId
 	return &this
 }
 
@@ -229,28 +228,36 @@ func (o *CreateManagedAdsEnrollmentRequest) SetIndustry(v string) {
 	o.Industry = &v
 }
 
-// GetVatId returns the VatId field value
+// GetVatId returns the VatId field value if set, zero value otherwise.
 func (o *CreateManagedAdsEnrollmentRequest) GetVatId() string {
-	if o == nil {
+	if o == nil || IsNil(o.VatId) {
 		var ret string
 		return ret
 	}
-
-	return o.VatId
+	return *o.VatId
 }
 
-// GetVatIdOk returns a tuple with the VatId field value
+// GetVatIdOk returns a tuple with the VatId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateManagedAdsEnrollmentRequest) GetVatIdOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.VatId) {
 		return nil, false
 	}
-	return &o.VatId, true
+	return o.VatId, true
 }
 
-// SetVatId sets field value
+// HasVatId returns a boolean if a field has been set.
+func (o *CreateManagedAdsEnrollmentRequest) HasVatId() bool {
+	if o != nil && !IsNil(o.VatId) {
+		return true
+	}
+
+	return false
+}
+
+// SetVatId gets a reference to the given string and assigns it to the VatId field.
 func (o *CreateManagedAdsEnrollmentRequest) SetVatId(v string) {
-	o.VatId = v
+	o.VatId = &v
 }
 
 // GetCountry returns the Country field value if set, zero value otherwise.
@@ -667,7 +674,9 @@ func (o CreateManagedAdsEnrollmentRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.Industry) {
 		toSerialize["industry"] = o.Industry
 	}
-	toSerialize["vatId"] = o.VatId
+	if !IsNil(o.VatId) {
+		toSerialize["vatId"] = o.VatId
+	}
 	if !IsNil(o.Country) {
 		toSerialize["country"] = o.Country
 	}
@@ -719,7 +728,6 @@ func (o *CreateManagedAdsEnrollmentRequest) UnmarshalJSON(data []byte) (err erro
 	requiredProperties := []string{
 		"legalName",
 		"website",
-		"vatId",
 	}
 
 	allProperties := make(map[string]interface{})
