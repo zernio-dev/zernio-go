@@ -11,7 +11,9 @@ package zerniov2
 
 import (
 	"encoding/json"
+	"math"
 	"reflect"
+	"slices"
 	"strings"
 
 	"gopkg.in/validator.v2"
@@ -24,40 +26,103 @@ func validateVariant(value interface{}) error {
 	return validator.Validate(value)
 }
 
-// fitVariant decodes data into *dst and scores how well the variant fits:
-// -1 when it does not match, otherwise the number of top-level keys of data
-// the variant has no field for. A variant that decodes to an empty value or
-// matches none of the keys of a non-empty object does not match, as before.
+// fitVariant returns a negative score for a mismatch. Lower scores win.
+// As with an explicit OpenAPI discriminator, a matching tag selects the
+// branch without applying the generator's regexp validator to Go values.
 func fitVariant[T any](data []byte, dst **T, validate func(interface{}) error) int {
 	*dst = nil
 	value := new(T)
 	if err := json.Unmarshal(data, value); err != nil {
 		return -1
 	}
-	if encoded, _ := json.Marshal(value); string(encoded) == "{}" {
-		return -1
-	}
-	if validate != nil {
-		if err := validate(value); err != nil {
-			return -1
-		}
-	}
-	unknown := 0
-	if fields, ok := jsonFieldNames(reflect.TypeOf(value).Elem()); ok {
+	// A nested union has no wire fields of its own. Score the selected
+	// model, e.g. FinishedJob inside a job webhook.
+	typ := selectedModel(reflect.ValueOf(value).Elem())
+	score := 0
+	switch typ.Kind() {
+	case reflect.Map:
+		// Prefer any matching typed model to a catch-all map.
+		score = math.MaxInt
+	case reflect.String:
+		// Prefer a successfully decoded date-time to a plain string.
+		score = 1
+	case reflect.Struct:
 		var keys map[string]json.RawMessage
 		if json.Unmarshal(data, &keys) == nil {
+			tagged, matches := matchDiscriminator(typ, keys)
+			if !matches {
+				return -1
+			}
+			if tagged {
+				validate = nil
+			}
+			fields, _ := jsonFieldNames(typ)
+			unknown := 0
 			for key := range keys {
 				if !fields[key] {
 					unknown++
 				}
 			}
-			if len(keys) > 0 && unknown == len(keys) {
+			if unknown == len(keys) {
 				return -1
+			}
+			score = 2 * unknown
+			// In an anyOf tie, prefer a model with required fields over
+			// an all-optional alternative accepting the same input.
+			if validate == nil && !tagged && !hasRequiredField(typ) {
+				score++
 			}
 		}
 	}
+	if validate != nil && validate(value) != nil {
+		return -1
+	}
 	*dst = value
-	return unknown
+	return score
+}
+
+func selectedModel(v reflect.Value) reflect.Type {
+	if v.Kind() == reflect.Struct {
+		for i := 0; i < v.NumField(); i++ {
+			field := v.Field(i)
+			if field.Kind() != reflect.Pointer || v.Type().Field(i).Tag.Get("json") != "" {
+				break
+			}
+			if !field.IsNil() {
+				return selectedModel(field.Elem())
+			}
+		}
+	}
+	return v.Type()
+}
+
+func hasRequiredField(typ reflect.Type) bool {
+	for i := 0; i < typ.NumField(); i++ {
+		if tag := typ.Field(i).Tag.Get("json"); tag != "" && !strings.Contains(tag, ",omitempty") {
+			return true
+		}
+	}
+	return false
+}
+
+// Compare the wire value so false and missing keys are distinct.
+func matchDiscriminator(typ reflect.Type, keys map[string]json.RawMessage) (tagged, matches bool) {
+	for i := 0; i < typ.NumField(); i++ {
+		field := typ.Field(i)
+		tag := field.Tag.Get("union")
+		if tag == "" {
+			continue
+		}
+		tagged = true
+		key, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		var allowed []any
+		var actual any
+		if json.Unmarshal([]byte(tag), &allowed) != nil || json.Unmarshal(keys[key], &actual) != nil ||
+			!slices.ContainsFunc(allowed, func(v any) bool { return reflect.DeepEqual(v, actual) }) {
+			return true, false
+		}
+	}
+	return tagged, true
 }
 
 // bestFit returns the index of the lowest non-negative score, or -1 when

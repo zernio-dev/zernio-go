@@ -129,6 +129,7 @@ jobs:
           OPENAPI_GENERATOR_JAR: ${{ runner.temp }}/openapi-generator-cli-7.23.0.jar
         run: |
           scripts/generate-v2.sh "$RUNNER_TEMP/openapi-v2.sdk.json"
+          python3 scripts/check-v2-coverage.py
           go build ./zerniov2/
           go test ./zerniov2/
 
