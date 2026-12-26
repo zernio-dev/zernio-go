@@ -188,7 +188,7 @@ def generate_reference_section(
     display_names: dict[str, str],
 ) -> str:
     """Generate the SDK Reference section markdown."""
-    lines = ["## SDK Reference", ""]
+    lines = ["## SDK Reference", "", "For new integrations, use [API v2](https://docs.zernio.com/sdks/go). The following table covers the legacy v1 client only.", ""]
 
     for resource_key in resource_order:
         methods = resources.get(resource_key, [])
@@ -222,7 +222,7 @@ def update_readme(readme_path: Path, reference_section: str) -> None:
 
     new_content = re.sub(pattern, replacement, content, flags=re.DOTALL)
 
-    if new_content == content:
+    if not re.search(pattern, content, flags=re.DOTALL):
         # Section doesn't exist yet, insert before ## Documentation or ## License
         for marker in ["## Documentation", "## License"]:
             if marker in content:
