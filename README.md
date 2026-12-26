@@ -18,6 +18,8 @@ go get github.com/zernio-dev/zernio-go
 
 ## Quick Start
 
+Set `ZERNIO_API_KEY` and use `zerniov2` for new integrations.
+
 ```go
 package main
 
@@ -25,23 +27,18 @@ import (
     "context"
     "fmt"
     "log"
+    "os"
 
-    zernio "github.com/zernio-dev/zernio-go/zernio"
+    "github.com/zernio-dev/zernio-go/zerniov2"
 )
 
 func main() {
-    // Defaults to the https://zernio.com/api base URL from the spec.
-    client := zernio.NewAPIClient(zernio.NewConfiguration())
-
-    // Authenticate with your Bearer API key via the request context.
-    ctx := context.WithValue(context.Background(), zernio.ContextAccessToken, "YOUR_API_KEY")
-
-    // List accounts
-    accounts, _, err := client.AccountsAPI.ListAccounts(ctx).Execute()
+    client := zerniov2.NewClient(zerniov2.ClientOptions{APIKey: os.Getenv("ZERNIO_API_KEY")})
+    page, _, err := client.AccountsAPI.ListAccounts(context.Background()).Limit(20).Execute()
     if err != nil {
         log.Fatal(err)
     }
-    fmt.Printf("Accounts: %+v\n", accounts)
+    fmt.Println(len(page.Data))
 }
 ```
 
@@ -50,7 +47,7 @@ func main() {
 Since `v0.2.0` the module also ships a client for the [Zernio API v2](https://docs.zernio.com) in the `zerniov2` package. The v1 package `zernio` is unchanged.
 
 ```bash
-go get github.com/zernio-dev/zernio-go@v0.2.0
+go get github.com/zernio-dev/zernio-go@latest
 ```
 
 ### Create the client
