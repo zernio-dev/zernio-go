@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261226.81603
+API version: 1.20261226.91310
 Contact: support@zernio.com
 */
 
@@ -30,7 +30,7 @@ type AccountsAPIDeleteAccountRequest struct {
 	purge      *bool
 }
 
-// Skip the grace period and delete the connection and inbox history, including WhatsApp chats. Workspace posts and some other data remain. Also applies during the grace period. Only true or false is accepted.
+// Skip the grace period and delete the connection and inbox history, including WhatsApp chats. Also queues redaction of eligible comment automation logs. Identifiers, workspace posts and other records remain. Accepts true or false, including during the grace period.
 func (r AccountsAPIDeleteAccountRequest) Purge(purge bool) AccountsAPIDeleteAccountRequest {
 	r.purge = &purge
 	return r
@@ -65,6 +65,8 @@ Wait for success and check that `accountsPurged` is 1. Only the specified inbox 
 
 2. Call `DELETE /v1/accounts/{accountId}?purge=true` with the same account ID. Check that `purged` is true. The response omits `gracePeriodEndsAt`.
 
+If the connection changes before the disconnect starts, the purge can return 409. Check the current connection before retrying.
+
 A true `purged` value confirms removal of the connection. A reconnect or another deletion can prevent this request from removing it. Pending post deliveries can already be cancelled in that case.
 
 Connection cleanup removes messages, conversations and account-specific contact channels. Contacts stay if they have another channel. Otherwise, cleanup deletes them. It also removes forwarding rules, provider subscriptions and account blog articles. Some analytics are deleted asynchronously with no fixed completion time.
@@ -73,9 +75,19 @@ Published and cancelled posts remain in the workspace as its own history. Pendin
 
 If you skip the conversation purge, Zernio only attempts attachment cleanup for Google Chat. Files can remain indefinitely, even after a successful conversation purge or account deletion. Neither operation removes messages or posts from the social platform.
 
-Legacy comment automation logs can retain comment text, names, email addresses, phone numbers and tracked links indefinitely. Newer comment runs can keep comment IDs and recipient details beyond 90 days. Older runs are eligible for removal in monthly batches, with no guaranteed removal date.
+Only a successful `purge=true` deletion queues redaction of legacy comment automation logs created before deletion with this account ID. This includes direct messages and story replies. Ordinary disconnect and grace period cleanup leave these logs unchanged. You cannot select one person.
 
-WhatsApp removal records can keep the business account ID, phone number ID and phone number indefinitely. Comment automations can keep recipient identifiers to prevent repeat sends until you delete the automation.
+Redaction clears names, usernames, comment and reply text, follower details, collected email addresses and phone numbers, and free text in errors and skip reasons. Exports keep recipients but lose these values from redacted logs. Other records may still supply contact details.
+
+We erase most content within about an hour. We check daily for finished conversations and clear all eligible content within 7 days, even for open conversations. Logs without the original account ID can keep personal details indefinitely.
+
+If you moved an automation to another account, a later interaction can add new data to the same log.
+
+Legacy logs keep log, automation, account, commenter, comment, post, incoming and outgoing message IDs and platform error trace IDs indefinitely. Message hashes, tracked URLs, statuses, timestamps, billing, click and receipt records also have no fixed deletion date. URLs may contain personal details.
+
+Newer comment runs can keep comment IDs and recipient details beyond 90 days. Older runs are eligible for removal in monthly batches, with no guaranteed removal date.
+
+WhatsApp removal records can keep the business account ID, phone number ID and phone number indefinitely. Separate repeat protection records can retain recipient identifiers until you delete the automation. Your repeat settings determine when another message can be sent.
 
 These retention periods run independently of account deletion. Expired records may remain until cleanup runs.
 
