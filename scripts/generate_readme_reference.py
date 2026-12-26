@@ -188,7 +188,17 @@ def generate_reference_section(
     display_names: dict[str, str],
 ) -> str:
     """Generate the SDK Reference section markdown."""
-    lines = ["## SDK Reference", "", "For new integrations, use [API v2](https://docs.zernio.com/sdks/go). The following table covers the legacy v1 client only.", ""]
+    lines = [
+        "## SDK Reference",
+        "",
+        "For new integrations, use [API v2](https://docs.zernio.com/sdks/go).",
+        "",
+        "The tables below list methods for the **v1 client** (`zernio`). "
+        "See the [v1 setup guide](./MIGRATION.md#1-client-construction--authentication) "
+        "for authentication. The tables show only `ctx`. Some methods also require "
+        "arguments such as an account ID.",
+        "",
+    ]
 
     for resource_key in resource_order:
         methods = resources.get(resource_key, [])
