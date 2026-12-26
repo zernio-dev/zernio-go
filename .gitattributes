@@ -4,3 +4,9 @@
 zernio/*.go linguist-generated=true
 zernio/**/*.go linguist-generated=true
 zernio/.openapi-generator/** linguist-generated=true
+
+# V2 regenerates alongside the hand-written zz_ helpers and tests.
+zerniov2/*.go linguist-generated=true
+zerniov2/zz_*.go linguist-generated=false
+zerniov2/zz_operations_gen.go linguist-generated=true
+zerniov2/zz_unions_gen_test.go linguist-generated=true

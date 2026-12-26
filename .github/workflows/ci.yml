@@ -15,6 +15,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Test v2 schema workarounds
+        run: scripts/test-generator-workarounds.sh
+
+      - name: Check v2 coverage against the live API
+        run: python3 scripts/check-v2-coverage.py
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:

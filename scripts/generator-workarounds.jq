@@ -1,4 +1,4 @@
-# Rewrites two valid spec shapes that openapi-generator 7.23.0 (go) turns
+# Rewrites valid spec shapes that openapi-generator 7.23.0 (go) turns
 # into code that does not compile.
 #
 # 1. anyOf [<primitive>, {type: null}] becomes <primitive> with type
@@ -19,6 +19,11 @@
 #    (`var x Wrapper = NONE` for POST /ad-accounts endAdvertiser). Unions of
 #    const/enum members fold into one enum or primitive and keep their default.
 #    A request default is applied by the API anyway.
+#
+# 3. A null-only property generates a literal `nil` Go type (AdDarkPostAnswer.ad).
+#    Use a map whose zero value encodes as JSON null. An unconstrained schema
+#    would omit the key when nil, even for required fields. Keep null branches
+#    inside unions intact for the generator's nullable type handling.
 def primitive: type == "object" and (.type | type) == "string"
   and (.type | IN("string", "number", "integer", "boolean"))
   and (has("$ref") or has("anyOf") or has("oneOf") or has("allOf") | not);
@@ -36,4 +41,9 @@ walk(
        and (((.anyOf // .oneOf) | type) == "array")
        and ((.anyOf // .oneOf) | all(foldable) | not)
     then del(.default) else . end
+  | if type == "object" and (.properties | type) == "object"
+    then .properties |= map_values(
+      if type == "object" and .type == "null" then .type = "object" | .additionalProperties = true else . end
+    )
+    else . end
 )
