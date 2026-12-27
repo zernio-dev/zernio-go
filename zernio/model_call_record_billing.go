@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261227.10344
+API version: 1.20261227.15540
 Contact: support@zernio.com
 */
 
@@ -23,12 +23,15 @@ type CallRecordBilling struct {
 	MetaMinutes          *float32 `json:"metaMinutes,omitempty"`
 	TelnyxSeconds        *float32 `json:"telnyxSeconds,omitempty"`
 	TranscriptionSeconds *float32 `json:"transcriptionSeconds,omitempty"`
+	// Component amount. Read billableCostUSD for the Zernio charge.
 	TranscriptionCostUSD *float32 `json:"transcriptionCostUSD,omitempty"`
 	// WhatsApp channel only. Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.
-	MetaCostUSD      *float32 `json:"metaCostUSD,omitempty"`
-	TelnyxCostUSD    *float32 `json:"telnyxCostUSD,omitempty"`
+	MetaCostUSD *float32 `json:"metaCostUSD,omitempty"`
+	// Component amount. Read billableCostUSD for the Zernio charge.
+	TelnyxCostUSD *float32 `json:"telnyxCostUSD,omitempty"`
+	// Component amount. Read billableCostUSD for the Zernio charge.
 	RecordingCostUSD *float32 `json:"recordingCostUSD,omitempty"`
-	// Amount Zernio bills you = telephony leg + recording + transcription (excludes any Meta portion).
+	// The amount Zernio charges you. Meta bills its fees separately.
 	BillableCostUSD *float32 `json:"billableCostUSD,omitempty"`
 	// Full cost incl. any Meta portion you pay directly. Display only.
 	TotalCostUSD         *float32 `json:"totalCostUSD,omitempty"`
