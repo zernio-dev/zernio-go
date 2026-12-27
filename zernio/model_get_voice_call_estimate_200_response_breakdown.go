@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261227.93611
+API version: 1.20261227.94704
 Contact: support@zernio.com
 */
 
@@ -20,15 +20,15 @@ var _ MappedNullable = &GetVoiceCallEstimate200ResponseBreakdown{}
 
 // GetVoiceCallEstimate200ResponseBreakdown struct for GetVoiceCallEstimate200ResponseBreakdown
 type GetVoiceCallEstimate200ResponseBreakdown struct {
-	// Connection subtotal for reference. Use billableCostUSD for the quoted charge.
+	// Your connection subtotal, including routing and call control. Count it once.
 	TelnyxCostUSD *float32 `json:"telnyxCostUSD,omitempty"`
-	// Routing component of the connection subtotal, excluding call control.
+	// Your routing charge, included in telnyxCostUSD.
 	CarrierCostUSD *float32 `json:"carrierCostUSD,omitempty"`
-	// Call control component of the connection subtotal. Zero on SIP trunks.
+	// Your call control charge, included in telnyxCostUSD. Zero on SIP trunks.
 	CallControlCostUSD *float32 `json:"callControlCostUSD,omitempty"`
-	// Component amount. Read billableCostUSD for the Zernio charge.
+	// Your price for recording.
 	RecordingCostUSD *float32 `json:"recordingCostUSD,omitempty"`
-	// Component amount. Read billableCostUSD for the Zernio charge.
+	// Your price for transcription.
 	TranscriptionCostUSD *float32 `json:"transcriptionCostUSD,omitempty"`
 	// Branded Calling surcharge, 0 unless `from` is a verified branded number calling a US destination.
 	BrandedCallUSD *float32 `json:"brandedCallUSD,omitempty"`
