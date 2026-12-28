@@ -110,6 +110,7 @@ var operations = []operation{
 	{method: "POST", path: "/accounts/{accountId}/destinations", idempotencyRequired: true, cursor: ""},
 	{method: "PATCH", path: "/accounts/{accountId}/destinations/default", idempotencyRequired: false, cursor: ""},
 	{method: "POST", path: "/accounts/{accountId}/destinations/validations", idempotencyRequired: false, cursor: ""},
+	{method: "PATCH", path: "/accounts/{accountId}/destinations/{destinationId}", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/accounts/{accountId}/external-posts", idempotencyRequired: false, cursor: "query"},
 	{method: "POST", path: "/accounts/{accountId}/external-posts/syncs", idempotencyRequired: true, cursor: ""},
 	{method: "GET", path: "/accounts/{accountId}/funnel-tracking", idempotencyRequired: false, cursor: ""},

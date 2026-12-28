@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261228.112300
+API version: 1.20261228.121251
 Contact: support@zernio.com
 */
 
@@ -52,8 +52,13 @@ type ListCalls200ResponseCallsInner struct {
 	TranscriptionEnabled  *bool      `json:"transcriptionEnabled,omitempty"`
 	TranscriptionLanguage *string    `json:"transcriptionLanguage,omitempty"`
 	StartedAt             *time.Time `json:"startedAt,omitempty"`
-	AnsweredAt            *time.Time `json:"answeredAt,omitempty"`
-	EndedAt               *time.Time `json:"endedAt,omitempty"`
+	// Outbound calls: when the person answered. With `amd`, when the detection result arrived, so it is later than the pickup, and null if the call ended first. Always null on inbound calls.
+	AnsweredAt *time.Time `json:"answeredAt,omitempty"`
+	// When Zernio started connecting the two sides, after any greeting or recording notice. Null if the call ended before that, and on inbound WhatsApp calls without a notice. It can be set on a call whose connection failed, whose forward destination did not pick up, or that went to voicemail.  Outbound calls without a greeting or notice: set once the connection request succeeds, null if it fails. Browser calls: when the person answered, or when the greeting or notice ended; null if the call ended before that.
+	BridgeStartedAt *time.Time `json:"bridgeStartedAt,omitempty"`
+	// Internal marker, not a transfer you asked for (that is `transferredAt`). Outbound calls: the same moment as `answeredAt`, or when your browser joined on a browser call. Inbound calls: set only when one of several ringing browsers picks up. Use `bridgeStartedAt` for when the bridge started.
+	TransferStartedAt *time.Time `json:"transferStartedAt,omitempty"`
+	EndedAt           *time.Time `json:"endedAt,omitempty"`
 	// When the call was blind-transferred (POST /v1/voice/calls/{id}/transfer).
 	TransferredAt   *time.Time `json:"transferredAt,omitempty"`
 	DurationSeconds *int32     `json:"durationSeconds,omitempty"`
@@ -740,6 +745,70 @@ func (o *ListCalls200ResponseCallsInner) SetAnsweredAt(v time.Time) {
 	o.AnsweredAt = &v
 }
 
+// GetBridgeStartedAt returns the BridgeStartedAt field value if set, zero value otherwise.
+func (o *ListCalls200ResponseCallsInner) GetBridgeStartedAt() time.Time {
+	if o == nil || IsNil(o.BridgeStartedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.BridgeStartedAt
+}
+
+// GetBridgeStartedAtOk returns a tuple with the BridgeStartedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListCalls200ResponseCallsInner) GetBridgeStartedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.BridgeStartedAt) {
+		return nil, false
+	}
+	return o.BridgeStartedAt, true
+}
+
+// HasBridgeStartedAt returns a boolean if a field has been set.
+func (o *ListCalls200ResponseCallsInner) HasBridgeStartedAt() bool {
+	if o != nil && !IsNil(o.BridgeStartedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetBridgeStartedAt gets a reference to the given time.Time and assigns it to the BridgeStartedAt field.
+func (o *ListCalls200ResponseCallsInner) SetBridgeStartedAt(v time.Time) {
+	o.BridgeStartedAt = &v
+}
+
+// GetTransferStartedAt returns the TransferStartedAt field value if set, zero value otherwise.
+func (o *ListCalls200ResponseCallsInner) GetTransferStartedAt() time.Time {
+	if o == nil || IsNil(o.TransferStartedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.TransferStartedAt
+}
+
+// GetTransferStartedAtOk returns a tuple with the TransferStartedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListCalls200ResponseCallsInner) GetTransferStartedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.TransferStartedAt) {
+		return nil, false
+	}
+	return o.TransferStartedAt, true
+}
+
+// HasTransferStartedAt returns a boolean if a field has been set.
+func (o *ListCalls200ResponseCallsInner) HasTransferStartedAt() bool {
+	if o != nil && !IsNil(o.TransferStartedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetTransferStartedAt gets a reference to the given time.Time and assigns it to the TransferStartedAt field.
+func (o *ListCalls200ResponseCallsInner) SetTransferStartedAt(v time.Time) {
+	o.TransferStartedAt = &v
+}
+
 // GetEndedAt returns the EndedAt field value if set, zero value otherwise.
 func (o *ListCalls200ResponseCallsInner) GetEndedAt() time.Time {
 	if o == nil || IsNil(o.EndedAt) {
@@ -1290,6 +1359,12 @@ func (o ListCalls200ResponseCallsInner) ToMap() (map[string]interface{}, error) 
 	if !IsNil(o.AnsweredAt) {
 		toSerialize["answeredAt"] = o.AnsweredAt
 	}
+	if !IsNil(o.BridgeStartedAt) {
+		toSerialize["bridgeStartedAt"] = o.BridgeStartedAt
+	}
+	if !IsNil(o.TransferStartedAt) {
+		toSerialize["transferStartedAt"] = o.TransferStartedAt
+	}
 	if !IsNil(o.EndedAt) {
 		toSerialize["endedAt"] = o.EndedAt
 	}
@@ -1377,6 +1452,8 @@ func (o *ListCalls200ResponseCallsInner) UnmarshalJSON(data []byte) (err error) 
 		delete(additionalProperties, "transcriptionLanguage")
 		delete(additionalProperties, "startedAt")
 		delete(additionalProperties, "answeredAt")
+		delete(additionalProperties, "bridgeStartedAt")
+		delete(additionalProperties, "transferStartedAt")
 		delete(additionalProperties, "endedAt")
 		delete(additionalProperties, "transferredAt")
 		delete(additionalProperties, "durationSeconds")
