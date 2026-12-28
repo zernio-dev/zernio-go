@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261228.103512
+API version: 1.20261228.105641
 Contact: support@zernio.com
 */
 
@@ -43,7 +43,7 @@ type BoostPostRequest struct {
 	Goal string `json:"goal"`
 	// Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.  - Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400. - TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates. - TikTok: goal and budget are inherited from the Smart+ campaign, or from its ad group when the budget lives there. A regular ad group is rejected with a 400.
 	AdSetId *string `json:"adSetId,omitempty"`
-	// TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId or smartPlus. On Meta use POST /v1/ads/create with existingCampaignId.
+	// TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId.  In a Smart+ campaign the ad group is Smart+, needs a Spark code and takes the campaign's budget when it has one.  On Meta use POST /v1/ads/create with existingCampaignId.
 	ExistingCampaignId *string `json:"existingCampaignId,omitempty"`
 	// TikTok only. The identity the ad runs as (the profile shown on the ad), from GET /v1/ads/tiktok-identities. Default: the connected TikTok account's own identity. Must be authorized on the advertiser or the call fails naming the available ones.
 	IdentityId *string `json:"identityId,omitempty"`
