@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261228.105641
+API version: 1.20261228.110337
 Contact: support@zernio.com
 */
 
@@ -25,7 +25,9 @@ type AdKeywordListItemAllOfMetrics struct {
 	// Apple Ads bidding keywords only: new trials RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.
 	Trials NullableFloat32 `json:"trials,omitempty"`
 	// Apple Ads bidding keywords only: new paid subscriptions (trial conversions, direct subscriptions and intro offers) RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.
-	PaidSubscriptions    NullableFloat32 `json:"paidSubscriptions,omitempty"`
+	PaidSubscriptions NullableFloat32 `json:"paidSubscriptions,omitempty"`
+	// Apple Ads bidding keywords only: what the customers RevenueCat attributes to the keyword, first bought in the same window, have paid to date (renewals added, refunds taken off), in the ad account currency, from RevenueCat purchase events; null without a RevenueCat row or without any such customer.
+	LifetimeRevenue      NullableFloat32 `json:"lifetimeRevenue,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -177,6 +179,49 @@ func (o *AdKeywordListItemAllOfMetrics) UnsetPaidSubscriptions() {
 	o.PaidSubscriptions.Unset()
 }
 
+// GetLifetimeRevenue returns the LifetimeRevenue field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *AdKeywordListItemAllOfMetrics) GetLifetimeRevenue() float32 {
+	if o == nil || IsNil(o.LifetimeRevenue.Get()) {
+		var ret float32
+		return ret
+	}
+	return *o.LifetimeRevenue.Get()
+}
+
+// GetLifetimeRevenueOk returns a tuple with the LifetimeRevenue field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *AdKeywordListItemAllOfMetrics) GetLifetimeRevenueOk() (*float32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LifetimeRevenue.Get(), o.LifetimeRevenue.IsSet()
+}
+
+// HasLifetimeRevenue returns a boolean if a field has been set.
+func (o *AdKeywordListItemAllOfMetrics) HasLifetimeRevenue() bool {
+	if o != nil && o.LifetimeRevenue.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLifetimeRevenue gets a reference to the given NullableFloat32 and assigns it to the LifetimeRevenue field.
+func (o *AdKeywordListItemAllOfMetrics) SetLifetimeRevenue(v float32) {
+	o.LifetimeRevenue.Set(&v)
+}
+
+// SetLifetimeRevenueNil sets the value for LifetimeRevenue to be an explicit nil
+func (o *AdKeywordListItemAllOfMetrics) SetLifetimeRevenueNil() {
+	o.LifetimeRevenue.Set(nil)
+}
+
+// UnsetLifetimeRevenue ensures that no value is present for LifetimeRevenue, not even an explicit nil
+func (o *AdKeywordListItemAllOfMetrics) UnsetLifetimeRevenue() {
+	o.LifetimeRevenue.Unset()
+}
+
 func (o AdKeywordListItemAllOfMetrics) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -195,6 +240,9 @@ func (o AdKeywordListItemAllOfMetrics) ToMap() (map[string]interface{}, error) {
 	}
 	if o.PaidSubscriptions.IsSet() {
 		toSerialize["paidSubscriptions"] = o.PaidSubscriptions.Get()
+	}
+	if o.LifetimeRevenue.IsSet() {
+		toSerialize["lifetimeRevenue"] = o.LifetimeRevenue.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -221,6 +269,7 @@ func (o *AdKeywordListItemAllOfMetrics) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "revenue")
 		delete(additionalProperties, "trials")
 		delete(additionalProperties, "paidSubscriptions")
+		delete(additionalProperties, "lifetimeRevenue")
 		o.AdditionalProperties = additionalProperties
 	}
 
