@@ -1075,6 +1075,7 @@ var operations = []operation{
 	{method: "GET", path: "/metrics/ad-sets", idempotencyRequired: false, cursor: "query"},
 	{method: "GET", path: "/metrics/ads", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/metrics/apps", idempotencyRequired: false, cursor: ""},
+	{method: "GET", path: "/metrics/attribution", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/metrics/campaigns", idempotencyRequired: false, cursor: "query"},
 	{method: "GET", path: "/metrics/catalog", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/metrics/creator-campaigns", idempotencyRequired: false, cursor: "query"},
