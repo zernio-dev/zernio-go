@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261228.130207
+API version: 1.20261228.142601
 Contact: support@zernio.com
 */
 
@@ -205,13 +205,13 @@ func (r MediaAPIPrepareMediaRequest) Execute() (*PrepareMedia200Response, *http.
 /*
 PrepareMedia Prepare media for a platform
 
-Turn any image or video into a version the target platform accepts, using the same per-platform processing Zernio runs before publishing.
+Turn any image or video into a version the target platform accepts.
 
 Each team can prepare up to 60 files per hour; past that the endpoint answers 429 with `retryAfterSeconds`.
 
 ### Video, per target
 
-- `instagram`, `facebook_reel`: re-encode to H.264 Main 4.1, 30 fps, 1080 wide (HDR sources only get the size step, so they are not flattened to SDR).
+- `instagram`, `facebook_reel`: always re-encode an SDR video, even one that already complies, to H.264 Main 4.1, 30 fps and at most 1080 wide. HDR sources only get the size step, to keep the HDR. Publishing first sends an Instagram Reel of up to 300 MB without re-encoding it.
 - `instagram_story`: re-encodes a video over 100MB, or one that is not MP4 or MOV, to fit 60 seconds and 100MB.
 - `facebook_story`: reframes anything wider than 9:16 onto a 1080x1920 canvas with a blurred background (Facebook otherwise publishes such stories with 0 seconds of video and no error).
 - `threads`: re-encodes to the conservative H.264 Baseline profile Threads processes reliably.
@@ -228,7 +228,7 @@ Images are converted to a format the platform ingests (Instagram takes only JPEG
 
 ### Result
 
-When the file already complies, `changed` is false and `url` is the input URL (after redirects). Otherwise `url` points to the prepared file in Zernio storage, kept under the same retention as uploaded media.
+When nothing needed to change, `changed` is false and `url` is the input URL (after redirects). Otherwise `url` points to the prepared file in Zernio storage, kept under the same retention as uploaded media.
 
 The request is synchronous: a long video can take a few minutes.
 
