@@ -1027,6 +1027,7 @@ var operations = []operation{
 	{method: "GET", path: "/email/tracking/{trackingId}", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/external-posts", idempotencyRequired: false, cursor: "query"},
 	{method: "POST", path: "/feedback", idempotencyRequired: false, cursor: ""},
+	{method: "GET", path: "/feedback/{feedbackId}", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/files", idempotencyRequired: false, cursor: "query"},
 	{method: "POST", path: "/files", idempotencyRequired: true, cursor: ""},
 	{method: "POST", path: "/files/folders", idempotencyRequired: true, cursor: ""},
