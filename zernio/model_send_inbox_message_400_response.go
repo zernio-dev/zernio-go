@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261229.105512
+API version: 1.20261229.111218
 Contact: support@zernio.com
 */
 
@@ -23,8 +23,10 @@ type SendInboxMessage400Response struct {
 	Error *string `json:"error,omitempty"`
 	// Present on Meta and TikTok pass-through rejections: platform_error when the platform rejected the send (see platform/platformError below), invalid_request_error for validation failures.
 	Type *string `json:"type,omitempty"`
-	// Stable machine-readable reason.  - PLATFORM_LIMITATION: a capability the platform does not offer (e.g. Bluesky and Reddit DMs reject media). - MISSING_PARTICIPANT: the stored conversation has no recipient to send to. - DIRECT_SEND_NOT_ELIGIBLE and DIRECT_SEND_BLOCKED: the WhatsApp Business Account needs Meta to grant or restore Direct Send access. - DIRECT_SEND_LIMITED: temporary; Meta lifts it on its own. - platform_api_error: the platform itself rejected the send (see platformError).
+	// Stable machine-readable reason.  - PLATFORM_LIMITATION: a capability the platform does not offer (e.g. Bluesky and Reddit DMs reject media). - MISSING_PARTICIPANT: the stored conversation has no recipient to send to. - DIRECT_SEND_NOT_ELIGIBLE and DIRECT_SEND_BLOCKED: the WhatsApp Business Account needs Meta to grant or restore Direct Send access. - DIRECT_SEND_LIMITED: temporary; Meta lifts it on its own. - platform_api_error: the platform itself rejected the send (see platformError). - invalid_field_value: a field of the request is not valid (see param), such as a TikTok image whose attachmentUrl cannot be downloaded. Nothing was sent.
 	Code *string `json:"code,omitempty"`
+	// The request field at fault, when one is (e.g. attachmentUrl).
+	Param *string `json:"param,omitempty"`
 	// Present alongside code platform_api_error. The platform that rejected the send (e.g. instagram, facebook, whatsapp, tiktok).
 	Platform             *string                                   `json:"platform,omitempty"`
 	PlatformError        *SendInboxMessage400ResponsePlatformError `json:"platformError,omitempty"`
@@ -146,6 +148,38 @@ func (o *SendInboxMessage400Response) SetCode(v string) {
 	o.Code = &v
 }
 
+// GetParam returns the Param field value if set, zero value otherwise.
+func (o *SendInboxMessage400Response) GetParam() string {
+	if o == nil || IsNil(o.Param) {
+		var ret string
+		return ret
+	}
+	return *o.Param
+}
+
+// GetParamOk returns a tuple with the Param field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SendInboxMessage400Response) GetParamOk() (*string, bool) {
+	if o == nil || IsNil(o.Param) {
+		return nil, false
+	}
+	return o.Param, true
+}
+
+// HasParam returns a boolean if a field has been set.
+func (o *SendInboxMessage400Response) HasParam() bool {
+	if o != nil && !IsNil(o.Param) {
+		return true
+	}
+
+	return false
+}
+
+// SetParam gets a reference to the given string and assigns it to the Param field.
+func (o *SendInboxMessage400Response) SetParam(v string) {
+	o.Param = &v
+}
+
 // GetPlatform returns the Platform field value if set, zero value otherwise.
 func (o *SendInboxMessage400Response) GetPlatform() string {
 	if o == nil || IsNil(o.Platform) {
@@ -229,6 +263,9 @@ func (o SendInboxMessage400Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Code) {
 		toSerialize["code"] = o.Code
 	}
+	if !IsNil(o.Param) {
+		toSerialize["param"] = o.Param
+	}
 	if !IsNil(o.Platform) {
 		toSerialize["platform"] = o.Platform
 	}
@@ -260,6 +297,7 @@ func (o *SendInboxMessage400Response) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "type")
 		delete(additionalProperties, "code")
+		delete(additionalProperties, "param")
 		delete(additionalProperties, "platform")
 		delete(additionalProperties, "platformError")
 		o.AdditionalProperties = additionalProperties
