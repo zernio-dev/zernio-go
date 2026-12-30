@@ -439,6 +439,8 @@ var operations = []operation{
 	{method: "GET", path: "/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center", idempotencyRequired: false, cursor: ""},
 	{method: "POST", path: "/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center", idempotencyRequired: true, cursor: ""},
 	{method: "POST", path: "/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center/checks", idempotencyRequired: false, cursor: ""},
+	{method: "GET", path: "/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center/connection", idempotencyRequired: false, cursor: ""},
+	{method: "POST", path: "/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center/connection", idempotencyRequired: false, cursor: ""},
 	{method: "DELETE", path: "/ads/managed-ad-accounts/{managedAdAccountId}/page", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/ads/managed-ad-accounts/{managedAdAccountId}/page", idempotencyRequired: false, cursor: ""},
 	{method: "POST", path: "/ads/managed-ad-accounts/{managedAdAccountId}/page", idempotencyRequired: true, cursor: ""},
