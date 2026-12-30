@@ -267,6 +267,7 @@ var operations = []operation{
 	{method: "GET", path: "/ad-accounts/{adAccountId}/campaigns", idempotencyRequired: false, cursor: "query"},
 	{method: "POST", path: "/ad-accounts/{adAccountId}/campaigns", idempotencyRequired: true, cursor: ""},
 	{method: "POST", path: "/ad-accounts/{adAccountId}/campaigns/validations", idempotencyRequired: false, cursor: ""},
+	{method: "GET", path: "/ad-accounts/{adAccountId}/charges", idempotencyRequired: false, cursor: "query"},
 	{method: "POST", path: "/ad-accounts/{adAccountId}/close", idempotencyRequired: true, cursor: ""},
 	{method: "GET", path: "/ad-accounts/{adAccountId}/conversion-actions", idempotencyRequired: false, cursor: "query"},
 	{method: "GET", path: "/ad-accounts/{adAccountId}/conversion-value-rule-sets", idempotencyRequired: false, cursor: "query"},
