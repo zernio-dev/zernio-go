@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261230.131735
+API version: 1.20261230.133033
 Contact: support@zernio.com
 */
 
@@ -1301,7 +1301,7 @@ func (r ConnectAPIConnectAdsRequest) Headless(headless bool) ConnectAPIConnectAd
 	return r
 }
 
-// Force a fresh OAuth even when an account already exists.  Normally the endpoint returns &#x60;alreadyConnected: true&#x60; whenever a connected account is found, keyed off its active state rather than token liveness. Set &#x60;force&#x3D;true&#x60; to bypass that and always receive an &#x60;authUrl&#x60;. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.  An &#x60;alreadyConnected&#x60; response re-runs ad discovery and webhook subscriptions in the background at most once every 15 minutes per ads account (always when the call changes the ad-account scope), so it is not a sync trigger.  To check the connection&#39;s health, read GET /v1/ads/accounts?accountId&#x3D;&lt;ads account ID&gt;.
+// Force a fresh OAuth even when an account already exists.  Normally the endpoint returns &#x60;alreadyConnected: true&#x60; whenever a connected account is found, keyed off its active state rather than token liveness. On linkedin, a login without the ads permissions gets an &#x60;authUrl&#x60; instead.  Set &#x60;force&#x3D;true&#x60; to skip that check and always receive an &#x60;authUrl&#x60;. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.  An &#x60;alreadyConnected&#x60; response re-runs ad discovery and webhook subscriptions in the background at most once every 15 minutes per ads account (always when the call changes the ad-account scope), so it is not a sync trigger.  To check the connection&#39;s health, read GET /v1/ads/accounts?accountId&#x3D;&lt;ads account ID&gt;.
 func (r ConnectAPIConnectAdsRequest) Force(force bool) ConnectAPIConnectAdsRequest {
 	r.force = &force
 	return r
@@ -1438,11 +1438,13 @@ With several of those accounts, disconnect each of them instead of passing force
 The ads SocialAccount (metaads, linkedinads, pinterestads) reuses the OAuth token of the parent posting account, but only when:
 
 - an active parent exists, and
-- for facebook and instagram, its stored token carries ads_management and ads_read (linkedin and pinterest need no extra scope).
+- its login asked for the ads permissions: ads_management and ads_read for facebook and instagram, r_ads and rw_ads for linkedin, ads:read and ads:write for pinterest. A read-only ads connection needs only the read one.
 
 In that case no extra OAuth happens and the response is alreadyConnected: true.
 
 When no such parent exists, or the scopes are missing, the endpoint returns an authUrl and a full OAuth round trip is required.
+
+The exception is a linkedin or pinterest ads account that already works: it keeps its own login and answers alreadyConnected, unless accountId names another posting account or scopes asks for more access than it has.
 
 Errors:
 
