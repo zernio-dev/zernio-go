@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20261231.174746
+API version: 1.20261231.204102
 Contact: support@zernio.com
 */
 
@@ -28,12 +28,14 @@ type GetManagedAdsEnrollment200ResponseGoogleVerificationsInner struct {
 	Name         string         `json:"name"`
 	// The Google Ads customer id.
 	PlatformAdAccountId NullableString `json:"platformAdAccountId"`
-	// `handled`: Zernio completes the verification, nothing for you to do. `documents_needed`: upload what `needs` lists. `verify_with_google`: verify at Google, at `link`, which Zernio shared (usually for an individual applicant).
+	// `handled`: Zernio completes the verification, nothing for you to do unless `missingDetails` lists something. `documents_needed`: upload what `needs` lists. `verify_with_google`: verify at Google, at `link`, which Zernio shared (usually for an individual applicant).
 	Display string `json:"display"`
 	// With `handled`: whether Google verified the advertiser.
 	Verified *bool `json:"verified,omitempty"`
 	// With `handled`: `not_asked` while Google has not asked for verification, `in_progress` once it has, `verified` once Google confirmed the advertiser.
 	Stage *string `json:"stage,omitempty"`
+	// With `handled`: what the application still lacks for Google to verify the business. Send it with `PATCH /v1/ads/managed/enrollment`, as `registeredAddress` and `registrationDocumentKey`. Absent when nothing is missing.
+	MissingDetails []string `json:"missingDetails,omitempty"`
 	// With `verify_with_google`: Google's verification page.
 	Link *string `json:"link,omitempty"`
 	// With `documents_needed`: the documents still missing.
@@ -271,6 +273,38 @@ func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) SetStage(v 
 	o.Stage = &v
 }
 
+// GetMissingDetails returns the MissingDetails field value if set, zero value otherwise.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetMissingDetails() []string {
+	if o == nil || IsNil(o.MissingDetails) {
+		var ret []string
+		return ret
+	}
+	return o.MissingDetails
+}
+
+// GetMissingDetailsOk returns a tuple with the MissingDetails field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetMissingDetailsOk() ([]string, bool) {
+	if o == nil || IsNil(o.MissingDetails) {
+		return nil, false
+	}
+	return o.MissingDetails, true
+}
+
+// HasMissingDetails returns a boolean if a field has been set.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) HasMissingDetails() bool {
+	if o != nil && !IsNil(o.MissingDetails) {
+		return true
+	}
+
+	return false
+}
+
+// SetMissingDetails gets a reference to the given []string and assigns it to the MissingDetails field.
+func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) SetMissingDetails(v []string) {
+	o.MissingDetails = v
+}
+
 // GetLink returns the Link field value if set, zero value otherwise.
 func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) GetLink() string {
 	if o == nil || IsNil(o.Link) {
@@ -401,6 +435,9 @@ func (o GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) ToMap() (map
 	if !IsNil(o.Stage) {
 		toSerialize["stage"] = o.Stage
 	}
+	if !IsNil(o.MissingDetails) {
+		toSerialize["missingDetails"] = o.MissingDetails
+	}
 	if !IsNil(o.Link) {
 		toSerialize["link"] = o.Link
 	}
@@ -463,6 +500,7 @@ func (o *GetManagedAdsEnrollment200ResponseGoogleVerificationsInner) UnmarshalJS
 		delete(additionalProperties, "display")
 		delete(additionalProperties, "verified")
 		delete(additionalProperties, "stage")
+		delete(additionalProperties, "missingDetails")
 		delete(additionalProperties, "link")
 		delete(additionalProperties, "needs")
 		delete(additionalProperties, "deadline")
