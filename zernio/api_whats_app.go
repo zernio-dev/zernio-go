@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20270101.172138
+API version: 1.20270101.191439
 Contact: support@zernio.com
 */
 
@@ -2733,7 +2733,7 @@ func (r WhatsAppAPIGetWhatsAppCommerceSettingsRequest) AccountId(accountId strin
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r WhatsAppAPIGetWhatsAppCommerceSettingsRequest) CatalogAccountId(catalogAccountId string) WhatsAppAPIGetWhatsAppCommerceSettingsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -4738,7 +4738,7 @@ LinkWhatsAppCatalog Link a catalog to a WhatsApp number
 
 Connects a Meta Commerce catalog (owned by the same business portfolio as the WhatsApp Business Account) to the number's WABA. The WhatsApp connection's own token cannot do this, so it needs `catalogAccountId` naming a facebook, instagram or metaads account whose Meta login carries catalog_management.
 
-catalog_management is pending Meta App Review, so your connections do not hold it yet.
+Add that permission once per login with Connect catalogs, in the Catalogs tab of the dashboard.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return WhatsAppAPILinkWhatsAppCatalogRequest
@@ -5117,7 +5117,7 @@ func (r WhatsAppAPIListWhatsAppCatalogsRequest) AccountId(accountId string) What
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r WhatsAppAPIListWhatsAppCatalogsRequest) CatalogAccountId(catalogAccountId string) WhatsAppAPIListWhatsAppCatalogsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -5132,7 +5132,7 @@ ListWhatsAppCatalogs List the catalogs linked to a WhatsApp number
 
 Lists the Meta Commerce catalogs connected to the number's WhatsApp Business Account.
 
-Pass `catalogAccountId`. The WhatsApp connection's own (embedded signup) token answers an empty list even when a catalog is linked; only a Meta login with catalog_management sees the link, and catalog_management is pending Meta App Review, so your connections do not hold it yet.
+Pass `catalogAccountId`. The WhatsApp connection's own (embedded signup) token answers an empty list even when a catalog is linked; only a Meta login with catalog_management sees the link. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard.
 
 A linked catalog is what product, product_list and catalog_message interactive messages sell from (see POST /v1/inbox/conversations/{conversationId}/messages). It is also what customers browse in the WhatsApp app.
 
@@ -7402,7 +7402,7 @@ func (r WhatsAppAPIUnlinkWhatsAppCatalogRequest) CatalogId(catalogId string) Wha
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r WhatsAppAPIUnlinkWhatsAppCatalogRequest) CatalogAccountId(catalogAccountId string) WhatsAppAPIUnlinkWhatsAppCatalogRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r

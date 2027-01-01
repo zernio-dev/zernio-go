@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20270101.172138
+API version: 1.20270101.191439
 Contact: support@zernio.com
 */
 
@@ -1195,7 +1195,7 @@ func (r ProductCatalogsAPIDeleteAdCatalogRequest) AccountId(accountId string) Pr
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIDeleteAdCatalogRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIDeleteAdCatalogRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -1399,7 +1399,7 @@ func (r ProductCatalogsAPIDeleteAdCatalogProductRequest) AccountId(accountId str
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIDeleteAdCatalogProductRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIDeleteAdCatalogProductRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -1604,7 +1604,7 @@ func (r ProductCatalogsAPIDeleteAdCatalogProductSetRequest) AccountId(accountId 
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIDeleteAdCatalogProductSetRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIDeleteAdCatalogProductSetRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -1808,7 +1808,7 @@ func (r ProductCatalogsAPIGetAdCatalogRequest) AccountId(accountId string) Produ
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIGetAdCatalogRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIGetAdCatalogRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -1999,7 +1999,7 @@ func (r ProductCatalogsAPIGetAdCatalogBatchRequest) AccountId(accountId string) 
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIGetAdCatalogBatchRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIGetAdCatalogBatchRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -2193,7 +2193,7 @@ func (r ProductCatalogsAPIGetAdCatalogProductRequest) AccountId(accountId string
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIGetAdCatalogProductRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIGetAdCatalogProductRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -2387,7 +2387,7 @@ func (r ProductCatalogsAPIListAdCatalogFeedUploadsRequest) AccountId(accountId s
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIListAdCatalogFeedUploadsRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIListAdCatalogFeedUploadsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -2580,7 +2580,7 @@ func (r ProductCatalogsAPIListAdCatalogFeedsRequest) AccountId(accountId string)
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIListAdCatalogFeedsRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIListAdCatalogFeedsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -2770,7 +2770,7 @@ func (r ProductCatalogsAPIListAdCatalogProductSetsRequest) AccountId(accountId s
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIListAdCatalogProductSetsRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIListAdCatalogProductSetsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -2976,7 +2976,7 @@ func (r ProductCatalogsAPIListAdCatalogProductsRequest) AccountId(accountId stri
 	return r
 }
 
-// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. catalog_management is pending Meta App Review, so your connections do not hold it yet
+// A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account&#39;s own. Add the permission once per login with Connect catalogs, in the Catalogs tab of the dashboard
 func (r ProductCatalogsAPIListAdCatalogProductsRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIListAdCatalogProductsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -3199,7 +3199,7 @@ func (r ProductCatalogsAPIListAdCatalogsRequest) AccountId(accountId string) Pro
 	return r
 }
 
-// A facebook, instagram or metaads account whose token is used instead of the account&#39;s own (needed for WhatsApp connections, whose token cannot manage catalogs). It works only when its Meta login carries catalog_management, and catalog_management is pending Meta App Review, so your connections do not hold it yet.
+// A facebook, instagram or metaads account whose token is used instead of the account&#39;s own (needed for WhatsApp connections, whose token cannot manage catalogs). It works only when its Meta login carries catalog_management, added once per login with Connect catalogs, in the Catalogs tab of the dashboard.
 func (r ProductCatalogsAPIListAdCatalogsRequest) CatalogAccountId(catalogAccountId string) ProductCatalogsAPIListAdCatalogsRequest {
 	r.catalogAccountId = &catalogAccountId
 	return r
@@ -3237,7 +3237,7 @@ The business comes from the first that applies:
 
 ### Permission
 
-Listing catalogs needs catalog_management on the Meta login. The permission is pending Meta App Review: until it is approved, Meta grants it only to people with a role on Zernio's Meta app.
+Listing catalogs needs catalog_management on the Meta login. A normal connect does not ask for it: add it once per login with Connect catalogs, in the Catalogs tab of the dashboard.
 
 So your connections get the 403 below (Meta's code 100 "This application has not been approved to use this api"), and neither reconnecting nor passing catalogAccountId changes that.
 

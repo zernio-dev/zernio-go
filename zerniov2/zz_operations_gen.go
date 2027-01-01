@@ -131,6 +131,7 @@ var operations = []operation{
 	{method: "GET", path: "/accounts/{accountId}/businesses", idempotencyRequired: false, cursor: "query"},
 	{method: "GET", path: "/accounts/{accountId}/businesses/{businessId}/users", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/accounts/{accountId}/capabilities", idempotencyRequired: false, cursor: ""},
+	{method: "POST", path: "/accounts/{accountId}/catalog-access", idempotencyRequired: false, cursor: ""},
 	{method: "GET", path: "/accounts/{accountId}/catalogs", idempotencyRequired: false, cursor: ""},
 	{method: "POST", path: "/accounts/{accountId}/catalogs", idempotencyRequired: true, cursor: ""},
 	{method: "GET", path: "/accounts/{accountId}/collaboration-invites", idempotencyRequired: false, cursor: "query"},
