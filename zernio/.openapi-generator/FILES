@@ -710,6 +710,7 @@ model_campaign_submission_counts.go
 model_campaign_submission_detail.go
 model_campaign_submission_detail_all_of_samples.go
 model_campaign_submission_flag.go
+model_campaign_submission_impressions.go
 model_campaign_submission_post.go
 model_campaign_submission_window.go
 model_cancel_broadcast_200_response.go

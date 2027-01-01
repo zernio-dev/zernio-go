@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20270101.191439
+API version: 1.20270101.211028
 Contact: support@zernio.com
 */
 
@@ -21,7 +21,9 @@ var _ MappedNullable = &CreatorCampaignEconomicsCpm{}
 
 // CreatorCampaignEconomicsCpm struct for CreatorCampaignEconomicsCpm
 type CreatorCampaignEconomicsCpm struct {
-	Type string `json:"type"`
+	// Count image and carousel pin impressions at the video view rate. Applies to view CPM, post bonuses and pool shares. Defaults to false.
+	CountPinImpressions *bool  `json:"countPinImpressions,omitempty"`
+	Type                string `json:"type"`
 	// What the rate pays on. `engagements` counts the `engagementTypes` as each platform reports them, and `minViewsToEarn` then applies to engagements. Fixed once the campaign leaves draft.
 	Metric *string `json:"metric,omitempty"`
 	// With `metric: engagements`, the engagements that count. Missing means all four, and sending it on a views campaign answers 400. YouTube reports likes and comments only, Facebook and Threads have no saves, and Pinterest reports saves only.
@@ -65,6 +67,38 @@ func NewCreatorCampaignEconomicsCpmWithDefaults() *CreatorCampaignEconomicsCpm {
 	var organicViewsOnly bool = false
 	this.OrganicViewsOnly = &organicViewsOnly
 	return &this
+}
+
+// GetCountPinImpressions returns the CountPinImpressions field value if set, zero value otherwise.
+func (o *CreatorCampaignEconomicsCpm) GetCountPinImpressions() bool {
+	if o == nil || IsNil(o.CountPinImpressions) {
+		var ret bool
+		return ret
+	}
+	return *o.CountPinImpressions
+}
+
+// GetCountPinImpressionsOk returns a tuple with the CountPinImpressions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreatorCampaignEconomicsCpm) GetCountPinImpressionsOk() (*bool, bool) {
+	if o == nil || IsNil(o.CountPinImpressions) {
+		return nil, false
+	}
+	return o.CountPinImpressions, true
+}
+
+// HasCountPinImpressions returns a boolean if a field has been set.
+func (o *CreatorCampaignEconomicsCpm) HasCountPinImpressions() bool {
+	if o != nil && !IsNil(o.CountPinImpressions) {
+		return true
+	}
+
+	return false
+}
+
+// SetCountPinImpressions gets a reference to the given bool and assigns it to the CountPinImpressions field.
+func (o *CreatorCampaignEconomicsCpm) SetCountPinImpressions(v bool) {
+	o.CountPinImpressions = &v
 }
 
 // GetType returns the Type field value
@@ -301,6 +335,9 @@ func (o CreatorCampaignEconomicsCpm) MarshalJSON() ([]byte, error) {
 
 func (o CreatorCampaignEconomicsCpm) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.CountPinImpressions) {
+		toSerialize["countPinImpressions"] = o.CountPinImpressions
+	}
 	toSerialize["type"] = o.Type
 	if !IsNil(o.Metric) {
 		toSerialize["metric"] = o.Metric
@@ -363,6 +400,7 @@ func (o *CreatorCampaignEconomicsCpm) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "countPinImpressions")
 		delete(additionalProperties, "type")
 		delete(additionalProperties, "metric")
 		delete(additionalProperties, "engagementTypes")
