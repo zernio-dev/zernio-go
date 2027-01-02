@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20270102.11027
+API version: 1.20270102.25417
 Contact: support@zernio.com
 */
 
@@ -22,8 +22,9 @@ var _ MappedNullable = &AdsAlert{}
 // AdsAlert struct for AdsAlert
 type AdsAlert struct {
 	// Stable for the same problem on the same entity. Pass it to POST /v1/ads/alerts/{alertId}/dismiss.
-	Id       *string `json:"id,omitempty"`
-	Kind     *string `json:"kind,omitempty"`
+	Id   *string `json:"id,omitempty"`
+	Kind *string `json:"kind,omitempty"`
+	// A `payment` alert is an `error` only with a real debt on Meta: a balance read in the last 36 hours, above zero and below the total spent.  It is a `warning` to check billing when Meta marks the ad account as unpaid and Zernio has no recent balance.  A recent balance that shows no failed payment raises no alert. The exception is an ad account whose live ads stopped spending this week while it has a balance: that is a `warning` too.  An alert from a Meta ad account status last read more than 48 hours ago is a `warning` that gives the date.
 	Severity *string `json:"severity,omitempty"`
 	Title    *string `json:"title,omitempty"`
 	// What happened, in plain words. For a rejection or delivery issue, the platform's own reason when it gave one.
