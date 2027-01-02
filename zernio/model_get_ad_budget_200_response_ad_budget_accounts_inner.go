@@ -3,7 +3,7 @@ Zernio API
 
 Marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.  API reference for Zernio. Authenticate with a Bearer API key, or with an OAuth 2.1 access token when your app acts on another Zernio user's workspace (see the OAuth Server operations and https://docs.zernio.com/oauth). Base URL: https://zernio.com/api  Versioning and deprecation: all endpoints are versioned in the URL path (current version: /v1). Breaking changes only ship in a new path version; existing versions keep working. Deprecated operations are marked 'deprecated: true' in this spec and announced in the changelog (https://zernio.com/changelog) before removal.  Errors: every 4xx/5xx response is application/json with a machine-readable 'code' and a human-readable 'error' message (see the ErrorResponse schema).  Gates that run before an operation: 402 'PAYMENT_REQUIRED' while the account is paused, 402 'workspace_billing_required' on a write by an API key or OAuth token in a workspace with no billing set up, and 403 'insufficient_permissions' when the key, OAuth grant or member may not do it.  A missing payment method answers 402 with 'code' spelled either 'PAYMENT_REQUIRED' or 'payment_required', depending on the check that refused it. Compare it case-insensitively.  Request ids: responses carry an X-Request-Id header with the id we log the request under. Quote it when reporting a problem. A valid x-request-id you send is reused as that id.
 
-API version: 1.20270102.91545
+API version: 1.20270102.123755
 Contact: support@zernio.com
 */
 
@@ -71,6 +71,8 @@ type GetAdBudget200ResponseAdBudgetAccountsInner struct {
 	DailyBudgetLimit *GetAdBudget200ResponseAdBudgetAccountsInnerAllOfDailyBudgetLimit `json:"dailyBudgetLimit,omitempty"`
 	// When the account was asked for.
 	CreatedAt time.Time `json:"createdAt"`
+	// When the ad network opened the account. Null until then.
+	OpenedAt NullableTime `json:"openedAt,omitempty"`
 	// Where the account's conversion tracking stands. Null unless `state` is `open` or `paused`, or when it could not be read.
 	Conversions NullableManagedConversions `json:"conversions"`
 	// Zernio is switching the account back on (`switching_on`: paused for the balance, now above `resumesAboveCents`) or off (`switching_off`: while its pause call runs). Set until the network confirms, a minute at most; read the budget again until it is null.
@@ -861,6 +863,49 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetCreatedAt(v time.Time) 
 	o.CreatedAt = v
 }
 
+// GetOpenedAt returns the OpenedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetOpenedAt() time.Time {
+	if o == nil || IsNil(o.OpenedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.OpenedAt.Get()
+}
+
+// GetOpenedAtOk returns a tuple with the OpenedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetOpenedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OpenedAt.Get(), o.OpenedAt.IsSet()
+}
+
+// HasOpenedAt returns a boolean if a field has been set.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) HasOpenedAt() bool {
+	if o != nil && o.OpenedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOpenedAt gets a reference to the given NullableTime and assigns it to the OpenedAt field.
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetOpenedAt(v time.Time) {
+	o.OpenedAt.Set(&v)
+}
+
+// SetOpenedAtNil sets the value for OpenedAt to be an explicit nil
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) SetOpenedAtNil() {
+	o.OpenedAt.Set(nil)
+}
+
+// UnsetOpenedAt ensures that no value is present for OpenedAt, not even an explicit nil
+func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnsetOpenedAt() {
+	o.OpenedAt.Unset()
+}
+
 // GetConversions returns the Conversions field value
 // If the value is explicit nil, the zero value for ManagedConversions will be returned
 func (o *GetAdBudget200ResponseAdBudgetAccountsInner) GetConversions() ManagedConversions {
@@ -959,6 +1004,9 @@ func (o GetAdBudget200ResponseAdBudgetAccountsInner) ToMap() (map[string]interfa
 		toSerialize["dailyBudgetLimit"] = o.DailyBudgetLimit
 	}
 	toSerialize["createdAt"] = o.CreatedAt
+	if o.OpenedAt.IsSet() {
+		toSerialize["openedAt"] = o.OpenedAt.Get()
+	}
 	toSerialize["conversions"] = o.Conversions.Get()
 	toSerialize["transition"] = o.Transition.Get()
 
@@ -1057,6 +1105,7 @@ func (o *GetAdBudget200ResponseAdBudgetAccountsInner) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "resumedAt")
 		delete(additionalProperties, "dailyBudgetLimit")
 		delete(additionalProperties, "createdAt")
+		delete(additionalProperties, "openedAt")
 		delete(additionalProperties, "conversions")
 		delete(additionalProperties, "transition")
 		o.AdditionalProperties = additionalProperties
